@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +18,7 @@
   a!++;
  }
 
- /* @@? 17:3 Warning Warning: Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'. */
- /* @@? 17:3 Error TypeError: Cannot cast 'null' or 'undefined' to non-nullish type. */
- /* @@? 17:3 Error TypeError: Type 'Double' cannot be assigned to type 'undefined' */
+ /* @@? 18:3 Warning Warning: Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'. */
+ /* @@? 18:3 Error TypeError: Cannot cast 'null' or 'undefined' to non-nullish type. */
+ /* @@? 18:3 Error TypeError: Type 'Double' cannot be assigned to type 'undefined' */
 

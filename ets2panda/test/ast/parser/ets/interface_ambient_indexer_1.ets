@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@ declare interface A {
     [index : number]: stringdd
 }
 
-/* @@? 19:5 Error TypeError: Cannot find type 'stringdd'. */
+/* @@? 20:5 Error TypeError: Cannot find type 'stringdd'. */

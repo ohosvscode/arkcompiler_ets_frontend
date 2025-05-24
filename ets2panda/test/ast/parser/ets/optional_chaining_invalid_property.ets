@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,4 +26,4 @@ let dog: Dog = {
 
 let hasSting = dog?.hasSting;
 
-/* @@? 26:21 Error TypeError: Property 'hasSting' does not exist on type 'Dog'  */
+/* @@? 27:21 Error TypeError: Property 'hasSting' does not exist on type 'Dog'  */

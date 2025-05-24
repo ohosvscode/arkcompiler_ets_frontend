@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambdaExpressionWithoutBlockStatement.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "lambdaExpressionWithoutBlockStatement.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "lambdaExpressionWithoutBlockStatement.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "lambdaExpressionWithoutBlockStatement.ets"
                     }
@@ -209,12 +209,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 12,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 15,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 }
@@ -223,12 +223,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
@@ -239,12 +239,12 @@
                             "value": 10,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 18,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 20,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
@@ -252,12 +252,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "lambdaExpressionWithoutBlockStatement.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 20,
                               "program": "lambdaExpressionWithoutBlockStatement.ets"
                             }
@@ -267,12 +267,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "lambdaExpressionWithoutBlockStatement.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 21,
                           "program": "lambdaExpressionWithoutBlockStatement.ets"
                         }
@@ -293,12 +293,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 18,
                                     "program": "lambdaExpressionWithoutBlockStatement.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 21,
                                     "program": "lambdaExpressionWithoutBlockStatement.ets"
                                   }
@@ -306,12 +306,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 12,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 21,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 }
@@ -320,12 +320,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 9,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 10,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
@@ -344,12 +344,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 28,
                                     "program": "lambdaExpressionWithoutBlockStatement.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 31,
                                     "program": "lambdaExpressionWithoutBlockStatement.ets"
                                   }
@@ -366,12 +366,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 35,
                                           "program": "lambdaExpressionWithoutBlockStatement.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 36,
                                           "program": "lambdaExpressionWithoutBlockStatement.ets"
                                         }
@@ -406,12 +406,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 24,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 36,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 }
@@ -419,12 +419,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 24,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 36,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
@@ -432,12 +432,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "lambdaExpressionWithoutBlockStatement.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 36,
                               "program": "lambdaExpressionWithoutBlockStatement.ets"
                             }
@@ -447,12 +447,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "lambdaExpressionWithoutBlockStatement.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 37,
                           "program": "lambdaExpressionWithoutBlockStatement.ets"
                         }
@@ -470,12 +470,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 5,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 12,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
@@ -487,12 +487,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 13,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 20,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
@@ -502,12 +502,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 5,
                               "program": "lambdaExpressionWithoutBlockStatement.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 20,
                               "program": "lambdaExpressionWithoutBlockStatement.ets"
                             }
@@ -522,12 +522,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 21,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 22,
                                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                                 }
@@ -537,12 +537,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 21,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 24,
                                 "program": "lambdaExpressionWithoutBlockStatement.ets"
                               }
@@ -552,12 +552,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 5,
                             "program": "lambdaExpressionWithoutBlockStatement.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 25,
                             "program": "lambdaExpressionWithoutBlockStatement.ets"
                           }
@@ -565,12 +565,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "lambdaExpressionWithoutBlockStatement.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 25,
                           "program": "lambdaExpressionWithoutBlockStatement.ets"
                         }
@@ -579,12 +579,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "lambdaExpressionWithoutBlockStatement.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "lambdaExpressionWithoutBlockStatement.ets"
                     }
@@ -592,12 +592,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "lambdaExpressionWithoutBlockStatement.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "lambdaExpressionWithoutBlockStatement.ets"
                   }
@@ -605,12 +605,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "lambdaExpressionWithoutBlockStatement.ets"
                 }
@@ -620,12 +620,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "lambdaExpressionWithoutBlockStatement.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "lambdaExpressionWithoutBlockStatement.ets"
               }
@@ -666,7 +666,7 @@
       "program": "lambdaExpressionWithoutBlockStatement.ets"
     },
     "end": {
-      "line": 21,
+      "line": 22,
       "column": 1,
       "program": "lambdaExpressionWithoutBlockStatement.ets"
     }

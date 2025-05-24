@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,7 +16,7 @@
 
 declare const type typeA = int;
 
-/* @@? 16:20 Error SyntaxError: Variable must be initialized or it's type must be declared.  */
-/* @@? 16:20 Error SyntaxError: Unexpected token 'typeA'.  */
-/* @@? 16:20 Error TypeError: Unresolved reference typeA  */
-/* @@? 16:28 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 17:20 Error SyntaxError: Variable must be initialized or it's type must be declared.  */
+/* @@? 17:20 Error SyntaxError: Unexpected token 'typeA'.  */
+/* @@? 17:20 Error TypeError: Unresolved reference typeA  */
+/* @@? 17:28 Error SyntaxError: Unexpected token 'int'. */

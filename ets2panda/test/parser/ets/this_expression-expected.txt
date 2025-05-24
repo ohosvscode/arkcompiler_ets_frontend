@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "this_expression.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "this_expression.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "this_expression.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "this_expression.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "this_expression.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 6,
                       "program": "this_expression.ets"
                     }
@@ -87,12 +87,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 13,
                                 "program": "this_expression.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 14,
                                 "program": "this_expression.ets"
                               }
@@ -102,12 +102,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 17,
                                 "program": "this_expression.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 21,
                                 "program": "this_expression.ets"
                               }
@@ -115,12 +115,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 13,
                               "program": "this_expression.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 21,
                               "program": "this_expression.ets"
                             }
@@ -130,12 +130,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "this_expression.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 21,
                           "program": "this_expression.ets"
                         }
@@ -148,12 +148,12 @@
                         "value": true,
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 13,
                             "program": "this_expression.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 17,
                             "program": "this_expression.ets"
                           }
@@ -164,12 +164,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 19,
                             "program": "this_expression.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 21,
                             "program": "this_expression.ets"
                           }
@@ -178,12 +178,12 @@
                       "alternate": null,
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 9,
                           "program": "this_expression.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 21,
                           "program": "this_expression.ets"
                         }
@@ -192,12 +192,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "this_expression.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 6,
                       "program": "this_expression.ets"
                     }
@@ -205,12 +205,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 6,
                     "program": "this_expression.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 6,
                     "program": "this_expression.ets"
                   }
@@ -218,12 +218,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "this_expression.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 6,
                   "program": "this_expression.ets"
                 }
@@ -233,12 +233,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "this_expression.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 6,
                 "program": "this_expression.ets"
               }
@@ -252,12 +252,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "this_expression.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "this_expression.ets"
                 }
@@ -277,12 +277,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "this_expression.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "this_expression.ets"
                     }
@@ -297,12 +297,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "this_expression.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "this_expression.ets"
                     }
@@ -310,12 +310,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "this_expression.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "this_expression.ets"
                   }
@@ -323,12 +323,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "this_expression.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "this_expression.ets"
                 }
@@ -352,12 +352,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "this_expression.ets"
           },
           "end": {
-            "line": 22,
+            "line": 23,
             "column": 1,
             "program": "this_expression.ets"
           }
@@ -365,12 +365,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "this_expression.ets"
         },
         "end": {
-          "line": 22,
+          "line": 23,
           "column": 1,
           "program": "this_expression.ets"
         }
@@ -646,7 +646,7 @@
       "program": "this_expression.ets"
     },
     "end": {
-      "line": 22,
+      "line": 23,
       "column": 1,
       "program": "this_expression.ets"
     }

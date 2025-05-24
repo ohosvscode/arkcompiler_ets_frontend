@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ function foo<T>(data: T | boolean | null): void {
     let aNumber = data as int
 }
 
-/* @@? 17:19 Error TypeError: Cannot cast type 'T|Boolean|null' to 'int' */
+/* @@? 18:19 Error TypeError: Cannot cast type 'T|Boolean|null' to 'int' */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,5 +24,5 @@ function main()
     b = a
 }
 
-/* @@? 23:9 Error TypeError: Class name 'a' used in the wrong context  */
-/* @@? 23:9 Error TypeError: Type 'a' cannot be assigned to type 'int'  */
+/* @@? 24:9 Error TypeError: Class name 'a' used in the wrong context  */
+/* @@? 24:9 Error TypeError: Type 'a' cannot be assigned to type 'int'  */

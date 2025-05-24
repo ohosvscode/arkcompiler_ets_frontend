@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,6 +24,6 @@ function main(): void {
     handlerMap[2] = 1
 }
 
-/* @@? 23:5 Error TypeError: No matching indexing signature for $_set(int, int) */
-/* @@? 23:16 Error TypeError: Cannot find index access method with the required signature. */
-/* @@? 23:21 Error TypeError: Type 'int' is not compatible with type '(param: Double) => String' at index 2 */
+/* @@? 24:5 Error TypeError: No matching indexing signature for $_set(int, int) */
+/* @@? 24:16 Error TypeError: Cannot find index access method with the required signature. */
+/* @@? 24:21 Error TypeError: Type 'int' is not compatible with type '(param: Double) => String' at index 2 */

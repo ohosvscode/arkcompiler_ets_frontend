@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -56,12 +57,12 @@ let a = new Array<MySpace.C>() // CTE
 
 MySpace.C.a // CTE
 
-/* @@? 55:27 Error TypeError: 'C' is not exported in 'MySpace'  */
-/* @@? 44:13 Error TypeError: 'innerClass' is not exported in 'MySpace'  */
-/* @@? 49:9 Error TypeError: 'privateVariable' is not exported in 'MySpace'  */
-/* @@? 51:9 Error TypeError: 'foo' is not exported in 'MySpace'  */
-/* @@? 53:13 Error TypeError: 'C' is not exported in 'MySpace'  */
-/* @@? 57:9 Error TypeError: 'C' is not exported in 'MySpace'  */
-/* @@? 42:28 Error TypeError: 'myInterface' is not exported in 'MySpace'  */
-/* @@? 46:10 Error TypeError: 'Anno' is not exported in 'MySpace'  */
-/* @@? 46:23 Error TypeError: 'Color' is not exported in 'MySpace'  */
+/* @@? 56:27 Error TypeError: 'C' is not exported in 'MySpace'  */
+/* @@? 45:13 Error TypeError: 'innerClass' is not exported in 'MySpace'  */
+/* @@? 50:9 Error TypeError: 'privateVariable' is not exported in 'MySpace'  */
+/* @@? 52:9 Error TypeError: 'foo' is not exported in 'MySpace'  */
+/* @@? 54:13 Error TypeError: 'C' is not exported in 'MySpace'  */
+/* @@? 58:9 Error TypeError: 'C' is not exported in 'MySpace'  */
+/* @@? 43:28 Error TypeError: 'myInterface' is not exported in 'MySpace'  */
+/* @@? 47:10 Error TypeError: 'Anno' is not exported in 'MySpace'  */
+/* @@? 47:23 Error TypeError: 'Color' is not exported in 'MySpace'  */

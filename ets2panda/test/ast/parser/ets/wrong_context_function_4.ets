@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,5 +27,5 @@ function main()
     a[3]
 }
 
-/* @@? 26:5 Error TypeError: Function name 'a' used in the wrong context  */
-/* @@? 26:5 Error TypeError: Indexed access is not supported for such expression type.  */
+/* @@? 27:5 Error TypeError: Function name 'a' used in the wrong context  */
+/* @@? 27:5 Error TypeError: Indexed access is not supported for such expression type.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -51,20 +52,20 @@ class A {
 throw
 "abc"
 // there were more errors
-/* @@? 22:1 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 22:5 Error TypeError: Variable 'x' has already been declared. */
-/* @@? 25:5 Error SyntaxError: Unexpected token 'let'. */
-/* @@? 28:1 Error TypeError: Function f is already declared. */
-/* @@? 29:5 Error SyntaxError: Illegal start of STRUCT expression. */
-/* @@? 30:9 Error SyntaxError: Unexpected token 'let'. */
-/* @@? 32:5 Error SyntaxError: Nested functions are not allowed. */
-/* @@? 36:5 Error SyntaxError: Expected '{', got 'let'. */
-/* @@? 40:1 Error SyntaxError: A try statement should contain either finally clause or at least one catch clause. */
-/* @@? 40:5 Error SyntaxError: Expected '{', got 'identification literal'. */
-/* @@? 40:8 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 42:1 Error SyntaxError: A try statement should contain either finally clause or at least one catch clause. */
-/* @@? 43:5 Error SyntaxError: Expected '{', got 'let'. */
-/* @@? 45:9 Error SyntaxError: Unexpected token '{'. */
-/* @@? 48:5 Error SyntaxError: Unexpected token 'let'. */
-/* @@? 52:1 Error SyntaxError: Illegal newline after throw. */
-/* @@? 71:1 Error SyntaxError: Expected '}', got 'end of stream'. */
+/* @@? 23:1 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 23:5 Error TypeError: Variable 'x' has already been declared. */
+/* @@? 26:5 Error SyntaxError: Unexpected token 'let'. */
+/* @@? 29:1 Error TypeError: Function f is already declared. */
+/* @@? 30:5 Error SyntaxError: Illegal start of STRUCT expression. */
+/* @@? 31:9 Error SyntaxError: Unexpected token 'let'. */
+/* @@? 33:5 Error SyntaxError: Nested functions are not allowed. */
+/* @@? 37:5 Error SyntaxError: Expected '{', got 'let'. */
+/* @@? 41:1 Error SyntaxError: A try statement should contain either finally clause or at least one catch clause. */
+/* @@? 41:5 Error SyntaxError: Expected '{', got 'identification literal'. */
+/* @@? 41:8 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 43:1 Error SyntaxError: A try statement should contain either finally clause or at least one catch clause. */
+/* @@? 44:5 Error SyntaxError: Expected '{', got 'let'. */
+/* @@? 46:9 Error SyntaxError: Unexpected token '{'. */
+/* @@? 49:5 Error SyntaxError: Unexpected token 'let'. */
+/* @@? 53:1 Error SyntaxError: Illegal newline after throw. */
+/* @@? 72:1 Error SyntaxError: Expected '}', got 'end of stream'. */

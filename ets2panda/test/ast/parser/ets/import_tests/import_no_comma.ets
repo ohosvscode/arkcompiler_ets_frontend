@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,9 +16,9 @@
 
 import {foo flt} from "import_tests/packages";
 
-/* @@? 16:13 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 16:13 Error SyntaxError: Unexpected token, expected 'from'. */
-/* @@? 16:16 Error SyntaxError: Unexpected token, expected string literal. */
-/* @@? 16:18 Error SyntaxError: Unexpected token 'from'. */
-/* @@? 16:18 Error TypeError: Unresolved reference from */
-/* @@? 16:23 Error SyntaxError: Unexpected token 'import_tests/packages'. */
+/* @@? 17:13 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 17:13 Error SyntaxError: Unexpected token, expected 'from'. */
+/* @@? 17:16 Error SyntaxError: Unexpected token, expected string literal. */
+/* @@? 17:18 Error SyntaxError: Unexpected token 'from'. */
+/* @@? 17:18 Error TypeError: Unresolved reference from */
+/* @@? 17:23 Error SyntaxError: Unexpected token 'import_tests/packages'. */

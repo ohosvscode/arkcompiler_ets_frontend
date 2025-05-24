@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,4 +23,4 @@ function main(): void {
     }
 }
 
-/* @@? 20:9 Error SyntaxError: Debugger statement is not supported! */
+/* @@? 21:9 Error SyntaxError: Debugger statement is not supported! */

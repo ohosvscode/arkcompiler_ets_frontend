@@ -271,7 +271,7 @@
       "program": "comment_block.ets"
     },
     "end": {
-      "line": 33,
+      "line": 34,
       "column": 6,
       "program": "comment_block.ets"
     }

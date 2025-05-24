@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,5 +26,5 @@ enum Color {
 }
 
 
-/* @@? 20:14 Error SyntaxError: Division by zero are not allowed in Enum or Annotation. */
-/* @@? 24:11 Error SyntaxError: Division by zero are not allowed in Enum or Annotation. */
+/* @@? 21:14 Error SyntaxError: Division by zero are not allowed in Enum or Annotation. */
+/* @@? 25:11 Error SyntaxError: Division by zero are not allowed in Enum or Annotation. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,5 +24,5 @@ declare namespace MySpace{
     authorName: string = "Jima"
 }
 
-/* @@? 23:26 Error TypeError: The initial value does not match the expected value.  */
-/* @@? 23:5 Error TypeError: Initializer for field 'authorName' does not match the expected definition in the ambient annotation 'ClassAuthor'.  */
+/* @@? 24:26 Error TypeError: The initial value does not match the expected value.  */
+/* @@? 24:5 Error TypeError: Initializer for field 'authorName' does not match the expected definition in the ambient annotation 'ClassAuthor'.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,9 +20,9 @@ function main(): void {
     let b: [number, string, Int] = /* @@ label */a;
 }
 
-/* @@? 18:29 Error SyntaxError: Invalid Type. */
-/* @@? 18:29 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 18:29 Error SyntaxError: Unexpected token '...'. */
-/* @@? 18:32 Error SyntaxError: Unexpected token 'Int'. */
-/* @@? 18:37 Error SyntaxError: Unexpected token ']'. */
+/* @@? 19:29 Error SyntaxError: Invalid Type. */
+/* @@? 19:29 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 19:29 Error SyntaxError: Unexpected token '...'. */
+/* @@? 19:32 Error SyntaxError: Unexpected token 'Int'. */
+/* @@? 19:37 Error SyntaxError: Unexpected token ']'. */
 /* @@@ label Error TypeError: Type '[double, String, *ERROR_TYPE*]' cannot be assigned to type '[double, String, Int]' */

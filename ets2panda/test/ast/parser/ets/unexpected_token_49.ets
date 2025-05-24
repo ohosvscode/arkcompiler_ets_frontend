@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +19,7 @@ function identity<Type>(arg: Type): Type {
 }
 let output = identity<string>/* @@ label */"hehe"
 
-/* @@? 19:14 Error TypeError: Expected 1 arguments, got 0. */
-/* @@? 19:14 Error TypeError: No matching call signature */
-/* @@? 19:44 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 25:1 Error SyntaxError: Expected ')', got 'end of stream'. */
+/* @@? 20:14 Error TypeError: Expected 1 arguments, got 0. */
+/* @@? 20:14 Error TypeError: No matching call signature */
+/* @@? 20:44 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 26:1 Error SyntaxError: Expected ')', got 'end of stream'. */

@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "class_interface_enum_only_top_level_4.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "class_interface_enum_only_top_level_4.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "class_interface_enum_only_top_level_4.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "class_interface_enum_only_top_level_4.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 19,
                       "program": "class_interface_enum_only_top_level_4.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "class_interface_enum_only_top_level_4.ets"
                     }
@@ -210,12 +210,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 5,
                                   "program": "class_interface_enum_only_top_level_4.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 8,
                                   "program": "class_interface_enum_only_top_level_4.ets"
                                 }
@@ -236,12 +236,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 5,
                                       "program": "class_interface_enum_only_top_level_4.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 8,
                                       "program": "class_interface_enum_only_top_level_4.ets"
                                     }
@@ -260,12 +260,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 12,
                                             "program": "class_interface_enum_only_top_level_4.ets"
                                           },
                                           "end": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 15,
                                             "program": "class_interface_enum_only_top_level_4.ets"
                                           }
@@ -274,12 +274,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 9,
                                           "program": "class_interface_enum_only_top_level_4.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 15,
                                           "program": "class_interface_enum_only_top_level_4.ets"
                                         }
@@ -287,12 +287,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 9,
                                         "program": "class_interface_enum_only_top_level_4.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 15,
                                         "program": "class_interface_enum_only_top_level_4.ets"
                                       }
@@ -303,12 +303,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 18,
                                       "program": "class_interface_enum_only_top_level_4.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 21,
                                       "program": "class_interface_enum_only_top_level_4.ets"
                                     }
@@ -316,12 +316,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 8,
                                     "program": "class_interface_enum_only_top_level_4.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 21,
                                     "program": "class_interface_enum_only_top_level_4.ets"
                                   }
@@ -329,12 +329,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 8,
                                   "program": "class_interface_enum_only_top_level_4.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 21,
                                   "program": "class_interface_enum_only_top_level_4.ets"
                                 }
@@ -344,12 +344,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 5,
                                 "program": "class_interface_enum_only_top_level_4.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 22,
                                 "program": "class_interface_enum_only_top_level_4.ets"
                               }
@@ -358,12 +358,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 15,
                             "program": "class_interface_enum_only_top_level_4.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 4,
                             "program": "class_interface_enum_only_top_level_4.ets"
                           }
@@ -375,12 +375,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 13,
                             "program": "class_interface_enum_only_top_level_4.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 14,
                             "program": "class_interface_enum_only_top_level_4.ets"
                           }
@@ -389,12 +389,12 @@
                       "extends": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 3,
                           "program": "class_interface_enum_only_top_level_4.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 2,
                           "program": "class_interface_enum_only_top_level_4.ets"
                         }
@@ -403,12 +403,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 1,
                       "program": "class_interface_enum_only_top_level_4.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 2,
                       "program": "class_interface_enum_only_top_level_4.ets"
                     }
@@ -416,12 +416,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "class_interface_enum_only_top_level_4.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 2,
                     "program": "class_interface_enum_only_top_level_4.ets"
                   }
@@ -429,12 +429,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "class_interface_enum_only_top_level_4.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 2,
                   "program": "class_interface_enum_only_top_level_4.ets"
                 }
@@ -444,12 +444,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "class_interface_enum_only_top_level_4.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 2,
                 "program": "class_interface_enum_only_top_level_4.ets"
               }
@@ -490,7 +490,7 @@
       "program": "class_interface_enum_only_top_level_4.ets"
     },
     "end": {
-      "line": 22,
+      "line": 23,
       "column": 1,
       "program": "class_interface_enum_only_top_level_4.ets"
     }

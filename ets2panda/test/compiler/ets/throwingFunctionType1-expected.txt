@@ -9,12 +9,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 6,
             "program": "throwingFunctionType1.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 15,
             "program": "throwingFunctionType1.ets"
           }
@@ -27,12 +27,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 24,
               "program": "throwingFunctionType1.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 28,
               "program": "throwingFunctionType1.ets"
             }
@@ -41,12 +41,12 @@
         "throwMarker": "throws",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 18,
             "program": "throwingFunctionType1.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 28,
             "program": "throwingFunctionType1.ets"
           }
@@ -54,12 +54,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "throwingFunctionType1.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 36,
           "program": "throwingFunctionType1.ets"
         }
@@ -202,12 +202,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "throwingFunctionType1.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 14,
                   "program": "throwingFunctionType1.ets"
                 }
@@ -228,12 +228,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "throwingFunctionType1.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 14,
                       "program": "throwingFunctionType1.ets"
                     }
@@ -247,12 +247,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "throwingFunctionType1.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 22,
                       "program": "throwingFunctionType1.ets"
                     }
@@ -279,12 +279,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 10,
                                       "program": "throwingFunctionType1.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 19,
                                       "program": "throwingFunctionType1.ets"
                                     }
@@ -292,12 +292,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 10,
                                     "program": "throwingFunctionType1.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 21,
                                     "program": "throwingFunctionType1.ets"
                                   }
@@ -305,12 +305,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 10,
                                   "program": "throwingFunctionType1.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 21,
                                   "program": "throwingFunctionType1.ets"
                                 }
@@ -319,12 +319,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 7,
                                 "program": "throwingFunctionType1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 8,
                                 "program": "throwingFunctionType1.ets"
                               }
@@ -343,12 +343,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 26,
                                     "program": "throwingFunctionType1.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 30,
                                     "program": "throwingFunctionType1.ets"
                                   }
@@ -359,12 +359,12 @@
                                 "statements": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 34,
                                     "program": "throwingFunctionType1.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 36,
                                     "program": "throwingFunctionType1.ets"
                                   }
@@ -372,12 +372,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 22,
                                   "program": "throwingFunctionType1.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 36,
                                   "program": "throwingFunctionType1.ets"
                                 }
@@ -385,12 +385,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 22,
                                 "program": "throwingFunctionType1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 36,
                                 "program": "throwingFunctionType1.ets"
                               }
@@ -398,12 +398,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 7,
                               "program": "throwingFunctionType1.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 36,
                               "program": "throwingFunctionType1.ets"
                             }
@@ -413,12 +413,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 3,
                           "program": "throwingFunctionType1.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 37,
                           "program": "throwingFunctionType1.ets"
                         }
@@ -439,12 +439,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 5,
                                     "program": "throwingFunctionType1.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 6,
                                     "program": "throwingFunctionType1.ets"
                                   }
@@ -454,12 +454,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 5,
                                   "program": "throwingFunctionType1.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 8,
                                   "program": "throwingFunctionType1.ets"
                                 }
@@ -467,12 +467,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 5,
                                 "program": "throwingFunctionType1.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 9,
                                 "program": "throwingFunctionType1.ets"
                               }
@@ -481,12 +481,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 7,
                             "program": "throwingFunctionType1.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 4,
                             "program": "throwingFunctionType1.ets"
                           }
@@ -500,12 +500,12 @@
                             "statements": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 15,
                                 "program": "throwingFunctionType1.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 17,
                                 "program": "throwingFunctionType1.ets"
                               }
@@ -517,12 +517,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 12,
                                 "program": "throwingFunctionType1.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "throwingFunctionType1.ets"
                               }
@@ -530,12 +530,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 5,
                               "program": "throwingFunctionType1.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 17,
                               "program": "throwingFunctionType1.ets"
                             }
@@ -545,12 +545,12 @@
                       "finalizer": null,
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 3,
                           "program": "throwingFunctionType1.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 17,
                           "program": "throwingFunctionType1.ets"
                         }
@@ -559,12 +559,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "throwingFunctionType1.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 2,
                       "program": "throwingFunctionType1.ets"
                     }
@@ -572,12 +572,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "throwingFunctionType1.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 2,
                     "program": "throwingFunctionType1.ets"
                   }
@@ -585,12 +585,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "throwingFunctionType1.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 2,
                   "program": "throwingFunctionType1.ets"
                 }
@@ -600,12 +600,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "throwingFunctionType1.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 2,
                 "program": "throwingFunctionType1.ets"
               }
@@ -646,7 +646,7 @@
       "program": "throwingFunctionType1.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "throwingFunctionType1.ets"
     }

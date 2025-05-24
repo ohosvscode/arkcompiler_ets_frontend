@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ function foo (x: readonly int[]) {
     let x1 : int[]
     x1 = /* @@ label */x
 }
-/* @@? 19:24 Error TypeError: Type 'Readonly<Array<Int>>' cannot be assigned to type 'Array<Int>' */
+/* @@? 20:24 Error TypeError: Type 'Readonly<Array<Int>>' cannot be assigned to type 'Array<Int>' */

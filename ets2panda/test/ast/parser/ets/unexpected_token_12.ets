@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ import { foo, bar } /* @@ label */kjfjf /* @@ label1 */988 /* @@ label2 */from /
 /* @@@ label Error SyntaxError: Unexpected token, expected 'from'. */
 /* @@@ label1 Error SyntaxError: Unexpected token, expected string literal. */
 /* @@@ label2 Error SyntaxError: Unexpected token 'from'. */
-/* @@? 16:75 Error TypeError: Unresolved reference from */
+/* @@? 17:75 Error TypeError: Unresolved reference from */
 /* @@@ label3 Error SyntaxError: Unexpected token './import_tests/modules/module'. */

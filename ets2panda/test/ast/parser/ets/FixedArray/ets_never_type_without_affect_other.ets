@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,5 +26,5 @@ function foo(): number {
     }
     return n!
 }
-/* @@? 23:17 Error TypeError: Bad operand type, the types of the operands must be numeric type.  */
-/* @@? 26:12 Warning Warning: Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'.  */
+/* @@? 24:17 Error TypeError: Bad operand type, the types of the operands must be numeric type.  */
+/* @@? 27:12 Warning Warning: Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'.  */

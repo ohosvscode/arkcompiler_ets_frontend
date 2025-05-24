@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,11 +17,11 @@
 do export  Boolean [1] = delete
    while(true)
 
-/* @@? 16:4 Error SyntaxError: Unexpected token 'export'. */
-/* @@? 16:4 Error SyntaxError: Missing body in do while statement */
-/* @@? 16:4 Error SyntaxError: Unexpected token, expected 'while'. */
-/* @@? 16:12 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 16:20 Error SyntaxError: Invalid left-hand side in array destructuring pattern. */
-/* @@? 16:20 Error TypeError: Invalid left-hand side of assignment expression */
-/* @@? 17:4 Error SyntaxError: Expected ')', got 'while'. */
-/* @@? 27:1 Error SyntaxError: Unexpected token 'end of stream'. */
+/* @@? 17:4 Error SyntaxError: Unexpected token 'export'. */
+/* @@? 17:4 Error SyntaxError: Missing body in do while statement */
+/* @@? 17:4 Error SyntaxError: Unexpected token, expected 'while'. */
+/* @@? 17:12 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 17:20 Error SyntaxError: Invalid left-hand side in array destructuring pattern. */
+/* @@? 17:20 Error TypeError: Invalid left-hand side of assignment expression */
+/* @@? 18:4 Error SyntaxError: Expected ')', got 'while'. */
+/* @@? 28:1 Error SyntaxError: Unexpected token 'end of stream'. */

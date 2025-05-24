@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -48,11 +49,11 @@ class B {
     }
 }
 
-/* @@? 17:5 Error SyntaxError: Namespace is allowed only at the top level or inside a namespace. */
-/* @@? 20:5 Error SyntaxError: Namespace is allowed only at the top level or inside a namespace. */
-/* @@? 23:20 Error TypeError: Unresolved reference foo */
-/* @@? 27:11 Error TypeError: Property 'getInstance' does not exist on type 'B' */
-/* @@? 36:5 Error SyntaxError: Namespace is allowed only at the top level or inside a namespace. */
-/* @@? 39:5 Error SyntaxError: Field type annotation expected. */
-/* @@? 39:20 Error TypeError: This expression is not callable. */
-/* @@? 43:11 Error TypeError: Property 'getInstance' does not exist on type 'B' */
+/* @@? 18:5 Error SyntaxError: Namespace is allowed only at the top level or inside a namespace. */
+/* @@? 21:5 Error SyntaxError: Namespace is allowed only at the top level or inside a namespace. */
+/* @@? 24:20 Error TypeError: Unresolved reference foo */
+/* @@? 28:11 Error TypeError: Property 'getInstance' does not exist on type 'B' */
+/* @@? 37:5 Error SyntaxError: Namespace is allowed only at the top level or inside a namespace. */
+/* @@? 40:5 Error SyntaxError: Field type annotation expected. */
+/* @@? 40:20 Error TypeError: This expression is not callable. */
+/* @@? 44:11 Error TypeError: Property 'getInstance' does not exist on type 'B' */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,9 +20,9 @@ enum HEHE
 }
 
 
-/* @@? 17:5 Error SyntaxError: Unexpected token, expected '{'. */
-/* @@? 17:9 Error SyntaxError: Identifier expected, got '='. */
-/* @@? 17:11 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 17:21 Error SyntaxError: Unexpected token ','. */
-/* @@? 18:5 Error TypeError: Unresolved reference Green */
-/* @@? 19:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 18:5 Error SyntaxError: Unexpected token, expected '{'. */
+/* @@? 18:9 Error SyntaxError: Identifier expected, got '='. */
+/* @@? 18:11 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 18:21 Error SyntaxError: Unexpected token ','. */
+/* @@? 19:5 Error TypeError: Unresolved reference Green */
+/* @@? 20:1 Error SyntaxError: Unexpected token '}'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ declare namespace MySpace{
     function bar()
 }
 
-/* @@? 17:25 Error TypeError: Native, Abstract and Declare methods cannot have body.  */
-/* @@? 18:14 Error TypeError: Native and Declare methods should have explicit return type.  */
+/* @@? 18:25 Error TypeError: Native, Abstract and Declare methods cannot have body.  */
+/* @@? 19:14 Error TypeError: Native and Declare methods should have explicit return type.  */

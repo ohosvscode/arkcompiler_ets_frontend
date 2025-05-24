@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,13 +19,13 @@ import {A, B} from "./import_1.ets"
 let b = new B(10);
 
 // First level import with both types of error
-/* @@? import_1.ets:21:17 Error TypeError: Type 'int' cannot be assigned to type 'String' */
-/* @@? import_1.ets:24:5 Error SyntaxError: Identifier expected, got 'number literal'. */
+/* @@? import_1.ets:22:17 Error TypeError: Type 'int' cannot be assigned to type 'String' */
+/* @@? import_1.ets:25:5 Error SyntaxError: Identifier expected, got 'number literal'. */
 
 // Second level import import with both types of error
-/* @@? import_2.ets:17:17 Error TypeError: Type 'int' cannot be assigned to type 'String' */
-/* @@? import_2.ets:20:5 Error SyntaxError: 'var' keyword is not supported. Use 'let' instead. */
+/* @@? import_2.ets:18:17 Error TypeError: Type 'int' cannot be assigned to type 'String' */
+/* @@? import_2.ets:21:5 Error SyntaxError: 'var' keyword is not supported. Use 'let' instead. */
 
 // Error in main file based on class from the most distant file
-/* @@? master_file.ets:18:9 Error TypeError: Expected 0 arguments, got 1. */
-/* @@? master_file.ets:18:9 Error TypeError: No matching construct signature for import_2.B(int) */
+/* @@? master_file.ets:19:9 Error TypeError: Expected 0 arguments, got 1. */
+/* @@? master_file.ets:19:9 Error TypeError: No matching construct signature for import_2.B(int) */

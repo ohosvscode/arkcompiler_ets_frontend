@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ declare type type_utility = Partial<Issue>;
 
 let a : type_utility = {description : 1234}
 
-/* @@? 22:39 Error TypeError: Type 'int' is not compatible with type 'String|undefined' at property 'description'  */
+/* @@? 23:39 Error TypeError: Type 'int' is not compatible with type 'String|undefined' at property 'description'  */
 

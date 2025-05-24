@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -39,7 +40,7 @@ class Hex extends Core {
     }
 }
 
-/* @@? 33:22 Error TypeError: size(s: int): void in Hex cannot override size(s: int): void in Core because overridden method is final.  */
-/* @@? 33:22 Error TypeError: Method size(s: int): void in Hex not overriding any method  */
-/* @@? 37:22 Error TypeError: size(): int in Hex cannot override size(): int in Core because overridden method is final.  */
-/* @@? 37:22 Error TypeError: Method size(): int in Hex not overriding any method  */
+/* @@? 34:22 Error TypeError: size(s: int): void in Hex cannot override size(s: int): void in Core because overridden method is final.  */
+/* @@? 34:22 Error TypeError: Method size(s: int): void in Hex not overriding any method  */
+/* @@? 38:22 Error TypeError: size(): int in Hex cannot override size(): int in Core because overridden method is final.  */
+/* @@? 38:22 Error TypeError: Method size(): int in Hex not overriding any method  */

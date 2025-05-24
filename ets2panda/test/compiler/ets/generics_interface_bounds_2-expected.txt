@@ -8,12 +8,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 16,
             "program": "generics_interface_bounds_2.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 18,
             "program": "generics_interface_bounds_2.ets"
           }
@@ -25,12 +25,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "generics_interface_bounds_2.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 15,
             "program": "generics_interface_bounds_2.ets"
           }
@@ -39,12 +39,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "generics_interface_bounds_2.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 10,
           "program": "generics_interface_bounds_2.ets"
         }
@@ -57,12 +57,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 45,
             "program": "generics_interface_bounds_2.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 47,
             "program": "generics_interface_bounds_2.ets"
           }
@@ -74,12 +74,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 11,
             "program": "generics_interface_bounds_2.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 12,
             "program": "generics_interface_bounds_2.ets"
           }
@@ -97,12 +97,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 13,
                   "program": "generics_interface_bounds_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 14,
                   "program": "generics_interface_bounds_2.ets"
                 }
@@ -110,12 +110,12 @@
             },
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 13,
                 "program": "generics_interface_bounds_2.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 15,
                 "program": "generics_interface_bounds_2.ets"
               }
@@ -129,12 +129,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 16,
                   "program": "generics_interface_bounds_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 17,
                   "program": "generics_interface_bounds_2.ets"
                 }
@@ -150,12 +150,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 26,
                       "program": "generics_interface_bounds_2.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 27,
                       "program": "generics_interface_bounds_2.ets"
                     }
@@ -163,12 +163,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 26,
                     "program": "generics_interface_bounds_2.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 28,
                     "program": "generics_interface_bounds_2.ets"
                   }
@@ -176,12 +176,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 26,
                   "program": "generics_interface_bounds_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 28,
                   "program": "generics_interface_bounds_2.ets"
                 }
@@ -189,12 +189,12 @@
             },
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 16,
                 "program": "generics_interface_bounds_2.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 28,
                 "program": "generics_interface_bounds_2.ets"
               }
@@ -208,12 +208,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 29,
                   "program": "generics_interface_bounds_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 30,
                   "program": "generics_interface_bounds_2.ets"
                 }
@@ -229,12 +229,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 39,
                       "program": "generics_interface_bounds_2.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 43,
                       "program": "generics_interface_bounds_2.ets"
                     }
@@ -242,12 +242,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 39,
                     "program": "generics_interface_bounds_2.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 44,
                     "program": "generics_interface_bounds_2.ets"
                   }
@@ -255,12 +255,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 39,
                   "program": "generics_interface_bounds_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 44,
                   "program": "generics_interface_bounds_2.ets"
                 }
@@ -268,12 +268,12 @@
             },
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 29,
                 "program": "generics_interface_bounds_2.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 44,
                 "program": "generics_interface_bounds_2.ets"
               }
@@ -282,12 +282,12 @@
         ],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 12,
             "program": "generics_interface_bounds_2.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 44,
             "program": "generics_interface_bounds_2.ets"
           }
@@ -295,12 +295,12 @@
       },
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 1,
           "program": "generics_interface_bounds_2.ets"
         },
         "end": {
-          "line": 18,
+          "line": 19,
           "column": 1,
           "program": "generics_interface_bounds_2.ets"
         }
@@ -576,7 +576,7 @@
       "program": "generics_interface_bounds_2.ets"
     },
     "end": {
-      "line": 18,
+      "line": 19,
       "column": 1,
       "program": "generics_interface_bounds_2.ets"
     }

@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "float_pont_format_4.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "float_pont_format_4.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "float_pont_format_4.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "float_pont_format_4.ets"
                     }
@@ -193,12 +193,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "float_pont_format_4.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "float_pont_format_4.ets"
                               }
@@ -212,12 +212,12 @@
                               "value": 0.5,
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 13,
                                   "program": "float_pont_format_4.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 15,
                                   "program": "float_pont_format_4.ets"
                                 }
@@ -228,12 +228,12 @@
                               "value": 1.5,
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 18,
                                   "program": "float_pont_format_4.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 21,
                                   "program": "float_pont_format_4.ets"
                                 }
@@ -241,12 +241,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 13,
                                 "program": "float_pont_format_4.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 21,
                                 "program": "float_pont_format_4.ets"
                               }
@@ -254,12 +254,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "float_pont_format_4.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 21,
                               "program": "float_pont_format_4.ets"
                             }
@@ -269,12 +269,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "float_pont_format_4.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 21,
                           "program": "float_pont_format_4.ets"
                         }
@@ -283,12 +283,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 17,
                       "program": "float_pont_format_4.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 2,
                       "program": "float_pont_format_4.ets"
                     }
@@ -296,12 +296,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "float_pont_format_4.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 2,
                     "program": "float_pont_format_4.ets"
                   }
@@ -309,12 +309,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "float_pont_format_4.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 2,
                   "program": "float_pont_format_4.ets"
                 }
@@ -324,12 +324,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "float_pont_format_4.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 2,
                 "program": "float_pont_format_4.ets"
               }
@@ -370,7 +370,7 @@
       "program": "float_pont_format_4.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "float_pont_format_4.ets"
     }

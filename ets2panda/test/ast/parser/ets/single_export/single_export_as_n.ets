@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,6 +18,6 @@ export a as A
 
 let a = 2;
 
-/* @@? 16:10 Error SyntaxError: Unexpected token 'as'. */
-/* @@? 16:13 Error SyntaxError: Unexpected token 'A'. */
-/* @@? 16:13 Error TypeError: Unresolved reference A */
+/* @@? 17:10 Error SyntaxError: Unexpected token 'as'. */
+/* @@? 17:13 Error SyntaxError: Unexpected token 'A'. */
+/* @@? 17:13 Error TypeError: Unresolved reference A */

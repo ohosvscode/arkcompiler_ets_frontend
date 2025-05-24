@@ -8,12 +8,12 @@
         "value": "./extdef",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 23,
             "program": "extusedef.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 33,
             "program": "extusedef.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "extusedef.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 16,
                 "program": "extusedef.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "extusedef.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 16,
                 "program": "extusedef.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 9,
               "program": "extusedef.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 16,
               "program": "extusedef.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "extusedef.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 33,
           "program": "extusedef.ets"
         }
@@ -220,12 +220,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "extusedef.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 14,
                   "program": "extusedef.ets"
                 }
@@ -246,12 +246,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "extusedef.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 14,
                       "program": "extusedef.ets"
                     }
@@ -274,12 +274,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 5,
                               "program": "extusedef.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 12,
                               "program": "extusedef.ets"
                             }
@@ -289,12 +289,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 5,
                             "program": "extusedef.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 14,
                             "program": "extusedef.ets"
                           }
@@ -302,12 +302,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "extusedef.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 15,
                           "program": "extusedef.ets"
                         }
@@ -316,12 +316,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 16,
                       "program": "extusedef.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "extusedef.ets"
                     }
@@ -329,12 +329,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "extusedef.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "extusedef.ets"
                   }
@@ -342,12 +342,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "extusedef.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "extusedef.ets"
                 }
@@ -357,12 +357,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "extusedef.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "extusedef.ets"
               }
@@ -403,7 +403,7 @@
       "program": "extusedef.ets"
     },
     "end": {
-      "line": 21,
+      "line": 22,
       "column": 1,
       "program": "extusedef.ets"
     }

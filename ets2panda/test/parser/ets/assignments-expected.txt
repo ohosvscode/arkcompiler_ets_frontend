@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "assignments.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 22,
               "program": "assignments.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "assignments.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "assignments.ets"
                 }
@@ -53,12 +53,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "assignments.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 11,
                   "program": "assignments.ets"
                 }
@@ -68,12 +68,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "assignments.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 11,
                 "program": "assignments.ets"
               }
@@ -87,12 +87,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "assignments.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 6,
                   "program": "assignments.ets"
                 }
@@ -108,12 +108,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "assignments.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 11,
                   "program": "assignments.ets"
                 }
@@ -123,12 +123,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "assignments.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 11,
                 "program": "assignments.ets"
               }
@@ -142,12 +142,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 13,
                   "program": "assignments.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 17,
                   "program": "assignments.ets"
                 }
@@ -168,12 +168,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 13,
                       "program": "assignments.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 17,
                       "program": "assignments.ets"
                     }
@@ -187,12 +187,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 21,
                       "program": "assignments.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 25,
                       "program": "assignments.ets"
                     }
@@ -212,12 +212,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -229,12 +229,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -244,12 +244,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -260,12 +260,12 @@
                           "value": 10,
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 18,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -273,12 +273,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -286,12 +286,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -308,12 +308,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -325,12 +325,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -340,12 +340,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -356,12 +356,12 @@
                           "value": 1,
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 19,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -369,12 +369,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -382,12 +382,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -404,12 +404,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -421,12 +421,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -436,12 +436,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -452,12 +452,12 @@
                           "value": 2,
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 19,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -465,12 +465,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -478,12 +478,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -500,12 +500,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -517,12 +517,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -532,12 +532,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -548,12 +548,12 @@
                           "value": 3,
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 19,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -561,12 +561,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -574,12 +574,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -596,12 +596,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -613,12 +613,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -628,12 +628,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -644,12 +644,12 @@
                           "value": 4,
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 19,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -657,12 +657,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -670,12 +670,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -692,12 +692,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -709,12 +709,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -724,12 +724,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -740,12 +740,12 @@
                           "value": 5,
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 19,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -753,12 +753,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -766,12 +766,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -788,12 +788,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -805,12 +805,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -820,12 +820,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -836,12 +836,12 @@
                           "value": 10,
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 18,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -849,12 +849,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 26,
+                            "line": 27,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -862,12 +862,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -884,12 +884,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -901,12 +901,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -916,12 +916,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -932,12 +932,12 @@
                           "value": 1,
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 20,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 21,
                               "program": "assignments.ets"
                             }
@@ -945,12 +945,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 21,
                             "program": "assignments.ets"
                           }
@@ -958,12 +958,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 27,
+                          "line": 28,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 22,
                           "program": "assignments.ets"
                         }
@@ -980,12 +980,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -997,12 +997,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -1012,12 +1012,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 28,
+                              "line": 29,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -1028,12 +1028,12 @@
                           "value": 2,
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 21,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 28,
+                              "line": 29,
                               "column": 22,
                               "program": "assignments.ets"
                             }
@@ -1041,12 +1041,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 28,
+                            "line": 29,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 28,
+                            "line": 29,
                             "column": 22,
                             "program": "assignments.ets"
                           }
@@ -1054,12 +1054,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 28,
+                          "line": 29,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 28,
+                          "line": 29,
                           "column": 23,
                           "program": "assignments.ets"
                         }
@@ -1076,12 +1076,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -1093,12 +1093,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -1108,12 +1108,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -1124,12 +1124,12 @@
                           "value": 3,
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 20,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 21,
                               "program": "assignments.ets"
                             }
@@ -1137,12 +1137,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 29,
+                            "line": 30,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 29,
+                            "line": 30,
                             "column": 21,
                             "program": "assignments.ets"
                           }
@@ -1150,12 +1150,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 22,
                           "program": "assignments.ets"
                         }
@@ -1172,12 +1172,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -1189,12 +1189,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -1204,12 +1204,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -1220,12 +1220,12 @@
                           "value": 10,
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 18,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -1233,12 +1233,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 30,
+                            "line": 31,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 30,
+                            "line": 31,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -1246,12 +1246,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -1268,12 +1268,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -1285,12 +1285,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -1300,12 +1300,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 31,
+                              "line": 32,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 31,
+                              "line": 32,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -1316,12 +1316,12 @@
                           "value": 2,
                           "loc": {
                             "start": {
-                              "line": 31,
+                              "line": 32,
                               "column": 19,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 31,
+                              "line": 32,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -1329,12 +1329,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 31,
+                            "line": 32,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 31,
+                            "line": 32,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -1342,12 +1342,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 31,
+                          "line": 32,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 31,
+                          "line": 32,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -1364,12 +1364,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -1381,12 +1381,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -1396,12 +1396,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 32,
+                              "line": 33,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 32,
+                              "line": 33,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -1412,12 +1412,12 @@
                           "value": 3,
                           "loc": {
                             "start": {
-                              "line": 32,
+                              "line": 33,
                               "column": 19,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 32,
+                              "line": 33,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -1425,12 +1425,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 32,
+                            "line": 33,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 32,
+                            "line": 33,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -1438,12 +1438,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 32,
+                          "line": 33,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -1460,12 +1460,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -1477,12 +1477,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -1492,12 +1492,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -1508,12 +1508,12 @@
                           "value": 4,
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 19,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 20,
                               "program": "assignments.ets"
                             }
@@ -1521,12 +1521,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 33,
+                            "line": 34,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 33,
+                            "line": 34,
                             "column": 20,
                             "program": "assignments.ets"
                           }
@@ -1534,12 +1534,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 34,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 34,
                           "column": 21,
                           "program": "assignments.ets"
                         }
@@ -1556,12 +1556,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 9,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 13,
                                 "program": "assignments.ets"
                               }
@@ -1573,12 +1573,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 14,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 15,
                                 "program": "assignments.ets"
                               }
@@ -1588,12 +1588,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 34,
+                              "line": 35,
                               "column": 9,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 34,
+                              "line": 35,
                               "column": 15,
                               "program": "assignments.ets"
                             }
@@ -1608,12 +1608,12 @@
                               "type": "ThisExpression",
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 18,
                                   "program": "assignments.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 22,
                                   "program": "assignments.ets"
                                 }
@@ -1625,12 +1625,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 23,
                                   "program": "assignments.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 24,
                                   "program": "assignments.ets"
                                 }
@@ -1640,12 +1640,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 18,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 24,
                                 "program": "assignments.ets"
                               }
@@ -1656,12 +1656,12 @@
                             "value": 10,
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 27,
                                 "program": "assignments.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 29,
                                 "program": "assignments.ets"
                               }
@@ -1669,12 +1669,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 34,
+                              "line": 35,
                               "column": 18,
                               "program": "assignments.ets"
                             },
                             "end": {
-                              "line": 34,
+                              "line": 35,
                               "column": 29,
                               "program": "assignments.ets"
                             }
@@ -1682,12 +1682,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 34,
+                            "line": 35,
                             "column": 9,
                             "program": "assignments.ets"
                           },
                           "end": {
-                            "line": 34,
+                            "line": 35,
                             "column": 29,
                             "program": "assignments.ets"
                           }
@@ -1695,12 +1695,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 34,
+                          "line": 35,
                           "column": 9,
                           "program": "assignments.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 35,
                           "column": 30,
                           "program": "assignments.ets"
                         }
@@ -1709,12 +1709,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 26,
                       "program": "assignments.ets"
                     },
                     "end": {
-                      "line": 35,
+                      "line": 36,
                       "column": 6,
                       "program": "assignments.ets"
                     }
@@ -1722,12 +1722,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 17,
                     "program": "assignments.ets"
                   },
                   "end": {
-                    "line": 35,
+                    "line": 36,
                     "column": 6,
                     "program": "assignments.ets"
                   }
@@ -1735,12 +1735,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 17,
                   "program": "assignments.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 6,
                   "program": "assignments.ets"
                 }
@@ -1750,12 +1750,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 5,
                 "program": "assignments.ets"
               },
               "end": {
-                "line": 35,
+                "line": 36,
                 "column": 6,
                 "program": "assignments.ets"
               }
@@ -1769,12 +1769,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 24,
                   "program": "assignments.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 24,
                   "program": "assignments.ets"
                 }
@@ -1794,12 +1794,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 24,
                       "program": "assignments.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 24,
                       "program": "assignments.ets"
                     }
@@ -1814,12 +1814,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 24,
                       "program": "assignments.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 24,
                       "program": "assignments.ets"
                     }
@@ -1827,12 +1827,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 24,
                     "program": "assignments.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 24,
                     "program": "assignments.ets"
                   }
@@ -1840,12 +1840,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 24,
                   "program": "assignments.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 24,
                   "program": "assignments.ets"
                 }
@@ -1869,12 +1869,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 23,
             "program": "assignments.ets"
           },
           "end": {
-            "line": 37,
+            "line": 38,
             "column": 1,
             "program": "assignments.ets"
           }
@@ -1882,12 +1882,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "assignments.ets"
         },
         "end": {
-          "line": 37,
+          "line": 38,
           "column": 1,
           "program": "assignments.ets"
         }
@@ -2163,7 +2163,7 @@
       "program": "assignments.ets"
     },
     "end": {
-      "line": 37,
+      "line": 38,
       "column": 1,
       "program": "assignments.ets"
     }

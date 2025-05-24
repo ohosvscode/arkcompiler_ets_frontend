@@ -244,12 +244,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "predefined_types.ets"
                 }
@@ -265,12 +265,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "predefined_types.ets"
                 }
@@ -280,12 +280,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "predefined_types.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 6,
                 "program": "predefined_types.ets"
               }
@@ -299,12 +299,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 6,
                   "program": "predefined_types.ets"
                 }
@@ -320,12 +320,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "predefined_types.ets"
                 }
@@ -335,12 +335,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "predefined_types.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 6,
                 "program": "predefined_types.ets"
               }
@@ -354,12 +354,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 5,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 6,
                   "program": "predefined_types.ets"
                 }
@@ -375,12 +375,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 8,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 11,
                   "program": "predefined_types.ets"
                 }
@@ -390,12 +390,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 5,
                 "program": "predefined_types.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 6,
                 "program": "predefined_types.ets"
               }
@@ -409,12 +409,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 5,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 6,
                   "program": "predefined_types.ets"
                 }
@@ -430,12 +430,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 8,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 12,
                   "program": "predefined_types.ets"
                 }
@@ -445,12 +445,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 5,
                 "program": "predefined_types.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 6,
                 "program": "predefined_types.ets"
               }
@@ -464,12 +464,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 5,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 6,
                   "program": "predefined_types.ets"
                 }
@@ -485,12 +485,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 8,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 13,
                   "program": "predefined_types.ets"
                 }
@@ -500,12 +500,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 5,
                 "program": "predefined_types.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 6,
                 "program": "predefined_types.ets"
               }
@@ -519,12 +519,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 5,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 6,
                   "program": "predefined_types.ets"
                 }
@@ -540,12 +540,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 8,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 14,
                   "program": "predefined_types.ets"
                 }
@@ -555,12 +555,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 5,
                 "program": "predefined_types.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 6,
                 "program": "predefined_types.ets"
               }
@@ -574,12 +574,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 5,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 6,
                   "program": "predefined_types.ets"
                 }
@@ -595,12 +595,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 8,
                   "program": "predefined_types.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 12,
                   "program": "predefined_types.ets"
                 }
@@ -610,12 +610,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 5,
                 "program": "predefined_types.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 6,
                 "program": "predefined_types.ets"
               }
@@ -656,7 +656,7 @@
       "program": "predefined_types.ets"
     },
     "end": {
-      "line": 27,
+      "line": 28,
       "column": 1,
       "program": "predefined_types.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@
 
 /* @@@ label Error SyntaxError: Unexpected token 'static'.  */
 /* @@@ label1 Error SyntaxError: Unexpected token '@'. */
-/* @@? 15:38 Error SyntaxError: Annotations can only be declared at the top level. */
+/* @@? 16:38 Error SyntaxError: Annotations can only be declared at the top level. */

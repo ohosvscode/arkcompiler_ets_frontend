@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ function main(): void {
     let d: FixedArray<char> = /* @@ label1 */null;
 }
 
-/* @@? 17:48 Error TypeError: Type 'null' cannot be assigned to type 'FixedArray<float>' */
-/* @@? 18:46 Error TypeError: Type 'null' cannot be assigned to type 'FixedArray<char>' */
+/* @@? 18:48 Error TypeError: Type 'null' cannot be assigned to type 'FixedArray<float>' */
+/* @@? 19:46 Error TypeError: Type 'null' cannot be assigned to type 'FixedArray<char>' */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,5 +17,5 @@
 import {/* @@ label */^} from /* @@ label1 */"./import_tests/modules/module"
 
 /* @@@ label Error SyntaxError: Unexpected token '^'. */
-/* @@? 16:26 Error TypeError: Unresolved reference from */
+/* @@? 17:26 Error TypeError: Unresolved reference from */
 /* @@@ label1 Error SyntaxError: Unexpected token './import_tests/modules/module'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,4 +25,4 @@ function main(): void {
     f(0);
 }
 
-/* @@? 18:14 Error TypeError: Switch case type 'undefined' is not comparable to discriminant type 'int' */
+/* @@? 19:14 Error TypeError: Switch case type 'undefined' is not comparable to discriminant type 'int' */

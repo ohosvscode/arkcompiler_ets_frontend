@@ -1,3 +1,4 @@
+"use static"
 /* @@ label2 */
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
@@ -22,6 +23,6 @@ enum Date {
     Day = /* @@ label1 */Date.now()
 }
 
+/* @@? 1:13 Error TypeError: Class 'Date' is already defined with different type.  */
 /* @@@ label Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type.  */
 /* @@@ label1 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type.  */
-/* @@@ label2 Error TypeError: Class 'Date' is already defined with different type.  */

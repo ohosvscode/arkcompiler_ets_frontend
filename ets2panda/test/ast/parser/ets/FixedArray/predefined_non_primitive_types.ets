@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -36,5 +37,5 @@ let s: String = "abc";
 let a: FixedArray<int> = new int[5];
 
 /* @@@ label Error TypeError: Variable 'non_prim_b' has already been declared.  */
-/* @@? 27:31 Error TypeError: Cannot find type 'Bool'. */
-/* @@? 27:38 Error TypeError: Type 'boolean' cannot be assigned to type 'Byte' */
+/* @@? 28:31 Error TypeError: Cannot find type 'Bool'. */
+/* @@? 28:38 Error TypeError: Type 'boolean' cannot be assigned to type 'Byte' */

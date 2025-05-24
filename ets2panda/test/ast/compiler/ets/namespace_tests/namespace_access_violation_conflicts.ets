@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ namespace ConflictedSpace {
     }
 }
 
-/* @@? 19:22 Error TypeError: Variable 'InnerSpace' has already been declared. */
-/* @@? 19:22 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 20:22 Error TypeError: Variable 'InnerSpace' has already been declared. */
+/* @@? 20:22 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,6 +19,6 @@ function func(fn:(x:int)=>void) {
 }
 func(x)=>console.log(1))
 
-/* @@? 19:8 Error SyntaxError: Unexpected token '=>'. */
-/* @@? 19:8 Error SyntaxError: Unexpected token. */
-/* @@? 19:24 Error SyntaxError: Unexpected token ')'. */
+/* @@? 20:8 Error SyntaxError: Unexpected token '=>'. */
+/* @@? 20:8 Error SyntaxError: Unexpected token. */
+/* @@? 20:24 Error SyntaxError: Unexpected token ')'. */

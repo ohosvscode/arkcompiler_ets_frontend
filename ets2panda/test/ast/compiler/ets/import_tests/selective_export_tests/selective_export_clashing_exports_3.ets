@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,4 +22,4 @@ export {
   msg as foo
 }
 
-/* @@? 21:10 Error SyntaxError: The given name 'foo' is already used in another export.  */
+/* @@? 22:10 Error SyntaxError: The given name 'foo' is already used in another export.  */

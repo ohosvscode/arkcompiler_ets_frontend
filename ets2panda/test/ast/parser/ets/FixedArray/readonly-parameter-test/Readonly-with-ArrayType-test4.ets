@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ function foo (x: Readonly<FixedArray<int>>) {
     let x1 : FixedArray<int>
     x1 = /* @@ label */x
 }
-/* @@? 19:24 Error TypeError: Type 'readonly FixedArray<int>' cannot be assigned to type 'FixedArray<int>' */
+/* @@? 20:24 Error TypeError: Type 'readonly FixedArray<int>' cannot be assigned to type 'FixedArray<int>' */

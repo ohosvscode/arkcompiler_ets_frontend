@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -83,16 +84,16 @@ function foo6<T>() {
     new [T|Object][2]
 }
 
-/* @@? 18:5 Error TypeError: Cannot use array creation expression with type parameter.  */
-/* @@? 22:5 Error TypeError: Cannot use array creation expression with type parameter.  */
+/* @@? 19:5 Error TypeError: Cannot use array creation expression with type parameter.  */
 /* @@? 23:5 Error TypeError: Cannot use array creation expression with type parameter.  */
-/* @@? 31:5 Error TypeError: Cannot use array creation expression with type parameter.  */
-/* @@? 35:5 Error TypeError: Cannot use array creation expression with type parameter.  */
-/* @@? 41:5 Error TypeError: Cannot use array creation expression with type parameter.  */
+/* @@? 24:5 Error TypeError: Cannot use array creation expression with type parameter.  */
+/* @@? 32:5 Error TypeError: Cannot use array creation expression with type parameter.  */
+/* @@? 36:5 Error TypeError: Cannot use array creation expression with type parameter.  */
 /* @@? 42:5 Error TypeError: Cannot use array creation expression with type parameter.  */
-/* @@? 64:9 Error TypeError: Cannot use array creation expression with type parameter.  */
-/* @@? 70:5 Error TypeError: Cannot use array creation expression with type parameter.  */
-/* @@? 76:9 Error TypeError: Cannot use array creation expression with non-constructable element type which is non-assignable from undefined.  */
+/* @@? 43:5 Error TypeError: Cannot use array creation expression with type parameter.  */
+/* @@? 65:9 Error TypeError: Cannot use array creation expression with type parameter.  */
+/* @@? 71:5 Error TypeError: Cannot use array creation expression with type parameter.  */
 /* @@? 77:9 Error TypeError: Cannot use array creation expression with non-constructable element type which is non-assignable from undefined.  */
-/* @@? 82:5 Error TypeError: Cannot use array creation expression with non-constructable element type which is non-assignable from undefined.  */
+/* @@? 78:9 Error TypeError: Cannot use array creation expression with non-constructable element type which is non-assignable from undefined.  */
 /* @@? 83:5 Error TypeError: Cannot use array creation expression with non-constructable element type which is non-assignable from undefined.  */
+/* @@? 84:5 Error TypeError: Cannot use array creation expression with non-constructable element type which is non-assignable from undefined.  */

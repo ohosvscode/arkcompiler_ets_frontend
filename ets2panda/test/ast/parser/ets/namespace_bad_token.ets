@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@ declare namespace uiObserver {
     function on(options: { a: number }, callback: ): void;
 }
   
-/* @@? 17:26 Error SyntaxError: Invalid Type. */
-/* @@? 17:51 Error SyntaxError: Invalid Type. */
+/* @@? 18:26 Error SyntaxError: Invalid Type. */
+/* @@? 18:51 Error SyntaxError: Invalid Type. */

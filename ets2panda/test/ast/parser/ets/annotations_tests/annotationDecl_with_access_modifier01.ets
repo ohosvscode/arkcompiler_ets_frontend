@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,6 +17,6 @@ public @interface MyAnno {
     testProperty1: string
 }
 
-/* @@? 15:1 Error SyntaxError: Annotation declaration can not have access modifier. */
-/* @@? 15:1 Error SyntaxError: Unexpected token 'public'. */
-/* @@? 15:8 Error SyntaxError: Unexpected token '@'. */
+/* @@? 16:1 Error SyntaxError: Annotation declaration can not have access modifier. */
+/* @@? 16:1 Error SyntaxError: Unexpected token 'public'. */
+/* @@? 16:8 Error SyntaxError: Unexpected token '@'. */

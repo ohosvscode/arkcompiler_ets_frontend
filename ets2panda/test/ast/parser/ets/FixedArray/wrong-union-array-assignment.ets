@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,4 +25,4 @@ function main()
     array = /* @@ label */new Bad();
 }
 
-/* @@? 24:27 Error TypeError: Type 'Bad' cannot be assigned to type 'Array<Int|Double|String>' */
+/* @@? 25:27 Error TypeError: Type 'Bad' cannot be assigned to type 'Array<Int|Double|String>' */

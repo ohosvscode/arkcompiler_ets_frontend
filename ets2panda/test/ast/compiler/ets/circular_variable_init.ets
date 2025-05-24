@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -43,11 +44,11 @@ function main() {
     let maind = mainc;
 }
 
-/* @@? 18:12 Error TypeError: Circular dependency detected for identifier: b */
-/* @@? 23:19 Error TypeError: Circular dependency detected for identifier: b */
-/* @@? 31:15 Error TypeError: Unresolved reference globalb */
-/* @@? 33:5 Error TypeError: Circular dependency detected for identifier: globalc */
-/* @@? 37:7 Error TypeError: Circular dependency detected for identifier: constb */
-/* @@? 40:17 Error TypeError: Unresolved reference mainb */
-/* @@? 42:17 Error TypeError: Variable 'maind' is accessed before it's initialization. */
-/* @@? 43:9 Error TypeError: Circular dependency detected for identifier: maind */
+/* @@? 19:12 Error TypeError: Circular dependency detected for identifier: b */
+/* @@? 24:19 Error TypeError: Circular dependency detected for identifier: b */
+/* @@? 32:15 Error TypeError: Unresolved reference globalb */
+/* @@? 34:5 Error TypeError: Circular dependency detected for identifier: globalc */
+/* @@? 38:7 Error TypeError: Circular dependency detected for identifier: constb */
+/* @@? 41:17 Error TypeError: Unresolved reference mainb */
+/* @@? 43:17 Error TypeError: Variable 'maind' is accessed before it's initialization. */
+/* @@? 44:9 Error TypeError: Circular dependency detected for identifier: maind */

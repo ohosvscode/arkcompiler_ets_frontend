@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "catchParamScope.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 16,
                   "program": "catchParamScope.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "catchParamScope.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 16,
                       "program": "catchParamScope.ets"
                     }
@@ -194,12 +194,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 24,
                                 "program": "catchParamScope.ets"
                               },
                               "end": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 30,
                                 "program": "catchParamScope.ets"
                               }
@@ -207,12 +207,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 24,
                               "program": "catchParamScope.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 31,
                               "program": "catchParamScope.ets"
                             }
@@ -220,12 +220,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 24,
                             "program": "catchParamScope.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 31,
                             "program": "catchParamScope.ets"
                           }
@@ -234,12 +234,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 17,
                           "program": "catchParamScope.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 31,
                           "program": "catchParamScope.ets"
                         }
@@ -247,12 +247,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 17,
                         "program": "catchParamScope.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 31,
                         "program": "catchParamScope.ets"
                       }
@@ -263,12 +263,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 33,
                       "program": "catchParamScope.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 37,
                       "program": "catchParamScope.ets"
                     }
@@ -279,12 +279,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 38,
                       "program": "catchParamScope.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 2,
                       "program": "catchParamScope.ets"
                     }
@@ -292,12 +292,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "catchParamScope.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 2,
                     "program": "catchParamScope.ets"
                   }
@@ -305,12 +305,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "catchParamScope.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 2,
                   "program": "catchParamScope.ets"
                 }
@@ -320,12 +320,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "catchParamScope.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 2,
                 "program": "catchParamScope.ets"
               }
@@ -339,12 +339,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "catchParamScope.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 14,
                   "program": "catchParamScope.ets"
                 }
@@ -365,12 +365,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "catchParamScope.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 14,
                       "program": "catchParamScope.ets"
                     }
@@ -384,12 +384,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 18,
                       "program": "catchParamScope.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 22,
                       "program": "catchParamScope.ets"
                     }
@@ -413,12 +413,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 19,
                                     "program": "catchParamScope.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 23,
                                     "program": "catchParamScope.ets"
                                   }
@@ -426,12 +426,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 13,
                                   "program": "catchParamScope.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 23,
                                   "program": "catchParamScope.ets"
                                 }
@@ -440,12 +440,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 9,
                                 "program": "catchParamScope.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 11,
                                 "program": "catchParamScope.ets"
                               }
@@ -464,12 +464,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 30,
                                     "program": "catchParamScope.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 34,
                                     "program": "catchParamScope.ets"
                                   }
@@ -485,12 +485,12 @@
                                       "statements": [],
                                       "loc": {
                                         "start": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 13,
                                           "program": "catchParamScope.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 10,
                                           "program": "catchParamScope.ets"
                                         }
@@ -512,12 +512,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 13,
                                                       "program": "catchParamScope.ets"
                                                     },
                                                     "end": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 19,
                                                       "program": "catchParamScope.ets"
                                                     }
@@ -530,12 +530,12 @@
                                                     "decorators": [],
                                                     "loc": {
                                                       "start": {
-                                                        "line": 23,
+                                                        "line": 24,
                                                         "column": 20,
                                                         "program": "catchParamScope.ets"
                                                       },
                                                       "end": {
-                                                        "line": 23,
+                                                        "line": 24,
                                                         "column": 25,
                                                         "program": "catchParamScope.ets"
                                                       }
@@ -545,12 +545,12 @@
                                                 "optional": false,
                                                 "loc": {
                                                   "start": {
-                                                    "line": 23,
+                                                    "line": 24,
                                                     "column": 13,
                                                     "program": "catchParamScope.ets"
                                                   },
                                                   "end": {
-                                                    "line": 23,
+                                                    "line": 24,
                                                     "column": 26,
                                                     "program": "catchParamScope.ets"
                                                   }
@@ -558,12 +558,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 13,
                                                   "program": "catchParamScope.ets"
                                                 },
                                                 "end": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 27,
                                                   "program": "catchParamScope.ets"
                                                 }
@@ -572,12 +572,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 36,
                                               "program": "catchParamScope.ets"
                                             },
                                             "end": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 10,
                                               "program": "catchParamScope.ets"
                                             }
@@ -596,12 +596,12 @@
                                                 "decorators": [],
                                                 "loc": {
                                                   "start": {
-                                                    "line": 22,
+                                                    "line": 23,
                                                     "column": 25,
                                                     "program": "catchParamScope.ets"
                                                   },
                                                   "end": {
-                                                    "line": 22,
+                                                    "line": 23,
                                                     "column": 34,
                                                     "program": "catchParamScope.ets"
                                                   }
@@ -609,12 +609,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 25,
                                                   "program": "catchParamScope.ets"
                                                 },
                                                 "end": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 35,
                                                   "program": "catchParamScope.ets"
                                                 }
@@ -622,12 +622,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 25,
                                                 "program": "catchParamScope.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 35,
                                                 "program": "catchParamScope.ets"
                                               }
@@ -636,12 +636,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 18,
                                               "program": "catchParamScope.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 23,
                                               "program": "catchParamScope.ets"
                                             }
@@ -649,12 +649,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 11,
                                             "program": "catchParamScope.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 10,
                                             "program": "catchParamScope.ets"
                                           }
@@ -664,12 +664,12 @@
                                     "finalizer": null,
                                     "loc": {
                                       "start": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 9,
                                         "program": "catchParamScope.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 10,
                                         "program": "catchParamScope.ets"
                                       }
@@ -678,12 +678,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 38,
                                     "program": "catchParamScope.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 6,
                                     "program": "catchParamScope.ets"
                                   }
@@ -691,12 +691,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 26,
                                   "program": "catchParamScope.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 6,
                                   "program": "catchParamScope.ets"
                                 }
@@ -704,12 +704,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 26,
                                 "program": "catchParamScope.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 6,
                                 "program": "catchParamScope.ets"
                               }
@@ -717,12 +717,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 9,
                               "program": "catchParamScope.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 6,
                               "program": "catchParamScope.ets"
                             }
@@ -732,12 +732,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 5,
                           "program": "catchParamScope.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 6,
                           "program": "catchParamScope.ets"
                         }
@@ -746,12 +746,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 23,
                       "program": "catchParamScope.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 2,
                       "program": "catchParamScope.ets"
                     }
@@ -759,12 +759,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 10,
                     "program": "catchParamScope.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 2,
                     "program": "catchParamScope.ets"
                   }
@@ -772,12 +772,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "catchParamScope.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 2,
                   "program": "catchParamScope.ets"
                 }
@@ -787,12 +787,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 1,
                 "program": "catchParamScope.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 2,
                 "program": "catchParamScope.ets"
               }
@@ -833,7 +833,7 @@
       "program": "catchParamScope.ets"
     },
     "end": {
-      "line": 27,
+      "line": 28,
       "column": 1,
       "program": "catchParamScope.ets"
     }

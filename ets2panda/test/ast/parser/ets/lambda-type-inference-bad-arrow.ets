@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,7 +21,7 @@ function main(): void {
     foo((x(() => {
 }
 
-/* @@? 20:10 Error TypeError: Unresolved reference x */
-/* @@? 27:1 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 27:1 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? 27:1 Error SyntaxError: Expected '}', got 'end of stream'. */
+/* @@? 21:10 Error TypeError: Unresolved reference x */
+/* @@? 28:1 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 28:1 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 28:1 Error SyntaxError: Expected '}', got 'end of stream'. */

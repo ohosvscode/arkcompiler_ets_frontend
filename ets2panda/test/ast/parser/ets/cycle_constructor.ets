@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,7 +30,7 @@ class B extends A {
     }
 }
 
-/* @@? 28:9 Error TypeError: Expected 0 arguments, got 1. */
-/* @@? 28:9 Error TypeError: No matching call signature for cycle_constructor.B(int)  */
-/* @@? 28:9 Error TypeError: No matching call signature for constructor  */
-/* @@? 28:14 Error TypeError: Using super is not allowed in constructor  */
+/* @@? 29:9 Error TypeError: Expected 0 arguments, got 1. */
+/* @@? 29:9 Error TypeError: No matching call signature for cycle_constructor.B(int)  */
+/* @@? 29:9 Error TypeError: No matching call signature for constructor  */
+/* @@? 29:14 Error TypeError: Using super is not allowed in constructor  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ namespace X {
 }
 
 
-/* @@? 19:12 Error SyntaxError: Export declarations are not permitted in a namespace.  */
+/* @@? 20:12 Error SyntaxError: Export declarations are not permitted in a namespace.  */

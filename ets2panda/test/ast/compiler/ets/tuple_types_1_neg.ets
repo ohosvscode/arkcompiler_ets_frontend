@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ function main(): void {
     const array: (number|boolean) [] = tuple
 }
 
-/* @@? 18:40 Error TypeError: Type '[double, double, boolean]' cannot be assigned to type 'Array<Double|Boolean>' */
+/* @@? 19:40 Error TypeError: Type '[double, double, boolean]' cannot be assigned to type 'Array<Double|Boolean>' */

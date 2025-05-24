@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ function foo<U, T = U>(func: (arg1:T, args2:U)=>U){}
 foo((arg1, args2:number)=>{return new Object()})
 
 
-/* @@? 17:35 Error TypeError: Type 'Object' is not compatible with the enclosing method's return type 'Double' */
+/* @@? 18:35 Error TypeError: Type 'Object' is not compatible with the enclosing method's return type 'Double' */

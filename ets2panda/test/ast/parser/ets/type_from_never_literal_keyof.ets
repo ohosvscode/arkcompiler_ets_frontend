@@ -1,3 +1,4 @@
+"use static"
   /*
    * Copyright (c) 2025 Huawei Device Co., Ltd.
    * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,6 +20,6 @@
    let keyOfType = Type.from<keyofType>();
  }
 
-  /* @@? 16:20 Error TypeError: Unable to resolve type. */
-  /* @@? 17:22 Error TypeError: Acquiring types for string literal types is not supported. */
-  /* @@? 19:20 Error TypeError: Unable to resolve type. */
+  /* @@? 17:20 Error TypeError: Unable to resolve type. */
+  /* @@? 18:22 Error TypeError: Acquiring types for string literal types is not supported. */
+  /* @@? 20:20 Error TypeError: Unable to resolve type. */

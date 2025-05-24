@@ -8,12 +8,12 @@
         "value": "std/concurrency",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 22,
             "program": "promiseCasting.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 39,
             "program": "promiseCasting.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "promiseCasting.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 15,
                 "program": "promiseCasting.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "promiseCasting.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 15,
                 "program": "promiseCasting.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 9,
               "program": "promiseCasting.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 15,
               "program": "promiseCasting.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "promiseCasting.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 39,
           "program": "promiseCasting.ets"
         }
@@ -90,12 +90,12 @@
         "value": "std/core",
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 19,
             "program": "promiseCasting.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 29,
             "program": "promiseCasting.ets"
           }
@@ -110,12 +110,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 9,
                 "program": "promiseCasting.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 12,
                 "program": "promiseCasting.ets"
               }
@@ -127,12 +127,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 9,
                 "program": "promiseCasting.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 12,
                 "program": "promiseCasting.ets"
               }
@@ -140,12 +140,12 @@
           },
           "loc": {
             "start": {
-              "line": 17,
+              "line": 18,
               "column": 9,
               "program": "promiseCasting.ets"
             },
             "end": {
-              "line": 17,
+              "line": 18,
               "column": 12,
               "program": "promiseCasting.ets"
             }
@@ -154,12 +154,12 @@
       ],
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 1,
           "program": "promiseCasting.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 29,
           "program": "promiseCasting.ets"
         }
@@ -173,12 +173,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 6,
             "program": "promiseCasting.ets"
           },
           "end": {
-            "line": 19,
+            "line": 20,
             "column": 8,
             "program": "promiseCasting.ets"
           }
@@ -196,12 +196,12 @@
                 "type": "ETSPrimitiveType",
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 15,
                     "program": "promiseCasting.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 18,
                     "program": "promiseCasting.ets"
                   }
@@ -210,12 +210,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 12,
                   "program": "promiseCasting.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 18,
                   "program": "promiseCasting.ets"
                 }
@@ -223,12 +223,12 @@
             },
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 12,
                 "program": "promiseCasting.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 18,
                 "program": "promiseCasting.ets"
               }
@@ -239,12 +239,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 19,
+              "line": 20,
               "column": 23,
               "program": "promiseCasting.ets"
             },
             "end": {
-              "line": 19,
+              "line": 20,
               "column": 26,
               "program": "promiseCasting.ets"
             }
@@ -252,12 +252,12 @@
         },
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 11,
             "program": "promiseCasting.ets"
           },
           "end": {
-            "line": 19,
+            "line": 20,
             "column": 26,
             "program": "promiseCasting.ets"
           }
@@ -265,12 +265,12 @@
       },
       "loc": {
         "start": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "promiseCasting.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 27,
           "program": "promiseCasting.ets"
         }
@@ -362,12 +362,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 5,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 7,
                               "program": "promiseCasting.ets"
                             }
@@ -378,12 +378,12 @@
                           "elements": [],
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 16,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 18,
                               "program": "promiseCasting.ets"
                             }
@@ -391,12 +391,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 5,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 18,
                             "program": "promiseCasting.ets"
                           }
@@ -404,12 +404,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 5,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 18,
                           "program": "promiseCasting.ets"
                         }
@@ -478,12 +478,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 5,
                   "program": "promiseCasting.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 7,
                   "program": "promiseCasting.ets"
                 }
@@ -511,7 +511,7 @@
                     },
                     "end": {
                       "line": 1,
-                      "column": 3,
+                      "column": 6,
                       "program": "promiseCasting.ets"
                     }
                   }
@@ -530,12 +530,12 @@
                           "loc": {
                             "start": {
                               "line": 1,
-                              "column": 3,
+                              "column": 7,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
                               "line": 1,
-                              "column": 3,
+                              "column": 9,
                               "program": "promiseCasting.ets"
                             }
                           }
@@ -543,12 +543,12 @@
                         "loc": {
                           "start": {
                             "line": 1,
-                            "column": 3,
+                            "column": 7,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
                             "line": 1,
-                            "column": 3,
+                            "column": 10,
                             "program": "promiseCasting.ets"
                           }
                         }
@@ -556,12 +556,12 @@
                       "loc": {
                         "start": {
                           "line": 1,
-                          "column": 3,
+                          "column": 7,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
                           "line": 1,
-                          "column": 3,
+                          "column": 10,
                           "program": "promiseCasting.ets"
                         }
                       }
@@ -570,12 +570,12 @@
                   "loc": {
                     "start": {
                       "line": 1,
-                      "column": 3,
+                      "column": 6,
                       "program": "promiseCasting.ets"
                     },
                     "end": {
                       "line": 1,
-                      "column": 3,
+                      "column": 10,
                       "program": "promiseCasting.ets"
                     }
                   }
@@ -588,19 +588,19 @@
                   },
                   "end": {
                     "line": 1,
-                    "column": 3,
+                    "column": 10,
                     "program": "promiseCasting.ets"
                   }
                 }
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 11,
                   "program": "promiseCasting.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 13,
                   "program": "promiseCasting.ets"
                 }
@@ -610,12 +610,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 5,
                 "program": "promiseCasting.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 18,
                 "program": "promiseCasting.ets"
               }
@@ -629,12 +629,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "promiseCasting.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 13,
                   "program": "promiseCasting.ets"
                 }
@@ -655,12 +655,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 10,
                       "program": "promiseCasting.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 13,
                       "program": "promiseCasting.ets"
                     }
@@ -679,12 +679,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 17,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 20,
                             "program": "promiseCasting.ets"
                           }
@@ -693,12 +693,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 14,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 20,
                           "program": "promiseCasting.ets"
                         }
@@ -706,12 +706,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 14,
                         "program": "promiseCasting.ets"
                       },
                       "end": {
-                        "line": 23,
+                        "line": 24,
                         "column": 20,
                         "program": "promiseCasting.ets"
                       }
@@ -728,12 +728,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 23,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 25,
                           "program": "promiseCasting.ets"
                         }
@@ -741,12 +741,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 23,
                         "program": "promiseCasting.ets"
                       },
                       "end": {
-                        "line": 23,
+                        "line": 24,
                         "column": 27,
                         "program": "promiseCasting.ets"
                       }
@@ -754,12 +754,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 23,
                       "program": "promiseCasting.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 27,
                       "program": "promiseCasting.ets"
                     }
@@ -778,12 +778,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 12,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 14,
                               "program": "promiseCasting.ets"
                             }
@@ -795,12 +795,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 15,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 16,
                               "program": "promiseCasting.ets"
                             }
@@ -810,12 +810,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 12,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 17,
                             "program": "promiseCasting.ets"
                           }
@@ -823,12 +823,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 17,
                           "program": "promiseCasting.ets"
                         }
@@ -837,12 +837,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 26,
                       "program": "promiseCasting.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 2,
                       "program": "promiseCasting.ets"
                     }
@@ -850,12 +850,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 10,
                     "program": "promiseCasting.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 2,
                     "program": "promiseCasting.ets"
                   }
@@ -863,12 +863,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "promiseCasting.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 2,
                   "program": "promiseCasting.ets"
                 }
@@ -878,12 +878,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 1,
                 "program": "promiseCasting.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 2,
                 "program": "promiseCasting.ets"
               }
@@ -897,12 +897,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 28,
                   "column": 10,
                   "program": "promiseCasting.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 14,
                   "program": "promiseCasting.ets"
                 }
@@ -923,12 +923,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 27,
+                      "line": 28,
                       "column": 10,
                       "program": "promiseCasting.ets"
                     },
                     "end": {
-                      "line": 27,
+                      "line": 28,
                       "column": 14,
                       "program": "promiseCasting.ets"
                     }
@@ -952,12 +952,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 5,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 28,
+                              "line": 29,
                               "column": 7,
                               "program": "promiseCasting.ets"
                             }
@@ -984,12 +984,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 29,
+                                            "line": 30,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 29,
+                                            "line": 30,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -998,12 +998,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -1011,12 +1011,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 29,
+                                        "line": 30,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 29,
+                                        "line": 30,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -1027,12 +1027,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -1052,12 +1052,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1068,12 +1068,12 @@
                                           "value": 1,
                                           "loc": {
                                             "start": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1081,12 +1081,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 29,
+                                            "line": 30,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 29,
+                                            "line": 30,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1121,12 +1121,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -1134,12 +1134,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -1163,12 +1163,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 30,
+                                            "line": 31,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 30,
+                                            "line": 31,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1177,12 +1177,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 30,
+                                          "line": 31,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 30,
+                                          "line": 31,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -1190,12 +1190,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 30,
+                                        "line": 31,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 30,
+                                        "line": 31,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -1206,12 +1206,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -1231,12 +1231,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1247,12 +1247,12 @@
                                           "value": 2,
                                           "loc": {
                                             "start": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1260,12 +1260,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 30,
+                                            "line": 31,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 30,
+                                            "line": 31,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1300,12 +1300,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -1313,12 +1313,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -1342,12 +1342,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 31,
+                                            "line": 32,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 31,
+                                            "line": 32,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1356,12 +1356,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -1369,12 +1369,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -1385,12 +1385,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -1410,12 +1410,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 31,
+                                              "line": 32,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 31,
+                                              "line": 32,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1426,12 +1426,12 @@
                                           "value": 3,
                                           "loc": {
                                             "start": {
-                                              "line": 31,
+                                              "line": 32,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 31,
+                                              "line": 32,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1439,12 +1439,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 31,
+                                            "line": 32,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 31,
+                                            "line": 32,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1479,12 +1479,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -1492,12 +1492,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -1521,12 +1521,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 32,
+                                            "line": 33,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 32,
+                                            "line": 33,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1535,12 +1535,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 32,
+                                          "line": 33,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 32,
+                                          "line": 33,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -1548,12 +1548,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 32,
+                                        "line": 33,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 32,
+                                        "line": 33,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -1564,12 +1564,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -1589,12 +1589,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1605,12 +1605,12 @@
                                           "value": 4,
                                           "loc": {
                                             "start": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1618,12 +1618,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 32,
+                                            "line": 33,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 32,
+                                            "line": 33,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1658,12 +1658,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -1671,12 +1671,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -1700,12 +1700,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 33,
+                                            "line": 34,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 33,
+                                            "line": 34,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1714,12 +1714,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 33,
+                                          "line": 34,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 33,
+                                          "line": 34,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -1727,12 +1727,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -1743,12 +1743,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 33,
+                                      "line": 34,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 33,
+                                      "line": 34,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -1768,12 +1768,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 33,
+                                              "line": 34,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 33,
+                                              "line": 34,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1784,12 +1784,12 @@
                                           "value": 5,
                                           "loc": {
                                             "start": {
-                                              "line": 33,
+                                              "line": 34,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 33,
+                                              "line": 34,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1797,12 +1797,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 33,
+                                            "line": 34,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 33,
+                                            "line": 34,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1837,12 +1837,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -1850,12 +1850,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -1879,12 +1879,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -1893,12 +1893,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -1906,12 +1906,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 34,
+                                        "line": 35,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 34,
+                                        "line": 35,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -1922,12 +1922,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 34,
+                                      "line": 35,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 34,
+                                      "line": 35,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -1947,12 +1947,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1963,12 +1963,12 @@
                                           "value": 6,
                                           "loc": {
                                             "start": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -1976,12 +1976,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2016,12 +2016,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 34,
+                                    "line": 35,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 34,
+                                    "line": 35,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -2029,12 +2029,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -2058,12 +2058,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 35,
+                                            "line": 36,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 35,
+                                            "line": 36,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2072,12 +2072,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 35,
+                                          "line": 36,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 35,
+                                          "line": 36,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -2085,12 +2085,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 35,
+                                        "line": 36,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 35,
+                                        "line": 36,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -2101,12 +2101,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 35,
+                                      "line": 36,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 35,
+                                      "line": 36,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -2126,12 +2126,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 35,
+                                              "line": 36,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 35,
+                                              "line": 36,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -2142,12 +2142,12 @@
                                           "value": 7,
                                           "loc": {
                                             "start": {
-                                              "line": 35,
+                                              "line": 36,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 35,
+                                              "line": 36,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -2155,12 +2155,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 35,
+                                            "line": 36,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 35,
+                                            "line": 36,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2195,12 +2195,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 35,
+                                    "line": 36,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 35,
+                                    "line": 36,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -2208,12 +2208,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 35,
+                                  "line": 36,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 35,
+                                  "line": 36,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -2237,12 +2237,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 36,
+                                            "line": 37,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 36,
+                                            "line": 37,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2251,12 +2251,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 36,
+                                          "line": 37,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 36,
+                                          "line": 37,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -2264,12 +2264,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 36,
+                                        "line": 37,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 36,
+                                        "line": 37,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -2280,12 +2280,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -2305,12 +2305,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 36,
+                                              "line": 37,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 36,
+                                              "line": 37,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -2321,12 +2321,12 @@
                                           "value": 8,
                                           "loc": {
                                             "start": {
-                                              "line": 36,
+                                              "line": 37,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 36,
+                                              "line": 37,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -2334,12 +2334,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 36,
+                                            "line": 37,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 36,
+                                            "line": 37,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2374,12 +2374,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 36,
+                                    "line": 37,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 36,
+                                    "line": 37,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -2387,12 +2387,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -2416,12 +2416,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 37,
+                                            "line": 38,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 37,
+                                            "line": 38,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2430,12 +2430,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 37,
+                                          "line": 38,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 37,
+                                          "line": 38,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -2443,12 +2443,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 37,
+                                        "line": 38,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 37,
+                                        "line": 38,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -2459,12 +2459,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 37,
+                                      "line": 38,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 37,
+                                      "line": 38,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -2484,12 +2484,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 37,
+                                              "line": 38,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 37,
+                                              "line": 38,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -2500,12 +2500,12 @@
                                           "value": 9,
                                           "loc": {
                                             "start": {
-                                              "line": 37,
+                                              "line": 38,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 37,
+                                              "line": 38,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -2513,12 +2513,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 37,
+                                            "line": 38,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 37,
+                                            "line": 38,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2553,12 +2553,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 37,
+                                    "line": 38,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 37,
+                                    "line": 38,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -2566,12 +2566,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 37,
+                                  "line": 38,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 37,
+                                  "line": 38,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -2595,12 +2595,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 38,
+                                            "line": 39,
                                             "column": 13,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 38,
+                                            "line": 39,
                                             "column": 16,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2609,12 +2609,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 38,
+                                          "line": 39,
                                           "column": 10,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 38,
+                                          "line": 39,
                                           "column": 16,
                                           "program": "promiseCasting.ets"
                                         }
@@ -2622,12 +2622,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 38,
+                                        "line": 39,
                                         "column": 10,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 38,
+                                        "line": 39,
                                         "column": 16,
                                         "program": "promiseCasting.ets"
                                       }
@@ -2638,12 +2638,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 38,
+                                      "line": 39,
                                       "column": 19,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 38,
+                                      "line": 39,
                                       "column": 22,
                                       "program": "promiseCasting.ets"
                                     }
@@ -2663,12 +2663,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 38,
+                                              "line": 39,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 38,
+                                              "line": 39,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             }
@@ -2679,12 +2679,12 @@
                                           "value": 0,
                                           "loc": {
                                             "start": {
-                                              "line": 38,
+                                              "line": 39,
                                               "column": 30,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 38,
+                                              "line": 39,
                                               "column": 31,
                                               "program": "promiseCasting.ets"
                                             }
@@ -2692,12 +2692,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 38,
+                                            "line": 39,
                                             "column": 26,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 38,
+                                            "line": 39,
                                             "column": 31,
                                             "program": "promiseCasting.ets"
                                           }
@@ -2732,12 +2732,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 38,
+                                    "line": 39,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 38,
+                                    "line": 39,
                                     "column": 31,
                                     "program": "promiseCasting.ets"
                                   }
@@ -2745,12 +2745,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 31,
                                   "program": "promiseCasting.ets"
                                 }
@@ -2759,12 +2759,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 10,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 39,
+                              "line": 40,
                               "column": 6,
                               "program": "promiseCasting.ets"
                             }
@@ -2772,12 +2772,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 28,
+                            "line": 29,
                             "column": 5,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 39,
+                            "line": 40,
                             "column": 6,
                             "program": "promiseCasting.ets"
                           }
@@ -2785,12 +2785,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 28,
+                          "line": 29,
                           "column": 5,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 39,
+                          "line": 40,
                           "column": 6,
                           "program": "promiseCasting.ets"
                         }
@@ -2820,7 +2820,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "promiseCasting.ets"
                                     }
                                   }
@@ -2839,12 +2839,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 7,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "promiseCasting.ets"
                                             }
                                           }
@@ -2852,12 +2852,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 7,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 13,
                                             "program": "promiseCasting.ets"
                                           }
                                         }
@@ -2865,12 +2865,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "promiseCasting.ets"
                                         }
                                       }
@@ -2879,12 +2879,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "promiseCasting.ets"
                                     }
                                   }
@@ -2897,19 +2897,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "promiseCasting.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 42,
+                                  "line": 43,
                                   "column": 19,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 42,
+                                  "line": 43,
                                   "column": 21,
                                   "program": "promiseCasting.ets"
                                 }
@@ -2918,12 +2918,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 42,
+                                "line": 43,
                                 "column": 9,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 42,
+                                "line": 43,
                                 "column": 11,
                                 "program": "promiseCasting.ets"
                               }
@@ -2941,12 +2941,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 42,
+                                      "line": 43,
                                       "column": 28,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 42,
+                                      "line": 43,
                                       "column": 34,
                                       "program": "promiseCasting.ets"
                                     }
@@ -2954,12 +2954,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 42,
+                                    "line": 43,
                                     "column": 28,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 42,
+                                    "line": 43,
                                     "column": 35,
                                     "program": "promiseCasting.ets"
                                   }
@@ -2967,12 +2967,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 42,
+                                  "line": 43,
                                   "column": 28,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 42,
+                                  "line": 43,
                                   "column": 35,
                                   "program": "promiseCasting.ets"
                                 }
@@ -2983,12 +2983,12 @@
                               "value": 10,
                               "loc": {
                                 "start": {
-                                  "line": 42,
+                                  "line": 43,
                                   "column": 35,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 42,
+                                  "line": 43,
                                   "column": 37,
                                   "program": "promiseCasting.ets"
                                 }
@@ -2996,12 +2996,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 42,
+                                "line": 43,
                                 "column": 24,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 42,
+                                "line": 43,
                                 "column": 38,
                                 "program": "promiseCasting.ets"
                               }
@@ -3009,12 +3009,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 42,
+                              "line": 43,
                               "column": 9,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 42,
+                              "line": 43,
                               "column": 38,
                               "program": "promiseCasting.ets"
                             }
@@ -3024,12 +3024,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 42,
+                          "line": 43,
                           "column": 5,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 42,
+                          "line": 43,
                           "column": 38,
                           "program": "promiseCasting.ets"
                         }
@@ -3048,12 +3048,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 43,
+                                  "line": 44,
                                   "column": 14,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 43,
+                                  "line": 44,
                                   "column": 15,
                                   "program": "promiseCasting.ets"
                                 }
@@ -3064,12 +3064,12 @@
                               "value": 0,
                               "loc": {
                                 "start": {
-                                  "line": 43,
+                                  "line": 44,
                                   "column": 18,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 43,
+                                  "line": 44,
                                   "column": 19,
                                   "program": "promiseCasting.ets"
                                 }
@@ -3077,12 +3077,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 43,
+                                "line": 44,
                                 "column": 14,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 43,
+                                "line": 44,
                                 "column": 19,
                                 "program": "promiseCasting.ets"
                               }
@@ -3092,12 +3092,12 @@
                         "kind": "let",
                         "loc": {
                           "start": {
-                            "line": 43,
+                            "line": 44,
                             "column": 10,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 43,
+                            "line": 44,
                             "column": 19,
                             "program": "promiseCasting.ets"
                           }
@@ -3112,12 +3112,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 43,
+                              "line": 44,
                               "column": 21,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 43,
+                              "line": 44,
                               "column": 22,
                               "program": "promiseCasting.ets"
                             }
@@ -3128,12 +3128,12 @@
                           "value": 10,
                           "loc": {
                             "start": {
-                              "line": 43,
+                              "line": 44,
                               "column": 25,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 43,
+                              "line": 44,
                               "column": 27,
                               "program": "promiseCasting.ets"
                             }
@@ -3141,12 +3141,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 43,
+                            "line": 44,
                             "column": 21,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 43,
+                            "line": 44,
                             "column": 27,
                             "program": "promiseCasting.ets"
                           }
@@ -3162,12 +3162,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 43,
+                              "line": 44,
                               "column": 29,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 43,
+                              "line": 44,
                               "column": 30,
                               "program": "promiseCasting.ets"
                             }
@@ -3175,12 +3175,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 43,
+                            "line": 44,
                             "column": 29,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 43,
+                            "line": 44,
                             "column": 32,
                             "program": "promiseCasting.ets"
                           }
@@ -3202,12 +3202,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 44,
+                                      "line": 45,
                                       "column": 9,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 44,
+                                      "line": 45,
                                       "column": 11,
                                       "program": "promiseCasting.ets"
                                     }
@@ -3219,12 +3219,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 44,
+                                      "line": 45,
                                       "column": 12,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 44,
+                                      "line": 45,
                                       "column": 13,
                                       "program": "promiseCasting.ets"
                                     }
@@ -3234,12 +3234,12 @@
                                 "optional": false,
                                 "loc": {
                                   "start": {
-                                    "line": 44,
+                                    "line": 45,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 44,
+                                    "line": 45,
                                     "column": 14,
                                     "program": "promiseCasting.ets"
                                   }
@@ -3253,12 +3253,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 44,
+                                      "line": 45,
                                       "column": 17,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 44,
+                                      "line": 45,
                                       "column": 23,
                                       "program": "promiseCasting.ets"
                                     }
@@ -3271,12 +3271,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 44,
+                                        "line": 45,
                                         "column": 44,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 44,
+                                        "line": 45,
                                         "column": 47,
                                         "program": "promiseCasting.ets"
                                       }
@@ -3288,12 +3288,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 44,
+                                        "line": 45,
                                         "column": 49,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 44,
+                                        "line": 45,
                                         "column": 50,
                                         "program": "promiseCasting.ets"
                                       }
@@ -3314,12 +3314,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 44,
+                                              "line": 45,
                                               "column": 24,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 44,
+                                              "line": 45,
                                               "column": 26,
                                               "program": "promiseCasting.ets"
                                             }
@@ -3327,12 +3327,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 44,
+                                            "line": 45,
                                             "column": 24,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 44,
+                                            "line": 45,
                                             "column": 27,
                                             "program": "promiseCasting.ets"
                                           }
@@ -3340,12 +3340,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 44,
+                                          "line": 45,
                                           "column": 24,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 44,
+                                          "line": 45,
                                           "column": 27,
                                           "program": "promiseCasting.ets"
                                         }
@@ -3363,12 +3363,12 @@
                                               "type": "ETSPrimitiveType",
                                               "loc": {
                                                 "start": {
-                                                  "line": 44,
+                                                  "line": 45,
                                                   "column": 32,
                                                   "program": "promiseCasting.ets"
                                                 },
                                                 "end": {
-                                                  "line": 44,
+                                                  "line": 45,
                                                   "column": 35,
                                                   "program": "promiseCasting.ets"
                                                 }
@@ -3377,12 +3377,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 44,
+                                                "line": 45,
                                                 "column": 29,
                                                 "program": "promiseCasting.ets"
                                               },
                                               "end": {
-                                                "line": 44,
+                                                "line": 45,
                                                 "column": 35,
                                                 "program": "promiseCasting.ets"
                                               }
@@ -3390,12 +3390,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 44,
+                                              "line": 45,
                                               "column": 29,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 44,
+                                              "line": 45,
                                               "column": 35,
                                               "program": "promiseCasting.ets"
                                             }
@@ -3412,12 +3412,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 44,
+                                                "line": 45,
                                                 "column": 40,
                                                 "program": "promiseCasting.ets"
                                               },
                                               "end": {
-                                                "line": 44,
+                                                "line": 45,
                                                 "column": 42,
                                                 "program": "promiseCasting.ets"
                                               }
@@ -3425,12 +3425,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 44,
+                                              "line": 45,
                                               "column": 40,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 44,
+                                              "line": 45,
                                               "column": 43,
                                               "program": "promiseCasting.ets"
                                             }
@@ -3438,12 +3438,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 44,
+                                            "line": 45,
                                             "column": 40,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 44,
+                                            "line": 45,
                                             "column": 43,
                                             "program": "promiseCasting.ets"
                                           }
@@ -3451,12 +3451,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 44,
+                                          "line": 45,
                                           "column": 28,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 44,
+                                          "line": 45,
                                           "column": 43,
                                           "program": "promiseCasting.ets"
                                         }
@@ -3465,12 +3465,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 44,
+                                      "line": 45,
                                       "column": 23,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 44,
+                                      "line": 45,
                                       "column": 43,
                                       "program": "promiseCasting.ets"
                                     }
@@ -3478,12 +3478,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 44,
+                                    "line": 45,
                                     "column": 17,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 44,
+                                    "line": 45,
                                     "column": 51,
                                     "program": "promiseCasting.ets"
                                   }
@@ -3491,12 +3491,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 44,
+                                  "line": 45,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 44,
+                                  "line": 45,
                                   "column": 51,
                                   "program": "promiseCasting.ets"
                                 }
@@ -3504,12 +3504,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 44,
+                                "line": 45,
                                 "column": 9,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 44,
+                                "line": 45,
                                 "column": 51,
                                 "program": "promiseCasting.ets"
                               }
@@ -3518,12 +3518,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 43,
+                            "line": 44,
                             "column": 34,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 45,
+                            "line": 46,
                             "column": 6,
                             "program": "promiseCasting.ets"
                           }
@@ -3531,12 +3531,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 43,
+                          "line": 44,
                           "column": 5,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 45,
+                          "line": 46,
                           "column": 6,
                           "program": "promiseCasting.ets"
                         }
@@ -3553,12 +3553,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 47,
+                                "line": 48,
                                 "column": 9,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 47,
+                                "line": 48,
                                 "column": 12,
                                 "program": "promiseCasting.ets"
                               }
@@ -3569,12 +3569,12 @@
                             "value": 0,
                             "loc": {
                               "start": {
-                                "line": 47,
+                                "line": 48,
                                 "column": 15,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 47,
+                                "line": 48,
                                 "column": 16,
                                 "program": "promiseCasting.ets"
                               }
@@ -3582,12 +3582,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 47,
+                              "line": 48,
                               "column": 9,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 47,
+                              "line": 48,
                               "column": 16,
                               "program": "promiseCasting.ets"
                             }
@@ -3597,12 +3597,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 47,
+                          "line": 48,
                           "column": 5,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 47,
+                          "line": 48,
                           "column": 16,
                           "program": "promiseCasting.ets"
                         }
@@ -3621,12 +3621,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 48,
+                                  "line": 49,
                                   "column": 14,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 48,
+                                  "line": 49,
                                   "column": 15,
                                   "program": "promiseCasting.ets"
                                 }
@@ -3637,12 +3637,12 @@
                               "value": 9,
                               "loc": {
                                 "start": {
-                                  "line": 48,
+                                  "line": 49,
                                   "column": 18,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 48,
+                                  "line": 49,
                                   "column": 19,
                                   "program": "promiseCasting.ets"
                                 }
@@ -3650,12 +3650,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 48,
+                                "line": 49,
                                 "column": 14,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 48,
+                                "line": 49,
                                 "column": 19,
                                 "program": "promiseCasting.ets"
                               }
@@ -3665,12 +3665,12 @@
                         "kind": "let",
                         "loc": {
                           "start": {
-                            "line": 48,
+                            "line": 49,
                             "column": 10,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 48,
+                            "line": 49,
                             "column": 19,
                             "program": "promiseCasting.ets"
                           }
@@ -3685,12 +3685,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 48,
+                              "line": 49,
                               "column": 21,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 48,
+                              "line": 49,
                               "column": 22,
                               "program": "promiseCasting.ets"
                             }
@@ -3701,12 +3701,12 @@
                           "value": 0,
                           "loc": {
                             "start": {
-                              "line": 48,
+                              "line": 49,
                               "column": 26,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 48,
+                              "line": 49,
                               "column": 27,
                               "program": "promiseCasting.ets"
                             }
@@ -3714,12 +3714,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 48,
+                            "line": 49,
                             "column": 21,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 48,
+                            "line": 49,
                             "column": 27,
                             "program": "promiseCasting.ets"
                           }
@@ -3735,12 +3735,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 48,
+                              "line": 49,
                               "column": 29,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 48,
+                              "line": 49,
                               "column": 30,
                               "program": "promiseCasting.ets"
                             }
@@ -3748,12 +3748,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 48,
+                            "line": 49,
                             "column": 29,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 48,
+                            "line": 49,
                             "column": 32,
                             "program": "promiseCasting.ets"
                           }
@@ -3773,12 +3773,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 49,
+                                    "line": 50,
                                     "column": 9,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 49,
+                                    "line": 50,
                                     "column": 12,
                                     "program": "promiseCasting.ets"
                                   }
@@ -3800,12 +3800,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 49,
+                                              "line": 50,
                                               "column": 18,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 49,
+                                              "line": 50,
                                               "column": 20,
                                               "program": "promiseCasting.ets"
                                             }
@@ -3817,12 +3817,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 49,
+                                              "line": 50,
                                               "column": 21,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 49,
+                                              "line": 50,
                                               "column": 22,
                                               "program": "promiseCasting.ets"
                                             }
@@ -3832,12 +3832,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 49,
+                                            "line": 50,
                                             "column": 18,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 49,
+                                            "line": 50,
                                             "column": 23,
                                             "program": "promiseCasting.ets"
                                           }
@@ -3853,12 +3853,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 49,
+                                                "line": 50,
                                                 "column": 27,
                                                 "program": "promiseCasting.ets"
                                               },
                                               "end": {
-                                                "line": 49,
+                                                "line": 50,
                                                 "column": 30,
                                                 "program": "promiseCasting.ets"
                                               }
@@ -3877,12 +3877,12 @@
                                                     "decorators": [],
                                                     "loc": {
                                                       "start": {
-                                                        "line": 49,
+                                                        "line": 50,
                                                         "column": 31,
                                                         "program": "promiseCasting.ets"
                                                       },
                                                       "end": {
-                                                        "line": 49,
+                                                        "line": 50,
                                                         "column": 33,
                                                         "program": "promiseCasting.ets"
                                                       }
@@ -3890,12 +3890,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 49,
+                                                      "line": 50,
                                                       "column": 31,
                                                       "program": "promiseCasting.ets"
                                                     },
                                                     "end": {
-                                                      "line": 49,
+                                                      "line": 50,
                                                       "column": 34,
                                                       "program": "promiseCasting.ets"
                                                     }
@@ -3903,12 +3903,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 49,
+                                                    "line": 50,
                                                     "column": 31,
                                                     "program": "promiseCasting.ets"
                                                   },
                                                   "end": {
-                                                    "line": 49,
+                                                    "line": 50,
                                                     "column": 34,
                                                     "program": "promiseCasting.ets"
                                                   }
@@ -3917,12 +3917,12 @@
                                             ],
                                             "loc": {
                                               "start": {
-                                                "line": 49,
+                                                "line": 50,
                                                 "column": 30,
                                                 "program": "promiseCasting.ets"
                                               },
                                               "end": {
-                                                "line": 49,
+                                                "line": 50,
                                                 "column": 34,
                                                 "program": "promiseCasting.ets"
                                               }
@@ -3930,12 +3930,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 49,
+                                              "line": 50,
                                               "column": 27,
                                               "program": "promiseCasting.ets"
                                             },
                                             "end": {
-                                              "line": 49,
+                                              "line": 50,
                                               "column": 35,
                                               "program": "promiseCasting.ets"
                                             }
@@ -3943,12 +3943,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 49,
+                                            "line": 50,
                                             "column": 27,
                                             "program": "promiseCasting.ets"
                                           },
                                           "end": {
-                                            "line": 49,
+                                            "line": 50,
                                             "column": 35,
                                             "program": "promiseCasting.ets"
                                           }
@@ -3956,12 +3956,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 49,
+                                          "line": 50,
                                           "column": 17,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 49,
+                                          "line": 50,
                                           "column": 35,
                                           "program": "promiseCasting.ets"
                                         }
@@ -3973,12 +3973,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 49,
+                                          "line": 50,
                                           "column": 36,
                                           "program": "promiseCasting.ets"
                                         },
                                         "end": {
-                                          "line": 49,
+                                          "line": 50,
                                           "column": 41,
                                           "program": "promiseCasting.ets"
                                         }
@@ -3988,12 +3988,12 @@
                                     "optional": false,
                                     "loc": {
                                       "start": {
-                                        "line": 49,
+                                        "line": 50,
                                         "column": 17,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 49,
+                                        "line": 50,
                                         "column": 41,
                                         "program": "promiseCasting.ets"
                                       }
@@ -4003,12 +4003,12 @@
                                   "optional": false,
                                   "loc": {
                                     "start": {
-                                      "line": 49,
+                                      "line": 50,
                                       "column": 16,
                                       "program": "promiseCasting.ets"
                                     },
                                     "end": {
-                                      "line": 49,
+                                      "line": 50,
                                       "column": 44,
                                       "program": "promiseCasting.ets"
                                     }
@@ -4021,12 +4021,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 49,
+                                        "line": 50,
                                         "column": 45,
                                         "program": "promiseCasting.ets"
                                       },
                                       "end": {
-                                        "line": 49,
+                                        "line": 50,
                                         "column": 46,
                                         "program": "promiseCasting.ets"
                                       }
@@ -4036,12 +4036,12 @@
                                 "optional": false,
                                 "loc": {
                                   "start": {
-                                    "line": 49,
+                                    "line": 50,
                                     "column": 16,
                                     "program": "promiseCasting.ets"
                                   },
                                   "end": {
-                                    "line": 49,
+                                    "line": 50,
                                     "column": 47,
                                     "program": "promiseCasting.ets"
                                   }
@@ -4049,12 +4049,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 49,
+                                  "line": 50,
                                   "column": 9,
                                   "program": "promiseCasting.ets"
                                 },
                                 "end": {
-                                  "line": 49,
+                                  "line": 50,
                                   "column": 47,
                                   "program": "promiseCasting.ets"
                                 }
@@ -4062,12 +4062,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 49,
+                                "line": 50,
                                 "column": 9,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 49,
+                                "line": 50,
                                 "column": 47,
                                 "program": "promiseCasting.ets"
                               }
@@ -4076,12 +4076,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 48,
+                            "line": 49,
                             "column": 34,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 50,
+                            "line": 51,
                             "column": 6,
                             "program": "promiseCasting.ets"
                           }
@@ -4089,12 +4089,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 48,
+                          "line": 49,
                           "column": 5,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 50,
+                          "line": 51,
                           "column": 6,
                           "program": "promiseCasting.ets"
                         }
@@ -4110,12 +4110,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 51,
+                              "line": 52,
                               "column": 5,
                               "program": "promiseCasting.ets"
                             },
                             "end": {
-                              "line": 51,
+                              "line": 52,
                               "column": 13,
                               "program": "promiseCasting.ets"
                             }
@@ -4128,12 +4128,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 51,
+                                "line": 52,
                                 "column": 14,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 51,
+                                "line": 52,
                                 "column": 17,
                                 "program": "promiseCasting.ets"
                               }
@@ -4144,12 +4144,12 @@
                             "value": 90,
                             "loc": {
                               "start": {
-                                "line": 51,
+                                "line": 52,
                                 "column": 19,
                                 "program": "promiseCasting.ets"
                               },
                               "end": {
-                                "line": 51,
+                                "line": 52,
                                 "column": 21,
                                 "program": "promiseCasting.ets"
                               }
@@ -4159,12 +4159,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 51,
+                            "line": 52,
                             "column": 5,
                             "program": "promiseCasting.ets"
                           },
                           "end": {
-                            "line": 51,
+                            "line": 52,
                             "column": 22,
                             "program": "promiseCasting.ets"
                           }
@@ -4172,12 +4172,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 51,
+                          "line": 52,
                           "column": 5,
                           "program": "promiseCasting.ets"
                         },
                         "end": {
-                          "line": 51,
+                          "line": 52,
                           "column": 23,
                           "program": "promiseCasting.ets"
                         }
@@ -4186,12 +4186,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 27,
+                      "line": 28,
                       "column": 17,
                       "program": "promiseCasting.ets"
                     },
                     "end": {
-                      "line": 52,
+                      "line": 53,
                       "column": 2,
                       "program": "promiseCasting.ets"
                     }
@@ -4199,12 +4199,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 27,
+                    "line": 28,
                     "column": 10,
                     "program": "promiseCasting.ets"
                   },
                   "end": {
-                    "line": 52,
+                    "line": 53,
                     "column": 2,
                     "program": "promiseCasting.ets"
                   }
@@ -4212,12 +4212,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 28,
                   "column": 10,
                   "program": "promiseCasting.ets"
                 },
                 "end": {
-                  "line": 52,
+                  "line": 53,
                   "column": 2,
                   "program": "promiseCasting.ets"
                 }
@@ -4227,12 +4227,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 27,
+                "line": 28,
                 "column": 1,
                 "program": "promiseCasting.ets"
               },
               "end": {
-                "line": 52,
+                "line": 53,
                 "column": 2,
                 "program": "promiseCasting.ets"
               }
@@ -4273,7 +4273,7 @@
       "program": "promiseCasting.ets"
     },
     "end": {
-      "line": 53,
+      "line": 54,
       "column": 1,
       "program": "promiseCasting.ets"
     }

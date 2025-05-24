@@ -9,12 +9,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 6,
             "program": "lambda-type-inference-alias.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 12,
             "program": "lambda-type-inference-alias.ets"
           }
@@ -32,12 +32,12 @@
                 "type": "ETSPrimitiveType",
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 19,
                     "program": "lambda-type-inference-alias.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 22,
                     "program": "lambda-type-inference-alias.ets"
                   }
@@ -46,12 +46,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 16,
                   "program": "lambda-type-inference-alias.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 22,
                   "program": "lambda-type-inference-alias.ets"
                 }
@@ -59,12 +59,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 16,
                 "program": "lambda-type-inference-alias.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 22,
                 "program": "lambda-type-inference-alias.ets"
               }
@@ -75,12 +75,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 27,
               "program": "lambda-type-inference-alias.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 31,
               "program": "lambda-type-inference-alias.ets"
             }
@@ -88,12 +88,12 @@
         },
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 15,
             "program": "lambda-type-inference-alias.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 31,
             "program": "lambda-type-inference-alias.ets"
           }
@@ -101,12 +101,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "lambda-type-inference-alias.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 32,
           "program": "lambda-type-inference-alias.ets"
         }
@@ -120,12 +120,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 6,
             "program": "lambda-type-inference-alias.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 13,
             "program": "lambda-type-inference-alias.ets"
           }
@@ -141,12 +141,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 16,
                 "program": "lambda-type-inference-alias.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 22,
                 "program": "lambda-type-inference-alias.ets"
               }
@@ -154,12 +154,12 @@
           },
           "loc": {
             "start": {
-              "line": 17,
+              "line": 18,
               "column": 16,
               "program": "lambda-type-inference-alias.ets"
             },
             "end": {
-              "line": 17,
+              "line": 18,
               "column": 23,
               "program": "lambda-type-inference-alias.ets"
             }
@@ -167,12 +167,12 @@
         },
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 16,
             "program": "lambda-type-inference-alias.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 23,
             "program": "lambda-type-inference-alias.ets"
           }
@@ -180,12 +180,12 @@
       },
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 1,
           "program": "lambda-type-inference-alias.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 23,
           "program": "lambda-type-inference-alias.ets"
         }
@@ -328,12 +328,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "lambda-type-inference-alias.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 13,
                   "program": "lambda-type-inference-alias.ets"
                 }
@@ -354,12 +354,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "lambda-type-inference-alias.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 13,
                       "program": "lambda-type-inference-alias.ets"
                     }
@@ -384,12 +384,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 24,
                                 "program": "lambda-type-inference-alias.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 31,
                                 "program": "lambda-type-inference-alias.ets"
                               }
@@ -397,12 +397,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 24,
                               "program": "lambda-type-inference-alias.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 32,
                               "program": "lambda-type-inference-alias.ets"
                             }
@@ -410,12 +410,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 24,
                             "program": "lambda-type-inference-alias.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 32,
                             "program": "lambda-type-inference-alias.ets"
                           }
@@ -424,12 +424,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 14,
                           "program": "lambda-type-inference-alias.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 32,
                           "program": "lambda-type-inference-alias.ets"
                         }
@@ -437,12 +437,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 19,
+                        "line": 20,
                         "column": 14,
                         "program": "lambda-type-inference-alias.ets"
                       },
                       "end": {
-                        "line": 19,
+                        "line": 20,
                         "column": 32,
                         "program": "lambda-type-inference-alias.ets"
                       }
@@ -453,12 +453,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 34,
                       "program": "lambda-type-inference-alias.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 38,
                       "program": "lambda-type-inference-alias.ets"
                     }
@@ -469,12 +469,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 39,
                       "program": "lambda-type-inference-alias.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "lambda-type-inference-alias.ets"
                     }
@@ -482,12 +482,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 10,
                     "program": "lambda-type-inference-alias.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "lambda-type-inference-alias.ets"
                   }
@@ -495,12 +495,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "lambda-type-inference-alias.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "lambda-type-inference-alias.ets"
                 }
@@ -510,12 +510,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 1,
                 "program": "lambda-type-inference-alias.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "lambda-type-inference-alias.ets"
               }
@@ -529,12 +529,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "lambda-type-inference-alias.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 14,
                   "program": "lambda-type-inference-alias.ets"
                 }
@@ -555,12 +555,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "lambda-type-inference-alias.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 14,
                       "program": "lambda-type-inference-alias.ets"
                     }
@@ -574,12 +574,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 18,
                       "program": "lambda-type-inference-alias.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 22,
                       "program": "lambda-type-inference-alias.ets"
                     }
@@ -598,12 +598,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 5,
                               "program": "lambda-type-inference-alias.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 8,
                               "program": "lambda-type-inference-alias.ets"
                             }
@@ -627,12 +627,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 10,
                                         "program": "lambda-type-inference-alias.ets"
                                       },
                                       "end": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 11,
                                         "program": "lambda-type-inference-alias.ets"
                                       }
@@ -640,12 +640,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 10,
                                       "program": "lambda-type-inference-alias.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 11,
                                       "program": "lambda-type-inference-alias.ets"
                                     }
@@ -656,12 +656,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 14,
                                     "program": "lambda-type-inference-alias.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 18,
                                     "program": "lambda-type-inference-alias.ets"
                                   }
@@ -672,12 +672,12 @@
                                 "statements": [],
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 22,
                                     "program": "lambda-type-inference-alias.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 24,
                                     "program": "lambda-type-inference-alias.ets"
                                   }
@@ -685,12 +685,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 9,
                                   "program": "lambda-type-inference-alias.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 24,
                                   "program": "lambda-type-inference-alias.ets"
                                 }
@@ -698,12 +698,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "lambda-type-inference-alias.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 24,
                                 "program": "lambda-type-inference-alias.ets"
                               }
@@ -713,12 +713,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 5,
                             "program": "lambda-type-inference-alias.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 25,
                             "program": "lambda-type-inference-alias.ets"
                           }
@@ -726,12 +726,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "lambda-type-inference-alias.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 26,
                           "program": "lambda-type-inference-alias.ets"
                         }
@@ -740,12 +740,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 23,
                       "program": "lambda-type-inference-alias.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 2,
                       "program": "lambda-type-inference-alias.ets"
                     }
@@ -753,12 +753,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "lambda-type-inference-alias.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 2,
                     "program": "lambda-type-inference-alias.ets"
                   }
@@ -766,12 +766,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "lambda-type-inference-alias.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 2,
                   "program": "lambda-type-inference-alias.ets"
                 }
@@ -781,12 +781,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "lambda-type-inference-alias.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 2,
                 "program": "lambda-type-inference-alias.ets"
               }
@@ -827,7 +827,7 @@
       "program": "lambda-type-inference-alias.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "lambda-type-inference-alias.ets"
     }

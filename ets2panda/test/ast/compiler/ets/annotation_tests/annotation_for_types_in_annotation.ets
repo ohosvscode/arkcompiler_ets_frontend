@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,4 +26,4 @@
    a: @Message({id:1}) @Message({id:1}) @TestAnno string = "1"
 }
 
-/* @@? 25:25 Error TypeError: Duplicate annotations are not allowed. The annotation 'Message' has already been applied to this element.  */
+/* @@? 26:25 Error TypeError: Duplicate annotations are not allowed. The annotation 'Message' has already been applied to this element.  */

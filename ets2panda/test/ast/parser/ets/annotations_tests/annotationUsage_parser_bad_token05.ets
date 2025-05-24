@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +19,7 @@
 
 const invalidUsage1 = @@Log("value") ()=>{}
 
-/* @@? 19:23 Error SyntaxError: Unexpected token '@@'. */
-/* @@? 19:25 Error SyntaxError: Unexpected token 'Log'. */
-/* @@? 19:40 Error SyntaxError: Unexpected token '=>'. */
-/* @@? 19:40 Error SyntaxError: Unexpected token. */
+/* @@? 20:23 Error SyntaxError: Unexpected token '@@'. */
+/* @@? 20:25 Error SyntaxError: Unexpected token 'Log'. */
+/* @@? 20:40 Error SyntaxError: Unexpected token '=>'. */
+/* @@? 20:40 Error SyntaxError: Unexpected token. */

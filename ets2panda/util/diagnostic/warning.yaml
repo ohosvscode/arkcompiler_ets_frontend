@@ -111,3 +111,7 @@ warning:
 - name: UNREACHABLE_STMT
   id: 26
   message: "Unreachable statement."
+
+- name: WITHOUT_USE_STATIC
+  id: 27
+  message: "Declaration file and source file of 1.2 need to declare 'use static' on the first line."

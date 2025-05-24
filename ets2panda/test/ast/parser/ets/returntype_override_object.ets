@@ -1,3 +1,4 @@
+"use static"
 /*
 * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,5 +26,5 @@ class Derived extends Base {
     }
 }
 
-/* @@? 23:17 Error TypeError: foo(): Object in Derived cannot override foo(): Base in Base because overriding return type is not compatible with the other return type.  */
-/* @@? 23:17 Error TypeError: Method foo(): Object in Derived not overriding any method  */
+/* @@? 24:17 Error TypeError: foo(): Object in Derived cannot override foo(): Base in Base because overriding return type is not compatible with the other return type.  */
+/* @@? 24:17 Error TypeError: Method foo(): Object in Derived not overriding any method  */

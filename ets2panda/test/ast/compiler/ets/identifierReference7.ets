@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,4 +29,4 @@ class A {
 }
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
-/* @@? 25:7 Error TypeError: Bad operand type, the type of the operand must be numeric type. */
+/* @@? 26:7 Error TypeError: Bad operand type, the type of the operand must be numeric type. */

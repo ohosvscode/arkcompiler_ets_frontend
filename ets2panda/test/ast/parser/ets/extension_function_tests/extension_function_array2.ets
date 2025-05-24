@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,37 +17,37 @@
 class A {}
 function test(this: A[][]) {}
 
-/* @@? 17:1 Node {
+/* @@? 18:1 Node {
   "type": "MethodDefinition",
   "kind": "extensionmethod",
   "accessibility": "public",
   "static": true
 } */
 
-/* @@? 17:10 Node {
+/* @@? 18:10 Node {
   "type": "Identifier",
   "name": "A"
 } */
 
-/* @@? 17:11 Node {
+/* @@? 18:11 Node {
   "type": "TSArrayType"
 } */
 
-/* @@? 17:13 Node {
+/* @@? 18:13 Node {
   "type": "TSArrayType"
 } */
 
-/* @@? 17:16 Node {
+/* @@? 18:16 Node {
   "type": "Identifier",
   "name": "test"
 } */
 
-/* @@? 17:21 Node {
+/* @@? 18:21 Node {
   "type": "Identifier",
   "name": "=t"
 } */
 
-/* @@? 17:23 Node {
+/* @@? 18:23 Node {
   "type": "BlockStatement",
   "statements": []
 } */

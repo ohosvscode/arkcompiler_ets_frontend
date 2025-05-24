@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +18,7 @@ struct string{
   a : string = "15";
 }
 
-/* @@? 16:8 Error SyntaxError: Cannot be used as user-defined type. */
-/* @@? 16:1 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 1:3 Error TypeError: Variable 'string' is already defined with different type. */
-/* @@? 17:16 Error TypeError: Type '"15"' cannot be assigned to type 'string' */
+/* @@? 17:8 Error SyntaxError: Cannot be used as user-defined type. */
+/* @@? 17:1 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
+/* @@? 1:13 Error TypeError: Variable 'string' is already defined with different type. */
+/* @@? 18:16 Error TypeError: Type '"15"' cannot be assigned to type 'string' */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@ class A{
 }
 
 
-/* @@? 16:6 Error SyntaxError: Annotations can only be declared at the top level. */
-/* @@? 16:6 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 17:6 Error SyntaxError: Annotations can only be declared at the top level. */
+/* @@? 17:6 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */

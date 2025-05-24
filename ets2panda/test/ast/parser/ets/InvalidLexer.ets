@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -61,62 +62,62 @@ const n5 = 02n
 
 #
 
-/* @@? 16:16 Error SyntaxError: Newline is not allowed in strings  */
-/* @@? 16:16 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 16:16 Error SyntaxError: Unexpected token 'string literal'.  */
-/* @@? 17:3 Error SyntaxError: Invalid unicode escape sequence  */
-/* @@? 19:19 Error SyntaxError: Invalid digit  */
-/* @@? 19:19 Error SyntaxError: Invalid numeric literal  */
-/* @@? 19:19 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 21:26 Error SyntaxError: Invalid numeric separator  */
-/* @@? 23:13 Error SyntaxError: Numeric separators are not allowed at the end of numeric literals  */
-/* @@? 23:13 Error SyntaxError: Invalid numeric literal  */
-/* @@? 23:13 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 25:10 Error SyntaxError: Expected an identifier  */
-/* @@? 27:14 Error SyntaxError: Invalid unicode escape sequence  */
-/* @@? 27:14 Error SyntaxError: Invalid identifier part  */
-/* @@? 29:18 Error SyntaxError: Invalid character literal  */
-/* @@? 30:1 Error SyntaxError: Unterminated character literal  */
-/* @@? 30:1 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 30:1 Error SyntaxError: Unsupported character literal  */
-/* @@? 32:14 Error SyntaxError: Invalid numeric literal  */
-/* @@? 34:1 Error SyntaxError: Invalid numeric literal  */
-/* @@? 34:1 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 36:1 Error SyntaxError: Invalid unicode escape sequence  */
-/* @@? 38:1 Error SyntaxError: Invalid numeric literal  */
-/* @@? 38:1 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 40:1 Error SyntaxError: Invalid numeric separator  */
-/* @@? 42:1 Error SyntaxError: Invalid BigInt number  */
-/* @@? 44:1 Error SyntaxError: Invalid numeric literal  */
-/* @@? 44:1 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 46:1 Error SyntaxError: Invalid character escape sequence  */
-/* @@? 46:1 Error SyntaxError: Octal escape sequences are not allowed in template strings  */
-/* @@? 48:1 Error SyntaxError: Invalid octal digit  */
-/* @@? 48:1 Error SyntaxError: Invalid numeric literal  */
-/* @@? 48:1 Error SyntaxError: Unexpected token 'number literal'.  */
-/* @@? 50:1 Error SyntaxError: Invalid character  */
-/* @@? 50:1 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 52:1 Error SyntaxError: Implicit octal literal not allowed  */
-/* @@? 53:7 Error SyntaxError: NonOctalDecimalIntegerLiteral is not enabled in strict mode code  */
-/* @@? 54:1 Error SyntaxError: Numeric separator '_' is not allowed in numbers that start with '0'.  */
-/* @@? 56:16 Error SyntaxError: Number is too large  */
-/* @@? 56:16 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 57:16 Error SyntaxError: Implicit octal literal not allowed  */
-/* @@? 57:16 Error SyntaxError: Invalid BigInt number  */
-/* @@? 59:60 Error SyntaxError: Unexpected token '#'.  */
+/* @@? 17:16 Error SyntaxError: Newline is not allowed in strings  */
+/* @@? 17:16 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 17:16 Error SyntaxError: Unexpected token 'string literal'.  */
+/* @@? 18:3 Error SyntaxError: Invalid unicode escape sequence  */
+/* @@? 20:19 Error SyntaxError: Invalid digit  */
+/* @@? 20:19 Error SyntaxError: Invalid numeric literal  */
+/* @@? 20:19 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 22:26 Error SyntaxError: Invalid numeric separator  */
+/* @@? 24:13 Error SyntaxError: Numeric separators are not allowed at the end of numeric literals  */
+/* @@? 24:13 Error SyntaxError: Invalid numeric literal  */
+/* @@? 24:13 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 26:10 Error SyntaxError: Expected an identifier  */
+/* @@? 28:14 Error SyntaxError: Invalid unicode escape sequence  */
+/* @@? 28:14 Error SyntaxError: Invalid identifier part  */
+/* @@? 30:18 Error SyntaxError: Invalid character literal  */
+/* @@? 31:1 Error SyntaxError: Unterminated character literal  */
+/* @@? 31:1 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 31:1 Error SyntaxError: Unsupported character literal  */
+/* @@? 33:14 Error SyntaxError: Invalid numeric literal  */
+/* @@? 35:1 Error SyntaxError: Invalid numeric literal  */
+/* @@? 35:1 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 37:1 Error SyntaxError: Invalid unicode escape sequence  */
+/* @@? 39:1 Error SyntaxError: Invalid numeric literal  */
+/* @@? 39:1 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 41:1 Error SyntaxError: Invalid numeric separator  */
+/* @@? 43:1 Error SyntaxError: Invalid BigInt number  */
+/* @@? 45:1 Error SyntaxError: Invalid numeric literal  */
+/* @@? 45:1 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 47:1 Error SyntaxError: Invalid character escape sequence  */
+/* @@? 47:1 Error SyntaxError: Octal escape sequences are not allowed in template strings  */
+/* @@? 49:1 Error SyntaxError: Invalid octal digit  */
+/* @@? 49:1 Error SyntaxError: Invalid numeric literal  */
+/* @@? 49:1 Error SyntaxError: Unexpected token 'number literal'.  */
+/* @@? 51:1 Error SyntaxError: Invalid character  */
+/* @@? 51:1 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 53:1 Error SyntaxError: Implicit octal literal not allowed  */
+/* @@? 54:7 Error SyntaxError: NonOctalDecimalIntegerLiteral is not enabled in strict mode code  */
+/* @@? 55:1 Error SyntaxError: Numeric separator '_' is not allowed in numbers that start with '0'.  */
+/* @@? 57:16 Error SyntaxError: Number is too large  */
+/* @@? 57:16 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@? 58:16 Error SyntaxError: Implicit octal literal not allowed  */
+/* @@? 58:16 Error SyntaxError: Invalid BigInt number  */
+/* @@? 60:60 Error SyntaxError: Unexpected token '#'.  */
 
-/* @@? 29:18 Error TypeError: Unresolved reference c'' */
-/* @@? 30:1 Error TypeError: Unresolved reference c'
+/* @@? 30:18 Error TypeError: Unresolved reference c'' */
+/* @@? 31:1 Error TypeError: Unresolved reference c'
 const */
-/* @@? 16:16 Error TypeError: Unresolved reference t */
-/* @@? 19:19 Error TypeError: Unresolved reference F0011101 */
-/* @@? 23:13 Error TypeError: Unresolved reference _ */
-/* @@? 27:14 Error TypeError: Unresolved reference undef����FF00����ned */
-/* @@? 30:1 Error TypeError: Unresolved reference c2 */
-/* @@? 34:1 Error TypeError: Unresolved reference d444n */
-/* @@? 38:1 Error TypeError: Unresolved reference b0 */
-/* @@? 42:1 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String. */
-/* @@? 44:1 Error TypeError: Unresolved reference b */
-/* @@? 46:1 Error TypeError: Invalid string template expression */
-/* @@? 50:1 Error TypeError: Unresolved reference U4444 */
-/* @@? 56:16 Error TypeError: Unresolved reference FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF */
+/* @@? 17:16 Error TypeError: Unresolved reference t */
+/* @@? 20:19 Error TypeError: Unresolved reference F0011101 */
+/* @@? 24:13 Error TypeError: Unresolved reference _ */
+/* @@? 28:14 Error TypeError: Unresolved reference undef����FF00����ned */
+/* @@? 31:1 Error TypeError: Unresolved reference c2 */
+/* @@? 35:1 Error TypeError: Unresolved reference d444n */
+/* @@? 39:1 Error TypeError: Unresolved reference b0 */
+/* @@? 43:1 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String. */
+/* @@? 45:1 Error TypeError: Unresolved reference b */
+/* @@? 47:1 Error TypeError: Invalid string template expression */
+/* @@? 51:1 Error TypeError: Unresolved reference U4444 */
+/* @@? 57:16 Error TypeError: Unresolved reference FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF */

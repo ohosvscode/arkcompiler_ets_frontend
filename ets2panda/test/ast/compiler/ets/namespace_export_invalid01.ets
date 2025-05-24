@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,6 +21,6 @@ namespace NS {
 NS.baz();
 
 
-/* @@? 17:12 Error SyntaxError: Export declarations are not permitted in a namespace. */
-/* @@? 17:14 Error SyntaxError: Cannot find name 'baz' to export. */
-/* @@? 20:4 Error TypeError: Property 'baz' does not exist on type 'NS' */
+/* @@? 18:12 Error SyntaxError: Export declarations are not permitted in a namespace. */
+/* @@? 18:14 Error SyntaxError: Cannot find name 'baz' to export. */
+/* @@? 21:4 Error TypeError: Property 'baz' does not exist on type 'NS' */

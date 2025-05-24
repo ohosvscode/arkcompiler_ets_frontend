@@ -244,12 +244,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "array_expression_implicit_cast_assignment.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "array_expression_implicit_cast_assignment.ets"
                 }
@@ -270,12 +270,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "array_expression_implicit_cast_assignment.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "array_expression_implicit_cast_assignment.ets"
                     }
@@ -289,12 +289,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 17,
                       "program": "array_expression_implicit_cast_assignment.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 21,
                       "program": "array_expression_implicit_cast_assignment.ets"
                     }
@@ -327,7 +327,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "array_expression_implicit_cast_assignment.ets"
                                     }
                                   }
@@ -346,12 +346,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 7,
                                               "program": "array_expression_implicit_cast_assignment.ets"
                                             },
                                             "end": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "array_expression_implicit_cast_assignment.ets"
                                             }
                                           }
@@ -359,12 +359,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 7,
                                             "program": "array_expression_implicit_cast_assignment.ets"
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 13,
                                             "program": "array_expression_implicit_cast_assignment.ets"
                                           }
                                         }
@@ -372,12 +372,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "array_expression_implicit_cast_assignment.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "array_expression_implicit_cast_assignment.ets"
                                         }
                                       }
@@ -386,12 +386,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "array_expression_implicit_cast_assignment.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "array_expression_implicit_cast_assignment.ets"
                                     }
                                   }
@@ -404,19 +404,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "array_expression_implicit_cast_assignment.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 19,
                                   "program": "array_expression_implicit_cast_assignment.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 21,
                                   "program": "array_expression_implicit_cast_assignment.ets"
                                 }
@@ -425,12 +425,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "array_expression_implicit_cast_assignment.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "array_expression_implicit_cast_assignment.ets"
                               }
@@ -439,12 +439,12 @@
                           "init": null,
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "array_expression_implicit_cast_assignment.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 10,
                               "program": "array_expression_implicit_cast_assignment.ets"
                             }
@@ -454,12 +454,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "array_expression_implicit_cast_assignment.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 22,
                           "program": "array_expression_implicit_cast_assignment.ets"
                         }
@@ -476,12 +476,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 5,
                               "program": "array_expression_implicit_cast_assignment.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 6,
                               "program": "array_expression_implicit_cast_assignment.ets"
                             }
@@ -495,12 +495,12 @@
                               "value": 3.2,
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 10,
                                   "program": "array_expression_implicit_cast_assignment.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 13,
                                   "program": "array_expression_implicit_cast_assignment.ets"
                                 }
@@ -509,12 +509,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "array_expression_implicit_cast_assignment.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 14,
                               "program": "array_expression_implicit_cast_assignment.ets"
                             }
@@ -522,12 +522,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 5,
                             "program": "array_expression_implicit_cast_assignment.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 14,
                             "program": "array_expression_implicit_cast_assignment.ets"
                           }
@@ -535,12 +535,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "array_expression_implicit_cast_assignment.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 15,
                           "program": "array_expression_implicit_cast_assignment.ets"
                         }
@@ -549,12 +549,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "array_expression_implicit_cast_assignment.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 2,
                       "program": "array_expression_implicit_cast_assignment.ets"
                     }
@@ -562,12 +562,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "array_expression_implicit_cast_assignment.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 2,
                     "program": "array_expression_implicit_cast_assignment.ets"
                   }
@@ -575,12 +575,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "array_expression_implicit_cast_assignment.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 2,
                   "program": "array_expression_implicit_cast_assignment.ets"
                 }
@@ -590,12 +590,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "array_expression_implicit_cast_assignment.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 2,
                 "program": "array_expression_implicit_cast_assignment.ets"
               }
@@ -636,7 +636,7 @@
       "program": "array_expression_implicit_cast_assignment.ets"
     },
     "end": {
-      "line": 20,
+      "line": 21,
       "column": 1,
       "program": "array_expression_implicit_cast_assignment.ets"
     }

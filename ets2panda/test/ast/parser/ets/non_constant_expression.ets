@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,4 +23,4 @@ let cc = 1
 function foo() {}
 
 
-/* @@? 21:14 Error SyntaxError: Only constant expression is expected in the field */
+/* @@? 22:14 Error SyntaxError: Only constant expression is expected in the field */

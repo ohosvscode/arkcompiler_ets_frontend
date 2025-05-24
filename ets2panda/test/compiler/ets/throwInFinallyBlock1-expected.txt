@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "throwInFinallyBlock1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "throwInFinallyBlock1.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "throwInFinallyBlock1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "throwInFinallyBlock1.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "throwInFinallyBlock1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "throwInFinallyBlock1.ets"
                     }
@@ -216,12 +216,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 15,
                                         "program": "throwInFinallyBlock1.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 24,
                                         "program": "throwInFinallyBlock1.ets"
                                       }
@@ -229,12 +229,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 15,
                                       "program": "throwInFinallyBlock1.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 25,
                                       "program": "throwInFinallyBlock1.ets"
                                     }
@@ -242,12 +242,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 15,
                                     "program": "throwInFinallyBlock1.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 25,
                                     "program": "throwInFinallyBlock1.ets"
                                   }
@@ -256,12 +256,12 @@
                               "arguments": [],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 11,
                                   "program": "throwInFinallyBlock1.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 4,
                                   "program": "throwInFinallyBlock1.ets"
                                 }
@@ -269,12 +269,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 5,
                                 "program": "throwInFinallyBlock1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 4,
                                 "program": "throwInFinallyBlock1.ets"
                               }
@@ -283,12 +283,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 7,
                             "program": "throwInFinallyBlock1.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 4,
                             "program": "throwInFinallyBlock1.ets"
                           }
@@ -307,12 +307,12 @@
                                   "statements": [],
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 9,
                                       "program": "throwInFinallyBlock1.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 11,
                                       "program": "throwInFinallyBlock1.ets"
                                     }
@@ -326,12 +326,12 @@
                                       "statements": [],
                                       "loc": {
                                         "start": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 15,
                                           "program": "throwInFinallyBlock1.ets"
                                         },
                                         "end": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 17,
                                           "program": "throwInFinallyBlock1.ets"
                                         }
@@ -343,12 +343,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 12,
                                           "program": "throwInFinallyBlock1.ets"
                                         },
                                         "end": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 13,
                                           "program": "throwInFinallyBlock1.ets"
                                         }
@@ -356,12 +356,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 5,
                                         "program": "throwInFinallyBlock1.ets"
                                       },
                                       "end": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 17,
                                         "program": "throwInFinallyBlock1.ets"
                                       }
@@ -390,12 +390,12 @@
                                                     "decorators": [],
                                                     "loc": {
                                                       "start": {
-                                                        "line": 24,
+                                                        "line": 25,
                                                         "column": 19,
                                                         "program": "throwInFinallyBlock1.ets"
                                                       },
                                                       "end": {
-                                                        "line": 24,
+                                                        "line": 25,
                                                         "column": 28,
                                                         "program": "throwInFinallyBlock1.ets"
                                                       }
@@ -403,12 +403,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 24,
+                                                      "line": 25,
                                                       "column": 19,
                                                       "program": "throwInFinallyBlock1.ets"
                                                     },
                                                     "end": {
-                                                      "line": 24,
+                                                      "line": 25,
                                                       "column": 29,
                                                       "program": "throwInFinallyBlock1.ets"
                                                     }
@@ -416,12 +416,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 24,
+                                                    "line": 25,
                                                     "column": 19,
                                                     "program": "throwInFinallyBlock1.ets"
                                                   },
                                                   "end": {
-                                                    "line": 24,
+                                                    "line": 25,
                                                     "column": 29,
                                                     "program": "throwInFinallyBlock1.ets"
                                                   }
@@ -430,12 +430,12 @@
                                               "arguments": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 15,
                                                   "program": "throwInFinallyBlock1.ets"
                                                 },
                                                 "end": {
-                                                  "line": 25,
+                                                  "line": 26,
                                                   "column": 8,
                                                   "program": "throwInFinallyBlock1.ets"
                                                 }
@@ -443,12 +443,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 24,
+                                                "line": 25,
                                                 "column": 9,
                                                 "program": "throwInFinallyBlock1.ets"
                                               },
                                               "end": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 8,
                                                 "program": "throwInFinallyBlock1.ets"
                                               }
@@ -457,12 +457,12 @@
                                         ],
                                         "loc": {
                                           "start": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 11,
                                             "program": "throwInFinallyBlock1.ets"
                                           },
                                           "end": {
-                                            "line": 25,
+                                            "line": 26,
                                             "column": 8,
                                             "program": "throwInFinallyBlock1.ets"
                                           }
@@ -476,12 +476,12 @@
                                             "statements": [],
                                             "loc": {
                                               "start": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 19,
                                                 "program": "throwInFinallyBlock1.ets"
                                               },
                                               "end": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 21,
                                                 "program": "throwInFinallyBlock1.ets"
                                               }
@@ -493,12 +493,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 16,
                                                 "program": "throwInFinallyBlock1.ets"
                                               },
                                               "end": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 17,
                                                 "program": "throwInFinallyBlock1.ets"
                                               }
@@ -506,12 +506,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 9,
                                               "program": "throwInFinallyBlock1.ets"
                                             },
                                             "end": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 21,
                                               "program": "throwInFinallyBlock1.ets"
                                             }
@@ -521,12 +521,12 @@
                                       "finalizer": null,
                                       "loc": {
                                         "start": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 7,
                                           "program": "throwInFinallyBlock1.ets"
                                         },
                                         "end": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 21,
                                           "program": "throwInFinallyBlock1.ets"
                                         }
@@ -535,12 +535,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 13,
                                       "program": "throwInFinallyBlock1.ets"
                                     },
                                     "end": {
-                                      "line": 26,
+                                      "line": 27,
                                       "column": 6,
                                       "program": "throwInFinallyBlock1.ets"
                                     }
@@ -548,12 +548,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 5,
                                     "program": "throwInFinallyBlock1.ets"
                                   },
                                   "end": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 6,
                                     "program": "throwInFinallyBlock1.ets"
                                   }
@@ -562,12 +562,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 15,
                                 "program": "throwInFinallyBlock1.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 4,
                                 "program": "throwInFinallyBlock1.ets"
                               }
@@ -579,12 +579,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 12,
                                 "program": "throwInFinallyBlock1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 13,
                                 "program": "throwInFinallyBlock1.ets"
                               }
@@ -592,12 +592,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 5,
                               "program": "throwInFinallyBlock1.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 4,
                               "program": "throwInFinallyBlock1.ets"
                             }
@@ -626,12 +626,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 17,
                                               "program": "throwInFinallyBlock1.ets"
                                             },
                                             "end": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 26,
                                               "program": "throwInFinallyBlock1.ets"
                                             }
@@ -639,12 +639,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 30,
+                                            "line": 31,
                                             "column": 17,
                                             "program": "throwInFinallyBlock1.ets"
                                           },
                                           "end": {
-                                            "line": 30,
+                                            "line": 31,
                                             "column": 27,
                                             "program": "throwInFinallyBlock1.ets"
                                           }
@@ -652,12 +652,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 30,
+                                          "line": 31,
                                           "column": 17,
                                           "program": "throwInFinallyBlock1.ets"
                                         },
                                         "end": {
-                                          "line": 30,
+                                          "line": 31,
                                           "column": 27,
                                           "program": "throwInFinallyBlock1.ets"
                                         }
@@ -666,12 +666,12 @@
                                     "arguments": [],
                                     "loc": {
                                       "start": {
-                                        "line": 30,
+                                        "line": 31,
                                         "column": 13,
                                         "program": "throwInFinallyBlock1.ets"
                                       },
                                       "end": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 6,
                                         "program": "throwInFinallyBlock1.ets"
                                       }
@@ -679,12 +679,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 7,
                                       "program": "throwInFinallyBlock1.ets"
                                     },
                                     "end": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 6,
                                       "program": "throwInFinallyBlock1.ets"
                                     }
@@ -693,12 +693,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 9,
                                   "program": "throwInFinallyBlock1.ets"
                                 },
                                 "end": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 6,
                                   "program": "throwInFinallyBlock1.ets"
                                 }
@@ -712,12 +712,12 @@
                                   "statements": [],
                                   "loc": {
                                     "start": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 17,
                                       "program": "throwInFinallyBlock1.ets"
                                     },
                                     "end": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 19,
                                       "program": "throwInFinallyBlock1.ets"
                                     }
@@ -729,12 +729,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 14,
                                       "program": "throwInFinallyBlock1.ets"
                                     },
                                     "end": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 15,
                                       "program": "throwInFinallyBlock1.ets"
                                     }
@@ -742,12 +742,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 7,
                                     "program": "throwInFinallyBlock1.ets"
                                   },
                                   "end": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 19,
                                     "program": "throwInFinallyBlock1.ets"
                                   }
@@ -757,12 +757,12 @@
                             "finalizer": null,
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 5,
                                 "program": "throwInFinallyBlock1.ets"
                               },
                               "end": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 19,
                                 "program": "throwInFinallyBlock1.ets"
                               }
@@ -771,12 +771,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 28,
+                            "line": 29,
                             "column": 11,
                             "program": "throwInFinallyBlock1.ets"
                           },
                           "end": {
-                            "line": 32,
+                            "line": 33,
                             "column": 4,
                             "program": "throwInFinallyBlock1.ets"
                           }
@@ -784,12 +784,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 3,
                           "program": "throwInFinallyBlock1.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 4,
                           "program": "throwInFinallyBlock1.ets"
                         }
@@ -798,12 +798,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "throwInFinallyBlock1.ets"
                     },
                     "end": {
-                      "line": 33,
+                      "line": 34,
                       "column": 2,
                       "program": "throwInFinallyBlock1.ets"
                     }
@@ -811,12 +811,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "throwInFinallyBlock1.ets"
                   },
                   "end": {
-                    "line": 33,
+                    "line": 34,
                     "column": 2,
                     "program": "throwInFinallyBlock1.ets"
                   }
@@ -824,12 +824,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "throwInFinallyBlock1.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 2,
                   "program": "throwInFinallyBlock1.ets"
                 }
@@ -839,12 +839,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "throwInFinallyBlock1.ets"
               },
               "end": {
-                "line": 33,
+                "line": 34,
                 "column": 2,
                 "program": "throwInFinallyBlock1.ets"
               }
@@ -885,7 +885,7 @@
       "program": "throwInFinallyBlock1.ets"
     },
     "end": {
-      "line": 34,
+      "line": 35,
       "column": 1,
       "program": "throwInFinallyBlock1.ets"
     }

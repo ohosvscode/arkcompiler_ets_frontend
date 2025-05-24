@@ -8,12 +8,12 @@
         "value": "./re_export_file_2",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 19,
             "program": "import_file.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 39,
             "program": "import_file.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "import_file.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 12,
                 "program": "import_file.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "import_file.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 12,
                 "program": "import_file.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 9,
               "program": "import_file.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 12,
               "program": "import_file.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "import_file.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 39,
           "program": "import_file.ets"
         }
@@ -353,7 +353,7 @@
       "program": "import_file.ets"
     },
     "end": {
-      "line": 17,
+      "line": 18,
       "column": 1,
       "program": "import_file.ets"
     }

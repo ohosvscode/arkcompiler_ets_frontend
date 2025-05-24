@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,4 +17,4 @@
   declare interface A {
       (arg : string: string
   }
-  /* @@? 17:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+  /* @@? 18:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -43,5 +44,5 @@ function main(): int {
   return 0
 }
 
-/* @@? 39:17 Error TypeError: '$_iterator' is a static property of 'C' */
-/* @@? 39:17 Error TypeError: 'For-of' statement source expression is not of iterable type. */
+/* @@? 40:17 Error TypeError: '$_iterator' is a static property of 'C' */
+/* @@? 40:17 Error TypeError: 'For-of' statement source expression is not of iterable type. */

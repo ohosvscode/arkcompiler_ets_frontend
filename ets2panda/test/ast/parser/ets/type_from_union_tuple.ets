@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,6 +20,6 @@ function foo(){
    let unionTuple  = Type.from<[string|number,byte|short|int|long]>();
  }
 
- /* @@? 17:18 Error TypeError: Acquiring types for union types is not supported.  */
- /* @@? 18:18 Error TypeError: Acquiring types for tuple types is not supported.  */
- /* @@? 19:22 Error TypeError: Acquiring types for tuple types is not supported.  */
+ /* @@? 18:18 Error TypeError: Acquiring types for union types is not supported.  */
+ /* @@? 19:18 Error TypeError: Acquiring types for tuple types is not supported.  */
+ /* @@? 20:22 Error TypeError: Acquiring types for tuple types is not supported.  */

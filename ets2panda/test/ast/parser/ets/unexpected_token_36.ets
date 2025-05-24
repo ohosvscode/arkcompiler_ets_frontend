@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -31,13 +32,13 @@ export class AccessNSieve {
     }
   }
 }
-/* @@? 29:10 Error TypeError: Unresolved reference le */
-/* @@? 29:13 Error SyntaxError: Expected ';', got 'identification literal'. */
-/* @@? 29:13 Error TypeError: Unresolved reference i */
-/* @@? 29:14 Error SyntaxError: Expected ';', got ':'. */
-/* @@? 29:14 Error SyntaxError: Unexpected token ':'. */
-/* @@? 29:16 Error SyntaxError: Expected ')', got 'int'. */
-/* @@? 29:16 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 29:25 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 29:36 Error SyntaxError: Unexpected token ')'. */
-/* @@? 29:38 Error SyntaxError: Unexpected token '{'. */
+/* @@? 30:10 Error TypeError: Unresolved reference le */
+/* @@? 30:13 Error SyntaxError: Expected ';', got 'identification literal'. */
+/* @@? 30:13 Error TypeError: Unresolved reference i */
+/* @@? 30:14 Error SyntaxError: Expected ';', got ':'. */
+/* @@? 30:14 Error SyntaxError: Unexpected token ':'. */
+/* @@? 30:16 Error SyntaxError: Expected ')', got 'int'. */
+/* @@? 30:16 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 30:25 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 30:36 Error SyntaxError: Unexpected token ')'. */
+/* @@? 30:38 Error SyntaxError: Unexpected token '{'. */

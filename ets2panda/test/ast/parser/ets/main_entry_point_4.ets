@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ function main(i : int[], ii : int): void {
     return;
 }
 
-/* @@? 16:10 Error TypeError: 0 or 1 argument are allowed  */
+/* @@? 17:10 Error TypeError: 0 or 1 argument are allowed  */

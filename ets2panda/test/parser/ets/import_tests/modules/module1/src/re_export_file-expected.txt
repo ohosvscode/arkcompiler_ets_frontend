@@ -10,12 +10,12 @@
           "value": "./export_file",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 19,
               "program": "re_export_file.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 34,
               "program": "re_export_file.ets"
             }
@@ -30,12 +30,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "re_export_file.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 12,
                   "program": "re_export_file.ets"
                 }
@@ -47,12 +47,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "re_export_file.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 12,
                   "program": "re_export_file.ets"
                 }
@@ -60,12 +60,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "re_export_file.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 12,
                 "program": "re_export_file.ets"
               }
@@ -74,12 +74,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 8,
             "program": "re_export_file.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 34,
             "program": "re_export_file.ets"
           }
@@ -368,7 +368,7 @@
       "program": "re_export_file.ets"
     },
     "end": {
-      "line": 17,
+      "line": 18,
       "column": 1,
       "program": "re_export_file.ets"
     }

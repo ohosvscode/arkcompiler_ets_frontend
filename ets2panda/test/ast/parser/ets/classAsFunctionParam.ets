@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,6 +24,6 @@ function main(): void {
     alma(C);
 }
 
-/* @@? 23:10 Error TypeError: Class or interface 'C' cannot be used as object  */
-/* @@? 23:10 Error TypeError: Class name can't be the argument of function or method.  */
-/* @@? 23:5 Error TypeError: No matching call signature for alma(C)  */
+/* @@? 24:10 Error TypeError: Class or interface 'C' cannot be used as object  */
+/* @@? 24:10 Error TypeError: Class name can't be the argument of function or method.  */
+/* @@? 24:5 Error TypeError: No matching call signature for alma(C)  */

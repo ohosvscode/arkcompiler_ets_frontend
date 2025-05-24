@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,4 +17,4 @@
 interface A /* @@ label */}
 
 /* @@@ label Error SyntaxError: Unexpected token, expected '{'.  */
-/* @@? 20:1 Error SyntaxError: Unexpected token, expected '}'.  */
+/* @@? 21:1 Error SyntaxError: Unexpected token, expected '}'.  */

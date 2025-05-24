@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,6 +18,6 @@ interface I {
     private private foo()
 }
 
-/* @@? 17:13 Error SyntaxError: Identifier expected. */
-/* @@? 17:13 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:24 Error SyntaxError: Private interface methods must have body. */
+/* @@? 18:13 Error SyntaxError: Identifier expected. */
+/* @@? 18:13 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 18:24 Error SyntaxError: Private interface methods must have body. */

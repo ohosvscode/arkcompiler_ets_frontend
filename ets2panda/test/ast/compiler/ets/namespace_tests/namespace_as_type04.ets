@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ function foo<T>(a:T){}
 
 foo<MySpace>(new MySpace())
 
-/* @@? 21:5 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
-/* @@? 21:18 Error TypeError: Namespace 'MySpace' cannot be used as a type. */
+/* @@? 22:5 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 22:18 Error TypeError: Namespace 'MySpace' cannot be used as a type. */

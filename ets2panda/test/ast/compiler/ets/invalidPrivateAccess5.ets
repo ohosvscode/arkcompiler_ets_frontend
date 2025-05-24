@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,7 +30,7 @@ class Outer {
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
 /* @@@ label1 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 24:13 Error TypeError: Signature a(): void is not visible here. */
-/* @@? 24:13 Error TypeError: No matching call signature */
 /* @@? 25:13 Error TypeError: Signature a(): void is not visible here. */
 /* @@? 25:13 Error TypeError: No matching call signature */
+/* @@? 26:13 Error TypeError: Signature a(): void is not visible here. */
+/* @@? 26:13 Error TypeError: No matching call signature */

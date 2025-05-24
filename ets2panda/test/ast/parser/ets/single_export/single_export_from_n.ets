@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");W
@@ -12,7 +13,7 @@
 
 export a /* @@ label */from /* @@ label1 */"./type"
 
-/* @@? 13:8 Error SyntaxError: Cannot find name 'a' to export. */
-/* @@? 13:24 Error SyntaxError: Unexpected token 'from'. */
-/* @@? 13:24 Error TypeError: Unresolved reference from */
-/* @@? 13:44 Error SyntaxError: Unexpected token './type'. */
+/* @@? 14:8 Error SyntaxError: Cannot find name 'a' to export. */
+/* @@? 14:24 Error SyntaxError: Unexpected token 'from'. */
+/* @@? 14:24 Error TypeError: Unresolved reference from */
+/* @@? 14:44 Error SyntaxError: Unexpected token './type'. */

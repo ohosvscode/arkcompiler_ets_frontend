@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -34,7 +35,7 @@ let c: A = {
 }
 
 
-/* @@? 22:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
-/* @@? 27:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
+/* @@? 23:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
 /* @@? 28:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
-/* @@? 33:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
+/* @@? 29:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
+/* @@? 34:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */

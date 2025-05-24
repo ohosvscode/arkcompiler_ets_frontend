@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,8 +22,8 @@ class A{
     x : int
 }
 
-/* @@? 20:12 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 20:12 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 20:12 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 20:28 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 20:31 Error SyntaxError: Unexpected token ')'. */
+/* @@? 21:12 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 21:12 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 21:12 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 21:28 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 21:31 Error SyntaxError: Unexpected token ')'. */

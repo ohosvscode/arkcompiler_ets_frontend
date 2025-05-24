@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -30,8 +31,8 @@ function main(): int {
     return 0;
 }
 
-/* @@? 29:34 Error TypeError: No matching construct signature for type_argument_conversion.A(Array<A<Y>>) */
-/* @@? 29:58 Error TypeError: No Matching Parameterless Constructor, parameter count 1 */
-/* @@? 29:58 Error TypeError: No matching parameterless constructor */
-/* @@? 29:58 Error TypeError: Signature is not available here. */
-/* @@? 29:58 Error TypeError: Type 'Array<A<Y>>' is not compatible with type 'FixedArray<A<X>>' at index 1 */
+/* @@? 30:34 Error TypeError: No matching construct signature for type_argument_conversion.A(Array<A<Y>>) */
+/* @@? 30:58 Error TypeError: No Matching Parameterless Constructor, parameter count 1 */
+/* @@? 30:58 Error TypeError: No matching parameterless constructor */
+/* @@? 30:58 Error TypeError: Signature is not available here. */
+/* @@? 30:58 Error TypeError: Type 'Array<A<Y>>' is not compatible with type 'FixedArray<A<X>>' at index 1 */

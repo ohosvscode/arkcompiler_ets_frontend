@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,5 +25,5 @@ class B extends A{
 }
 
 
-/* @@? 20:17 Error TypeError: Cannot inherit from class A, because method foo is inherited with a different declaration type */
+/* @@? 21:17 Error TypeError: Cannot inherit from class A, because method foo is inherited with a different declaration type */
 

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,9 +16,9 @@
 
 let v2 = `--- ${y + abc /* @@ label */${y} = ${ n*2 }!`/* @@ label1 */} ---`;`
 
-/* @@? 16:17 Error TypeError: Unresolved reference y */
-/* @@? 16:21 Error TypeError: Unresolved reference abc */
+/* @@? 17:17 Error TypeError: Unresolved reference y */
+/* @@? 17:21 Error TypeError: Unresolved reference abc */
 /* @@@ label Error SyntaxError: Expected '}', got 'identification literal'. */
-/* @@? 16:49 Error TypeError: Unresolved reference n */
+/* @@? 17:49 Error TypeError: Unresolved reference n */
 /* @@@ label1 Error SyntaxError: Unexpected token '}'. */
 /* @@@ label1 Error TypeError: Bad operand type, the types of the operands must be numeric type. */

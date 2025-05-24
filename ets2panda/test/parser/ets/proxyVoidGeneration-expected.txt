@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "proxyVoidGeneration.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "proxyVoidGeneration.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "proxyVoidGeneration.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "proxyVoidGeneration.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -91,12 +91,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 16,
                                     "program": "proxyVoidGeneration.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 23,
                                     "program": "proxyVoidGeneration.ets"
                                   }
@@ -104,12 +104,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 16,
                                   "program": "proxyVoidGeneration.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 24,
                                   "program": "proxyVoidGeneration.ets"
                                 }
@@ -117,12 +117,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 16,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 24,
                                 "program": "proxyVoidGeneration.ets"
                               }
@@ -132,12 +132,12 @@
                             "type": "ETSNullType",
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 24,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 28,
                                 "program": "proxyVoidGeneration.ets"
                               }
@@ -146,12 +146,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 16,
                             "program": "proxyVoidGeneration.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 28,
                             "program": "proxyVoidGeneration.ets"
                           }
@@ -173,12 +173,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 10,
                         "program": "proxyVoidGeneration.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 35,
                         "program": "proxyVoidGeneration.ets"
                       }
@@ -189,12 +189,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 38,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 42,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -224,12 +224,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 16,
                                           "program": "proxyVoidGeneration.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 23,
                                           "program": "proxyVoidGeneration.ets"
                                         }
@@ -237,12 +237,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 16,
                                         "program": "proxyVoidGeneration.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 24,
                                         "program": "proxyVoidGeneration.ets"
                                       }
@@ -250,12 +250,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 16,
                                       "program": "proxyVoidGeneration.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 24,
                                       "program": "proxyVoidGeneration.ets"
                                     }
@@ -279,12 +279,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 16,
                                   "program": "proxyVoidGeneration.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 28,
                                   "program": "proxyVoidGeneration.ets"
                                 }
@@ -293,12 +293,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 28,
                                 "program": "proxyVoidGeneration.ets"
                               }
@@ -332,12 +332,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "proxyVoidGeneration.ets"
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "proxyVoidGeneration.ets"
                                   }
                                 }
@@ -345,12 +345,12 @@
                               "loc": {
                                 "start": {
                                   "line": 1,
-                                  "column": 3,
+                                  "column": 13,
                                   "program": "proxyVoidGeneration.ets"
                                 },
                                 "end": {
                                   "line": 1,
-                                  "column": 3,
+                                  "column": 13,
                                   "program": "proxyVoidGeneration.ets"
                                 }
                               }
@@ -379,12 +379,12 @@
                                 "value": null,
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 31,
                                     "program": "proxyVoidGeneration.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 35,
                                     "program": "proxyVoidGeneration.ets"
                                   }
@@ -403,12 +403,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 16,
                                             "program": "proxyVoidGeneration.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 23,
                                             "program": "proxyVoidGeneration.ets"
                                           }
@@ -416,12 +416,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 16,
                                           "program": "proxyVoidGeneration.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 24,
                                           "program": "proxyVoidGeneration.ets"
                                         }
@@ -429,12 +429,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 16,
                                         "program": "proxyVoidGeneration.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 24,
                                         "program": "proxyVoidGeneration.ets"
                                       }
@@ -458,12 +458,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 16,
                                     "program": "proxyVoidGeneration.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 28,
                                     "program": "proxyVoidGeneration.ets"
                                   }
@@ -472,12 +472,12 @@
                               "loc": {
                                 "start": {
                                   "line": 1,
-                                  "column": 3,
+                                  "column": 13,
                                   "program": "proxyVoidGeneration.ets"
                                 },
                                 "end": {
                                   "line": 1,
-                                  "column": 3,
+                                  "column": 13,
                                   "program": "proxyVoidGeneration.ets"
                                 }
                               }
@@ -485,12 +485,12 @@
                             "loc": {
                               "start": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 13,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 13,
                                 "program": "proxyVoidGeneration.ets"
                               }
                             }
@@ -498,12 +498,12 @@
                           "loc": {
                             "start": {
                               "line": 1,
-                              "column": 3,
+                              "column": 5,
                               "program": "proxyVoidGeneration.ets"
                             },
                             "end": {
                               "line": 1,
-                              "column": 3,
+                              "column": 13,
                               "program": "proxyVoidGeneration.ets"
                             }
                           }
@@ -518,7 +518,7 @@
                         },
                         "end": {
                           "line": 1,
-                          "column": 3,
+                          "column": 13,
                           "program": "proxyVoidGeneration.ets"
                         }
                       }
@@ -526,12 +526,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 43,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 45,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -551,12 +551,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 45,
                                 "program": "proxyVoidGeneration.ets"
                               }
@@ -568,12 +568,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 45,
                                 "program": "proxyVoidGeneration.ets"
                               }
@@ -581,12 +581,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "proxyVoidGeneration.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 45,
                               "program": "proxyVoidGeneration.ets"
                             }
@@ -594,12 +594,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 9,
                             "program": "proxyVoidGeneration.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 45,
                             "program": "proxyVoidGeneration.ets"
                           }
@@ -607,12 +607,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 9,
                           "program": "proxyVoidGeneration.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 45,
                           "program": "proxyVoidGeneration.ets"
                         }
@@ -627,12 +627,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "proxyVoidGeneration.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 45,
                               "program": "proxyVoidGeneration.ets"
                             }
@@ -643,12 +643,12 @@
                           "value": 0,
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "proxyVoidGeneration.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 45,
                               "program": "proxyVoidGeneration.ets"
                             }
@@ -663,12 +663,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 9,
                             "program": "proxyVoidGeneration.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 45,
                             "program": "proxyVoidGeneration.ets"
                           }
@@ -677,12 +677,12 @@
                     ],
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 9,
                         "program": "proxyVoidGeneration.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 45,
                         "program": "proxyVoidGeneration.ets"
                       }
@@ -691,12 +691,12 @@
                 ],
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 9,
                     "program": "proxyVoidGeneration.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 45,
                     "program": "proxyVoidGeneration.ets"
                   }
@@ -704,12 +704,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "proxyVoidGeneration.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 45,
                   "program": "proxyVoidGeneration.ets"
                 }
@@ -719,12 +719,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "proxyVoidGeneration.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 45,
                 "program": "proxyVoidGeneration.ets"
               }
@@ -738,12 +738,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "proxyVoidGeneration.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 11,
                   "program": "proxyVoidGeneration.ets"
                 }
@@ -764,12 +764,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 5,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 11,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -794,12 +794,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 19,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 26,
                                 "program": "proxyVoidGeneration.ets"
                               }
@@ -807,12 +807,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 19,
                               "program": "proxyVoidGeneration.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 27,
                               "program": "proxyVoidGeneration.ets"
                             }
@@ -820,12 +820,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 19,
                             "program": "proxyVoidGeneration.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 27,
                             "program": "proxyVoidGeneration.ets"
                           }
@@ -834,12 +834,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 12,
                           "program": "proxyVoidGeneration.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 27,
                           "program": "proxyVoidGeneration.ets"
                         }
@@ -847,12 +847,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 12,
                         "program": "proxyVoidGeneration.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 27,
                         "program": "proxyVoidGeneration.ets"
                       }
@@ -863,12 +863,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 29,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 33,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -879,12 +879,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 34,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 36,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -904,12 +904,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 11,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 36,
                                 "program": "proxyVoidGeneration.ets"
                               }
@@ -921,12 +921,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 11,
                                 "program": "proxyVoidGeneration.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 36,
                                 "program": "proxyVoidGeneration.ets"
                               }
@@ -934,12 +934,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 11,
                               "program": "proxyVoidGeneration.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 36,
                               "program": "proxyVoidGeneration.ets"
                             }
@@ -947,12 +947,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 11,
                             "program": "proxyVoidGeneration.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 36,
                             "program": "proxyVoidGeneration.ets"
                           }
@@ -960,12 +960,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 11,
                           "program": "proxyVoidGeneration.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 36,
                           "program": "proxyVoidGeneration.ets"
                         }
@@ -980,12 +980,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 11,
                               "program": "proxyVoidGeneration.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 36,
                               "program": "proxyVoidGeneration.ets"
                             }
@@ -996,12 +996,12 @@
                           "value": 0,
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 11,
                               "program": "proxyVoidGeneration.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 36,
                               "program": "proxyVoidGeneration.ets"
                             }
@@ -1016,12 +1016,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 11,
                             "program": "proxyVoidGeneration.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 36,
                             "program": "proxyVoidGeneration.ets"
                           }
@@ -1030,12 +1030,12 @@
                     ],
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 11,
                         "program": "proxyVoidGeneration.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 36,
                         "program": "proxyVoidGeneration.ets"
                       }
@@ -1044,12 +1044,12 @@
                 ],
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 11,
                     "program": "proxyVoidGeneration.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 36,
                     "program": "proxyVoidGeneration.ets"
                   }
@@ -1057,12 +1057,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 11,
                   "program": "proxyVoidGeneration.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 36,
                   "program": "proxyVoidGeneration.ets"
                 }
@@ -1072,12 +1072,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "proxyVoidGeneration.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 36,
                 "program": "proxyVoidGeneration.ets"
               }
@@ -1091,12 +1091,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "proxyVoidGeneration.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "proxyVoidGeneration.ets"
                 }
@@ -1116,12 +1116,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -1136,12 +1136,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -1149,12 +1149,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "proxyVoidGeneration.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "proxyVoidGeneration.ets"
                   }
@@ -1162,12 +1162,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "proxyVoidGeneration.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "proxyVoidGeneration.ets"
                 }
@@ -1191,12 +1191,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "proxyVoidGeneration.ets"
           },
           "end": {
-            "line": 21,
+            "line": 22,
             "column": 9,
             "program": "proxyVoidGeneration.ets"
           }
@@ -1204,12 +1204,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "proxyVoidGeneration.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 9,
           "program": "proxyVoidGeneration.ets"
         }
@@ -1352,12 +1352,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "proxyVoidGeneration.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 14,
                   "program": "proxyVoidGeneration.ets"
                 }
@@ -1378,12 +1378,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 10,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 14,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -1398,12 +1398,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 17,
                       "program": "proxyVoidGeneration.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 2,
                       "program": "proxyVoidGeneration.ets"
                     }
@@ -1411,12 +1411,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 10,
                     "program": "proxyVoidGeneration.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 2,
                     "program": "proxyVoidGeneration.ets"
                   }
@@ -1424,12 +1424,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "proxyVoidGeneration.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 2,
                   "program": "proxyVoidGeneration.ets"
                 }
@@ -1439,12 +1439,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 1,
                 "program": "proxyVoidGeneration.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 2,
                 "program": "proxyVoidGeneration.ets"
               }
@@ -1485,7 +1485,7 @@
       "program": "proxyVoidGeneration.ets"
     },
     "end": {
-      "line": 23,
+      "line": 24,
       "column": 1,
       "program": "proxyVoidGeneration.ets"
     }

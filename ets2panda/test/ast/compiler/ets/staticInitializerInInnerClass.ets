@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,4 +34,4 @@ class Outer {
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
 /* @@@ label1 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 20:9 Error TypeError: Static initializer is not allowed in inner class. */
+/* @@? 21:9 Error TypeError: Static initializer is not allowed in inner class. */

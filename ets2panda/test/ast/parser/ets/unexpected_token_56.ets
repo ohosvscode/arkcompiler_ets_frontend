@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,14 +21,14 @@ for (let i? : Number = 1;;)  { break; }
 
 /* @@@ label1 Error SyntaxError: Unexpected token ';'. */
 /* @@@ label2 Error SyntaxError: Unexpected token ';'. */
-/* @@? 16:44 Error TypeError: Unresolved reference i */
-/* @@? 16:44 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 16:48 Error TypeError: Function name 'count' used in the wrong context */
+/* @@? 17:44 Error TypeError: Unresolved reference i */
+/* @@? 17:44 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 17:48 Error TypeError: Function name 'count' used in the wrong context */
 /* @@@ label3 Error SyntaxError: Expected ')', got ';'. */
 /* @@@ label Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:89 Error SyntaxError: Unexpected token '{'. */
-/* @@? 17:5 Error TypeError: Unresolved reference result */
-/* @@? 17:23 Error TypeError: Unresolved reference p */
-/* @@? 17:23 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 17:49 Error TypeError: Unresolved reference a */
-/* @@? 17:49 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 17:89 Error SyntaxError: Unexpected token '{'. */
+/* @@? 18:5 Error TypeError: Unresolved reference result */
+/* @@? 18:23 Error TypeError: Unresolved reference p */
+/* @@? 18:23 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 18:49 Error TypeError: Unresolved reference a */
+/* @@? 18:49 Error TypeError: Indexed access is not supported for such expression type. */

@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambdaFunctionArrayDeclaration.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "lambdaFunctionArrayDeclaration.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambdaFunctionArrayDeclaration.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "lambdaFunctionArrayDeclaration.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "lambdaFunctionArrayDeclaration.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 21,
                       "program": "lambdaFunctionArrayDeclaration.ets"
                     }
@@ -221,7 +221,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                     }
                                   }
@@ -248,12 +248,12 @@
                                                   "loc": {
                                                     "start": {
                                                       "line": 1,
-                                                      "column": 3,
+                                                      "column": 12,
                                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                                     },
                                                     "end": {
                                                       "line": 1,
-                                                      "column": 3,
+                                                      "column": 13,
                                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                                     }
                                                   }
@@ -261,12 +261,12 @@
                                                 "loc": {
                                                   "start": {
                                                     "line": 1,
-                                                    "column": 3,
+                                                    "column": 12,
                                                     "program": "lambdaFunctionArrayDeclaration.ets"
                                                   },
                                                   "end": {
                                                     "line": 1,
-                                                    "column": 3,
+                                                    "column": 13,
                                                     "program": "lambdaFunctionArrayDeclaration.ets"
                                                   }
                                                 }
@@ -274,12 +274,12 @@
                                               "loc": {
                                                 "start": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 12,
                                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                                 },
                                                 "end": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 13,
                                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                                 }
                                               }
@@ -288,12 +288,12 @@
                                             "loc": {
                                               "start": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 9,
                                                 "program": "lambdaFunctionArrayDeclaration.ets"
                                               },
                                               "end": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 13,
                                                 "program": "lambdaFunctionArrayDeclaration.ets"
                                               }
                                             }
@@ -301,12 +301,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 9,
                                               "program": "lambdaFunctionArrayDeclaration.ets"
                                             },
                                             "end": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "lambdaFunctionArrayDeclaration.ets"
                                             }
                                           }
@@ -317,12 +317,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 13,
                                             "program": "lambdaFunctionArrayDeclaration.ets"
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 13,
                                             "program": "lambdaFunctionArrayDeclaration.ets"
                                           }
                                         }
@@ -330,12 +330,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "lambdaFunctionArrayDeclaration.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "lambdaFunctionArrayDeclaration.ets"
                                         }
                                       }
@@ -344,12 +344,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                     }
                                   }
@@ -362,19 +362,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "lambdaFunctionArrayDeclaration.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 33,
                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 35,
                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                 }
@@ -383,12 +383,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 7,
                                 "program": "lambdaFunctionArrayDeclaration.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 12,
                                 "program": "lambdaFunctionArrayDeclaration.ets"
                               }
@@ -421,12 +421,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 43,
                                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                                 },
                                                 "end": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 47,
                                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                                 }
@@ -434,12 +434,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 17,
+                                                "line": 18,
                                                 "column": 43,
                                                 "program": "lambdaFunctionArrayDeclaration.ets"
                                               },
                                               "end": {
-                                                "line": 17,
+                                                "line": 18,
                                                 "column": 48,
                                                 "program": "lambdaFunctionArrayDeclaration.ets"
                                               }
@@ -447,12 +447,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 43,
                                               "program": "lambdaFunctionArrayDeclaration.ets"
                                             },
                                             "end": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 48,
                                               "program": "lambdaFunctionArrayDeclaration.ets"
                                             }
@@ -461,12 +461,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 40,
                                             "program": "lambdaFunctionArrayDeclaration.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 48,
                                             "program": "lambdaFunctionArrayDeclaration.ets"
                                           }
@@ -474,12 +474,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 40,
                                           "program": "lambdaFunctionArrayDeclaration.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 48,
                                           "program": "lambdaFunctionArrayDeclaration.ets"
                                         }
@@ -490,12 +490,12 @@
                                     "type": "ETSPrimitiveType",
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 50,
                                         "program": "lambdaFunctionArrayDeclaration.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 54,
                                         "program": "lambdaFunctionArrayDeclaration.ets"
                                       }
@@ -516,12 +516,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 67,
                                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                                 },
                                                 "end": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 68,
                                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                                 }
@@ -533,12 +533,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 69,
                                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                                 },
                                                 "end": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 76,
                                                   "program": "lambdaFunctionArrayDeclaration.ets"
                                                 }
@@ -548,12 +548,12 @@
                                             "optional": false,
                                             "loc": {
                                               "start": {
-                                                "line": 17,
+                                                "line": 18,
                                                 "column": 67,
                                                 "program": "lambdaFunctionArrayDeclaration.ets"
                                               },
                                               "end": {
-                                                "line": 17,
+                                                "line": 18,
                                                 "column": 76,
                                                 "program": "lambdaFunctionArrayDeclaration.ets"
                                               }
@@ -563,12 +563,12 @@
                                           "optional": false,
                                           "loc": {
                                             "start": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 67,
                                               "program": "lambdaFunctionArrayDeclaration.ets"
                                             },
                                             "end": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 78,
                                               "program": "lambdaFunctionArrayDeclaration.ets"
                                             }
@@ -576,12 +576,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 60,
                                             "program": "lambdaFunctionArrayDeclaration.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 79,
                                             "program": "lambdaFunctionArrayDeclaration.ets"
                                           }
@@ -590,12 +590,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 58,
                                         "program": "lambdaFunctionArrayDeclaration.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 81,
                                         "program": "lambdaFunctionArrayDeclaration.ets"
                                       }
@@ -603,12 +603,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 39,
                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 81,
                                       "program": "lambdaFunctionArrayDeclaration.ets"
                                     }
@@ -616,12 +616,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 39,
                                     "program": "lambdaFunctionArrayDeclaration.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 81,
                                     "program": "lambdaFunctionArrayDeclaration.ets"
                                   }
@@ -630,12 +630,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 38,
                                 "program": "lambdaFunctionArrayDeclaration.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 82,
                                 "program": "lambdaFunctionArrayDeclaration.ets"
                               }
@@ -643,12 +643,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 7,
                               "program": "lambdaFunctionArrayDeclaration.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 82,
                               "program": "lambdaFunctionArrayDeclaration.ets"
                             }
@@ -658,12 +658,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 3,
                           "program": "lambdaFunctionArrayDeclaration.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 83,
                           "program": "lambdaFunctionArrayDeclaration.ets"
                         }
@@ -676,12 +676,12 @@
                         "value": 0,
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 10,
                             "program": "lambdaFunctionArrayDeclaration.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 11,
                             "program": "lambdaFunctionArrayDeclaration.ets"
                           }
@@ -689,12 +689,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 3,
                           "program": "lambdaFunctionArrayDeclaration.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 12,
                           "program": "lambdaFunctionArrayDeclaration.ets"
                         }
@@ -703,12 +703,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "lambdaFunctionArrayDeclaration.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 2,
                       "program": "lambdaFunctionArrayDeclaration.ets"
                     }
@@ -716,12 +716,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "lambdaFunctionArrayDeclaration.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 2,
                     "program": "lambdaFunctionArrayDeclaration.ets"
                   }
@@ -729,12 +729,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambdaFunctionArrayDeclaration.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 2,
                   "program": "lambdaFunctionArrayDeclaration.ets"
                 }
@@ -744,12 +744,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "lambdaFunctionArrayDeclaration.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 2,
                 "program": "lambdaFunctionArrayDeclaration.ets"
               }
@@ -790,7 +790,7 @@
       "program": "lambdaFunctionArrayDeclaration.ets"
     },
     "end": {
-      "line": 20,
+      "line": 21,
       "column": 1,
       "program": "lambdaFunctionArrayDeclaration.ets"
     }

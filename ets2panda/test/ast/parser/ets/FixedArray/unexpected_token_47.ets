@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,7 +16,7 @@
 
 let isPrime: FixedArray<int> = new int[[]][[]
 
-/* @@? 16:32 Error TypeError: Type 'FixedArray<FixedArray<int>>' cannot be assigned to type 'FixedArray<int>' */
-/* @@? 16:40 Error TypeError: Can't resolve array type */
-/* @@? 16:44 Error TypeError: Can't resolve array type */
-/* @@? 22:1 Error SyntaxError: Expected ']', got 'end of stream'. */
+/* @@? 17:32 Error TypeError: Type 'FixedArray<FixedArray<int>>' cannot be assigned to type 'FixedArray<int>' */
+/* @@? 17:40 Error TypeError: Can't resolve array type */
+/* @@? 17:44 Error TypeError: Can't resolve array type */
+/* @@? 23:1 Error SyntaxError: Expected ']', got 'end of stream'. */

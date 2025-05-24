@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ declare namespace A.B.C{
     }
 }
 
-/* @@? 20:5 Error SyntaxError: Initializers are not allowed in ambient contexts. */
-/* @@? 19:17 Error TypeError: Initializers are not allowed in ambient contexts: a */
+/* @@? 21:5 Error SyntaxError: Initializers are not allowed in ambient contexts. */
+/* @@? 20:17 Error TypeError: Initializers are not allowed in ambient contexts: a */

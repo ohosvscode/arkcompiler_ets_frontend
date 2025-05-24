@@ -65,12 +65,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 9,
                           "program": "declare_iface.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 15,
                           "program": "declare_iface.ets"
                         }
@@ -78,12 +78,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 9,
                         "program": "declare_iface.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 16,
                         "program": "declare_iface.ets"
                       }
@@ -91,12 +91,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "declare_iface.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 16,
                       "program": "declare_iface.ets"
                     }
@@ -104,12 +104,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 5,
                     "program": "declare_iface.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 16,
                     "program": "declare_iface.ets"
                   }
@@ -117,12 +117,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "declare_iface.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 16,
                   "program": "declare_iface.ets"
                 }
@@ -193,12 +193,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 9,
                                     "program": "declare_iface.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 15,
                                     "program": "declare_iface.ets"
                                   }
@@ -206,12 +206,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 9,
                                   "program": "declare_iface.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 16,
                                   "program": "declare_iface.ets"
                                 }
@@ -219,12 +219,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "declare_iface.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 16,
                                 "program": "declare_iface.ets"
                               }
@@ -233,12 +233,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 5,
                               "program": "declare_iface.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 7,
                               "program": "declare_iface.ets"
                             }
@@ -246,12 +246,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 5,
                             "program": "declare_iface.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 7,
                             "program": "declare_iface.ets"
                           }
@@ -260,12 +260,12 @@
                     ],
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 5,
                         "program": "declare_iface.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 16,
                         "program": "declare_iface.ets"
                       }
@@ -273,12 +273,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "declare_iface.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 16,
                       "program": "declare_iface.ets"
                     }
@@ -288,12 +288,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 5,
                     "program": "declare_iface.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 16,
                     "program": "declare_iface.ets"
                   }
@@ -303,12 +303,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "declare_iface.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 16,
                 "program": "declare_iface.ets"
               }
@@ -322,12 +322,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "declare_iface.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "declare_iface.ets"
                 }
@@ -348,12 +348,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 5,
                       "program": "declare_iface.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 8,
                       "program": "declare_iface.ets"
                     }
@@ -378,12 +378,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 12,
                                 "program": "declare_iface.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 18,
                                 "program": "declare_iface.ets"
                               }
@@ -391,12 +391,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 12,
                               "program": "declare_iface.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 19,
                               "program": "declare_iface.ets"
                             }
@@ -404,12 +404,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 12,
                             "program": "declare_iface.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 19,
                             "program": "declare_iface.ets"
                           }
@@ -418,12 +418,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "declare_iface.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 19,
                           "program": "declare_iface.ets"
                         }
@@ -431,12 +431,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 9,
                         "program": "declare_iface.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 19,
                         "program": "declare_iface.ets"
                       }
@@ -447,12 +447,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 21,
                       "program": "declare_iface.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 27,
                       "program": "declare_iface.ets"
                     }
@@ -461,12 +461,12 @@
                 "declare": true,
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 8,
                     "program": "declare_iface.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 27,
                     "program": "declare_iface.ets"
                   }
@@ -474,12 +474,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "declare_iface.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 27,
                   "program": "declare_iface.ets"
                 }
@@ -489,12 +489,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "declare_iface.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 28,
                 "program": "declare_iface.ets"
               }
@@ -508,12 +508,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 5,
                   "program": "declare_iface.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 8,
                   "program": "declare_iface.ets"
                 }
@@ -534,12 +534,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 5,
                       "program": "declare_iface.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 8,
                       "program": "declare_iface.ets"
                     }
@@ -558,12 +558,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 12,
                             "program": "declare_iface.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 18,
                             "program": "declare_iface.ets"
                           }
@@ -572,12 +572,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 9,
                           "program": "declare_iface.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 18,
                           "program": "declare_iface.ets"
                         }
@@ -585,12 +585,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 19,
+                        "line": 20,
                         "column": 9,
                         "program": "declare_iface.ets"
                       },
                       "end": {
-                        "line": 19,
+                        "line": 20,
                         "column": 18,
                         "program": "declare_iface.ets"
                       }
@@ -601,12 +601,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 21,
                       "program": "declare_iface.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 25,
                       "program": "declare_iface.ets"
                     }
@@ -615,12 +615,12 @@
                 "declare": true,
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 8,
                     "program": "declare_iface.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 25,
                     "program": "declare_iface.ets"
                   }
@@ -628,12 +628,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 8,
                   "program": "declare_iface.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 25,
                   "program": "declare_iface.ets"
                 }
@@ -643,12 +643,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 5,
                 "program": "declare_iface.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 26,
                 "program": "declare_iface.ets"
               }
@@ -657,12 +657,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 21,
             "program": "declare_iface.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 2,
             "program": "declare_iface.ets"
           }
@@ -674,12 +674,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 19,
             "program": "declare_iface.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 20,
             "program": "declare_iface.ets"
           }
@@ -688,12 +688,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 9,
           "program": "declare_iface.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 1,
           "program": "declare_iface.ets"
         }
@@ -721,7 +721,220 @@
         },
         "superClass": null,
         "implements": [],
-        "body": [],
+        "body": [
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "main",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "main",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": null
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": null
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "overloads": [],
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "declare_iface.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "declare_iface.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "_$init$_",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "kind": "method",
+            "accessibility": "public",
+            "static": true,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "_$init$_",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    },
+                    "end": {
+                      "line": 1,
+                      "column": 1,
+                      "program": null
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 1,
+                    "column": 1,
+                    "program": null
+                  },
+                  "end": {
+                    "line": 1,
+                    "column": 1,
+                    "program": null
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                },
+                "end": {
+                  "line": 1,
+                  "column": 1,
+                  "program": null
+                }
+              }
+            },
+            "overloads": [],
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": "declare_iface.ets"
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": "declare_iface.ets"
+              }
+            }
+          }
+        ],
         "loc": {
           "start": {
             "line": 1,
@@ -756,7 +969,7 @@
       "program": "declare_iface.ets"
     },
     "end": {
-      "line": 21,
+      "line": 22,
       "column": 1,
       "program": "declare_iface.ets"
     }

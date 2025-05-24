@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ async function foo():Promise<int>{
     return test<void>()
 }
 
-/* @@? 20:12 Error TypeError: Type 'void' is not compatible with the enclosing method's return type 'Promise<Int> | Int' */
+/* @@? 21:12 Error TypeError: Type 'void' is not compatible with the enclosing method's return type 'Promise<Int> | Int' */

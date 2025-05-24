@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "Dollar_dollar_2.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "Dollar_dollar_2.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 13,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -48,12 +48,12 @@
               "value": false,
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 25,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 30,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -69,12 +69,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 15,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 22,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -84,12 +84,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "Dollar_dollar_2.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 30,
                 "program": "Dollar_dollar_2.ets"
               }
@@ -103,12 +103,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -119,12 +119,12 @@
               "value": 666,
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 21,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 24,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -140,12 +140,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 15,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 18,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -155,12 +155,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "Dollar_dollar_2.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 24,
                 "program": "Dollar_dollar_2.ets"
               }
@@ -174,12 +174,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 5,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 13,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -190,12 +190,12 @@
               "value": "Hello world",
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 24,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 37,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -217,12 +217,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 15,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 21,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -230,12 +230,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 15,
                     "program": "Dollar_dollar_2.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 23,
                     "program": "Dollar_dollar_2.ets"
                   }
@@ -243,12 +243,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 15,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 23,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -258,12 +258,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 5,
                 "program": "Dollar_dollar_2.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 37,
                 "program": "Dollar_dollar_2.ets"
               }
@@ -277,12 +277,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 5,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 18,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -303,12 +303,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 5,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 18,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -327,12 +327,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 22,
                             "program": "Dollar_dollar_2.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 29,
                             "program": "Dollar_dollar_2.ets"
                           }
@@ -341,12 +341,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 19,
                           "program": "Dollar_dollar_2.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 29,
                           "program": "Dollar_dollar_2.ets"
                         }
@@ -354,12 +354,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 19,
                         "program": "Dollar_dollar_2.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 29,
                         "program": "Dollar_dollar_2.ets"
                       }
@@ -374,12 +374,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 36,
                             "program": "Dollar_dollar_2.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 39,
                             "program": "Dollar_dollar_2.ets"
                           }
@@ -388,12 +388,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 31,
                           "program": "Dollar_dollar_2.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 39,
                           "program": "Dollar_dollar_2.ets"
                         }
@@ -401,12 +401,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 31,
                         "program": "Dollar_dollar_2.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 39,
                         "program": "Dollar_dollar_2.ets"
                       }
@@ -427,12 +427,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 46,
                                 "program": "Dollar_dollar_2.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 52,
                                 "program": "Dollar_dollar_2.ets"
                               }
@@ -440,12 +440,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 46,
                               "program": "Dollar_dollar_2.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 53,
                               "program": "Dollar_dollar_2.ets"
                             }
@@ -453,12 +453,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 46,
                             "program": "Dollar_dollar_2.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 53,
                             "program": "Dollar_dollar_2.ets"
                           }
@@ -467,12 +467,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 41,
                           "program": "Dollar_dollar_2.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 53,
                           "program": "Dollar_dollar_2.ets"
                         }
@@ -480,12 +480,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 41,
                         "program": "Dollar_dollar_2.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 53,
                         "program": "Dollar_dollar_2.ets"
                       }
@@ -496,12 +496,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 55,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 59,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -512,12 +512,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 60,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 63,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -525,12 +525,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 18,
                     "program": "Dollar_dollar_2.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 63,
                     "program": "Dollar_dollar_2.ets"
                   }
@@ -538,12 +538,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 18,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 63,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -553,12 +553,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 5,
                 "program": "Dollar_dollar_2.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 63,
                 "program": "Dollar_dollar_2.ets"
               }
@@ -572,12 +572,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 5,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 8,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -598,12 +598,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 5,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 8,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -617,12 +617,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 12,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 16,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -641,12 +641,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 9,
                                 "program": "Dollar_dollar_2.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 13,
                                 "program": "Dollar_dollar_2.ets"
                               }
@@ -658,12 +658,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 14,
                                 "program": "Dollar_dollar_2.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 27,
                                 "program": "Dollar_dollar_2.ets"
                               }
@@ -673,12 +673,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 9,
                               "program": "Dollar_dollar_2.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 27,
                               "program": "Dollar_dollar_2.ets"
                             }
@@ -691,12 +691,12 @@
                               "type": "ThisExpression",
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 28,
                                   "program": "Dollar_dollar_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 32,
                                   "program": "Dollar_dollar_2.ets"
                                 }
@@ -708,12 +708,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 33,
                                   "program": "Dollar_dollar_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 41,
                                   "program": "Dollar_dollar_2.ets"
                                 }
@@ -723,12 +723,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 28,
                                 "program": "Dollar_dollar_2.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 41,
                                 "program": "Dollar_dollar_2.ets"
                               }
@@ -740,12 +740,12 @@
                               "type": "ThisExpression",
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 43,
                                   "program": "Dollar_dollar_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 47,
                                   "program": "Dollar_dollar_2.ets"
                                 }
@@ -757,12 +757,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 48,
                                   "program": "Dollar_dollar_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 56,
                                   "program": "Dollar_dollar_2.ets"
                                 }
@@ -772,12 +772,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 43,
                                 "program": "Dollar_dollar_2.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 56,
                                 "program": "Dollar_dollar_2.ets"
                               }
@@ -789,12 +789,12 @@
                               "type": "ThisExpression",
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 58,
                                   "program": "Dollar_dollar_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 62,
                                   "program": "Dollar_dollar_2.ets"
                                 }
@@ -806,12 +806,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 63,
                                   "program": "Dollar_dollar_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 71,
                                   "program": "Dollar_dollar_2.ets"
                                 }
@@ -821,12 +821,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 58,
                                 "program": "Dollar_dollar_2.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 71,
                                 "program": "Dollar_dollar_2.ets"
                               }
@@ -836,12 +836,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 9,
                             "program": "Dollar_dollar_2.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 72,
                             "program": "Dollar_dollar_2.ets"
                           }
@@ -849,12 +849,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 9,
                           "program": "Dollar_dollar_2.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 72,
                           "program": "Dollar_dollar_2.ets"
                         }
@@ -863,12 +863,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 17,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 6,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -876,12 +876,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 8,
                     "program": "Dollar_dollar_2.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 6,
                     "program": "Dollar_dollar_2.ets"
                   }
@@ -889,12 +889,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 8,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 6,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -904,12 +904,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 5,
                 "program": "Dollar_dollar_2.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 6,
                 "program": "Dollar_dollar_2.ets"
               }
@@ -923,12 +923,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -948,12 +948,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -968,12 +968,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "Dollar_dollar_2.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "Dollar_dollar_2.ets"
                     }
@@ -981,12 +981,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "Dollar_dollar_2.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "Dollar_dollar_2.ets"
                   }
@@ -994,12 +994,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "Dollar_dollar_2.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "Dollar_dollar_2.ets"
                 }
@@ -1023,12 +1023,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "Dollar_dollar_2.ets"
           },
           "end": {
-            "line": 25,
+            "line": 26,
             "column": 1,
             "program": "Dollar_dollar_2.ets"
           }
@@ -1036,12 +1036,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "Dollar_dollar_2.ets"
         },
         "end": {
-          "line": 25,
+          "line": 26,
           "column": 1,
           "program": "Dollar_dollar_2.ets"
         }
@@ -1317,7 +1317,7 @@
       "program": "Dollar_dollar_2.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "Dollar_dollar_2.ets"
     }

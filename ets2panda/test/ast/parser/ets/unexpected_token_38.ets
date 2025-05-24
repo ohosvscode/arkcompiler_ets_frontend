@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,11 +24,11 @@ let func3: (f: (a: number, b: string) => number[]): number[] => (a: number, b: b
 // let func3: (f: (a: number, b: string) => number[]): number[]) => (a: number, b: boolean) => true;
 
 
-/* @@? 19:8 Error TypeError: 'void' used as type annotation. */
-/* @@? 22:51 Error SyntaxError: Unexpected token, expected '=>'. */
-/* @@? 22:51 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 22:51 Error SyntaxError: Invalid Type. */
-/* @@? 22:51 Error SyntaxError: Unexpected token '('. */
-/* @@? 22:62 Error SyntaxError: Unexpected token '=>'. */
-/* @@? 22:62 Error SyntaxError: Unexpected token. */
-/* @@? 22:96 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 20:8 Error TypeError: 'void' used as type annotation. */
+/* @@? 23:51 Error SyntaxError: Unexpected token, expected '=>'. */
+/* @@? 23:51 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 23:51 Error SyntaxError: Invalid Type. */
+/* @@? 23:51 Error SyntaxError: Unexpected token '('. */
+/* @@? 23:62 Error SyntaxError: Unexpected token '=>'. */
+/* @@? 23:62 Error SyntaxError: Unexpected token. */
+/* @@? 23:96 Error SyntaxError: Unexpected token, expected ')'. */

@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "methodOverrideWithoutModifier.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "methodOverrideWithoutModifier.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 15,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 12,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 15,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -77,12 +77,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 19,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 23,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -93,12 +93,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 24,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 6,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -106,12 +106,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 15,
                     "program": "methodOverrideWithoutModifier.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 6,
                     "program": "methodOverrideWithoutModifier.ets"
                   }
@@ -119,12 +119,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 15,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 6,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -134,12 +134,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "methodOverrideWithoutModifier.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 6,
                 "program": "methodOverrideWithoutModifier.ets"
               }
@@ -153,12 +153,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -178,12 +178,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -198,12 +198,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -211,12 +211,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "methodOverrideWithoutModifier.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "methodOverrideWithoutModifier.ets"
                   }
@@ -224,12 +224,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -253,12 +253,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "methodOverrideWithoutModifier.ets"
           },
           "end": {
-            "line": 22,
+            "line": 23,
             "column": 6,
             "program": "methodOverrideWithoutModifier.ets"
           }
@@ -266,12 +266,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "methodOverrideWithoutModifier.ets"
         },
         "end": {
-          "line": 22,
+          "line": 23,
           "column": 6,
           "program": "methodOverrideWithoutModifier.ets"
         }
@@ -286,12 +286,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 7,
               "program": "methodOverrideWithoutModifier.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 8,
               "program": "methodOverrideWithoutModifier.ets"
             }
@@ -307,12 +307,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 17,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 18,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -320,12 +320,12 @@
             },
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 17,
                 "program": "methodOverrideWithoutModifier.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 20,
                 "program": "methodOverrideWithoutModifier.ets"
               }
@@ -333,12 +333,12 @@
           },
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 17,
               "program": "methodOverrideWithoutModifier.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 20,
               "program": "methodOverrideWithoutModifier.ets"
             }
@@ -354,12 +354,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 12,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 15,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -380,12 +380,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 12,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 15,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -399,12 +399,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 19,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 23,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -415,12 +415,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 24,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 6,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -428,12 +428,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 15,
                     "program": "methodOverrideWithoutModifier.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 6,
                     "program": "methodOverrideWithoutModifier.ets"
                   }
@@ -441,12 +441,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 15,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 6,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -456,12 +456,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 5,
                 "program": "methodOverrideWithoutModifier.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 6,
                 "program": "methodOverrideWithoutModifier.ets"
               }
@@ -475,12 +475,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -500,12 +500,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -520,12 +520,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "methodOverrideWithoutModifier.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "methodOverrideWithoutModifier.ets"
                     }
@@ -533,12 +533,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 20,
                     "program": "methodOverrideWithoutModifier.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 20,
                     "program": "methodOverrideWithoutModifier.ets"
                   }
@@ -546,12 +546,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "methodOverrideWithoutModifier.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "methodOverrideWithoutModifier.ets"
                 }
@@ -575,12 +575,12 @@
         ],
         "loc": {
           "start": {
-            "line": 22,
+            "line": 23,
             "column": 19,
             "program": "methodOverrideWithoutModifier.ets"
           },
           "end": {
-            "line": 27,
+            "line": 28,
             "column": 1,
             "program": "methodOverrideWithoutModifier.ets"
           }
@@ -588,12 +588,12 @@
       },
       "loc": {
         "start": {
-          "line": 22,
+          "line": 23,
           "column": 1,
           "program": "methodOverrideWithoutModifier.ets"
         },
         "end": {
-          "line": 27,
+          "line": 28,
           "column": 1,
           "program": "methodOverrideWithoutModifier.ets"
         }
@@ -869,7 +869,7 @@
       "program": "methodOverrideWithoutModifier.ets"
     },
     "end": {
-      "line": 27,
+      "line": 28,
       "column": 1,
       "program": "methodOverrideWithoutModifier.ets"
     }

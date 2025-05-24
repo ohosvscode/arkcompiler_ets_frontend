@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,6 +19,6 @@
 
 }
 
-/* @@? 16:12 Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
-/* @@? 16:12 Error TypeError: Invalid value for 'policy' field. The policy must be one of the following:'SOURCE', 'CLASS', or 'RUNTIME'.  */
-/* @@? 16:12 Error TypeError: Unresolved reference policy  */
+/* @@? 17:12 Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
+/* @@? 17:12 Error TypeError: Invalid value for 'policy' field. The policy must be one of the following:'SOURCE', 'CLASS', or 'RUNTIME'.  */
+/* @@? 17:12 Error TypeError: Unresolved reference policy  */

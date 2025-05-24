@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ export class testGC{
     }
 }
 
-/* @@? 16:23 Error TypeError: Identifier 'testGC' has already been declared. */
+/* @@? 17:23 Error TypeError: Identifier 'testGC' has already been declared. */

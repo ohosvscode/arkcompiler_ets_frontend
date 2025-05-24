@@ -14,12 +14,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 }
@@ -40,12 +40,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "method_override_throw_1.ets"
                     }
@@ -59,12 +59,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 13,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 17,
                       "program": "method_override_throw_1.ets"
                     }
@@ -73,12 +73,12 @@
                 "throwMarker": "throws",
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 9,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 17,
                     "program": "method_override_throw_1.ets"
                   }
@@ -86,12 +86,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 17,
                   "program": "method_override_throw_1.ets"
                 }
@@ -101,12 +101,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 25,
                 "program": "method_override_throw_1.ets"
               }
@@ -120,12 +120,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 }
@@ -146,12 +146,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 5,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 9,
                       "program": "method_override_throw_1.ets"
                     }
@@ -173,12 +173,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 23,
                               "program": "method_override_throw_1.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 27,
                               "program": "method_override_throw_1.ets"
                             }
@@ -187,12 +187,12 @@
                         "throwMarker": "throws",
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 17,
                             "program": "method_override_throw_1.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 27,
                             "program": "method_override_throw_1.ets"
                           }
@@ -201,12 +201,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 10,
                           "program": "method_override_throw_1.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 27,
                           "program": "method_override_throw_1.ets"
                         }
@@ -214,12 +214,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 10,
                         "program": "method_override_throw_1.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 27,
                         "program": "method_override_throw_1.ets"
                       }
@@ -230,12 +230,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 37,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 41,
                       "program": "method_override_throw_1.ets"
                     }
@@ -244,12 +244,12 @@
                 "throwMarker": "rethrows",
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 9,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 41,
                     "program": "method_override_throw_1.ets"
                   }
@@ -257,12 +257,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 41,
                   "program": "method_override_throw_1.ets"
                 }
@@ -272,12 +272,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 51,
                 "program": "method_override_throw_1.ets"
               }
@@ -291,12 +291,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 5,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 }
@@ -317,12 +317,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 5,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 9,
                       "program": "method_override_throw_1.ets"
                     }
@@ -336,12 +336,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 13,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 17,
                       "program": "method_override_throw_1.ets"
                     }
@@ -349,12 +349,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 9,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 17,
                     "program": "method_override_throw_1.ets"
                   }
@@ -362,12 +362,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 17,
                   "program": "method_override_throw_1.ets"
                 }
@@ -377,12 +377,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 18,
                 "program": "method_override_throw_1.ets"
               }
@@ -391,12 +391,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 13,
             "program": "method_override_throw_1.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 2,
             "program": "method_override_throw_1.ets"
           }
@@ -408,12 +408,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "method_override_throw_1.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 12,
             "program": "method_override_throw_1.ets"
           }
@@ -422,12 +422,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "method_override_throw_1.ets"
         },
         "end": {
-          "line": 22,
+          "line": 23,
           "column": 6,
           "program": "method_override_throw_1.ets"
         }
@@ -442,12 +442,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 7,
               "program": "method_override_throw_1.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 13,
               "program": "method_override_throw_1.ets"
             }
@@ -467,12 +467,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 25,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 26,
                       "program": "method_override_throw_1.ets"
                     }
@@ -480,12 +480,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 25,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 28,
                     "program": "method_override_throw_1.ets"
                   }
@@ -493,12 +493,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 25,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 28,
                   "program": "method_override_throw_1.ets"
                 }
@@ -506,12 +506,12 @@
             },
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 25,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 28,
                 "program": "method_override_throw_1.ets"
               }
@@ -527,12 +527,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 14,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 }
@@ -553,12 +553,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 14,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 18,
                       "program": "method_override_throw_1.ets"
                     }
@@ -572,12 +572,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 22,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 26,
                       "program": "method_override_throw_1.ets"
                     }
@@ -588,12 +588,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 34,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 36,
                       "program": "method_override_throw_1.ets"
                     }
@@ -602,12 +602,12 @@
                 "throwMarker": "throws",
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 18,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 36,
                     "program": "method_override_throw_1.ets"
                   }
@@ -615,12 +615,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 36,
                   "program": "method_override_throw_1.ets"
                 }
@@ -630,12 +630,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 36,
                 "program": "method_override_throw_1.ets"
               }
@@ -649,12 +649,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 14,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 }
@@ -675,12 +675,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 14,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 18,
                       "program": "method_override_throw_1.ets"
                     }
@@ -702,12 +702,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 32,
                               "program": "method_override_throw_1.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 36,
                               "program": "method_override_throw_1.ets"
                             }
@@ -716,12 +716,12 @@
                         "throwMarker": "throws",
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 26,
                             "program": "method_override_throw_1.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 36,
                             "program": "method_override_throw_1.ets"
                           }
@@ -730,12 +730,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 19,
                           "program": "method_override_throw_1.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 36,
                           "program": "method_override_throw_1.ets"
                         }
@@ -743,12 +743,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 24,
+                        "line": 25,
                         "column": 19,
                         "program": "method_override_throw_1.ets"
                       },
                       "end": {
-                        "line": 24,
+                        "line": 25,
                         "column": 36,
                         "program": "method_override_throw_1.ets"
                       }
@@ -759,12 +759,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 46,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 50,
                       "program": "method_override_throw_1.ets"
                     }
@@ -775,12 +775,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 60,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 62,
                       "program": "method_override_throw_1.ets"
                     }
@@ -789,12 +789,12 @@
                 "throwMarker": "rethrows",
                 "loc": {
                   "start": {
-                    "line": 24,
+                    "line": 25,
                     "column": 18,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 62,
                     "program": "method_override_throw_1.ets"
                   }
@@ -802,12 +802,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 62,
                   "program": "method_override_throw_1.ets"
                 }
@@ -817,12 +817,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 24,
+                "line": 25,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 62,
                 "program": "method_override_throw_1.ets"
               }
@@ -836,12 +836,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 14,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 }
@@ -862,12 +862,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 14,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 18,
                       "program": "method_override_throw_1.ets"
                     }
@@ -881,12 +881,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 22,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 26,
                       "program": "method_override_throw_1.ets"
                     }
@@ -897,12 +897,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 27,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 29,
                       "program": "method_override_throw_1.ets"
                     }
@@ -910,12 +910,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 18,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 29,
                     "program": "method_override_throw_1.ets"
                   }
@@ -923,12 +923,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 29,
                   "program": "method_override_throw_1.ets"
                 }
@@ -938,12 +938,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 29,
                 "program": "method_override_throw_1.ets"
               }
@@ -957,12 +957,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 28,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 28,
                   "program": "method_override_throw_1.ets"
                 }
@@ -982,12 +982,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 28,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 28,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1002,12 +1002,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 28,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 28,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1015,12 +1015,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 28,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 28,
                     "program": "method_override_throw_1.ets"
                   }
@@ -1028,12 +1028,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 28,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 28,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1057,12 +1057,12 @@
         ],
         "loc": {
           "start": {
-            "line": 22,
+            "line": 23,
             "column": 27,
             "program": "method_override_throw_1.ets"
           },
           "end": {
-            "line": 28,
+            "line": 29,
             "column": 6,
             "program": "method_override_throw_1.ets"
           }
@@ -1070,12 +1070,12 @@
       },
       "loc": {
         "start": {
-          "line": 22,
+          "line": 23,
           "column": 1,
           "program": "method_override_throw_1.ets"
         },
         "end": {
-          "line": 28,
+          "line": 29,
           "column": 6,
           "program": "method_override_throw_1.ets"
         }
@@ -1090,12 +1090,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 28,
+              "line": 29,
               "column": 7,
               "program": "method_override_throw_1.ets"
             },
             "end": {
-              "line": 28,
+              "line": 29,
               "column": 13,
               "program": "method_override_throw_1.ets"
             }
@@ -1112,12 +1112,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 5,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1138,12 +1138,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 5,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 9,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1157,12 +1157,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 13,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 17,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1173,12 +1173,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 25,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 27,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1187,12 +1187,12 @@
                 "throwMarker": "throws",
                 "loc": {
                   "start": {
-                    "line": 29,
+                    "line": 30,
                     "column": 9,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 29,
+                    "line": 30,
                     "column": 27,
                     "program": "method_override_throw_1.ets"
                   }
@@ -1200,12 +1200,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 27,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1215,12 +1215,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 29,
+                "line": 30,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 29,
+                "line": 30,
                 "column": 27,
                 "program": "method_override_throw_1.ets"
               }
@@ -1234,12 +1234,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 5,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1260,12 +1260,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 5,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 9,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1287,12 +1287,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 23,
                               "program": "method_override_throw_1.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 27,
                               "program": "method_override_throw_1.ets"
                             }
@@ -1301,12 +1301,12 @@
                         "throwMarker": "throws",
                         "loc": {
                           "start": {
-                            "line": 30,
+                            "line": 31,
                             "column": 17,
                             "program": "method_override_throw_1.ets"
                           },
                           "end": {
-                            "line": 30,
+                            "line": 31,
                             "column": 27,
                             "program": "method_override_throw_1.ets"
                           }
@@ -1315,12 +1315,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 10,
                           "program": "method_override_throw_1.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 27,
                           "program": "method_override_throw_1.ets"
                         }
@@ -1328,12 +1328,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 30,
+                        "line": 31,
                         "column": 10,
                         "program": "method_override_throw_1.ets"
                       },
                       "end": {
-                        "line": 30,
+                        "line": 31,
                         "column": 27,
                         "program": "method_override_throw_1.ets"
                       }
@@ -1344,12 +1344,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 37,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 41,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1360,12 +1360,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 51,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 53,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1374,12 +1374,12 @@
                 "throwMarker": "rethrows",
                 "loc": {
                   "start": {
-                    "line": 30,
+                    "line": 31,
                     "column": 9,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 30,
+                    "line": 31,
                     "column": 53,
                     "program": "method_override_throw_1.ets"
                   }
@@ -1387,12 +1387,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 53,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1402,12 +1402,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 30,
+                "line": 31,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 30,
+                "line": 31,
                 "column": 53,
                 "program": "method_override_throw_1.ets"
               }
@@ -1421,12 +1421,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 5,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1447,12 +1447,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 31,
+                      "line": 32,
                       "column": 5,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 9,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1466,12 +1466,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 31,
+                      "line": 32,
                       "column": 13,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 17,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1482,12 +1482,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 31,
+                      "line": 32,
                       "column": 18,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 20,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1495,12 +1495,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 31,
+                    "line": 32,
                     "column": 9,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 20,
                     "program": "method_override_throw_1.ets"
                   }
@@ -1508,12 +1508,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 9,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 20,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1523,12 +1523,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 31,
+                "line": 32,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 31,
+                "line": 32,
                 "column": 20,
                 "program": "method_override_throw_1.ets"
               }
@@ -1542,12 +1542,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 15,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 15,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1567,12 +1567,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 15,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 15,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1587,12 +1587,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 15,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 15,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1600,12 +1600,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 28,
+                    "line": 29,
                     "column": 15,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 15,
                     "program": "method_override_throw_1.ets"
                   }
@@ -1613,12 +1613,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 15,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 15,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1642,12 +1642,12 @@
         ],
         "loc": {
           "start": {
-            "line": 28,
+            "line": 29,
             "column": 14,
             "program": "method_override_throw_1.ets"
           },
           "end": {
-            "line": 34,
+            "line": 35,
             "column": 6,
             "program": "method_override_throw_1.ets"
           }
@@ -1655,12 +1655,12 @@
       },
       "loc": {
         "start": {
-          "line": 28,
+          "line": 29,
           "column": 1,
           "program": "method_override_throw_1.ets"
         },
         "end": {
-          "line": 34,
+          "line": 35,
           "column": 6,
           "program": "method_override_throw_1.ets"
         }
@@ -1675,12 +1675,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 34,
+              "line": 35,
               "column": 13,
               "program": "method_override_throw_1.ets"
             },
             "end": {
-              "line": 34,
+              "line": 35,
               "column": 19,
               "program": "method_override_throw_1.ets"
             }
@@ -1696,12 +1696,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 28,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 34,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1709,12 +1709,12 @@
             },
             "loc": {
               "start": {
-                "line": 34,
+                "line": 35,
                 "column": 28,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 34,
+                "line": 35,
                 "column": 36,
                 "program": "method_override_throw_1.ets"
               }
@@ -1722,12 +1722,12 @@
           },
           "loc": {
             "start": {
-              "line": 34,
+              "line": 35,
               "column": 28,
               "program": "method_override_throw_1.ets"
             },
             "end": {
-              "line": 34,
+              "line": 35,
               "column": 36,
               "program": "method_override_throw_1.ets"
             }
@@ -1743,12 +1743,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 14,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1769,12 +1769,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 35,
+                      "line": 36,
                       "column": 14,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 35,
+                      "line": 36,
                       "column": 18,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1788,12 +1788,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 35,
+                      "line": 36,
                       "column": 22,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 35,
+                      "line": 36,
                       "column": 26,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1804,12 +1804,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 35,
+                      "line": 36,
                       "column": 34,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 35,
+                      "line": 36,
                       "column": 36,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1818,12 +1818,12 @@
                 "throwMarker": "throws",
                 "loc": {
                   "start": {
-                    "line": 35,
+                    "line": 36,
                     "column": 18,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 35,
+                    "line": 36,
                     "column": 36,
                     "program": "method_override_throw_1.ets"
                   }
@@ -1831,12 +1831,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 36,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1846,12 +1846,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 35,
+                "line": 36,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 35,
+                "line": 36,
                 "column": 36,
                 "program": "method_override_throw_1.ets"
               }
@@ -1865,12 +1865,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 14,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 }
@@ -1891,12 +1891,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 36,
+                      "line": 37,
                       "column": 14,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 36,
+                      "line": 37,
                       "column": 18,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1918,12 +1918,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 36,
+                              "line": 37,
                               "column": 32,
                               "program": "method_override_throw_1.ets"
                             },
                             "end": {
-                              "line": 36,
+                              "line": 37,
                               "column": 36,
                               "program": "method_override_throw_1.ets"
                             }
@@ -1932,12 +1932,12 @@
                         "throwMarker": "throws",
                         "loc": {
                           "start": {
-                            "line": 36,
+                            "line": 37,
                             "column": 26,
                             "program": "method_override_throw_1.ets"
                           },
                           "end": {
-                            "line": 36,
+                            "line": 37,
                             "column": 36,
                             "program": "method_override_throw_1.ets"
                           }
@@ -1946,12 +1946,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 36,
+                          "line": 37,
                           "column": 19,
                           "program": "method_override_throw_1.ets"
                         },
                         "end": {
-                          "line": 36,
+                          "line": 37,
                           "column": 36,
                           "program": "method_override_throw_1.ets"
                         }
@@ -1959,12 +1959,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 36,
+                        "line": 37,
                         "column": 19,
                         "program": "method_override_throw_1.ets"
                       },
                       "end": {
-                        "line": 36,
+                        "line": 37,
                         "column": 36,
                         "program": "method_override_throw_1.ets"
                       }
@@ -1975,12 +1975,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 36,
+                      "line": 37,
                       "column": 46,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 36,
+                      "line": 37,
                       "column": 50,
                       "program": "method_override_throw_1.ets"
                     }
@@ -1991,12 +1991,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 36,
+                      "line": 37,
                       "column": 60,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 36,
+                      "line": 37,
                       "column": 62,
                       "program": "method_override_throw_1.ets"
                     }
@@ -2005,12 +2005,12 @@
                 "throwMarker": "rethrows",
                 "loc": {
                   "start": {
-                    "line": 36,
+                    "line": 37,
                     "column": 18,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 36,
+                    "line": 37,
                     "column": 62,
                     "program": "method_override_throw_1.ets"
                   }
@@ -2018,12 +2018,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 62,
                   "program": "method_override_throw_1.ets"
                 }
@@ -2033,12 +2033,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 36,
+                "line": 37,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 36,
+                "line": 37,
                 "column": 62,
                 "program": "method_override_throw_1.ets"
               }
@@ -2052,12 +2052,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 14,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 }
@@ -2078,12 +2078,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 37,
+                      "line": 38,
                       "column": 14,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 37,
+                      "line": 38,
                       "column": 18,
                       "program": "method_override_throw_1.ets"
                     }
@@ -2097,12 +2097,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 37,
+                      "line": 38,
                       "column": 22,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 37,
+                      "line": 38,
                       "column": 26,
                       "program": "method_override_throw_1.ets"
                     }
@@ -2113,12 +2113,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 37,
+                      "line": 38,
                       "column": 27,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 37,
+                      "line": 38,
                       "column": 29,
                       "program": "method_override_throw_1.ets"
                     }
@@ -2126,12 +2126,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 37,
+                    "line": 38,
                     "column": 18,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 37,
+                    "line": 38,
                     "column": 29,
                     "program": "method_override_throw_1.ets"
                   }
@@ -2139,12 +2139,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 18,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 29,
                   "program": "method_override_throw_1.ets"
                 }
@@ -2154,12 +2154,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 37,
+                "line": 38,
                 "column": 5,
                 "program": "method_override_throw_1.ets"
               },
               "end": {
-                "line": 37,
+                "line": 38,
                 "column": 29,
                 "program": "method_override_throw_1.ets"
               }
@@ -2173,12 +2173,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 36,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 36,
                   "program": "method_override_throw_1.ets"
                 }
@@ -2198,12 +2198,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 34,
+                      "line": 35,
                       "column": 36,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 36,
                       "program": "method_override_throw_1.ets"
                     }
@@ -2218,12 +2218,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 34,
+                      "line": 35,
                       "column": 36,
                       "program": "method_override_throw_1.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 36,
                       "program": "method_override_throw_1.ets"
                     }
@@ -2231,12 +2231,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 34,
+                    "line": 35,
                     "column": 36,
                     "program": "method_override_throw_1.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 36,
                     "program": "method_override_throw_1.ets"
                   }
@@ -2244,12 +2244,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 36,
                   "program": "method_override_throw_1.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 36,
                   "program": "method_override_throw_1.ets"
                 }
@@ -2273,12 +2273,12 @@
         ],
         "loc": {
           "start": {
-            "line": 34,
+            "line": 35,
             "column": 35,
             "program": "method_override_throw_1.ets"
           },
           "end": {
-            "line": 39,
+            "line": 40,
             "column": 1,
             "program": "method_override_throw_1.ets"
           }
@@ -2286,12 +2286,12 @@
       },
       "loc": {
         "start": {
-          "line": 34,
+          "line": 35,
           "column": 7,
           "program": "method_override_throw_1.ets"
         },
         "end": {
-          "line": 39,
+          "line": 40,
           "column": 1,
           "program": "method_override_throw_1.ets"
         }
@@ -2567,7 +2567,7 @@
       "program": "method_override_throw_1.ets"
     },
     "end": {
-      "line": 39,
+      "line": 40,
       "column": 1,
       "program": "method_override_throw_1.ets"
     }

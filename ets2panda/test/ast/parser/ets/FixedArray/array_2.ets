@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@ let c: FixedArray<Double> = [0.33 /* @@ label */0.66 0.99]
 
 /* @@@ label Error SyntaxError: Unexpected token, expected ',' or ']'. */
 /* @@@ label Error SyntaxError: Unexpected token '0.66'. */
-/* @@? 16:54 Error SyntaxError: Unexpected token '0.99'. */
-/* @@? 16:58 Error SyntaxError: Unexpected token ']'. */
+/* @@? 17:54 Error SyntaxError: Unexpected token '0.99'. */
+/* @@? 17:58 Error SyntaxError: Unexpected token ']'. */

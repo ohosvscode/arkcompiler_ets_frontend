@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ export namespace MergeSpace {
     export function foo() { return 42; }  // Error: Conflicting 'foo()' definitions
 }
 
-/* @@? src01.ets:19:11 Error TypeError: Function foo is already declared.  */
+/* @@? src01.ets:20:11 Error TypeError: Function foo is already declared.  */

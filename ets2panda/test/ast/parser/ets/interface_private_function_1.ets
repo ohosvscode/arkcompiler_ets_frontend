@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -34,5 +35,5 @@ function main(): void {
     i.xyz();
 }
 
-/* @@? 34:5 Error TypeError: Signature xyz(): int is not visible here.  */
-/* @@? 34:5 Error TypeError: No matching call signature  */
+/* @@? 35:5 Error TypeError: Signature xyz(): int is not visible here.  */
+/* @@? 35:5 Error TypeError: No matching call signature  */

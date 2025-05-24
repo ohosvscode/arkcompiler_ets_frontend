@@ -1,3 +1,4 @@
+"use static"
 
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
@@ -22,5 +23,5 @@ final class B extends A {
   public override fn(): int { return 42; }
 }
 
-/* @@? 22:21 Error TypeError: fn(): int in B cannot override fn(): void in A because overriding return type is not compatible with the other return type.  */
-/* @@? 22:21 Error TypeError: Method fn(): int in B not overriding any method  */
+/* @@? 23:21 Error TypeError: fn(): int in B cannot override fn(): void in A because overriding return type is not compatible with the other return type.  */
+/* @@? 23:21 Error TypeError: Method fn(): int in B not overriding any method  */

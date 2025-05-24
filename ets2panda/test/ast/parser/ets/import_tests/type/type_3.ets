@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ class TestClass {}
 export {foo}
 export type {TestClass as foo}
 
-/* @@? 20:14 Error SyntaxError: The given name 'foo' is already used in another export. */
-/* @@? 20:27 Error SyntaxError: The given name 'foo' is already used in another export. */
+/* @@? 21:14 Error SyntaxError: The given name 'foo' is already used in another export. */
+/* @@? 21:27 Error SyntaxError: The given name 'foo' is already used in another export. */

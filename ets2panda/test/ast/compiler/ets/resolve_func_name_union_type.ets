@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,6 +26,6 @@ function main() {
     assertTrue((v as NumFunc)() == 3.14); // Is used 'assertTrue' due to #22840
 }
 
-/* @@? 24:17 Error TypeError: Type '() => Double' cannot be assigned to type '() => void|Double'  */
-/* @@? 25:16 Error TypeError: Cannot use type 'void' as value.   */
-/* @@? 25:17 Error TypeError: Cannot cast type '() => Double' to '() => void'  */
+/* @@? 25:17 Error TypeError: Type '() => Double' cannot be assigned to type '() => void|Double'  */
+/* @@? 26:16 Error TypeError: Cannot use type 'void' as value.   */
+/* @@? 26:17 Error TypeError: Cannot cast type '() => Double' to '() => void'  */

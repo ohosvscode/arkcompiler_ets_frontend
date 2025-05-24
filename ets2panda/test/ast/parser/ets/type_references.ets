@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,17 +19,17 @@ type B = short;
 let x: G<A, B> // OK
 let y: G<{a:String}, B> // Error
 
-/* @@? 18:8 Error TypeError: Cannot find type 'G'. */
 /* @@? 19:8 Error TypeError: Cannot find type 'G'. */
-/* @@? 19:10 Error SyntaxError: Invalid Type. */
-/* @@? 19:10 Error SyntaxError: Unexpected token, expected '>'. */
-/* @@? 19:10 Error SyntaxError: Unexpected token '>'. */
-/* @@? 19:11 Error SyntaxError: Unexpected token 'a'. */
-/* @@? 19:13 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 19:13 Error TypeError: Class name 'String' used in the wrong context */
-/* @@? 19:19 Error SyntaxError: Unexpected token '}'. */
-/* @@? 19:20 Error SyntaxError: Unexpected token ','. */
-/* @@? 19:22 Error SyntaxError: Unexpected token 'B'. */
-/* @@? 19:22 Error TypeError: Type name 'B' used in the wrong context */
-/* @@? 19:22 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 35:1 Error SyntaxError: Unexpected token 'end of stream'. */
+/* @@? 20:8 Error TypeError: Cannot find type 'G'. */
+/* @@? 20:10 Error SyntaxError: Invalid Type. */
+/* @@? 20:10 Error SyntaxError: Unexpected token, expected '>'. */
+/* @@? 20:10 Error SyntaxError: Unexpected token '>'. */
+/* @@? 20:11 Error SyntaxError: Unexpected token 'a'. */
+/* @@? 20:13 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 20:13 Error TypeError: Class name 'String' used in the wrong context */
+/* @@? 20:19 Error SyntaxError: Unexpected token '}'. */
+/* @@? 20:20 Error SyntaxError: Unexpected token ','. */
+/* @@? 20:22 Error SyntaxError: Unexpected token 'B'. */
+/* @@? 20:22 Error TypeError: Type name 'B' used in the wrong context */
+/* @@? 20:22 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 36:1 Error SyntaxError: Unexpected token 'end of stream'. */

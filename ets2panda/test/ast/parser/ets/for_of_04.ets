@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,13 +26,13 @@ function main(): void {
 for (i in 50) {
   a += 10
 }
-/* @@? 20:9 Error SyntaxError: Type annotation is not allowed when existing variable is used as loop iterator in 'for' statement. */
-/* @@? 20:11 Error SyntaxError: Expected ';', got 'double'. */
-/* @@? 20:11 Error SyntaxError: Unexpected token 'double'. */
-/* @@? 20:18 Error SyntaxError: Expected ';', got 'identification literal'. */
-/* @@? 20:18 Error TypeError: Unresolved reference of */
-/* @@? 20:21 Error SyntaxError: Expected ')', got 'identification literal'. */
-/* @@? 20:21 Error TypeError: Unresolved reference a */
-/* @@? 20:22 Error SyntaxError: Unexpected token ')'. */
-/* @@? 20:24 Error SyntaxError: Unexpected token '{'. */
-/* @@? 25:11 Error TypeError: 'For-of' statement source expression is not of iterable type. */
+/* @@? 21:9 Error SyntaxError: Type annotation is not allowed when existing variable is used as loop iterator in 'for' statement. */
+/* @@? 21:11 Error SyntaxError: Expected ';', got 'double'. */
+/* @@? 21:11 Error SyntaxError: Unexpected token 'double'. */
+/* @@? 21:18 Error SyntaxError: Expected ';', got 'identification literal'. */
+/* @@? 21:18 Error TypeError: Unresolved reference of */
+/* @@? 21:21 Error SyntaxError: Expected ')', got 'identification literal'. */
+/* @@? 21:21 Error TypeError: Unresolved reference a */
+/* @@? 21:22 Error SyntaxError: Unexpected token ')'. */
+/* @@? 21:24 Error SyntaxError: Unexpected token '{'. */
+/* @@? 26:11 Error TypeError: 'For-of' statement source expression is not of iterable type. */

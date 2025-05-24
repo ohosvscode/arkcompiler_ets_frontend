@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@
     set value(a: int, b: int, c : int)/* @@ label */;
  }
 
- /* @@@ label Error SyntaxError: Setter must have exactly one formal parameter. */
-/* @@? 1:3 Error TypeError: Class 'Set' is already defined with different type. */
+/* @@@ label Error SyntaxError: Setter must have exactly one formal parameter. */
+/* @@? 1:13 Error TypeError: Class 'Set' is already defined with different type. */

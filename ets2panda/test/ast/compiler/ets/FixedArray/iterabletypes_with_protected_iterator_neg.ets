@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -44,5 +45,5 @@ function main(): int {
     return 0;
 }
 
-/* @@? 40:19 Error TypeError: Cannot find iterator method with the required signature. */
-/* @@? 40:19 Error TypeError: 'For-of' statement source expression is not of iterable type. */
+/* @@? 41:19 Error TypeError: Cannot find iterator method with the required signature. */
+/* @@? 41:19 Error TypeError: 'For-of' statement source expression is not of iterable type. */

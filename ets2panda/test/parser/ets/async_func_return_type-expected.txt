@@ -244,12 +244,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 17,
                   "program": "async_func_return_type.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 30,
                   "program": "async_func_return_type.ets"
                 }
@@ -270,12 +270,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 17,
                       "program": "async_func_return_type.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 30,
                       "program": "async_func_return_type.ets"
                     }
@@ -295,12 +295,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 34,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 41,
                           "program": "async_func_return_type.ets"
                         }
@@ -313,12 +313,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 42,
                               "program": "async_func_return_type.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 48,
                               "program": "async_func_return_type.ets"
                             }
@@ -327,12 +327,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 41,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 49,
                           "program": "async_func_return_type.ets"
                         }
@@ -340,12 +340,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 34,
                         "program": "async_func_return_type.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 50,
                         "program": "async_func_return_type.ets"
                       }
@@ -353,12 +353,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 34,
                       "program": "async_func_return_type.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 50,
                       "program": "async_func_return_type.ets"
                     }
@@ -366,12 +366,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 17,
                     "program": "async_func_return_type.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 30,
                     "program": "async_func_return_type.ets"
                   }
@@ -379,12 +379,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 17,
                   "program": "async_func_return_type.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 30,
                   "program": "async_func_return_type.ets"
                 }
@@ -394,12 +394,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "async_func_return_type.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 30,
                 "program": "async_func_return_type.ets"
               }
@@ -413,12 +413,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 16,
                   "program": "async_func_return_type.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 19,
                   "program": "async_func_return_type.ets"
                 }
@@ -439,12 +439,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 16,
                       "program": "async_func_return_type.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 19,
                       "program": "async_func_return_type.ets"
                     }
@@ -464,12 +464,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 23,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 30,
                           "program": "async_func_return_type.ets"
                         }
@@ -482,12 +482,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 31,
                               "program": "async_func_return_type.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 34,
                               "program": "async_func_return_type.ets"
                             }
@@ -496,12 +496,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 30,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 35,
                           "program": "async_func_return_type.ets"
                         }
@@ -509,12 +509,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 23,
                         "program": "async_func_return_type.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 37,
                         "program": "async_func_return_type.ets"
                       }
@@ -522,12 +522,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "async_func_return_type.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 37,
                       "program": "async_func_return_type.ets"
                     }
@@ -543,12 +543,12 @@
                         "value": 5,
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 12,
                             "program": "async_func_return_type.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 13,
                             "program": "async_func_return_type.ets"
                           }
@@ -556,12 +556,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 14,
                           "program": "async_func_return_type.ets"
                         }
@@ -570,12 +570,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 36,
                       "program": "async_func_return_type.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "async_func_return_type.ets"
                     }
@@ -583,12 +583,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 16,
                     "program": "async_func_return_type.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "async_func_return_type.ets"
                   }
@@ -596,12 +596,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 16,
                   "program": "async_func_return_type.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "async_func_return_type.ets"
                 }
@@ -611,12 +611,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "async_func_return_type.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "async_func_return_type.ets"
               }
@@ -630,12 +630,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 16,
                   "program": "async_func_return_type.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 19,
                   "program": "async_func_return_type.ets"
                 }
@@ -656,12 +656,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 16,
                       "program": "async_func_return_type.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 19,
                       "program": "async_func_return_type.ets"
                     }
@@ -680,12 +680,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 26,
                             "program": "async_func_return_type.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 33,
                             "program": "async_func_return_type.ets"
                           }
@@ -694,12 +694,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 20,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 33,
                           "program": "async_func_return_type.ets"
                         }
@@ -707,12 +707,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 22,
+                        "line": 23,
                         "column": 20,
                         "program": "async_func_return_type.ets"
                       },
                       "end": {
-                        "line": 22,
+                        "line": 23,
                         "column": 33,
                         "program": "async_func_return_type.ets"
                       }
@@ -729,12 +729,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 36,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 43,
                           "program": "async_func_return_type.ets"
                         }
@@ -747,12 +747,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 44,
                               "program": "async_func_return_type.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 50,
                               "program": "async_func_return_type.ets"
                             }
@@ -761,12 +761,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 43,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 51,
                           "program": "async_func_return_type.ets"
                         }
@@ -774,12 +774,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 22,
+                        "line": 23,
                         "column": 36,
                         "program": "async_func_return_type.ets"
                       },
                       "end": {
-                        "line": 22,
+                        "line": 23,
                         "column": 53,
                         "program": "async_func_return_type.ets"
                       }
@@ -787,12 +787,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 36,
                       "program": "async_func_return_type.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 53,
                       "program": "async_func_return_type.ets"
                     }
@@ -809,12 +809,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 9,
                             "program": "async_func_return_type.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 13,
                             "program": "async_func_return_type.ets"
                           }
@@ -830,12 +830,12 @@
                               "value": 5,
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 16,
                                   "program": "async_func_return_type.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 19,
                                   "program": "async_func_return_type.ets"
                                 }
@@ -843,12 +843,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "async_func_return_type.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 20,
                                 "program": "async_func_return_type.ets"
                               }
@@ -857,12 +857,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 15,
                             "program": "async_func_return_type.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 6,
                             "program": "async_func_return_type.ets"
                           }
@@ -881,12 +881,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 16,
                                     "program": "async_func_return_type.ets"
                                   },
                                   "end": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 29,
                                     "program": "async_func_return_type.ets"
                                   }
@@ -896,12 +896,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 16,
                                   "program": "async_func_return_type.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 31,
                                   "program": "async_func_return_type.ets"
                                 }
@@ -909,12 +909,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 9,
                                 "program": "async_func_return_type.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 32,
                                 "program": "async_func_return_type.ets"
                               }
@@ -923,12 +923,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 12,
                             "program": "async_func_return_type.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 6,
                             "program": "async_func_return_type.ets"
                           }
@@ -936,12 +936,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "async_func_return_type.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 6,
                           "program": "async_func_return_type.ets"
                         }
@@ -950,12 +950,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 52,
                       "program": "async_func_return_type.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 2,
                       "program": "async_func_return_type.ets"
                     }
@@ -963,12 +963,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 16,
                     "program": "async_func_return_type.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 2,
                     "program": "async_func_return_type.ets"
                   }
@@ -976,12 +976,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 16,
                   "program": "async_func_return_type.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 2,
                   "program": "async_func_return_type.ets"
                 }
@@ -991,12 +991,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "async_func_return_type.ets"
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 2,
                 "program": "async_func_return_type.ets"
               }
@@ -1037,7 +1037,7 @@
       "program": "async_func_return_type.ets"
     },
     "end": {
-      "line": 29,
+      "line": 30,
       "column": 1,
       "program": "async_func_return_type.ets"
     }

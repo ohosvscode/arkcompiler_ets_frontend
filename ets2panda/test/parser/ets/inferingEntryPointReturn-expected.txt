@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "inferingEntryPointReturn.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "inferingEntryPointReturn.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "inferingEntryPointReturn.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "inferingEntryPointReturn.ets"
                     }
@@ -206,7 +206,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "inferingEntryPointReturn.ets"
                                     }
                                   }
@@ -219,12 +219,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "inferingEntryPointReturn.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "inferingEntryPointReturn.ets"
                                         }
                                       }
@@ -233,12 +233,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "inferingEntryPointReturn.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "inferingEntryPointReturn.ets"
                                     }
                                   }
@@ -251,19 +251,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "inferingEntryPointReturn.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 19,
                                   "program": "inferingEntryPointReturn.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 21,
                                   "program": "inferingEntryPointReturn.ets"
                                 }
@@ -272,12 +272,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "inferingEntryPointReturn.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "inferingEntryPointReturn.ets"
                               }
@@ -288,12 +288,12 @@
                             "elements": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 24,
                                 "program": "inferingEntryPointReturn.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 26,
                                 "program": "inferingEntryPointReturn.ets"
                               }
@@ -301,12 +301,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "inferingEntryPointReturn.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 26,
                               "program": "inferingEntryPointReturn.ets"
                             }
@@ -316,12 +316,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "inferingEntryPointReturn.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 26,
                           "program": "inferingEntryPointReturn.ets"
                         }
@@ -343,12 +343,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 9,
                                     "program": "inferingEntryPointReturn.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 10,
                                     "program": "inferingEntryPointReturn.ets"
                                   }
@@ -362,12 +362,12 @@
                                     "value": false,
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 14,
                                         "program": "inferingEntryPointReturn.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 19,
                                         "program": "inferingEntryPointReturn.ets"
                                       }
@@ -376,12 +376,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 13,
                                     "program": "inferingEntryPointReturn.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 20,
                                     "program": "inferingEntryPointReturn.ets"
                                   }
@@ -389,12 +389,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 9,
                                   "program": "inferingEntryPointReturn.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 20,
                                   "program": "inferingEntryPointReturn.ets"
                                 }
@@ -402,12 +402,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "inferingEntryPointReturn.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 20,
                                 "program": "inferingEntryPointReturn.ets"
                               }
@@ -416,12 +416,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 8,
                             "program": "inferingEntryPointReturn.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 6,
                             "program": "inferingEntryPointReturn.ets"
                           }
@@ -438,12 +438,12 @@
                                 "argument": null,
                                 "loc": {
                                   "start": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 9,
                                     "program": "inferingEntryPointReturn.ets"
                                   },
                                   "end": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 15,
                                     "program": "inferingEntryPointReturn.ets"
                                   }
@@ -452,12 +452,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 17,
                                 "program": "inferingEntryPointReturn.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 6,
                                 "program": "inferingEntryPointReturn.ets"
                               }
@@ -469,12 +469,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 14,
                                 "program": "inferingEntryPointReturn.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 15,
                                 "program": "inferingEntryPointReturn.ets"
                               }
@@ -482,12 +482,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 7,
                               "program": "inferingEntryPointReturn.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 6,
                               "program": "inferingEntryPointReturn.ets"
                             }
@@ -497,12 +497,12 @@
                       "finalizer": null,
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "inferingEntryPointReturn.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 6,
                           "program": "inferingEntryPointReturn.ets"
                         }
@@ -511,12 +511,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 16,
                       "program": "inferingEntryPointReturn.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 2,
                       "program": "inferingEntryPointReturn.ets"
                     }
@@ -524,12 +524,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "inferingEntryPointReturn.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 2,
                     "program": "inferingEntryPointReturn.ets"
                   }
@@ -537,12 +537,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "inferingEntryPointReturn.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 2,
                   "program": "inferingEntryPointReturn.ets"
                 }
@@ -552,12 +552,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "inferingEntryPointReturn.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 2,
                 "program": "inferingEntryPointReturn.ets"
               }
@@ -598,7 +598,7 @@
       "program": "inferingEntryPointReturn.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 1,
       "program": "inferingEntryPointReturn.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,6 +26,6 @@ final class T extends P {
     }
 }
 
-/* @@? 22:23 Error TypeError: Cannot inherit with 'final' modifier.  */
-/* @@? 23:24 Error TypeError: foo(): int in T cannot override foo(): int in P because overridden method is final.  */
-/* @@? 23:24 Error TypeError: Method foo(): int in T not overriding any method  */
+/* @@? 23:23 Error TypeError: Cannot inherit with 'final' modifier.  */
+/* @@? 24:24 Error TypeError: foo(): int in T cannot override foo(): int in P because overridden method is final.  */
+/* @@? 24:24 Error TypeError: Method foo(): int in T not overriding any method  */

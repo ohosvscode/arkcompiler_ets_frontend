@@ -9,12 +9,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 32,
+            "line": 33,
             "column": 6,
             "program": "await_complex_promise.ets"
           },
           "end": {
-            "line": 32,
+            "line": 33,
             "column": 11,
             "program": "await_complex_promise.ets"
           }
@@ -33,12 +33,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 32,
+                    "line": 33,
                     "column": 14,
                     "program": "await_complex_promise.ets"
                   },
                   "end": {
-                    "line": 32,
+                    "line": 33,
                     "column": 21,
                     "program": "await_complex_promise.ets"
                   }
@@ -57,12 +57,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 32,
+                            "line": 33,
                             "column": 22,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
-                            "line": 32,
+                            "line": 33,
                             "column": 28,
                             "program": "await_complex_promise.ets"
                           }
@@ -70,12 +70,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 32,
+                          "line": 33,
                           "column": 22,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 29,
                           "program": "await_complex_promise.ets"
                         }
@@ -83,12 +83,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 32,
+                        "line": 33,
                         "column": 22,
                         "program": "await_complex_promise.ets"
                       },
                       "end": {
-                        "line": 32,
+                        "line": 33,
                         "column": 29,
                         "program": "await_complex_promise.ets"
                       }
@@ -97,12 +97,12 @@
                 ],
                 "loc": {
                   "start": {
-                    "line": 32,
+                    "line": 33,
                     "column": 21,
                     "program": "await_complex_promise.ets"
                   },
                   "end": {
-                    "line": 32,
+                    "line": 33,
                     "column": 29,
                     "program": "await_complex_promise.ets"
                   }
@@ -110,12 +110,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 33,
                   "column": 14,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 33,
                   "column": 30,
                   "program": "await_complex_promise.ets"
                 }
@@ -123,12 +123,12 @@
             },
             "loc": {
               "start": {
-                "line": 32,
+                "line": 33,
                 "column": 14,
                 "program": "await_complex_promise.ets"
               },
               "end": {
-                "line": 32,
+                "line": 33,
                 "column": 30,
                 "program": "await_complex_promise.ets"
               }
@@ -144,12 +144,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 32,
+                    "line": 33,
                     "column": 30,
                     "program": "await_complex_promise.ets"
                   },
                   "end": {
-                    "line": 32,
+                    "line": 33,
                     "column": 36,
                     "program": "await_complex_promise.ets"
                   }
@@ -157,12 +157,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 33,
                   "column": 30,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 33,
                   "column": 37,
                   "program": "await_complex_promise.ets"
                 }
@@ -170,12 +170,12 @@
             },
             "loc": {
               "start": {
-                "line": 32,
+                "line": 33,
                 "column": 30,
                 "program": "await_complex_promise.ets"
               },
               "end": {
-                "line": 32,
+                "line": 33,
                 "column": 37,
                 "program": "await_complex_promise.ets"
               }
@@ -184,12 +184,12 @@
         ],
         "loc": {
           "start": {
-            "line": 32,
+            "line": 33,
             "column": 14,
             "program": "await_complex_promise.ets"
           },
           "end": {
-            "line": 32,
+            "line": 33,
             "column": 37,
             "program": "await_complex_promise.ets"
           }
@@ -197,12 +197,12 @@
       },
       "loc": {
         "start": {
-          "line": 32,
+          "line": 33,
           "column": 1,
           "program": "await_complex_promise.ets"
         },
         "end": {
-          "line": 32,
+          "line": 33,
           "column": 37,
           "program": "await_complex_promise.ets"
         }
@@ -451,12 +451,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "await_complex_promise.ets"
                 }
@@ -477,12 +477,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "await_complex_promise.ets"
                     }
@@ -507,12 +507,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 18,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               }
@@ -531,12 +531,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 26,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 33,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -555,12 +555,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 16,
+                                                "line": 17,
                                                 "column": 34,
                                                 "program": "await_complex_promise.ets"
                                               },
                                               "end": {
-                                                "line": 16,
+                                                "line": 17,
                                                 "column": 40,
                                                 "program": "await_complex_promise.ets"
                                               }
@@ -568,12 +568,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 16,
+                                              "line": 17,
                                               "column": 34,
                                               "program": "await_complex_promise.ets"
                                             },
                                             "end": {
-                                              "line": 16,
+                                              "line": 17,
                                               "column": 42,
                                               "program": "await_complex_promise.ets"
                                             }
@@ -581,12 +581,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 16,
+                                            "line": 17,
                                             "column": 34,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 16,
+                                            "line": 17,
                                             "column": 42,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -595,12 +595,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 33,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 42,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -608,12 +608,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 26,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 42,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -621,12 +621,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 26,
                                     "program": "await_complex_promise.ets"
                                   },
                                   "end": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 42,
                                     "program": "await_complex_promise.ets"
                                   }
@@ -635,12 +635,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 42,
                                 "program": "await_complex_promise.ets"
                               }
@@ -648,12 +648,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 18,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 43,
                               "program": "await_complex_promise.ets"
                             }
@@ -661,12 +661,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 18,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 43,
                             "program": "await_complex_promise.ets"
                           }
@@ -675,12 +675,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 15,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 43,
                           "program": "await_complex_promise.ets"
                         }
@@ -688,12 +688,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 15,
                         "program": "await_complex_promise.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 43,
                         "program": "await_complex_promise.ets"
                       }
@@ -704,12 +704,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 45,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 49,
                       "program": "await_complex_promise.ets"
                     }
@@ -736,12 +736,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 17,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 23,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -749,12 +749,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 17,
                                     "program": "await_complex_promise.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 25,
                                     "program": "await_complex_promise.ets"
                                   }
@@ -762,12 +762,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 17,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 25,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -776,12 +776,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 15,
                                 "program": "await_complex_promise.ets"
                               }
@@ -795,12 +795,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 32,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 33,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -808,12 +808,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 26,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 33,
                                 "program": "await_complex_promise.ets"
                               }
@@ -821,12 +821,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 33,
                               "program": "await_complex_promise.ets"
                             }
@@ -836,12 +836,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 34,
                           "program": "await_complex_promise.ets"
                         }
@@ -850,12 +850,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 50,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 2,
                       "program": "await_complex_promise.ets"
                     }
@@ -863,12 +863,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "await_complex_promise.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 2,
                     "program": "await_complex_promise.ets"
                   }
@@ -876,12 +876,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 2,
                   "program": "await_complex_promise.ets"
                 }
@@ -891,12 +891,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "await_complex_promise.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 2,
                 "program": "await_complex_promise.ets"
               }
@@ -910,12 +910,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 14,
                   "program": "await_complex_promise.ets"
                 }
@@ -936,12 +936,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 14,
                       "program": "await_complex_promise.ets"
                     }
@@ -966,12 +966,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 18,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               }
@@ -993,12 +993,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 20,
+                                            "line": 21,
                                             "column": 26,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 20,
+                                            "line": 21,
                                             "column": 33,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -1017,12 +1017,12 @@
                                                 "decorators": [],
                                                 "loc": {
                                                   "start": {
-                                                    "line": 20,
+                                                    "line": 21,
                                                     "column": 34,
                                                     "program": "await_complex_promise.ets"
                                                   },
                                                   "end": {
-                                                    "line": 20,
+                                                    "line": 21,
                                                     "column": 40,
                                                     "program": "await_complex_promise.ets"
                                                   }
@@ -1030,12 +1030,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 20,
+                                                  "line": 21,
                                                   "column": 34,
                                                   "program": "await_complex_promise.ets"
                                                 },
                                                 "end": {
-                                                  "line": 20,
+                                                  "line": 21,
                                                   "column": 41,
                                                   "program": "await_complex_promise.ets"
                                                 }
@@ -1043,12 +1043,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 20,
+                                                "line": 21,
                                                 "column": 34,
                                                 "program": "await_complex_promise.ets"
                                               },
                                               "end": {
-                                                "line": 20,
+                                                "line": 21,
                                                 "column": 41,
                                                 "program": "await_complex_promise.ets"
                                               }
@@ -1057,12 +1057,12 @@
                                         ],
                                         "loc": {
                                           "start": {
-                                            "line": 20,
+                                            "line": 21,
                                             "column": 33,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 20,
+                                            "line": 21,
                                             "column": 41,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -1070,12 +1070,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 26,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 42,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -1083,12 +1083,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 26,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 42,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -1104,12 +1104,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 20,
+                                            "line": 21,
                                             "column": 42,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 20,
+                                            "line": 21,
                                             "column": 48,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -1117,12 +1117,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 42,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 49,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -1130,12 +1130,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 42,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 49,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -1144,12 +1144,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 26,
                                     "program": "await_complex_promise.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 49,
                                     "program": "await_complex_promise.ets"
                                   }
@@ -1158,12 +1158,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 49,
                                 "program": "await_complex_promise.ets"
                               }
@@ -1171,12 +1171,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 18,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 50,
                               "program": "await_complex_promise.ets"
                             }
@@ -1184,12 +1184,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 18,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 50,
                             "program": "await_complex_promise.ets"
                           }
@@ -1198,12 +1198,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 15,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 50,
                           "program": "await_complex_promise.ets"
                         }
@@ -1211,12 +1211,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 15,
                         "program": "await_complex_promise.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 50,
                         "program": "await_complex_promise.ets"
                       }
@@ -1227,12 +1227,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 52,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 56,
                       "program": "await_complex_promise.ets"
                     }
@@ -1262,12 +1262,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 17,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 23,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -1275,12 +1275,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 17,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 24,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -1288,12 +1288,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 17,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 24,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -1309,12 +1309,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 24,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 30,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -1322,12 +1322,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 24,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 32,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -1335,12 +1335,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 24,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 32,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -1349,12 +1349,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 17,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 32,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -1363,12 +1363,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 9,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 15,
                                 "program": "await_complex_promise.ets"
                               }
@@ -1382,12 +1382,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 39,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 40,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -1395,12 +1395,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 33,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 40,
                                 "program": "await_complex_promise.ets"
                               }
@@ -1408,12 +1408,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 9,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 40,
                               "program": "await_complex_promise.ets"
                             }
@@ -1423,12 +1423,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 5,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 41,
                           "program": "await_complex_promise.ets"
                         }
@@ -1437,12 +1437,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 57,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 2,
                       "program": "await_complex_promise.ets"
                     }
@@ -1450,12 +1450,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "await_complex_promise.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 2,
                     "program": "await_complex_promise.ets"
                   }
@@ -1463,12 +1463,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 2,
                   "program": "await_complex_promise.ets"
                 }
@@ -1478,12 +1478,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 1,
                 "program": "await_complex_promise.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 2,
                 "program": "await_complex_promise.ets"
               }
@@ -1497,12 +1497,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 14,
                   "program": "await_complex_promise.ets"
                 }
@@ -1523,12 +1523,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 10,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 14,
                       "program": "await_complex_promise.ets"
                     }
@@ -1553,12 +1553,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 18,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               }
@@ -1580,12 +1580,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 26,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 33,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -1604,12 +1604,12 @@
                                                 "decorators": [],
                                                 "loc": {
                                                   "start": {
-                                                    "line": 24,
+                                                    "line": 25,
                                                     "column": 34,
                                                     "program": "await_complex_promise.ets"
                                                   },
                                                   "end": {
-                                                    "line": 24,
+                                                    "line": 25,
                                                     "column": 40,
                                                     "program": "await_complex_promise.ets"
                                                   }
@@ -1617,12 +1617,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 34,
                                                   "program": "await_complex_promise.ets"
                                                 },
                                                 "end": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 41,
                                                   "program": "await_complex_promise.ets"
                                                 }
@@ -1630,12 +1630,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 24,
+                                                "line": 25,
                                                 "column": 34,
                                                 "program": "await_complex_promise.ets"
                                               },
                                               "end": {
-                                                "line": 24,
+                                                "line": 25,
                                                 "column": 41,
                                                 "program": "await_complex_promise.ets"
                                               }
@@ -1644,12 +1644,12 @@
                                         ],
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 33,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 41,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -1657,12 +1657,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 26,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 42,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -1670,12 +1670,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 26,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 42,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -1691,12 +1691,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 42,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 49,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -1715,12 +1715,12 @@
                                                 "decorators": [],
                                                 "loc": {
                                                   "start": {
-                                                    "line": 24,
+                                                    "line": 25,
                                                     "column": 50,
                                                     "program": "await_complex_promise.ets"
                                                   },
                                                   "end": {
-                                                    "line": 24,
+                                                    "line": 25,
                                                     "column": 56,
                                                     "program": "await_complex_promise.ets"
                                                   }
@@ -1728,12 +1728,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 50,
                                                   "program": "await_complex_promise.ets"
                                                 },
                                                 "end": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 58,
                                                   "program": "await_complex_promise.ets"
                                                 }
@@ -1741,12 +1741,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 24,
+                                                "line": 25,
                                                 "column": 50,
                                                 "program": "await_complex_promise.ets"
                                               },
                                               "end": {
-                                                "line": 24,
+                                                "line": 25,
                                                 "column": 58,
                                                 "program": "await_complex_promise.ets"
                                               }
@@ -1755,12 +1755,12 @@
                                         ],
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 49,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 58,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -1768,12 +1768,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 42,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 58,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -1781,12 +1781,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 42,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 58,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -1795,12 +1795,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 26,
                                     "program": "await_complex_promise.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 58,
                                     "program": "await_complex_promise.ets"
                                   }
@@ -1809,12 +1809,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 58,
                                 "program": "await_complex_promise.ets"
                               }
@@ -1822,12 +1822,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 18,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 59,
                               "program": "await_complex_promise.ets"
                             }
@@ -1835,12 +1835,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 18,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 59,
                             "program": "await_complex_promise.ets"
                           }
@@ -1849,12 +1849,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 15,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 59,
                           "program": "await_complex_promise.ets"
                         }
@@ -1862,12 +1862,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 24,
+                        "line": 25,
                         "column": 15,
                         "program": "await_complex_promise.ets"
                       },
                       "end": {
-                        "line": 24,
+                        "line": 25,
                         "column": 59,
                         "program": "await_complex_promise.ets"
                       }
@@ -1878,12 +1878,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 61,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 65,
                       "program": "await_complex_promise.ets"
                     }
@@ -1913,12 +1913,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 17,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 23,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -1926,12 +1926,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 17,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 24,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -1939,12 +1939,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 17,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 24,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -1960,12 +1960,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 24,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 30,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -1973,12 +1973,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 24,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 32,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -1986,12 +1986,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 24,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 32,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -2000,12 +2000,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 17,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 32,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -2014,12 +2014,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 9,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 15,
                                 "program": "await_complex_promise.ets"
                               }
@@ -2033,12 +2033,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 39,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 40,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -2046,12 +2046,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 33,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 40,
                                 "program": "await_complex_promise.ets"
                               }
@@ -2059,12 +2059,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 9,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 40,
                               "program": "await_complex_promise.ets"
                             }
@@ -2074,12 +2074,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 5,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 41,
                           "program": "await_complex_promise.ets"
                         }
@@ -2088,12 +2088,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 66,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 2,
                       "program": "await_complex_promise.ets"
                     }
@@ -2101,12 +2101,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 24,
+                    "line": 25,
                     "column": 10,
                     "program": "await_complex_promise.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 2,
                     "program": "await_complex_promise.ets"
                   }
@@ -2114,12 +2114,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 2,
                   "program": "await_complex_promise.ets"
                 }
@@ -2129,12 +2129,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 24,
+                "line": 25,
                 "column": 1,
                 "program": "await_complex_promise.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 2,
                 "program": "await_complex_promise.ets"
               }
@@ -2148,12 +2148,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 14,
                   "program": "await_complex_promise.ets"
                 }
@@ -2174,12 +2174,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 10,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 14,
                       "program": "await_complex_promise.ets"
                     }
@@ -2204,12 +2204,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 18,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               }
@@ -2225,12 +2225,12 @@
                                     "type": "ETSNullType",
                                     "loc": {
                                       "start": {
-                                        "line": 28,
+                                        "line": 29,
                                         "column": 26,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 28,
+                                        "line": 29,
                                         "column": 30,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -2246,12 +2246,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 28,
+                                            "line": 29,
                                             "column": 31,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 28,
+                                            "line": 29,
                                             "column": 38,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -2270,12 +2270,12 @@
                                                 "decorators": [],
                                                 "loc": {
                                                   "start": {
-                                                    "line": 28,
+                                                    "line": 29,
                                                     "column": 39,
                                                     "program": "await_complex_promise.ets"
                                                   },
                                                   "end": {
-                                                    "line": 28,
+                                                    "line": 29,
                                                     "column": 45,
                                                     "program": "await_complex_promise.ets"
                                                   }
@@ -2283,12 +2283,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 28,
+                                                  "line": 29,
                                                   "column": 39,
                                                   "program": "await_complex_promise.ets"
                                                 },
                                                 "end": {
-                                                  "line": 28,
+                                                  "line": 29,
                                                   "column": 47,
                                                   "program": "await_complex_promise.ets"
                                                 }
@@ -2296,12 +2296,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 28,
+                                                "line": 29,
                                                 "column": 39,
                                                 "program": "await_complex_promise.ets"
                                               },
                                               "end": {
-                                                "line": 28,
+                                                "line": 29,
                                                 "column": 47,
                                                 "program": "await_complex_promise.ets"
                                               }
@@ -2310,12 +2310,12 @@
                                         ],
                                         "loc": {
                                           "start": {
-                                            "line": 28,
+                                            "line": 29,
                                             "column": 38,
                                             "program": "await_complex_promise.ets"
                                           },
                                           "end": {
-                                            "line": 28,
+                                            "line": 29,
                                             "column": 47,
                                             "program": "await_complex_promise.ets"
                                           }
@@ -2323,12 +2323,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 28,
+                                          "line": 29,
                                           "column": 31,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 28,
+                                          "line": 29,
                                           "column": 47,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -2336,12 +2336,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 28,
+                                        "line": 29,
                                         "column": 31,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 28,
+                                        "line": 29,
                                         "column": 47,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -2350,12 +2350,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 28,
+                                    "line": 29,
                                     "column": 26,
                                     "program": "await_complex_promise.ets"
                                   },
                                   "end": {
-                                    "line": 28,
+                                    "line": 29,
                                     "column": 47,
                                     "program": "await_complex_promise.ets"
                                   }
@@ -2364,12 +2364,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 47,
                                 "program": "await_complex_promise.ets"
                               }
@@ -2377,12 +2377,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 18,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 28,
+                              "line": 29,
                               "column": 48,
                               "program": "await_complex_promise.ets"
                             }
@@ -2390,12 +2390,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 28,
+                            "line": 29,
                             "column": 18,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
-                            "line": 28,
+                            "line": 29,
                             "column": 48,
                             "program": "await_complex_promise.ets"
                           }
@@ -2404,12 +2404,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 28,
+                          "line": 29,
                           "column": 15,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 28,
+                          "line": 29,
                           "column": 48,
                           "program": "await_complex_promise.ets"
                         }
@@ -2417,12 +2417,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 28,
+                        "line": 29,
                         "column": 15,
                         "program": "await_complex_promise.ets"
                       },
                       "end": {
-                        "line": 28,
+                        "line": 29,
                         "column": 48,
                         "program": "await_complex_promise.ets"
                       }
@@ -2433,12 +2433,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 50,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 54,
                       "program": "await_complex_promise.ets"
                     }
@@ -2462,12 +2462,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 17,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 21,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -2483,12 +2483,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 22,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 28,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -2496,12 +2496,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 29,
+                                        "line": 30,
                                         "column": 22,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 29,
+                                        "line": 30,
                                         "column": 30,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -2509,12 +2509,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 22,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 30,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -2523,12 +2523,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 17,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 30,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -2537,12 +2537,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 9,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 15,
                                 "program": "await_complex_promise.ets"
                               }
@@ -2556,12 +2556,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 37,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 38,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -2569,12 +2569,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 31,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 38,
                                 "program": "await_complex_promise.ets"
                               }
@@ -2582,12 +2582,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 9,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 38,
                               "program": "await_complex_promise.ets"
                             }
@@ -2597,12 +2597,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 5,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 39,
                           "program": "await_complex_promise.ets"
                         }
@@ -2611,12 +2611,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 55,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 2,
                       "program": "await_complex_promise.ets"
                     }
@@ -2624,12 +2624,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 28,
+                    "line": 29,
                     "column": 10,
                     "program": "await_complex_promise.ets"
                   },
                   "end": {
-                    "line": 30,
+                    "line": 31,
                     "column": 2,
                     "program": "await_complex_promise.ets"
                   }
@@ -2637,12 +2637,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 2,
                   "program": "await_complex_promise.ets"
                 }
@@ -2652,12 +2652,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 28,
+                "line": 29,
                 "column": 1,
                 "program": "await_complex_promise.ets"
               },
               "end": {
-                "line": 30,
+                "line": 31,
                 "column": 2,
                 "program": "await_complex_promise.ets"
               }
@@ -2671,12 +2671,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 14,
                   "program": "await_complex_promise.ets"
                 }
@@ -2697,12 +2697,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 33,
+                      "line": 34,
                       "column": 10,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 33,
+                      "line": 34,
                       "column": 14,
                       "program": "await_complex_promise.ets"
                     }
@@ -2727,12 +2727,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 18,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               }
@@ -2751,12 +2751,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 26,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 31,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -2764,12 +2764,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 33,
+                                      "line": 34,
                                       "column": 26,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 33,
+                                      "line": 34,
                                       "column": 32,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -2777,12 +2777,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 26,
                                     "program": "await_complex_promise.ets"
                                   },
                                   "end": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 32,
                                     "program": "await_complex_promise.ets"
                                   }
@@ -2791,12 +2791,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 25,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 32,
                                 "program": "await_complex_promise.ets"
                               }
@@ -2804,12 +2804,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 18,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 33,
                               "program": "await_complex_promise.ets"
                             }
@@ -2817,12 +2817,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 33,
+                            "line": 34,
                             "column": 18,
                             "program": "await_complex_promise.ets"
                           },
                           "end": {
-                            "line": 33,
+                            "line": 34,
                             "column": 33,
                             "program": "await_complex_promise.ets"
                           }
@@ -2831,12 +2831,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 34,
                           "column": 15,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 34,
                           "column": 33,
                           "program": "await_complex_promise.ets"
                         }
@@ -2844,12 +2844,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 33,
+                        "line": 34,
                         "column": 15,
                         "program": "await_complex_promise.ets"
                       },
                       "end": {
-                        "line": 33,
+                        "line": 34,
                         "column": 33,
                         "program": "await_complex_promise.ets"
                       }
@@ -2860,12 +2860,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 33,
+                      "line": 34,
                       "column": 35,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 33,
+                      "line": 34,
                       "column": 39,
                       "program": "await_complex_promise.ets"
                     }
@@ -2895,12 +2895,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 17,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 23,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -2908,12 +2908,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 34,
+                                        "line": 35,
                                         "column": 17,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 34,
+                                        "line": 35,
                                         "column": 24,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -2921,12 +2921,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 34,
+                                      "line": 35,
                                       "column": 17,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 34,
+                                      "line": 35,
                                       "column": 24,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -2942,12 +2942,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 24,
                                           "program": "await_complex_promise.ets"
                                         },
                                         "end": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 30,
                                           "program": "await_complex_promise.ets"
                                         }
@@ -2955,12 +2955,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 34,
+                                        "line": 35,
                                         "column": 24,
                                         "program": "await_complex_promise.ets"
                                       },
                                       "end": {
-                                        "line": 34,
+                                        "line": 35,
                                         "column": 32,
                                         "program": "await_complex_promise.ets"
                                       }
@@ -2968,12 +2968,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 34,
+                                      "line": 35,
                                       "column": 24,
                                       "program": "await_complex_promise.ets"
                                     },
                                     "end": {
-                                      "line": 34,
+                                      "line": 35,
                                       "column": 32,
                                       "program": "await_complex_promise.ets"
                                     }
@@ -2982,12 +2982,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 17,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 32,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -2996,12 +2996,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 9,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 15,
                                 "program": "await_complex_promise.ets"
                               }
@@ -3015,12 +3015,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 39,
                                   "program": "await_complex_promise.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 40,
                                   "program": "await_complex_promise.ets"
                                 }
@@ -3028,12 +3028,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 33,
                                 "program": "await_complex_promise.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 40,
                                 "program": "await_complex_promise.ets"
                               }
@@ -3041,12 +3041,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 34,
+                              "line": 35,
                               "column": 9,
                               "program": "await_complex_promise.ets"
                             },
                             "end": {
-                              "line": 34,
+                              "line": 35,
                               "column": 40,
                               "program": "await_complex_promise.ets"
                             }
@@ -3056,12 +3056,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 34,
+                          "line": 35,
                           "column": 5,
                           "program": "await_complex_promise.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 35,
                           "column": 41,
                           "program": "await_complex_promise.ets"
                         }
@@ -3070,12 +3070,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 33,
+                      "line": 34,
                       "column": 40,
                       "program": "await_complex_promise.ets"
                     },
                     "end": {
-                      "line": 35,
+                      "line": 36,
                       "column": 2,
                       "program": "await_complex_promise.ets"
                     }
@@ -3083,12 +3083,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 33,
+                    "line": 34,
                     "column": 10,
                     "program": "await_complex_promise.ets"
                   },
                   "end": {
-                    "line": 35,
+                    "line": 36,
                     "column": 2,
                     "program": "await_complex_promise.ets"
                   }
@@ -3096,12 +3096,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 10,
                   "program": "await_complex_promise.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 2,
                   "program": "await_complex_promise.ets"
                 }
@@ -3111,12 +3111,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 33,
+                "line": 34,
                 "column": 1,
                 "program": "await_complex_promise.ets"
               },
               "end": {
-                "line": 35,
+                "line": 36,
                 "column": 2,
                 "program": "await_complex_promise.ets"
               }
@@ -3157,7 +3157,7 @@
       "program": "await_complex_promise.ets"
     },
     "end": {
-      "line": 36,
+      "line": 37,
       "column": 1,
       "program": "await_complex_promise.ets"
     }

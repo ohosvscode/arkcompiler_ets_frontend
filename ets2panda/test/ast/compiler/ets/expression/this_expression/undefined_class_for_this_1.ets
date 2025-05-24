@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,9 +24,9 @@ let fecthResult = await checkAsyncDelay(async (): Promise< AA.B<string> > => {
     return await this.photoAccessHelper.getAssets(options);
 }, 'getPhotoAssetByUri --> getAssets');
 
-/* @@? 19:25 Error TypeError: Unresolved reference checkAsyncDelay  */
-/* @@? 19:25 Error TypeError: 'await' expressions require Promise object as argument.  */
-/* @@? 20:10 Error TypeError: Bad operand type, the type of the operand must be boolean type.  */
-/* @@? 21:16 Error TypeError: Type 'undefined' is not compatible with the enclosing method's return type 'Promise<B<String>>'  */
-/* @@? 23:18 Error TypeError: 'await' expressions require Promise object as argument.  */
+/* @@? 20:25 Error TypeError: Unresolved reference checkAsyncDelay  */
+/* @@? 20:25 Error TypeError: 'await' expressions require Promise object as argument.  */
+/* @@? 21:10 Error TypeError: Bad operand type, the type of the operand must be boolean type.  */
+/* @@? 22:16 Error TypeError: Type 'undefined' is not compatible with the enclosing method's return type 'Promise<B<String>>'  */
+/* @@? 24:18 Error TypeError: 'await' expressions require Promise object as argument.  */
 /* @@? 1:1 Error TypeError: Cannot reference 'this' in this context.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ import {foo_2 as foo} from "./imported_module_2.ets"
 function main() : void {}
 
 // NOTE(kaskov): Add more precise error, when will be suggestions
-/* @@? imported_module_2.ets:27:8 Error TypeError: Function foo_1 is already declared. */
+/* @@? imported_module_2.ets:28:8 Error TypeError: Function foo_1 is already declared. */

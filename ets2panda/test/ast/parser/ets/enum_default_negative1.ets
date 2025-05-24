@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,7 +24,7 @@ enum B {
 }
 
 
-/* @@? 17:9 Error SyntaxError: Unsupported operator for String. */
-/* @@? 17:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
-/* @@? 22:9 Error SyntaxError: Only constant expression is expected in the field */
-/* @@? 22:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
+/* @@? 18:9 Error SyntaxError: Unsupported operator for String. */
+/* @@? 18:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
+/* @@? 23:9 Error SyntaxError: Only constant expression is expected in the field */
+/* @@? 23:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,4 +26,4 @@
     testProperty2: number
 }
 
-/* @@? 22:2 Error TypeError: Only standard annotations are allowed to be applied on annotations.  */
+/* @@? 23:2 Error TypeError: Only standard annotations are allowed to be applied on annotations.  */

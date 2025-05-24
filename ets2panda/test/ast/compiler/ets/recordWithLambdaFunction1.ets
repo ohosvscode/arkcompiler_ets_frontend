@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,4 +22,4 @@ function main(): void {
     }
 }
 
-/* @@? 20:12 Error TypeError: Type '(param: String) => String' is not compatible with type '(param: Double) => String' at index 2  */
+/* @@? 21:12 Error TypeError: Type '(param: String) => String' is not compatible with type '(param: Double) => String' at index 2  */

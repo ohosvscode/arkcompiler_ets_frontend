@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@
 }
 
 /* @@@ label Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
-/* @@? 17:44 Error TypeError: type String has no property named s */
+/* @@? 18:44 Error TypeError: type String has no property named s */

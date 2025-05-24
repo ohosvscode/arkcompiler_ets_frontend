@@ -1,3 +1,4 @@
+"use static"
 /**
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,12 +27,12 @@ class SameName {
       "decorators": [],
       "loc": {
         "start": {
-          "line": 18,
+          "line": 19,
           "column": 34,
           "program": "same_name_fields.ets"
         },
         "end": {
-          "line": 18,
+          "line": 19,
           "column": 35,
           "program": "same_name_fields.ets"
         }
@@ -42,12 +43,12 @@ class SameName {
       "value": 32,
       "loc": {
         "start": {
-          "line": 18,
+          "line": 19,
           "column": 43,
           "program": "same_name_fields.ets"
         },
         "end": {
-          "line": 18,
+          "line": 19,
           "column": 45,
           "program": "same_name_fields.ets"
         }
@@ -69,12 +70,12 @@ class SameName {
       "decorators": [],
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 38,
           "program": "same_name_fields.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 39,
           "program": "same_name_fields.ets"
         }
@@ -85,12 +86,12 @@ class SameName {
       "value": 42,
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 47,
           "program": "same_name_fields.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 49,
           "program": "same_name_fields.ets"
         }
@@ -117,12 +118,12 @@ class DiffTypes {
       "decorators": [],
       "loc": {
         "start": {
-          "line": 108,
+          "line": 109,
           "column": 23,
           "program": "same_name_fields.ets"
         },
         "end": {
-          "line": 108,
+          "line": 109,
           "column": 24,
           "program": "same_name_fields.ets"
         }
@@ -133,12 +134,12 @@ class DiffTypes {
       "value": 7,
       "loc": {
         "start": {
-          "line": 108,
+          "line": 109,
           "column": 32,
           "program": "same_name_fields.ets"
         },
         "end": {
-          "line": 108,
+          "line": 109,
           "column": 33,
           "program": "same_name_fields.ets"
         }
@@ -160,12 +161,12 @@ class DiffTypes {
       "decorators": [],
       "loc": {
         "start": {
-          "line": 109,
+          "line": 110,
           "column": 30,
           "program": "same_name_fields.ets"
         },
         "end": {
-          "line": 109,
+          "line": 110,
           "column": 31,
           "program": "same_name_fields.ets"
         }
@@ -176,12 +177,12 @@ class DiffTypes {
       "value": "a",
       "loc": {
         "start": {
-          "line": 109,
+          "line": 110,
           "column": 42,
           "program": "same_name_fields.ets"
         },
         "end": {
-          "line": 109,
+          "line": 110,
           "column": 45,
           "program": "same_name_fields.ets"
         }

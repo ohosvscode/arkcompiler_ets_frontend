@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,5 +23,5 @@ function main()
     a++
 }
 
-/* @@? 22:5 Error TypeError: Class name 'a' used in the wrong context  */
-/* @@? 22:5 Error TypeError: Bad operand type, the type of the operand must be numeric type.  */
+/* @@? 23:5 Error TypeError: Class name 'a' used in the wrong context  */
+/* @@? 23:5 Error TypeError: Bad operand type, the type of the operand must be numeric type.  */

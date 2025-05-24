@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -41,12 +42,12 @@ function foo4() {
     console.log(a + 5)
 }
 
-/* @@? 18:5 Error SyntaxError: Illegal continue statement. */
-/* @@? 18:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
-/* @@? 25:5 Error SyntaxError: Illegal continue statement. */
-/* @@? 25:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
-/* @@? 27:17 Error TypeError: Unresolved reference a */
-/* @@? 32:5 Error SyntaxError: Illegal break statement. */
-/* @@? 32:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
-/* @@? 39:5 Error SyntaxError: Illegal break statement. */
-/* @@? 39:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
+/* @@? 19:5 Error SyntaxError: Illegal continue statement. */
+/* @@? 19:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
+/* @@? 26:5 Error SyntaxError: Illegal continue statement. */
+/* @@? 26:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
+/* @@? 28:17 Error TypeError: Unresolved reference a */
+/* @@? 33:5 Error SyntaxError: Illegal break statement. */
+/* @@? 33:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */
+/* @@? 40:5 Error SyntaxError: Illegal break statement. */
+/* @@? 40:5 Error TypeError: Control flow redirection statement can not be used out of loop or switch statement. */

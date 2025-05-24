@@ -9,12 +9,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 6,
             "program": "functionPointerArray.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 15,
             "program": "functionPointerArray.ets"
           }
@@ -27,12 +27,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 24,
               "program": "functionPointerArray.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 28,
               "program": "functionPointerArray.ets"
             }
@@ -40,12 +40,12 @@
         },
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 18,
             "program": "functionPointerArray.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 28,
             "program": "functionPointerArray.ets"
           }
@@ -53,12 +53,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "functionPointerArray.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 29,
           "program": "functionPointerArray.ets"
         }
@@ -201,12 +201,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "functionPointerArray.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "functionPointerArray.ets"
                 }
@@ -227,12 +227,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "functionPointerArray.ets"
                     }
@@ -246,12 +246,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 22,
                       "program": "functionPointerArray.ets"
                     }
@@ -262,12 +262,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 25,
                       "program": "functionPointerArray.ets"
                     }
@@ -275,12 +275,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "functionPointerArray.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 25,
                     "program": "functionPointerArray.ets"
                   }
@@ -288,12 +288,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "functionPointerArray.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 25,
                   "program": "functionPointerArray.ets"
                 }
@@ -303,12 +303,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "functionPointerArray.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 25,
                 "program": "functionPointerArray.ets"
               }
@@ -322,12 +322,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "functionPointerArray.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 21,
                   "program": "functionPointerArray.ets"
                 }
@@ -348,12 +348,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 21,
                       "program": "functionPointerArray.ets"
                     }
@@ -378,12 +378,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 25,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 34,
                                 "program": "functionPointerArray.ets"
                               }
@@ -391,12 +391,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 25,
                               "program": "functionPointerArray.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 35,
                               "program": "functionPointerArray.ets"
                             }
@@ -404,12 +404,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 25,
                             "program": "functionPointerArray.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 35,
                             "program": "functionPointerArray.ets"
                           }
@@ -418,12 +418,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 22,
                           "program": "functionPointerArray.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 35,
                           "program": "functionPointerArray.ets"
                         }
@@ -431,12 +431,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 22,
                         "program": "functionPointerArray.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 35,
                         "program": "functionPointerArray.ets"
                       }
@@ -459,7 +459,7 @@
                         },
                         "end": {
                           "line": 1,
-                          "column": 3,
+                          "column": 6,
                           "program": "functionPointerArray.ets"
                         }
                       }
@@ -478,12 +478,12 @@
                               "loc": {
                                 "start": {
                                   "line": 1,
-                                  "column": 3,
+                                  "column": 7,
                                   "program": "functionPointerArray.ets"
                                 },
                                 "end": {
                                   "line": 1,
-                                  "column": 3,
+                                  "column": 13,
                                   "program": "functionPointerArray.ets"
                                 }
                               }
@@ -491,12 +491,12 @@
                             "loc": {
                               "start": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 7,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 13,
                                 "program": "functionPointerArray.ets"
                               }
                             }
@@ -504,12 +504,12 @@
                           "loc": {
                             "start": {
                               "line": 1,
-                              "column": 3,
+                              "column": 7,
                               "program": "functionPointerArray.ets"
                             },
                             "end": {
                               "line": 1,
-                              "column": 3,
+                              "column": 13,
                               "program": "functionPointerArray.ets"
                             }
                           }
@@ -518,12 +518,12 @@
                       "loc": {
                         "start": {
                           "line": 1,
-                          "column": 3,
+                          "column": 6,
                           "program": "functionPointerArray.ets"
                         },
                         "end": {
                           "line": 1,
-                          "column": 3,
+                          "column": 13,
                           "program": "functionPointerArray.ets"
                         }
                       }
@@ -536,19 +536,19 @@
                       },
                       "end": {
                         "line": 1,
-                        "column": 3,
+                        "column": 13,
                         "program": "functionPointerArray.ets"
                       }
                     }
                   },
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 46,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 48,
                       "program": "functionPointerArray.ets"
                     }
@@ -568,12 +568,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 13,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 14,
                                 "program": "functionPointerArray.ets"
                               }
@@ -582,12 +582,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 12,
                             "program": "functionPointerArray.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 15,
                             "program": "functionPointerArray.ets"
                           }
@@ -595,12 +595,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 5,
                           "program": "functionPointerArray.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 15,
                           "program": "functionPointerArray.ets"
                         }
@@ -609,12 +609,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 49,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 2,
                       "program": "functionPointerArray.ets"
                     }
@@ -622,12 +622,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "functionPointerArray.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 2,
                     "program": "functionPointerArray.ets"
                   }
@@ -635,12 +635,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "functionPointerArray.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 2,
                   "program": "functionPointerArray.ets"
                 }
@@ -650,12 +650,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 1,
                 "program": "functionPointerArray.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 2,
                 "program": "functionPointerArray.ets"
               }
@@ -669,12 +669,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 10,
                   "program": "functionPointerArray.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 14,
                   "program": "functionPointerArray.ets"
                 }
@@ -695,12 +695,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 10,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 14,
                       "program": "functionPointerArray.ets"
                     }
@@ -714,12 +714,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 18,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 22,
                       "program": "functionPointerArray.ets"
                     }
@@ -752,7 +752,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "functionPointerArray.ets"
                                     }
                                   }
@@ -771,12 +771,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 7,
                                               "program": "functionPointerArray.ets"
                                             },
                                             "end": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "functionPointerArray.ets"
                                             }
                                           }
@@ -784,12 +784,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 7,
                                             "program": "functionPointerArray.ets"
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 13,
                                             "program": "functionPointerArray.ets"
                                           }
                                         }
@@ -797,12 +797,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "functionPointerArray.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "functionPointerArray.ets"
                                         }
                                       }
@@ -811,12 +811,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "functionPointerArray.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "functionPointerArray.ets"
                                     }
                                   }
@@ -829,19 +829,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "functionPointerArray.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 21,
                                   "program": "functionPointerArray.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 23,
                                   "program": "functionPointerArray.ets"
                                 }
@@ -850,12 +850,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 7,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 10,
                                 "program": "functionPointerArray.ets"
                               }
@@ -870,12 +870,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 27,
                                     "program": "functionPointerArray.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 30,
                                     "program": "functionPointerArray.ets"
                                   }
@@ -884,12 +884,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 26,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 31,
                                 "program": "functionPointerArray.ets"
                               }
@@ -897,12 +897,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 7,
                               "program": "functionPointerArray.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 31,
                               "program": "functionPointerArray.ets"
                             }
@@ -912,12 +912,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 3,
                           "program": "functionPointerArray.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 32,
                           "program": "functionPointerArray.ets"
                         }
@@ -941,12 +941,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 27,
+                                      "line": 28,
                                       "column": 10,
                                       "program": "functionPointerArray.ets"
                                     },
                                     "end": {
-                                      "line": 27,
+                                      "line": 28,
                                       "column": 19,
                                       "program": "functionPointerArray.ets"
                                     }
@@ -954,12 +954,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 27,
+                                    "line": 28,
                                     "column": 10,
                                     "program": "functionPointerArray.ets"
                                   },
                                   "end": {
-                                    "line": 27,
+                                    "line": 28,
                                     "column": 21,
                                     "program": "functionPointerArray.ets"
                                   }
@@ -967,12 +967,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 10,
                                   "program": "functionPointerArray.ets"
                                 },
                                 "end": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 21,
                                   "program": "functionPointerArray.ets"
                                 }
@@ -981,12 +981,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 7,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 8,
                                 "program": "functionPointerArray.ets"
                               }
@@ -998,12 +998,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 22,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 25,
                                 "program": "functionPointerArray.ets"
                               }
@@ -1011,12 +1011,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 7,
                               "program": "functionPointerArray.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 25,
                               "program": "functionPointerArray.ets"
                             }
@@ -1026,12 +1026,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 27,
+                          "line": 28,
                           "column": 3,
                           "program": "functionPointerArray.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 25,
                           "program": "functionPointerArray.ets"
                         }
@@ -1061,7 +1061,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "functionPointerArray.ets"
                                     }
                                   }
@@ -1080,12 +1080,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 7,
                                               "program": "functionPointerArray.ets"
                                             },
                                             "end": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "functionPointerArray.ets"
                                             }
                                           }
@@ -1093,12 +1093,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 7,
                                             "program": "functionPointerArray.ets"
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 13,
                                             "program": "functionPointerArray.ets"
                                           }
                                         }
@@ -1106,12 +1106,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "functionPointerArray.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "functionPointerArray.ets"
                                         }
                                       }
@@ -1120,12 +1120,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "functionPointerArray.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "functionPointerArray.ets"
                                     }
                                   }
@@ -1138,19 +1138,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "functionPointerArray.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 23,
                                   "program": "functionPointerArray.ets"
                                 },
                                 "end": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 25,
                                   "program": "functionPointerArray.ets"
                                 }
@@ -1159,12 +1159,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 7,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 12,
                                 "program": "functionPointerArray.ets"
                               }
@@ -1179,12 +1179,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 28,
+                                    "line": 29,
                                     "column": 29,
                                     "program": "functionPointerArray.ets"
                                   },
                                   "end": {
-                                    "line": 28,
+                                    "line": 29,
                                     "column": 30,
                                     "program": "functionPointerArray.ets"
                                   }
@@ -1193,12 +1193,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 28,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 31,
                                 "program": "functionPointerArray.ets"
                               }
@@ -1206,12 +1206,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 7,
                               "program": "functionPointerArray.ets"
                             },
                             "end": {
-                              "line": 28,
+                              "line": 29,
                               "column": 31,
                               "program": "functionPointerArray.ets"
                             }
@@ -1221,12 +1221,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 28,
+                          "line": 29,
                           "column": 3,
                           "program": "functionPointerArray.ets"
                         },
                         "end": {
-                          "line": 28,
+                          "line": 29,
                           "column": 31,
                           "program": "functionPointerArray.ets"
                         }
@@ -1243,12 +1243,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 7,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 16,
                                 "program": "functionPointerArray.ets"
                               }
@@ -1262,12 +1262,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 19,
                                   "program": "functionPointerArray.ets"
                                 },
                                 "end": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 30,
                                   "program": "functionPointerArray.ets"
                                 }
@@ -1280,12 +1280,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 31,
                                     "program": "functionPointerArray.ets"
                                   },
                                   "end": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 32,
                                     "program": "functionPointerArray.ets"
                                   }
@@ -1295,12 +1295,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 19,
                                 "program": "functionPointerArray.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 33,
                                 "program": "functionPointerArray.ets"
                               }
@@ -1308,12 +1308,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 7,
                               "program": "functionPointerArray.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 33,
                               "program": "functionPointerArray.ets"
                             }
@@ -1323,12 +1323,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 3,
                           "program": "functionPointerArray.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 33,
                           "program": "functionPointerArray.ets"
                         }
@@ -1337,12 +1337,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 23,
                       "program": "functionPointerArray.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 2,
                       "program": "functionPointerArray.ets"
                     }
@@ -1350,12 +1350,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 24,
+                    "line": 25,
                     "column": 10,
                     "program": "functionPointerArray.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 2,
                     "program": "functionPointerArray.ets"
                   }
@@ -1363,12 +1363,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 10,
                   "program": "functionPointerArray.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 2,
                   "program": "functionPointerArray.ets"
                 }
@@ -1378,12 +1378,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 24,
+                "line": 25,
                 "column": 1,
                 "program": "functionPointerArray.ets"
               },
               "end": {
-                "line": 31,
+                "line": 32,
                 "column": 2,
                 "program": "functionPointerArray.ets"
               }
@@ -1424,7 +1424,7 @@
       "program": "functionPointerArray.ets"
     },
     "end": {
-      "line": 32,
+      "line": 33,
       "column": 1,
       "program": "functionPointerArray.ets"
     }

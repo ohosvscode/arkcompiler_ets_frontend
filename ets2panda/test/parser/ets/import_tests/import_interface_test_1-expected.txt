@@ -14,12 +14,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "import_interface_test_1.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "import_interface_test_1.ets"
                 }
@@ -40,12 +40,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "import_interface_test_1.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "import_interface_test_1.ets"
                     }
@@ -59,12 +59,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 12,
                       "program": "import_interface_test_1.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 15,
                       "program": "import_interface_test_1.ets"
                     }
@@ -72,12 +72,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 9,
                     "program": "import_interface_test_1.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 15,
                     "program": "import_interface_test_1.ets"
                   }
@@ -85,12 +85,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "import_interface_test_1.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 15,
                   "program": "import_interface_test_1.ets"
                 }
@@ -100,12 +100,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "import_interface_test_1.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 16,
                 "program": "import_interface_test_1.ets"
               }
@@ -114,12 +114,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 32,
             "program": "import_interface_test_1.ets"
           },
           "end": {
-            "line": 18,
+            "line": 19,
             "column": 2,
             "program": "import_interface_test_1.ets"
           }
@@ -131,12 +131,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 18,
             "program": "import_interface_test_1.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 31,
             "program": "import_interface_test_1.ets"
           }
@@ -145,12 +145,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 8,
           "program": "import_interface_test_1.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "import_interface_test_1.ets"
         }
@@ -426,7 +426,7 @@
       "program": "import_interface_test_1.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "import_interface_test_1.ets"
     }

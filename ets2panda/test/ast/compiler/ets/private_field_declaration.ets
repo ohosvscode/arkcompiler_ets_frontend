@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@
     #field: int = 0;
  }
 
- /* @@? 18:5 Error SyntaxError: Use 'private' keyword to declare an identifier as private. */
- /* @@? 18:5 Error SyntaxError: Unexpected token '{'. */
+ /* @@? 19:5 Error SyntaxError: Use 'private' keyword to declare an identifier as private. */
+ /* @@? 19:5 Error SyntaxError: Unexpected token '{'. */

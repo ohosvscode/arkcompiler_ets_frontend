@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "assignNullableToNonNullableArray.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "assignNullableToNonNullableArray.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "assignNullableToNonNullableArray.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "assignNullableToNonNullableArray.ets"
                 }
@@ -57,12 +57,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "assignNullableToNonNullableArray.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "assignNullableToNonNullableArray.ets"
                     }
@@ -77,12 +77,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "assignNullableToNonNullableArray.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "assignNullableToNonNullableArray.ets"
                     }
@@ -90,12 +90,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "assignNullableToNonNullableArray.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "assignNullableToNonNullableArray.ets"
                   }
@@ -103,12 +103,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "assignNullableToNonNullableArray.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "assignNullableToNonNullableArray.ets"
                 }
@@ -132,12 +132,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "assignNullableToNonNullableArray.ets"
           },
           "end": {
-            "line": 18,
+            "line": 19,
             "column": 9,
             "program": "assignNullableToNonNullableArray.ets"
           }
@@ -145,12 +145,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "assignNullableToNonNullableArray.ets"
         },
         "end": {
-          "line": 18,
+          "line": 19,
           "column": 9,
           "program": "assignNullableToNonNullableArray.ets"
         }
@@ -293,12 +293,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "assignNullableToNonNullableArray.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 14,
                   "program": "assignNullableToNonNullableArray.ets"
                 }
@@ -319,12 +319,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "assignNullableToNonNullableArray.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 14,
                       "program": "assignNullableToNonNullableArray.ets"
                     }
@@ -338,12 +338,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "assignNullableToNonNullableArray.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 22,
                       "program": "assignNullableToNonNullableArray.ets"
                     }
@@ -370,12 +370,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 14,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 24,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     }
@@ -394,12 +394,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 19,
+                                              "line": 20,
                                               "column": 25,
                                               "program": "assignNullableToNonNullableArray.ets"
                                             },
                                             "end": {
-                                              "line": 19,
+                                              "line": 20,
                                               "column": 31,
                                               "program": "assignNullableToNonNullableArray.ets"
                                             }
@@ -407,12 +407,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 25,
                                             "program": "assignNullableToNonNullableArray.ets"
                                           },
                                           "end": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 32,
                                             "program": "assignNullableToNonNullableArray.ets"
                                           }
@@ -420,12 +420,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 25,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 32,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         }
@@ -434,12 +434,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 24,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 32,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     }
@@ -447,12 +447,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 14,
                                     "program": "assignNullableToNonNullableArray.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 33,
                                     "program": "assignNullableToNonNullableArray.ets"
                                   }
@@ -460,12 +460,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 14,
                                   "program": "assignNullableToNonNullableArray.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 33,
                                   "program": "assignNullableToNonNullableArray.ets"
                                 }
@@ -474,12 +474,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "assignNullableToNonNullableArray.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 11,
                                 "program": "assignNullableToNonNullableArray.ets"
                               }
@@ -488,12 +488,12 @@
                           "init": null,
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "assignNullableToNonNullableArray.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 11,
                               "program": "assignNullableToNonNullableArray.ets"
                             }
@@ -503,12 +503,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "assignNullableToNonNullableArray.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 33,
                           "program": "assignNullableToNonNullableArray.ets"
                         }
@@ -535,12 +535,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 14,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 24,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         }
@@ -559,12 +559,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 20,
+                                                  "line": 21,
                                                   "column": 25,
                                                   "program": "assignNullableToNonNullableArray.ets"
                                                 },
                                                 "end": {
-                                                  "line": 20,
+                                                  "line": 21,
                                                   "column": 26,
                                                   "program": "assignNullableToNonNullableArray.ets"
                                                 }
@@ -572,12 +572,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 20,
+                                                "line": 21,
                                                 "column": 25,
                                                 "program": "assignNullableToNonNullableArray.ets"
                                               },
                                               "end": {
-                                                "line": 20,
+                                                "line": 21,
                                                 "column": 27,
                                                 "program": "assignNullableToNonNullableArray.ets"
                                               }
@@ -585,12 +585,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 20,
+                                              "line": 21,
                                               "column": 25,
                                               "program": "assignNullableToNonNullableArray.ets"
                                             },
                                             "end": {
-                                              "line": 20,
+                                              "line": 21,
                                               "column": 27,
                                               "program": "assignNullableToNonNullableArray.ets"
                                             }
@@ -599,12 +599,12 @@
                                       ],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 24,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 27,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         }
@@ -612,12 +612,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 14,
                                         "program": "assignNullableToNonNullableArray.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 29,
                                         "program": "assignNullableToNonNullableArray.ets"
                                       }
@@ -625,12 +625,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 14,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 29,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     }
@@ -640,12 +640,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 30,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 34,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     }
@@ -654,12 +654,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 14,
                                   "program": "assignNullableToNonNullableArray.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 34,
                                   "program": "assignNullableToNonNullableArray.ets"
                                 }
@@ -668,12 +668,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 9,
                                 "program": "assignNullableToNonNullableArray.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 11,
                                 "program": "assignNullableToNonNullableArray.ets"
                               }
@@ -694,12 +694,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 42,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 43,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         }
@@ -707,12 +707,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 42,
                                         "program": "assignNullableToNonNullableArray.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 44,
                                         "program": "assignNullableToNonNullableArray.ets"
                                       }
@@ -720,12 +720,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 42,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 44,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     }
@@ -734,12 +734,12 @@
                                 "arguments": [],
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 38,
                                     "program": "assignNullableToNonNullableArray.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 46,
                                     "program": "assignNullableToNonNullableArray.ets"
                                   }
@@ -757,12 +757,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 51,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 52,
                                           "program": "assignNullableToNonNullableArray.ets"
                                         }
@@ -770,12 +770,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 51,
                                         "program": "assignNullableToNonNullableArray.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 53,
                                         "program": "assignNullableToNonNullableArray.ets"
                                       }
@@ -783,12 +783,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 51,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 53,
                                       "program": "assignNullableToNonNullableArray.ets"
                                     }
@@ -797,12 +797,12 @@
                                 "arguments": [],
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 47,
                                     "program": "assignNullableToNonNullableArray.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 55,
                                     "program": "assignNullableToNonNullableArray.ets"
                                   }
@@ -811,12 +811,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 37,
                                 "program": "assignNullableToNonNullableArray.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 55,
                                 "program": "assignNullableToNonNullableArray.ets"
                               }
@@ -824,12 +824,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 9,
                               "program": "assignNullableToNonNullableArray.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 55,
                               "program": "assignNullableToNonNullableArray.ets"
                             }
@@ -839,12 +839,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 5,
                           "program": "assignNullableToNonNullableArray.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 56,
                           "program": "assignNullableToNonNullableArray.ets"
                         }
@@ -861,12 +861,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 5,
                               "program": "assignNullableToNonNullableArray.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 7,
                               "program": "assignNullableToNonNullableArray.ets"
                             }
@@ -878,12 +878,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 10,
                               "program": "assignNullableToNonNullableArray.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 12,
                               "program": "assignNullableToNonNullableArray.ets"
                             }
@@ -891,12 +891,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 5,
                             "program": "assignNullableToNonNullableArray.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 12,
                             "program": "assignNullableToNonNullableArray.ets"
                           }
@@ -904,12 +904,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 5,
                           "program": "assignNullableToNonNullableArray.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 13,
                           "program": "assignNullableToNonNullableArray.ets"
                         }
@@ -918,12 +918,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "assignNullableToNonNullableArray.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 2,
                       "program": "assignNullableToNonNullableArray.ets"
                     }
@@ -931,12 +931,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "assignNullableToNonNullableArray.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 2,
                     "program": "assignNullableToNonNullableArray.ets"
                   }
@@ -944,12 +944,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "assignNullableToNonNullableArray.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 2,
                   "program": "assignNullableToNonNullableArray.ets"
                 }
@@ -959,12 +959,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "assignNullableToNonNullableArray.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 2,
                 "program": "assignNullableToNonNullableArray.ets"
               }
@@ -1005,7 +1005,7 @@
       "program": "assignNullableToNonNullableArray.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 1,
       "program": "assignNullableToNonNullableArray.ets"
     }

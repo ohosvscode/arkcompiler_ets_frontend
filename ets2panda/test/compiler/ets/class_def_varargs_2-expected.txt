@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "class_def_varargs_2.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "class_def_varargs_2.ets"
             }
@@ -83,12 +83,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 21,
                             "program": "class_def_varargs_2.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 26,
                             "program": "class_def_varargs_2.ets"
                           }
@@ -110,7 +110,7 @@
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 6,
                                 "program": "class_def_varargs_2.ets"
                               }
                             }
@@ -129,12 +129,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 1,
-                                        "column": 3,
+                                        "column": 7,
                                         "program": "class_def_varargs_2.ets"
                                       },
                                       "end": {
                                         "line": 1,
-                                        "column": 3,
+                                        "column": 13,
                                         "program": "class_def_varargs_2.ets"
                                       }
                                     }
@@ -142,12 +142,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 7,
                                       "program": "class_def_varargs_2.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "class_def_varargs_2.ets"
                                     }
                                   }
@@ -155,12 +155,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 7,
                                     "program": "class_def_varargs_2.ets"
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "class_def_varargs_2.ets"
                                   }
                                 }
@@ -169,12 +169,12 @@
                             "loc": {
                               "start": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 6,
                                 "program": "class_def_varargs_2.ets"
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 13,
                                 "program": "class_def_varargs_2.ets"
                               }
                             }
@@ -187,19 +187,19 @@
                             },
                             "end": {
                               "line": 1,
-                              "column": 3,
+                              "column": 13,
                               "program": "class_def_varargs_2.ets"
                             }
                           }
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 34,
                             "program": "class_def_varargs_2.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 36,
                             "program": "class_def_varargs_2.ets"
                           }
@@ -207,12 +207,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 17,
                           "program": "class_def_varargs_2.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 36,
                           "program": "class_def_varargs_2.ets"
                         }
@@ -220,12 +220,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 17,
                         "program": "class_def_varargs_2.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 36,
                         "program": "class_def_varargs_2.ets"
                       }
@@ -237,12 +237,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 37,
                       "program": "class_def_varargs_2.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 39,
                       "program": "class_def_varargs_2.ets"
                     }
@@ -250,12 +250,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 16,
                     "program": "class_def_varargs_2.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 39,
                     "program": "class_def_varargs_2.ets"
                   }
@@ -263,12 +263,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 16,
                   "program": "class_def_varargs_2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 39,
                   "program": "class_def_varargs_2.ets"
                 }
@@ -278,12 +278,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "class_def_varargs_2.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 39,
                 "program": "class_def_varargs_2.ets"
               }
@@ -292,12 +292,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "class_def_varargs_2.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 9,
             "program": "class_def_varargs_2.ets"
           }
@@ -305,12 +305,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "class_def_varargs_2.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 9,
           "program": "class_def_varargs_2.ets"
         }
@@ -453,12 +453,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "class_def_varargs_2.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 14,
                   "program": "class_def_varargs_2.ets"
                 }
@@ -479,12 +479,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "class_def_varargs_2.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 14,
                       "program": "class_def_varargs_2.ets"
                     }
@@ -508,12 +508,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 9,
                                 "program": "class_def_varargs_2.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 10,
                                 "program": "class_def_varargs_2.ets"
                               }
@@ -531,12 +531,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 17,
                                       "program": "class_def_varargs_2.ets"
                                     },
                                     "end": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 18,
                                       "program": "class_def_varargs_2.ets"
                                     }
@@ -544,12 +544,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 17,
                                     "program": "class_def_varargs_2.ets"
                                   },
                                   "end": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 19,
                                     "program": "class_def_varargs_2.ets"
                                   }
@@ -557,12 +557,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 17,
                                   "program": "class_def_varargs_2.ets"
                                 },
                                 "end": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 19,
                                   "program": "class_def_varargs_2.ets"
                                 }
@@ -571,12 +571,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 13,
                                 "program": "class_def_varargs_2.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 19,
                                 "program": "class_def_varargs_2.ets"
                               }
@@ -584,12 +584,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 9,
                               "program": "class_def_varargs_2.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 19,
                               "program": "class_def_varargs_2.ets"
                             }
@@ -599,12 +599,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 5,
                           "program": "class_def_varargs_2.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 19,
                           "program": "class_def_varargs_2.ets"
                         }
@@ -621,12 +621,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 5,
                               "program": "class_def_varargs_2.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 6,
                               "program": "class_def_varargs_2.ets"
                             }
@@ -644,12 +644,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 13,
                                     "program": "class_def_varargs_2.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 14,
                                     "program": "class_def_varargs_2.ets"
                                   }
@@ -657,12 +657,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 13,
                                   "program": "class_def_varargs_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 15,
                                   "program": "class_def_varargs_2.ets"
                                 }
@@ -670,12 +670,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 13,
                                 "program": "class_def_varargs_2.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 15,
                                 "program": "class_def_varargs_2.ets"
                               }
@@ -687,12 +687,12 @@
                               "value": 1,
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 15,
                                   "program": "class_def_varargs_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 16,
                                   "program": "class_def_varargs_2.ets"
                                 }
@@ -703,12 +703,12 @@
                               "value": 2,
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 18,
                                   "program": "class_def_varargs_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 19,
                                   "program": "class_def_varargs_2.ets"
                                 }
@@ -719,12 +719,12 @@
                               "value": 3,
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 21,
                                   "program": "class_def_varargs_2.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 22,
                                   "program": "class_def_varargs_2.ets"
                                 }
@@ -733,12 +733,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 9,
                               "program": "class_def_varargs_2.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 2,
                               "program": "class_def_varargs_2.ets"
                             }
@@ -746,12 +746,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 5,
                             "program": "class_def_varargs_2.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 2,
                             "program": "class_def_varargs_2.ets"
                           }
@@ -759,12 +759,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 5,
                           "program": "class_def_varargs_2.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 2,
                           "program": "class_def_varargs_2.ets"
                         }
@@ -773,12 +773,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 17,
                       "program": "class_def_varargs_2.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 2,
                       "program": "class_def_varargs_2.ets"
                     }
@@ -786,12 +786,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "class_def_varargs_2.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 2,
                     "program": "class_def_varargs_2.ets"
                   }
@@ -799,12 +799,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "class_def_varargs_2.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 2,
                   "program": "class_def_varargs_2.ets"
                 }
@@ -814,12 +814,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 1,
                 "program": "class_def_varargs_2.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 2,
                 "program": "class_def_varargs_2.ets"
               }
@@ -860,7 +860,7 @@
       "program": "class_def_varargs_2.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 1,
       "program": "class_def_varargs_2.ets"
     }

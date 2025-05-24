@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,9 +21,9 @@ function main(): void {
   a := b;
 }
 
-/* @@? 16:1 Error TypeError: Unresolved reference dim */
-/* @@? 16:5 Error SyntaxError: Unexpected token 'a'. */
-/* @@? 16:5 Error TypeError: Unresolved reference a */
-/* @@? 20:6 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 20:6 Error SyntaxError: Unexpected token '='. */
-/* @@? 20:8 Error SyntaxError: Unexpected token 'b'. */
+/* @@? 17:1 Error TypeError: Unresolved reference dim */
+/* @@? 17:5 Error SyntaxError: Unexpected token 'a'. */
+/* @@? 17:5 Error TypeError: Unresolved reference a */
+/* @@? 21:6 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 21:6 Error SyntaxError: Unexpected token '='. */
+/* @@? 21:8 Error SyntaxError: Unexpected token 'b'. */

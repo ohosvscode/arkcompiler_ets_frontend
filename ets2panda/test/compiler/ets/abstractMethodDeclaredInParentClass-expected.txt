@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 16,
               "program": "abstractMethodDeclaredInParentClass.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 17,
               "program": "abstractMethodDeclaredInParentClass.ets"
             }
@@ -31,12 +31,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 26,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 27,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -44,12 +44,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 26,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 38,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -57,12 +57,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 26,
               "program": "abstractMethodDeclaredInParentClass.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 38,
               "program": "abstractMethodDeclaredInParentClass.ets"
             }
@@ -81,12 +81,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 39,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 40,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -94,12 +94,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 39,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 41,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -107,12 +107,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 39,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 41,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -120,12 +120,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 39,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 41,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -141,12 +141,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -167,12 +167,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 8,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -191,12 +191,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 12,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 15,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -205,12 +205,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 9,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 15,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -218,12 +218,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 9,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 15,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -234,12 +234,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 18,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 22,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -250,12 +250,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 23,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 6,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -263,12 +263,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 8,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 6,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -276,12 +276,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 6,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -296,12 +296,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 5,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 8,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -322,12 +322,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 5,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 8,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -346,12 +346,12 @@
                             "type": "ETSPrimitiveType",
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 12,
                                 "program": "abstractMethodDeclaredInParentClass.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 16,
                                 "program": "abstractMethodDeclaredInParentClass.ets"
                               }
@@ -360,12 +360,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 9,
                               "program": "abstractMethodDeclaredInParentClass.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 16,
                               "program": "abstractMethodDeclaredInParentClass.ets"
                             }
@@ -373,12 +373,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 9,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 16,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -389,12 +389,12 @@
                       "type": "ETSPrimitiveType",
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 19,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 22,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -410,12 +410,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 16,
                                 "program": "abstractMethodDeclaredInParentClass.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 17,
                                 "program": "abstractMethodDeclaredInParentClass.ets"
                               }
@@ -423,12 +423,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 9,
                               "program": "abstractMethodDeclaredInParentClass.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 18,
                               "program": "abstractMethodDeclaredInParentClass.ets"
                             }
@@ -437,12 +437,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 23,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 6,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -450,12 +450,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 21,
+                        "line": 22,
                         "column": 8,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 23,
+                        "line": 24,
                         "column": 6,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -463,12 +463,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 8,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 6,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -478,12 +478,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 5,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 6,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -493,12 +493,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 6,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -512,12 +512,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 14,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 17,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -538,12 +538,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 14,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 17,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -562,12 +562,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 21,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 28,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -576,12 +576,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 18,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 28,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -589,12 +589,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 18,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 28,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -605,12 +605,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 31,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 35,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -618,12 +618,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 17,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 17,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -631,12 +631,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 17,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 17,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -646,12 +646,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 17,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -665,12 +665,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 14,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 18,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -691,12 +691,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 14,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 18,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -715,12 +715,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 22,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 25,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -729,12 +729,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 19,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 25,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -742,12 +742,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 24,
+                        "line": 25,
                         "column": 19,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 24,
+                        "line": 25,
                         "column": 25,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -758,12 +758,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 28,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 32,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -774,12 +774,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 33,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 6,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -787,12 +787,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 24,
+                    "line": 25,
                     "column": 18,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 6,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -800,12 +800,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 18,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 6,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -815,12 +815,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 24,
+                "line": 25,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 6,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -834,12 +834,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 41,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 41,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -859,12 +859,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 41,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 41,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -879,12 +879,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 41,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 41,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -892,12 +892,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 41,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 41,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -905,12 +905,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 41,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 41,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -934,12 +934,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 40,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 29,
+            "line": 30,
             "column": 10,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -947,12 +947,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 10,
           "program": "abstractMethodDeclaredInParentClass.ets"
         },
         "end": {
-          "line": 29,
+          "line": 30,
           "column": 10,
           "program": "abstractMethodDeclaredInParentClass.ets"
         }
@@ -971,12 +971,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 5,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 8,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -997,12 +997,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 5,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 8,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1021,12 +1021,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 30,
+                            "line": 31,
                             "column": 12,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 30,
+                            "line": 31,
                             "column": 16,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -1035,12 +1035,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 9,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 16,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -1048,12 +1048,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 30,
+                        "line": 31,
                         "column": 9,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 30,
+                        "line": 31,
                         "column": 16,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -1064,12 +1064,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 19,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 22,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1077,12 +1077,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 30,
+                    "line": 31,
                     "column": 8,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 30,
+                    "line": 31,
                     "column": 22,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -1090,12 +1090,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 8,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 22,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1105,12 +1105,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 30,
+                "line": 31,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 30,
+                "line": 31,
                 "column": 23,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -1119,12 +1119,12 @@
         ],
         "loc": {
           "start": {
-            "line": 29,
+            "line": 30,
             "column": 13,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 31,
+            "line": 32,
             "column": 2,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -1136,12 +1136,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 29,
+            "line": 30,
             "column": 11,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 29,
+            "line": 30,
             "column": 12,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -1150,12 +1150,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 29,
+          "line": 30,
           "column": 1,
           "program": "abstractMethodDeclaredInParentClass.ets"
         },
         "end": {
-          "line": 33,
+          "line": 34,
           "column": 10,
           "program": "abstractMethodDeclaredInParentClass.ets"
         }
@@ -1174,12 +1174,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 5,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 11,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1200,12 +1200,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 34,
+                      "line": 35,
                       "column": 5,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 11,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1224,12 +1224,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 34,
+                            "line": 35,
                             "column": 15,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 34,
+                            "line": 35,
                             "column": 18,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -1238,12 +1238,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 34,
+                          "line": 35,
                           "column": 12,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 35,
                           "column": 18,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -1251,12 +1251,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 34,
+                        "line": 35,
                         "column": 12,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 34,
+                        "line": 35,
                         "column": 18,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -1271,12 +1271,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 34,
+                            "line": 35,
                             "column": 23,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 34,
+                            "line": 35,
                             "column": 26,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -1285,12 +1285,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 34,
+                          "line": 35,
                           "column": 20,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 35,
                           "column": 26,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -1298,12 +1298,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 34,
+                        "line": 35,
                         "column": 20,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 34,
+                        "line": 35,
                         "column": 26,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -1314,12 +1314,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 34,
+                      "line": 35,
                       "column": 29,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 33,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1327,12 +1327,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 34,
+                    "line": 35,
                     "column": 11,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 33,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -1340,12 +1340,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 11,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 33,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1355,12 +1355,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 34,
+                "line": 35,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 34,
+                "line": 35,
                 "column": 34,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -1369,12 +1369,12 @@
         ],
         "loc": {
           "start": {
-            "line": 33,
+            "line": 34,
             "column": 13,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 35,
+            "line": 36,
             "column": 2,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -1386,12 +1386,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 33,
+            "line": 34,
             "column": 11,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 33,
+            "line": 34,
             "column": 12,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -1400,12 +1400,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 33,
+          "line": 34,
           "column": 1,
           "program": "abstractMethodDeclaredInParentClass.ets"
         },
         "end": {
-          "line": 37,
+          "line": 38,
           "column": 9,
           "program": "abstractMethodDeclaredInParentClass.ets"
         }
@@ -1420,12 +1420,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 37,
+              "line": 38,
               "column": 16,
               "program": "abstractMethodDeclaredInParentClass.ets"
             },
             "end": {
-              "line": 37,
+              "line": 38,
               "column": 17,
               "program": "abstractMethodDeclaredInParentClass.ets"
             }
@@ -1442,12 +1442,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 14,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 18,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1468,12 +1468,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 38,
+                      "line": 39,
                       "column": 14,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 38,
+                      "line": 39,
                       "column": 18,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1492,12 +1492,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 38,
+                            "line": 39,
                             "column": 22,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 38,
+                            "line": 39,
                             "column": 25,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -1506,12 +1506,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 38,
+                          "line": 39,
                           "column": 19,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 38,
+                          "line": 39,
                           "column": 25,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -1519,12 +1519,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 38,
+                        "line": 39,
                         "column": 19,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 38,
+                        "line": 39,
                         "column": 25,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -1535,12 +1535,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 38,
+                      "line": 39,
                       "column": 28,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 38,
+                      "line": 39,
                       "column": 32,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1548,12 +1548,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 38,
+                    "line": 39,
                     "column": 18,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 38,
+                    "line": 39,
                     "column": 18,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -1561,12 +1561,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 18,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 18,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1576,12 +1576,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 38,
+                "line": 39,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 38,
+                "line": 39,
                 "column": 18,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -1595,12 +1595,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 5,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 9,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1621,12 +1621,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 5,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 9,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1645,12 +1645,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 39,
+                            "line": 40,
                             "column": 13,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 39,
+                            "line": 40,
                             "column": 16,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -1659,12 +1659,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 39,
+                          "line": 40,
                           "column": 10,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 39,
+                          "line": 40,
                           "column": 16,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -1672,12 +1672,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 39,
+                        "line": 40,
                         "column": 10,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 39,
+                        "line": 40,
                         "column": 16,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -1688,12 +1688,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 19,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 23,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1704,12 +1704,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 23,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 41,
+                      "line": 42,
                       "column": 6,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1717,12 +1717,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 39,
+                    "line": 40,
                     "column": 9,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 41,
+                    "line": 42,
                     "column": 6,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -1730,12 +1730,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 9,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 41,
+                  "line": 42,
                   "column": 6,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1745,12 +1745,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 39,
+                "line": 40,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 41,
+                "line": 42,
                 "column": 6,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -1764,12 +1764,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 19,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 19,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1789,12 +1789,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 37,
+                      "line": 38,
                       "column": 19,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 37,
+                      "line": 38,
                       "column": 19,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1809,12 +1809,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 37,
+                      "line": 38,
                       "column": 19,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 37,
+                      "line": 38,
                       "column": 19,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -1822,12 +1822,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 37,
+                    "line": 38,
                     "column": 19,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 37,
+                    "line": 38,
                     "column": 19,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -1835,12 +1835,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 19,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 19,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1864,12 +1864,12 @@
         ],
         "loc": {
           "start": {
-            "line": 37,
+            "line": 38,
             "column": 18,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 44,
+            "line": 45,
             "column": 9,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -1877,12 +1877,12 @@
       },
       "loc": {
         "start": {
-          "line": 37,
+          "line": 38,
           "column": 10,
           "program": "abstractMethodDeclaredInParentClass.ets"
         },
         "end": {
-          "line": 44,
+          "line": 45,
           "column": 9,
           "program": "abstractMethodDeclaredInParentClass.ets"
         }
@@ -1897,12 +1897,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 44,
+              "line": 45,
               "column": 16,
               "program": "abstractMethodDeclaredInParentClass.ets"
             },
             "end": {
-              "line": 44,
+              "line": 45,
               "column": 17,
               "program": "abstractMethodDeclaredInParentClass.ets"
             }
@@ -1918,12 +1918,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 44,
+                  "line": 45,
                   "column": 26,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 44,
+                  "line": 45,
                   "column": 27,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1931,12 +1931,12 @@
             },
             "loc": {
               "start": {
-                "line": 44,
+                "line": 45,
                 "column": 26,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 44,
+                "line": 45,
                 "column": 29,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -1944,12 +1944,12 @@
           },
           "loc": {
             "start": {
-              "line": 44,
+              "line": 45,
               "column": 26,
               "program": "abstractMethodDeclaredInParentClass.ets"
             },
             "end": {
-              "line": 44,
+              "line": 45,
               "column": 29,
               "program": "abstractMethodDeclaredInParentClass.ets"
             }
@@ -1965,12 +1965,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 45,
+                  "line": 46,
                   "column": 5,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 45,
+                  "line": 46,
                   "column": 11,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -1991,12 +1991,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 45,
+                      "line": 46,
                       "column": 5,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 45,
+                      "line": 46,
                       "column": 11,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2015,12 +2015,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 45,
+                            "line": 46,
                             "column": 15,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 45,
+                            "line": 46,
                             "column": 18,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -2029,12 +2029,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 45,
+                          "line": 46,
                           "column": 12,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 45,
+                          "line": 46,
                           "column": 18,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -2042,12 +2042,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 45,
+                        "line": 46,
                         "column": 12,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 45,
+                        "line": 46,
                         "column": 18,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -2062,12 +2062,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 45,
+                            "line": 46,
                             "column": 23,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 45,
+                            "line": 46,
                             "column": 26,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -2076,12 +2076,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 45,
+                          "line": 46,
                           "column": 20,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 45,
+                          "line": 46,
                           "column": 26,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -2089,12 +2089,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 45,
+                        "line": 46,
                         "column": 20,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 45,
+                        "line": 46,
                         "column": 26,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -2105,12 +2105,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 45,
+                      "line": 46,
                       "column": 29,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 45,
+                      "line": 46,
                       "column": 33,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2121,12 +2121,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 45,
+                      "line": 46,
                       "column": 33,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 47,
+                      "line": 48,
                       "column": 6,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2134,12 +2134,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 45,
+                    "line": 46,
                     "column": 11,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 47,
+                    "line": 48,
                     "column": 6,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -2147,12 +2147,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 45,
+                  "line": 46,
                   "column": 11,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 47,
+                  "line": 48,
                   "column": 6,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2162,12 +2162,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 45,
+                "line": 46,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 47,
+                "line": 48,
                 "column": 6,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -2181,12 +2181,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 44,
+                  "line": 45,
                   "column": 29,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 44,
+                  "line": 45,
                   "column": 29,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2206,12 +2206,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 44,
+                      "line": 45,
                       "column": 29,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 44,
+                      "line": 45,
                       "column": 29,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2226,12 +2226,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 44,
+                      "line": 45,
                       "column": 29,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 44,
+                      "line": 45,
                       "column": 29,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2239,12 +2239,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 44,
+                    "line": 45,
                     "column": 29,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 44,
+                    "line": 45,
                     "column": 29,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -2252,12 +2252,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 44,
+                  "line": 45,
                   "column": 29,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 44,
+                  "line": 45,
                   "column": 29,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2281,12 +2281,12 @@
         ],
         "loc": {
           "start": {
-            "line": 44,
+            "line": 45,
             "column": 28,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 50,
+            "line": 51,
             "column": 10,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -2294,12 +2294,12 @@
       },
       "loc": {
         "start": {
-          "line": 44,
+          "line": 45,
           "column": 10,
           "program": "abstractMethodDeclaredInParentClass.ets"
         },
         "end": {
-          "line": 50,
+          "line": 51,
           "column": 10,
           "program": "abstractMethodDeclaredInParentClass.ets"
         }
@@ -2318,12 +2318,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 51,
+                  "line": 52,
                   "column": 5,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 51,
+                  "line": 52,
                   "column": 9,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2344,12 +2344,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 51,
+                      "line": 52,
                       "column": 5,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 51,
+                      "line": 52,
                       "column": 9,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2368,12 +2368,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 51,
+                            "line": 52,
                             "column": 13,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 51,
+                            "line": 52,
                             "column": 16,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -2382,12 +2382,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 51,
+                          "line": 52,
                           "column": 10,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 51,
+                          "line": 52,
                           "column": 16,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -2395,12 +2395,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 51,
+                        "line": 52,
                         "column": 10,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 51,
+                        "line": 52,
                         "column": 16,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -2411,12 +2411,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 51,
+                      "line": 52,
                       "column": 19,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 51,
+                      "line": 52,
                       "column": 23,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2424,12 +2424,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 51,
+                    "line": 52,
                     "column": 9,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 51,
+                    "line": 52,
                     "column": 23,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -2437,12 +2437,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 51,
+                  "line": 52,
                   "column": 9,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 51,
+                  "line": 52,
                   "column": 23,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2452,12 +2452,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 51,
+                "line": 52,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 51,
+                "line": 52,
                 "column": 24,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -2466,12 +2466,12 @@
         ],
         "loc": {
           "start": {
-            "line": 50,
+            "line": 51,
             "column": 13,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 52,
+            "line": 53,
             "column": 2,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -2483,12 +2483,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 50,
+            "line": 51,
             "column": 11,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 50,
+            "line": 51,
             "column": 12,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -2497,12 +2497,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 50,
+          "line": 51,
           "column": 1,
           "program": "abstractMethodDeclaredInParentClass.ets"
         },
         "end": {
-          "line": 54,
+          "line": 55,
           "column": 6,
           "program": "abstractMethodDeclaredInParentClass.ets"
         }
@@ -2517,12 +2517,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 54,
+              "line": 55,
               "column": 7,
               "program": "abstractMethodDeclaredInParentClass.ets"
             },
             "end": {
-              "line": 54,
+              "line": 55,
               "column": 8,
               "program": "abstractMethodDeclaredInParentClass.ets"
             }
@@ -2538,12 +2538,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 54,
+                  "line": 55,
                   "column": 17,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 54,
+                  "line": 55,
                   "column": 18,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2551,12 +2551,12 @@
             },
             "loc": {
               "start": {
-                "line": 54,
+                "line": 55,
                 "column": 17,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 54,
+                "line": 55,
                 "column": 29,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -2564,12 +2564,12 @@
           },
           "loc": {
             "start": {
-              "line": 54,
+              "line": 55,
               "column": 17,
               "program": "abstractMethodDeclaredInParentClass.ets"
             },
             "end": {
-              "line": 54,
+              "line": 55,
               "column": 29,
               "program": "abstractMethodDeclaredInParentClass.ets"
             }
@@ -2588,12 +2588,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 54,
+                      "line": 55,
                       "column": 30,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 54,
+                      "line": 55,
                       "column": 31,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2601,12 +2601,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 54,
+                    "line": 55,
                     "column": 30,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 54,
+                    "line": 55,
                     "column": 32,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -2614,12 +2614,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 54,
+                  "line": 55,
                   "column": 30,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 54,
+                  "line": 55,
                   "column": 32,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2627,12 +2627,12 @@
             },
             "loc": {
               "start": {
-                "line": 54,
+                "line": 55,
                 "column": 30,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 54,
+                "line": 55,
                 "column": 32,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -2650,12 +2650,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 54,
+                      "line": 55,
                       "column": 33,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 54,
+                      "line": 55,
                       "column": 34,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2663,12 +2663,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 54,
+                    "line": 55,
                     "column": 33,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 54,
+                    "line": 55,
                     "column": 36,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -2676,12 +2676,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 54,
+                  "line": 55,
                   "column": 33,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 54,
+                  "line": 55,
                   "column": 36,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2689,12 +2689,12 @@
             },
             "loc": {
               "start": {
-                "line": 54,
+                "line": 55,
                 "column": 33,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 54,
+                "line": 55,
                 "column": 36,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -2710,12 +2710,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 55,
+                  "line": 56,
                   "column": 14,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 55,
+                  "line": 56,
                   "column": 17,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2736,12 +2736,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 55,
+                      "line": 56,
                       "column": 14,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 55,
+                      "line": 56,
                       "column": 17,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2760,12 +2760,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 55,
+                            "line": 56,
                             "column": 21,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           },
                           "end": {
-                            "line": 55,
+                            "line": 56,
                             "column": 28,
                             "program": "abstractMethodDeclaredInParentClass.ets"
                           }
@@ -2774,12 +2774,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 55,
+                          "line": 56,
                           "column": 18,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         },
                         "end": {
-                          "line": 55,
+                          "line": 56,
                           "column": 28,
                           "program": "abstractMethodDeclaredInParentClass.ets"
                         }
@@ -2787,12 +2787,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 55,
+                        "line": 56,
                         "column": 18,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       },
                       "end": {
-                        "line": 55,
+                        "line": 56,
                         "column": 28,
                         "program": "abstractMethodDeclaredInParentClass.ets"
                       }
@@ -2803,12 +2803,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 55,
+                      "line": 56,
                       "column": 31,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 55,
+                      "line": 56,
                       "column": 35,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2819,12 +2819,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 55,
+                      "line": 56,
                       "column": 36,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 57,
+                      "line": 58,
                       "column": 6,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2832,12 +2832,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 55,
+                    "line": 56,
                     "column": 17,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 57,
+                    "line": 58,
                     "column": 6,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -2845,12 +2845,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 55,
+                  "line": 56,
                   "column": 17,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 57,
+                  "line": 58,
                   "column": 6,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2860,12 +2860,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 55,
+                "line": 56,
                 "column": 5,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               },
               "end": {
-                "line": 57,
+                "line": 58,
                 "column": 6,
                 "program": "abstractMethodDeclaredInParentClass.ets"
               }
@@ -2879,12 +2879,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 54,
+                  "line": 55,
                   "column": 36,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 54,
+                  "line": 55,
                   "column": 36,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2904,12 +2904,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 54,
+                      "line": 55,
                       "column": 36,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 54,
+                      "line": 55,
                       "column": 36,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2924,12 +2924,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 54,
+                      "line": 55,
                       "column": 36,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     },
                     "end": {
-                      "line": 54,
+                      "line": 55,
                       "column": 36,
                       "program": "abstractMethodDeclaredInParentClass.ets"
                     }
@@ -2937,12 +2937,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 54,
+                    "line": 55,
                     "column": 36,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   },
                   "end": {
-                    "line": 54,
+                    "line": 55,
                     "column": 36,
                     "program": "abstractMethodDeclaredInParentClass.ets"
                   }
@@ -2950,12 +2950,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 54,
+                  "line": 55,
                   "column": 36,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 },
                 "end": {
-                  "line": 54,
+                  "line": 55,
                   "column": 36,
                   "program": "abstractMethodDeclaredInParentClass.ets"
                 }
@@ -2979,12 +2979,12 @@
         ],
         "loc": {
           "start": {
-            "line": 54,
+            "line": 55,
             "column": 35,
             "program": "abstractMethodDeclaredInParentClass.ets"
           },
           "end": {
-            "line": 59,
+            "line": 60,
             "column": 1,
             "program": "abstractMethodDeclaredInParentClass.ets"
           }
@@ -2992,12 +2992,12 @@
       },
       "loc": {
         "start": {
-          "line": 54,
+          "line": 55,
           "column": 1,
           "program": "abstractMethodDeclaredInParentClass.ets"
         },
         "end": {
-          "line": 59,
+          "line": 60,
           "column": 1,
           "program": "abstractMethodDeclaredInParentClass.ets"
         }
@@ -3273,7 +3273,7 @@
       "program": "abstractMethodDeclaredInParentClass.ets"
     },
     "end": {
-      "line": 59,
+      "line": 60,
       "column": 1,
       "program": "abstractMethodDeclaredInParentClass.ets"
     }

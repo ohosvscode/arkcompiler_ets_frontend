@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,5 +24,5 @@ function main(): void {
     }
 }
 
-/* @@? 22:20 Error TypeError: Object type doesn't have proper iterator method. */
-/* @@? 22:20 Error TypeError: 'For-of' statement source expression is not of iterable type. */
+/* @@? 23:20 Error TypeError: Object type doesn't have proper iterator method. */
+/* @@? 23:20 Error TypeError: 'For-of' statement source expression is not of iterable type. */

@@ -1,3 +1,4 @@
+"use static"
 /*
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
@@ -19,5 +20,5 @@ namespace MySpace{
 
 function foo(a: MySpace) {}
 
-/* @@? 20:17 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
-/* @@? 17:12 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 21:17 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 18:12 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */

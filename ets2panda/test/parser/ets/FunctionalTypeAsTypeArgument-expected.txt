@@ -244,12 +244,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 7,
                   "program": "FunctionalTypeAsTypeArgument.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "FunctionalTypeAsTypeArgument.ets"
                 }
@@ -267,12 +267,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 18,
                         "program": "FunctionalTypeAsTypeArgument.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 23,
                         "program": "FunctionalTypeAsTypeArgument.ets"
                       }
@@ -299,12 +299,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 31,
                                         "program": "FunctionalTypeAsTypeArgument.ets"
                                       },
                                       "end": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 37,
                                         "program": "FunctionalTypeAsTypeArgument.ets"
                                       }
@@ -312,12 +312,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 31,
                                       "program": "FunctionalTypeAsTypeArgument.ets"
                                     },
                                     "end": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 38,
                                       "program": "FunctionalTypeAsTypeArgument.ets"
                                     }
@@ -325,12 +325,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 31,
                                     "program": "FunctionalTypeAsTypeArgument.ets"
                                   },
                                   "end": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 38,
                                     "program": "FunctionalTypeAsTypeArgument.ets"
                                   }
@@ -339,12 +339,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 25,
                                   "program": "FunctionalTypeAsTypeArgument.ets"
                                 },
                                 "end": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 38,
                                   "program": "FunctionalTypeAsTypeArgument.ets"
                                 }
@@ -352,12 +352,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 25,
                                 "program": "FunctionalTypeAsTypeArgument.ets"
                               },
                               "end": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 38,
                                 "program": "FunctionalTypeAsTypeArgument.ets"
                               }
@@ -368,12 +368,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 42,
                               "program": "FunctionalTypeAsTypeArgument.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 46,
                               "program": "FunctionalTypeAsTypeArgument.ets"
                             }
@@ -381,12 +381,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 24,
                             "program": "FunctionalTypeAsTypeArgument.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 46,
                             "program": "FunctionalTypeAsTypeArgument.ets"
                           }
@@ -395,12 +395,12 @@
                     ],
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 23,
                         "program": "FunctionalTypeAsTypeArgument.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 47,
                         "program": "FunctionalTypeAsTypeArgument.ets"
                       }
@@ -408,12 +408,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "FunctionalTypeAsTypeArgument.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 48,
                       "program": "FunctionalTypeAsTypeArgument.ets"
                     }
@@ -421,12 +421,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 18,
                     "program": "FunctionalTypeAsTypeArgument.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 48,
                     "program": "FunctionalTypeAsTypeArgument.ets"
                   }
@@ -435,12 +435,12 @@
               "arguments": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "FunctionalTypeAsTypeArgument.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 1,
                   "program": "FunctionalTypeAsTypeArgument.ets"
                 }
@@ -456,12 +456,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 7,
                 "program": "FunctionalTypeAsTypeArgument.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 1,
                 "program": "FunctionalTypeAsTypeArgument.ets"
               }
@@ -502,7 +502,7 @@
       "program": "FunctionalTypeAsTypeArgument.ets"
     },
     "end": {
-      "line": 17,
+      "line": 18,
       "column": 1,
       "program": "FunctionalTypeAsTypeArgument.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@ let test = arr?.[1] ?? "unknown";
 let arr2: String[] | null;
 let test2 = arr2?.[100] ?? "unknown2";
 
-/* @@? 20:13 Error TypeError: Variable 'arr2' is used before being assigned.  */
+/* @@? 21:13 Error TypeError: Variable 'arr2' is used before being assigned.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -42,7 +43,7 @@ function main() {
     assertEQ(u4.fld, 'a')
 }
 
-/* @@? 38:14 Error TypeError: Member type must be the same for all union objects. */
 /* @@? 39:14 Error TypeError: Member type must be the same for all union objects. */
-/* @@? 41:14 Error TypeError: Member type must be the same for all union objects. */
+/* @@? 40:14 Error TypeError: Member type must be the same for all union objects. */
 /* @@? 42:14 Error TypeError: Member type must be the same for all union objects. */
+/* @@? 43:14 Error TypeError: Member type must be the same for all union objects. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,5 +16,5 @@
 // Int[1,2,3,4,5]
 let a: number = new Int[1
 
-/* @@? 16:17 Error TypeError: Type 'FixedArray<Int>' cannot be assigned to type 'double' */
-/* @@? 20:1 Error SyntaxError: Expected ']', got 'end of stream'. */
+/* @@? 17:17 Error TypeError: Type 'FixedArray<Int>' cannot be assigned to type 'double' */
+/* @@? 21:1 Error SyntaxError: Expected ']', got 'end of stream'. */

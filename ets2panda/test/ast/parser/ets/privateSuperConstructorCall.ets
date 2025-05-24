@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -31,5 +32,5 @@ function main(): void {
   assertEQ(instance.x, 5);
 }
 
-/* @@? 25:5 Error TypeError: Signature constructor(alma: int): void is not visible here.  */
-/* @@? 25:5 Error TypeError: No matching call signature for privateSuperConstructorCall.Alma(int)  */
+/* @@? 26:5 Error TypeError: Signature constructor(alma: int): void is not visible here.  */
+/* @@? 26:5 Error TypeError: No matching call signature for privateSuperConstructorCall.Alma(int)  */

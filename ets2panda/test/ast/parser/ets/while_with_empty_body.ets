@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,5 +16,5 @@
 
 while (null) export function foo() {}
 
-/* @@? 16:14 Error SyntaxError: Unexpected token 'export'. */
-/* @@? 16:14 Error SyntaxError: Missing body in while statement */
+/* @@? 17:14 Error SyntaxError: Unexpected token 'export'. */
+/* @@? 17:14 Error SyntaxError: Missing body in while statement */

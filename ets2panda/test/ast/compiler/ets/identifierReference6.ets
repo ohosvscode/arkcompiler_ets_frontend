@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,5 +25,5 @@ class A {
 }
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
-/* @@? 21:7 Error TypeError: 'this' cannot be referenced from a static context */
-/* @@? 21:12 Error TypeError: Property 'a' does not exist on type 'B' */
+/* @@? 22:7 Error TypeError: 'this' cannot be referenced from a static context */
+/* @@? 22:12 Error TypeError: Property 'a' does not exist on type 'B' */

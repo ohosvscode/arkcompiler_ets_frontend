@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,5 +17,5 @@
 function foo(arg1: int): /* @@ label */this { return this; }
 
 /* @@@ label Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions.  */
-/* @@? 16:54 Error TypeError: Cannot reference 'this' in this context. */
-/* @@? 16:54 Error TypeError: Type 'Error' is not compatible with the enclosing method's return type 'ETSGLOBAL' */
+/* @@? 17:54 Error TypeError: Cannot reference 'this' in this context. */
+/* @@? 17:54 Error TypeError: Type 'Error' is not compatible with the enclosing method's return type 'ETSGLOBAL' */

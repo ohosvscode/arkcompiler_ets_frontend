@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 18,
+              "line": 19,
               "column": 7,
               "program": "generics_6.ets"
             },
             "end": {
-              "line": 18,
+              "line": 19,
               "column": 10,
               "program": "generics_6.ets"
             }
@@ -32,12 +32,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 11,
                     "program": "generics_6.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 12,
                     "program": "generics_6.ets"
                   }
@@ -45,12 +45,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 11,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "generics_6.ets"
                 }
@@ -64,12 +64,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 14,
                     "program": "generics_6.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 15,
                     "program": "generics_6.ets"
                   }
@@ -77,12 +77,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 14,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 16,
                   "program": "generics_6.ets"
                 }
@@ -91,12 +91,12 @@
           ],
           "loc": {
             "start": {
-              "line": 18,
+              "line": 19,
               "column": 10,
               "program": "generics_6.ets"
             },
             "end": {
-              "line": 18,
+              "line": 19,
               "column": 16,
               "program": "generics_6.ets"
             }
@@ -113,12 +113,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 18,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 18,
                   "program": "generics_6.ets"
                 }
@@ -138,12 +138,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "generics_6.ets"
                     }
@@ -158,12 +158,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "generics_6.ets"
                     }
@@ -171,12 +171,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 18,
                     "program": "generics_6.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 18,
                     "program": "generics_6.ets"
                   }
@@ -184,12 +184,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 18,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 18,
                   "program": "generics_6.ets"
                 }
@@ -213,12 +213,12 @@
         ],
         "loc": {
           "start": {
-            "line": 18,
+            "line": 19,
             "column": 17,
             "program": "generics_6.ets"
           },
           "end": {
-            "line": 19,
+            "line": 20,
             "column": 6,
             "program": "generics_6.ets"
           }
@@ -226,12 +226,12 @@
       },
       "loc": {
         "start": {
-          "line": 18,
+          "line": 19,
           "column": 1,
           "program": "generics_6.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 6,
           "program": "generics_6.ets"
         }
@@ -246,12 +246,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 19,
+              "line": 20,
               "column": 7,
               "program": "generics_6.ets"
             },
             "end": {
-              "line": 19,
+              "line": 20,
               "column": 11,
               "program": "generics_6.ets"
             }
@@ -268,12 +268,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 12,
                     "program": "generics_6.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 13,
                     "program": "generics_6.ets"
                   }
@@ -281,12 +281,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 12,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 14,
                   "program": "generics_6.ets"
                 }
@@ -295,12 +295,12 @@
           ],
           "loc": {
             "start": {
-              "line": 19,
+              "line": 20,
               "column": 11,
               "program": "generics_6.ets"
             },
             "end": {
-              "line": 19,
+              "line": 20,
               "column": 14,
               "program": "generics_6.ets"
             }
@@ -317,12 +317,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 16,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 16,
                   "program": "generics_6.ets"
                 }
@@ -342,12 +342,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 16,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 16,
                       "program": "generics_6.ets"
                     }
@@ -362,12 +362,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 16,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 16,
                       "program": "generics_6.ets"
                     }
@@ -375,12 +375,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 16,
                     "program": "generics_6.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 16,
                     "program": "generics_6.ets"
                   }
@@ -388,12 +388,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 16,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 16,
                   "program": "generics_6.ets"
                 }
@@ -417,12 +417,12 @@
         ],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 15,
             "program": "generics_6.ets"
           },
           "end": {
-            "line": 21,
+            "line": 22,
             "column": 9,
             "program": "generics_6.ets"
           }
@@ -430,12 +430,12 @@
       },
       "loc": {
         "start": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "generics_6.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 9,
           "program": "generics_6.ets"
         }
@@ -578,12 +578,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generics_6.ets"
                 }
@@ -604,12 +604,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generics_6.ets"
                     }
@@ -637,12 +637,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 26,
                                   "program": "generics_6.ets"
                                 },
                                 "end": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 27,
                                   "program": "generics_6.ets"
                                 }
@@ -650,12 +650,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 26,
                                 "program": "generics_6.ets"
                               },
                               "end": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 28,
                                 "program": "generics_6.ets"
                               }
@@ -663,12 +663,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 26,
                               "program": "generics_6.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 28,
                               "program": "generics_6.ets"
                             }
@@ -676,12 +676,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 20,
                             "program": "generics_6.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 28,
                             "program": "generics_6.ets"
                           }
@@ -690,12 +690,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 17,
                           "program": "generics_6.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 28,
                           "program": "generics_6.ets"
                         }
@@ -703,12 +703,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 17,
                         "program": "generics_6.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 28,
                         "program": "generics_6.ets"
                       }
@@ -719,12 +719,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 30,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 34,
                       "program": "generics_6.ets"
                     }
@@ -741,12 +741,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 14,
                             "program": "generics_6.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 15,
                             "program": "generics_6.ets"
                           }
@@ -754,12 +754,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 14,
                           "program": "generics_6.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 16,
                           "program": "generics_6.ets"
                         }
@@ -768,12 +768,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 16,
                       "program": "generics_6.ets"
                     }
@@ -784,12 +784,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 35,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 37,
                       "program": "generics_6.ets"
                     }
@@ -797,12 +797,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "generics_6.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 37,
                     "program": "generics_6.ets"
                   }
@@ -810,12 +810,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 37,
                   "program": "generics_6.ets"
                 }
@@ -825,12 +825,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "generics_6.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 37,
                 "program": "generics_6.ets"
               }
@@ -844,12 +844,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 14,
                   "program": "generics_6.ets"
                 }
@@ -870,12 +870,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 10,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 14,
                       "program": "generics_6.ets"
                     }
@@ -889,12 +889,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 18,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 22,
                       "program": "generics_6.ets"
                     }
@@ -913,12 +913,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 3,
                               "program": "generics_6.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 6,
                               "program": "generics_6.ets"
                             }
@@ -944,12 +944,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 38,
                                         "program": "generics_6.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 41,
                                         "program": "generics_6.ets"
                                       }
@@ -968,12 +968,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 42,
                                                 "program": "generics_6.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 48,
                                                 "program": "generics_6.ets"
                                               }
@@ -981,12 +981,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 42,
                                               "program": "generics_6.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 49,
                                               "program": "generics_6.ets"
                                             }
@@ -994,12 +994,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 42,
                                             "program": "generics_6.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 49,
                                             "program": "generics_6.ets"
                                           }
@@ -1015,12 +1015,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 50,
                                                 "program": "generics_6.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 54,
                                                 "program": "generics_6.ets"
                                               }
@@ -1039,12 +1039,12 @@
                                                     "decorators": [],
                                                     "loc": {
                                                       "start": {
-                                                        "line": 22,
+                                                        "line": 23,
                                                         "column": 55,
                                                         "program": "generics_6.ets"
                                                       },
                                                       "end": {
-                                                        "line": 22,
+                                                        "line": 23,
                                                         "column": 61,
                                                         "program": "generics_6.ets"
                                                       }
@@ -1052,12 +1052,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 22,
+                                                      "line": 23,
                                                       "column": 55,
                                                       "program": "generics_6.ets"
                                                     },
                                                     "end": {
-                                                      "line": 22,
+                                                      "line": 23,
                                                       "column": 63,
                                                       "program": "generics_6.ets"
                                                     }
@@ -1065,12 +1065,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 22,
+                                                    "line": 23,
                                                     "column": 55,
                                                     "program": "generics_6.ets"
                                                   },
                                                   "end": {
-                                                    "line": 22,
+                                                    "line": 23,
                                                     "column": 63,
                                                     "program": "generics_6.ets"
                                                   }
@@ -1079,12 +1079,12 @@
                                             ],
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 54,
                                                 "program": "generics_6.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 63,
                                                 "program": "generics_6.ets"
                                               }
@@ -1092,12 +1092,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 50,
                                               "program": "generics_6.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 63,
                                               "program": "generics_6.ets"
                                             }
@@ -1105,12 +1105,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 50,
                                             "program": "generics_6.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 63,
                                             "program": "generics_6.ets"
                                           }
@@ -1119,12 +1119,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 41,
                                         "program": "generics_6.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 63,
                                         "program": "generics_6.ets"
                                       }
@@ -1132,12 +1132,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 38,
                                       "program": "generics_6.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 66,
                                       "program": "generics_6.ets"
                                     }
@@ -1145,12 +1145,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 38,
                                     "program": "generics_6.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 66,
                                     "program": "generics_6.ets"
                                   }
@@ -1173,12 +1173,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 79,
                                                 "program": "generics_6.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 84,
                                                 "program": "generics_6.ets"
                                               }
@@ -1186,12 +1186,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 79,
                                               "program": "generics_6.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 85,
                                               "program": "generics_6.ets"
                                             }
@@ -1199,12 +1199,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 79,
                                             "program": "generics_6.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 85,
                                             "program": "generics_6.ets"
                                           }
@@ -1213,12 +1213,12 @@
                                       "arguments": [],
                                       "loc": {
                                         "start": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 75,
                                           "program": "generics_6.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 88,
                                           "program": "generics_6.ets"
                                         }
@@ -1226,12 +1226,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 69,
                                         "program": "generics_6.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 88,
                                         "program": "generics_6.ets"
                                       }
@@ -1240,12 +1240,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 67,
                                     "program": "generics_6.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 88,
                                     "program": "generics_6.ets"
                                   }
@@ -1253,12 +1253,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 34,
                                   "program": "generics_6.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 88,
                                   "program": "generics_6.ets"
                                 }
@@ -1266,12 +1266,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 34,
                                 "program": "generics_6.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 88,
                                 "program": "generics_6.ets"
                               }
@@ -1292,12 +1292,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 7,
                                       "program": "generics_6.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 10,
                                       "program": "generics_6.ets"
                                     }
@@ -1316,12 +1316,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 11,
                                               "program": "generics_6.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 17,
                                               "program": "generics_6.ets"
                                             }
@@ -1329,12 +1329,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 11,
                                             "program": "generics_6.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 18,
                                             "program": "generics_6.ets"
                                           }
@@ -1342,12 +1342,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 11,
                                           "program": "generics_6.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 18,
                                           "program": "generics_6.ets"
                                         }
@@ -1363,12 +1363,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 19,
                                               "program": "generics_6.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 23,
                                               "program": "generics_6.ets"
                                             }
@@ -1387,12 +1387,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 22,
+                                                      "line": 23,
                                                       "column": 24,
                                                       "program": "generics_6.ets"
                                                     },
                                                     "end": {
-                                                      "line": 22,
+                                                      "line": 23,
                                                       "column": 30,
                                                       "program": "generics_6.ets"
                                                     }
@@ -1400,12 +1400,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 22,
+                                                    "line": 23,
                                                     "column": 24,
                                                     "program": "generics_6.ets"
                                                   },
                                                   "end": {
-                                                    "line": 22,
+                                                    "line": 23,
                                                     "column": 33,
                                                     "program": "generics_6.ets"
                                                   }
@@ -1413,12 +1413,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 24,
                                                   "program": "generics_6.ets"
                                                 },
                                                 "end": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 33,
                                                   "program": "generics_6.ets"
                                                 }
@@ -1427,12 +1427,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 23,
                                               "program": "generics_6.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 33,
                                               "program": "generics_6.ets"
                                             }
@@ -1440,12 +1440,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 19,
                                             "program": "generics_6.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 33,
                                             "program": "generics_6.ets"
                                           }
@@ -1453,12 +1453,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 19,
                                           "program": "generics_6.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 33,
                                           "program": "generics_6.ets"
                                         }
@@ -1467,12 +1467,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 10,
                                       "program": "generics_6.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 33,
                                       "program": "generics_6.ets"
                                     }
@@ -1480,12 +1480,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 7,
                                     "program": "generics_6.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 33,
                                     "program": "generics_6.ets"
                                   }
@@ -1493,12 +1493,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 7,
                                   "program": "generics_6.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 33,
                                   "program": "generics_6.ets"
                                 }
@@ -1507,12 +1507,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 6,
                               "program": "generics_6.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 33,
                               "program": "generics_6.ets"
                             }
@@ -1520,12 +1520,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 3,
                             "program": "generics_6.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 89,
                             "program": "generics_6.ets"
                           }
@@ -1533,12 +1533,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 3,
                           "program": "generics_6.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 90,
                           "program": "generics_6.ets"
                         }
@@ -1547,12 +1547,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 23,
                       "program": "generics_6.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 2,
                       "program": "generics_6.ets"
                     }
@@ -1560,12 +1560,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 10,
                     "program": "generics_6.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 2,
                     "program": "generics_6.ets"
                   }
@@ -1573,12 +1573,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "generics_6.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 2,
                   "program": "generics_6.ets"
                 }
@@ -1588,12 +1588,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 1,
                 "program": "generics_6.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 2,
                 "program": "generics_6.ets"
               }
@@ -1634,7 +1634,7 @@
       "program": "generics_6.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "generics_6.ets"
     }

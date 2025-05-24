@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "generics_primitive_type_param_1.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "generics_primitive_type_param_1.ets"
             }
@@ -32,12 +32,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 9,
                     "program": "generics_primitive_type_param_1.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "generics_primitive_type_param_1.ets"
                   }
@@ -45,12 +45,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -59,12 +59,12 @@
           ],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "generics_primitive_type_param_1.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 11,
               "program": "generics_primitive_type_param_1.ets"
             }
@@ -81,12 +81,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 17,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -108,12 +108,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 19,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 20,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -121,12 +121,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 19,
                     "program": "generics_primitive_type_param_1.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 21,
                     "program": "generics_primitive_type_param_1.ets"
                   }
@@ -134,12 +134,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 19,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 21,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -149,12 +149,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 12,
                 "program": "generics_primitive_type_param_1.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 21,
                 "program": "generics_primitive_type_param_1.ets"
               }
@@ -168,12 +168,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 12,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 22,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -184,12 +184,12 @@
               "value": 5,
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 30,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 31,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -205,12 +205,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 24,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 27,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -220,12 +220,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 12,
                 "program": "generics_primitive_type_param_1.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 31,
                 "program": "generics_primitive_type_param_1.ets"
               }
@@ -239,12 +239,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -264,12 +264,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -284,12 +284,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -297,12 +297,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 13,
                     "program": "generics_primitive_type_param_1.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 13,
                     "program": "generics_primitive_type_param_1.ets"
                   }
@@ -310,12 +310,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -339,12 +339,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 12,
             "program": "generics_primitive_type_param_1.ets"
           },
           "end": {
-            "line": 21,
+            "line": 22,
             "column": 9,
             "program": "generics_primitive_type_param_1.ets"
           }
@@ -352,12 +352,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "generics_primitive_type_param_1.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 9,
           "program": "generics_primitive_type_param_1.ets"
         }
@@ -606,12 +606,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 13,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -632,12 +632,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 10,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 13,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -656,12 +656,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 18,
                             "program": "generics_primitive_type_param_1.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 21,
                             "program": "generics_primitive_type_param_1.ets"
                           }
@@ -670,12 +670,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 14,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 21,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -683,12 +683,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 21,
+                        "line": 22,
                         "column": 14,
                         "program": "generics_primitive_type_param_1.ets"
                       },
                       "end": {
-                        "line": 21,
+                        "line": 22,
                         "column": 21,
                         "program": "generics_primitive_type_param_1.ets"
                       }
@@ -699,12 +699,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 24,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 28,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -715,12 +715,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 29,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 31,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -728,12 +728,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 10,
                     "program": "generics_primitive_type_param_1.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 31,
                     "program": "generics_primitive_type_param_1.ets"
                   }
@@ -741,12 +741,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 31,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -756,12 +756,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 1,
                 "program": "generics_primitive_type_param_1.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 31,
                 "program": "generics_primitive_type_param_1.ets"
               }
@@ -775,12 +775,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 14,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -801,12 +801,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 10,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 14,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -820,12 +820,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 18,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 22,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -852,12 +852,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 16,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 17,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -870,12 +870,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 18,
                                           "program": "generics_primitive_type_param_1.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 21,
                                           "program": "generics_primitive_type_param_1.ets"
                                         }
@@ -884,12 +884,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 17,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 22,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -897,12 +897,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 16,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 24,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -910,12 +910,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 16,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 24,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -924,12 +924,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 14,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -947,12 +947,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 29,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 30,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -965,12 +965,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 31,
                                           "program": "generics_primitive_type_param_1.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 34,
                                           "program": "generics_primitive_type_param_1.ets"
                                         }
@@ -979,12 +979,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 30,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 35,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -992,12 +992,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 29,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 36,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -1005,12 +1005,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 29,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 36,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1019,12 +1019,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 25,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 38,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1032,12 +1032,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 38,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1047,12 +1047,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 38,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -1071,12 +1071,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 5,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 10,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1088,12 +1088,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 11,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 16,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1103,12 +1103,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 5,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 16,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1119,12 +1119,12 @@
                           "value": 2,
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 19,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 20,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1132,12 +1132,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 5,
                             "program": "generics_primitive_type_param_1.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 20,
                             "program": "generics_primitive_type_param_1.ets"
                           }
@@ -1145,12 +1145,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 21,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -1166,12 +1166,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 5,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 8,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1186,12 +1186,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 9,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 14,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1203,12 +1203,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 15,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 20,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1218,12 +1218,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 20,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1233,12 +1233,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 26,
+                            "line": 27,
                             "column": 5,
                             "program": "generics_primitive_type_param_1.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 21,
                             "program": "generics_primitive_type_param_1.ets"
                           }
@@ -1246,12 +1246,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 22,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -1268,12 +1268,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 11,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1287,12 +1287,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 14,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 19,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1304,12 +1304,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 20,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 25,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1319,12 +1319,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 14,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 25,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1332,12 +1332,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 9,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 25,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1347,12 +1347,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 27,
+                          "line": 28,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 26,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -1370,12 +1370,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 13,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 16,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1384,12 +1384,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 11,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1403,12 +1403,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 19,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 24,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1420,12 +1420,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 25,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 30,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1435,12 +1435,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 19,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 30,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1448,12 +1448,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 9,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 28,
+                              "line": 29,
                               "column": 30,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1463,12 +1463,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 28,
+                          "line": 29,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 28,
+                          "line": 29,
                           "column": 31,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -1486,12 +1486,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 13,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 20,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1500,12 +1500,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 11,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1520,12 +1520,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 23,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 25,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1536,12 +1536,12 @@
                               "value": 2,
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 29,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 30,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1549,12 +1549,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 23,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 30,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1562,12 +1562,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 9,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 30,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1577,12 +1577,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 31,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -1601,12 +1601,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 5,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 10,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1618,12 +1618,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 11,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 16,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1633,12 +1633,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 5,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 16,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1652,12 +1652,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 19,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 24,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1669,12 +1669,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 25,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 35,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1684,12 +1684,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 19,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 35,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1697,12 +1697,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 30,
+                            "line": 31,
                             "column": 5,
                             "program": "generics_primitive_type_param_1.ets"
                           },
                           "end": {
-                            "line": 30,
+                            "line": 31,
                             "column": 35,
                             "program": "generics_primitive_type_param_1.ets"
                           }
@@ -1710,12 +1710,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 36,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -1739,12 +1739,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 19,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 20,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -1757,12 +1757,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 32,
+                                          "line": 33,
                                           "column": 21,
                                           "program": "generics_primitive_type_param_1.ets"
                                         },
                                         "end": {
-                                          "line": 32,
+                                          "line": 33,
                                           "column": 27,
                                           "program": "generics_primitive_type_param_1.ets"
                                         }
@@ -1771,12 +1771,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 20,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 28,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -1784,12 +1784,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 19,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 30,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -1797,12 +1797,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 19,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 30,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1811,12 +1811,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 17,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1834,12 +1834,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 35,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 36,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -1852,12 +1852,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 32,
+                                          "line": 33,
                                           "column": 37,
                                           "program": "generics_primitive_type_param_1.ets"
                                         },
                                         "end": {
-                                          "line": 32,
+                                          "line": 33,
                                           "column": 43,
                                           "program": "generics_primitive_type_param_1.ets"
                                         }
@@ -1866,12 +1866,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 36,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 44,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -1879,12 +1879,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 35,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 45,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -1892,12 +1892,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 35,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 45,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -1906,12 +1906,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 31,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 47,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1919,12 +1919,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 32,
+                              "line": 33,
                               "column": 9,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 32,
+                              "line": 33,
                               "column": 47,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -1934,12 +1934,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 32,
+                          "line": 33,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 47,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -1958,12 +1958,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 5,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 13,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1975,12 +1975,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 14,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 19,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -1990,12 +1990,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 5,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 19,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -2006,12 +2006,12 @@
                           "value": 1.5,
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 22,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 25,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -2019,12 +2019,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 33,
+                            "line": 34,
                             "column": 5,
                             "program": "generics_primitive_type_param_1.ets"
                           },
                           "end": {
-                            "line": 33,
+                            "line": 34,
                             "column": 25,
                             "program": "generics_primitive_type_param_1.ets"
                           }
@@ -2032,12 +2032,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 34,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 34,
                           "column": 26,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -2054,12 +2054,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 11,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -2076,12 +2076,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 34,
+                                    "line": 35,
                                     "column": 14,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 34,
+                                    "line": 35,
                                     "column": 22,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -2093,12 +2093,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 34,
+                                    "line": 35,
                                     "column": 23,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 34,
+                                    "line": 35,
                                     "column": 28,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -2108,12 +2108,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 14,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 28,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -2124,12 +2124,12 @@
                               "value": 1.5,
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 31,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 34,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -2137,12 +2137,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 14,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 34,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -2150,12 +2150,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 34,
+                              "line": 35,
                               "column": 9,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 34,
+                              "line": 35,
                               "column": 34,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -2165,12 +2165,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 34,
+                          "line": 35,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 35,
                           "column": 35,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -2194,12 +2194,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 20,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 21,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -2212,12 +2212,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 36,
+                                          "line": 37,
                                           "column": 22,
                                           "program": "generics_primitive_type_param_1.ets"
                                         },
                                         "end": {
-                                          "line": 36,
+                                          "line": 37,
                                           "column": 29,
                                           "program": "generics_primitive_type_param_1.ets"
                                         }
@@ -2226,12 +2226,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 21,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 30,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -2239,12 +2239,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 36,
+                                    "line": 37,
                                     "column": 20,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 36,
+                                    "line": 37,
                                     "column": 32,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -2252,12 +2252,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 20,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 32,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -2266,12 +2266,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 36,
+                                "line": 37,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 36,
+                                "line": 37,
                                 "column": 18,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -2289,12 +2289,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 37,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 38,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -2307,12 +2307,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 36,
+                                          "line": 37,
                                           "column": 39,
                                           "program": "generics_primitive_type_param_1.ets"
                                         },
                                         "end": {
-                                          "line": 36,
+                                          "line": 37,
                                           "column": 46,
                                           "program": "generics_primitive_type_param_1.ets"
                                         }
@@ -2321,12 +2321,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 38,
                                       "program": "generics_primitive_type_param_1.ets"
                                     },
                                     "end": {
-                                      "line": 36,
+                                      "line": 37,
                                       "column": 47,
                                       "program": "generics_primitive_type_param_1.ets"
                                     }
@@ -2334,12 +2334,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 36,
+                                    "line": 37,
                                     "column": 37,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 36,
+                                    "line": 37,
                                     "column": 48,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -2347,12 +2347,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 37,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 48,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -2361,12 +2361,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 36,
+                                "line": 37,
                                 "column": 33,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 36,
+                                "line": 37,
                                 "column": 50,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -2374,12 +2374,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 36,
+                              "line": 37,
                               "column": 9,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 36,
+                              "line": 37,
                               "column": 50,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -2389,12 +2389,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 36,
+                          "line": 37,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 36,
+                          "line": 37,
                           "column": 50,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -2413,12 +2413,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 5,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 14,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -2430,12 +2430,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 15,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 20,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -2445,12 +2445,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 37,
+                              "line": 38,
                               "column": 5,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 37,
+                              "line": 38,
                               "column": 20,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -2461,12 +2461,12 @@
                           "value": false,
                           "loc": {
                             "start": {
-                              "line": 37,
+                              "line": 38,
                               "column": 23,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 37,
+                              "line": 38,
                               "column": 28,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -2474,12 +2474,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 37,
+                            "line": 38,
                             "column": 5,
                             "program": "generics_primitive_type_param_1.ets"
                           },
                           "end": {
-                            "line": 37,
+                            "line": 38,
                             "column": 28,
                             "program": "generics_primitive_type_param_1.ets"
                           }
@@ -2487,12 +2487,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 37,
+                          "line": 38,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 37,
+                          "line": 38,
                           "column": 29,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -2509,12 +2509,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 38,
+                                "line": 39,
                                 "column": 9,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 38,
+                                "line": 39,
                                 "column": 11,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -2531,12 +2531,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 38,
+                                    "line": 39,
                                     "column": 14,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 38,
+                                    "line": 39,
                                     "column": 23,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -2548,12 +2548,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 38,
+                                    "line": 39,
                                     "column": 24,
                                     "program": "generics_primitive_type_param_1.ets"
                                   },
                                   "end": {
-                                    "line": 38,
+                                    "line": 39,
                                     "column": 29,
                                     "program": "generics_primitive_type_param_1.ets"
                                   }
@@ -2563,12 +2563,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 14,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 29,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -2579,12 +2579,12 @@
                               "value": false,
                               "loc": {
                                 "start": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 33,
                                   "program": "generics_primitive_type_param_1.ets"
                                 },
                                 "end": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 38,
                                   "program": "generics_primitive_type_param_1.ets"
                                 }
@@ -2592,12 +2592,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 38,
+                                "line": 39,
                                 "column": 14,
                                 "program": "generics_primitive_type_param_1.ets"
                               },
                               "end": {
-                                "line": 38,
+                                "line": 39,
                                 "column": 38,
                                 "program": "generics_primitive_type_param_1.ets"
                               }
@@ -2605,12 +2605,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 38,
+                              "line": 39,
                               "column": 9,
                               "program": "generics_primitive_type_param_1.ets"
                             },
                             "end": {
-                              "line": 38,
+                              "line": 39,
                               "column": 38,
                               "program": "generics_primitive_type_param_1.ets"
                             }
@@ -2620,12 +2620,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 38,
+                          "line": 39,
                           "column": 5,
                           "program": "generics_primitive_type_param_1.ets"
                         },
                         "end": {
-                          "line": 38,
+                          "line": 39,
                           "column": 39,
                           "program": "generics_primitive_type_param_1.ets"
                         }
@@ -2634,12 +2634,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 23,
                       "program": "generics_primitive_type_param_1.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 2,
                       "program": "generics_primitive_type_param_1.ets"
                     }
@@ -2647,12 +2647,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 10,
                     "program": "generics_primitive_type_param_1.ets"
                   },
                   "end": {
-                    "line": 39,
+                    "line": 40,
                     "column": 2,
                     "program": "generics_primitive_type_param_1.ets"
                   }
@@ -2660,12 +2660,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "generics_primitive_type_param_1.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 2,
                   "program": "generics_primitive_type_param_1.ets"
                 }
@@ -2675,12 +2675,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 1,
                 "program": "generics_primitive_type_param_1.ets"
               },
               "end": {
-                "line": 39,
+                "line": 40,
                 "column": 2,
                 "program": "generics_primitive_type_param_1.ets"
               }
@@ -2721,7 +2721,7 @@
       "program": "generics_primitive_type_param_1.ets"
     },
     "end": {
-      "line": 40,
+      "line": 41,
       "column": 1,
       "program": "generics_primitive_type_param_1.ets"
     }

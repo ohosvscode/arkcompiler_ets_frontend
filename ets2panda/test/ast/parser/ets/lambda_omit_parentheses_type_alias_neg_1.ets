@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,5 +16,5 @@
 
 let a: int => void
 
-/* @@? 16:12 Error SyntaxError: Unexpected token '=>'. */
-/* @@? 16:15 Error SyntaxError: Unexpected token 'void'. */
+/* @@? 17:12 Error SyntaxError: Unexpected token '=>'. */
+/* @@? 17:15 Error SyntaxError: Unexpected token 'void'. */

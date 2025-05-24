@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 14,
               "program": "binary_operations.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 31,
               "program": "binary_operations.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -51,12 +51,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 27,
                     "program": "binary_operations.ets"
                   }
@@ -67,12 +67,12 @@
                 "value": 2,
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 30,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -80,12 +80,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 31,
                   "program": "binary_operations.ets"
                 }
@@ -101,12 +101,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -116,12 +116,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 31,
                 "program": "binary_operations.ets"
               }
@@ -135,12 +135,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -160,12 +160,12 @@
                     "value": 3,
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 26,
                         "program": "binary_operations.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 27,
                         "program": "binary_operations.ets"
                       }
@@ -176,12 +176,12 @@
                     "value": 2,
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 30,
                         "program": "binary_operations.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 31,
                         "program": "binary_operations.ets"
                       }
@@ -189,12 +189,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 26,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 31,
                       "program": "binary_operations.ets"
                     }
@@ -205,12 +205,12 @@
                   "value": 4,
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 34,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 35,
                       "program": "binary_operations.ets"
                     }
@@ -218,12 +218,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 35,
                     "program": "binary_operations.ets"
                   }
@@ -234,12 +234,12 @@
                 "value": 1,
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 38,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 39,
                     "program": "binary_operations.ets"
                   }
@@ -247,12 +247,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 39,
                   "program": "binary_operations.ets"
                 }
@@ -268,12 +268,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -283,12 +283,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 39,
                 "program": "binary_operations.ets"
               }
@@ -302,12 +302,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -321,12 +321,12 @@
                 "value": 8,
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 27,
                     "program": "binary_operations.ets"
                   }
@@ -337,12 +337,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 30,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -350,12 +350,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 31,
                   "program": "binary_operations.ets"
                 }
@@ -371,12 +371,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -386,12 +386,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 31,
                 "program": "binary_operations.ets"
               }
@@ -405,12 +405,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -427,12 +427,12 @@
                   "value": 8,
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 26,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 27,
                       "program": "binary_operations.ets"
                     }
@@ -443,12 +443,12 @@
                   "value": 3,
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 30,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 31,
                       "program": "binary_operations.ets"
                     }
@@ -456,12 +456,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -472,12 +472,12 @@
                 "value": 8,
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 34,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 35,
                     "program": "binary_operations.ets"
                   }
@@ -485,12 +485,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 35,
                   "program": "binary_operations.ets"
                 }
@@ -506,12 +506,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -521,12 +521,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 35,
                 "program": "binary_operations.ets"
               }
@@ -540,12 +540,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -559,12 +559,12 @@
                 "value": 5,
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 27,
                     "program": "binary_operations.ets"
                   }
@@ -575,12 +575,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 30,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -588,12 +588,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 31,
                   "program": "binary_operations.ets"
                 }
@@ -609,12 +609,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -624,12 +624,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 31,
                 "program": "binary_operations.ets"
               }
@@ -643,12 +643,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -665,12 +665,12 @@
                   "value": 5,
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 26,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 27,
                       "program": "binary_operations.ets"
                     }
@@ -681,12 +681,12 @@
                   "value": 3,
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 30,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 31,
                       "program": "binary_operations.ets"
                     }
@@ -694,12 +694,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -713,12 +713,12 @@
                   "value": 2,
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 34,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 35,
                       "program": "binary_operations.ets"
                     }
@@ -729,12 +729,12 @@
                   "value": 8,
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 38,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 39,
                       "program": "binary_operations.ets"
                     }
@@ -742,12 +742,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 34,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 39,
                     "program": "binary_operations.ets"
                   }
@@ -755,12 +755,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 39,
                   "program": "binary_operations.ets"
                 }
@@ -776,12 +776,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -791,12 +791,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 39,
                 "program": "binary_operations.ets"
               }
@@ -810,12 +810,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 18,
                   "program": "binary_operations.ets"
                 }
@@ -829,12 +829,12 @@
                 "value": 6.2,
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 29,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 32,
                     "program": "binary_operations.ets"
                   }
@@ -845,12 +845,12 @@
                 "value": 3.14,
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 35,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 39,
                     "program": "binary_operations.ets"
                   }
@@ -858,12 +858,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 29,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 39,
                   "program": "binary_operations.ets"
                 }
@@ -879,12 +879,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 21,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 26,
                   "program": "binary_operations.ets"
                 }
@@ -894,12 +894,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 39,
                 "program": "binary_operations.ets"
               }
@@ -913,12 +913,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 18,
                   "program": "binary_operations.ets"
                 }
@@ -935,12 +935,12 @@
                   "value": 6.2,
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 30,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 33,
                       "program": "binary_operations.ets"
                     }
@@ -954,12 +954,12 @@
                     "value": 3.7,
                     "loc": {
                       "start": {
-                        "line": 24,
+                        "line": 25,
                         "column": 37,
                         "program": "binary_operations.ets"
                       },
                       "end": {
-                        "line": 24,
+                        "line": 25,
                         "column": 40,
                         "program": "binary_operations.ets"
                       }
@@ -970,12 +970,12 @@
                     "value": 8.18,
                     "loc": {
                       "start": {
-                        "line": 24,
+                        "line": 25,
                         "column": 43,
                         "program": "binary_operations.ets"
                       },
                       "end": {
-                        "line": 24,
+                        "line": 25,
                         "column": 47,
                         "program": "binary_operations.ets"
                       }
@@ -983,12 +983,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 24,
+                      "line": 25,
                       "column": 36,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 48,
                       "program": "binary_operations.ets"
                     }
@@ -996,12 +996,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 24,
+                    "line": 25,
                     "column": 30,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 48,
                     "program": "binary_operations.ets"
                   }
@@ -1012,12 +1012,12 @@
                 "value": 2.2,
                 "loc": {
                   "start": {
-                    "line": 24,
+                    "line": 25,
                     "column": 51,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 54,
                     "program": "binary_operations.ets"
                   }
@@ -1025,12 +1025,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 30,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 54,
                   "program": "binary_operations.ets"
                 }
@@ -1046,12 +1046,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 24,
+                  "line": 25,
                   "column": 21,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 27,
                   "program": "binary_operations.ets"
                 }
@@ -1061,12 +1061,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 24,
+                "line": 25,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 54,
                 "program": "binary_operations.ets"
               }
@@ -1080,12 +1080,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -1099,12 +1099,12 @@
                 "value": 4.2,
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -1115,12 +1115,12 @@
                 "value": 2.3,
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 34,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 37,
                     "program": "binary_operations.ets"
                   }
@@ -1128,12 +1128,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 37,
                   "program": "binary_operations.ets"
                 }
@@ -1149,12 +1149,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -1164,12 +1164,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 37,
                 "program": "binary_operations.ets"
               }
@@ -1183,12 +1183,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 26,
+                  "line": 27,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -1205,12 +1205,12 @@
                   "value": 4.2,
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 29,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 32,
                       "program": "binary_operations.ets"
                     }
@@ -1224,12 +1224,12 @@
                     "value": 2.2,
                     "loc": {
                       "start": {
-                        "line": 26,
+                        "line": 27,
                         "column": 36,
                         "program": "binary_operations.ets"
                       },
                       "end": {
-                        "line": 26,
+                        "line": 27,
                         "column": 39,
                         "program": "binary_operations.ets"
                       }
@@ -1240,12 +1240,12 @@
                     "value": 0.1,
                     "loc": {
                       "start": {
-                        "line": 26,
+                        "line": 27,
                         "column": 42,
                         "program": "binary_operations.ets"
                       },
                       "end": {
-                        "line": 26,
+                        "line": 27,
                         "column": 45,
                         "program": "binary_operations.ets"
                       }
@@ -1253,12 +1253,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 35,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 46,
                       "program": "binary_operations.ets"
                     }
@@ -1266,12 +1266,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 26,
+                    "line": 27,
                     "column": 29,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 46,
                     "program": "binary_operations.ets"
                   }
@@ -1285,12 +1285,12 @@
                   "value": 3.3,
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 50,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 53,
                       "program": "binary_operations.ets"
                     }
@@ -1301,12 +1301,12 @@
                   "value": 6.1,
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 56,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 59,
                       "program": "binary_operations.ets"
                     }
@@ -1314,12 +1314,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 26,
+                    "line": 27,
                     "column": 49,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 60,
                     "program": "binary_operations.ets"
                   }
@@ -1327,12 +1327,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 26,
+                  "line": 27,
                   "column": 29,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 60,
                   "program": "binary_operations.ets"
                 }
@@ -1348,12 +1348,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 26,
+                  "line": 27,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 26,
                   "program": "binary_operations.ets"
                 }
@@ -1363,12 +1363,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 26,
+                "line": 27,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 60,
                 "program": "binary_operations.ets"
               }
@@ -1382,12 +1382,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 28,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 16,
                   "program": "binary_operations.ets"
                 }
@@ -1401,12 +1401,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 27,
+                    "line": 28,
                     "column": 25,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 27,
+                    "line": 28,
                     "column": 26,
                     "program": "binary_operations.ets"
                   }
@@ -1417,12 +1417,12 @@
                 "value": 2,
                 "loc": {
                   "start": {
-                    "line": 27,
+                    "line": 28,
                     "column": 30,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 27,
+                    "line": 28,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -1430,12 +1430,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 28,
                   "column": 25,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 31,
                   "program": "binary_operations.ets"
                 }
@@ -1451,12 +1451,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 28,
                   "column": 19,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 22,
                   "program": "binary_operations.ets"
                 }
@@ -1466,12 +1466,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 27,
+                "line": 28,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 27,
+                "line": 28,
                 "column": 31,
                 "program": "binary_operations.ets"
               }
@@ -1485,12 +1485,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -1504,12 +1504,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 28,
+                    "line": 29,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 27,
                     "program": "binary_operations.ets"
                   }
@@ -1520,12 +1520,12 @@
                 "value": 2,
                 "loc": {
                   "start": {
-                    "line": 28,
+                    "line": 29,
                     "column": 31,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 32,
                     "program": "binary_operations.ets"
                   }
@@ -1533,12 +1533,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 32,
                   "program": "binary_operations.ets"
                 }
@@ -1554,12 +1554,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -1569,12 +1569,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 28,
+                "line": 29,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 32,
                 "program": "binary_operations.ets"
               }
@@ -1588,12 +1588,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -1607,12 +1607,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 29,
+                    "line": 30,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 29,
+                    "line": 30,
                     "column": 27,
                     "program": "binary_operations.ets"
                   }
@@ -1623,12 +1623,12 @@
                 "value": 2,
                 "loc": {
                   "start": {
-                    "line": 29,
+                    "line": 30,
                     "column": 32,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 29,
+                    "line": 30,
                     "column": 33,
                     "program": "binary_operations.ets"
                   }
@@ -1636,12 +1636,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 33,
                   "program": "binary_operations.ets"
                 }
@@ -1657,12 +1657,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -1672,12 +1672,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 29,
+                "line": 30,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 29,
+                "line": 30,
                 "column": 33,
                 "program": "binary_operations.ets"
               }
@@ -1691,12 +1691,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -1710,12 +1710,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 30,
+                    "line": 31,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 30,
+                    "line": 31,
                     "column": 27,
                     "program": "binary_operations.ets"
                   }
@@ -1726,12 +1726,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 30,
+                    "line": 31,
                     "column": 30,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 30,
+                    "line": 31,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -1739,12 +1739,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 31,
                   "program": "binary_operations.ets"
                 }
@@ -1760,12 +1760,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -1775,12 +1775,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 30,
+                "line": 31,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 30,
+                "line": 31,
                 "column": 31,
                 "program": "binary_operations.ets"
               }
@@ -1794,12 +1794,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -1813,12 +1813,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 31,
+                    "line": 32,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 27,
                     "program": "binary_operations.ets"
                   }
@@ -1829,12 +1829,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 31,
+                    "line": 32,
                     "column": 30,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -1842,12 +1842,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 31,
                   "program": "binary_operations.ets"
                 }
@@ -1863,12 +1863,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -1878,12 +1878,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 31,
+                "line": 32,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 31,
+                "line": 32,
                 "column": 31,
                 "program": "binary_operations.ets"
               }
@@ -1897,12 +1897,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 33,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 33,
                   "column": 17,
                   "program": "binary_operations.ets"
                 }
@@ -1916,12 +1916,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 32,
+                    "line": 33,
                     "column": 26,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 32,
+                    "line": 33,
                     "column": 27,
                     "program": "binary_operations.ets"
                   }
@@ -1932,12 +1932,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 32,
+                    "line": 33,
                     "column": 30,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 32,
+                    "line": 33,
                     "column": 31,
                     "program": "binary_operations.ets"
                   }
@@ -1945,12 +1945,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 33,
                   "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 33,
                   "column": 31,
                   "program": "binary_operations.ets"
                 }
@@ -1966,12 +1966,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 33,
                   "column": 20,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 33,
                   "column": 23,
                   "program": "binary_operations.ets"
                 }
@@ -1981,12 +1981,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 32,
+                "line": 33,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 32,
+                "line": 33,
                 "column": 31,
                 "program": "binary_operations.ets"
               }
@@ -2000,12 +2000,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 15,
                   "program": "binary_operations.ets"
                 }
@@ -2019,12 +2019,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 33,
+                    "line": 34,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 33,
+                    "line": 34,
                     "column": 29,
                     "program": "binary_operations.ets"
                   }
@@ -2035,12 +2035,12 @@
                 "value": 8,
                 "loc": {
                   "start": {
-                    "line": 33,
+                    "line": 34,
                     "column": 32,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 33,
+                    "line": 34,
                     "column": 33,
                     "program": "binary_operations.ets"
                   }
@@ -2048,12 +2048,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 33,
                   "program": "binary_operations.ets"
                 }
@@ -2069,12 +2069,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 18,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -2084,12 +2084,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 33,
+                "line": 34,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 33,
+                "line": 34,
                 "column": 33,
                 "program": "binary_operations.ets"
               }
@@ -2103,12 +2103,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 15,
                   "program": "binary_operations.ets"
                 }
@@ -2122,12 +2122,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 34,
+                    "line": 35,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 29,
                     "program": "binary_operations.ets"
                   }
@@ -2138,12 +2138,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 34,
+                    "line": 35,
                     "column": 33,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 34,
                     "program": "binary_operations.ets"
                   }
@@ -2151,12 +2151,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 34,
                   "program": "binary_operations.ets"
                 }
@@ -2172,12 +2172,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 18,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -2187,12 +2187,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 34,
+                "line": 35,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 34,
+                "line": 35,
                 "column": 34,
                 "program": "binary_operations.ets"
               }
@@ -2206,12 +2206,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 15,
                   "program": "binary_operations.ets"
                 }
@@ -2225,12 +2225,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 35,
+                    "line": 36,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 35,
+                    "line": 36,
                     "column": 29,
                     "program": "binary_operations.ets"
                   }
@@ -2241,12 +2241,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 35,
+                    "line": 36,
                     "column": 33,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 35,
+                    "line": 36,
                     "column": 34,
                     "program": "binary_operations.ets"
                   }
@@ -2254,12 +2254,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 34,
                   "program": "binary_operations.ets"
                 }
@@ -2275,12 +2275,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 18,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -2290,12 +2290,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 35,
+                "line": 36,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 35,
+                "line": 36,
                 "column": 34,
                 "program": "binary_operations.ets"
               }
@@ -2309,12 +2309,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 15,
                   "program": "binary_operations.ets"
                 }
@@ -2328,12 +2328,12 @@
                 "value": 3,
                 "loc": {
                   "start": {
-                    "line": 36,
+                    "line": 37,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 36,
+                    "line": 37,
                     "column": 29,
                     "program": "binary_operations.ets"
                   }
@@ -2344,12 +2344,12 @@
                 "value": 8,
                 "loc": {
                   "start": {
-                    "line": 36,
+                    "line": 37,
                     "column": 32,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 36,
+                    "line": 37,
                     "column": 33,
                     "program": "binary_operations.ets"
                   }
@@ -2357,12 +2357,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 33,
                   "program": "binary_operations.ets"
                 }
@@ -2378,12 +2378,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 18,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -2393,12 +2393,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 36,
+                "line": 37,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 36,
+                "line": 37,
                 "column": 33,
                 "program": "binary_operations.ets"
               }
@@ -2412,12 +2412,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 15,
                   "program": "binary_operations.ets"
                 }
@@ -2431,12 +2431,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 37,
+                    "line": 38,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 37,
+                    "line": 38,
                     "column": 29,
                     "program": "binary_operations.ets"
                   }
@@ -2447,12 +2447,12 @@
                 "value": 8,
                 "loc": {
                   "start": {
-                    "line": 37,
+                    "line": 38,
                     "column": 33,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 37,
+                    "line": 38,
                     "column": 34,
                     "program": "binary_operations.ets"
                   }
@@ -2460,12 +2460,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 34,
                   "program": "binary_operations.ets"
                 }
@@ -2481,12 +2481,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 18,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -2496,12 +2496,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 37,
+                "line": 38,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 37,
+                "line": 38,
                 "column": 34,
                 "program": "binary_operations.ets"
               }
@@ -2515,12 +2515,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 15,
                   "program": "binary_operations.ets"
                 }
@@ -2534,12 +2534,12 @@
                 "value": 7,
                 "loc": {
                   "start": {
-                    "line": 38,
+                    "line": 39,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 38,
+                    "line": 39,
                     "column": 29,
                     "program": "binary_operations.ets"
                   }
@@ -2550,12 +2550,12 @@
                 "value": 4,
                 "loc": {
                   "start": {
-                    "line": 38,
+                    "line": 39,
                     "column": 33,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 38,
+                    "line": 39,
                     "column": 34,
                     "program": "binary_operations.ets"
                   }
@@ -2563,12 +2563,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 34,
                   "program": "binary_operations.ets"
                 }
@@ -2584,12 +2584,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 18,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -2599,12 +2599,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 38,
+                "line": 39,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 38,
+                "line": 39,
                 "column": 34,
                 "program": "binary_operations.ets"
               }
@@ -2618,12 +2618,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 15,
                   "program": "binary_operations.ets"
                 }
@@ -2640,12 +2640,12 @@
                   "value": 7,
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 29,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 30,
                       "program": "binary_operations.ets"
                     }
@@ -2656,12 +2656,12 @@
                   "value": 3,
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 33,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 34,
                       "program": "binary_operations.ets"
                     }
@@ -2669,12 +2669,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 39,
+                    "line": 40,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 39,
+                    "line": 40,
                     "column": 35,
                     "program": "binary_operations.ets"
                   }
@@ -2688,12 +2688,12 @@
                   "value": 8,
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 40,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 41,
                       "program": "binary_operations.ets"
                     }
@@ -2704,12 +2704,12 @@
                   "value": 1,
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 44,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 45,
                       "program": "binary_operations.ets"
                     }
@@ -2717,12 +2717,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 39,
+                    "line": 40,
                     "column": 39,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 39,
+                    "line": 40,
                     "column": 46,
                     "program": "binary_operations.ets"
                   }
@@ -2730,12 +2730,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 46,
                   "program": "binary_operations.ets"
                 }
@@ -2751,12 +2751,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 18,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -2766,12 +2766,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 39,
+                "line": 40,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 39,
+                "line": 40,
                 "column": 46,
                 "program": "binary_operations.ets"
               }
@@ -2785,12 +2785,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 40,
+                  "line": 41,
                   "column": 13,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 40,
+                  "line": 41,
                   "column": 15,
                   "program": "binary_operations.ets"
                 }
@@ -2807,12 +2807,12 @@
                   "value": 7,
                   "loc": {
                     "start": {
-                      "line": 40,
+                      "line": 41,
                       "column": 29,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 40,
+                      "line": 41,
                       "column": 30,
                       "program": "binary_operations.ets"
                     }
@@ -2823,12 +2823,12 @@
                   "value": 3,
                   "loc": {
                     "start": {
-                      "line": 40,
+                      "line": 41,
                       "column": 33,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 40,
+                      "line": 41,
                       "column": 34,
                       "program": "binary_operations.ets"
                     }
@@ -2836,12 +2836,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 40,
+                    "line": 41,
                     "column": 28,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 40,
+                    "line": 41,
                     "column": 35,
                     "program": "binary_operations.ets"
                   }
@@ -2855,12 +2855,12 @@
                   "value": 8,
                   "loc": {
                     "start": {
-                      "line": 40,
+                      "line": 41,
                       "column": 40,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 40,
+                      "line": 41,
                       "column": 41,
                       "program": "binary_operations.ets"
                     }
@@ -2871,12 +2871,12 @@
                   "value": 1,
                   "loc": {
                     "start": {
-                      "line": 40,
+                      "line": 41,
                       "column": 44,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 40,
+                      "line": 41,
                       "column": 45,
                       "program": "binary_operations.ets"
                     }
@@ -2884,12 +2884,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 40,
+                    "line": 41,
                     "column": 39,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 40,
+                    "line": 41,
                     "column": 46,
                     "program": "binary_operations.ets"
                   }
@@ -2897,12 +2897,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 40,
+                  "line": 41,
                   "column": 28,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 40,
+                  "line": 41,
                   "column": 46,
                   "program": "binary_operations.ets"
                 }
@@ -2918,12 +2918,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 40,
+                  "line": 41,
                   "column": 18,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 40,
+                  "line": 41,
                   "column": 25,
                   "program": "binary_operations.ets"
                 }
@@ -2933,12 +2933,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 40,
+                "line": 41,
                 "column": 13,
                 "program": "binary_operations.ets"
               },
               "end": {
-                "line": 40,
+                "line": 41,
                 "column": 46,
                 "program": "binary_operations.ets"
               }
@@ -2952,12 +2952,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 34,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 34,
                   "program": "binary_operations.ets"
                 }
@@ -2977,12 +2977,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 34,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 34,
                       "program": "binary_operations.ets"
                     }
@@ -2997,12 +2997,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 34,
                       "program": "binary_operations.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 34,
                       "program": "binary_operations.ets"
                     }
@@ -3010,12 +3010,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 34,
                     "program": "binary_operations.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 34,
                     "program": "binary_operations.ets"
                   }
@@ -3023,12 +3023,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 34,
                   "program": "binary_operations.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 34,
                   "program": "binary_operations.ets"
                 }
@@ -3052,12 +3052,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 33,
             "program": "binary_operations.ets"
           },
           "end": {
-            "line": 42,
+            "line": 43,
             "column": 1,
             "program": "binary_operations.ets"
           }
@@ -3065,12 +3065,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 8,
           "program": "binary_operations.ets"
         },
         "end": {
-          "line": 42,
+          "line": 43,
           "column": 1,
           "program": "binary_operations.ets"
         }
@@ -3346,7 +3346,7 @@
       "program": "binary_operations.ets"
     },
     "end": {
-      "line": 42,
+      "line": 43,
       "column": 1,
       "program": "binary_operations.ets"
     }

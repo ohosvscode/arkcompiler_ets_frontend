@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -34,5 +35,5 @@ class A {
 }
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
-/* @@? 31:7 Error TypeError: Expected 1 arguments, got 0. */
-/* @@? 31:7 Error TypeError: No matching call signature */
+/* @@? 32:7 Error TypeError: Expected 1 arguments, got 0. */
+/* @@? 32:7 Error TypeError: No matching call signature */

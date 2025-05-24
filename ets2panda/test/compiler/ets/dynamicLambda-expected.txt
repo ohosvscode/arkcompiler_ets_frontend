@@ -8,12 +8,12 @@
         "value": "dynamic_import_tests",
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 19,
             "program": "dynamicLambda.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 41,
             "program": "dynamicLambda.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamicLambda.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamicLambda.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamicLambda.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamicLambda.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 10,
               "program": "dynamicLambda.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 11,
               "program": "dynamicLambda.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "dynamicLambda.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 41,
           "program": "dynamicLambda.ets"
         }
@@ -326,12 +326,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "dynamicLambda.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 13,
                   "program": "dynamicLambda.ets"
                 }
@@ -352,12 +352,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "dynamicLambda.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 13,
                       "program": "dynamicLambda.ets"
                     }
@@ -371,12 +371,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 17,
                       "program": "dynamicLambda.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "dynamicLambda.ets"
                     }
@@ -396,12 +396,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "dynamicLambda.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 10,
                                 "program": "dynamicLambda.ets"
                               }
@@ -419,12 +419,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 17,
                                       "program": "dynamicLambda.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 18,
                                       "program": "dynamicLambda.ets"
                                     }
@@ -432,12 +432,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 17,
                                     "program": "dynamicLambda.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 19,
                                     "program": "dynamicLambda.ets"
                                   }
@@ -445,12 +445,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 17,
                                   "program": "dynamicLambda.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 19,
                                   "program": "dynamicLambda.ets"
                                 }
@@ -459,12 +459,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "dynamicLambda.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 21,
                                 "program": "dynamicLambda.ets"
                               }
@@ -472,12 +472,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "dynamicLambda.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 21,
                               "program": "dynamicLambda.ets"
                             }
@@ -487,12 +487,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "dynamicLambda.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 21,
                           "program": "dynamicLambda.ets"
                         }
@@ -518,12 +518,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 16,
                                           "program": "dynamicLambda.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 19,
                                           "program": "dynamicLambda.ets"
                                         }
@@ -532,12 +532,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 13,
                                         "program": "dynamicLambda.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 19,
                                         "program": "dynamicLambda.ets"
                                       }
@@ -545,12 +545,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 13,
                                       "program": "dynamicLambda.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 19,
                                       "program": "dynamicLambda.ets"
                                     }
@@ -561,12 +561,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 24,
                                     "program": "dynamicLambda.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 27,
                                     "program": "dynamicLambda.ets"
                                   }
@@ -574,12 +574,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 12,
                                   "program": "dynamicLambda.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 27,
                                   "program": "dynamicLambda.ets"
                                 }
@@ -588,12 +588,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "dynamicLambda.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 10,
                                 "program": "dynamicLambda.ets"
                               }
@@ -617,12 +617,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 34,
                                           "program": "dynamicLambda.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 37,
                                           "program": "dynamicLambda.ets"
                                         }
@@ -631,12 +631,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 31,
                                         "program": "dynamicLambda.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 37,
                                         "program": "dynamicLambda.ets"
                                       }
@@ -644,12 +644,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 31,
                                       "program": "dynamicLambda.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 37,
                                       "program": "dynamicLambda.ets"
                                     }
@@ -660,12 +660,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 40,
                                     "program": "dynamicLambda.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 43,
                                     "program": "dynamicLambda.ets"
                                   }
@@ -685,12 +685,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 56,
                                             "program": "dynamicLambda.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 57,
                                             "program": "dynamicLambda.ets"
                                           }
@@ -702,12 +702,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 60,
                                             "program": "dynamicLambda.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 61,
                                             "program": "dynamicLambda.ets"
                                           }
@@ -715,12 +715,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 56,
                                           "program": "dynamicLambda.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 61,
                                           "program": "dynamicLambda.ets"
                                         }
@@ -728,12 +728,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 49,
                                         "program": "dynamicLambda.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 62,
                                         "program": "dynamicLambda.ets"
                                       }
@@ -742,12 +742,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 47,
                                     "program": "dynamicLambda.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 64,
                                     "program": "dynamicLambda.ets"
                                   }
@@ -755,12 +755,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 30,
                                   "program": "dynamicLambda.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 64,
                                   "program": "dynamicLambda.ets"
                                 }
@@ -768,12 +768,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 30,
                                 "program": "dynamicLambda.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 64,
                                 "program": "dynamicLambda.ets"
                               }
@@ -781,12 +781,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "dynamicLambda.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 64,
                               "program": "dynamicLambda.ets"
                             }
@@ -796,12 +796,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "dynamicLambda.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 64,
                           "program": "dynamicLambda.ets"
                         }
@@ -818,12 +818,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 9,
                                 "program": "dynamicLambda.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 12,
                                 "program": "dynamicLambda.ets"
                               }
@@ -839,12 +839,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 15,
                                     "program": "dynamicLambda.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 16,
                                     "program": "dynamicLambda.ets"
                                   }
@@ -857,12 +857,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 17,
                                       "program": "dynamicLambda.ets"
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 18,
                                       "program": "dynamicLambda.ets"
                                     }
@@ -873,12 +873,12 @@
                                   "value": 5,
                                   "loc": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 20,
                                       "program": "dynamicLambda.ets"
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 21,
                                       "program": "dynamicLambda.ets"
                                     }
@@ -888,12 +888,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 15,
                                   "program": "dynamicLambda.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 22,
                                   "program": "dynamicLambda.ets"
                                 }
@@ -903,12 +903,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 26,
                                   "program": "dynamicLambda.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 29,
                                   "program": "dynamicLambda.ets"
                                 }
@@ -916,12 +916,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 15,
                                 "program": "dynamicLambda.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 22,
                                 "program": "dynamicLambda.ets"
                               }
@@ -929,12 +929,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 9,
                               "program": "dynamicLambda.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 22,
                               "program": "dynamicLambda.ets"
                             }
@@ -944,12 +944,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 5,
                           "program": "dynamicLambda.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 30,
                           "program": "dynamicLambda.ets"
                         }
@@ -963,12 +963,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 26,
+                            "line": 27,
                             "column": 12,
                             "program": "dynamicLambda.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 15,
                             "program": "dynamicLambda.ets"
                           }
@@ -976,12 +976,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 5,
                           "program": "dynamicLambda.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 16,
                           "program": "dynamicLambda.ets"
                         }
@@ -990,12 +990,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 21,
                       "program": "dynamicLambda.ets"
                     },
                     "end": {
-                      "line": 27,
+                      "line": 28,
                       "column": 2,
                       "program": "dynamicLambda.ets"
                     }
@@ -1003,12 +1003,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "dynamicLambda.ets"
                   },
                   "end": {
-                    "line": 27,
+                    "line": 28,
                     "column": 2,
                     "program": "dynamicLambda.ets"
                   }
@@ -1016,12 +1016,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "dynamicLambda.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 2,
                   "program": "dynamicLambda.ets"
                 }
@@ -1031,12 +1031,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "dynamicLambda.ets"
               },
               "end": {
-                "line": 27,
+                "line": 28,
                 "column": 2,
                 "program": "dynamicLambda.ets"
               }
@@ -2160,7 +2160,7 @@
       "program": "dynamicLambda.ets"
     },
     "end": {
-      "line": 28,
+      "line": 29,
       "column": 1,
       "program": "dynamicLambda.ets"
     }

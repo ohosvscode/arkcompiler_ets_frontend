@@ -8,12 +8,12 @@
         "value": "dynamic_import_tests",
         "loc": {
           "start": {
-            "line": 27,
+            "line": 28,
             "column": 19,
             "program": "dynamicObjectLiteral.ets"
           },
           "end": {
-            "line": 27,
+            "line": 28,
             "column": 41,
             "program": "dynamicObjectLiteral.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 27,
+                "line": 28,
                 "column": 10,
                 "program": "dynamicObjectLiteral.ets"
               },
               "end": {
-                "line": 27,
+                "line": 28,
                 "column": 11,
                 "program": "dynamicObjectLiteral.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 27,
+                "line": 28,
                 "column": 10,
                 "program": "dynamicObjectLiteral.ets"
               },
               "end": {
-                "line": 27,
+                "line": 28,
                 "column": 11,
                 "program": "dynamicObjectLiteral.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 27,
+              "line": 28,
               "column": 10,
               "program": "dynamicObjectLiteral.ets"
             },
             "end": {
-              "line": 27,
+              "line": 28,
               "column": 11,
               "program": "dynamicObjectLiteral.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 27,
+          "line": 28,
           "column": 1,
           "program": "dynamicObjectLiteral.ets"
         },
         "end": {
-          "line": 27,
+          "line": 28,
           "column": 41,
           "program": "dynamicObjectLiteral.ets"
         }
@@ -220,12 +220,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 10,
                   "program": "dynamicObjectLiteral.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 14,
                   "program": "dynamicObjectLiteral.ets"
                 }
@@ -246,12 +246,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 10,
                       "program": "dynamicObjectLiteral.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 14,
                       "program": "dynamicObjectLiteral.ets"
                     }
@@ -265,12 +265,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 18,
                       "program": "dynamicObjectLiteral.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 22,
                       "program": "dynamicObjectLiteral.ets"
                     }
@@ -297,12 +297,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 12,
                                       "program": "dynamicObjectLiteral.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 13,
                                       "program": "dynamicObjectLiteral.ets"
                                     }
@@ -310,12 +310,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 12,
                                     "program": "dynamicObjectLiteral.ets"
                                   },
                                   "end": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 15,
                                     "program": "dynamicObjectLiteral.ets"
                                   }
@@ -323,12 +323,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 12,
                                   "program": "dynamicObjectLiteral.ets"
                                 },
                                 "end": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 15,
                                   "program": "dynamicObjectLiteral.ets"
                                 }
@@ -337,12 +337,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 9,
                                 "program": "dynamicObjectLiteral.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 10,
                                 "program": "dynamicObjectLiteral.ets"
                               }
@@ -362,12 +362,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 18,
                                       "program": "dynamicObjectLiteral.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 22,
                                       "program": "dynamicObjectLiteral.ets"
                                     }
@@ -378,12 +378,12 @@
                                   "value": "Edalyn",
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 24,
                                       "program": "dynamicObjectLiteral.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 32,
                                       "program": "dynamicObjectLiteral.ets"
                                     }
@@ -392,12 +392,12 @@
                                 "kind": "init",
                                 "loc": {
                                   "start": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 18,
                                     "program": "dynamicObjectLiteral.ets"
                                   },
                                   "end": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 32,
                                     "program": "dynamicObjectLiteral.ets"
                                   }
@@ -414,12 +414,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 34,
                                       "program": "dynamicObjectLiteral.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 37,
                                       "program": "dynamicObjectLiteral.ets"
                                     }
@@ -430,12 +430,12 @@
                                   "value": 30,
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 39,
                                       "program": "dynamicObjectLiteral.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 41,
                                       "program": "dynamicObjectLiteral.ets"
                                     }
@@ -444,12 +444,12 @@
                                 "kind": "init",
                                 "loc": {
                                   "start": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 34,
                                     "program": "dynamicObjectLiteral.ets"
                                   },
                                   "end": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 41,
                                     "program": "dynamicObjectLiteral.ets"
                                   }
@@ -466,12 +466,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 43,
                                       "program": "dynamicObjectLiteral.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 51,
                                       "program": "dynamicObjectLiteral.ets"
                                     }
@@ -482,12 +482,12 @@
                                   "value": "Boiling_isles",
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 53,
                                       "program": "dynamicObjectLiteral.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 68,
                                       "program": "dynamicObjectLiteral.ets"
                                     }
@@ -496,12 +496,12 @@
                                 "kind": "init",
                                 "loc": {
                                   "start": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 43,
                                     "program": "dynamicObjectLiteral.ets"
                                   },
                                   "end": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 68,
                                     "program": "dynamicObjectLiteral.ets"
                                   }
@@ -510,12 +510,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 16,
                                 "program": "dynamicObjectLiteral.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 70,
                                 "program": "dynamicObjectLiteral.ets"
                               }
@@ -523,12 +523,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 9,
                               "program": "dynamicObjectLiteral.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 70,
                               "program": "dynamicObjectLiteral.ets"
                             }
@@ -538,12 +538,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 5,
                           "program": "dynamicObjectLiteral.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 71,
                           "program": "dynamicObjectLiteral.ets"
                         }
@@ -552,12 +552,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 23,
                       "program": "dynamicObjectLiteral.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 2,
                       "program": "dynamicObjectLiteral.ets"
                     }
@@ -565,12 +565,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 29,
+                    "line": 30,
                     "column": 10,
                     "program": "dynamicObjectLiteral.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 2,
                     "program": "dynamicObjectLiteral.ets"
                   }
@@ -578,12 +578,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 10,
                   "program": "dynamicObjectLiteral.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 2,
                   "program": "dynamicObjectLiteral.ets"
                 }
@@ -593,12 +593,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 29,
+                "line": 30,
                 "column": 1,
                 "program": "dynamicObjectLiteral.ets"
               },
               "end": {
-                "line": 31,
+                "line": 32,
                 "column": 2,
                 "program": "dynamicObjectLiteral.ets"
               }
@@ -639,7 +639,7 @@
       "program": "dynamicObjectLiteral.ets"
     },
     "end": {
-      "line": 32,
+      "line": 33,
       "column": 1,
       "program": "dynamicObjectLiteral.ets"
     }

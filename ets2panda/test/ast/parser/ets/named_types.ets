@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,7 +33,7 @@ class auxilliary  {
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
 /* @@@ label1 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 19:12 Error TypeError: Cannot find type 'ets'. */
-/* @@? 19:16 Error TypeError: 'lang' type does not exist. */
-/* @@? 19:21 Error TypeError: 'String' type does not exist. */
-/* @@? 29:20 Error TypeError: Type 'inner<T>' is generic but type argument were not provided. */
+/* @@? 20:12 Error TypeError: Cannot find type 'ets'. */
+/* @@? 20:16 Error TypeError: 'lang' type does not exist. */
+/* @@? 20:21 Error TypeError: 'String' type does not exist. */
+/* @@? 30:20 Error TypeError: Type 'inner<T>' is generic but type argument were not provided. */

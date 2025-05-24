@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,32 +16,32 @@
 
 function func(this: int[]) {}
 
-/* @@? 16:1 Node {
+/* @@? 17:1 Node {
   "type": "MethodDefinition",
   "kind": "extensionmethod",
   "accessibility": "public",
   "static": true
 } */
 
-/* @@? 16:10 Node {
+/* @@? 17:10 Node {
   "type": "ETSPrimitiveType"
 } */
 
-/* @@? 16:13 Node {
+/* @@? 17:13 Node {
   "type": "TSArrayType"
 } */
 
-/* @@? 16:16 Node {
+/* @@? 17:16 Node {
   "type": "Identifier",
   "name": "func"
 } */
 
-/* @@? 16:21 Node {
+/* @@? 17:21 Node {
   "type": "Identifier",
   "name": "=t"
 } */
 
-/* @@? 16:23 Node {
+/* @@? 17:23 Node {
   "type": "BlockStatement",
   "statements": []
 } */

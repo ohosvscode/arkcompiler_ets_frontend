@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,5 +24,5 @@ function main() {
     A()
 }
 
-/* @@? 23:5 Error TypeError: Expected 1 arguments, got 0.  */
-/* @@? 23:5 Error TypeError: No matching call signature  */
+/* @@? 24:5 Error TypeError: Expected 1 arguments, got 0.  */
+/* @@? 24:5 Error TypeError: No matching call signature  */

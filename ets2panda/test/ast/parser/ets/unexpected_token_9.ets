@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,5 +16,5 @@
 
 console.log("aaaaaaaa"}
 
-/* @@? 16:23 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 16:23 Error SyntaxError: Unexpected token '}'. */
+/* @@? 17:23 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 17:23 Error SyntaxError: Unexpected token '}'. */

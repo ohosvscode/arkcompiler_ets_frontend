@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,4 +22,4 @@ interface C extends B {}
 
 interface D extends C {}
 
-/* @@? 16:11 Error TypeError: Cyclic inheritance involving A.  */
+/* @@? 17:11 Error TypeError: Cyclic inheritance involving A.  */

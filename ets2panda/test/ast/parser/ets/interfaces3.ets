@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,6 +18,6 @@ interface K {}
 
 interface J impleents K {}
 
-/* @@? 18:13 Error SyntaxError: Unexpected token, expected '{'. */
-/* @@? 18:25 Error SyntaxError: Interface fields must have type annotation. */
-/* @@? 18:26 Error SyntaxError: Invalid Type. */
+/* @@? 19:13 Error SyntaxError: Unexpected token, expected '{'. */
+/* @@? 19:25 Error SyntaxError: Interface fields must have type annotation. */
+/* @@? 19:26 Error SyntaxError: Invalid Type. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +17,7 @@
 
 let a: [number, number number] = [1, 2, 3];
 
-/* @@? 17:24 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 17:24 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 17:24 Error TypeError: Type name 'number' used in the wrong context */
-/* @@? 17:30 Error SyntaxError: Unexpected token ']'. */
+/* @@? 18:24 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 18:24 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 18:24 Error TypeError: Type name 'number' used in the wrong context */
+/* @@? 18:30 Error SyntaxError: Unexpected token ']'. */

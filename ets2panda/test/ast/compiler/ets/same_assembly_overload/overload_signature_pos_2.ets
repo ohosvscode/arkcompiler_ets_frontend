@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ export declare function foo(a:int, b:int):void
 export declare function foo(a:double):void
 export declare function foo(...args:string[]):void
 
-/* @@? 18:8 Warning Warning: Function foo with this assembly signature already declared.  */
+/* @@? 19:8 Warning Warning: Function foo with this assembly signature already declared.  */
 

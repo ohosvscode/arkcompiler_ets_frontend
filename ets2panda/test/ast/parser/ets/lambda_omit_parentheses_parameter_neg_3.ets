@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,4 +17,4 @@
 function func(fn:(x:int)=>string){}
 func((x)=>1)
 
-/* @@? 17:11 Error TypeError: Type 'int' is not compatible with the enclosing method's return type 'String' */
+/* @@? 18:11 Error TypeError: Type 'int' is not compatible with the enclosing method's return type 'String' */

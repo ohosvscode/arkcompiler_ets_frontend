@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -166,119 +167,119 @@ function main(): void {
     f();
 }
 
-/* @@? 18:14 Error SyntaxError: Optional variable is not allowed in for of statements. */
-/* @@? 28:29 Error TypeError: Native, Abstract and Declare methods cannot have body. */
-/* @@? 34:14 Error SyntaxError: The modifier for a constructor should be limited to access modifiers (private, internal, protected, public), and 'native' modifiers. */
-/* @@? 37:41 Error SyntaxError: Only 'throws' can be used with function types. */
-/* @@? 39:14 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 39:14 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 39:14 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 39:24 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 39:27 Error SyntaxError: Unexpected token ')'. */
-/* @@? 39:29 Error SyntaxError: Unexpected token '{'. */
-/* @@? 39:31 Error SyntaxError: return keyword should be used in function body. */
-/* @@? 39:38 Error TypeError: All return statements in the function should be empty or have a value. */
-/* @@? 41:1 Error TypeError: Unresolved reference type */
-/* @@? 41:6 Error SyntaxError: Unexpected token '123'. */
-/* @@? 41:6 Error TypeError: Invalid left-hand side of assignment expression */
-/* @@? 41:10 Error SyntaxError: Invalid left-hand side in assignment expression. */
-/* @@? 41:12 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 43:6 Error SyntaxError: Unexpected token 'null'. */
-/* @@? 43:6 Error TypeError: Invalid left-hand side of assignment expression */
-/* @@? 43:11 Error SyntaxError: Invalid left-hand side in assignment expression. */
-/* @@? 43:13 Error SyntaxError: Unexpected token 'byte'. */
-/* @@? 45:6 Error SyntaxError: Unexpected token 'this'. */
-/* @@? 45:6 Error TypeError: Invalid left-hand side of assignment expression */
-/* @@? 45:6 Error TypeError: Cannot reference 'this' in this context. */
-/* @@? 45:11 Error SyntaxError: Invalid left-hand side in assignment expression. */
-/* @@? 47:8 Error SyntaxError: Variable must be initialized or it's type must be declared. */
-/* @@? 47:8 Error TypeError: Missing initializer in const declaration */
-/* @@? 49:12 Error TypeError: The type of parameter 'a' cannot be inferred */
-/* @@? 49:13 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 51:35 Error SyntaxError: Rest parameter must be the last formal parameter. */
-/* @@? 51:37 Error SyntaxError: Unexpected token '...'. */
-/* @@? 51:40 Error SyntaxError: Unexpected token 'p'. */
-/* @@? 51:43 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 51:43 Error TypeError: Unresolved reference FixedArray */
-/* @@? 51:58 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 51:59 Error SyntaxError: Unexpected token ':'. */
-/* @@? 51:61 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 51:61 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 51:65 Error SyntaxError: Unexpected token '{'. */
-/* @@? 52:5 Error SyntaxError: return keyword should be used in function body. */
-/* @@? 52:12 Error TypeError: All return statements in the function should be empty or have a value. */
-/* @@? 52:12 Error TypeError: Unresolved reference q */
-/* @@? 52:23 Error TypeError: Unresolved reference p */
-/* @@? 55:14 Error SyntaxError: Rest parameter should be either array or tuple type. */
-/* @@? 63:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 67:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 67:7 Error TypeError: Variable 'A' has already been declared. */
-/* @@? 68:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 73:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 73:7 Error TypeError: Variable 'A' has already been declared. */
-/* @@? 74:11 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 77:20 Error TypeError: Interface expected here. */
-/* @@? 77:22 Error TypeError: 'I' type does not exist. */
-/* @@? 78:22 Error TypeError: Method fee(): int in B not overriding any method */
-/* @@? 83:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 83:7 Error TypeError: Variable 'A' has already been declared. */
-/* @@? 84:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 92:7 Error TypeError: Variable 'A' has already been declared. */
-/* @@? 92:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 93:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 115:26 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 115:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 115:26 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 115:26 Error SyntaxError: Unexpected token 'case'. */
-/* @@? 115:30 Error SyntaxError: Unexpected token ':'. */
-/* @@? 115:32 Error SyntaxError: Unexpected token 'U'. */
-/* @@? 115:32 Error TypeError: Unresolved reference U */
-/* @@? 115:33 Error SyntaxError: Unexpected token ')'. */
-/* @@? 115:34 Error SyntaxError: Unexpected token ':'. */
-/* @@? 115:36 Error SyntaxError: Unexpected token 'T'. */
-/* @@? 115:36 Error TypeError: Unresolved reference T */
-/* @@? 115:38 Error SyntaxError: Unexpected token '{'. */
-/* @@? 116:5 Error SyntaxError: return keyword should be used in function body. */
-/* @@? 116:12 Error TypeError: All return statements in the function should be empty or have a value. */
-/* @@? 119:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 119:26 Error SyntaxError: Unexpected token 'case'. */
-/* @@? 119:26 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 119:26 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 119:30 Error SyntaxError: Unexpected token ':'. */
-/* @@? 119:32 Error SyntaxError: Unexpected token 'U'. */
-/* @@? 119:33 Error SyntaxError: Unexpected token ')'. */
-/* @@? 119:34 Error SyntaxError: Unexpected token ':'. */
-/* @@? 119:36 Error SyntaxError: Unexpected token 'T'. */
-/* @@? 119:38 Error SyntaxError: Unexpected token '{'. */
-/* @@? 120:5 Error SyntaxError: return keyword should be used in function body. */
-/* @@? 120:12 Error TypeError: All return statements in the function should be empty or have a value. */
-/* @@? 123:5 Error SyntaxError: Identifier expected, got ','. */
-/* @@? 123:6 Error SyntaxError: Variable must be initialized or it's type must be declared. */
-/* @@? 123:6 Error SyntaxError: Unexpected token 'abc'. */
-/* @@? 123:6 Error TypeError: Unresolved reference abc */
-/* @@? 127:1 Error SyntaxError: The modifier async cannot be used in an ambient context. */
-/* @@? 132:14 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 137:16 Error SyntaxError: Unexpected token '='. */
-/* @@? 137:16 Error SyntaxError: Expected '{', got '='. */
-/* @@? 137:16 Error SyntaxError: Expected ')', got '='. */
-/* @@? 137:16 Error SyntaxError: Catch clause variable cannot have an initializer. */
-/* @@? 137:18 Error SyntaxError: Unexpected token '0'. */
-/* @@? 137:19 Error SyntaxError: Unexpected token ')'. */
-/* @@? 137:21 Error SyntaxError: Unexpected token '{'. */
-/* @@? 141:16 Error TypeError: This expression is not callable. */
-/* @@? 145:18 Error TypeError: A is abstract therefore cannot be instantiated. */
-/* @@? 146:16 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 148:25 Error TypeError: A is abstract therefore cannot be instantiated. */
-/* @@? 149:24 Error TypeError: A is abstract therefore cannot be instantiated. */
-/* @@? 151:20 Error TypeError: Cannot find type 'D0'. */
-/* @@? 151:29 Error TypeError: Cannot find type 'D0'. */
-/* @@? 157:16 Error TypeError: A is abstract therefore cannot be instantiated. */
-/* @@? 158:16 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 161:9 Error SyntaxError: Identifier expected, got 'let'. */
-/* @@? 162:9 Error SyntaxError: Identifier expected, got 'const'. */
-/* @@? 163:9 Error SyntaxError: Identifier expected, got 'new'. */
-/* @@? 164:5 Error TypeError: This expression is not callable. */
+/* @@? 19:14 Error SyntaxError: Optional variable is not allowed in for of statements. */
+/* @@? 29:29 Error TypeError: Native, Abstract and Declare methods cannot have body. */
+/* @@? 35:14 Error SyntaxError: The modifier for a constructor should be limited to access modifiers (private, internal, protected, public), and 'native' modifiers. */
+/* @@? 38:41 Error SyntaxError: Only 'throws' can be used with function types. */
+/* @@? 40:14 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 40:14 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 40:14 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 40:24 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 40:27 Error SyntaxError: Unexpected token ')'. */
+/* @@? 40:29 Error SyntaxError: Unexpected token '{'. */
+/* @@? 40:31 Error SyntaxError: return keyword should be used in function body. */
+/* @@? 40:38 Error TypeError: All return statements in the function should be empty or have a value. */
+/* @@? 42:1 Error TypeError: Unresolved reference type */
+/* @@? 42:6 Error SyntaxError: Unexpected token '123'. */
+/* @@? 42:6 Error TypeError: Invalid left-hand side of assignment expression */
+/* @@? 42:10 Error SyntaxError: Invalid left-hand side in assignment expression. */
+/* @@? 42:12 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 44:6 Error SyntaxError: Unexpected token 'null'. */
+/* @@? 44:6 Error TypeError: Invalid left-hand side of assignment expression */
+/* @@? 44:11 Error SyntaxError: Invalid left-hand side in assignment expression. */
+/* @@? 44:13 Error SyntaxError: Unexpected token 'byte'. */
+/* @@? 46:6 Error SyntaxError: Unexpected token 'this'. */
+/* @@? 46:6 Error TypeError: Invalid left-hand side of assignment expression */
+/* @@? 46:6 Error TypeError: Cannot reference 'this' in this context. */
+/* @@? 46:11 Error SyntaxError: Invalid left-hand side in assignment expression. */
+/* @@? 48:8 Error SyntaxError: Variable must be initialized or it's type must be declared. */
+/* @@? 48:8 Error TypeError: Missing initializer in const declaration */
+/* @@? 50:12 Error TypeError: The type of parameter 'a' cannot be inferred */
+/* @@? 50:13 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 52:35 Error SyntaxError: Rest parameter must be the last formal parameter. */
+/* @@? 52:37 Error SyntaxError: Unexpected token '...'. */
+/* @@? 52:40 Error SyntaxError: Unexpected token 'p'. */
+/* @@? 52:43 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 52:43 Error TypeError: Unresolved reference FixedArray */
+/* @@? 52:58 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 52:59 Error SyntaxError: Unexpected token ':'. */
+/* @@? 52:61 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 52:61 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 52:65 Error SyntaxError: Unexpected token '{'. */
+/* @@? 53:5 Error SyntaxError: return keyword should be used in function body. */
+/* @@? 53:12 Error TypeError: All return statements in the function should be empty or have a value. */
+/* @@? 53:12 Error TypeError: Unresolved reference q */
+/* @@? 53:23 Error TypeError: Unresolved reference p */
+/* @@? 56:14 Error SyntaxError: Rest parameter should be either array or tuple type. */
+/* @@? 64:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 68:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 68:7 Error TypeError: Variable 'A' has already been declared. */
+/* @@? 69:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 74:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 74:7 Error TypeError: Variable 'A' has already been declared. */
+/* @@? 75:11 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 78:20 Error TypeError: Interface expected here. */
+/* @@? 78:22 Error TypeError: 'I' type does not exist. */
+/* @@? 79:22 Error TypeError: Method fee(): int in B not overriding any method */
+/* @@? 84:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 84:7 Error TypeError: Variable 'A' has already been declared. */
+/* @@? 85:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 93:7 Error TypeError: Variable 'A' has already been declared. */
+/* @@? 93:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 94:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 116:26 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 116:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 116:26 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 116:26 Error SyntaxError: Unexpected token 'case'. */
+/* @@? 116:30 Error SyntaxError: Unexpected token ':'. */
+/* @@? 116:32 Error SyntaxError: Unexpected token 'U'. */
+/* @@? 116:32 Error TypeError: Unresolved reference U */
+/* @@? 116:33 Error SyntaxError: Unexpected token ')'. */
+/* @@? 116:34 Error SyntaxError: Unexpected token ':'. */
+/* @@? 116:36 Error SyntaxError: Unexpected token 'T'. */
+/* @@? 116:36 Error TypeError: Unresolved reference T */
+/* @@? 116:38 Error SyntaxError: Unexpected token '{'. */
+/* @@? 117:5 Error SyntaxError: return keyword should be used in function body. */
+/* @@? 117:12 Error TypeError: All return statements in the function should be empty or have a value. */
+/* @@? 120:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 120:26 Error SyntaxError: Unexpected token 'case'. */
+/* @@? 120:26 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 120:26 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 120:30 Error SyntaxError: Unexpected token ':'. */
+/* @@? 120:32 Error SyntaxError: Unexpected token 'U'. */
+/* @@? 120:33 Error SyntaxError: Unexpected token ')'. */
+/* @@? 120:34 Error SyntaxError: Unexpected token ':'. */
+/* @@? 120:36 Error SyntaxError: Unexpected token 'T'. */
+/* @@? 120:38 Error SyntaxError: Unexpected token '{'. */
+/* @@? 121:5 Error SyntaxError: return keyword should be used in function body. */
+/* @@? 121:12 Error TypeError: All return statements in the function should be empty or have a value. */
+/* @@? 124:5 Error SyntaxError: Identifier expected, got ','. */
+/* @@? 124:6 Error SyntaxError: Variable must be initialized or it's type must be declared. */
+/* @@? 124:6 Error SyntaxError: Unexpected token 'abc'. */
+/* @@? 124:6 Error TypeError: Unresolved reference abc */
+/* @@? 128:1 Error SyntaxError: The modifier async cannot be used in an ambient context. */
+/* @@? 133:14 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 138:16 Error SyntaxError: Unexpected token '='. */
+/* @@? 138:16 Error SyntaxError: Expected '{', got '='. */
+/* @@? 138:16 Error SyntaxError: Expected ')', got '='. */
+/* @@? 138:16 Error SyntaxError: Catch clause variable cannot have an initializer. */
+/* @@? 138:18 Error SyntaxError: Unexpected token '0'. */
+/* @@? 138:19 Error SyntaxError: Unexpected token ')'. */
+/* @@? 138:21 Error SyntaxError: Unexpected token '{'. */
+/* @@? 142:16 Error TypeError: This expression is not callable. */
+/* @@? 146:18 Error TypeError: A is abstract therefore cannot be instantiated. */
+/* @@? 147:16 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 149:25 Error TypeError: A is abstract therefore cannot be instantiated. */
+/* @@? 150:24 Error TypeError: A is abstract therefore cannot be instantiated. */
+/* @@? 152:20 Error TypeError: Cannot find type 'D0'. */
+/* @@? 152:29 Error TypeError: Cannot find type 'D0'. */
+/* @@? 158:16 Error TypeError: A is abstract therefore cannot be instantiated. */
+/* @@? 159:16 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 162:9 Error SyntaxError: Identifier expected, got 'let'. */
+/* @@? 163:9 Error SyntaxError: Identifier expected, got 'const'. */
+/* @@? 164:9 Error SyntaxError: Identifier expected, got 'new'. */
 /* @@? 165:5 Error TypeError: This expression is not callable. */
-/* @@? 166:5 Error TypeError: Expected 1 arguments, got 0. */
-/* @@? 166:5 Error TypeError: No matching call signature */
-/* @@? 285:1 Error SyntaxError: Expected '}', got 'end of stream'. */
+/* @@? 166:5 Error TypeError: This expression is not callable. */
+/* @@? 167:5 Error TypeError: Expected 1 arguments, got 0. */
+/* @@? 167:5 Error TypeError: No matching call signature */
+/* @@? 286:1 Error SyntaxError: Expected '}', got 'end of stream'. */

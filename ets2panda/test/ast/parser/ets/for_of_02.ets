@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,4 +33,4 @@ function main(): void {
   }
 }
 
-/* @@? 30:17 Error TypeError: Source element type 'Double' is not assignable to the loop iterator type 'float'. */
+/* @@? 31:17 Error TypeError: Source element type 'Double' is not assignable to the loop iterator type 'float'. */

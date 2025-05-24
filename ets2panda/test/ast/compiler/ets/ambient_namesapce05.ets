@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,7 +20,7 @@ declare namespace MySpace{
     }
 }
 
-/* @@? 18:15 Error SyntaxError: Interface member initialization is prohibited. */
-/* @@? 18:17 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:17 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 19:5 Error SyntaxError: Identifier expected. */
+/* @@? 19:15 Error SyntaxError: Interface member initialization is prohibited. */
+/* @@? 19:17 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 19:17 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 20:5 Error SyntaxError: Identifier expected. */

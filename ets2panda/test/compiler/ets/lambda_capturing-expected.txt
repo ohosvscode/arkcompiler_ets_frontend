@@ -9,12 +9,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 13,
             "program": "lambda_capturing.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 24,
             "program": "lambda_capturing.ets"
           }
@@ -32,12 +32,12 @@
                 "type": "ETSPrimitiveType",
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 35,
                     "program": "lambda_capturing.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 40,
                     "program": "lambda_capturing.ets"
                   }
@@ -46,12 +46,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 28,
                   "program": "lambda_capturing.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 40,
                   "program": "lambda_capturing.ets"
                 }
@@ -59,12 +59,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 28,
                 "program": "lambda_capturing.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 40,
                 "program": "lambda_capturing.ets"
               }
@@ -75,12 +75,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 45,
               "program": "lambda_capturing.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 50,
               "program": "lambda_capturing.ets"
             }
@@ -88,12 +88,12 @@
         },
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 27,
             "program": "lambda_capturing.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 50,
             "program": "lambda_capturing.ets"
           }
@@ -101,12 +101,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 8,
           "program": "lambda_capturing.ets"
         },
         "end": {
-          "line": 18,
+          "line": 19,
           "column": 9,
           "program": "lambda_capturing.ets"
         }
@@ -355,12 +355,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "lambda_capturing.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "lambda_capturing.ets"
                 }
@@ -381,12 +381,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "lambda_capturing.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "lambda_capturing.ets"
                     }
@@ -405,12 +405,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 21,
                             "program": "lambda_capturing.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 24,
                             "program": "lambda_capturing.ets"
                           }
@@ -419,12 +419,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 14,
                           "program": "lambda_capturing.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 24,
                           "program": "lambda_capturing.ets"
                         }
@@ -432,12 +432,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 14,
                         "program": "lambda_capturing.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 24,
                         "program": "lambda_capturing.ets"
                       }
@@ -454,12 +454,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 27,
                           "program": "lambda_capturing.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 38,
                           "program": "lambda_capturing.ets"
                         }
@@ -467,12 +467,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 27,
                         "program": "lambda_capturing.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 40,
                         "program": "lambda_capturing.ets"
                       }
@@ -480,12 +480,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 27,
                       "program": "lambda_capturing.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 40,
                       "program": "lambda_capturing.ets"
                     }
@@ -514,12 +514,12 @@
                                   "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 20,
                                       "program": "lambda_capturing.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 25,
                                       "program": "lambda_capturing.ets"
                                     }
@@ -528,12 +528,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 13,
                                     "program": "lambda_capturing.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 25,
                                     "program": "lambda_capturing.ets"
                                   }
@@ -541,12 +541,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 13,
                                   "program": "lambda_capturing.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 25,
                                   "program": "lambda_capturing.ets"
                                 }
@@ -567,12 +567,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 9,
                                         "program": "lambda_capturing.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 14,
                                         "program": "lambda_capturing.ets"
                                       }
@@ -584,12 +584,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 18,
                                         "program": "lambda_capturing.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 23,
                                         "program": "lambda_capturing.ets"
                                       }
@@ -597,12 +597,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 9,
                                       "program": "lambda_capturing.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 23,
                                       "program": "lambda_capturing.ets"
                                     }
@@ -610,12 +610,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 9,
                                     "program": "lambda_capturing.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 23,
                                     "program": "lambda_capturing.ets"
                                   }
@@ -629,12 +629,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 16,
                                       "program": "lambda_capturing.ets"
                                     },
                                     "end": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 21,
                                       "program": "lambda_capturing.ets"
                                     }
@@ -642,12 +642,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 9,
                                     "program": "lambda_capturing.ets"
                                   },
                                   "end": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 21,
                                     "program": "lambda_capturing.ets"
                                   }
@@ -656,12 +656,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 30,
                                 "program": "lambda_capturing.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 6,
                                 "program": "lambda_capturing.ets"
                               }
@@ -669,12 +669,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 12,
                               "program": "lambda_capturing.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 6,
                               "program": "lambda_capturing.ets"
                             }
@@ -682,12 +682,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 12,
                             "program": "lambda_capturing.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 6,
                             "program": "lambda_capturing.ets"
                           }
@@ -695,12 +695,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "lambda_capturing.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 6,
                           "program": "lambda_capturing.ets"
                         }
@@ -709,12 +709,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 39,
                       "program": "lambda_capturing.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 2,
                       "program": "lambda_capturing.ets"
                     }
@@ -722,12 +722,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "lambda_capturing.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 2,
                     "program": "lambda_capturing.ets"
                   }
@@ -735,12 +735,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "lambda_capturing.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 2,
                   "program": "lambda_capturing.ets"
                 }
@@ -750,12 +750,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "lambda_capturing.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 2,
                 "program": "lambda_capturing.ets"
               }
@@ -796,7 +796,7 @@
       "program": "lambda_capturing.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 1,
       "program": "lambda_capturing.ets"
     }

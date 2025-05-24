@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ class A {
 let a:A = {back:()=>{}}
 
 
-/* @@? 20:12 Error TypeError: Method 'back' cannot be used as a key of object literal. */
+/* @@? 21:12 Error TypeError: Method 'back' cannot be used as a key of object literal. */

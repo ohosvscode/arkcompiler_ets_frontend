@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "boolean_cond.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "boolean_cond.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "boolean_cond.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "boolean_cond.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "boolean_cond.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "boolean_cond.ets"
                     }
@@ -204,12 +204,12 @@
                         "value": true,
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 7,
                             "program": "boolean_cond.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 11,
                             "program": "boolean_cond.ets"
                           }
@@ -220,12 +220,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 13,
                             "program": "boolean_cond.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 4,
                             "program": "boolean_cond.ets"
                           }
@@ -234,12 +234,12 @@
                       "alternate": null,
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 3,
                           "program": "boolean_cond.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 4,
                           "program": "boolean_cond.ets"
                         }
@@ -255,12 +255,12 @@
                           "value": 1,
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 7,
                               "program": "boolean_cond.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 8,
                               "program": "boolean_cond.ets"
                             }
@@ -271,12 +271,12 @@
                           "value": 2,
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 11,
                               "program": "boolean_cond.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 12,
                               "program": "boolean_cond.ets"
                             }
@@ -284,12 +284,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 7,
                             "program": "boolean_cond.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 12,
                             "program": "boolean_cond.ets"
                           }
@@ -300,12 +300,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 14,
                             "program": "boolean_cond.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 4,
                             "program": "boolean_cond.ets"
                           }
@@ -314,12 +314,12 @@
                       "alternate": null,
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 3,
                           "program": "boolean_cond.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 4,
                           "program": "boolean_cond.ets"
                         }
@@ -328,12 +328,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "boolean_cond.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 2,
                       "program": "boolean_cond.ets"
                     }
@@ -341,12 +341,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "boolean_cond.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 2,
                     "program": "boolean_cond.ets"
                   }
@@ -354,12 +354,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "boolean_cond.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 2,
                   "program": "boolean_cond.ets"
                 }
@@ -369,12 +369,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "boolean_cond.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 2,
                 "program": "boolean_cond.ets"
               }
@@ -415,7 +415,7 @@
       "program": "boolean_cond.ets"
     },
     "end": {
-      "line": 23,
+      "line": 24,
       "column": 2,
       "program": "boolean_cond.ets"
     }

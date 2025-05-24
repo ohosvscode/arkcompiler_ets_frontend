@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +17,7 @@
 let a: Array<string>>>=2
 let b: Array<string>>=2
 
-/* @@? 16:21 Error SyntaxError: Unexpected token '>>='. */
-/* @@? 16:24 Error SyntaxError: Unexpected token '2'. */
-/* @@? 17:21 Error SyntaxError: Unexpected token '>='. */
-/* @@? 17:23 Error SyntaxError: Unexpected token '2'. */
+/* @@? 17:21 Error SyntaxError: Unexpected token '>>='. */
+/* @@? 17:24 Error SyntaxError: Unexpected token '2'. */
+/* @@? 18:21 Error SyntaxError: Unexpected token '>='. */
+/* @@? 18:23 Error SyntaxError: Unexpected token '2'. */

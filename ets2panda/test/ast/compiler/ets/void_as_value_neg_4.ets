@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,5 +25,5 @@ function main(): void {
     foo(void_function());
 }
 
-/* @@? 24:9 Error TypeError: Cannot use type 'void' as value.  */
+/* @@? 25:9 Error TypeError: Cannot use type 'void' as value.  */
 

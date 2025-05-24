@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -57,56 +58,56 @@ function f6(a: int = 9 @@): void;
 function f7(a: (b: int = 0) => int): void {
 }
 
-/* @@? 16:35 Error SyntaxError: Rest parameter cannot have the default value. */
-/* @@? 16:37 Error SyntaxError: Identifier is needed here. */
-/* @@? 16:40 Error TypeError: Cannot find type 'bool'. */
-/* @@? 17:20 Error TypeError: Unresolved reference b */
-/* @@? 17:21 Error SyntaxError: Unexpected token '...'. */
-/* @@? 17:21 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 17:24 Error SyntaxError: Unexpected token ')'. */
-/* @@? 18:13 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 18:13 Error TypeError: Circular dependency detected for identifier: x */
-/* @@? 18:14 Error TypeError: Variable 'x' is accessed before it's initialization. */
-/* @@? 18:35 Error SyntaxError: Unexpected token, expected '>'. */
-/* @@? 18:36 Error SyntaxError: Unexpected token ';'. */
-/* @@? 18:36 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? 19:12 Error TypeError: Bad operand type, the types of the operands must be same type. */
-/* @@? 19:25 Error Warning: Type parameter is erased from type 'A' when used in instanceof expression. */
-/* @@? 22:23 Error SyntaxError: Not enable default value with default undefined. */
-/* @@? 24:10 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 24:22 Error SyntaxError: You didn't set the value. */
-/* @@? 24:22 Error SyntaxError: Unexpected token ')'. */
-/* @@? 27:5 Error TypeError: Invalid left-hand side of assignment expression */
-/* @@? 27:8 Error SyntaxError: Invalid left-hand side in assignment expression. */
-/* @@? 28:7 Error SyntaxError: Invalid left-hand side operator. */
-/* @@? 30:5 Error TypeError: Invalid left-hand side of assignment expression */
-/* @@? 30:5 Error SyntaxError: Invalid left-hand side in prefix operation. */
-/* @@? 30:8 Error SyntaxError: Invalid left-hand side in assignment expression. */
-/* @@? 33:27 Error SyntaxError: Rest parameter cannot have the default value. */
-/* @@? 33:29 Error SyntaxError: Identifier is needed here. */
-/* @@? 33:41 Error SyntaxError: Not enable default value with default undefined. */
-/* @@? 35:10 Error SyntaxError: Unexpected token ':'. */
-/* @@? 35:10 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? 35:12 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 35:16 Error SyntaxError: Unexpected token '=>'. */
-/* @@? 37:5 Error TypeError: Variable 'x' has already been declared. */
-/* @@? 37:15 Error SyntaxError: Unexpected token '=>'. */
+/* @@? 17:35 Error SyntaxError: Rest parameter cannot have the default value. */
+/* @@? 17:37 Error SyntaxError: Identifier is needed here. */
+/* @@? 17:40 Error TypeError: Cannot find type 'bool'. */
+/* @@? 18:20 Error TypeError: Unresolved reference b */
+/* @@? 18:21 Error SyntaxError: Unexpected token '...'. */
+/* @@? 18:21 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 18:24 Error SyntaxError: Unexpected token ')'. */
+/* @@? 19:13 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 19:13 Error TypeError: Circular dependency detected for identifier: x */
+/* @@? 19:14 Error TypeError: Variable 'x' is accessed before it's initialization. */
+/* @@? 19:35 Error SyntaxError: Unexpected token, expected '>'. */
+/* @@? 19:36 Error SyntaxError: Unexpected token ';'. */
+/* @@? 19:36 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 20:12 Error TypeError: Bad operand type, the types of the operands must be same type. */
+/* @@? 20:25 Error Warning: Type parameter is erased from type 'A' when used in instanceof expression. */
+/* @@? 23:23 Error SyntaxError: Not enable default value with default undefined. */
+/* @@? 25:10 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 25:22 Error SyntaxError: You didn't set the value. */
+/* @@? 25:22 Error SyntaxError: Unexpected token ')'. */
+/* @@? 28:5 Error TypeError: Invalid left-hand side of assignment expression */
+/* @@? 28:8 Error SyntaxError: Invalid left-hand side in assignment expression. */
+/* @@? 29:7 Error SyntaxError: Invalid left-hand side operator. */
+/* @@? 31:5 Error TypeError: Invalid left-hand side of assignment expression */
+/* @@? 31:5 Error SyntaxError: Invalid left-hand side in prefix operation. */
+/* @@? 31:8 Error SyntaxError: Invalid left-hand side in assignment expression. */
+/* @@? 34:27 Error SyntaxError: Rest parameter cannot have the default value. */
+/* @@? 34:29 Error SyntaxError: Identifier is needed here. */
+/* @@? 34:41 Error SyntaxError: Not enable default value with default undefined. */
+/* @@? 36:10 Error SyntaxError: Unexpected token ':'. */
+/* @@? 36:10 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 36:12 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 36:16 Error SyntaxError: Unexpected token '=>'. */
 /* @@? 38:5 Error TypeError: Variable 'x' has already been declared. */
-/* @@? 38:9 Error TypeError: This expression is not constructible. */
+/* @@? 38:15 Error SyntaxError: Unexpected token '=>'. */
 /* @@? 39:5 Error TypeError: Variable 'x' has already been declared. */
 /* @@? 39:9 Error TypeError: This expression is not constructible. */
-/* @@? 39:16 Error SyntaxError: Unexpected token '{'. */
-/* @@? 47:15 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 47:17 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 48:5 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 48:5 Error SyntaxError: Expected '=>', got '}'. */
-/* @@? 48:5 Error SyntaxError: Unexpected token '}'. */
-/* @@? 51:13 Error SyntaxError: Unexpected token '.99'. */
-/* @@? 51:16 Error SyntaxError: Invalid left-hand side operator. */
-/* @@? 55:10 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 55:24 Error SyntaxError: Unexpected token '@@'. */
-/* @@? 55:24 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 55:26 Error SyntaxError: Unexpected token ')'. */
-/* @@? 55:27 Error SyntaxError: Unexpected token ':'. */
-/* @@? 55:29 Error TypeError: Unresolved reference void */
-/* @@? 57:26 Error SyntaxError: Default value is allowed only for optional parameters. */
+/* @@? 40:5 Error TypeError: Variable 'x' has already been declared. */
+/* @@? 40:9 Error TypeError: This expression is not constructible. */
+/* @@? 40:16 Error SyntaxError: Unexpected token '{'. */
+/* @@? 48:15 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 48:17 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 49:5 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 49:5 Error SyntaxError: Expected '=>', got '}'. */
+/* @@? 49:5 Error SyntaxError: Unexpected token '}'. */
+/* @@? 52:13 Error SyntaxError: Unexpected token '.99'. */
+/* @@? 52:16 Error SyntaxError: Invalid left-hand side operator. */
+/* @@? 56:10 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 56:24 Error SyntaxError: Unexpected token '@@'. */
+/* @@? 56:24 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 56:26 Error SyntaxError: Unexpected token ')'. */
+/* @@? 56:27 Error SyntaxError: Unexpected token ':'. */
+/* @@? 56:29 Error TypeError: Unresolved reference void */
+/* @@? 58:26 Error SyntaxError: Default value is allowed only for optional parameters. */

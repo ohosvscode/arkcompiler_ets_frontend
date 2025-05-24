@@ -212,6 +212,8 @@ defines:
     ref: EXPORT_DEFAULT_CONSTANT_ANONYMOUSLY
   - name: 'NamedFunctionObject'
     ref: NAMED_FUNCTION_OBJECT
+  - name: 'use static'
+    ref: STATIC_PROGRAM_FLAG
 
 packages:
   - name: 'std.core'

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,14 +16,14 @@
 
 async native function foo(): Promise;
 
-/* @@? 16:7 Error SyntaxError: 'async' flags must be used for functions only at top-level. */
-/* @@? 16:14 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 16:14 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 16:14 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 16:23 Error TypeError: The type of parameter 'foo' cannot be inferred */
-/* @@? 16:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 16:26 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 16:27 Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:28 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? 16:30 Error SyntaxError: Unexpected token 'Promise'. */
-/* @@? 16:30 Error TypeError: Class name 'Promise' used in the wrong context */
+/* @@? 17:7 Error SyntaxError: 'async' flags must be used for functions only at top-level. */
+/* @@? 17:14 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 17:14 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 17:14 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 17:23 Error TypeError: The type of parameter 'foo' cannot be inferred */
+/* @@? 17:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:26 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 17:27 Error SyntaxError: Unexpected token ')'. */
+/* @@? 17:28 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 17:30 Error SyntaxError: Unexpected token 'Promise'. */
+/* @@? 17:30 Error TypeError: Class name 'Promise' used in the wrong context */

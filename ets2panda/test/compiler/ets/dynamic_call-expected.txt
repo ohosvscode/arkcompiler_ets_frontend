@@ -8,12 +8,12 @@
         "value": "dynamic_import_tests",
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 19,
             "program": "dynamic_call.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 41,
             "program": "dynamic_call.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamic_call.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamic_call.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamic_call.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamic_call.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 10,
               "program": "dynamic_call.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 11,
               "program": "dynamic_call.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "dynamic_call.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 41,
           "program": "dynamic_call.ets"
         }
@@ -326,12 +326,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "dynamic_call.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 13,
                   "program": "dynamic_call.ets"
                 }
@@ -352,12 +352,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "dynamic_call.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 13,
                       "program": "dynamic_call.ets"
                     }
@@ -371,12 +371,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 17,
                       "program": "dynamic_call.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "dynamic_call.ets"
                     }
@@ -396,12 +396,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "dynamic_call.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 10,
                                 "program": "dynamic_call.ets"
                               }
@@ -419,12 +419,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 17,
                                       "program": "dynamic_call.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 18,
                                       "program": "dynamic_call.ets"
                                     }
@@ -432,12 +432,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 17,
                                     "program": "dynamic_call.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 19,
                                     "program": "dynamic_call.ets"
                                   }
@@ -445,12 +445,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 17,
                                   "program": "dynamic_call.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 19,
                                   "program": "dynamic_call.ets"
                                 }
@@ -459,12 +459,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "dynamic_call.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 21,
                                 "program": "dynamic_call.ets"
                               }
@@ -472,12 +472,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "dynamic_call.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 21,
                               "program": "dynamic_call.ets"
                             }
@@ -487,12 +487,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "dynamic_call.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 21,
                           "program": "dynamic_call.ets"
                         }
@@ -518,12 +518,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 12,
                                         "program": "dynamic_call.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 13,
                                         "program": "dynamic_call.ets"
                                       }
@@ -535,12 +535,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 14,
                                         "program": "dynamic_call.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 18,
                                         "program": "dynamic_call.ets"
                                       }
@@ -550,12 +550,12 @@
                                   "optional": false,
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 12,
                                       "program": "dynamic_call.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 18,
                                       "program": "dynamic_call.ets"
                                     }
@@ -565,12 +565,12 @@
                                 "optional": false,
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 12,
                                     "program": "dynamic_call.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 20,
                                     "program": "dynamic_call.ets"
                                   }
@@ -582,12 +582,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 21,
                                     "program": "dynamic_call.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 29,
                                     "program": "dynamic_call.ets"
                                   }
@@ -597,12 +597,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 12,
                                   "program": "dynamic_call.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 29,
                                   "program": "dynamic_call.ets"
                                 }
@@ -614,12 +614,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 30,
                                   "program": "dynamic_call.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 33,
                                   "program": "dynamic_call.ets"
                                 }
@@ -629,12 +629,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 12,
                                 "program": "dynamic_call.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 33,
                                 "program": "dynamic_call.ets"
                               }
@@ -646,12 +646,12 @@
                               "value": 5,
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 34,
                                   "program": "dynamic_call.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 35,
                                   "program": "dynamic_call.ets"
                                 }
@@ -661,12 +661,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 12,
                               "program": "dynamic_call.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 36,
                               "program": "dynamic_call.ets"
                             }
@@ -676,12 +676,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 40,
                               "program": "dynamic_call.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 43,
                               "program": "dynamic_call.ets"
                             }
@@ -689,12 +689,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 12,
                             "program": "dynamic_call.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 36,
                             "program": "dynamic_call.ets"
                           }
@@ -702,12 +702,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "dynamic_call.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 44,
                           "program": "dynamic_call.ets"
                         }
@@ -716,12 +716,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 21,
                       "program": "dynamic_call.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 2,
                       "program": "dynamic_call.ets"
                     }
@@ -729,12 +729,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "dynamic_call.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 2,
                     "program": "dynamic_call.ets"
                   }
@@ -742,12 +742,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "dynamic_call.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 2,
                   "program": "dynamic_call.ets"
                 }
@@ -757,12 +757,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "dynamic_call.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 2,
                 "program": "dynamic_call.ets"
               }
@@ -2428,7 +2428,7 @@
       "program": "dynamic_call.ets"
     },
     "end": {
-      "line": 26,
+      "line": 27,
       "column": 1,
       "program": "dynamic_call.ets"
     }

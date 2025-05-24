@@ -10,12 +10,12 @@
           "value": "./key",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 21,
               "program": "index.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 28,
               "program": "index.ets"
             }
@@ -30,12 +30,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "index.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "index.ets"
                 }
@@ -47,12 +47,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "index.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "index.ets"
                 }
@@ -60,12 +60,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "index.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 14,
                 "program": "index.ets"
               }
@@ -74,12 +74,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 8,
             "program": "index.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 29,
             "program": "index.ets"
           }
@@ -107,12 +107,12 @@
           "value": "./type",
           "loc": {
             "start": {
-              "line": 17,
+              "line": 18,
               "column": 21,
               "program": "index.ets"
             },
             "end": {
-              "line": 17,
+              "line": 18,
               "column": 29,
               "program": "index.ets"
             }
@@ -127,12 +127,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "index.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 14,
                   "program": "index.ets"
                 }
@@ -144,12 +144,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "index.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 14,
                   "program": "index.ets"
                 }
@@ -157,12 +157,12 @@
             },
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 9,
                 "program": "index.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 14,
                 "program": "index.ets"
               }
@@ -171,12 +171,12 @@
         ],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 8,
             "program": "index.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 30,
             "program": "index.ets"
           }
@@ -465,7 +465,7 @@
       "program": "index.ets"
     },
     "end": {
-      "line": 18,
+      "line": 19,
       "column": 1,
       "program": "index.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,4 +17,4 @@
 let x: int[] = [1,2,3]
 let y: int = x [0
 
-/* @@? 20:1 Error SyntaxError: Unexpected token, expected ']'.  */
+/* @@? 21:1 Error SyntaxError: Unexpected token, expected ']'.  */

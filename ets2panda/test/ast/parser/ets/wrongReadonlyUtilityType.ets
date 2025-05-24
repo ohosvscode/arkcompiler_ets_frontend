@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ class A {
 
 let a: readonly<A> = new A();
 
-/* @@? 21:16 Error SyntaxError: Invalid Type. */
-/* @@? 21:20 Error SyntaxError: Readonly<T> utility type expected but readonly<T> found. */
+/* @@? 22:16 Error SyntaxError: Invalid Type. */
+/* @@? 22:20 Error SyntaxError: Readonly<T> utility type expected but readonly<T> found. */

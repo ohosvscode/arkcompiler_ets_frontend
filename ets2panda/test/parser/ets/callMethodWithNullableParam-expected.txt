@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "callMethodWithNullableParam.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "callMethodWithNullableParam.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "callMethodWithNullableParam.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "callMethodWithNullableParam.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "callMethodWithNullableParam.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 8,
                       "program": "callMethodWithNullableParam.ets"
                     }
@@ -88,12 +88,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 13,
                                 "program": "callMethodWithNullableParam.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 14,
                                 "program": "callMethodWithNullableParam.ets"
                               }
@@ -101,12 +101,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 13,
                               "program": "callMethodWithNullableParam.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 15,
                               "program": "callMethodWithNullableParam.ets"
                             }
@@ -114,12 +114,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 13,
                             "program": "callMethodWithNullableParam.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 15,
                             "program": "callMethodWithNullableParam.ets"
                           }
@@ -128,12 +128,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 9,
                           "program": "callMethodWithNullableParam.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 15,
                           "program": "callMethodWithNullableParam.ets"
                         }
@@ -141,12 +141,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 9,
                         "program": "callMethodWithNullableParam.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 15,
                         "program": "callMethodWithNullableParam.ets"
                       }
@@ -157,12 +157,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 18,
                       "program": "callMethodWithNullableParam.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 22,
                       "program": "callMethodWithNullableParam.ets"
                     }
@@ -173,12 +173,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 23,
                       "program": "callMethodWithNullableParam.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 25,
                       "program": "callMethodWithNullableParam.ets"
                     }
@@ -186,12 +186,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 8,
                     "program": "callMethodWithNullableParam.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 25,
                     "program": "callMethodWithNullableParam.ets"
                   }
@@ -199,12 +199,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "callMethodWithNullableParam.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 25,
                   "program": "callMethodWithNullableParam.ets"
                 }
@@ -214,12 +214,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "callMethodWithNullableParam.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 25,
                 "program": "callMethodWithNullableParam.ets"
               }
@@ -233,12 +233,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "callMethodWithNullableParam.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "callMethodWithNullableParam.ets"
                 }
@@ -258,12 +258,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "callMethodWithNullableParam.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "callMethodWithNullableParam.ets"
                     }
@@ -278,12 +278,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "callMethodWithNullableParam.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "callMethodWithNullableParam.ets"
                     }
@@ -291,12 +291,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "callMethodWithNullableParam.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "callMethodWithNullableParam.ets"
                   }
@@ -304,12 +304,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "callMethodWithNullableParam.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "callMethodWithNullableParam.ets"
                 }
@@ -333,12 +333,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "callMethodWithNullableParam.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 9,
             "program": "callMethodWithNullableParam.ets"
           }
@@ -346,12 +346,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "callMethodWithNullableParam.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 9,
           "program": "callMethodWithNullableParam.ets"
         }
@@ -494,12 +494,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "callMethodWithNullableParam.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 14,
                   "program": "callMethodWithNullableParam.ets"
                 }
@@ -520,12 +520,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "callMethodWithNullableParam.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 14,
                       "program": "callMethodWithNullableParam.ets"
                     }
@@ -539,12 +539,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 18,
                       "program": "callMethodWithNullableParam.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 22,
                       "program": "callMethodWithNullableParam.ets"
                     }
@@ -574,12 +574,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 14,
                                           "program": "callMethodWithNullableParam.ets"
                                         },
                                         "end": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 15,
                                           "program": "callMethodWithNullableParam.ets"
                                         }
@@ -587,12 +587,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 14,
                                         "program": "callMethodWithNullableParam.ets"
                                       },
                                       "end": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 17,
                                         "program": "callMethodWithNullableParam.ets"
                                       }
@@ -600,12 +600,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 14,
                                       "program": "callMethodWithNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 17,
                                       "program": "callMethodWithNullableParam.ets"
                                     }
@@ -615,12 +615,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 18,
                                       "program": "callMethodWithNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 22,
                                       "program": "callMethodWithNullableParam.ets"
                                     }
@@ -629,12 +629,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 14,
                                   "program": "callMethodWithNullableParam.ets"
                                 },
                                 "end": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 22,
                                   "program": "callMethodWithNullableParam.ets"
                                 }
@@ -643,12 +643,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 9,
                                 "program": "callMethodWithNullableParam.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 11,
                                 "program": "callMethodWithNullableParam.ets"
                               }
@@ -666,12 +666,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 29,
                                       "program": "callMethodWithNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 30,
                                       "program": "callMethodWithNullableParam.ets"
                                     }
@@ -679,12 +679,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 29,
                                     "program": "callMethodWithNullableParam.ets"
                                   },
                                   "end": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 31,
                                     "program": "callMethodWithNullableParam.ets"
                                   }
@@ -692,12 +692,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 29,
                                   "program": "callMethodWithNullableParam.ets"
                                 },
                                 "end": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 31,
                                   "program": "callMethodWithNullableParam.ets"
                                 }
@@ -706,12 +706,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 25,
                                 "program": "callMethodWithNullableParam.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 33,
                                 "program": "callMethodWithNullableParam.ets"
                               }
@@ -719,12 +719,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 9,
                               "program": "callMethodWithNullableParam.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 33,
                               "program": "callMethodWithNullableParam.ets"
                             }
@@ -734,12 +734,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 5,
                           "program": "callMethodWithNullableParam.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 33,
                           "program": "callMethodWithNullableParam.ets"
                         }
@@ -763,12 +763,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 9,
                                       "program": "callMethodWithNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 10,
                                       "program": "callMethodWithNullableParam.ets"
                                     }
@@ -776,12 +776,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 9,
                                     "program": "callMethodWithNullableParam.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 11,
                                     "program": "callMethodWithNullableParam.ets"
                                   }
@@ -789,12 +789,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 9,
                                   "program": "callMethodWithNullableParam.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 11,
                                   "program": "callMethodWithNullableParam.ets"
                                 }
@@ -803,12 +803,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 5,
                                 "program": "callMethodWithNullableParam.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "callMethodWithNullableParam.ets"
                               }
@@ -820,12 +820,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "callMethodWithNullableParam.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 16,
                                 "program": "callMethodWithNullableParam.ets"
                               }
@@ -835,12 +835,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 5,
                               "program": "callMethodWithNullableParam.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 16,
                               "program": "callMethodWithNullableParam.ets"
                             }
@@ -853,12 +853,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 17,
                                 "program": "callMethodWithNullableParam.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 19,
                                 "program": "callMethodWithNullableParam.ets"
                               }
@@ -868,12 +868,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 5,
                             "program": "callMethodWithNullableParam.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 20,
                             "program": "callMethodWithNullableParam.ets"
                           }
@@ -881,12 +881,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "callMethodWithNullableParam.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 21,
                           "program": "callMethodWithNullableParam.ets"
                         }
@@ -895,12 +895,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 23,
                       "program": "callMethodWithNullableParam.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 2,
                       "program": "callMethodWithNullableParam.ets"
                     }
@@ -908,12 +908,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "callMethodWithNullableParam.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 2,
                     "program": "callMethodWithNullableParam.ets"
                   }
@@ -921,12 +921,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "callMethodWithNullableParam.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 2,
                   "program": "callMethodWithNullableParam.ets"
                 }
@@ -936,12 +936,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 1,
                 "program": "callMethodWithNullableParam.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 2,
                 "program": "callMethodWithNullableParam.ets"
               }
@@ -982,7 +982,7 @@
       "program": "callMethodWithNullableParam.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "callMethodWithNullableParam.ets"
     }

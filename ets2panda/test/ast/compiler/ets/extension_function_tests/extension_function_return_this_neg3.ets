@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,4 +22,4 @@ function f1(this : B<int>): B</* @@ label*/this> | A {
 }
 
 /* @@@ label Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 20:12 Error TypeError: Type 'B<Int>' is not compatible with the enclosing method's return type 'B<ETSGLOBAL>|A' */
+/* @@? 21:12 Error TypeError: Type 'B<Int>' is not compatible with the enclosing method's return type 'B<ETSGLOBAL>|A' */

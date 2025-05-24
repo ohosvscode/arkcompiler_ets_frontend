@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,8 +23,8 @@ function main(): void {
 /* @@@ label1 Error SyntaxError: Expected ';', got 'identification literal'. */
 /* @@@ label1 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
 /* @@@ label2 Error SyntaxError: Unexpected token, expected ';'. */
-/* @@? 17:69 Error TypeError: need to specify target type for class composite */
-/* @@? 18:30 Error SyntaxError: Unexpected token, expected ':'. */
-/* @@? 20:15 Error SyntaxError: Expected ')', got '}'. */
-/* @@? 20:15 Error SyntaxError: Unexpected token '}'. */
-/* @@? 30:1 Error SyntaxError: Expected '}', got 'end of stream'. */
+/* @@? 18:69 Error TypeError: need to specify target type for class composite */
+/* @@? 19:30 Error SyntaxError: Unexpected token, expected ':'. */
+/* @@? 21:15 Error SyntaxError: Expected ')', got '}'. */
+/* @@? 21:15 Error SyntaxError: Unexpected token '}'. */
+/* @@? 31:1 Error SyntaxError: Expected '}', got 'end of stream'. */

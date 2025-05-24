@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,11 +16,11 @@
  
 class URIError extends WebAssembly {WebAssembly : WeakMap [-6]}
 
-/* @@? 1:3 Error TypeError: Class 'URIError' is already defined. */
-/* @@? 16:24 Error TypeError: Cannot find type 'WebAssembly'. */
-/* @@? 16:24 Error TypeError: The super type of 'URIError' class is not extensible. */
-/* @@? 16:60 Error SyntaxError: Unexpected token, expected ']'. */
-/* @@? 16:60 Error SyntaxError: Identifier expected. */
-/* @@? 16:60 Error SyntaxError: Unexpected token ']'. */
-/* @@? 16:61 Error SyntaxError: Unexpected token '6'. */
-/* @@? 16:62 Error SyntaxError: Unexpected token ']'. */
+/* @@? 1:13 Error TypeError: Class 'URIError' is already defined. */
+/* @@? 17:24 Error TypeError: Cannot find type 'WebAssembly'. */
+/* @@? 17:24 Error TypeError: The super type of 'URIError' class is not extensible. */
+/* @@? 17:60 Error SyntaxError: Unexpected token, expected ']'. */
+/* @@? 17:60 Error SyntaxError: Identifier expected. */
+/* @@? 17:60 Error SyntaxError: Unexpected token ']'. */
+/* @@? 17:61 Error SyntaxError: Unexpected token '6'. */
+/* @@? 17:62 Error SyntaxError: Unexpected token ']'. */

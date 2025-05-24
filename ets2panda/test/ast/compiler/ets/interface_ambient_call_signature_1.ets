@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +17,7 @@
   declare interface A {
       (arg :string) string
   }
-/* @@? 17:7 Error TypeError: Native and Declare methods should have explicit return type. */
-/* @@? 17:21 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:21 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 18:3 Error SyntaxError: Identifier expected. */
+/* @@? 18:7 Error TypeError: Native and Declare methods should have explicit return type. */
+/* @@? 18:21 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 18:21 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 19:3 Error SyntaxError: Identifier expected. */

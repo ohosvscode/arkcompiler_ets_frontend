@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ function main(): void {
     let non_throwing: () => void = foo;
 }
 
-/* @@? 19:36 Error TypeError: Type '() => void throws' cannot be assigned to type '() => void'  */
+/* @@? 20:36 Error TypeError: Type '() => void throws' cannot be assigned to type '() => void'  */
 

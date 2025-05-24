@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ import * as all from "import_tests/packages/var-duplication";
 
 // Throw error: "a" is defined twice in this package.
 
-/* @@? subpackage_module_2.ets:19:12 Error TypeError: Variable 'a' has already been declared.  */
+/* @@? subpackage_module_2.ets:20:12 Error TypeError: Variable 'a' has already been declared.  */

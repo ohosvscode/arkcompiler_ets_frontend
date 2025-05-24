@@ -8,12 +8,12 @@
         "value": "./check_exported_3",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 19,
             "program": "import_function_overload.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 39,
             "program": "import_function_overload.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "import_function_overload.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 12,
                 "program": "import_function_overload.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "import_function_overload.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 12,
                 "program": "import_function_overload.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 9,
               "program": "import_function_overload.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 12,
               "program": "import_function_overload.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "import_function_overload.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 40,
           "program": "import_function_overload.ets"
         }
@@ -220,12 +220,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "import_function_overload.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "import_function_overload.ets"
                 }
@@ -246,12 +246,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "import_function_overload.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "import_function_overload.ets"
                     }
@@ -270,12 +270,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 17,
                             "program": "import_function_overload.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 20,
                             "program": "import_function_overload.ets"
                           }
@@ -284,12 +284,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 14,
                           "program": "import_function_overload.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 20,
                           "program": "import_function_overload.ets"
                         }
@@ -297,12 +297,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 14,
                         "program": "import_function_overload.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 20,
                         "program": "import_function_overload.ets"
                       }
@@ -313,12 +313,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "import_function_overload.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 26,
                       "program": "import_function_overload.ets"
                     }
@@ -335,12 +335,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 12,
                             "program": "import_function_overload.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 13,
                             "program": "import_function_overload.ets"
                           }
@@ -348,12 +348,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "import_function_overload.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 14,
                           "program": "import_function_overload.ets"
                         }
@@ -362,12 +362,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 27,
                       "program": "import_function_overload.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "import_function_overload.ets"
                     }
@@ -375,12 +375,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "import_function_overload.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "import_function_overload.ets"
                   }
@@ -388,12 +388,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "import_function_overload.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "import_function_overload.ets"
                 }
@@ -403,12 +403,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "import_function_overload.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "import_function_overload.ets"
               }
@@ -422,12 +422,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "import_function_overload.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 14,
                   "program": "import_function_overload.ets"
                 }
@@ -448,12 +448,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "import_function_overload.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 14,
                       "program": "import_function_overload.ets"
                     }
@@ -478,12 +478,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 12,
                                   "program": "import_function_overload.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 15,
                                   "program": "import_function_overload.ets"
                                 }
@@ -492,12 +492,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "import_function_overload.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 10,
                                 "program": "import_function_overload.ets"
                               }
@@ -511,12 +511,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 18,
                                   "program": "import_function_overload.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 21,
                                   "program": "import_function_overload.ets"
                                 }
@@ -526,12 +526,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 18,
                                 "program": "import_function_overload.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 23,
                                 "program": "import_function_overload.ets"
                               }
@@ -539,12 +539,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "import_function_overload.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 23,
                               "program": "import_function_overload.ets"
                             }
@@ -554,12 +554,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "import_function_overload.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 24,
                           "program": "import_function_overload.ets"
                         }
@@ -577,12 +577,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 12,
                                   "program": "import_function_overload.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 15,
                                   "program": "import_function_overload.ets"
                                 }
@@ -591,12 +591,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "import_function_overload.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 10,
                                 "program": "import_function_overload.ets"
                               }
@@ -610,12 +610,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 18,
                                   "program": "import_function_overload.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 21,
                                   "program": "import_function_overload.ets"
                                 }
@@ -627,12 +627,12 @@
                                 "value": 1,
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 22,
                                     "program": "import_function_overload.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 23,
                                     "program": "import_function_overload.ets"
                                   }
@@ -642,12 +642,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 18,
                                 "program": "import_function_overload.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 24,
                                 "program": "import_function_overload.ets"
                               }
@@ -655,12 +655,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "import_function_overload.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 24,
                               "program": "import_function_overload.ets"
                             }
@@ -670,12 +670,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "import_function_overload.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 25,
                           "program": "import_function_overload.ets"
                         }
@@ -684,12 +684,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 17,
                       "program": "import_function_overload.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 2,
                       "program": "import_function_overload.ets"
                     }
@@ -697,12 +697,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "import_function_overload.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 2,
                     "program": "import_function_overload.ets"
                   }
@@ -710,12 +710,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "import_function_overload.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 2,
                   "program": "import_function_overload.ets"
                 }
@@ -725,12 +725,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "import_function_overload.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 2,
                 "program": "import_function_overload.ets"
               }
@@ -771,7 +771,7 @@
       "program": "import_function_overload.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 2,
       "program": "import_function_overload.ets"
     }

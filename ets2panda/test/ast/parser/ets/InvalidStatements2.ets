@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -50,15 +51,15 @@ function g(x: int): int {
 }
 
 
-/* @@? 16:10 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 20:10 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 20:27 Error TypeError: struct B is not extensible. */
-/* @@? 30:17 Error SyntaxError: Label already declared. */
-/* @@? 40:1 Error SyntaxError: return keyword should be used in function body. */
-/* @@? 40:8 Error TypeError: All return statements in the function should be empty or have a value. */
-/* @@? 43:12 Error SyntaxError: Expected '(', got 'identification literal'. */
-/* @@? 44:9 Error SyntaxError: Expected ')', got 'case'. */
-/* @@? 44:9 Error SyntaxError: Expected '{', got 'case'. */
-/* @@? 46:15 Error SyntaxError: Unexpected token ':'. */
-/* @@? 46:17 Error SyntaxError: Unexpected token 'return'. */
-/* @@? 48:9 Error SyntaxError: Multiple default clauses. */
+/* @@? 17:10 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
+/* @@? 21:10 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
+/* @@? 21:27 Error TypeError: struct B is not extensible. */
+/* @@? 31:17 Error SyntaxError: Label already declared. */
+/* @@? 41:1 Error SyntaxError: return keyword should be used in function body. */
+/* @@? 41:8 Error TypeError: All return statements in the function should be empty or have a value. */
+/* @@? 44:12 Error SyntaxError: Expected '(', got 'identification literal'. */
+/* @@? 45:9 Error SyntaxError: Expected ')', got 'case'. */
+/* @@? 45:9 Error SyntaxError: Expected '{', got 'case'. */
+/* @@? 47:15 Error SyntaxError: Unexpected token ':'. */
+/* @@? 47:17 Error SyntaxError: Unexpected token 'return'. */
+/* @@? 49:9 Error SyntaxError: Multiple default clauses. */

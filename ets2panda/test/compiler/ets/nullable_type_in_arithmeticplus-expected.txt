@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "nullable_type_in_arithmeticplus.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 15,
                   "program": "nullable_type_in_arithmeticplus.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 11,
                       "program": "nullable_type_in_arithmeticplus.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 15,
                       "program": "nullable_type_in_arithmeticplus.ets"
                     }
@@ -203,12 +203,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 12,
                                           "program": "nullable_type_in_arithmeticplus.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 15,
                                           "program": "nullable_type_in_arithmeticplus.ets"
                                         }
@@ -216,12 +216,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 12,
                                         "program": "nullable_type_in_arithmeticplus.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 16,
                                         "program": "nullable_type_in_arithmeticplus.ets"
                                       }
@@ -229,12 +229,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 12,
                                       "program": "nullable_type_in_arithmeticplus.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 16,
                                       "program": "nullable_type_in_arithmeticplus.ets"
                                     }
@@ -244,12 +244,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 16,
                                       "program": "nullable_type_in_arithmeticplus.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 20,
                                       "program": "nullable_type_in_arithmeticplus.ets"
                                     }
@@ -258,12 +258,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 12,
                                   "program": "nullable_type_in_arithmeticplus.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 20,
                                   "program": "nullable_type_in_arithmeticplus.ets"
                                 }
@@ -272,12 +272,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               }
@@ -288,12 +288,12 @@
                             "value": 0,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 23,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 24,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               }
@@ -301,12 +301,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "nullable_type_in_arithmeticplus.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 24,
                               "program": "nullable_type_in_arithmeticplus.ets"
                             }
@@ -316,12 +316,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "nullable_type_in_arithmeticplus.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 25,
                           "program": "nullable_type_in_arithmeticplus.ets"
                         }
@@ -348,12 +348,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 12,
                                           "program": "nullable_type_in_arithmeticplus.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 18,
                                           "program": "nullable_type_in_arithmeticplus.ets"
                                         }
@@ -361,12 +361,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 12,
                                         "program": "nullable_type_in_arithmeticplus.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 19,
                                         "program": "nullable_type_in_arithmeticplus.ets"
                                       }
@@ -374,12 +374,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 12,
                                       "program": "nullable_type_in_arithmeticplus.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 19,
                                       "program": "nullable_type_in_arithmeticplus.ets"
                                     }
@@ -389,12 +389,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 19,
                                       "program": "nullable_type_in_arithmeticplus.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 23,
                                       "program": "nullable_type_in_arithmeticplus.ets"
                                     }
@@ -403,12 +403,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 12,
                                   "program": "nullable_type_in_arithmeticplus.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 23,
                                   "program": "nullable_type_in_arithmeticplus.ets"
                                 }
@@ -417,12 +417,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 9,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 10,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               }
@@ -433,12 +433,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 26,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 29,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               }
@@ -446,12 +446,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "nullable_type_in_arithmeticplus.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 29,
                               "program": "nullable_type_in_arithmeticplus.ets"
                             }
@@ -461,12 +461,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "nullable_type_in_arithmeticplus.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 30,
                           "program": "nullable_type_in_arithmeticplus.ets"
                         }
@@ -483,12 +483,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 15,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               }
@@ -503,12 +503,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 18,
                                   "program": "nullable_type_in_arithmeticplus.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 19,
                                   "program": "nullable_type_in_arithmeticplus.ets"
                                 }
@@ -520,12 +520,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 22,
                                   "program": "nullable_type_in_arithmeticplus.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 23,
                                   "program": "nullable_type_in_arithmeticplus.ets"
                                 }
@@ -533,12 +533,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 18,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 23,
                                 "program": "nullable_type_in_arithmeticplus.ets"
                               }
@@ -546,12 +546,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "nullable_type_in_arithmeticplus.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 23,
                               "program": "nullable_type_in_arithmeticplus.ets"
                             }
@@ -561,12 +561,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "nullable_type_in_arithmeticplus.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 24,
                           "program": "nullable_type_in_arithmeticplus.ets"
                         }
@@ -575,12 +575,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "nullable_type_in_arithmeticplus.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "nullable_type_in_arithmeticplus.ets"
                     }
@@ -588,12 +588,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 11,
                     "program": "nullable_type_in_arithmeticplus.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "nullable_type_in_arithmeticplus.ets"
                   }
@@ -601,12 +601,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "nullable_type_in_arithmeticplus.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "nullable_type_in_arithmeticplus.ets"
                 }
@@ -616,12 +616,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 2,
                 "program": "nullable_type_in_arithmeticplus.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "nullable_type_in_arithmeticplus.ets"
               }
@@ -662,7 +662,7 @@
       "program": "nullable_type_in_arithmeticplus.ets"
     },
     "end": {
-      "line": 21,
+      "line": 22,
       "column": 1,
       "program": "nullable_type_in_arithmeticplus.ets"
     }

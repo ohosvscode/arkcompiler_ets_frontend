@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,5 +16,5 @@
 
 console.log(Object)
 
-/* @@? 16:13 Error TypeError: Class or interface 'Object' cannot be used as object  */
-/* @@? 16:13 Error TypeError: Class name can't be the argument of function or method.  */
+/* @@? 17:13 Error TypeError: Class or interface 'Object' cannot be used as object  */
+/* @@? 17:13 Error TypeError: Class name can't be the argument of function or method.  */

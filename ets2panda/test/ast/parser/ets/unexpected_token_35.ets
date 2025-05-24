@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,9 +26,9 @@ let sector: float
   };
 }
 
-/* @@? 20:12 Error TypeError: Target type for class composite needs to be an object type, found 'float' */
-/* @@? 23:19 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? 23:20 Error SyntaxError: Unexpected token. */
-/* @@? 23:21 Error SyntaxError: Unexpected token ','. */
-/* @@? 24:16 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 26:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 21:12 Error TypeError: Target type for class composite needs to be an object type, found 'float' */
+/* @@? 24:19 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 24:20 Error SyntaxError: Unexpected token. */
+/* @@? 24:21 Error SyntaxError: Unexpected token ','. */
+/* @@? 25:16 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 27:1 Error SyntaxError: Unexpected token '}'. */

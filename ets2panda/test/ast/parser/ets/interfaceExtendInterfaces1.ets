@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,4 +29,4 @@ interface B {
 interface C extends A, B {
 }
 
-/* @@? 28:1 Error TypeError: Method 'foo' is declared in A and B interfaces.  */
+/* @@? 29:1 Error TypeError: Method 'foo' is declared in A and B interfaces.  */

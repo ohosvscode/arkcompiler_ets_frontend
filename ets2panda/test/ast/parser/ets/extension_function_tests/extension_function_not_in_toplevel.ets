@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,6 +28,6 @@ function main() {
     fruit.price();
 }
 
-/* @@? 20:5 Error SyntaxError: Nested functions are not allowed. */
-/* @@? 20:20 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
-/* @@? 27:11 Error TypeError: Property 'price' does not exist on type 'Fruit' */
+/* @@? 21:5 Error SyntaxError: Nested functions are not allowed. */
+/* @@? 21:20 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
+/* @@? 28:11 Error TypeError: Property 'price' does not exist on type 'Fruit' */

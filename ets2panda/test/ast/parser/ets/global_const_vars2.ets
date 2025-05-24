@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ const date: Date/* @@ label */;
 
 function main(): void {}
 
-/* @@? 16:10 Error TypeError: Missing initializer in const declaration  */
+/* @@? 17:10 Error TypeError: Missing initializer in const declaration  */

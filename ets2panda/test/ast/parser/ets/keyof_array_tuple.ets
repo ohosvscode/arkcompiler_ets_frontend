@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,9 +34,9 @@ function main():void{
   let x6:Array<"abcd"|keyofA|number|A> = /* @@ label6 */new Array<"abcd"|keyofA|number|A>("abcd","other field","foo",123,a);
 }
 
-/* @@? 26:62 Error TypeError: Array element at index 1 with type '"field2"' is not compatible with the target array element type '"abcd"|Double|A|"foo"|"field1"' */
-/* @@? 27:62 Error TypeError: Array element at index 1 with type '"other field"' is not compatible with the target array element type '"abcd"|Double|A|"foo"|"field1"' */
-/* @@? 29:60 Error TypeError: Array initializer's type is not assignable to tuple type at index: 1 */
+/* @@? 27:62 Error TypeError: Array element at index 1 with type '"field2"' is not compatible with the target array element type '"abcd"|Double|A|"foo"|"field1"' */
+/* @@? 28:62 Error TypeError: Array element at index 1 with type '"other field"' is not compatible with the target array element type '"abcd"|Double|A|"foo"|"field1"' */
 /* @@? 30:60 Error TypeError: Array initializer's type is not assignable to tuple type at index: 1 */
-/* @@? 32:57 Error TypeError: No matching construct signature for escompat.Array("abcd", "field2", "foo", int, A) */
-/* @@? 33:57 Error TypeError: No matching construct signature for escompat.Array("abcd", "other field", "foo", int, A) */
+/* @@? 31:60 Error TypeError: Array initializer's type is not assignable to tuple type at index: 1 */
+/* @@? 33:57 Error TypeError: No matching construct signature for escompat.Array("abcd", "field2", "foo", int, A) */
+/* @@? 34:57 Error TypeError: No matching construct signature for escompat.Array("abcd", "other field", "foo", int, A) */

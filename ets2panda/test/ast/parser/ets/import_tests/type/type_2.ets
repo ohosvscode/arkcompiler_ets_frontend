@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ export class A {}
 
 export type {A as AA};
 
-/* @@? 18:19 Error SyntaxError: Cannot export 'A', it was already exported. */
+/* @@? 19:19 Error SyntaxError: Cannot export 'A', it was already exported. */

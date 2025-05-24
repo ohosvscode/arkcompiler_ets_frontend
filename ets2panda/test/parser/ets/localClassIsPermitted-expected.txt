@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "localClassIsPermitted.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 12,
               "program": "localClassIsPermitted.ets"
             }
@@ -63,12 +63,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 15,
                               "program": "localClassIsPermitted.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 20,
                               "program": "localClassIsPermitted.ets"
                             }
@@ -85,12 +85,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 22,
                                   "program": "localClassIsPermitted.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 22,
                                   "program": "localClassIsPermitted.ets"
                                 }
@@ -110,12 +110,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 22,
                                       "program": "localClassIsPermitted.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 22,
                                       "program": "localClassIsPermitted.ets"
                                     }
@@ -130,12 +130,12 @@
                                   "statements": [],
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 22,
                                       "program": "localClassIsPermitted.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 22,
                                       "program": "localClassIsPermitted.ets"
                                     }
@@ -143,12 +143,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 22,
                                     "program": "localClassIsPermitted.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 22,
                                     "program": "localClassIsPermitted.ets"
                                   }
@@ -156,12 +156,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 22,
                                   "program": "localClassIsPermitted.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 22,
                                   "program": "localClassIsPermitted.ets"
                                 }
@@ -185,12 +185,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 21,
                             "program": "localClassIsPermitted.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 6,
                             "program": "localClassIsPermitted.ets"
                           }
@@ -198,12 +198,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "localClassIsPermitted.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 6,
                           "program": "localClassIsPermitted.ets"
                         }
@@ -251,12 +251,12 @@
             },
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 5,
                 "program": "localClassIsPermitted.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 6,
                 "program": "localClassIsPermitted.ets"
               }
@@ -270,12 +270,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "localClassIsPermitted.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "localClassIsPermitted.ets"
                 }
@@ -295,12 +295,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "localClassIsPermitted.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "localClassIsPermitted.ets"
                     }
@@ -315,12 +315,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "localClassIsPermitted.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "localClassIsPermitted.ets"
                     }
@@ -328,12 +328,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 14,
                     "program": "localClassIsPermitted.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 14,
                     "program": "localClassIsPermitted.ets"
                   }
@@ -341,12 +341,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "localClassIsPermitted.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "localClassIsPermitted.ets"
                 }
@@ -370,12 +370,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 13,
             "program": "localClassIsPermitted.ets"
           },
           "end": {
-            "line": 23,
+            "line": 24,
             "column": 1,
             "program": "localClassIsPermitted.ets"
           }
@@ -383,12 +383,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "localClassIsPermitted.ets"
         },
         "end": {
-          "line": 23,
+          "line": 24,
           "column": 1,
           "program": "localClassIsPermitted.ets"
         }
@@ -664,7 +664,7 @@
       "program": "localClassIsPermitted.ets"
     },
     "end": {
-      "line": 23,
+      "line": 24,
       "column": 1,
       "program": "localClassIsPermitted.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,7 +25,7 @@ function main() : void {
     let x2 = 1, y2 = 2
 }
 
-/* @@? 19:1 Error TypeError: Annotation missing '@' symbol before annotation name.  */
-/* @@? 19:1 Error TypeError: This expression is not callable.  */
-/* @@? 23:5 Error TypeError: Annotation missing '@' symbol before annotation name.  */
-/* @@? 23:5 Error TypeError: This expression is not callable.  */
+/* @@? 20:1 Error TypeError: Annotation missing '@' symbol before annotation name.  */
+/* @@? 20:1 Error TypeError: This expression is not callable.  */
+/* @@? 24:5 Error TypeError: Annotation missing '@' symbol before annotation name.  */
+/* @@? 24:5 Error TypeError: This expression is not callable.  */

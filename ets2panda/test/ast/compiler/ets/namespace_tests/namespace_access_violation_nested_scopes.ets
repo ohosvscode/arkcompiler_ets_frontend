@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -50,14 +51,14 @@ class C{}
 OuterSpace.InnerSpace.privateVariable = 456; // CTE
 
 
-/* @@? 45:16 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 45:27 Error TypeError: 'innerClass' is not exported in 'InnerSpace'  */
-/* @@? 40:27 Error TypeError: 'privateVariable' is not exported in 'InnerSpace'  */
-/* @@? 50:12 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 50:23 Error TypeError: 'privateVariable' is not exported in 'InnerSpace'  */
-/* @@? 43:31 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 43:42 Error TypeError: 'myInterface' is not exported in 'InnerSpace'  */
-/* @@? 47:13 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 47:24 Error TypeError: 'Anno' is not exported in 'InnerSpace'  */
-/* @@? 47:40 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
-/* @@? 47:51 Error TypeError: 'Color' is not exported in 'InnerSpace'  */
+/* @@? 46:16 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 46:27 Error TypeError: 'innerClass' is not exported in 'InnerSpace'  */
+/* @@? 41:27 Error TypeError: 'privateVariable' is not exported in 'InnerSpace'  */
+/* @@? 51:12 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 51:23 Error TypeError: 'privateVariable' is not exported in 'InnerSpace'  */
+/* @@? 44:31 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 44:42 Error TypeError: 'myInterface' is not exported in 'InnerSpace'  */
+/* @@? 48:13 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 48:24 Error TypeError: 'Anno' is not exported in 'InnerSpace'  */
+/* @@? 48:40 Error TypeError: 'InnerSpace' is not exported in 'OuterSpace'  */
+/* @@? 48:51 Error TypeError: 'Color' is not exported in 'InnerSpace'  */

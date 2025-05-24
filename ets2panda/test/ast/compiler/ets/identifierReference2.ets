@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,4 +16,4 @@
 
 let a:(a: int, b: int) => void = max;
 
-/* @@? 16:34 Error TypeError: Overloaded method is used as value  */
+/* @@? 17:34 Error TypeError: Overloaded method is used as value  */

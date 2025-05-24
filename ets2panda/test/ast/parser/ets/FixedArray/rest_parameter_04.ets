@@ -1,3 +1,4 @@
+"use static"
 /*
 * Copyright (c) 2025 Huawei Device Co., Ltd.
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +18,7 @@ function hehe(...items: FixedArray<number>/* @@ label */: void /* @@ label1 */{
     console.log("aaaaaaaa")
 }
 
-/* @@? 16:10 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 17:10 Error TypeError: Only abstract or native methods can't have body. */
 /* @@@ label Error SyntaxError: Rest parameter must be the last formal parameter. */
-/* @@? 16:59 Error SyntaxError: Unexpected token 'void'. */
+/* @@? 17:59 Error SyntaxError: Unexpected token 'void'. */
 /* @@@ label1 Error SyntaxError: Unexpected token '{'. */

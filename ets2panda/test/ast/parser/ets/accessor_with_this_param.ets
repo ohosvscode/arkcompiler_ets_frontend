@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,8 +34,8 @@ class B {
     }
 }
 
-/* @@? 18:11 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
-/* @@? 21:5 Error SyntaxError: Getter must not have formal parameters. */
-/* @@? 21:11 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
-/* @@? 24:1 Error SyntaxError: Setter must have exactly one formal parameter. */
-/* @@? 31:11 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
+/* @@? 19:11 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
+/* @@? 22:5 Error SyntaxError: Getter must not have formal parameters. */
+/* @@? 22:11 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
+/* @@? 25:1 Error SyntaxError: Setter must have exactly one formal parameter. */
+/* @@? 32:11 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */

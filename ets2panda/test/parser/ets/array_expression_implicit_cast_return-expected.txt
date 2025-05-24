@@ -244,12 +244,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "array_expression_implicit_cast_return.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "array_expression_implicit_cast_return.ets"
                 }
@@ -270,12 +270,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "array_expression_implicit_cast_return.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "array_expression_implicit_cast_return.ets"
                     }
@@ -301,7 +301,7 @@
                         },
                         "end": {
                           "line": 1,
-                          "column": 3,
+                          "column": 6,
                           "program": "array_expression_implicit_cast_return.ets"
                         }
                       }
@@ -320,12 +320,12 @@
                               "loc": {
                                 "start": {
                                   "line": 1,
-                                  "column": 3,
+                                  "column": 7,
                                   "program": "array_expression_implicit_cast_return.ets"
                                 },
                                 "end": {
                                   "line": 1,
-                                  "column": 3,
+                                  "column": 13,
                                   "program": "array_expression_implicit_cast_return.ets"
                                 }
                               }
@@ -333,12 +333,12 @@
                             "loc": {
                               "start": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 7,
                                 "program": "array_expression_implicit_cast_return.ets"
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 13,
                                 "program": "array_expression_implicit_cast_return.ets"
                               }
                             }
@@ -346,12 +346,12 @@
                           "loc": {
                             "start": {
                               "line": 1,
-                              "column": 3,
+                              "column": 7,
                               "program": "array_expression_implicit_cast_return.ets"
                             },
                             "end": {
                               "line": 1,
-                              "column": 3,
+                              "column": 13,
                               "program": "array_expression_implicit_cast_return.ets"
                             }
                           }
@@ -360,12 +360,12 @@
                       "loc": {
                         "start": {
                           "line": 1,
-                          "column": 3,
+                          "column": 6,
                           "program": "array_expression_implicit_cast_return.ets"
                         },
                         "end": {
                           "line": 1,
-                          "column": 3,
+                          "column": 13,
                           "program": "array_expression_implicit_cast_return.ets"
                         }
                       }
@@ -378,19 +378,19 @@
                       },
                       "end": {
                         "line": 1,
-                        "column": 3,
+                        "column": 13,
                         "program": "array_expression_implicit_cast_return.ets"
                       }
                     }
                   },
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "array_expression_implicit_cast_return.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 25,
                       "program": "array_expression_implicit_cast_return.ets"
                     }
@@ -409,12 +409,12 @@
                             "value": 3.2,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 13,
                                 "program": "array_expression_implicit_cast_return.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 16,
                                 "program": "array_expression_implicit_cast_return.ets"
                               }
@@ -423,12 +423,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 12,
                             "program": "array_expression_implicit_cast_return.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 17,
                             "program": "array_expression_implicit_cast_return.ets"
                           }
@@ -436,12 +436,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "array_expression_implicit_cast_return.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 18,
                           "program": "array_expression_implicit_cast_return.ets"
                         }
@@ -450,12 +450,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 26,
                       "program": "array_expression_implicit_cast_return.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 2,
                       "program": "array_expression_implicit_cast_return.ets"
                     }
@@ -463,12 +463,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "array_expression_implicit_cast_return.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 2,
                     "program": "array_expression_implicit_cast_return.ets"
                   }
@@ -476,12 +476,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "array_expression_implicit_cast_return.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 2,
                   "program": "array_expression_implicit_cast_return.ets"
                 }
@@ -491,12 +491,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "array_expression_implicit_cast_return.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 2,
                 "program": "array_expression_implicit_cast_return.ets"
               }
@@ -537,7 +537,7 @@
       "program": "array_expression_implicit_cast_return.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "array_expression_implicit_cast_return.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@
 }
 
 
-/* @@? 16:5 Error SyntaxError: Annotation property can not have access modifiers.  */
+/* @@? 17:5 Error SyntaxError: Annotation property can not have access modifiers.  */

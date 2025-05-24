@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,11 +19,11 @@ interface Test {
     proc()()  // throws SyntaxError
 }
 
-/* @@? 18:5 Error TypeError: Function proc is already declared. */
-/* @@? 18:11 Error SyntaxError: Unexpected token '('. */
-/* @@? 18:11 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:11 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 18:12 Error SyntaxError: Identifier expected. */
-/* @@? 18:12 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:12 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 19:1 Error SyntaxError: Identifier expected. */
+/* @@? 19:5 Error TypeError: Function proc is already declared. */
+/* @@? 19:11 Error SyntaxError: Unexpected token '('. */
+/* @@? 19:11 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 19:11 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 19:12 Error SyntaxError: Identifier expected. */
+/* @@? 19:12 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 19:12 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 20:1 Error SyntaxError: Identifier expected. */

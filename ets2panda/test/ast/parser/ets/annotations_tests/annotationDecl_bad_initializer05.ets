@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ class A{}
 }
 
 /* @@@ label Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
-/* @@? 19:43 Error TypeError: Type 'A' cannot be assigned to type 'String' */
+/* @@? 20:43 Error TypeError: Type 'A' cannot be assigned to type 'String' */

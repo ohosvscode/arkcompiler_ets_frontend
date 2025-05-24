@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,6 +21,6 @@ function main(): void {
   assertTrue(false || check())
 }
 
-/* @@? 20:3 Error TypeError: No matching call signature for assertTrue(void)   */
-/* @@? 20:23 Error TypeError: Cannot use type 'void' as value.   */
-/* @@? 20:23 Error TypeError: Type 'void' is not compatible with type 'boolean' at index 1   */
+/* @@? 21:3 Error TypeError: No matching call signature for assertTrue(void)   */
+/* @@? 21:23 Error TypeError: Cannot use type 'void' as value.   */
+/* @@? 21:23 Error TypeError: Type 'void' is not compatible with type 'boolean' at index 1   */

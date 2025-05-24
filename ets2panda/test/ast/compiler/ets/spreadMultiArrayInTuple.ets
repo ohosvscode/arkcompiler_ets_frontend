@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,9 +22,9 @@ function main() {
     let y2: [boolean, int, string, string] = /* @@ label3 */[true, /* @@ label4 */...x2, /* @@ label5 */...x3]
 }
 
-/* @@? 18:56 Error TypeError: Initializer has 2 elements, but tuple requires 4 */
-/* @@? 18:72 Error TypeError: 'Array<Int|String>' cannot be spread in tuple. */
-/* @@? 18:94 Error TypeError: 'Array<Int|String>' cannot be spread in tuple. */
-/* @@? 21:61 Error TypeError: Initializer has 3 elements, but tuple requires 4 */
-/* @@? 21:83 Error TypeError: 'Array<Double>' cannot be spread in tuple. */
-/* @@? 21:105 Error TypeError: 'Array<String>' cannot be spread in tuple. */
+/* @@? 19:56 Error TypeError: Initializer has 2 elements, but tuple requires 4 */
+/* @@? 19:72 Error TypeError: 'Array<Int|String>' cannot be spread in tuple. */
+/* @@? 19:94 Error TypeError: 'Array<Int|String>' cannot be spread in tuple. */
+/* @@? 22:61 Error TypeError: Initializer has 3 elements, but tuple requires 4 */
+/* @@? 22:83 Error TypeError: 'Array<Double>' cannot be spread in tuple. */
+/* @@? 22:105 Error TypeError: 'Array<String>' cannot be spread in tuple. */

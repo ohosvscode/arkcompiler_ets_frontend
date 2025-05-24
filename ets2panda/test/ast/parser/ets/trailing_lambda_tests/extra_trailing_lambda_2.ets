@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -34,4 +35,4 @@ function testExtraTrailing() {
     };
 }
 
-/* @@? 32:5 Error TypeError: No matching call signature with trailing lambda */
+/* @@? 33:5 Error TypeError: No matching call signature with trailing lambda */

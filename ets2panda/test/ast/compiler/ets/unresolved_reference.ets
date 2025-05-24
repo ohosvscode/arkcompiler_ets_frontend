@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,5 +38,5 @@ function main() {
     let a = (new A).b
 }
 
-/* @@? 28:13 Error TypeError: Unresolved reference b */
-/* @@? 37:21 Error TypeError: Property 'b' does not exist on type 'A' */
+/* @@? 29:13 Error TypeError: Unresolved reference b */
+/* @@? 38:21 Error TypeError: Property 'b' does not exist on type 'A' */

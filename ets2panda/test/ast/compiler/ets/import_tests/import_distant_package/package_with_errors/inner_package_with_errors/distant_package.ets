@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ export let importantInfo = "All good!"
 
 export const notInit ;
 
-/* @@? distant_package.ets:22:14 Error SyntaxError: Missing initialization for const package property */
-/* @@? distant_package.ets:22:22 Error SyntaxError: Variable must be initialized or it's type must be declared. */
+/* @@? distant_package.ets:23:14 Error SyntaxError: Missing initialization for const package property */
+/* @@? distant_package.ets:23:22 Error SyntaxError: Variable must be initialized or it's type must be declared. */

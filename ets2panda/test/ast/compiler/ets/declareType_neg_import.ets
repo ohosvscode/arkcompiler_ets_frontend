@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,5 +17,5 @@ import typeA from './declareType_neg_export'
 let a : typeA<int> = new Array<string>()
 
 
-/* @@? 16:22 Error TypeError: Type 'Array<String>' cannot be assigned to type 'Array<Int>'  */
+/* @@? 17:22 Error TypeError: Type 'Array<String>' cannot be assigned to type 'Array<Int>'  */
 

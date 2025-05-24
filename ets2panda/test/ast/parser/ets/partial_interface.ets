@@ -1,3 +1,4 @@
+"use static"
 /**
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,6 +33,6 @@ function main(){
     partial4.i = 100;
 }
 
-/* @@? 28:32 Error TypeError: type I$partial has no property named a */
-/* @@? 29:34 Error TypeError: Type '"abcd"' is not compatible with type 'Int|undefined' at property 'i' */
-/* @@? 32:14 Error TypeError: Cannot assign to this property because it is readonly. */
+/* @@? 29:32 Error TypeError: type I$partial has no property named a */
+/* @@? 30:34 Error TypeError: Type '"abcd"' is not compatible with type 'Int|undefined' at property 'i' */
+/* @@? 33:14 Error TypeError: Cannot assign to this property because it is readonly. */

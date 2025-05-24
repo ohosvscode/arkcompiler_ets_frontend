@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "OptionalParametersWithGenericReturnTypes.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "OptionalParametersWithGenericReturnTypes.ets"
             }
@@ -32,12 +32,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 9,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   }
@@ -45,12 +45,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -59,12 +59,12 @@
           ],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "OptionalParametersWithGenericReturnTypes.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 11,
               "program": "OptionalParametersWithGenericReturnTypes.ets"
             }
@@ -81,12 +81,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -107,12 +107,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 8,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -137,12 +137,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 17,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 23,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -150,12 +150,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 17,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 24,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -163,12 +163,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 17,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 24,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           }
@@ -177,12 +177,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 9,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 24,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -190,12 +190,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 9,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 24,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       }
@@ -212,12 +212,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 26,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 27,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -236,12 +236,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 28,
                                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 29,
                                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                                 }
@@ -249,12 +249,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 28,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 30,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -262,12 +262,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 28,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 30,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -276,12 +276,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 27,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 30,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -289,12 +289,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 26,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 32,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       }
@@ -302,12 +302,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 26,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 32,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -322,12 +322,12 @@
                         "type": "ThisExpression",
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 16,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 20,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           }
@@ -335,12 +335,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 20,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -349,12 +349,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 31,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 6,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -374,12 +374,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 8,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 6,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -391,12 +391,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 8,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 6,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -404,12 +404,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 8,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 6,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -417,12 +417,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 8,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 6,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           }
@@ -430,12 +430,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 8,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 6,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -450,12 +450,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 8,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 6,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -466,12 +466,12 @@
                           "value": 0,
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 8,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 6,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -486,12 +486,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 8,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 6,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           }
@@ -500,12 +500,12 @@
                     ],
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 8,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       },
                       "end": {
-                        "line": 19,
+                        "line": 20,
                         "column": 6,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       }
@@ -514,12 +514,12 @@
                 ],
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 8,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 6,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   }
@@ -527,12 +527,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 6,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -542,12 +542,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "OptionalParametersWithGenericReturnTypes.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 6,
                 "program": "OptionalParametersWithGenericReturnTypes.ets"
               }
@@ -561,12 +561,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -586,12 +586,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -606,12 +606,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -619,12 +619,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 13,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 13,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   }
@@ -632,12 +632,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -661,12 +661,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 12,
             "program": "OptionalParametersWithGenericReturnTypes.ets"
           },
           "end": {
-            "line": 22,
+            "line": 23,
             "column": 6,
             "program": "OptionalParametersWithGenericReturnTypes.ets"
           }
@@ -674,12 +674,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "OptionalParametersWithGenericReturnTypes.ets"
         },
         "end": {
-          "line": 22,
+          "line": 23,
           "column": 6,
           "program": "OptionalParametersWithGenericReturnTypes.ets"
         }
@@ -694,12 +694,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 7,
               "program": "OptionalParametersWithGenericReturnTypes.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 8,
               "program": "OptionalParametersWithGenericReturnTypes.ets"
             }
@@ -716,12 +716,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 9,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   }
@@ -729,12 +729,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 9,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 11,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -748,12 +748,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 11,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 12,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   }
@@ -761,12 +761,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 11,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 13,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -775,12 +775,12 @@
           ],
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 8,
               "program": "OptionalParametersWithGenericReturnTypes.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 13,
               "program": "OptionalParametersWithGenericReturnTypes.ets"
             }
@@ -797,12 +797,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 5,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 8,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -823,12 +823,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 5,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 8,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -853,12 +853,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 17,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 23,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -866,12 +866,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 17,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 24,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -879,12 +879,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 17,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 24,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           }
@@ -893,12 +893,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 9,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 24,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -906,12 +906,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 9,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       },
                       "end": {
-                        "line": 23,
+                        "line": 24,
                         "column": 24,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       }
@@ -928,12 +928,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 26,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 27,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -952,12 +952,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 28,
                                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 29,
                                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                                 }
@@ -965,12 +965,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 28,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 30,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -978,12 +978,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 28,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 30,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -999,12 +999,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 30,
                                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 31,
                                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                                 }
@@ -1012,12 +1012,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 30,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 32,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -1025,12 +1025,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 30,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 32,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -1039,12 +1039,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 27,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 32,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -1052,12 +1052,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 26,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       },
                       "end": {
-                        "line": 23,
+                        "line": 24,
                         "column": 34,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       }
@@ -1065,12 +1065,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 26,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 34,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -1085,12 +1085,12 @@
                         "type": "ThisExpression",
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 16,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 20,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           }
@@ -1098,12 +1098,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 9,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 20,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -1112,12 +1112,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 33,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 6,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -1137,12 +1137,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 8,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 6,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -1154,12 +1154,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 8,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 6,
                                 "program": "OptionalParametersWithGenericReturnTypes.ets"
                               }
@@ -1167,12 +1167,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 8,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 6,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -1180,12 +1180,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 8,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 6,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           }
@@ -1193,12 +1193,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 8,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 6,
                           "program": "OptionalParametersWithGenericReturnTypes.ets"
                         }
@@ -1213,12 +1213,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 8,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 6,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -1229,12 +1229,12 @@
                           "value": 0,
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 8,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 6,
                               "program": "OptionalParametersWithGenericReturnTypes.ets"
                             }
@@ -1249,12 +1249,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 8,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 6,
                             "program": "OptionalParametersWithGenericReturnTypes.ets"
                           }
@@ -1263,12 +1263,12 @@
                     ],
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 8,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       },
                       "end": {
-                        "line": 25,
+                        "line": 26,
                         "column": 6,
                         "program": "OptionalParametersWithGenericReturnTypes.ets"
                       }
@@ -1277,12 +1277,12 @@
                 ],
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 8,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 6,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   }
@@ -1290,12 +1290,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 8,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 6,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -1305,12 +1305,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 5,
                 "program": "OptionalParametersWithGenericReturnTypes.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 6,
                 "program": "OptionalParametersWithGenericReturnTypes.ets"
               }
@@ -1324,12 +1324,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 15,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 15,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -1349,12 +1349,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 15,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 15,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -1369,12 +1369,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 15,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 15,
                       "program": "OptionalParametersWithGenericReturnTypes.ets"
                     }
@@ -1382,12 +1382,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 15,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 15,
                     "program": "OptionalParametersWithGenericReturnTypes.ets"
                   }
@@ -1395,12 +1395,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 15,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 15,
                   "program": "OptionalParametersWithGenericReturnTypes.ets"
                 }
@@ -1424,12 +1424,12 @@
         ],
         "loc": {
           "start": {
-            "line": 22,
+            "line": 23,
             "column": 14,
             "program": "OptionalParametersWithGenericReturnTypes.ets"
           },
           "end": {
-            "line": 28,
+            "line": 29,
             "column": 1,
             "program": "OptionalParametersWithGenericReturnTypes.ets"
           }
@@ -1437,12 +1437,12 @@
       },
       "loc": {
         "start": {
-          "line": 22,
+          "line": 23,
           "column": 1,
           "program": "OptionalParametersWithGenericReturnTypes.ets"
         },
         "end": {
-          "line": 28,
+          "line": 29,
           "column": 1,
           "program": "OptionalParametersWithGenericReturnTypes.ets"
         }
@@ -1718,7 +1718,7 @@
       "program": "OptionalParametersWithGenericReturnTypes.ets"
     },
     "end": {
-      "line": 28,
+      "line": 29,
       "column": 1,
       "program": "OptionalParametersWithGenericReturnTypes.ets"
     }

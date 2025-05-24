@@ -244,12 +244,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 5,
                   "program": "async_with_lambda.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "async_with_lambda.ets"
                 }
@@ -265,12 +265,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "async_with_lambda.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 16,
                   "program": "async_with_lambda.ets"
                 }
@@ -280,12 +280,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 5,
                 "program": "async_with_lambda.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 11,
                 "program": "async_with_lambda.ets"
               }
@@ -299,12 +299,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 16,
                   "program": "async_with_lambda.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 20,
                   "program": "async_with_lambda.ets"
                 }
@@ -325,12 +325,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 16,
                       "program": "async_with_lambda.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 20,
                       "program": "async_with_lambda.ets"
                     }
@@ -349,12 +349,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 28,
                             "program": "async_with_lambda.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 31,
                             "program": "async_with_lambda.ets"
                           }
@@ -363,12 +363,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 21,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 31,
                           "program": "async_with_lambda.ets"
                         }
@@ -376,12 +376,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 21,
                         "program": "async_with_lambda.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 31,
                         "program": "async_with_lambda.ets"
                       }
@@ -398,12 +398,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 34,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 41,
                           "program": "async_with_lambda.ets"
                         }
@@ -425,12 +425,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 42,
                                       "program": "async_with_lambda.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 48,
                                       "program": "async_with_lambda.ets"
                                     }
@@ -438,12 +438,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 42,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 50,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -451,12 +451,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 42,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 50,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -466,12 +466,12 @@
                               "type": "ETSNullType",
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 51,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 55,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -480,12 +480,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 42,
                               "program": "async_with_lambda.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 55,
                               "program": "async_with_lambda.ets"
                             }
@@ -494,12 +494,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 41,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 56,
                           "program": "async_with_lambda.ets"
                         }
@@ -507,12 +507,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 34,
                         "program": "async_with_lambda.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 58,
                         "program": "async_with_lambda.ets"
                       }
@@ -520,12 +520,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 34,
                       "program": "async_with_lambda.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 58,
                       "program": "async_with_lambda.ets"
                     }
@@ -546,12 +546,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 16,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 19,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -560,12 +560,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 14,
                                 "program": "async_with_lambda.ets"
                               }
@@ -574,12 +574,12 @@
                           "init": null,
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "async_with_lambda.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 14,
                               "program": "async_with_lambda.ets"
                             }
@@ -589,12 +589,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 20,
                           "program": "async_with_lambda.ets"
                         }
@@ -615,12 +615,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 23,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 27,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -628,12 +628,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 17,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 27,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -642,12 +642,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 9,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 15,
                                 "program": "async_with_lambda.ets"
                               }
@@ -666,12 +666,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 34,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 38,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -688,12 +688,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 9,
                                           "program": "async_with_lambda.ets"
                                         },
                                         "end": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 14,
                                           "program": "async_with_lambda.ets"
                                         }
@@ -701,12 +701,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 15,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -720,12 +720,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 9,
                                           "program": "async_with_lambda.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 14,
                                           "program": "async_with_lambda.ets"
                                         }
@@ -733,12 +733,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 15,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -752,12 +752,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 9,
                                           "program": "async_with_lambda.ets"
                                         },
                                         "end": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 15,
                                           "program": "async_with_lambda.ets"
                                         }
@@ -765,12 +765,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 16,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -787,12 +787,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 13,
                                               "program": "async_with_lambda.ets"
                                             },
                                             "end": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 14,
                                               "program": "async_with_lambda.ets"
                                             }
@@ -803,12 +803,12 @@
                                           "value": 0,
                                           "loc": {
                                             "start": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 17,
                                               "program": "async_with_lambda.ets"
                                             },
                                             "end": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 18,
                                               "program": "async_with_lambda.ets"
                                             }
@@ -816,12 +816,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 13,
                                             "program": "async_with_lambda.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 18,
                                             "program": "async_with_lambda.ets"
                                           }
@@ -831,12 +831,12 @@
                                     "kind": "let",
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 19,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -845,12 +845,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 42,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 6,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -858,12 +858,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 30,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 6,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -871,12 +871,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 30,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 6,
                                 "program": "async_with_lambda.ets"
                               }
@@ -884,12 +884,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 9,
                               "program": "async_with_lambda.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 6,
                               "program": "async_with_lambda.ets"
                             }
@@ -899,12 +899,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 5,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 6,
                           "program": "async_with_lambda.ets"
                         }
@@ -931,12 +931,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 29,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 36,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -958,12 +958,12 @@
                                                 "decorators": [],
                                                 "loc": {
                                                   "start": {
-                                                    "line": 26,
+                                                    "line": 27,
                                                     "column": 37,
                                                     "program": "async_with_lambda.ets"
                                                   },
                                                   "end": {
-                                                    "line": 26,
+                                                    "line": 27,
                                                     "column": 43,
                                                     "program": "async_with_lambda.ets"
                                                   }
@@ -971,12 +971,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 26,
+                                                  "line": 27,
                                                   "column": 37,
                                                   "program": "async_with_lambda.ets"
                                                 },
                                                 "end": {
-                                                  "line": 26,
+                                                  "line": 27,
                                                   "column": 45,
                                                   "program": "async_with_lambda.ets"
                                                 }
@@ -984,12 +984,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 37,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 45,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -999,12 +999,12 @@
                                             "type": "ETSNullType",
                                             "loc": {
                                               "start": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 46,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 50,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -1013,12 +1013,12 @@
                                         ],
                                         "loc": {
                                           "start": {
-                                            "line": 26,
+                                            "line": 27,
                                             "column": 37,
                                             "program": "async_with_lambda.ets"
                                           },
                                           "end": {
-                                            "line": 26,
+                                            "line": 27,
                                             "column": 50,
                                             "program": "async_with_lambda.ets"
                                           }
@@ -1027,12 +1027,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 36,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 51,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1040,12 +1040,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 26,
+                                      "line": 27,
                                       "column": 29,
                                       "program": "async_with_lambda.ets"
                                     },
                                     "end": {
-                                      "line": 26,
+                                      "line": 27,
                                       "column": 53,
                                       "program": "async_with_lambda.ets"
                                     }
@@ -1053,12 +1053,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 29,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 53,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -1066,12 +1066,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 23,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 53,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -1080,12 +1080,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 9,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 21,
                                 "program": "async_with_lambda.ets"
                               }
@@ -1110,12 +1110,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 64,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 71,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1137,12 +1137,12 @@
                                                 "decorators": [],
                                                 "loc": {
                                                   "start": {
-                                                    "line": 26,
+                                                    "line": 27,
                                                     "column": 72,
                                                     "program": "async_with_lambda.ets"
                                                   },
                                                   "end": {
-                                                    "line": 26,
+                                                    "line": 27,
                                                     "column": 78,
                                                     "program": "async_with_lambda.ets"
                                                   }
@@ -1150,12 +1150,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 26,
+                                                  "line": 27,
                                                   "column": 72,
                                                   "program": "async_with_lambda.ets"
                                                 },
                                                 "end": {
-                                                  "line": 26,
+                                                  "line": 27,
                                                   "column": 80,
                                                   "program": "async_with_lambda.ets"
                                                 }
@@ -1163,12 +1163,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 72,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 80,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -1178,12 +1178,12 @@
                                             "type": "ETSNullType",
                                             "loc": {
                                               "start": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 81,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 85,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -1192,12 +1192,12 @@
                                         ],
                                         "loc": {
                                           "start": {
-                                            "line": 26,
+                                            "line": 27,
                                             "column": 72,
                                             "program": "async_with_lambda.ets"
                                           },
                                           "end": {
-                                            "line": 26,
+                                            "line": 27,
                                             "column": 85,
                                             "program": "async_with_lambda.ets"
                                           }
@@ -1206,12 +1206,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 71,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 86,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1219,12 +1219,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 26,
+                                      "line": 27,
                                       "column": 64,
                                       "program": "async_with_lambda.ets"
                                     },
                                     "end": {
-                                      "line": 26,
+                                      "line": 27,
                                       "column": 89,
                                       "program": "async_with_lambda.ets"
                                     }
@@ -1232,12 +1232,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 64,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 89,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -1254,12 +1254,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 27,
+                                          "line": 28,
                                           "column": 9,
                                           "program": "async_with_lambda.ets"
                                         },
                                         "end": {
-                                          "line": 27,
+                                          "line": 28,
                                           "column": 14,
                                           "program": "async_with_lambda.ets"
                                         }
@@ -1267,12 +1267,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 27,
+                                        "line": 28,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 27,
+                                        "line": 28,
                                         "column": 15,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1286,12 +1286,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 28,
+                                          "line": 29,
                                           "column": 9,
                                           "program": "async_with_lambda.ets"
                                         },
                                         "end": {
-                                          "line": 28,
+                                          "line": 29,
                                           "column": 14,
                                           "program": "async_with_lambda.ets"
                                         }
@@ -1299,12 +1299,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 28,
+                                        "line": 29,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 28,
+                                        "line": 29,
                                         "column": 15,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1318,12 +1318,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 9,
                                           "program": "async_with_lambda.ets"
                                         },
                                         "end": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 15,
                                           "program": "async_with_lambda.ets"
                                         }
@@ -1331,12 +1331,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 29,
+                                        "line": 30,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 29,
+                                        "line": 30,
                                         "column": 16,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1353,12 +1353,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 13,
                                               "program": "async_with_lambda.ets"
                                             },
                                             "end": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 14,
                                               "program": "async_with_lambda.ets"
                                             }
@@ -1369,12 +1369,12 @@
                                           "value": 0,
                                           "loc": {
                                             "start": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 17,
                                               "program": "async_with_lambda.ets"
                                             },
                                             "end": {
-                                              "line": 30,
+                                              "line": 31,
                                               "column": 18,
                                               "program": "async_with_lambda.ets"
                                             }
@@ -1382,12 +1382,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 30,
+                                            "line": 31,
                                             "column": 13,
                                             "program": "async_with_lambda.ets"
                                           },
                                           "end": {
-                                            "line": 30,
+                                            "line": 31,
                                             "column": 18,
                                             "program": "async_with_lambda.ets"
                                           }
@@ -1397,12 +1397,12 @@
                                     "kind": "let",
                                     "loc": {
                                       "start": {
-                                        "line": 30,
+                                        "line": 31,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 30,
+                                        "line": 31,
                                         "column": 19,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1415,12 +1415,12 @@
                                       "value": null,
                                       "loc": {
                                         "start": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 16,
                                           "program": "async_with_lambda.ets"
                                         },
                                         "end": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 20,
                                           "program": "async_with_lambda.ets"
                                         }
@@ -1428,12 +1428,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 21,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1442,12 +1442,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 90,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 6,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -1455,12 +1455,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 60,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 6,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -1468,12 +1468,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 60,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 6,
                                 "program": "async_with_lambda.ets"
                               }
@@ -1481,12 +1481,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 9,
                               "program": "async_with_lambda.ets"
                             },
                             "end": {
-                              "line": 32,
+                              "line": 33,
                               "column": 6,
                               "program": "async_with_lambda.ets"
                             }
@@ -1496,12 +1496,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 5,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 6,
                           "program": "async_with_lambda.ets"
                         }
@@ -1528,12 +1528,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 28,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 35,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1552,12 +1552,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 33,
+                                                "line": 34,
                                                 "column": 36,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 33,
+                                                "line": 34,
                                                 "column": 42,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -1565,12 +1565,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 33,
+                                              "line": 34,
                                               "column": 36,
                                               "program": "async_with_lambda.ets"
                                             },
                                             "end": {
-                                              "line": 33,
+                                              "line": 34,
                                               "column": 43,
                                               "program": "async_with_lambda.ets"
                                             }
@@ -1578,12 +1578,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 33,
+                                            "line": 34,
                                             "column": 36,
                                             "program": "async_with_lambda.ets"
                                           },
                                           "end": {
-                                            "line": 33,
+                                            "line": 34,
                                             "column": 43,
                                             "program": "async_with_lambda.ets"
                                           }
@@ -1592,12 +1592,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 35,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 43,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1605,12 +1605,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 33,
+                                      "line": 34,
                                       "column": 28,
                                       "program": "async_with_lambda.ets"
                                     },
                                     "end": {
-                                      "line": 33,
+                                      "line": 34,
                                       "column": 45,
                                       "program": "async_with_lambda.ets"
                                     }
@@ -1618,12 +1618,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 28,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 45,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -1631,12 +1631,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 22,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 45,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -1645,12 +1645,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 9,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 20,
                                 "program": "async_with_lambda.ets"
                               }
@@ -1675,12 +1675,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 56,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 63,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1699,12 +1699,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 33,
+                                                "line": 34,
                                                 "column": 64,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 33,
+                                                "line": 34,
                                                 "column": 70,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -1712,12 +1712,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 33,
+                                              "line": 34,
                                               "column": 64,
                                               "program": "async_with_lambda.ets"
                                             },
                                             "end": {
-                                              "line": 33,
+                                              "line": 34,
                                               "column": 71,
                                               "program": "async_with_lambda.ets"
                                             }
@@ -1725,12 +1725,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 33,
+                                            "line": 34,
                                             "column": 64,
                                             "program": "async_with_lambda.ets"
                                           },
                                           "end": {
-                                            "line": 33,
+                                            "line": 34,
                                             "column": 71,
                                             "program": "async_with_lambda.ets"
                                           }
@@ -1739,12 +1739,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 63,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 33,
+                                        "line": 34,
                                         "column": 71,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -1752,12 +1752,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 33,
+                                      "line": 34,
                                       "column": 56,
                                       "program": "async_with_lambda.ets"
                                     },
                                     "end": {
-                                      "line": 33,
+                                      "line": 34,
                                       "column": 74,
                                       "program": "async_with_lambda.ets"
                                     }
@@ -1765,12 +1765,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 56,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 74,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -1793,12 +1793,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 34,
+                                                "line": 35,
                                                 "column": 20,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 34,
+                                                "line": 35,
                                                 "column": 27,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -1817,12 +1817,12 @@
                                                     "decorators": [],
                                                     "loc": {
                                                       "start": {
-                                                        "line": 34,
+                                                        "line": 35,
                                                         "column": 28,
                                                         "program": "async_with_lambda.ets"
                                                       },
                                                       "end": {
-                                                        "line": 34,
+                                                        "line": 35,
                                                         "column": 34,
                                                         "program": "async_with_lambda.ets"
                                                       }
@@ -1830,12 +1830,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 28,
                                                       "program": "async_with_lambda.ets"
                                                     },
                                                     "end": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 35,
                                                       "program": "async_with_lambda.ets"
                                                     }
@@ -1843,12 +1843,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 34,
+                                                    "line": 35,
                                                     "column": 28,
                                                     "program": "async_with_lambda.ets"
                                                   },
                                                   "end": {
-                                                    "line": 34,
+                                                    "line": 35,
                                                     "column": 35,
                                                     "program": "async_with_lambda.ets"
                                                   }
@@ -1857,12 +1857,12 @@
                                             ],
                                             "loc": {
                                               "start": {
-                                                "line": 34,
+                                                "line": 35,
                                                 "column": 27,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 34,
+                                                "line": 35,
                                                 "column": 35,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -1870,12 +1870,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 20,
                                               "program": "async_with_lambda.ets"
                                             },
                                             "end": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 36,
                                               "program": "async_with_lambda.ets"
                                             }
@@ -1883,12 +1883,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 20,
                                             "program": "async_with_lambda.ets"
                                           },
                                           "end": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 36,
                                             "program": "async_with_lambda.ets"
                                           }
@@ -1927,12 +1927,12 @@
                                                                 "decorators": [],
                                                                 "loc": {
                                                                   "start": {
-                                                                    "line": 34,
+                                                                    "line": 35,
                                                                     "column": 54,
                                                                     "program": "async_with_lambda.ets"
                                                                   },
                                                                   "end": {
-                                                                    "line": 34,
+                                                                    "line": 35,
                                                                     "column": 60,
                                                                     "program": "async_with_lambda.ets"
                                                                   }
@@ -1940,12 +1940,12 @@
                                                               },
                                                               "loc": {
                                                                 "start": {
-                                                                  "line": 34,
+                                                                  "line": 35,
                                                                   "column": 54,
                                                                   "program": "async_with_lambda.ets"
                                                                 },
                                                                 "end": {
-                                                                  "line": 34,
+                                                                  "line": 35,
                                                                   "column": 61,
                                                                   "program": "async_with_lambda.ets"
                                                                 }
@@ -1953,12 +1953,12 @@
                                                             },
                                                             "loc": {
                                                               "start": {
-                                                                "line": 34,
+                                                                "line": 35,
                                                                 "column": 54,
                                                                 "program": "async_with_lambda.ets"
                                                               },
                                                               "end": {
-                                                                "line": 34,
+                                                                "line": 35,
                                                                 "column": 61,
                                                                 "program": "async_with_lambda.ets"
                                                               }
@@ -1967,12 +1967,12 @@
                                                           "decorators": [],
                                                           "loc": {
                                                             "start": {
-                                                              "line": 34,
+                                                              "line": 35,
                                                               "column": 47,
                                                               "program": "async_with_lambda.ets"
                                                             },
                                                             "end": {
-                                                              "line": 34,
+                                                              "line": 35,
                                                               "column": 61,
                                                               "program": "async_with_lambda.ets"
                                                             }
@@ -1980,12 +1980,12 @@
                                                         },
                                                         "loc": {
                                                           "start": {
-                                                            "line": 34,
+                                                            "line": 35,
                                                             "column": 47,
                                                             "program": "async_with_lambda.ets"
                                                           },
                                                           "end": {
-                                                            "line": 34,
+                                                            "line": 35,
                                                             "column": 61,
                                                             "program": "async_with_lambda.ets"
                                                           }
@@ -1996,12 +1996,12 @@
                                                       "type": "ETSPrimitiveType",
                                                       "loc": {
                                                         "start": {
-                                                          "line": 34,
+                                                          "line": 35,
                                                           "column": 65,
                                                           "program": "async_with_lambda.ets"
                                                         },
                                                         "end": {
-                                                          "line": 34,
+                                                          "line": 35,
                                                           "column": 69,
                                                           "program": "async_with_lambda.ets"
                                                         }
@@ -2009,12 +2009,12 @@
                                                     },
                                                     "loc": {
                                                       "start": {
-                                                        "line": 34,
+                                                        "line": 35,
                                                         "column": 46,
                                                         "program": "async_with_lambda.ets"
                                                       },
                                                       "end": {
-                                                        "line": 34,
+                                                        "line": 35,
                                                         "column": 69,
                                                         "program": "async_with_lambda.ets"
                                                       }
@@ -2023,12 +2023,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 37,
                                                       "program": "async_with_lambda.ets"
                                                     },
                                                     "end": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 69,
                                                       "program": "async_with_lambda.ets"
                                                     }
@@ -2036,12 +2036,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 34,
+                                                    "line": 35,
                                                     "column": 37,
                                                     "program": "async_with_lambda.ets"
                                                   },
                                                   "end": {
-                                                    "line": 34,
+                                                    "line": 35,
                                                     "column": 69,
                                                     "program": "async_with_lambda.ets"
                                                   }
@@ -2052,12 +2052,12 @@
                                               "type": "ETSPrimitiveType",
                                               "loc": {
                                                 "start": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 72,
                                                   "program": "async_with_lambda.ets"
                                                 },
                                                 "end": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 76,
                                                   "program": "async_with_lambda.ets"
                                                 }
@@ -2076,12 +2076,12 @@
                                                       "decorators": [],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 35,
+                                                          "line": 36,
                                                           "column": 13,
                                                           "program": "async_with_lambda.ets"
                                                         },
                                                         "end": {
-                                                          "line": 35,
+                                                          "line": 36,
                                                           "column": 20,
                                                           "program": "async_with_lambda.ets"
                                                         }
@@ -2100,12 +2100,12 @@
                                                               "decorators": [],
                                                               "loc": {
                                                                 "start": {
-                                                                  "line": 35,
+                                                                  "line": 36,
                                                                   "column": 25,
                                                                   "program": "async_with_lambda.ets"
                                                                 },
                                                                 "end": {
-                                                                  "line": 35,
+                                                                  "line": 36,
                                                                   "column": 31,
                                                                   "program": "async_with_lambda.ets"
                                                                 }
@@ -2113,12 +2113,12 @@
                                                             },
                                                             "loc": {
                                                               "start": {
-                                                                "line": 35,
+                                                                "line": 36,
                                                                 "column": 25,
                                                                 "program": "async_with_lambda.ets"
                                                               },
                                                               "end": {
-                                                                "line": 35,
+                                                                "line": 36,
                                                                 "column": 32,
                                                                 "program": "async_with_lambda.ets"
                                                               }
@@ -2126,12 +2126,12 @@
                                                           },
                                                           "loc": {
                                                             "start": {
-                                                              "line": 35,
+                                                              "line": 36,
                                                               "column": 25,
                                                               "program": "async_with_lambda.ets"
                                                             },
                                                             "end": {
-                                                              "line": 35,
+                                                              "line": 36,
                                                               "column": 32,
                                                               "program": "async_with_lambda.ets"
                                                             }
@@ -2140,12 +2140,12 @@
                                                         "arguments": [],
                                                         "loc": {
                                                           "start": {
-                                                            "line": 35,
+                                                            "line": 36,
                                                             "column": 21,
                                                             "program": "async_with_lambda.ets"
                                                           },
                                                           "end": {
-                                                            "line": 35,
+                                                            "line": 36,
                                                             "column": 34,
                                                             "program": "async_with_lambda.ets"
                                                           }
@@ -2155,12 +2155,12 @@
                                                     "optional": false,
                                                     "loc": {
                                                       "start": {
-                                                        "line": 35,
+                                                        "line": 36,
                                                         "column": 13,
                                                         "program": "async_with_lambda.ets"
                                                       },
                                                       "end": {
-                                                        "line": 35,
+                                                        "line": 36,
                                                         "column": 34,
                                                         "program": "async_with_lambda.ets"
                                                       }
@@ -2168,12 +2168,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 35,
+                                                      "line": 36,
                                                       "column": 13,
                                                       "program": "async_with_lambda.ets"
                                                     },
                                                     "end": {
-                                                      "line": 35,
+                                                      "line": 36,
                                                       "column": 35,
                                                       "program": "async_with_lambda.ets"
                                                     }
@@ -2182,12 +2182,12 @@
                                               ],
                                               "loc": {
                                                 "start": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 80,
                                                   "program": "async_with_lambda.ets"
                                                 },
                                                 "end": {
-                                                  "line": 36,
+                                                  "line": 37,
                                                   "column": 10,
                                                   "program": "async_with_lambda.ets"
                                                 }
@@ -2195,12 +2195,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 34,
+                                                "line": 35,
                                                 "column": 36,
                                                 "program": "async_with_lambda.ets"
                                               },
                                               "end": {
-                                                "line": 36,
+                                                "line": 37,
                                                 "column": 10,
                                                 "program": "async_with_lambda.ets"
                                               }
@@ -2208,12 +2208,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 36,
                                               "program": "async_with_lambda.ets"
                                             },
                                             "end": {
-                                              "line": 36,
+                                              "line": 37,
                                               "column": 10,
                                               "program": "async_with_lambda.ets"
                                             }
@@ -2222,12 +2222,12 @@
                                       ],
                                       "loc": {
                                         "start": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 16,
                                           "program": "async_with_lambda.ets"
                                         },
                                         "end": {
-                                          "line": 36,
+                                          "line": 37,
                                           "column": 12,
                                           "program": "async_with_lambda.ets"
                                         }
@@ -2235,12 +2235,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 34,
+                                        "line": 35,
                                         "column": 9,
                                         "program": "async_with_lambda.ets"
                                       },
                                       "end": {
-                                        "line": 36,
+                                        "line": 37,
                                         "column": 12,
                                         "program": "async_with_lambda.ets"
                                       }
@@ -2249,12 +2249,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 75,
                                     "program": "async_with_lambda.ets"
                                   },
                                   "end": {
-                                    "line": 37,
+                                    "line": 38,
                                     "column": 6,
                                     "program": "async_with_lambda.ets"
                                   }
@@ -2262,12 +2262,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 52,
                                   "program": "async_with_lambda.ets"
                                 },
                                 "end": {
-                                  "line": 37,
+                                  "line": 38,
                                   "column": 6,
                                   "program": "async_with_lambda.ets"
                                 }
@@ -2275,12 +2275,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 52,
                                 "program": "async_with_lambda.ets"
                               },
                               "end": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 6,
                                 "program": "async_with_lambda.ets"
                               }
@@ -2288,12 +2288,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 9,
                               "program": "async_with_lambda.ets"
                             },
                             "end": {
-                              "line": 37,
+                              "line": 38,
                               "column": 6,
                               "program": "async_with_lambda.ets"
                             }
@@ -2303,12 +2303,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 34,
                           "column": 5,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
-                          "line": 37,
+                          "line": 38,
                           "column": 6,
                           "program": "async_with_lambda.ets"
                         }
@@ -2321,12 +2321,12 @@
                         "value": null,
                         "loc": {
                           "start": {
-                            "line": 38,
+                            "line": 39,
                             "column": 12,
                             "program": "async_with_lambda.ets"
                           },
                           "end": {
-                            "line": 38,
+                            "line": 39,
                             "column": 16,
                             "program": "async_with_lambda.ets"
                           }
@@ -2334,12 +2334,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 38,
+                          "line": 39,
                           "column": 5,
                           "program": "async_with_lambda.ets"
                         },
                         "end": {
-                          "line": 38,
+                          "line": 39,
                           "column": 17,
                           "program": "async_with_lambda.ets"
                         }
@@ -2348,12 +2348,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 57,
                       "program": "async_with_lambda.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 2,
                       "program": "async_with_lambda.ets"
                     }
@@ -2361,12 +2361,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 16,
                     "program": "async_with_lambda.ets"
                   },
                   "end": {
-                    "line": 39,
+                    "line": 40,
                     "column": 2,
                     "program": "async_with_lambda.ets"
                   }
@@ -2374,12 +2374,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 16,
                   "program": "async_with_lambda.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 2,
                   "program": "async_with_lambda.ets"
                 }
@@ -2389,12 +2389,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "async_with_lambda.ets"
               },
               "end": {
-                "line": 39,
+                "line": 40,
                 "column": 2,
                 "program": "async_with_lambda.ets"
               }
@@ -2435,7 +2435,7 @@
       "program": "async_with_lambda.ets"
     },
     "end": {
-      "line": 40,
+      "line": 41,
       "column": 1,
       "program": "async_with_lambda.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ class /* @@ label */number{
   a : string = "15";
 }
 
-/* @@? 16:21 Error SyntaxError: number is a predefined type, cannot be used as an identifier */
+/* @@? 17:21 Error SyntaxError: number is a predefined type, cannot be used as an identifier */

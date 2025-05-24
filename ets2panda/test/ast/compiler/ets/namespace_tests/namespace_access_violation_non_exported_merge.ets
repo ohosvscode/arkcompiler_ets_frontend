@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,4 +27,4 @@ namespace A.B {
 
 A.B.bar(); // Error: 'bar()' cannot be accessed
 
-/* @@? 27:5 Error TypeError: 'bar' is not exported in 'B'  */
+/* @@? 28:5 Error TypeError: 'bar' is not exported in 'B'  */

@@ -1,3 +1,4 @@
+"use static"
 /**
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,7 +23,7 @@ function main()
     
 }
 
-/* @@? 17:14 Error SyntaxError: Interface member initialization is prohibited. */
-/* @@? 17:16 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:16 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 17:17 Error SyntaxError: Identifier expected. */
+/* @@? 18:14 Error SyntaxError: Interface member initialization is prohibited. */
+/* @@? 18:16 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 18:16 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:17 Error SyntaxError: Identifier expected. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -50,5 +51,5 @@ class A extends B {
 }
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
-/* @@? 16:33 Error TypeError: Overloaded method is used as value */
-/* @@? 47:12 Error TypeError: Property 'b' does not exist on type 'C' */
+/* @@? 17:33 Error TypeError: Overloaded method is used as value */
+/* @@? 48:12 Error TypeError: Property 'b' does not exist on type 'C' */

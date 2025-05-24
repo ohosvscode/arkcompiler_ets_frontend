@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ interface /* @@ label1 */type {
 /* @@@ label1 Error SyntaxError: Cannot be used as user-defined type. */
 /* @@@ label2 Error SyntaxError: Interface member initialization is prohibited. */
 /* @@@ label3 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:48 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:48 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
 /* @@@ label4 Error SyntaxError: Identifier expected. */

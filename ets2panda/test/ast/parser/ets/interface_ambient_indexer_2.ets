@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ declare interface A {
     [index : string]: string
 }
 
-/* @@? 17:14 Error SyntaxError: Index type must be number in index signature. */
+/* @@? 18:14 Error SyntaxError: Index type must be number in index signature. */

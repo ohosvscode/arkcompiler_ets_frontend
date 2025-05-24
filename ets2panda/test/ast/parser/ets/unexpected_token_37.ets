@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,8 +25,8 @@
 /* @@@ label1 Error SyntaxError: Expected '{', got 'identification literal'. */
 /* @@@ label2 Error SyntaxError: Unexpected token, expected ',' or ')'. */
 /* @@@ label2 Error SyntaxError: Unexpected token ':'. */
-/* @@? 17:41 Error SyntaxError: Unexpected token 'Error'. */
+/* @@? 18:41 Error SyntaxError: Unexpected token 'Error'. */
 /* @@@ label3 Error SyntaxError: Unexpected token ')'. */
-/* @@? 17:63 Error SyntaxError: Unexpected token '{'. */
+/* @@? 18:63 Error SyntaxError: Unexpected token '{'. */
 /* @@@ label4 Error SyntaxError: Unexpected token '{'. */
-/* @@? 32:1 Error SyntaxError: Expected '}', got 'end of stream'. */
+/* @@? 33:1 Error SyntaxError: Expected '}', got 'end of stream'. */

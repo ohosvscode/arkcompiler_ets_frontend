@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 29,
+              "line": 30,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 29,
+              "line": 30,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 11,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 11,
                   "program": "union_types_merging.ets"
                 }
@@ -57,12 +57,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 11,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 11,
                       "program": "union_types_merging.ets"
                     }
@@ -77,12 +77,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 11,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 11,
                       "program": "union_types_merging.ets"
                     }
@@ -90,12 +90,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 29,
+                    "line": 30,
                     "column": 11,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 29,
+                    "line": 30,
                     "column": 11,
                     "program": "union_types_merging.ets"
                   }
@@ -103,12 +103,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 11,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 11,
                   "program": "union_types_merging.ets"
                 }
@@ -132,12 +132,12 @@
         ],
         "loc": {
           "start": {
-            "line": 29,
+            "line": 30,
             "column": 10,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 30,
+            "line": 31,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -145,12 +145,12 @@
       },
       "loc": {
         "start": {
-          "line": 29,
+          "line": 30,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 30,
+          "line": 31,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -165,12 +165,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 30,
+              "line": 31,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 30,
+              "line": 31,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -186,12 +186,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 18,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 20,
                   "program": "union_types_merging.ets"
                 }
@@ -199,12 +199,12 @@
             },
             "loc": {
               "start": {
-                "line": 30,
+                "line": 31,
                 "column": 18,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 30,
+                "line": 31,
                 "column": 22,
                 "program": "union_types_merging.ets"
               }
@@ -212,12 +212,12 @@
           },
           "loc": {
             "start": {
-              "line": 30,
+              "line": 31,
               "column": 18,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 30,
+              "line": 31,
               "column": 22,
               "program": "union_types_merging.ets"
             }
@@ -233,12 +233,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -258,12 +258,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -278,12 +278,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -291,12 +291,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 30,
+                    "line": 31,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 30,
+                    "line": 31,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   }
@@ -304,12 +304,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -333,12 +333,12 @@
         ],
         "loc": {
           "start": {
-            "line": 30,
+            "line": 31,
             "column": 21,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 31,
+            "line": 32,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -346,12 +346,12 @@
       },
       "loc": {
         "start": {
-          "line": 30,
+          "line": 31,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 31,
+          "line": 32,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -366,12 +366,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 31,
+              "line": 32,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 31,
+              "line": 32,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -387,12 +387,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 18,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 20,
                   "program": "union_types_merging.ets"
                 }
@@ -400,12 +400,12 @@
             },
             "loc": {
               "start": {
-                "line": 31,
+                "line": 32,
                 "column": 18,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 31,
+                "line": 32,
                 "column": 22,
                 "program": "union_types_merging.ets"
               }
@@ -413,12 +413,12 @@
           },
           "loc": {
             "start": {
-              "line": 31,
+              "line": 32,
               "column": 18,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 31,
+              "line": 32,
               "column": 22,
               "program": "union_types_merging.ets"
             }
@@ -434,12 +434,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -459,12 +459,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 31,
+                      "line": 32,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -479,12 +479,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 31,
+                      "line": 32,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -492,12 +492,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 31,
+                    "line": 32,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   }
@@ -505,12 +505,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -534,12 +534,12 @@
         ],
         "loc": {
           "start": {
-            "line": 31,
+            "line": 32,
             "column": 21,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 32,
+            "line": 33,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -547,12 +547,12 @@
       },
       "loc": {
         "start": {
-          "line": 31,
+          "line": 32,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 32,
+          "line": 33,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -567,12 +567,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 32,
+              "line": 33,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 32,
+              "line": 33,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -588,12 +588,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 33,
                   "column": 18,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 33,
                   "column": 20,
                   "program": "union_types_merging.ets"
                 }
@@ -601,12 +601,12 @@
             },
             "loc": {
               "start": {
-                "line": 32,
+                "line": 33,
                 "column": 18,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 32,
+                "line": 33,
                 "column": 22,
                 "program": "union_types_merging.ets"
               }
@@ -614,12 +614,12 @@
           },
           "loc": {
             "start": {
-              "line": 32,
+              "line": 33,
               "column": 18,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 32,
+              "line": 33,
               "column": 22,
               "program": "union_types_merging.ets"
             }
@@ -635,12 +635,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 33,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 33,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -660,12 +660,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 32,
+                      "line": 33,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 32,
+                      "line": 33,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -680,12 +680,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 32,
+                      "line": 33,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 32,
+                      "line": 33,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -693,12 +693,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 32,
+                    "line": 33,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 32,
+                    "line": 33,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   }
@@ -706,12 +706,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 32,
+                  "line": 33,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 32,
+                  "line": 33,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -735,12 +735,12 @@
         ],
         "loc": {
           "start": {
-            "line": 32,
+            "line": 33,
             "column": 21,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 33,
+            "line": 34,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -748,12 +748,12 @@
       },
       "loc": {
         "start": {
-          "line": 32,
+          "line": 33,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 33,
+          "line": 34,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -768,12 +768,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 33,
+              "line": 34,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 33,
+              "line": 34,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -789,12 +789,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 18,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 20,
                   "program": "union_types_merging.ets"
                 }
@@ -802,12 +802,12 @@
             },
             "loc": {
               "start": {
-                "line": 33,
+                "line": 34,
                 "column": 18,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 33,
+                "line": 34,
                 "column": 22,
                 "program": "union_types_merging.ets"
               }
@@ -815,12 +815,12 @@
           },
           "loc": {
             "start": {
-              "line": 33,
+              "line": 34,
               "column": 18,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 33,
+              "line": 34,
               "column": 22,
               "program": "union_types_merging.ets"
             }
@@ -836,12 +836,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -861,12 +861,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 33,
+                      "line": 34,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 33,
+                      "line": 34,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -881,12 +881,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 33,
+                      "line": 34,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 33,
+                      "line": 34,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -894,12 +894,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 33,
+                    "line": 34,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 33,
+                    "line": 34,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   }
@@ -907,12 +907,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -936,12 +936,12 @@
         ],
         "loc": {
           "start": {
-            "line": 33,
+            "line": 34,
             "column": 21,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 35,
+            "line": 36,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -949,12 +949,12 @@
       },
       "loc": {
         "start": {
-          "line": 33,
+          "line": 34,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 35,
+          "line": 36,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -969,12 +969,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 35,
+              "line": 36,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 35,
+              "line": 36,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -991,12 +991,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 11,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 11,
                   "program": "union_types_merging.ets"
                 }
@@ -1016,12 +1016,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 35,
+                      "line": 36,
                       "column": 11,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 35,
+                      "line": 36,
                       "column": 11,
                       "program": "union_types_merging.ets"
                     }
@@ -1036,12 +1036,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 35,
+                      "line": 36,
                       "column": 11,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 35,
+                      "line": 36,
                       "column": 11,
                       "program": "union_types_merging.ets"
                     }
@@ -1049,12 +1049,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 35,
+                    "line": 36,
                     "column": 11,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 35,
+                    "line": 36,
                     "column": 11,
                     "program": "union_types_merging.ets"
                   }
@@ -1062,12 +1062,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 35,
+                  "line": 36,
                   "column": 11,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 35,
+                  "line": 36,
                   "column": 11,
                   "program": "union_types_merging.ets"
                 }
@@ -1091,12 +1091,12 @@
         ],
         "loc": {
           "start": {
-            "line": 35,
+            "line": 36,
             "column": 10,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 36,
+            "line": 37,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -1104,12 +1104,12 @@
       },
       "loc": {
         "start": {
-          "line": 35,
+          "line": 36,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 36,
+          "line": 37,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -1124,12 +1124,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 36,
+              "line": 37,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 36,
+              "line": 37,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -1145,12 +1145,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 18,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 20,
                   "program": "union_types_merging.ets"
                 }
@@ -1158,12 +1158,12 @@
             },
             "loc": {
               "start": {
-                "line": 36,
+                "line": 37,
                 "column": 18,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 36,
+                "line": 37,
                 "column": 22,
                 "program": "union_types_merging.ets"
               }
@@ -1171,12 +1171,12 @@
           },
           "loc": {
             "start": {
-              "line": 36,
+              "line": 37,
               "column": 18,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 36,
+              "line": 37,
               "column": 22,
               "program": "union_types_merging.ets"
             }
@@ -1192,12 +1192,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -1217,12 +1217,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 36,
+                      "line": 37,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 36,
+                      "line": 37,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -1237,12 +1237,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 36,
+                      "line": 37,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 36,
+                      "line": 37,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -1250,12 +1250,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 36,
+                    "line": 37,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 36,
+                    "line": 37,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   }
@@ -1263,12 +1263,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -1292,12 +1292,12 @@
         ],
         "loc": {
           "start": {
-            "line": 36,
+            "line": 37,
             "column": 21,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 37,
+            "line": 38,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -1305,12 +1305,12 @@
       },
       "loc": {
         "start": {
-          "line": 36,
+          "line": 37,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 37,
+          "line": 38,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -1325,12 +1325,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 37,
+              "line": 38,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 37,
+              "line": 38,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -1346,12 +1346,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 18,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 20,
                   "program": "union_types_merging.ets"
                 }
@@ -1359,12 +1359,12 @@
             },
             "loc": {
               "start": {
-                "line": 37,
+                "line": 38,
                 "column": 18,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 37,
+                "line": 38,
                 "column": 22,
                 "program": "union_types_merging.ets"
               }
@@ -1372,12 +1372,12 @@
           },
           "loc": {
             "start": {
-              "line": 37,
+              "line": 38,
               "column": 18,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 37,
+              "line": 38,
               "column": 22,
               "program": "union_types_merging.ets"
             }
@@ -1393,12 +1393,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -1418,12 +1418,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 37,
+                      "line": 38,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 37,
+                      "line": 38,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -1438,12 +1438,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 37,
+                      "line": 38,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 37,
+                      "line": 38,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -1451,12 +1451,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 37,
+                    "line": 38,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 37,
+                    "line": 38,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   }
@@ -1464,12 +1464,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 37,
+                  "line": 38,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 37,
+                  "line": 38,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -1493,12 +1493,12 @@
         ],
         "loc": {
           "start": {
-            "line": 37,
+            "line": 38,
             "column": 21,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 38,
+            "line": 39,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -1506,12 +1506,12 @@
       },
       "loc": {
         "start": {
-          "line": 37,
+          "line": 38,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 38,
+          "line": 39,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -1526,12 +1526,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 38,
+              "line": 39,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 38,
+              "line": 39,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -1547,12 +1547,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 18,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 20,
                   "program": "union_types_merging.ets"
                 }
@@ -1560,12 +1560,12 @@
             },
             "loc": {
               "start": {
-                "line": 38,
+                "line": 39,
                 "column": 18,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 38,
+                "line": 39,
                 "column": 22,
                 "program": "union_types_merging.ets"
               }
@@ -1573,12 +1573,12 @@
           },
           "loc": {
             "start": {
-              "line": 38,
+              "line": 39,
               "column": 18,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 38,
+              "line": 39,
               "column": 22,
               "program": "union_types_merging.ets"
             }
@@ -1594,12 +1594,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -1619,12 +1619,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 38,
+                      "line": 39,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 38,
+                      "line": 39,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -1639,12 +1639,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 38,
+                      "line": 39,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 38,
+                      "line": 39,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -1652,12 +1652,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 38,
+                    "line": 39,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 38,
+                    "line": 39,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   }
@@ -1665,12 +1665,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -1694,12 +1694,12 @@
         ],
         "loc": {
           "start": {
-            "line": 38,
+            "line": 39,
             "column": 21,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 39,
+            "line": 40,
             "column": 6,
             "program": "union_types_merging.ets"
           }
@@ -1707,12 +1707,12 @@
       },
       "loc": {
         "start": {
-          "line": 38,
+          "line": 39,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 39,
+          "line": 40,
           "column": 6,
           "program": "union_types_merging.ets"
         }
@@ -1727,12 +1727,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 39,
+              "line": 40,
               "column": 7,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 39,
+              "line": 40,
               "column": 9,
               "program": "union_types_merging.ets"
             }
@@ -1748,12 +1748,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 18,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 20,
                   "program": "union_types_merging.ets"
                 }
@@ -1761,12 +1761,12 @@
             },
             "loc": {
               "start": {
-                "line": 39,
+                "line": 40,
                 "column": 18,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 39,
+                "line": 40,
                 "column": 22,
                 "program": "union_types_merging.ets"
               }
@@ -1774,12 +1774,12 @@
           },
           "loc": {
             "start": {
-              "line": 39,
+              "line": 40,
               "column": 18,
               "program": "union_types_merging.ets"
             },
             "end": {
-              "line": 39,
+              "line": 40,
               "column": 22,
               "program": "union_types_merging.ets"
             }
@@ -1795,12 +1795,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -1820,12 +1820,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -1840,12 +1840,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -1853,12 +1853,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 39,
+                    "line": 40,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 39,
+                    "line": 40,
                     "column": 22,
                     "program": "union_types_merging.ets"
                   }
@@ -1866,12 +1866,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 22,
                   "program": "union_types_merging.ets"
                 }
@@ -1895,12 +1895,12 @@
         ],
         "loc": {
           "start": {
-            "line": 39,
+            "line": 40,
             "column": 21,
             "program": "union_types_merging.ets"
           },
           "end": {
-            "line": 39,
+            "line": 40,
             "column": 23,
             "program": "union_types_merging.ets"
           }
@@ -1908,12 +1908,12 @@
       },
       "loc": {
         "start": {
-          "line": 39,
+          "line": 40,
           "column": 1,
           "program": "union_types_merging.ets"
         },
         "end": {
-          "line": 39,
+          "line": 40,
           "column": 23,
           "program": "union_types_merging.ets"
         }
@@ -2056,12 +2056,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "union_types_merging.ets"
                 }
@@ -2082,12 +2082,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "union_types_merging.ets"
                     }
@@ -2101,12 +2101,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "union_types_merging.ets"
                     }
@@ -2136,12 +2136,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 16,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 18,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2149,12 +2149,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 16,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 20,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2162,12 +2162,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 16,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 20,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2183,12 +2183,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 21,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 23,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2196,12 +2196,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 21,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 25,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2209,12 +2209,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 21,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 25,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2230,12 +2230,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 26,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 28,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2243,12 +2243,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 26,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 30,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2256,12 +2256,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 26,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 30,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2277,12 +2277,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 31,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 33,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2290,12 +2290,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 31,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 35,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2303,12 +2303,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 31,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 35,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2324,12 +2324,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 36,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 38,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2337,12 +2337,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 36,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 39,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2350,12 +2350,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 36,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 39,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2364,12 +2364,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 15,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 39,
                                   "program": "union_types_merging.ets"
                                 }
@@ -2378,12 +2378,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 7,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 13,
                                 "program": "union_types_merging.ets"
                               }
@@ -2392,12 +2392,12 @@
                           "init": null,
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 7,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 13,
                               "program": "union_types_merging.ets"
                             }
@@ -2407,12 +2407,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 40,
                           "program": "union_types_merging.ets"
                         }
@@ -2439,12 +2439,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 16,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 18,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2452,12 +2452,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 16,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 20,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2465,12 +2465,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 16,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 20,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2486,12 +2486,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 21,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 23,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2499,12 +2499,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 21,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 25,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2512,12 +2512,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 21,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 25,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2533,12 +2533,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 26,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 28,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2546,12 +2546,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 26,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 30,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2559,12 +2559,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 26,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 30,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2580,12 +2580,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 31,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 33,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2593,12 +2593,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 31,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 35,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2606,12 +2606,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 31,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 35,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2627,12 +2627,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 36,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 38,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2640,12 +2640,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 36,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 39,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2653,12 +2653,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 36,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 39,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2667,12 +2667,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 15,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 39,
                                   "program": "union_types_merging.ets"
                                 }
@@ -2681,12 +2681,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 7,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 13,
                                 "program": "union_types_merging.ets"
                               }
@@ -2695,12 +2695,12 @@
                           "init": null,
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 7,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 13,
                               "program": "union_types_merging.ets"
                             }
@@ -2710,12 +2710,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 40,
                           "program": "union_types_merging.ets"
                         }
@@ -2742,12 +2742,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 16,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 18,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2755,12 +2755,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 16,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 20,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2768,12 +2768,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 16,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 20,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2789,12 +2789,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 21,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 23,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2802,12 +2802,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 21,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 25,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2815,12 +2815,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 21,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 25,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2836,12 +2836,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 26,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 28,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2849,12 +2849,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 26,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 30,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2862,12 +2862,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 26,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 30,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2883,12 +2883,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 31,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 33,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2896,12 +2896,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 31,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 35,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2909,12 +2909,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 31,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 35,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2930,12 +2930,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 36,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 38,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2943,12 +2943,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 36,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 40,
                                         "program": "union_types_merging.ets"
                                       }
@@ -2956,12 +2956,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 36,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 40,
                                       "program": "union_types_merging.ets"
                                     }
@@ -2977,12 +2977,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 41,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 43,
                                           "program": "union_types_merging.ets"
                                         }
@@ -2990,12 +2990,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 41,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 45,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3003,12 +3003,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 41,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 45,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3024,12 +3024,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 46,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 48,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3037,12 +3037,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 46,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 50,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3050,12 +3050,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 46,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 50,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3071,12 +3071,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 51,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 53,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3084,12 +3084,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 51,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 55,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3097,12 +3097,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 51,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 55,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3118,12 +3118,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 56,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 58,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3131,12 +3131,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 56,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 60,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3144,12 +3144,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 56,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 60,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3165,12 +3165,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 61,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 63,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3178,12 +3178,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 61,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 64,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3191,12 +3191,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 61,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 64,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3205,12 +3205,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 15,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 64,
                                   "program": "union_types_merging.ets"
                                 }
@@ -3219,12 +3219,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 7,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 13,
                                 "program": "union_types_merging.ets"
                               }
@@ -3233,12 +3233,12 @@
                           "init": null,
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 7,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 13,
                               "program": "union_types_merging.ets"
                             }
@@ -3248,12 +3248,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 65,
                           "program": "union_types_merging.ets"
                         }
@@ -3280,12 +3280,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 16,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 18,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3293,12 +3293,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 16,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 20,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3306,12 +3306,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 16,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 20,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3327,12 +3327,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 21,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 23,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3340,12 +3340,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 21,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 25,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3353,12 +3353,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 21,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 25,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3374,12 +3374,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 26,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 28,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3387,12 +3387,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 26,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 30,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3400,12 +3400,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 26,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 30,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3421,12 +3421,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 31,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 33,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3434,12 +3434,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 31,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 35,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3447,12 +3447,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 31,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 35,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3468,12 +3468,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 36,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 38,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3481,12 +3481,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 36,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 40,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3494,12 +3494,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 36,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 40,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3515,12 +3515,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 41,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 47,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3528,12 +3528,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 41,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 49,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3541,12 +3541,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 41,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 49,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3562,12 +3562,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 50,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 52,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3575,12 +3575,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 50,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 54,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3588,12 +3588,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 50,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 54,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3609,12 +3609,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 55,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 57,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3622,12 +3622,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 55,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 59,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3635,12 +3635,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 55,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 59,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3656,12 +3656,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 60,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 62,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3669,12 +3669,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 60,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 64,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3682,12 +3682,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 60,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 64,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3703,12 +3703,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 65,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 67,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3716,12 +3716,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 65,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 69,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3729,12 +3729,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 65,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 69,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3750,12 +3750,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 70,
                                           "program": "union_types_merging.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 72,
                                           "program": "union_types_merging.ets"
                                         }
@@ -3763,12 +3763,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 70,
                                         "program": "union_types_merging.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 73,
                                         "program": "union_types_merging.ets"
                                       }
@@ -3776,12 +3776,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 70,
                                       "program": "union_types_merging.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 73,
                                       "program": "union_types_merging.ets"
                                     }
@@ -3790,12 +3790,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 15,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 73,
                                   "program": "union_types_merging.ets"
                                 }
@@ -3804,12 +3804,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 7,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 13,
                                 "program": "union_types_merging.ets"
                               }
@@ -3818,12 +3818,12 @@
                           "init": null,
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 7,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 13,
                               "program": "union_types_merging.ets"
                             }
@@ -3833,12 +3833,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 74,
                           "program": "union_types_merging.ets"
                         }
@@ -3855,12 +3855,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 3,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 9,
                               "program": "union_types_merging.ets"
                             }
@@ -3878,12 +3878,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 16,
                                     "program": "union_types_merging.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 18,
                                     "program": "union_types_merging.ets"
                                   }
@@ -3891,12 +3891,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 16,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 19,
                                   "program": "union_types_merging.ets"
                                 }
@@ -3904,12 +3904,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 16,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 19,
                                 "program": "union_types_merging.ets"
                               }
@@ -3918,12 +3918,12 @@
                           "arguments": [],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 12,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 21,
                               "program": "union_types_merging.ets"
                             }
@@ -3931,12 +3931,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 3,
                             "program": "union_types_merging.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 21,
                             "program": "union_types_merging.ets"
                           }
@@ -3944,12 +3944,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 21,
                           "program": "union_types_merging.ets"
                         }
@@ -3966,12 +3966,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 3,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "union_types_merging.ets"
                             }
@@ -3989,12 +3989,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 16,
                                     "program": "union_types_merging.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 18,
                                     "program": "union_types_merging.ets"
                                   }
@@ -4002,12 +4002,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 16,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 19,
                                   "program": "union_types_merging.ets"
                                 }
@@ -4015,12 +4015,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 16,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 19,
                                 "program": "union_types_merging.ets"
                               }
@@ -4029,12 +4029,12 @@
                           "arguments": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 12,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 21,
                               "program": "union_types_merging.ets"
                             }
@@ -4042,12 +4042,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 3,
                             "program": "union_types_merging.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 21,
                             "program": "union_types_merging.ets"
                           }
@@ -4055,12 +4055,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 21,
                           "program": "union_types_merging.ets"
                         }
@@ -4077,12 +4077,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 3,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "union_types_merging.ets"
                             }
@@ -4100,12 +4100,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 16,
                                     "program": "union_types_merging.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 18,
                                     "program": "union_types_merging.ets"
                                   }
@@ -4113,12 +4113,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 16,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 19,
                                   "program": "union_types_merging.ets"
                                 }
@@ -4126,12 +4126,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 16,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 19,
                                 "program": "union_types_merging.ets"
                               }
@@ -4140,12 +4140,12 @@
                           "arguments": [],
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 12,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 21,
                               "program": "union_types_merging.ets"
                             }
@@ -4153,12 +4153,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 3,
                             "program": "union_types_merging.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 21,
                             "program": "union_types_merging.ets"
                           }
@@ -4166,12 +4166,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 21,
                           "program": "union_types_merging.ets"
                         }
@@ -4188,12 +4188,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 3,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 9,
                               "program": "union_types_merging.ets"
                             }
@@ -4211,12 +4211,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 16,
                                     "program": "union_types_merging.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 18,
                                     "program": "union_types_merging.ets"
                                   }
@@ -4224,12 +4224,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 16,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 19,
                                   "program": "union_types_merging.ets"
                                 }
@@ -4237,12 +4237,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 16,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 19,
                                 "program": "union_types_merging.ets"
                               }
@@ -4251,12 +4251,12 @@
                           "arguments": [],
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 12,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 21,
                               "program": "union_types_merging.ets"
                             }
@@ -4264,12 +4264,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 3,
                             "program": "union_types_merging.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 21,
                             "program": "union_types_merging.ets"
                           }
@@ -4277,12 +4277,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 21,
                           "program": "union_types_merging.ets"
                         }
@@ -4299,12 +4299,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 3,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 9,
                               "program": "union_types_merging.ets"
                             }
@@ -4322,12 +4322,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 16,
                                     "program": "union_types_merging.ets"
                                   },
                                   "end": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 22,
                                     "program": "union_types_merging.ets"
                                   }
@@ -4335,12 +4335,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 16,
                                   "program": "union_types_merging.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 23,
                                   "program": "union_types_merging.ets"
                                 }
@@ -4348,12 +4348,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 16,
                                 "program": "union_types_merging.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 23,
                                 "program": "union_types_merging.ets"
                               }
@@ -4362,12 +4362,12 @@
                           "arguments": [],
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 12,
                               "program": "union_types_merging.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 25,
                               "program": "union_types_merging.ets"
                             }
@@ -4375,12 +4375,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 26,
+                            "line": 27,
                             "column": 3,
                             "program": "union_types_merging.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 25,
                             "program": "union_types_merging.ets"
                           }
@@ -4388,12 +4388,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 3,
                           "program": "union_types_merging.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 25,
                           "program": "union_types_merging.ets"
                         }
@@ -4402,12 +4402,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "union_types_merging.ets"
                     },
                     "end": {
-                      "line": 27,
+                      "line": 28,
                       "column": 2,
                       "program": "union_types_merging.ets"
                     }
@@ -4415,12 +4415,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "union_types_merging.ets"
                   },
                   "end": {
-                    "line": 27,
+                    "line": 28,
                     "column": 2,
                     "program": "union_types_merging.ets"
                   }
@@ -4428,12 +4428,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "union_types_merging.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 2,
                   "program": "union_types_merging.ets"
                 }
@@ -4443,12 +4443,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "union_types_merging.ets"
               },
               "end": {
-                "line": 27,
+                "line": 28,
                 "column": 2,
                 "program": "union_types_merging.ets"
               }
@@ -4489,7 +4489,7 @@
       "program": "union_types_merging.ets"
     },
     "end": {
-      "line": 39,
+      "line": 40,
       "column": 23,
       "program": "union_types_merging.ets"
     }

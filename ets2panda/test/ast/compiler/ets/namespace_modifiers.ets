@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -41,9 +42,9 @@ namespace M {
     }
 }
 
-/* @@? 18:18 Error SyntaxError: Unexpected token 'const'. */
-/* @@? 23:14 Error SyntaxError: Unexpected token 'const'. */
-/* @@? 27:5 Error TypeError: Unresolved reference readonly */
-/* @@? 27:14 Error SyntaxError: Unexpected token 'R'. */
-/* @@? 27:14 Error TypeError: Unresolved reference R */
-/* @@? 27:16 Error SyntaxError: 'readonly' type modifier is only permitted on resizable array and tuple types. */
+/* @@? 19:18 Error SyntaxError: Unexpected token 'const'. */
+/* @@? 24:14 Error SyntaxError: Unexpected token 'const'. */
+/* @@? 28:5 Error TypeError: Unresolved reference readonly */
+/* @@? 28:14 Error SyntaxError: Unexpected token 'R'. */
+/* @@? 28:14 Error TypeError: Unresolved reference R */
+/* @@? 28:16 Error SyntaxError: 'readonly' type modifier is only permitted on resizable array and tuple types. */

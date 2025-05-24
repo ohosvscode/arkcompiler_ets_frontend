@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,5 +17,5 @@
 let a = [1, 2, 3]
 a[0] = /* @@ label */"1"
 
-/* @@? 17:1 Error TypeError: No matching indexing signature for $_set(int, "1") */
-/* @@? 17:3 Error TypeError: Cannot find index access method with the required signature. */
+/* @@? 18:1 Error TypeError: No matching indexing signature for $_set(int, "1") */
+/* @@? 18:3 Error TypeError: Cannot find index access method with the required signature. */

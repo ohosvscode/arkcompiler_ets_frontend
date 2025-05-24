@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ import A from "./src03"
 
 A.foo()
 
-/* @@? 18:3 Error TypeError: 'foo' is not exported in 'A'  */
+/* @@? 19:3 Error TypeError: 'foo' is not exported in 'A'  */

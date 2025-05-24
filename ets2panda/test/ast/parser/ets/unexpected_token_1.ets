@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,6 +16,6 @@
 
 import num from @^&
 
-/* @@? 16:17 Error SyntaxError: Unexpected token, expected string literal. */
-/* @@? 16:17 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 16:19 Error SyntaxError: Unexpected token '&'. */
+/* @@? 17:17 Error SyntaxError: Unexpected token, expected string literal. */
+/* @@? 17:17 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 17:19 Error SyntaxError: Unexpected token '&'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,6 +16,6 @@
 
 let negative%%_ = 1
 
-/* @@? 16:13 Error SyntaxError: Variable must be initialized or it's type must be declared. */
-/* @@? 16:13 Error SyntaxError: Unexpected token '%'. */
-/* @@? 16:15 Error TypeError: Unresolved reference _ */
+/* @@? 17:13 Error SyntaxError: Variable must be initialized or it's type must be declared. */
+/* @@? 17:13 Error SyntaxError: Unexpected token '%'. */
+/* @@? 17:15 Error TypeError: Unresolved reference _ */

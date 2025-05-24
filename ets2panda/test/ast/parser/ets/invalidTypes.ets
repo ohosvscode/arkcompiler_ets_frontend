@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,40 +38,40 @@ class Class2 {
 
 let var6: [a0: , a1: ];
 
-/* @@? 18:23 Error SyntaxError: Type annotation isn't allowed for constructor. */
-/* @@? 24:12 Error SyntaxError: Invalid Type. */
-/* @@? 24:12 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 24:12 Error SyntaxError: Unexpected token '...'. */
-/* @@? 24:15 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 24:23 Error SyntaxError: Unexpected token ','. */
-/* @@? 24:25 Error SyntaxError: Unexpected token '...'. */
-/* @@? 24:28 Error SyntaxError: Unexpected token 'string'. */
-/* @@? 24:36 Error SyntaxError: Unexpected token ']'. */
-/* @@? 26:12 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 26:12 Error SyntaxError: Unexpected token '...'. */
-/* @@? 26:12 Error SyntaxError: Invalid Type. */
-/* @@? 26:15 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 26:23 Error SyntaxError: Unexpected token ','. */
-/* @@? 26:25 Error SyntaxError: Unexpected token 'string'. */
-/* @@? 26:25 Error TypeError: Type name 'string' used in the wrong context */
-/* @@? 26:31 Error SyntaxError: Unexpected token ']'. */
-/* @@? 28:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 28:18 Error SyntaxError: Unexpected token '?'. */
-/* @@? 28:19 Error SyntaxError: Unexpected token ']'. */
-/* @@? 30:18 Error SyntaxError: Unexpected token ':'. */
-/* @@? 30:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 30:20 Error SyntaxError: Unexpected token '...'. */
-/* @@? 30:23 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 30:26 Error SyntaxError: Unexpected token ']'. */
-/* @@? 32:19 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 32:19 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 32:19 Error TypeError: Type name 'number' used in the wrong context */
-/* @@? 32:25 Error SyntaxError: Unexpected token ']'. */
-/* @@? 35:21 Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 38:12 Error TypeError: Cannot find type 'a0'. */
-/* @@? 38:14 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 38:14 Error SyntaxError: Unexpected token ':'. */
-/* @@? 38:16 Error SyntaxError: Unexpected token ','. */
-/* @@? 38:18 Error SyntaxError: Unexpected token 'a1'. */
-/* @@? 38:22 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 38:22 Error SyntaxError: Unexpected token ']'. */
+/* @@? 19:23 Error SyntaxError: Type annotation isn't allowed for constructor. */
+/* @@? 25:12 Error SyntaxError: Invalid Type. */
+/* @@? 25:12 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 25:12 Error SyntaxError: Unexpected token '...'. */
+/* @@? 25:15 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 25:23 Error SyntaxError: Unexpected token ','. */
+/* @@? 25:25 Error SyntaxError: Unexpected token '...'. */
+/* @@? 25:28 Error SyntaxError: Unexpected token 'string'. */
+/* @@? 25:36 Error SyntaxError: Unexpected token ']'. */
+/* @@? 27:12 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 27:12 Error SyntaxError: Unexpected token '...'. */
+/* @@? 27:12 Error SyntaxError: Invalid Type. */
+/* @@? 27:15 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 27:23 Error SyntaxError: Unexpected token ','. */
+/* @@? 27:25 Error SyntaxError: Unexpected token 'string'. */
+/* @@? 27:25 Error TypeError: Type name 'string' used in the wrong context */
+/* @@? 27:31 Error SyntaxError: Unexpected token ']'. */
+/* @@? 29:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 29:18 Error SyntaxError: Unexpected token '?'. */
+/* @@? 29:19 Error SyntaxError: Unexpected token ']'. */
+/* @@? 31:18 Error SyntaxError: Unexpected token ':'. */
+/* @@? 31:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 31:20 Error SyntaxError: Unexpected token '...'. */
+/* @@? 31:23 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 31:26 Error SyntaxError: Unexpected token ']'. */
+/* @@? 33:19 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 33:19 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 33:19 Error TypeError: Type name 'number' used in the wrong context */
+/* @@? 33:25 Error SyntaxError: Unexpected token ']'. */
+/* @@? 36:21 Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
+/* @@? 39:12 Error TypeError: Cannot find type 'a0'. */
+/* @@? 39:14 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 39:14 Error SyntaxError: Unexpected token ':'. */
+/* @@? 39:16 Error SyntaxError: Unexpected token ','. */
+/* @@? 39:18 Error SyntaxError: Unexpected token 'a1'. */
+/* @@? 39:22 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 39:22 Error SyntaxError: Unexpected token ']'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,6 +23,6 @@
 
     console.log(x[/* @@ label */0])
  }
-/* @@? 23:17 Error TypeError: No matching indexing signature for $_get(int) */
-/* @@? 23:33 Error TypeError: Type 'int' is not compatible with type 'String' at index 1 */
-/* @@? 23:33 Error TypeError: Cannot find index access method with the required signature. */
+/* @@? 24:17 Error TypeError: No matching indexing signature for $_get(int) */
+/* @@? 24:33 Error TypeError: Type 'int' is not compatible with type 'String' at index 1 */
+/* @@? 24:33 Error TypeError: Cannot find index access method with the required signature. */

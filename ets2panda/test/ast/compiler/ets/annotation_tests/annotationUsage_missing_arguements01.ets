@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@
 @MyAnno
 function foo(): void {}
 
-/* @@? 20:2 Error TypeError:  The required field 'testProperty2' must be specified. Fields without default values cannot be omitted.  */
-/* @@? 20:2 Error TypeError:  The required field 'testProperty1' must be specified. Fields without default values cannot be omitted.  */
+/* @@? 21:2 Error TypeError:  The required field 'testProperty2' must be specified. Fields without default values cannot be omitted.  */
+/* @@? 21:2 Error TypeError:  The required field 'testProperty1' must be specified. Fields without default values cannot be omitted.  */

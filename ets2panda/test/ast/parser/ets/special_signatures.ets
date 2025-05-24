@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ interface Document {
   createElement(tagName: "span"): HTMLSpanElement;
 }
 /* @@@ label Error TypeError: Cannot find type 'HTMLDivElement'. */
-/* @@? 18:35 Error TypeError: Cannot find type 'HTMLSpanElement'. */
-/* @@? 18:3 Error TypeError: Function createElement with this assembly signature already declared. */
+/* @@? 19:35 Error TypeError: Cannot find type 'HTMLSpanElement'. */
+/* @@? 19:3 Error TypeError: Function createElement with this assembly signature already declared. */

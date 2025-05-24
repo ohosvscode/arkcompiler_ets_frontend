@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +19,7 @@
 }
 
 /* @@@ label1 Error SyntaxError: Identifier expected, got ':'.  */
-/* @@? 17:35 Error SyntaxError: number is a predefined type, cannot be used as an identifier  */
-/* @@? 18:1 Error SyntaxError: Identifier expected, got '}'.  */
-/* @@? 17:5 Error TypeError: Unresolved reference testProperty2 */
-/* @@? 17:5 Error TypeError: Invalid value for annotation field, expected a constant literal. */
+/* @@? 18:35 Error SyntaxError: number is a predefined type, cannot be used as an identifier  */
+/* @@? 19:1 Error SyntaxError: Identifier expected, got '}'.  */
+/* @@? 18:5 Error TypeError: Unresolved reference testProperty2 */
+/* @@? 18:5 Error TypeError: Invalid value for annotation field, expected a constant literal. */

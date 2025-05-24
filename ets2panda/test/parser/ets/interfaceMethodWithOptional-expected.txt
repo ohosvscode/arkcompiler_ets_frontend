@@ -14,12 +14,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 3,
                   "program": "interfaceMethodWithOptional.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "interfaceMethodWithOptional.ets"
                 }
@@ -40,12 +40,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 3,
                       "program": "interfaceMethodWithOptional.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 6,
                       "program": "interfaceMethodWithOptional.ets"
                     }
@@ -70,12 +70,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 11,
                                 "program": "interfaceMethodWithOptional.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 17,
                                 "program": "interfaceMethodWithOptional.ets"
                               }
@@ -83,12 +83,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 11,
                               "program": "interfaceMethodWithOptional.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 18,
                               "program": "interfaceMethodWithOptional.ets"
                             }
@@ -96,12 +96,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 11,
                             "program": "interfaceMethodWithOptional.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 18,
                             "program": "interfaceMethodWithOptional.ets"
                           }
@@ -110,12 +110,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 7,
                           "program": "interfaceMethodWithOptional.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 18,
                           "program": "interfaceMethodWithOptional.ets"
                         }
@@ -123,12 +123,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 7,
                         "program": "interfaceMethodWithOptional.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 18,
                         "program": "interfaceMethodWithOptional.ets"
                       }
@@ -140,12 +140,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 18,
                       "program": "interfaceMethodWithOptional.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 20,
                       "program": "interfaceMethodWithOptional.ets"
                     }
@@ -165,12 +165,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 6,
                                 "program": "interfaceMethodWithOptional.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 20,
                                 "program": "interfaceMethodWithOptional.ets"
                               }
@@ -182,12 +182,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 6,
                                 "program": "interfaceMethodWithOptional.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 20,
                                 "program": "interfaceMethodWithOptional.ets"
                               }
@@ -195,12 +195,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 6,
                               "program": "interfaceMethodWithOptional.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 20,
                               "program": "interfaceMethodWithOptional.ets"
                             }
@@ -208,12 +208,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 6,
                             "program": "interfaceMethodWithOptional.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 20,
                             "program": "interfaceMethodWithOptional.ets"
                           }
@@ -221,12 +221,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 6,
                           "program": "interfaceMethodWithOptional.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 20,
                           "program": "interfaceMethodWithOptional.ets"
                         }
@@ -241,12 +241,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 6,
                               "program": "interfaceMethodWithOptional.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 20,
                               "program": "interfaceMethodWithOptional.ets"
                             }
@@ -257,12 +257,12 @@
                           "value": 0,
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 6,
                               "program": "interfaceMethodWithOptional.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 20,
                               "program": "interfaceMethodWithOptional.ets"
                             }
@@ -277,12 +277,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 6,
                             "program": "interfaceMethodWithOptional.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 20,
                             "program": "interfaceMethodWithOptional.ets"
                           }
@@ -291,12 +291,12 @@
                     ],
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 6,
                         "program": "interfaceMethodWithOptional.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 20,
                         "program": "interfaceMethodWithOptional.ets"
                       }
@@ -305,12 +305,12 @@
                 ],
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 6,
                     "program": "interfaceMethodWithOptional.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 20,
                     "program": "interfaceMethodWithOptional.ets"
                   }
@@ -318,12 +318,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "interfaceMethodWithOptional.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 20,
                   "program": "interfaceMethodWithOptional.ets"
                 }
@@ -333,12 +333,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 3,
                 "program": "interfaceMethodWithOptional.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 20,
                 "program": "interfaceMethodWithOptional.ets"
               }
@@ -347,12 +347,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 13,
             "program": "interfaceMethodWithOptional.ets"
           },
           "end": {
-            "line": 18,
+            "line": 19,
             "column": 2,
             "program": "interfaceMethodWithOptional.ets"
           }
@@ -364,12 +364,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "interfaceMethodWithOptional.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 12,
             "program": "interfaceMethodWithOptional.ets"
           }
@@ -378,12 +378,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "interfaceMethodWithOptional.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "interfaceMethodWithOptional.ets"
         }
@@ -659,7 +659,7 @@
       "program": "interfaceMethodWithOptional.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "interfaceMethodWithOptional.ets"
     }

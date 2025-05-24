@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 18,
+              "line": 19,
               "column": 7,
               "program": "calling_superclass_methods.ets"
             },
             "end": {
-              "line": 18,
+              "line": 19,
               "column": 11,
               "program": "calling_superclass_methods.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 13,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 16,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 13,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 16,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -77,12 +77,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 20,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 24,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -93,12 +93,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 25,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 27,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -106,12 +106,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 16,
                     "program": "calling_superclass_methods.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 27,
                     "program": "calling_superclass_methods.ets"
                   }
@@ -119,12 +119,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 16,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 27,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -134,12 +134,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 5,
                 "program": "calling_superclass_methods.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 27,
                 "program": "calling_superclass_methods.ets"
               }
@@ -153,12 +153,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -178,12 +178,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -198,12 +198,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -211,12 +211,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 13,
                     "program": "calling_superclass_methods.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 13,
                     "program": "calling_superclass_methods.ets"
                   }
@@ -224,12 +224,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 13,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -253,12 +253,12 @@
         ],
         "loc": {
           "start": {
-            "line": 18,
+            "line": 19,
             "column": 12,
             "program": "calling_superclass_methods.ets"
           },
           "end": {
-            "line": 22,
+            "line": 23,
             "column": 6,
             "program": "calling_superclass_methods.ets"
           }
@@ -266,12 +266,12 @@
       },
       "loc": {
         "start": {
-          "line": 18,
+          "line": 19,
           "column": 1,
           "program": "calling_superclass_methods.ets"
         },
         "end": {
-          "line": 22,
+          "line": 23,
           "column": 6,
           "program": "calling_superclass_methods.ets"
         }
@@ -286,12 +286,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 7,
               "program": "calling_superclass_methods.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 14,
               "program": "calling_superclass_methods.ets"
             }
@@ -307,12 +307,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 23,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 27,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -320,12 +320,12 @@
             },
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 23,
                 "program": "calling_superclass_methods.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 29,
                 "program": "calling_superclass_methods.ets"
               }
@@ -333,12 +333,12 @@
           },
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 23,
               "program": "calling_superclass_methods.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 29,
               "program": "calling_superclass_methods.ets"
             }
@@ -354,12 +354,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 21,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 24,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -380,12 +380,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 21,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 24,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -408,12 +408,12 @@
                             "type": "Super",
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "calling_superclass_methods.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 14,
                                 "program": "calling_superclass_methods.ets"
                               }
@@ -425,12 +425,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 15,
                                 "program": "calling_superclass_methods.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 18,
                                 "program": "calling_superclass_methods.ets"
                               }
@@ -440,12 +440,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "calling_superclass_methods.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 18,
                               "program": "calling_superclass_methods.ets"
                             }
@@ -455,12 +455,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 9,
                             "program": "calling_superclass_methods.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 20,
                             "program": "calling_superclass_methods.ets"
                           }
@@ -468,12 +468,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 9,
                           "program": "calling_superclass_methods.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 21,
                           "program": "calling_superclass_methods.ets"
                         }
@@ -482,12 +482,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 27,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 6,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -495,12 +495,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 24,
                     "program": "calling_superclass_methods.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 6,
                     "program": "calling_superclass_methods.ets"
                   }
@@ -508,12 +508,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 24,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 6,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -523,12 +523,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 5,
                 "program": "calling_superclass_methods.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 6,
                 "program": "calling_superclass_methods.ets"
               }
@@ -542,12 +542,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 29,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 29,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -567,12 +567,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 29,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 29,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -587,12 +587,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 29,
                       "program": "calling_superclass_methods.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 29,
                       "program": "calling_superclass_methods.ets"
                     }
@@ -600,12 +600,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 29,
                     "program": "calling_superclass_methods.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 29,
                     "program": "calling_superclass_methods.ets"
                   }
@@ -613,12 +613,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 29,
                   "program": "calling_superclass_methods.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 29,
                   "program": "calling_superclass_methods.ets"
                 }
@@ -642,12 +642,12 @@
         ],
         "loc": {
           "start": {
-            "line": 22,
+            "line": 23,
             "column": 28,
             "program": "calling_superclass_methods.ets"
           },
           "end": {
-            "line": 27,
+            "line": 28,
             "column": 1,
             "program": "calling_superclass_methods.ets"
           }
@@ -655,12 +655,12 @@
       },
       "loc": {
         "start": {
-          "line": 22,
+          "line": 23,
           "column": 1,
           "program": "calling_superclass_methods.ets"
         },
         "end": {
-          "line": 27,
+          "line": 28,
           "column": 1,
           "program": "calling_superclass_methods.ets"
         }
@@ -936,7 +936,7 @@
       "program": "calling_superclass_methods.ets"
     },
     "end": {
-      "line": 27,
+      "line": 28,
       "column": 1,
       "program": "calling_superclass_methods.ets"
     }

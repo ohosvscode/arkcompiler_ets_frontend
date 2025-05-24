@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,10 +22,10 @@ function main() {
     let a : A = new A();
 }
 
-/* @@? 17:6 Error SyntaxError: Unexpected token 'index'. */
-/* @@? 17:12 Error SyntaxError: Unexpected token ':'. */
-/* @@? 17:14 Error SyntaxError: number is a predefined type, cannot be used as an identifier */
-/* @@? 17:20 Error SyntaxError: Field type annotation expected. */
-/* @@? 17:20 Error SyntaxError: Unexpected token ']'. */
-/* @@? 17:22 Error SyntaxError: Unexpected token ':'. */
-/* @@? 18:1 Error SyntaxError: Field type annotation expected. */
+/* @@? 18:6 Error SyntaxError: Unexpected token 'index'. */
+/* @@? 18:12 Error SyntaxError: Unexpected token ':'. */
+/* @@? 18:14 Error SyntaxError: number is a predefined type, cannot be used as an identifier */
+/* @@? 18:20 Error SyntaxError: Field type annotation expected. */
+/* @@? 18:20 Error SyntaxError: Unexpected token ']'. */
+/* @@? 18:22 Error SyntaxError: Unexpected token ':'. */
+/* @@? 19:1 Error SyntaxError: Field type annotation expected. */

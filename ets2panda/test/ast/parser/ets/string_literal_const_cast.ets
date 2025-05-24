@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,8 +16,8 @@
 
 let x = "literal str" as const
 
-/* @@? 16:26 Error SyntaxError: Invalid Type. */
-/* @@? 16:26 Error SyntaxError: Unexpected token 'const'. */
-/* @@? 23:1 Error SyntaxError: Identifier expected, got 'end of stream'. */
-/* @@? 23:1 Error SyntaxError: Variable must be initialized or it's type must be declared. */
-/* @@? 23:1 Error TypeError: Missing initializer in const declaration */
+/* @@? 17:26 Error SyntaxError: Invalid Type. */
+/* @@? 17:26 Error SyntaxError: Unexpected token 'const'. */
+/* @@? 24:1 Error SyntaxError: Identifier expected, got 'end of stream'. */
+/* @@? 24:1 Error SyntaxError: Variable must be initialized or it's type must be declared. */
+/* @@? 24:1 Error TypeError: Missing initializer in const declaration */

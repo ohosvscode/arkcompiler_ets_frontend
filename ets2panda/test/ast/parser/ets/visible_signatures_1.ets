@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,5 +28,5 @@ function main(): void {
 }
 
 
-/* @@? 26:5 Error TypeError: Signature foo(a: double): int is not visible here.  */
-/* @@? 26:5 Error TypeError: No matching call signature for foo(double)  */
+/* @@? 27:5 Error TypeError: Signature foo(a: double): int is not visible here.  */
+/* @@? 27:5 Error TypeError: No matching call signature for foo(double)  */

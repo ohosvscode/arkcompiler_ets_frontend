@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,5 +16,5 @@
 import {foo} from './async_import_4'
 let prop: int = foo<number>()
 
-/* @@? 16:17 Error TypeError: Cannot use type 'void' as value. */
-/* @@? 16:17 Error TypeError: Type 'void' cannot be assigned to type 'int' */
+/* @@? 17:17 Error TypeError: Cannot use type 'void' as value. */
+/* @@? 17:17 Error TypeError: Type 'void' cannot be assigned to type 'int' */

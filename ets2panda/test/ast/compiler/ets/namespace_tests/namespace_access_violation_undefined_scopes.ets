@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,4 +22,4 @@ namespace ParentSpace {
 
 let result = ParentSpace.ChildSpace.value; // Error: 'ChildSpace' is not defined
 
-/* @@? 22:26 Error TypeError: Property 'ChildSpace' does not exist on type 'ParentSpace' */
+/* @@? 23:26 Error TypeError: Property 'ChildSpace' does not exist on type 'ParentSpace' */

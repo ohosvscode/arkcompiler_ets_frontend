@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda_cast_type_has_pramas.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "lambda_cast_type_has_pramas.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambda_cast_type_has_pramas.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "lambda_cast_type_has_pramas.ets"
                     }
@@ -193,12 +193,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               }
@@ -230,12 +230,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 17,
+                                                "line": 18,
                                                 "column": 18,
                                                 "program": "lambda_cast_type_has_pramas.ets"
                                               },
                                               "end": {
-                                                "line": 17,
+                                                "line": 18,
                                                 "column": 21,
                                                 "program": "lambda_cast_type_has_pramas.ets"
                                               }
@@ -243,12 +243,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 18,
                                               "program": "lambda_cast_type_has_pramas.ets"
                                             },
                                             "end": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 22,
                                               "program": "lambda_cast_type_has_pramas.ets"
                                             }
@@ -256,12 +256,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 18,
                                             "program": "lambda_cast_type_has_pramas.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 22,
                                             "program": "lambda_cast_type_has_pramas.ets"
                                           }
@@ -270,12 +270,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 14,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 22,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         }
@@ -283,12 +283,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 14,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 22,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       }
@@ -305,12 +305,12 @@
                                         "value": 1,
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 35,
                                             "program": "lambda_cast_type_has_pramas.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 36,
                                             "program": "lambda_cast_type_has_pramas.ets"
                                           }
@@ -318,12 +318,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 28,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 36,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         }
@@ -332,12 +332,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 26,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 38,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     }
@@ -345,12 +345,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 13,
                                     "program": "lambda_cast_type_has_pramas.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 38,
                                     "program": "lambda_cast_type_has_pramas.ets"
                                   }
@@ -358,12 +358,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 13,
                                   "program": "lambda_cast_type_has_pramas.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 38,
                                   "program": "lambda_cast_type_has_pramas.ets"
                                 }
@@ -387,12 +387,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 48,
                                               "program": "lambda_cast_type_has_pramas.ets"
                                             },
                                             "end": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 51,
                                               "program": "lambda_cast_type_has_pramas.ets"
                                             }
@@ -400,12 +400,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 48,
                                             "program": "lambda_cast_type_has_pramas.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 52,
                                             "program": "lambda_cast_type_has_pramas.ets"
                                           }
@@ -413,12 +413,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 48,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 52,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         }
@@ -427,12 +427,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 44,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 52,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       }
@@ -440,12 +440,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 44,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 52,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     }
@@ -462,12 +462,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 56,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 59,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       }
@@ -475,12 +475,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 56,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 8,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     }
@@ -488,12 +488,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 56,
                                     "program": "lambda_cast_type_has_pramas.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 8,
                                     "program": "lambda_cast_type_has_pramas.ets"
                                   }
@@ -501,12 +501,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 43,
                                   "program": "lambda_cast_type_has_pramas.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 8,
                                   "program": "lambda_cast_type_has_pramas.ets"
                                 }
@@ -514,12 +514,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 13,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 38,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               }
@@ -527,12 +527,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "lambda_cast_type_has_pramas.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 38,
                               "program": "lambda_cast_type_has_pramas.ets"
                             }
@@ -542,12 +542,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "lambda_cast_type_has_pramas.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 38,
                           "program": "lambda_cast_type_has_pramas.ets"
                         }
@@ -579,12 +579,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 18,
+                                              "line": 19,
                                               "column": 25,
                                               "program": "lambda_cast_type_has_pramas.ets"
                                             },
                                             "end": {
-                                              "line": 18,
+                                              "line": 19,
                                               "column": 28,
                                               "program": "lambda_cast_type_has_pramas.ets"
                                             }
@@ -592,12 +592,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 25,
                                             "program": "lambda_cast_type_has_pramas.ets"
                                           },
                                           "end": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 29,
                                             "program": "lambda_cast_type_has_pramas.ets"
                                           }
@@ -605,12 +605,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 25,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 29,
                                           "program": "lambda_cast_type_has_pramas.ets"
                                         }
@@ -619,12 +619,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 21,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 29,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       }
@@ -632,12 +632,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 21,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 29,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     }
@@ -654,12 +654,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 33,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 36,
                                         "program": "lambda_cast_type_has_pramas.ets"
                                       }
@@ -667,12 +667,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 33,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 38,
                                       "program": "lambda_cast_type_has_pramas.ets"
                                     }
@@ -680,12 +680,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 33,
                                     "program": "lambda_cast_type_has_pramas.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 38,
                                     "program": "lambda_cast_type_has_pramas.ets"
                                   }
@@ -693,12 +693,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 20,
                                   "program": "lambda_cast_type_has_pramas.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 38,
                                   "program": "lambda_cast_type_has_pramas.ets"
                                 }
@@ -707,12 +707,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 9,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 17,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               }
@@ -724,12 +724,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 39,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 40,
                                 "program": "lambda_cast_type_has_pramas.ets"
                               }
@@ -737,12 +737,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "lambda_cast_type_has_pramas.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 40,
                               "program": "lambda_cast_type_has_pramas.ets"
                             }
@@ -752,12 +752,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "lambda_cast_type_has_pramas.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 40,
                           "program": "lambda_cast_type_has_pramas.ets"
                         }
@@ -766,12 +766,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "lambda_cast_type_has_pramas.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 2,
                       "program": "lambda_cast_type_has_pramas.ets"
                     }
@@ -779,12 +779,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "lambda_cast_type_has_pramas.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 2,
                     "program": "lambda_cast_type_has_pramas.ets"
                   }
@@ -792,12 +792,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda_cast_type_has_pramas.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 2,
                   "program": "lambda_cast_type_has_pramas.ets"
                 }
@@ -807,12 +807,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "lambda_cast_type_has_pramas.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 2,
                 "program": "lambda_cast_type_has_pramas.ets"
               }
@@ -853,7 +853,7 @@
       "program": "lambda_cast_type_has_pramas.ets"
     },
     "end": {
-      "line": 20,
+      "line": 21,
       "column": 1,
       "program": "lambda_cast_type_has_pramas.ets"
     }

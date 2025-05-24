@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -58,20 +59,20 @@ enum MissingLeftBrace
 }
 
 
-/* @@? 16:5 Error SyntaxError: Variable declaration expected. */
-/* @@? 22:22 Error SyntaxError: Unexpected token, expected '{'. */
-/* @@? 32:1 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 32:1 Error SyntaxError: Unexpected token ']'. */
-/* @@? 37:10 Error SyntaxError: Only constant expression is expected in the field */
-/* @@? 37:10 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
-/* @@? 38:1 Error SyntaxError: Unexpected token '}'. */
-/* @@? 40:1 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 43:10 Error SyntaxError: Unexpected token '?'. */
-/* @@? 43:10 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
-/* @@? 48:3 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 48:3 Error TypeError: Unresolved reference Member2 */
-/* @@? 49:1 Error SyntaxError: Unexpected token '}'. */
-/* @@? 56:3 Error SyntaxError: Unexpected token, expected '{'. */
-/* @@? 56:10 Error SyntaxError: Identifier expected, got ','. */
-/* @@? 57:3 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 58:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 17:5 Error SyntaxError: Variable declaration expected. */
+/* @@? 23:22 Error SyntaxError: Unexpected token, expected '{'. */
+/* @@? 33:1 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 33:1 Error SyntaxError: Unexpected token ']'. */
+/* @@? 38:10 Error SyntaxError: Only constant expression is expected in the field */
+/* @@? 38:10 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
+/* @@? 39:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 41:1 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 44:10 Error SyntaxError: Unexpected token '?'. */
+/* @@? 44:10 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
+/* @@? 49:3 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 49:3 Error TypeError: Unresolved reference Member2 */
+/* @@? 50:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 57:3 Error SyntaxError: Unexpected token, expected '{'. */
+/* @@? 57:10 Error SyntaxError: Identifier expected, got ','. */
+/* @@? 58:3 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 59:1 Error SyntaxError: Unexpected token '}'. */

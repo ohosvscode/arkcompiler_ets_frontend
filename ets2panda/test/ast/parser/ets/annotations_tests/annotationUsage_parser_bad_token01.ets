@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,5 +23,5 @@ class A{}
 /* @@@ label Error SyntaxError: Expected ')', got ','. */
 /* @@@ label Error SyntaxError: Unexpected token ','. */
 /* @@@ label Error SyntaxError: Annotations are not allowed on this type of declaration. */
-/* @@? 19:30 Error SyntaxError: Unexpected token '1'. */
+/* @@? 20:30 Error SyntaxError: Unexpected token '1'. */
 /* @@@ label1 Error SyntaxError: Unexpected token ')'. */

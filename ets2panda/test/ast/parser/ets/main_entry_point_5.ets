@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ function /* @@ label */main(i : string[]): void {
     return;
 }
 
-/* @@? 20:24 Error TypeError: Main overload is not enabled */
-/* @@? 20:29 Error TypeError: Only 'FixedArray<string>' type argument is allowed. */
+/* @@? 21:24 Error TypeError: Main overload is not enabled */
+/* @@? 21:29 Error TypeError: Only 'FixedArray<string>' type argument is allowed. */

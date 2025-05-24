@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,8 +19,8 @@ final /* @@ label */kngkgj class /* @@ label1 */B /* @@ label2 */{
 }
 
 /* @@@ label Error SyntaxError: Unexpected token 'kngkgj'. */
-/* @@? 16:21 Error TypeError: Cannot find type 'kngkgj'. */
-/* @@? 16:21 Error TypeError: Class literal is not yet supported. */
+/* @@? 17:21 Error TypeError: Cannot find type 'kngkgj'. */
+/* @@? 17:21 Error TypeError: Class literal is not yet supported. */
 /* @@@ label1 Error SyntaxError: Unexpected token 'B'. */
-/* @@? 16:49 Error TypeError: Unresolved reference B */
+/* @@? 17:49 Error TypeError: Unresolved reference B */
 /* @@@ label2 Error SyntaxError: Unexpected token '{'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@ function main() : void {
     let x : boolean = {y: false}.y
 }
 
-/* @@? 17:9 Error TypeError: Class composite must be constructed separately before referring their members. */
-/* @@? 17:23 Error TypeError: need to specify target type for class composite */
+/* @@? 18:9 Error TypeError: Class composite must be constructed separately before referring their members. */
+/* @@? 18:23 Error TypeError: need to specify target type for class composite */

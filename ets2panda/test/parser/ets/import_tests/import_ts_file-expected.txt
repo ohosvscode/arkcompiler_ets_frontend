@@ -8,12 +8,12 @@
         "value": "import_tests/modules/typescript_file_import",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 28,
             "program": "import_ts_file.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 73,
             "program": "import_ts_file.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "import_ts_file.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 21,
                 "program": "import_ts_file.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "import_ts_file.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 21,
                 "program": "import_ts_file.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 9,
               "program": "import_ts_file.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 21,
               "program": "import_ts_file.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "import_ts_file.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 74,
           "program": "import_ts_file.ets"
         }
@@ -220,12 +220,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "import_ts_file.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 14,
                   "program": "import_ts_file.ets"
                 }
@@ -246,12 +246,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "import_ts_file.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 14,
                       "program": "import_ts_file.ets"
                     }
@@ -265,12 +265,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "import_ts_file.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 22,
                       "program": "import_ts_file.ets"
                     }
@@ -289,12 +289,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 3,
                               "program": "import_ts_file.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 15,
                               "program": "import_ts_file.ets"
                             }
@@ -304,12 +304,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 3,
                             "program": "import_ts_file.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 17,
                             "program": "import_ts_file.ets"
                           }
@@ -317,12 +317,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 3,
                           "program": "import_ts_file.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 18,
                           "program": "import_ts_file.ets"
                         }
@@ -331,12 +331,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "import_ts_file.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "import_ts_file.ets"
                     }
@@ -344,12 +344,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "import_ts_file.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "import_ts_file.ets"
                   }
@@ -357,12 +357,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "import_ts_file.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "import_ts_file.ets"
                 }
@@ -372,12 +372,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "import_ts_file.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "import_ts_file.ets"
               }
@@ -418,7 +418,7 @@
       "program": "import_ts_file.ets"
     },
     "end": {
-      "line": 21,
+      "line": 22,
       "column": 1,
       "program": "import_ts_file.ets"
     }

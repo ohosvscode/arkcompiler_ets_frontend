@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,4 +33,4 @@ function main() {
 }
 
 /* @@@ label Error TypeError: No matching call signature for staticFunction(B<String>)  */
-/* @@? 31:13 Error TypeError: Cannot use type 'void' as value.  */
+/* @@? 32:13 Error TypeError: Cannot use type 'void' as value.  */

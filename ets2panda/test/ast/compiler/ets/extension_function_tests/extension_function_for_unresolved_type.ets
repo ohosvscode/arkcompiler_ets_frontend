@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ function name(this: /* @@label */Fruit): int {
 }
 
 /* @@@ label Error TypeError: Cannot find type 'Fruit'.  */
-/* @@? 16:1 Error TypeError: Extension function can only defined for class, interface or array. */
+/* @@? 17:1 Error TypeError: Extension function can only defined for class, interface or array. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -43,24 +44,24 @@ declare const x31 = 0x5
 declare const x41 = 0b101
 declare const x51 = "abc"
 
-/* @@? 16:37 Error TypeError: Initializers are not allowed in ambient contexts: byte_1  */
-/* @@? 16:66 Error TypeError: Initializers are not allowed in ambient contexts: byte_2  */
-/* @@? 17:38 Error TypeError: Initializers are not allowed in ambient contexts: byte_12  */
-/* @@? 17:64 Error TypeError: Initializers are not allowed in ambient contexts: byte_22  */
-/* @@? 18:38 Error TypeError: Initializers are not allowed in ambient contexts: byte_13  */
-/* @@? 18:70 Error TypeError: Initializers are not allowed in ambient contexts: byte_23  */
-/* @@? 19:38 Error TypeError: Initializers are not allowed in ambient contexts: byte_14  */
-/* @@? 20:30 Error TypeError: A 'const' initializer in an ambient context must be a string or numeric literal: int_1  */
-/* @@? 22:31 Error TypeError: A 'const' initializer in an ambient context must be a string or numeric literal: int_12  */
-/* @@? 24:36 Error TypeError: Initializers are not allowed in ambient contexts: int_16  */
-/* @@? 26:39 Error TypeError: Initializers are not allowed in ambient contexts: int_18  */
-/* @@? 27:25 Error TypeError: Initializers are not allowed in ambient contexts: x1  */
-/* @@? 28:25 Error TypeError: Initializers are not allowed in ambient contexts: x2  */
-/* @@? 29:27 Error TypeError: Initializers are not allowed in ambient contexts: y1  */
-/* @@? 30:28 Error TypeError: Initializers are not allowed in ambient contexts: y2  */
-/* @@? 31:25 Error TypeError: Initializers are not allowed in ambient contexts: x3  */
-/* @@? 32:25 Error TypeError: Initializers are not allowed in ambient contexts: x4  */
-/* @@? 33:28 Error TypeError: Initializers are not allowed in ambient contexts: x5  */
-/* @@? 34:27 Error TypeError: Initializers are not allowed in ambient contexts: x6  */
-/* @@? 35:20 Error TypeError: A 'const' initializer in an ambient context must be a string or numeric literal: x7  */
-/* @@? 36:20 Error TypeError: A 'const' initializer in an ambient context must be a string or numeric literal: x8  */
+/* @@? 17:37 Error TypeError: Initializers are not allowed in ambient contexts: byte_1  */
+/* @@? 17:66 Error TypeError: Initializers are not allowed in ambient contexts: byte_2  */
+/* @@? 18:38 Error TypeError: Initializers are not allowed in ambient contexts: byte_12  */
+/* @@? 18:64 Error TypeError: Initializers are not allowed in ambient contexts: byte_22  */
+/* @@? 19:38 Error TypeError: Initializers are not allowed in ambient contexts: byte_13  */
+/* @@? 19:70 Error TypeError: Initializers are not allowed in ambient contexts: byte_23  */
+/* @@? 20:38 Error TypeError: Initializers are not allowed in ambient contexts: byte_14  */
+/* @@? 21:30 Error TypeError: A 'const' initializer in an ambient context must be a string or numeric literal: int_1  */
+/* @@? 23:31 Error TypeError: A 'const' initializer in an ambient context must be a string or numeric literal: int_12  */
+/* @@? 25:36 Error TypeError: Initializers are not allowed in ambient contexts: int_16  */
+/* @@? 27:39 Error TypeError: Initializers are not allowed in ambient contexts: int_18  */
+/* @@? 28:25 Error TypeError: Initializers are not allowed in ambient contexts: x1  */
+/* @@? 29:25 Error TypeError: Initializers are not allowed in ambient contexts: x2  */
+/* @@? 30:27 Error TypeError: Initializers are not allowed in ambient contexts: y1  */
+/* @@? 31:28 Error TypeError: Initializers are not allowed in ambient contexts: y2  */
+/* @@? 32:25 Error TypeError: Initializers are not allowed in ambient contexts: x3  */
+/* @@? 33:25 Error TypeError: Initializers are not allowed in ambient contexts: x4  */
+/* @@? 34:28 Error TypeError: Initializers are not allowed in ambient contexts: x5  */
+/* @@? 35:27 Error TypeError: Initializers are not allowed in ambient contexts: x6  */
+/* @@? 36:20 Error TypeError: A 'const' initializer in an ambient context must be a string or numeric literal: x7  */
+/* @@? 37:20 Error TypeError: A 'const' initializer in an ambient context must be a string or numeric literal: x8  */

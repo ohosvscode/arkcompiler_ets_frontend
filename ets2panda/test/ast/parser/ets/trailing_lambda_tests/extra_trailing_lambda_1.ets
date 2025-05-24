@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -39,6 +40,6 @@ function testExtraTrailing() {
     };
 }
 
-/* @@? 32:5 Error TypeError: No matching call signature with trailing lambda */
-/* @@? 37:5 Error TypeError: No matching call signature for process(int, "ok") */
-/* @@? 37:18 Error TypeError: Type '"ok"' is not compatible with type '() => void|undefined' at index 2 */
+/* @@? 33:5 Error TypeError: No matching call signature with trailing lambda */
+/* @@? 38:5 Error TypeError: No matching call signature for process(int, "ok") */
+/* @@? 38:18 Error TypeError: Type '"ok"' is not compatible with type '() => void|undefined' at index 2 */

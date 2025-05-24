@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,29 +19,29 @@ type B = A
 
 function test(this: B) {}
 
-/* @@? 19:1 Node {
+/* @@? 20:1 Node {
   "type": "MethodDefinition",
   "kind": "extensionmethod",
   "accessibility": "public",
   "static": true
 } */
 
-/* @@? 19:10 Node {
+/* @@? 20:10 Node {
   "type": "Identifier",
   "name": "B"
 } */
 
-/* @@? 19:12 Node {
+/* @@? 20:12 Node {
   "type": "Identifier",
   "name": "test"
 } */
 
-/* @@? 19:17 Node {
+/* @@? 20:17 Node {
   "type": "Identifier",
   "name": "=t"
 } */
 
-/* @@? 19:19 Node {
+/* @@? 20:19 Node {
   "type": "BlockStatement",
   "statements": []
 } */

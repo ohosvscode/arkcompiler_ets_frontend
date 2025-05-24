@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ function main() {
     v[0] = []  // CTE
 }
 
-/* @@? 19:5 Error TypeError: Cannot modify an array or tuple content that has the readonly parameter  */
+/* @@? 20:5 Error TypeError: Cannot modify an array or tuple content that has the readonly parameter  */
 

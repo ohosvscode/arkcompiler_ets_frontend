@@ -8,12 +8,12 @@
         "value": "dynamic_import_tests",
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 19,
             "program": "dynamic_instanceof_error.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 41,
             "program": "dynamic_instanceof_error.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamic_instanceof_error.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamic_instanceof_error.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamic_instanceof_error.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamic_instanceof_error.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 10,
               "program": "dynamic_instanceof_error.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 11,
               "program": "dynamic_instanceof_error.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "dynamic_instanceof_error.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 41,
           "program": "dynamic_instanceof_error.ets"
         }
@@ -326,12 +326,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "dynamic_instanceof_error.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 13,
                   "program": "dynamic_instanceof_error.ets"
                 }
@@ -352,12 +352,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "dynamic_instanceof_error.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 13,
                       "program": "dynamic_instanceof_error.ets"
                     }
@@ -371,12 +371,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 17,
                       "program": "dynamic_instanceof_error.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 21,
                       "program": "dynamic_instanceof_error.ets"
                     }
@@ -396,12 +396,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 7,
                                 "program": "dynamic_instanceof_error.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 8,
                                 "program": "dynamic_instanceof_error.ets"
                               }
@@ -412,12 +412,12 @@
                             "value": 42,
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 11,
                                 "program": "dynamic_instanceof_error.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "dynamic_instanceof_error.ets"
                               }
@@ -425,12 +425,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 7,
                               "program": "dynamic_instanceof_error.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 13,
                               "program": "dynamic_instanceof_error.ets"
                             }
@@ -440,12 +440,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 3,
                           "program": "dynamic_instanceof_error.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 14,
                           "program": "dynamic_instanceof_error.ets"
                         }
@@ -462,12 +462,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 7,
                                 "program": "dynamic_instanceof_error.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 8,
                                 "program": "dynamic_instanceof_error.ets"
                               }
@@ -482,12 +482,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 11,
                                   "program": "dynamic_instanceof_error.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 12,
                                   "program": "dynamic_instanceof_error.ets"
                                 }
@@ -503,12 +503,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 24,
                                       "program": "dynamic_instanceof_error.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 25,
                                       "program": "dynamic_instanceof_error.ets"
                                     }
@@ -516,12 +516,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 24,
                                     "program": "dynamic_instanceof_error.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 26,
                                     "program": "dynamic_instanceof_error.ets"
                                   }
@@ -529,12 +529,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 24,
                                   "program": "dynamic_instanceof_error.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 26,
                                   "program": "dynamic_instanceof_error.ets"
                                 }
@@ -542,12 +542,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 11,
                                 "program": "dynamic_instanceof_error.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 26,
                                 "program": "dynamic_instanceof_error.ets"
                               }
@@ -555,12 +555,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 7,
                               "program": "dynamic_instanceof_error.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 26,
                               "program": "dynamic_instanceof_error.ets"
                             }
@@ -570,12 +570,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 3,
                           "program": "dynamic_instanceof_error.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 26,
                           "program": "dynamic_instanceof_error.ets"
                         }
@@ -584,12 +584,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 22,
                       "program": "dynamic_instanceof_error.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 2,
                       "program": "dynamic_instanceof_error.ets"
                     }
@@ -597,12 +597,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "dynamic_instanceof_error.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 2,
                     "program": "dynamic_instanceof_error.ets"
                   }
@@ -610,12 +610,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "dynamic_instanceof_error.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 2,
                   "program": "dynamic_instanceof_error.ets"
                 }
@@ -625,12 +625,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "dynamic_instanceof_error.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 2,
                 "program": "dynamic_instanceof_error.ets"
               }
@@ -671,11 +671,11 @@
       "program": "dynamic_instanceof_error.ets"
     },
     "end": {
-      "line": 26,
+      "line": 27,
       "column": 1,
       "program": "dynamic_instanceof_error.ets"
     }
   }
 }
-TypeError: Using the 'instance of' operator with non-object type 'a' [dynamic_instanceof_error.ets:24:11]
-TypeError: Right-hand side of instanceof expression must represent a type. [dynamic_instanceof_error.ets:24:11]
+TypeError: Using the 'instance of' operator with non-object type 'a' [dynamic_instanceof_error.ets:25:11]
+TypeError: Right-hand side of instanceof expression must represent a type. [dynamic_instanceof_error.ets:25:11]

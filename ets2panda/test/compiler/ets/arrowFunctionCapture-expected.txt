@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "arrowFunctionCapture.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "arrowFunctionCapture.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "arrowFunctionCapture.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "arrowFunctionCapture.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "arrowFunctionCapture.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 8,
                       "program": "arrowFunctionCapture.ets"
                     }
@@ -77,12 +77,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 12,
                       "program": "arrowFunctionCapture.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 16,
                       "program": "arrowFunctionCapture.ets"
                     }
@@ -93,12 +93,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 16,
                       "program": "arrowFunctionCapture.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 18,
                       "program": "arrowFunctionCapture.ets"
                     }
@@ -106,12 +106,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 8,
                     "program": "arrowFunctionCapture.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 18,
                     "program": "arrowFunctionCapture.ets"
                   }
@@ -119,12 +119,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "arrowFunctionCapture.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 18,
                   "program": "arrowFunctionCapture.ets"
                 }
@@ -134,12 +134,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "arrowFunctionCapture.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 18,
                 "program": "arrowFunctionCapture.ets"
               }
@@ -153,12 +153,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "arrowFunctionCapture.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "arrowFunctionCapture.ets"
                 }
@@ -179,12 +179,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 5,
                       "program": "arrowFunctionCapture.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 8,
                       "program": "arrowFunctionCapture.ets"
                     }
@@ -203,12 +203,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 13,
                             "program": "arrowFunctionCapture.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 16,
                             "program": "arrowFunctionCapture.ets"
                           }
@@ -217,12 +217,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "arrowFunctionCapture.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 16,
                           "program": "arrowFunctionCapture.ets"
                         }
@@ -230,12 +230,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 9,
                         "program": "arrowFunctionCapture.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 16,
                         "program": "arrowFunctionCapture.ets"
                       }
@@ -246,12 +246,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 19,
                       "program": "arrowFunctionCapture.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "arrowFunctionCapture.ets"
                     }
@@ -280,12 +280,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 24,
                                           "program": "arrowFunctionCapture.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 27,
                                           "program": "arrowFunctionCapture.ets"
                                         }
@@ -294,12 +294,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 20,
                                         "program": "arrowFunctionCapture.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 27,
                                         "program": "arrowFunctionCapture.ets"
                                       }
@@ -307,12 +307,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 20,
                                       "program": "arrowFunctionCapture.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 27,
                                       "program": "arrowFunctionCapture.ets"
                                     }
@@ -323,12 +323,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 32,
                                     "program": "arrowFunctionCapture.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 36,
                                     "program": "arrowFunctionCapture.ets"
                                   }
@@ -336,12 +336,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 19,
                                   "program": "arrowFunctionCapture.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 36,
                                   "program": "arrowFunctionCapture.ets"
                                 }
@@ -350,12 +350,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 13,
                                 "program": "arrowFunctionCapture.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 17,
                                 "program": "arrowFunctionCapture.ets"
                               }
@@ -379,12 +379,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 44,
                                           "program": "arrowFunctionCapture.ets"
                                         },
                                         "end": {
-                                          "line": 19,
+                                          "line": 20,
                                           "column": 47,
                                           "program": "arrowFunctionCapture.ets"
                                         }
@@ -393,12 +393,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 40,
                                         "program": "arrowFunctionCapture.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 47,
                                         "program": "arrowFunctionCapture.ets"
                                       }
@@ -406,12 +406,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 40,
                                       "program": "arrowFunctionCapture.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 47,
                                       "program": "arrowFunctionCapture.ets"
                                     }
@@ -422,12 +422,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 50,
                                     "program": "arrowFunctionCapture.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 54,
                                     "program": "arrowFunctionCapture.ets"
                                   }
@@ -444,12 +444,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 13,
                                           "program": "arrowFunctionCapture.ets"
                                         },
                                         "end": {
-                                          "line": 20,
+                                          "line": 21,
                                           "column": 15,
                                           "program": "arrowFunctionCapture.ets"
                                         }
@@ -457,12 +457,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 13,
                                         "program": "arrowFunctionCapture.ets"
                                       },
                                       "end": {
-                                        "line": 20,
+                                        "line": 21,
                                         "column": 16,
                                         "program": "arrowFunctionCapture.ets"
                                       }
@@ -476,12 +476,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 13,
                                           "program": "arrowFunctionCapture.ets"
                                         },
                                         "end": {
-                                          "line": 21,
+                                          "line": 22,
                                           "column": 15,
                                           "program": "arrowFunctionCapture.ets"
                                         }
@@ -489,12 +489,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 13,
                                         "program": "arrowFunctionCapture.ets"
                                       },
                                       "end": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 16,
                                         "program": "arrowFunctionCapture.ets"
                                       }
@@ -510,12 +510,12 @@
                                           "type": "ThisExpression",
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 13,
                                               "program": "arrowFunctionCapture.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 17,
                                               "program": "arrowFunctionCapture.ets"
                                             }
@@ -527,12 +527,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 18,
                                               "program": "arrowFunctionCapture.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 21,
                                               "program": "arrowFunctionCapture.ets"
                                             }
@@ -542,12 +542,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 13,
                                             "program": "arrowFunctionCapture.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 21,
                                             "program": "arrowFunctionCapture.ets"
                                           }
@@ -557,12 +557,12 @@
                                       "optional": false,
                                       "loc": {
                                         "start": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 13,
                                           "program": "arrowFunctionCapture.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 23,
                                           "program": "arrowFunctionCapture.ets"
                                         }
@@ -570,12 +570,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 13,
                                         "program": "arrowFunctionCapture.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 24,
                                         "program": "arrowFunctionCapture.ets"
                                       }
@@ -584,12 +584,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 58,
                                     "program": "arrowFunctionCapture.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 10,
                                     "program": "arrowFunctionCapture.ets"
                                   }
@@ -597,12 +597,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 39,
                                   "program": "arrowFunctionCapture.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 10,
                                   "program": "arrowFunctionCapture.ets"
                                 }
@@ -610,12 +610,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 39,
                                 "program": "arrowFunctionCapture.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 10,
                                 "program": "arrowFunctionCapture.ets"
                               }
@@ -623,12 +623,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 13,
                               "program": "arrowFunctionCapture.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 10,
                               "program": "arrowFunctionCapture.ets"
                             }
@@ -638,12 +638,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 9,
                           "program": "arrowFunctionCapture.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 10,
                           "program": "arrowFunctionCapture.ets"
                         }
@@ -659,12 +659,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 9,
                               "program": "arrowFunctionCapture.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 13,
                               "program": "arrowFunctionCapture.ets"
                             }
@@ -676,12 +676,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 14,
                                 "program": "arrowFunctionCapture.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 15,
                                 "program": "arrowFunctionCapture.ets"
                               }
@@ -691,12 +691,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 9,
                             "program": "arrowFunctionCapture.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 16,
                             "program": "arrowFunctionCapture.ets"
                           }
@@ -704,12 +704,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 9,
                           "program": "arrowFunctionCapture.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 17,
                           "program": "arrowFunctionCapture.ets"
                         }
@@ -718,12 +718,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "arrowFunctionCapture.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 6,
                       "program": "arrowFunctionCapture.ets"
                     }
@@ -731,12 +731,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 8,
                     "program": "arrowFunctionCapture.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 6,
                     "program": "arrowFunctionCapture.ets"
                   }
@@ -744,12 +744,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "arrowFunctionCapture.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 6,
                   "program": "arrowFunctionCapture.ets"
                 }
@@ -759,12 +759,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "arrowFunctionCapture.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 6,
                 "program": "arrowFunctionCapture.ets"
               }
@@ -778,12 +778,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "arrowFunctionCapture.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "arrowFunctionCapture.ets"
                 }
@@ -803,12 +803,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "arrowFunctionCapture.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "arrowFunctionCapture.ets"
                     }
@@ -823,12 +823,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "arrowFunctionCapture.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "arrowFunctionCapture.ets"
                     }
@@ -836,12 +836,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "arrowFunctionCapture.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "arrowFunctionCapture.ets"
                   }
@@ -849,12 +849,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "arrowFunctionCapture.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "arrowFunctionCapture.ets"
                 }
@@ -878,12 +878,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "arrowFunctionCapture.ets"
           },
           "end": {
-            "line": 28,
+            "line": 29,
             "column": 1,
             "program": "arrowFunctionCapture.ets"
           }
@@ -891,12 +891,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "arrowFunctionCapture.ets"
         },
         "end": {
-          "line": 28,
+          "line": 29,
           "column": 1,
           "program": "arrowFunctionCapture.ets"
         }
@@ -1172,7 +1172,7 @@
       "program": "arrowFunctionCapture.ets"
     },
     "end": {
-      "line": 28,
+      "line": 29,
       "column": 1,
       "program": "arrowFunctionCapture.ets"
     }

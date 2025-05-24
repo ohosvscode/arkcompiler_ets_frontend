@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ class A{
 /* @@@ label Error SyntaxError: Unexpected token '('. */
 /* @@@ label1 Error SyntaxError: Unexpected token ')'. */
 /* @@@ label2 Error SyntaxError: Unexpected token ':'. */
-/* @@? 17:60 Error SyntaxError: number is a predefined type, cannot be used as an identifier */
+/* @@? 18:60 Error SyntaxError: number is a predefined type, cannot be used as an identifier */
 /* @@@ label3 Error SyntaxError: Field type annotation expected. */

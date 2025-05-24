@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,6 +16,6 @@
 
 while () {}
 
-/* @@? 16:8 Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:10 Error SyntaxError: Expected ')', got '{'. */
-/* @@? 21:1 Error SyntaxError: Missing condition in while statement */
+/* @@? 17:8 Error SyntaxError: Unexpected token ')'. */
+/* @@? 17:10 Error SyntaxError: Expected ')', got '{'. */
+/* @@? 22:1 Error SyntaxError: Missing condition in while statement */

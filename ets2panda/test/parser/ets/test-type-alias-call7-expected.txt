@@ -9,12 +9,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 6,
             "program": "test-type-alias-call7.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 14,
             "program": "test-type-alias-call7.ets"
           }
@@ -32,12 +32,12 @@
                 "type": "ETSPrimitiveType",
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 21,
                     "program": "test-type-alias-call7.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 24,
                     "program": "test-type-alias-call7.ets"
                   }
@@ -46,12 +46,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 18,
                   "program": "test-type-alias-call7.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 24,
                   "program": "test-type-alias-call7.ets"
                 }
@@ -59,12 +59,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 18,
                 "program": "test-type-alias-call7.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 24,
                 "program": "test-type-alias-call7.ets"
               }
@@ -75,12 +75,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 29,
               "program": "test-type-alias-call7.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 32,
               "program": "test-type-alias-call7.ets"
             }
@@ -88,12 +88,12 @@
         },
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 17,
             "program": "test-type-alias-call7.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 32,
             "program": "test-type-alias-call7.ets"
           }
@@ -101,12 +101,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "test-type-alias-call7.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 7,
           "program": "test-type-alias-call7.ets"
         }
@@ -382,7 +382,7 @@
       "program": "test-type-alias-call7.ets"
     },
     "end": {
-      "line": 18,
+      "line": 19,
       "column": 1,
       "program": "test-type-alias-call7.ets"
     }

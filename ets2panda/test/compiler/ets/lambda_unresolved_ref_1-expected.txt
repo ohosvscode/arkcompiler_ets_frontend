@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "lambda_unresolved_ref_1.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "lambda_unresolved_ref_1.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 15,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 12,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 15,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -85,12 +85,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 26,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 30,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -98,12 +98,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 20,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 30,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -112,12 +112,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 16,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 30,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -125,12 +125,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 16,
                         "program": "lambda_unresolved_ref_1.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 30,
                         "program": "lambda_unresolved_ref_1.ets"
                       }
@@ -141,12 +141,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 33,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 37,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -170,12 +170,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 25,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 29,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -183,12 +183,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 19,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 29,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -197,12 +197,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 14,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 17,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -221,12 +221,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 36,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 40,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -245,12 +245,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 46,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           },
                                           "end": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 48,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           }
@@ -260,12 +260,12 @@
                                       "optional": false,
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 46,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 50,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
@@ -273,12 +273,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 46,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 50,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -287,12 +287,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 44,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 53,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -300,12 +300,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 32,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 53,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -313,12 +313,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 32,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 53,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -326,12 +326,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 14,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 53,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -341,12 +341,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 10,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 53,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -365,12 +365,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 19,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 20,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -381,12 +381,12 @@
                               "value": 0,
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 23,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 24,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -394,12 +394,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 19,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 24,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -409,12 +409,12 @@
                         "kind": "let",
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 15,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 24,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -429,12 +429,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 26,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 27,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -445,12 +445,12 @@
                           "value": 1,
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 30,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 31,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -458,12 +458,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 26,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 31,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -479,12 +479,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 35,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 36,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -492,12 +492,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 33,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 36,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -508,12 +508,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 38,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 40,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -521,12 +521,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 10,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 40,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -535,12 +535,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 38,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 6,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -548,12 +548,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 15,
                     "program": "lambda_unresolved_ref_1.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 6,
                     "program": "lambda_unresolved_ref_1.ets"
                   }
@@ -561,12 +561,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 15,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 6,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -576,12 +576,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "lambda_unresolved_ref_1.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 6,
                 "program": "lambda_unresolved_ref_1.ets"
               }
@@ -595,12 +595,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -620,12 +620,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -640,12 +640,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -653,12 +653,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "lambda_unresolved_ref_1.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "lambda_unresolved_ref_1.ets"
                   }
@@ -666,12 +666,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -695,12 +695,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "lambda_unresolved_ref_1.ets"
           },
           "end": {
-            "line": 23,
+            "line": 24,
             "column": 9,
             "program": "lambda_unresolved_ref_1.ets"
           }
@@ -708,12 +708,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "lambda_unresolved_ref_1.ets"
         },
         "end": {
-          "line": 23,
+          "line": 24,
           "column": 9,
           "program": "lambda_unresolved_ref_1.ets"
         }
@@ -856,12 +856,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 13,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -882,12 +882,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 10,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 13,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -918,7 +918,7 @@
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 6,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
                             }
@@ -937,12 +937,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 1,
-                                        "column": 3,
+                                        "column": 7,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
                                         "line": 1,
-                                        "column": 3,
+                                        "column": 13,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
                                     }
@@ -950,12 +950,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 7,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
                                   }
@@ -963,12 +963,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 7,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
                                 }
@@ -977,12 +977,12 @@
                             "loc": {
                               "start": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 6,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 13,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
                             }
@@ -995,19 +995,19 @@
                             },
                             "end": {
                               "line": 1,
-                              "column": 3,
+                              "column": 13,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
                           }
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 25,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 27,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -1016,12 +1016,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 14,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 27,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -1029,12 +1029,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 14,
                         "program": "lambda_unresolved_ref_1.ets"
                       },
                       "end": {
-                        "line": 23,
+                        "line": 24,
                         "column": 27,
                         "program": "lambda_unresolved_ref_1.ets"
                       }
@@ -1045,12 +1045,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 30,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 34,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -1074,12 +1074,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 20,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 24,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -1087,12 +1087,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 14,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 24,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -1101,12 +1101,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 8,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 12,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -1125,12 +1125,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 31,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 35,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -1150,12 +1150,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 7,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 8,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -1169,12 +1169,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 11,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               },
                                               "end": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 14,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               }
@@ -1186,12 +1186,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 15,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               },
                                               "end": {
-                                                "line": 25,
+                                                "line": 26,
                                                 "column": 21,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               }
@@ -1201,12 +1201,12 @@
                                           "optional": false,
                                           "loc": {
                                             "start": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 11,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 21,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -1214,12 +1214,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 25,
+                                            "line": 26,
                                             "column": 7,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           },
                                           "end": {
-                                            "line": 25,
+                                            "line": 26,
                                             "column": 21,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           }
@@ -1229,12 +1229,12 @@
                                     "kind": "let",
                                     "loc": {
                                       "start": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 3,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 21,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -1243,12 +1243,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 39,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 3,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -1256,12 +1256,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 27,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 3,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -1269,12 +1269,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 27,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 3,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -1282,12 +1282,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 8,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 3,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -1297,12 +1297,12 @@
                       "kind": "const",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 2,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 3,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -1321,12 +1321,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 11,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 12,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -1337,12 +1337,12 @@
                               "value": 1,
                               "loc": {
                                 "start": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 15,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 16,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -1350,12 +1350,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 11,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 16,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -1365,12 +1365,12 @@
                         "kind": "let",
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 7,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 16,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -1385,12 +1385,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 18,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 19,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -1401,12 +1401,12 @@
                           "value": 10,
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 22,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 24,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -1414,12 +1414,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 18,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 24,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -1435,12 +1435,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 26,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 27,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -1448,12 +1448,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 26,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 29,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -1464,12 +1464,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 31,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 33,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -1477,12 +1477,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 27,
+                          "line": 28,
                           "column": 2,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 33,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -1491,12 +1491,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 35,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 2,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -1504,12 +1504,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 10,
                     "program": "lambda_unresolved_ref_1.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 2,
                     "program": "lambda_unresolved_ref_1.ets"
                   }
@@ -1517,12 +1517,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 2,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -1532,12 +1532,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 1,
                 "program": "lambda_unresolved_ref_1.ets"
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 2,
                 "program": "lambda_unresolved_ref_1.ets"
               }
@@ -1551,12 +1551,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 14,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -1577,12 +1577,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 10,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 14,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -1613,7 +1613,7 @@
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 6,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
                             }
@@ -1632,12 +1632,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 1,
-                                        "column": 3,
+                                        "column": 7,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
                                         "line": 1,
-                                        "column": 3,
+                                        "column": 13,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
                                     }
@@ -1645,12 +1645,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 7,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
                                   }
@@ -1658,12 +1658,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 7,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
                                 }
@@ -1672,12 +1672,12 @@
                             "loc": {
                               "start": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 6,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
                                 "line": 1,
-                                "column": 3,
+                                "column": 13,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
                             }
@@ -1690,19 +1690,19 @@
                             },
                             "end": {
                               "line": 1,
-                              "column": 3,
+                              "column": 13,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
                           }
                         },
                         "loc": {
                           "start": {
-                            "line": 30,
+                            "line": 31,
                             "column": 26,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 30,
+                            "line": 31,
                             "column": 28,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -1711,12 +1711,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 15,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 28,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -1724,12 +1724,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 30,
+                        "line": 31,
                         "column": 15,
                         "program": "lambda_unresolved_ref_1.ets"
                       },
                       "end": {
-                        "line": 30,
+                        "line": 31,
                         "column": 28,
                         "program": "lambda_unresolved_ref_1.ets"
                       }
@@ -1740,12 +1740,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 31,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 35,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -1769,12 +1769,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 20,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 24,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -1782,12 +1782,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 14,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 24,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -1796,12 +1796,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 8,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 12,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -1820,12 +1820,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 31,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 35,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -1845,12 +1845,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 7,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 8,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -1864,12 +1864,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 32,
+                                                "line": 33,
                                                 "column": 11,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               },
                                               "end": {
-                                                "line": 32,
+                                                "line": 33,
                                                 "column": 14,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               }
@@ -1881,12 +1881,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 32,
+                                                "line": 33,
                                                 "column": 15,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               },
                                               "end": {
-                                                "line": 32,
+                                                "line": 33,
                                                 "column": 21,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               }
@@ -1896,12 +1896,12 @@
                                           "optional": false,
                                           "loc": {
                                             "start": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 11,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 21,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -1909,12 +1909,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 32,
+                                            "line": 33,
                                             "column": 7,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           },
                                           "end": {
-                                            "line": 32,
+                                            "line": 33,
                                             "column": 21,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           }
@@ -1924,12 +1924,12 @@
                                     "kind": "let",
                                     "loc": {
                                       "start": {
-                                        "line": 32,
+                                        "line": 33,
                                         "column": 3,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 32,
+                                        "line": 33,
                                         "column": 21,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -1938,12 +1938,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 39,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 3,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -1951,12 +1951,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 27,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 3,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -1964,12 +1964,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 27,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 3,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -1977,12 +1977,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 31,
+                              "line": 32,
                               "column": 8,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 3,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -1992,12 +1992,12 @@
                       "kind": "const",
                       "loc": {
                         "start": {
-                          "line": 31,
+                          "line": 32,
                           "column": 2,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 34,
                           "column": 3,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -2015,12 +2015,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 9,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 34,
+                                  "line": 35,
                                   "column": 12,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -2029,12 +2029,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 6,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 34,
+                                "line": 35,
                                 "column": 7,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -2043,12 +2043,12 @@
                           "init": null,
                           "loc": {
                             "start": {
-                              "line": 34,
+                              "line": 35,
                               "column": 6,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 34,
+                              "line": 35,
                               "column": 7,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -2058,12 +2058,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 34,
+                          "line": 35,
                           "column": 2,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 35,
                           "column": 7,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -2082,12 +2082,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 35,
+                                  "line": 36,
                                   "column": 11,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 35,
+                                  "line": 36,
                                   "column": 12,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -2098,12 +2098,12 @@
                               "value": 1,
                               "loc": {
                                 "start": {
-                                  "line": 35,
+                                  "line": 36,
                                   "column": 15,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 35,
+                                  "line": 36,
                                   "column": 16,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -2111,12 +2111,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 35,
+                                "line": 36,
                                 "column": 11,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 35,
+                                "line": 36,
                                 "column": 16,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -2126,12 +2126,12 @@
                         "kind": "let",
                         "loc": {
                           "start": {
-                            "line": 35,
+                            "line": 36,
                             "column": 7,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 35,
+                            "line": 36,
                             "column": 16,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -2146,12 +2146,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 35,
+                              "line": 36,
                               "column": 18,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 35,
+                              "line": 36,
                               "column": 19,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -2162,12 +2162,12 @@
                           "value": 10,
                           "loc": {
                             "start": {
-                              "line": 35,
+                              "line": 36,
                               "column": 22,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 35,
+                              "line": 36,
                               "column": 24,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -2175,12 +2175,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 35,
+                            "line": 36,
                             "column": 18,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 35,
+                            "line": 36,
                             "column": 24,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -2196,12 +2196,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 35,
+                              "line": 36,
                               "column": 26,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 35,
+                              "line": 36,
                               "column": 27,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -2209,12 +2209,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 35,
+                            "line": 36,
                             "column": 26,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 35,
+                            "line": 36,
                             "column": 29,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -2225,12 +2225,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 35,
+                            "line": 36,
                             "column": 31,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 35,
+                            "line": 36,
                             "column": 33,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -2238,12 +2238,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 35,
+                          "line": 36,
                           "column": 2,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 35,
+                          "line": 36,
                           "column": 33,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -2252,12 +2252,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 36,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 36,
+                      "line": 37,
                       "column": 2,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -2265,12 +2265,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 30,
+                    "line": 31,
                     "column": 10,
                     "program": "lambda_unresolved_ref_1.ets"
                   },
                   "end": {
-                    "line": 36,
+                    "line": 37,
                     "column": 2,
                     "program": "lambda_unresolved_ref_1.ets"
                   }
@@ -2278,12 +2278,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 2,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -2293,12 +2293,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 30,
+                "line": 31,
                 "column": 1,
                 "program": "lambda_unresolved_ref_1.ets"
               },
               "end": {
-                "line": 36,
+                "line": 37,
                 "column": 2,
                 "program": "lambda_unresolved_ref_1.ets"
               }
@@ -2312,12 +2312,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 13,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -2338,12 +2338,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 10,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 13,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -2357,12 +2357,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 17,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 21,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -2395,7 +2395,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
                                   }
@@ -2408,12 +2408,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 12,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
                                       }
@@ -2422,12 +2422,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
                                   }
@@ -2440,19 +2440,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 40,
+                                  "line": 41,
                                   "column": 16,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 40,
+                                  "line": 41,
                                   "column": 18,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -2461,12 +2461,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 40,
+                                "line": 41,
                                 "column": 6,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 40,
+                                "line": 41,
                                 "column": 9,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -2480,12 +2480,12 @@
                                 "value": 1,
                                 "loc": {
                                   "start": {
-                                    "line": 40,
+                                    "line": 41,
                                     "column": 22,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 40,
+                                    "line": 41,
                                     "column": 23,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -2496,12 +2496,12 @@
                                 "value": 2,
                                 "loc": {
                                   "start": {
-                                    "line": 40,
+                                    "line": 41,
                                     "column": 24,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 40,
+                                    "line": 41,
                                     "column": 25,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -2512,12 +2512,12 @@
                                 "value": 3,
                                 "loc": {
                                   "start": {
-                                    "line": 40,
+                                    "line": 41,
                                     "column": 26,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 40,
+                                    "line": 41,
                                     "column": 27,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -2528,12 +2528,12 @@
                                 "value": 4,
                                 "loc": {
                                   "start": {
-                                    "line": 40,
+                                    "line": 41,
                                     "column": 28,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 40,
+                                    "line": 41,
                                     "column": 29,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -2542,12 +2542,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 40,
+                                "line": 41,
                                 "column": 21,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 40,
+                                "line": 41,
                                 "column": 30,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -2555,12 +2555,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 40,
+                              "line": 41,
                               "column": 6,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 40,
+                              "line": 41,
                               "column": 30,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -2570,12 +2570,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 40,
+                          "line": 41,
                           "column": 2,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 40,
+                          "line": 41,
                           "column": 30,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -2601,12 +2601,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 41,
+                                          "line": 42,
                                           "column": 17,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
-                                          "line": 41,
+                                          "line": 42,
                                           "column": 22,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
@@ -2615,12 +2615,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 41,
+                                        "line": 42,
                                         "column": 14,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 41,
+                                        "line": 42,
                                         "column": 22,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -2628,12 +2628,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 41,
+                                      "line": 42,
                                       "column": 14,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     },
                                     "end": {
-                                      "line": 41,
+                                      "line": 42,
                                       "column": 22,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
@@ -2644,12 +2644,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 41,
+                                    "line": 42,
                                     "column": 27,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 41,
+                                    "line": 42,
                                     "column": 31,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -2657,12 +2657,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 41,
+                                  "line": 42,
                                   "column": 13,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 41,
+                                  "line": 42,
                                   "column": 31,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -2671,12 +2671,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 41,
+                                "line": 42,
                                 "column": 9,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 41,
+                                "line": 42,
                                 "column": 11,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -2700,12 +2700,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 41,
+                                          "line": 42,
                                           "column": 38,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
-                                          "line": 41,
+                                          "line": 42,
                                           "column": 43,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
@@ -2714,12 +2714,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 41,
+                                        "line": 42,
                                         "column": 35,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 41,
+                                        "line": 42,
                                         "column": 43,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -2727,12 +2727,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 41,
+                                      "line": 42,
                                       "column": 35,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     },
                                     "end": {
-                                      "line": 41,
+                                      "line": 42,
                                       "column": 43,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
@@ -2743,12 +2743,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 41,
+                                    "line": 42,
                                     "column": 46,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 41,
+                                    "line": 42,
                                     "column": 50,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -2770,12 +2770,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 42,
+                                              "line": 43,
                                               "column": 9,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 42,
+                                              "line": 43,
                                               "column": 12,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -2786,12 +2786,12 @@
                                           "value": 0,
                                           "loc": {
                                             "start": {
-                                              "line": 42,
+                                              "line": 43,
                                               "column": 13,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 42,
+                                              "line": 43,
                                               "column": 14,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -2801,12 +2801,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 42,
+                                            "line": 43,
                                             "column": 9,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           },
                                           "end": {
-                                            "line": 42,
+                                            "line": 43,
                                             "column": 15,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           }
@@ -2823,12 +2823,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 42,
+                                                "line": 43,
                                                 "column": 19,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               },
                                               "end": {
-                                                "line": 42,
+                                                "line": 43,
                                                 "column": 20,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               }
@@ -2839,12 +2839,12 @@
                                             "value": 1,
                                             "loc": {
                                               "start": {
-                                                "line": 42,
+                                                "line": 43,
                                                 "column": 23,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               },
                                               "end": {
-                                                "line": 42,
+                                                "line": 43,
                                                 "column": 24,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               }
@@ -2852,12 +2852,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 42,
+                                              "line": 43,
                                               "column": 18,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 42,
+                                              "line": 43,
                                               "column": 25,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -2867,12 +2867,12 @@
                                           "type": "ETSPrimitiveType",
                                           "loc": {
                                             "start": {
-                                              "line": 42,
+                                              "line": 43,
                                               "column": 29,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 42,
+                                              "line": 43,
                                               "column": 34,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -2880,12 +2880,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 42,
+                                            "line": 43,
                                             "column": 18,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           },
                                           "end": {
-                                            "line": 42,
+                                            "line": 43,
                                             "column": 25,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           }
@@ -2893,12 +2893,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 42,
+                                          "line": 43,
                                           "column": 9,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
-                                          "line": 42,
+                                          "line": 43,
                                           "column": 25,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
@@ -2906,12 +2906,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 42,
+                                        "line": 43,
                                         "column": 9,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 42,
+                                        "line": 43,
                                         "column": 35,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -2920,12 +2920,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 41,
+                                    "line": 42,
                                     "column": 54,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 43,
+                                    "line": 44,
                                     "column": 6,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -2933,12 +2933,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 41,
+                                  "line": 42,
                                   "column": 34,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 43,
+                                  "line": 44,
                                   "column": 6,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -2946,12 +2946,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 41,
+                                "line": 42,
                                 "column": 34,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 43,
+                                "line": 44,
                                 "column": 6,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -2959,12 +2959,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 41,
+                              "line": 42,
                               "column": 9,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 43,
+                              "line": 44,
                               "column": 6,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -2974,12 +2974,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 41,
+                          "line": 42,
                           "column": 5,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 43,
+                          "line": 44,
                           "column": 6,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -2998,12 +2998,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 44,
+                                  "line": 45,
                                   "column": 14,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 44,
+                                  "line": 45,
                                   "column": 17,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -3014,12 +3014,12 @@
                               "value": 0,
                               "loc": {
                                 "start": {
-                                  "line": 44,
+                                  "line": 45,
                                   "column": 20,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 44,
+                                  "line": 45,
                                   "column": 21,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -3027,12 +3027,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 44,
+                                "line": 45,
                                 "column": 14,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 44,
+                                "line": 45,
                                 "column": 21,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -3042,12 +3042,12 @@
                         "kind": "let",
                         "loc": {
                           "start": {
-                            "line": 44,
+                            "line": 45,
                             "column": 10,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 44,
+                            "line": 45,
                             "column": 21,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -3062,12 +3062,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 44,
+                              "line": 45,
                               "column": 23,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 44,
+                              "line": 45,
                               "column": 26,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -3078,12 +3078,12 @@
                           "value": 4,
                           "loc": {
                             "start": {
-                              "line": 44,
+                              "line": 45,
                               "column": 29,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 44,
+                              "line": 45,
                               "column": 30,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -3091,12 +3091,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 44,
+                            "line": 45,
                             "column": 23,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 44,
+                            "line": 45,
                             "column": 30,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -3112,12 +3112,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 44,
+                              "line": 45,
                               "column": 34,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 44,
+                              "line": 45,
                               "column": 37,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -3125,12 +3125,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 44,
+                            "line": 45,
                             "column": 32,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 44,
+                            "line": 45,
                             "column": 37,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -3141,12 +3141,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 44,
+                            "line": 45,
                             "column": 39,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 44,
+                            "line": 45,
                             "column": 42,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -3154,12 +3154,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 44,
+                          "line": 45,
                           "column": 5,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 44,
+                          "line": 45,
                           "column": 42,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -3176,12 +3176,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 45,
+                              "line": 46,
                               "column": 5,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 45,
+                              "line": 46,
                               "column": 8,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -3195,12 +3195,12 @@
                               "value": 3,
                               "loc": {
                                 "start": {
-                                  "line": 45,
+                                  "line": 46,
                                   "column": 12,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 45,
+                                  "line": 46,
                                   "column": 13,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -3209,12 +3209,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 45,
+                              "line": 46,
                               "column": 11,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 45,
+                              "line": 46,
                               "column": 14,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -3222,12 +3222,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 45,
+                            "line": 46,
                             "column": 5,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 45,
+                            "line": 46,
                             "column": 14,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -3235,12 +3235,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 45,
+                          "line": 46,
                           "column": 5,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 45,
+                          "line": 46,
                           "column": 15,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -3249,12 +3249,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 22,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 46,
+                      "line": 47,
                       "column": 2,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -3262,12 +3262,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 39,
+                    "line": 40,
                     "column": 10,
                     "program": "lambda_unresolved_ref_1.ets"
                   },
                   "end": {
-                    "line": 46,
+                    "line": 47,
                     "column": 2,
                     "program": "lambda_unresolved_ref_1.ets"
                   }
@@ -3275,12 +3275,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 46,
+                  "line": 47,
                   "column": 2,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -3290,12 +3290,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 39,
+                "line": 40,
                 "column": 1,
                 "program": "lambda_unresolved_ref_1.ets"
               },
               "end": {
-                "line": 46,
+                "line": 47,
                 "column": 2,
                 "program": "lambda_unresolved_ref_1.ets"
               }
@@ -3309,12 +3309,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 50,
+                  "line": 51,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 50,
+                  "line": 51,
                   "column": 14,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -3335,12 +3335,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 50,
+                      "line": 51,
                       "column": 10,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 50,
+                      "line": 51,
                       "column": 14,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -3377,7 +3377,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
                                   }
@@ -3390,12 +3390,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 12,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
                                       }
@@ -3404,12 +3404,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
                                   }
@@ -3422,19 +3422,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 51,
+                                  "line": 52,
                                   "column": 19,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 51,
+                                  "line": 52,
                                   "column": 21,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -3443,12 +3443,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 51,
+                                "line": 52,
                                 "column": 9,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 51,
+                                "line": 52,
                                 "column": 12,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -3462,12 +3462,12 @@
                                 "value": 1,
                                 "loc": {
                                   "start": {
-                                    "line": 51,
+                                    "line": 52,
                                     "column": 25,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 51,
+                                    "line": 52,
                                     "column": 26,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -3478,12 +3478,12 @@
                                 "value": 2,
                                 "loc": {
                                   "start": {
-                                    "line": 51,
+                                    "line": 52,
                                     "column": 27,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 51,
+                                    "line": 52,
                                     "column": 28,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -3494,12 +3494,12 @@
                                 "value": 3,
                                 "loc": {
                                   "start": {
-                                    "line": 51,
+                                    "line": 52,
                                     "column": 29,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 51,
+                                    "line": 52,
                                     "column": 30,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -3510,12 +3510,12 @@
                                 "value": 4,
                                 "loc": {
                                   "start": {
-                                    "line": 51,
+                                    "line": 52,
                                     "column": 31,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 51,
+                                    "line": 52,
                                     "column": 32,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -3524,12 +3524,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 51,
+                                "line": 52,
                                 "column": 24,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 51,
+                                "line": 52,
                                 "column": 33,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -3537,12 +3537,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 51,
+                              "line": 52,
                               "column": 9,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 51,
+                              "line": 52,
                               "column": 33,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -3552,12 +3552,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 51,
+                          "line": 52,
                           "column": 5,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 51,
+                          "line": 52,
                           "column": 33,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -3583,12 +3583,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 52,
+                                          "line": 53,
                                           "column": 17,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
-                                          "line": 52,
+                                          "line": 53,
                                           "column": 22,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
@@ -3597,12 +3597,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 52,
+                                        "line": 53,
                                         "column": 14,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 52,
+                                        "line": 53,
                                         "column": 22,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -3610,12 +3610,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 52,
+                                      "line": 53,
                                       "column": 14,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     },
                                     "end": {
-                                      "line": 52,
+                                      "line": 53,
                                       "column": 22,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
@@ -3626,12 +3626,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 52,
+                                    "line": 53,
                                     "column": 27,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 52,
+                                    "line": 53,
                                     "column": 31,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -3639,12 +3639,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 52,
+                                  "line": 53,
                                   "column": 13,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 52,
+                                  "line": 53,
                                   "column": 31,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -3653,12 +3653,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 52,
+                                "line": 53,
                                 "column": 9,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 52,
+                                "line": 53,
                                 "column": 11,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -3682,12 +3682,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 52,
+                                          "line": 53,
                                           "column": 38,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
-                                          "line": 52,
+                                          "line": 53,
                                           "column": 43,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
@@ -3696,12 +3696,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 52,
+                                        "line": 53,
                                         "column": 35,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 52,
+                                        "line": 53,
                                         "column": 43,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -3709,12 +3709,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 52,
+                                      "line": 53,
                                       "column": 35,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     },
                                     "end": {
-                                      "line": 52,
+                                      "line": 53,
                                       "column": 43,
                                       "program": "lambda_unresolved_ref_1.ets"
                                     }
@@ -3725,12 +3725,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 52,
+                                    "line": 53,
                                     "column": 46,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 52,
+                                    "line": 53,
                                     "column": 50,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -3752,12 +3752,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 53,
+                                              "line": 54,
                                               "column": 9,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 53,
+                                              "line": 54,
                                               "column": 12,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -3768,12 +3768,12 @@
                                           "value": 0,
                                           "loc": {
                                             "start": {
-                                              "line": 53,
+                                              "line": 54,
                                               "column": 13,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 53,
+                                              "line": 54,
                                               "column": 14,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -3783,12 +3783,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 53,
+                                            "line": 54,
                                             "column": 9,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           },
                                           "end": {
-                                            "line": 53,
+                                            "line": 54,
                                             "column": 15,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           }
@@ -3805,12 +3805,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 53,
+                                                "line": 54,
                                                 "column": 19,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               },
                                               "end": {
-                                                "line": 53,
+                                                "line": 54,
                                                 "column": 20,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               }
@@ -3821,12 +3821,12 @@
                                             "value": 1,
                                             "loc": {
                                               "start": {
-                                                "line": 53,
+                                                "line": 54,
                                                 "column": 23,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               },
                                               "end": {
-                                                "line": 53,
+                                                "line": 54,
                                                 "column": 24,
                                                 "program": "lambda_unresolved_ref_1.ets"
                                               }
@@ -3834,12 +3834,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 53,
+                                              "line": 54,
                                               "column": 18,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 53,
+                                              "line": 54,
                                               "column": 25,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -3849,12 +3849,12 @@
                                           "type": "ETSPrimitiveType",
                                           "loc": {
                                             "start": {
-                                              "line": 53,
+                                              "line": 54,
                                               "column": 29,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             },
                                             "end": {
-                                              "line": 53,
+                                              "line": 54,
                                               "column": 34,
                                               "program": "lambda_unresolved_ref_1.ets"
                                             }
@@ -3862,12 +3862,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 53,
+                                            "line": 54,
                                             "column": 18,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           },
                                           "end": {
-                                            "line": 53,
+                                            "line": 54,
                                             "column": 25,
                                             "program": "lambda_unresolved_ref_1.ets"
                                           }
@@ -3875,12 +3875,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 53,
+                                          "line": 54,
                                           "column": 9,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         },
                                         "end": {
-                                          "line": 53,
+                                          "line": 54,
                                           "column": 25,
                                           "program": "lambda_unresolved_ref_1.ets"
                                         }
@@ -3888,12 +3888,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 53,
+                                        "line": 54,
                                         "column": 9,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       },
                                       "end": {
-                                        "line": 53,
+                                        "line": 54,
                                         "column": 35,
                                         "program": "lambda_unresolved_ref_1.ets"
                                       }
@@ -3902,12 +3902,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 52,
+                                    "line": 53,
                                     "column": 54,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   },
                                   "end": {
-                                    "line": 54,
+                                    "line": 55,
                                     "column": 6,
                                     "program": "lambda_unresolved_ref_1.ets"
                                   }
@@ -3915,12 +3915,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 52,
+                                  "line": 53,
                                   "column": 34,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 54,
+                                  "line": 55,
                                   "column": 6,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -3928,12 +3928,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 52,
+                                "line": 53,
                                 "column": 34,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 54,
+                                "line": 55,
                                 "column": 6,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -3941,12 +3941,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 52,
+                              "line": 53,
                               "column": 9,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 54,
+                              "line": 55,
                               "column": 6,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -3956,12 +3956,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 52,
+                          "line": 53,
                           "column": 5,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 54,
+                          "line": 55,
                           "column": 6,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -3980,12 +3980,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 55,
+                                  "line": 56,
                                   "column": 14,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 55,
+                                  "line": 56,
                                   "column": 15,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -3996,12 +3996,12 @@
                               "value": 0,
                               "loc": {
                                 "start": {
-                                  "line": 55,
+                                  "line": 56,
                                   "column": 18,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 },
                                 "end": {
-                                  "line": 55,
+                                  "line": 56,
                                   "column": 19,
                                   "program": "lambda_unresolved_ref_1.ets"
                                 }
@@ -4009,12 +4009,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 55,
+                                "line": 56,
                                 "column": 14,
                                 "program": "lambda_unresolved_ref_1.ets"
                               },
                               "end": {
-                                "line": 55,
+                                "line": 56,
                                 "column": 19,
                                 "program": "lambda_unresolved_ref_1.ets"
                               }
@@ -4024,12 +4024,12 @@
                         "kind": "let",
                         "loc": {
                           "start": {
-                            "line": 55,
+                            "line": 56,
                             "column": 10,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 55,
+                            "line": 56,
                             "column": 19,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -4044,12 +4044,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 55,
+                              "line": 56,
                               "column": 21,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 55,
+                              "line": 56,
                               "column": 22,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -4060,12 +4060,12 @@
                           "value": 4,
                           "loc": {
                             "start": {
-                              "line": 55,
+                              "line": 56,
                               "column": 25,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 55,
+                              "line": 56,
                               "column": 26,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -4073,12 +4073,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 55,
+                            "line": 56,
                             "column": 21,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 55,
+                            "line": 56,
                             "column": 26,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -4094,12 +4094,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 55,
+                              "line": 56,
                               "column": 30,
                               "program": "lambda_unresolved_ref_1.ets"
                             },
                             "end": {
-                              "line": 55,
+                              "line": 56,
                               "column": 31,
                               "program": "lambda_unresolved_ref_1.ets"
                             }
@@ -4107,12 +4107,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 55,
+                            "line": 56,
                             "column": 28,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 55,
+                            "line": 56,
                             "column": 31,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -4123,12 +4123,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 55,
+                            "line": 56,
                             "column": 33,
                             "program": "lambda_unresolved_ref_1.ets"
                           },
                           "end": {
-                            "line": 55,
+                            "line": 56,
                             "column": 36,
                             "program": "lambda_unresolved_ref_1.ets"
                           }
@@ -4136,12 +4136,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 55,
+                          "line": 56,
                           "column": 5,
                           "program": "lambda_unresolved_ref_1.ets"
                         },
                         "end": {
-                          "line": 55,
+                          "line": 56,
                           "column": 36,
                           "program": "lambda_unresolved_ref_1.ets"
                         }
@@ -4150,12 +4150,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 50,
+                      "line": 51,
                       "column": 17,
                       "program": "lambda_unresolved_ref_1.ets"
                     },
                     "end": {
-                      "line": 56,
+                      "line": 57,
                       "column": 2,
                       "program": "lambda_unresolved_ref_1.ets"
                     }
@@ -4163,12 +4163,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 50,
+                    "line": 51,
                     "column": 10,
                     "program": "lambda_unresolved_ref_1.ets"
                   },
                   "end": {
-                    "line": 56,
+                    "line": 57,
                     "column": 2,
                     "program": "lambda_unresolved_ref_1.ets"
                   }
@@ -4176,12 +4176,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 50,
+                  "line": 51,
                   "column": 10,
                   "program": "lambda_unresolved_ref_1.ets"
                 },
                 "end": {
-                  "line": 56,
+                  "line": 57,
                   "column": 2,
                   "program": "lambda_unresolved_ref_1.ets"
                 }
@@ -4191,12 +4191,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 50,
+                "line": 51,
                 "column": 1,
                 "program": "lambda_unresolved_ref_1.ets"
               },
               "end": {
-                "line": 56,
+                "line": 57,
                 "column": 2,
                 "program": "lambda_unresolved_ref_1.ets"
               }
@@ -4237,7 +4237,7 @@
       "program": "lambda_unresolved_ref_1.ets"
     },
     "end": {
-      "line": 57,
+      "line": 58,
       "column": 1,
       "program": "lambda_unresolved_ref_1.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,4 +17,4 @@
 try {} catch /* @@ label */e: number) {} finally {}
 
 /* @@@ label Error SyntaxError: Expected '(', got 'identification literal'. */
-/* @@? 16:28 Error TypeError: Argument must be an instance of 'Exception' or 'Error' */
+/* @@? 17:28 Error TypeError: Argument must be an instance of 'Exception' or 'Error' */

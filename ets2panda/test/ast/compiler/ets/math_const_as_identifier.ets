@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,8 +24,8 @@ function foo1() {
     let undefined
 };
 
-/* @@? 21:9 Error TypeError: Variable 'NaN' has already been declared. */
-/* @@? 22:9 Error TypeError: Variable 'Infinity' has already been declared. */
-/* @@? 22:20 Error TypeError: Unresolved reference test */
-/* @@? 23:9 Error SyntaxError: Identifier expected, got 'undefined'. */
-/* @@? 24:1 Error SyntaxError: Variable must be initialized or it's type must be declared. */
+/* @@? 22:9 Error TypeError: Variable 'NaN' has already been declared. */
+/* @@? 23:9 Error TypeError: Variable 'Infinity' has already been declared. */
+/* @@? 23:20 Error TypeError: Unresolved reference test */
+/* @@? 24:9 Error SyntaxError: Identifier expected, got 'undefined'. */
+/* @@? 25:1 Error SyntaxError: Variable must be initialized or it's type must be declared. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,4 +26,4 @@ class A {
   }
 }
 
-/* @@? 24:5 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String.  */
+/* @@? 25:5 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String.  */

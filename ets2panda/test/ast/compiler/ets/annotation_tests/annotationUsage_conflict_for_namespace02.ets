@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,5 +25,5 @@ namespace A{
 @Anno1
 namespace A.B{}
 
-/* @@? 25:13 Error SyntaxError: Unable to merge namespaces 'B', because their modifiers are different.  */
-/* @@? 25:13 Error SyntaxError: Annotation conflict! Multiple namespace declarations for 'B' cannot each have annotations.  */
+/* @@? 26:13 Error SyntaxError: Unable to merge namespaces 'B', because their modifiers are different.  */
+/* @@? 26:13 Error SyntaxError: Annotation conflict! Multiple namespace declarations for 'B' cannot each have annotations.  */

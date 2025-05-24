@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +19,10 @@ for /* @@ label */let i = 0; i < count; ++i) {
 }
 
 /* @@@ label Error SyntaxError: Expected '(', got 'let'. */
-/* @@? 16:30 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 16:34 Error TypeError: Function name 'count' used in the wrong context */
-/* @@? 17:5 Error TypeError: Unresolved reference result */
-/* @@? 17:23 Error TypeError: Unresolved reference p */
-/* @@? 17:23 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 17:30 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 17:34 Error TypeError: Function name 'count' used in the wrong context */
+/* @@? 18:5 Error TypeError: Unresolved reference result */
+/* @@? 18:23 Error TypeError: Unresolved reference p */
+/* @@? 18:23 Error TypeError: Indexed access is not supported for such expression type. */
 /* @@@ label1 Error TypeError: Unresolved reference a */
 /* @@@ label1 Error TypeError: Indexed access is not supported for such expression type. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,4 +34,4 @@ namespace A.C {
     function moo() { too(); }
 }
 
-/* @@? 29:5 Error TypeError: Function foo is already declared.  */
+/* @@? 30:5 Error TypeError: Function foo is already declared.  */

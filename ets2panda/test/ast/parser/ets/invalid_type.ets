@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,6 +18,6 @@ class Function extends Intl.DateTimeFormat{
 let RegExp = Intl.PluralRules
 }
 
-/* @@? 1:3 Error TypeError: Variable 'Function' is already defined with different type. */
-/* @@? 17:1 Error SyntaxError: Unexpected token 'let'. */
-/* @@? 17:19 Error TypeError: Property 'PluralRules' does not exist on type 'Intl' */
+/* @@? 1:13 Error TypeError: Variable 'Function' is already defined with different type. */
+/* @@? 18:1 Error SyntaxError: Unexpected token 'let'. */
+/* @@? 18:19 Error TypeError: Property 'PluralRules' does not exist on type 'Intl' */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@
 @MyAnno({testProperty1: "123"/* @@ label */; /* @@ label1 */testProperty2: 123})
 class A{}
 
-/* @@? 20:44 Error SyntaxError: Expected ',', got ';'. */
-/* @@? 20:44 Error SyntaxError: Identifier expected, got ';'. */
+/* @@? 21:44 Error SyntaxError: Expected ',', got ';'. */
+/* @@? 21:44 Error SyntaxError: Identifier expected, got ';'. */

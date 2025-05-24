@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ import {foo as Foo, dbl} from "import_tests/packages";
 // Throw error: Foo qualifier should be used instead of foo.
 let x = foo(dbl);
 
-/* @@? 19:9 Error TypeError: Unresolved reference foo */
-/* @@? 19:9 Error TypeError: This expression is not callable. */
+/* @@? 20:9 Error TypeError: Unresolved reference foo */
+/* @@? 20:9 Error TypeError: This expression is not callable. */

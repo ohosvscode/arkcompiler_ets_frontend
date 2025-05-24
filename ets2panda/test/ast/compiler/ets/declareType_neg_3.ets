@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,5 +23,5 @@ declare type type_utility = Required<Issue>;
 let a : type_utility = {title : "declare type alias test"}
 
 
-/* @@? 22:24 Error TypeError: Class property 'description' needs to be initialized for Required<Issue>.  */
+/* @@? 23:24 Error TypeError: Class property 'description' needs to be initialized for Required<Issue>.  */
 

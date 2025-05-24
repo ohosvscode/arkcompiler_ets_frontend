@@ -244,12 +244,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "instanceof_etsobject_jsvalue.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 12,
                   "program": "instanceof_etsobject_jsvalue.ets"
                 }
@@ -270,12 +270,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 12,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     }
@@ -300,12 +300,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 16,
                                 "program": "instanceof_etsobject_jsvalue.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 17,
                                 "program": "instanceof_etsobject_jsvalue.ets"
                               }
@@ -313,12 +313,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 16,
                               "program": "instanceof_etsobject_jsvalue.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 18,
                               "program": "instanceof_etsobject_jsvalue.ets"
                             }
@@ -326,12 +326,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 16,
                             "program": "instanceof_etsobject_jsvalue.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 18,
                             "program": "instanceof_etsobject_jsvalue.ets"
                           }
@@ -340,12 +340,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 13,
                           "program": "instanceof_etsobject_jsvalue.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 18,
                           "program": "instanceof_etsobject_jsvalue.ets"
                         }
@@ -353,12 +353,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 22,
+                        "line": 23,
                         "column": 13,
                         "program": "instanceof_etsobject_jsvalue.ets"
                       },
                       "end": {
-                        "line": 22,
+                        "line": 23,
                         "column": 18,
                         "program": "instanceof_etsobject_jsvalue.ets"
                       }
@@ -369,12 +369,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 27,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     }
@@ -394,12 +394,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 12,
                               "program": "instanceof_etsobject_jsvalue.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 13,
                               "program": "instanceof_etsobject_jsvalue.ets"
                             }
@@ -415,12 +415,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 25,
                                   "program": "instanceof_etsobject_jsvalue.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 32,
                                   "program": "instanceof_etsobject_jsvalue.ets"
                                 }
@@ -428,12 +428,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 25,
                                 "program": "instanceof_etsobject_jsvalue.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 33,
                                 "program": "instanceof_etsobject_jsvalue.ets"
                               }
@@ -441,12 +441,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 25,
                               "program": "instanceof_etsobject_jsvalue.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 33,
                               "program": "instanceof_etsobject_jsvalue.ets"
                             }
@@ -454,12 +454,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 12,
                             "program": "instanceof_etsobject_jsvalue.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 33,
                             "program": "instanceof_etsobject_jsvalue.ets"
                           }
@@ -467,12 +467,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "instanceof_etsobject_jsvalue.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 33,
                           "program": "instanceof_etsobject_jsvalue.ets"
                         }
@@ -481,12 +481,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 28,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 2,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     }
@@ -494,12 +494,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "instanceof_etsobject_jsvalue.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 2,
                     "program": "instanceof_etsobject_jsvalue.ets"
                   }
@@ -507,12 +507,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "instanceof_etsobject_jsvalue.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 2,
                   "program": "instanceof_etsobject_jsvalue.ets"
                 }
@@ -522,12 +522,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "instanceof_etsobject_jsvalue.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 2,
                 "program": "instanceof_etsobject_jsvalue.ets"
               }
@@ -569,12 +569,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 7,
               "program": "instanceof_etsobject_jsvalue.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 8,
               "program": "instanceof_etsobject_jsvalue.ets"
             }
@@ -591,12 +591,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "instanceof_etsobject_jsvalue.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "instanceof_etsobject_jsvalue.ets"
                 }
@@ -616,12 +616,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     }
@@ -636,12 +636,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "instanceof_etsobject_jsvalue.ets"
                     }
@@ -649,12 +649,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "instanceof_etsobject_jsvalue.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "instanceof_etsobject_jsvalue.ets"
                   }
@@ -662,12 +662,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "instanceof_etsobject_jsvalue.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "instanceof_etsobject_jsvalue.ets"
                 }
@@ -691,12 +691,12 @@
         ],
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 9,
             "program": "instanceof_etsobject_jsvalue.ets"
           },
           "end": {
-            "line": 22,
+            "line": 23,
             "column": 9,
             "program": "instanceof_etsobject_jsvalue.ets"
           }
@@ -704,12 +704,12 @@
       },
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "instanceof_etsobject_jsvalue.ets"
         },
         "end": {
-          "line": 22,
+          "line": 23,
           "column": 9,
           "program": "instanceof_etsobject_jsvalue.ets"
         }
@@ -723,10 +723,10 @@
       "program": "instanceof_etsobject_jsvalue.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "instanceof_etsobject_jsvalue.ets"
     }
   }
 }
-TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_etsobject_jsvalue.ets:23:12]
+TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_etsobject_jsvalue.ets:24:12]

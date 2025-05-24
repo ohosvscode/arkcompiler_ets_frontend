@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,5 +23,5 @@ function bar(): void {
   }
 }
 
-/* @@? 20:3 Error TypeError: Variable 'BC' has already been declared. */
-/* @@? 20:3 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase!  */
+/* @@? 21:3 Error TypeError: Variable 'BC' has already been declared. */
+/* @@? 21:3 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase!  */

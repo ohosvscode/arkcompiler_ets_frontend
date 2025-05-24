@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,7 +16,7 @@
 
 let isPrime: int[] = new int[[]][[]
 
-/* @@? 16:22 Error TypeError: Type 'Array<Array<Int>>' cannot be assigned to type 'Array<Int>' */
-/* @@? 16:30 Error TypeError: Can't resolve array type */
-/* @@? 16:34 Error TypeError: Can't resolve array type */
-/* @@? 22:1 Error SyntaxError: Expected ']', got 'end of stream'. */
+/* @@? 17:22 Error TypeError: Type 'Array<Array<Int>>' cannot be assigned to type 'Array<Int>' */
+/* @@? 17:30 Error TypeError: Can't resolve array type */
+/* @@? 17:34 Error TypeError: Can't resolve array type */
+/* @@? 23:1 Error SyntaxError: Expected ']', got 'end of stream'. */
