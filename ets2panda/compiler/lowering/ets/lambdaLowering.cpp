@@ -836,7 +836,7 @@ static ir::ClassDeclaration *CreateEmptyLambdaClassDeclaration(public_lib::Conte
 }
 
 static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker::ETSFunctionType *fntype,
-                                               ir::MethodDefinition *callee, LambdaInfo const *info)
+                                               ir::MethodDefinition *callee, LambdaInfo const *info, bool enableLambda)
 {
     auto *checker = ctx->checker->AsETSChecker();
     auto *varBinder = ctx->checker->VarBinder()->AsETSBinder();
@@ -854,6 +854,10 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     auto classDeclaration =
         CreateEmptyLambdaClassDeclaration(ctx, info, newTypeParams, fnInterface, lambdaProviderClass);
     auto classDefinition = classDeclaration->Definition();
+    if (enableLambda) {
+        classDefinition->SetCalleeMethod(callee);
+        classDefinition->SetModifiers(classDefinition->Modifiers() | ir::ClassDefinitionModifiers::LAMBDA);
+    }
 
     CreateLambdaClassFields(ctx, classDefinition, info, substitution);
     CreateLambdaClassConstructor(ctx, classDefinition, info, substitution);
@@ -949,7 +953,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
 
     auto *callee = CreateCallee(ctx, lambda, &info);
     auto *lambdaType = lambda->TsType()->AsETSFunctionType();
-    auto *lambdaClass = CreateLambdaClass(ctx, lambdaType, callee, &info);
+    auto *lambdaClass = CreateLambdaClass(ctx, lambdaType, callee, &info, false);
     return CreateConstructorCall(ctx, lambda, lambdaClass, &info);
 }
 
@@ -1075,8 +1079,11 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     }
 
     ES2PANDA_ASSERT(funcRef->TsType()->IsETSArrowType());
-    auto *lambdaClass = CreateLambdaClass(ctx, funcRef->TsType()->AsETSFunctionType(), method, &info);
-    auto *constructorCall = CreateConstructorCall(ctx, funcRef, lambdaClass, &info);
+    if (method->LambdaClass() == nullptr) {
+        method->SetLambdaClass(CreateLambdaClass(ctx, funcRef->TsType()->AsETSFunctionType(), method, &info, true));
+    }
+    auto *constructorCall = CreateConstructorCall(ctx, funcRef, method->LambdaClass(), &info);
+
     return constructorCall;
 }
 

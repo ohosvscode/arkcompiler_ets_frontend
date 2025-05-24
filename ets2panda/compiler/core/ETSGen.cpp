@@ -2623,12 +2623,15 @@ void ETSGen::RefEqualityLoose(const ir::AstNode *node, VReg lhs, VReg rhs, Label
 
     if (ltype->DefinitelyETSNullish() || rtype->DefinitelyETSNullish()) {
         HandleDefinitelyNullishEquality<IS_STRICT>(node, lhs, rhs, ifFalse);
+    } else if (ltype->IsETSFunctionType() && rtype->IsETSFunctionType()) {
+        EmitEtsEquals<IS_STRICT>(node, lhs, rhs);
+        BranchIfFalse(node, ifFalse);
     } else if (!ltype->PossiblyETSValueTypedExceptNullish() || !rtype->PossiblyETSValueTypedExceptNullish()) {
         auto ifTrue = AllocLabel();
         if ((ltype->PossiblyETSUndefined() && rtype->PossiblyETSNull()) ||
             (rtype->PossiblyETSUndefined() && ltype->PossiblyETSNull())) {
             HandlePossiblyNullishEquality(node, lhs, rhs, ifFalse, ifTrue);
-        }
+        } 
         LoadAccumulator(node, lhs);
         Ra().Emit<JneObj>(node, rhs, ifFalse);
         SetLabel(node, ifTrue);
