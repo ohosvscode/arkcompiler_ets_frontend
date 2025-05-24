@@ -6570,8 +6570,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     const shouldSkipCheck = isOptional || defaultSkipTypeCheck(propDecl.type);
 
     if (isStatic && hasNoInitializer && !shouldSkipCheck) {
-      const autofix = this.autofixer?.fixStaticPropertyInitializer(propDecl);
-      this.incrementCounters(propDecl, FaultID.ClassstaticInitialization, autofix);
+      this.incrementCounters(propDecl, FaultID.ClassstaticInitialization);
     }
   }
 
