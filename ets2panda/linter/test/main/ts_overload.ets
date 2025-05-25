@@ -60,3 +60,13 @@ function func(){
 }
 
 func.val = "0xff";
+
+function getContext(){
+}
+
+function animateTo(a:number){
+  console.log(`ArkTs animateTo`)
+}
+function animateTo(a: number, b: number){
+  console.log(`ArkTs animateTo`)
+}
