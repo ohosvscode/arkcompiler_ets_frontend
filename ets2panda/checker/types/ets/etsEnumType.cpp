@@ -72,6 +72,10 @@ void ETSStringEnumType::CastTarget(TypeRelation *relation, Type *source)
 
 bool ETSIntEnumType::AssignmentSource(TypeRelation *relation, Type *target)
 {
+    if (relation->GetNode() == nullptr) {
+        return false;
+    }
+
     bool result = false;
     if (target->IsETSObjectType()) {
         if (target->AsETSObjectType()->IsGlobalETSObjectType() ||
