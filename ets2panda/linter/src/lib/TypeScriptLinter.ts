@@ -23,6 +23,7 @@ import { SYMBOL, SYMBOL_CONSTRUCTOR, TsUtils } from './utils/TsUtils';
 import { FUNCTION_HAS_NO_RETURN_ERROR_CODE } from './utils/consts/FunctionHasNoReturnErrorCode';
 import { LIMITED_STANDARD_UTILITY_TYPES } from './utils/consts/LimitedStandardUtilityTypes';
 import { LIKE_FUNCTION } from './utils/consts/LikeFunction';
+import { COMMON_FUNCTION } from './utils/consts/CommonFunction';
 import { METHOD_DECLARATION } from './utils/consts/MethodDeclaration';
 import { METHOD_SIGNATURE } from './utils/consts/MethodSignature';
 import { OPTIONAL_METHOD } from './utils/consts/OptionalMethod';
@@ -5934,6 +5935,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const filterDecl = declarations.filter((name) => {
         return ts.isFunctionDeclaration(name) || ts.isMethodDeclaration(name);
       });
+      if (COMMON_FUNCTION.has(decl.name.getText()) && filterDecl.length <= 2) {
+        return;
+      }
       if (filterDecl.length > 1) {
         this.incrementCounters(decl, FaultID.TsOverload);
       }
