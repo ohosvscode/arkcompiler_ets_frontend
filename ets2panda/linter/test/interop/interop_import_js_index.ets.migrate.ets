@@ -12,9 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 'use static'
-let GeneratedImportVar_1 = ESObject.load('./interop_import_js_index_js');
+let GeneratedImportVar_1 = ESValue.load('./interop_import_js_index_js');
 let foo = GeneratedImportVar_1.getPropertyByName('foo');
 
 let arr = foo.getPropertyByName("arr")

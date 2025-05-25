@@ -12,15 +12,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 'use static'
 
 
-let GeneratedImportVar_3 = ESObject.load('./interop_import_js_js');
+let GeneratedImportVar_3 = ESValue.load('./interop_import_js_js');
 let wiki = GeneratedImportVar_3.getPropertyByName('Wiki');
-let GeneratedImportVar_2 = ESObject.load('./interop_import_js_js');
+let GeneratedImportVar_2 = ESValue.load('./interop_import_js_js');
 let Doge = GeneratedImportVar_2.getPropertyByName('Dog');
-let GeneratedImportVar_1 = ESObject.load('./interop_import_js_js');
+let GeneratedImportVar_1 = ESValue.load('./interop_import_js_js');
 let myAaa = GeneratedImportVar_1.getPropertyByName('aaa');
 let ClassA = GeneratedImportVar_1.getPropertyByName('ClassA');
 let Dog = GeneratedImportVar_1.getPropertyByName('Dog');
@@ -55,7 +55,7 @@ function getPersonInfo(){
     Person.instantiate().typeOf(); //error
 }
 
-const  age = typeof person.setAge(111); 
+const  age = typeof person.setAge(111);
 let person2 = typeof person
 class Object {
   code: string = "www"

@@ -32,14 +32,14 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 619,
-                    "end": 667,
+                    "start": 618,
+                    "end": 666,
                     "replacementText": ""
                 },
                 {
-                    "start": 667,
-                    "end": 667,
-                    "replacementText": "let GeneratedImportVar_1 = ESObject.load('./interop_import_js_index_js');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\n"
+                    "start": 666,
+                    "end": 666,
+                    "replacementText": "let GeneratedImportVar_1 = ESValue.load('./interop_import_js_index_js');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\n"
                 }
             ],
             "suggest": "",
@@ -54,8 +54,8 @@
             "problem": "InteropObjectProperty",
             "autofix": [
                 {
-                    "start": 678,
-                    "end": 685,
+                    "start": 677,
+                    "end": 684,
                     "replacementText": "foo.getPropertyByName(\"arr\")"
                 }
             ],
@@ -72,8 +72,8 @@
             "autofix": [
                 {
                     "replacementText": "foo.getPropertyByName('arr')",
-                    "start": 678,
-                    "end": 685
+                    "start": 677,
+                    "end": 684
                 }
             ],
             "suggest": "",
@@ -99,8 +99,8 @@
             "autofix": [
                 {
                     "replacementText": "arr.getPropertyByIndex(1).toNumber()",
-                    "start": 686,
-                    "end": 692
+                    "start": 685,
+                    "end": 691
                 }
             ],
             "suggest": "",
@@ -115,8 +115,8 @@
             "problem": "InterOpImportJsIndex",
             "autofix": [
                 {
-                    "start": 686,
-                    "end": 692,
+                    "start": 685,
+                    "end": 691,
                     "replacementText": "arr.getPropertyByIndex(1)"
                 }
             ],
@@ -133,8 +133,8 @@
             "autofix": [
                 {
                     "replacementText": "arr.setPropertyByIndex(3, ESObject.wrap(4))",
-                    "start": 693,
-                    "end": 703
+                    "start": 692,
+                    "end": 702
                 }
             ],
             "suggest": "",
@@ -149,8 +149,8 @@
             "problem": "InterOpImportJsIndex",
             "autofix": [
                 {
-                    "start": 693,
-                    "end": 703,
+                    "start": 692,
+                    "end": 702,
                     "replacementText": "arr.setPropertyByIndex(3, ESObject.wrap(4))"
                 }
             ],

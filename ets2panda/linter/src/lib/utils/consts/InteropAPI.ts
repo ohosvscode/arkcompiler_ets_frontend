@@ -34,6 +34,7 @@ export const REFLECT_PROPERTIES = [
   'isExtensible',
   'preventExtensions'
 ];
+export const ES_VALUE = 'ESValue';
 export const LOAD = 'load';
 export const GET_PROPERTY_BY_NAME = 'getPropertyByName';
 export const SET_PROPERTY_BY_NAME = 'setPropertyByName';

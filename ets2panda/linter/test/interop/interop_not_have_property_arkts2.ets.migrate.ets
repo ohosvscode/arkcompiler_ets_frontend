@@ -14,7 +14,7 @@
  */
 'use static'
 
-let GeneratedImportVar_1 = ESObject.load('./interop_not_have_property_js');
+let GeneratedImportVar_1 = ESValue.load('./interop_not_have_property_js');
 let foo = GeneratedImportVar_1.getPropertyByName('foo');
 let person = GeneratedImportVar_1.getPropertyByName('person');
 
