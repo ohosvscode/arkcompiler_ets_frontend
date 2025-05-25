@@ -1634,6 +1634,7 @@ void ETSCompiler::CompileCastPrimitives(const ir::Expression *expr, checker::Typ
 /*
 static void CastIfDynamic(ETSGen *etsg, ir::Expression const *expr, checker::TypeFlag typeFlag)
 {
+    // CC-OFFNXT(redundant_code[C++]) tmp code
     if (checker::ETSChecker::TypeKind(expr->TsType()) == checker::TypeFlag::ETS_DYNAMIC_TYPE) {
         etsg->CastDynamicToe(expr, typeFlag);
         return;
@@ -1666,6 +1667,7 @@ void ETSCompiler::CompileCast(const ir::TSAsExpression *expr, checker::Type cons
         }
         // NOTE(gogabr): will be needed once we forbid as conversion
         /*
+        // CC-OFFNXT(redundant_code[C++]) tmp code
         case checker::TypeFlag::DOUBLE:
         case checker::TypeFlag::STRING:
         case checker::TypeFlag::ETS_BOOLEAN: {

@@ -555,7 +555,7 @@ static bool ContainsNumbers(ETSChecker *checker, Type *tp)
     return false;
 }
 
-// CC-OFFNXT(huge_cyclomatic_complexity) solid logic
+// CC-OFFNXT(huge_cyclomatic_complexity, huge_cca_cyclomatic_complexity[C++]) solid logic
 bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType)
 {
     auto isGlobalObjectType {[&](checker::Type *const type) -> bool {

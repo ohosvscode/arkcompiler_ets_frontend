@@ -514,6 +514,7 @@ public:
                                       std::string_view transformationName);
     void TransformChildrenRecursively(const NodeTraverser &pre, const NodeTransformer &post,
                                       std::string_view transformationName);
+    // CC-OFFNXT(C_RULE_ID_FUNCTION_HEADER, G.CMT.04) false positive
     // Keep these for perf reasons:
     void TransformChildrenRecursivelyPreorder(const NodeTransformer &cb, std::string_view transformationName);
     void TransformChildrenRecursivelyPostorder(const NodeTransformer &cb, std::string_view transformationName);
