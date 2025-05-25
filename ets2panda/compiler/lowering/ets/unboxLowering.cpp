@@ -1129,7 +1129,8 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         ES2PANDA_UNREACHABLE();
     }
 
-    // CC-OFFNXT(C_RULE_ID_FUNCTION_NESTING_LEVEL, huge_depth, huge_method[C++], huge_cca_cyclomatic_complexity[C++], huge_cyclomatic_complexity, G.FUN.01-CPP, G.FUD.05) solid logic
+    // CC-OFFNXT(C_RULE_ID_FUNCTION_NESTING_LEVEL, huge_depth, huge_method[C++], huge_cca_cyclomatic_complexity[C++],
+    // huge_cyclomatic_complexity, G.FUN.01-CPP, G.FUD.05) solid logic
     void VisitMemberExpression(ir::MemberExpression *mexpr) override
     {
         if (mexpr->Object()->TsType()->IsETSDynamicType()) {
@@ -1155,7 +1156,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                 if (propType->IsETSMethodType()) {
                     bool needSetter = mexpr->Parent()->IsAssignmentExpression() &&
                                       mexpr == mexpr->Parent()->AsAssignmentExpression()->Left();
-                    if (needSetter) { // CC-OFF(G.FUN.01-CPP, C_RULE_ID_FUNCTION_NESTING_LEVEL) solid logic
+                    if (needSetter) {  // CC-OFF(G.FUN.01-CPP, C_RULE_ID_FUNCTION_NESTING_LEVEL) solid logic
                         if (auto *setterSig = propType->AsETSFunctionType()->FindSetter(); setterSig != nullptr) {
                             HandleDeclarationNode(uctx_, setterSig->Function());
                             propType = setterSig->Params()[0]->TsType();
