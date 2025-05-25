@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 'use static'
 import myAaa,{ClassA,Dog,Person,Wiki} from "./interop_import_js_js";
 import { Dog as Doge } from './interop_import_js_js';
@@ -45,7 +45,7 @@ function getPersonInfo(){
     typeof new Person(); //error
 }
 
-const  age = typeof person.setAge(111); 
+const  age = typeof person.setAge(111);
 let person2 = typeof person
 class Object {
   code: string = "www"

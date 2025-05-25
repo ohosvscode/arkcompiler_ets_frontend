@@ -54,7 +54,7 @@ export const cookBookRefToFixTitle: Map<number, string> = new Map([
   [263, '"@Provide" annotation fixed'],
   [275, 'Custom layout need add decorator'],
   [300, 'Replace calling method of the TS-like `Function` type'],
-  [330, 'Convert import named objects from JS to ESObject'],
+  [330, 'Convert import named objects from JS to ESValue'],
   [332, 'Using the ESObject interface to access properties'],
   [334, 'Call typeOf function'],
   [335, 'Call toNumber function to convert'],

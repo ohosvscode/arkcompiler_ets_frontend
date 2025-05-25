@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 'use static'
 import {foo} from "./interop_import_js_index_js"
 let arr = foo.arr

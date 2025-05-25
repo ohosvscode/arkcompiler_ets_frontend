@@ -52,7 +52,8 @@ import {
   ARE_STRICTLY_EQUAL,
   WRAP,
   INSTANTIATE,
-  TO_NUMBER
+  TO_NUMBER,
+  ES_VALUE
 } from '../utils/consts/InteropAPI';
 import { ESLIB_SHAREDARRAYBUFFER } from '../utils/consts/ConcurrentAPI';
 
@@ -3802,7 +3803,7 @@ export class Autofixer {
     }
     const propertyName = originalName || symbolName;
     const constructDeclInfo: string[] = isLoad ?
-      [this.modVarName, ES_OBJECT, LOAD] :
+      [this.modVarName, ES_VALUE, LOAD] :
       [symbolName, this.modVarName, GET_PROPERTY_BY_NAME];
     const newVarDecl = Autofixer.createVariableForInteropImport(
       constructDeclInfo[0],

@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
+
 'use static'
 import { Cjs } from '../main/js_lib';
 import { fjs } from '../main/js_lib';

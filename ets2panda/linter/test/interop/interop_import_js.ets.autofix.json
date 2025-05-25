@@ -32,14 +32,14 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 619,
-                    "end": 656,
+                    "start": 618,
+                    "end": 655,
                     "replacementText": ""
                 },
                 {
-                    "start": 971,
-                    "end": 971,
-                    "replacementText": "let GeneratedImportVar_1 = ESObject.load('../main/js_lib');\nlet Cjs = GeneratedImportVar_1.getPropertyByName('Cjs');\n"
+                    "start": 970,
+                    "end": 970,
+                    "replacementText": "let GeneratedImportVar_1 = ESValue.load('../main/js_lib');\nlet Cjs = GeneratedImportVar_1.getPropertyByName('Cjs');\n"
                 }
             ],
             "suggest": "",
@@ -64,14 +64,14 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 657,
-                    "end": 694,
+                    "start": 656,
+                    "end": 693,
                     "replacementText": ""
                 },
                 {
-                    "start": 971,
-                    "end": 971,
-                    "replacementText": "let GeneratedImportVar_2 = ESObject.load('../main/js_lib');\nlet fjs = GeneratedImportVar_2.getPropertyByName('fjs');\n"
+                    "start": 970,
+                    "end": 970,
+                    "replacementText": "let GeneratedImportVar_2 = ESValue.load('../main/js_lib');\nlet fjs = GeneratedImportVar_2.getPropertyByName('fjs');\n"
                 }
             ],
             "suggest": "",
@@ -96,14 +96,14 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 695,
-                    "end": 758,
+                    "start": 694,
+                    "end": 757,
                     "replacementText": ""
                 },
                 {
-                    "start": 971,
-                    "end": 971,
-                    "replacementText": "let GeneratedImportVar_3 = ESObject.load('./jsfiles/preview_import_js');\nlet CPreview = GeneratedImportVar_3.getPropertyByName('CPreview');\nlet bar = GeneratedImportVar_3.getPropertyByName('bar');\nlet foo = GeneratedImportVar_3.getPropertyByName('foo');\n"
+                    "start": 970,
+                    "end": 970,
+                    "replacementText": "let GeneratedImportVar_3 = ESValue.load('./jsfiles/preview_import_js');\nlet CPreview = GeneratedImportVar_3.getPropertyByName('CPreview');\nlet bar = GeneratedImportVar_3.getPropertyByName('bar');\nlet foo = GeneratedImportVar_3.getPropertyByName('foo');\n"
                 }
             ],
             "suggest": "",
@@ -128,14 +128,14 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 759,
-                    "end": 802,
+                    "start": 758,
+                    "end": 801,
                     "replacementText": ""
                 },
                 {
-                    "start": 971,
-                    "end": 971,
-                    "replacementText": "let GeneratedImportVar_4 = ESObject.load('./interop_import_js_js');\nlet myAaa = GeneratedImportVar_4.getPropertyByName('aaa');\n"
+                    "start": 970,
+                    "end": 970,
+                    "replacementText": "let GeneratedImportVar_4 = ESValue.load('./interop_import_js_js');\nlet myAaa = GeneratedImportVar_4.getPropertyByName('aaa');\n"
                 }
             ],
             "suggest": "",
@@ -160,14 +160,14 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 803,
-                    "end": 859,
+                    "start": 802,
+                    "end": 858,
                     "replacementText": ""
                 },
                 {
-                    "start": 971,
-                    "end": 971,
-                    "replacementText": "let GeneratedImportVar_5 = ESObject.load('./interop_import_js_js');\nlet myAaa = GeneratedImportVar_5.getPropertyByName('aaa');\nlet ClassA = GeneratedImportVar_5.getPropertyByName('ClassA');\nlet Dog = GeneratedImportVar_5.getPropertyByName('Dog');\n"
+                    "start": 970,
+                    "end": 970,
+                    "replacementText": "let GeneratedImportVar_5 = ESValue.load('./interop_import_js_js');\nlet myAaa = GeneratedImportVar_5.getPropertyByName('aaa');\nlet ClassA = GeneratedImportVar_5.getPropertyByName('ClassA');\nlet Dog = GeneratedImportVar_5.getPropertyByName('Dog');\n"
                 }
             ],
             "suggest": "",
@@ -192,14 +192,14 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 860,
-                    "end": 912,
+                    "start": 859,
+                    "end": 911,
                     "replacementText": ""
                 },
                 {
-                    "start": 971,
-                    "end": 971,
-                    "replacementText": "let GeneratedImportVar_6 = ESObject.load('./interop_import_js_js');\n"
+                    "start": 970,
+                    "end": 970,
+                    "replacementText": "let GeneratedImportVar_6 = ESValue.load('./interop_import_js_js');\n"
                 }
             ],
             "suggest": "",
@@ -224,14 +224,14 @@
             "problem": "InterOpImportJs",
             "autofix": [
                 {
-                    "start": 913,
-                    "end": 971,
+                    "start": 912,
+                    "end": 970,
                     "replacementText": ""
                 },
                 {
-                    "start": 971,
-                    "end": 971,
-                    "replacementText": "let GeneratedImportVar_7 = ESObject.load('./interop_import_js_js');\nlet Wiki = GeneratedImportVar_7.getPropertyByName('Wiki');\nlet Doge = GeneratedImportVar_7.getPropertyByName('Dog');\n"
+                    "start": 970,
+                    "end": 970,
+                    "replacementText": "let GeneratedImportVar_7 = ESValue.load('./interop_import_js_js');\nlet Wiki = GeneratedImportVar_7.getPropertyByName('Wiki');\nlet Doge = GeneratedImportVar_7.getPropertyByName('Dog');\n"
                 }
             ],
             "suggest": "",

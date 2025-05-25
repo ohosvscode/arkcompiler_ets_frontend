@@ -2992,7 +2992,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         }
 
         if (!methodName) {
-          this.processSdkInfoWithMembers(sdkInfo, tsClassDecl.members,tsClassDecl);
+          this.processSdkInfoWithMembers(sdkInfo, tsClassDecl.members, tsClassDecl);
           return false;
         }
 
@@ -3021,7 +3021,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
-  private processSdkInfoWithMembers(sdkInfo: ApiInfo, members: ts.NodeArray<ts.ClassElement>,tsClassDecl:ts.ClassDeclaration): void {
+  private processSdkInfoWithMembers(
+    sdkInfo: ApiInfo,
+    members: ts.NodeArray<ts.ClassElement>,
+    tsClassDecl: ts.ClassDeclaration
+  ): void {
     for (const member of members) {
       if (!ts.isMethodDeclaration(member)) {
         continue;
@@ -3029,8 +3033,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
       const memberName = member.name?.getText();
       if (sdkInfo.api_name === memberName) {
-        if (!TypeScriptLinter.areParametersEqual(sdkInfo.api_func_args ?? [], member.parameters) &&
-          !TypeScriptLinter.areGenericsParametersEqual(sdkInfo.api_func_args ?? [], tsClassDecl)) {
+        if (
+          !TypeScriptLinter.areParametersEqual(sdkInfo.api_func_args ?? [], member.parameters) &&
+          !TypeScriptLinter.areGenericsParametersEqual(sdkInfo.api_func_args ?? [], tsClassDecl)
+        ) {
           return;
         }
         this.incrementCounters(
@@ -3113,6 +3119,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
     }
   }
+
   private static areGenericsParametersEqual(
     sdkFuncArgs: { name: string; type: string }[],
     node: ts.ClassDeclaration
@@ -3125,7 +3132,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!typeParameters) {
       return false;
     }
-    typeParameters.forEach(typeParam => {
+    typeParameters.forEach((typeParam) => {
       if (!typeParam.constraint) {
         return false;
       }
@@ -8578,10 +8585,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     return targetTypes.includes(storageType.getText());
   }
-  
+
   private handleAwaitExpression(node: ts.Node): void {
     if (!this.options.arkts2 || !this.useStatic) {
-      return
+      return;
     }
     const awaitExpr = node as ts.AwaitExpression;
     const checkAndReportJsImportAwait = (targetNode: ts.Node): boolean => {
@@ -8603,39 +8610,42 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
     const className = classDecl.name?.getText();
-    classDecl.members.forEach(member => {
-        if (ts.isMethodDeclaration(member)) {
-          this.checkMethod(member, className);
-        }
-    })
+    classDecl.members.forEach((member) => {
+      if (ts.isMethodDeclaration(member)) {
+        this.checkMethod(member, className);
+      }
+    });
   }
 
   private checkMethod(methodNode: ts.MethodDeclaration, className: string | undefined): void {
-    const variableDeclarations = new Map<string, ts.TypeNode | undefined>();   
-    const returnStatements: ts.ReturnStatement[] = []; 
+    const variableDeclarations = new Map<string, ts.TypeNode | undefined>();
+    const returnStatements: ts.ReturnStatement[] = [];
     if (methodNode.body) {
       ts.forEachChild(methodNode.body, (node) => {
         this.visitMethodBody(node, variableDeclarations, returnStatements);
       });
     }
 
-    const isStaticPropertyAccess=(node: ts.Expression, className: string): boolean => {
-      return ts.isPropertyAccessExpression(node) && 
-             ts.isIdentifier(node.expression) && 
-             node.expression.text === className;
-    }
+    const isStaticPropertyAccess = (node: ts.Expression, className: string): boolean => {
+      return (
+        ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === className
+      );
+    };
 
-    const isInstancePropertyAccess=(node: ts.Expression): boolean=> {
-      return ts.isPropertyAccessExpression(node) && 
-             node.expression.kind === ts.SyntaxKind.ThisKeyword;
-    }
+    const isInstancePropertyAccess = (node: ts.Expression): boolean => {
+      return ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword;
+    };
 
     this.checkReturnStatements(returnStatements, className, isStaticPropertyAccess, isInstancePropertyAccess);
   }
 
-  private visitMethodBody(node: ts.Node, variableDeclarations: Map<string, ts.TypeNode | undefined>, returnStatements: ts.ReturnStatement[]): void {
+  private visitMethodBody(
+    node: ts.Node,
+    variableDeclarations: Map<string, ts.TypeNode | undefined>,
+    returnStatements: ts.ReturnStatement[]
+  ): void {
     if (ts.isVariableStatement(node)) {
-      node.declarationList.declarations.forEach(decl => {
+      node.declarationList.declarations.forEach((decl) => {
         if (ts.isIdentifier(decl.name)) {
           variableDeclarations.set(decl.name.text, decl.type);
         }
@@ -8651,29 +8661,32 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     });
   }
 
-  private checkReturnStatements(returnStatements: ts.ReturnStatement[], className: string | undefined, 
+  private checkReturnStatements(
+    returnStatements: ts.ReturnStatement[],
+    className: string | undefined,
     isStaticPropertyAccess: (node: ts.Expression, className: string) => boolean,
-    isInstancePropertyAccess: (node: ts.Expression) => boolean): void {
-    returnStatements.forEach(returnStmt => {
+    isInstancePropertyAccess: (node: ts.Expression) => boolean
+  ): void {
+    returnStatements.forEach((returnStmt) => {
       if (!returnStmt.expression) {
         return;
-      }       
+      }
 
       if (className && isStaticPropertyAccess(returnStmt.expression, className)) {
         this.incrementCounters(returnStmt, FaultID.NoTsLikeSmartType);
-      }      
+      }
 
       if (isInstancePropertyAccess(returnStmt.expression)) {
         this.incrementCounters(returnStmt, FaultID.NoTsLikeSmartType);
       }
     });
   }
-  
+
   private handleNumericBigintCompare(node: ts.BinaryExpression): void {
     if (!this.options.arkts2) {
       return;
     }
-    switch(node.operatorToken.kind) {
+    switch (node.operatorToken.kind) {
       case ts.SyntaxKind.LessThanEqualsToken:
       case ts.SyntaxKind.EqualsEqualsToken:
       case ts.SyntaxKind.GreaterThanEqualsToken:
@@ -8698,12 +8711,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     const isRightNumber = (rightType.flags & ts.TypeFlags.Number) !== 0;
     const isRightBigInt = (rightType.flags & ts.TypeFlags.BigInt) !== 0;
 
-    const valid =  (isLeftNumber && isRightBigInt) || (isLeftBigInt && isRightNumber);
+    const valid = isLeftNumber && isRightBigInt || isLeftBigInt && isRightNumber;
     if (valid) {
       this.incrementCounters(node, FaultID.NumericBigintCompare);
     }
   }
-  
+
   private handleBigIntLiteral(node: ts.BigIntLiteral): void {
     if (!this.options.arkts2) {
       return;
