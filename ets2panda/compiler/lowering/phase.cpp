@@ -123,7 +123,7 @@ static ResizableArrayConvert g_resizableArrayConvert;
 static RestArgsLowering g_restArgsLowering;
 static LateInitializationConvert g_lateInitializationConvert;
 static InsertOptionalParametersAnnotation g_insertOptionalParametersAnnotation;
-static ConvertPrimitiveCastMethodCall g_convertPrimitiveCastMethodCall;
+// static ConvertPrimitiveCastMethodCall g_convertPrimitiveCastMethodCall;
 static PrimitiveConversionPhase g_primitiveConversionPhase;
 static UnboxPhase g_unboxPhase;
 static PluginPhase g_pluginsAfterParse {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse};
@@ -170,7 +170,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_cfgBuilderPhase,
         &g_checkerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
         &g_pluginsAfterCheck,   // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them
-        &g_convertPrimitiveCastMethodCall,
+        // &g_convertPrimitiveCastMethodCall,
         &g_dynamicImportLowering,
         &g_asyncMethodLowering,
         &g_declareOverloadLowering,
