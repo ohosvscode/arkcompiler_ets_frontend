@@ -51,6 +51,7 @@ set(ES2PANDA_LSP_SRC
   ./src/types.cpp
   ./src/services/text_change/change_tracker.cpp
   ./src/code_fix_provider.cpp
+  ./src/register_code_fix/add_missing_declare_property.cpp
 
 )
 
