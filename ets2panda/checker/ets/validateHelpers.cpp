@@ -121,6 +121,12 @@ void ETSChecker::ValidateAssignmentIdentifier(ir::Identifier *const ident, Type 
         WrongContextErrorClassifyByType(ident);
         return;
     }
+
+    if (assignmentExpr->Right() == ident && (resolved != nullptr) && type->IsETSFunctionType() &&
+        resolved->Declaration()->IsTypeAliasDecl()) {
+        // assign a typealias: type RF = (p: int) => int; x = RF;
+        WrongContextErrorClassifyByType(ident);
+    }
 }
 
 bool ETSChecker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident, Type *const type)
@@ -146,6 +152,18 @@ bool ETSChecker::ValidateBinaryExpressionIdentifier(ir::Identifier *const ident,
         isFinished = true;
     }
     return isFinished;
+}
+
+void ETSChecker::ValidateReturnStatementIdentifier(ir::Identifier *const ident, Type *const type)
+{
+    varbinder::Variable *const resolved = ident->Variable();
+    if (resolved != nullptr && !resolved->Declaration()->PossibleTDZ() && !type->IsETSFunctionType()) {
+        WrongContextErrorClassifyByType(ident);
+    }
+    if (type->IsETSFunctionType() && resolved->Declaration()->IsTypeAliasDecl()) {
+        // return a typealias
+        WrongContextErrorClassifyByType(ident);
+    }
 }
 
 void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
@@ -180,6 +198,9 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
             if (resolved != nullptr && !resolved->Declaration()->PossibleTDZ()) {
                 WrongContextErrorClassifyByType(ident);
             }
+            break;
+        case ir::AstNodeType::RETURN_STATEMENT:
+            ValidateReturnStatementIdentifier(ident, resolvedType);
             break;
         case ir::AstNodeType::ASSIGNMENT_EXPRESSION:
             ValidateAssignmentIdentifier(ident, resolvedType);
