@@ -18,14 +18,14 @@ class A<in T1,out T2,T3>{
     field2:/* @@ label3 */(a:/* @@ label4 */T2)=>T1;   //CTE
     field3:(a:T3)=>T3;
     readonly readonlyfield1:(a:T1)=>T2;
-    readonly readonlyfield2:/* @@ label5 */(a:/* @@ label6 */T2)=>T1;   //CTE
+    readonly readonlyfield2:/* @@ label5 */(a:T2)=>T1;   //CTE
     readonly readonlyfield3:(a:T3)=>T3;
 
     returnTypeFunc1():(a:T1)=>T2{
         return this.readonlyfield1;
     }
 
-    returnTypeFunc2():/* @@ label7 */(a:/* @@ label8 */T2)=>T1{   //CTE
+    returnTypeFunc2():/* @@ label6 */(a:T2)=>T1{   //CTE
         return this.readonlyfield2;
     }
 
@@ -33,13 +33,15 @@ class A<in T1,out T2,T3>{
         return this.readonlyfield3;
     }
 
-    paramsFunc1(a:/* @@ label9 */(a:/* @@ label10 */T1)=>T2){}   //CTE
+    paramsFunc1(a:(a:/* @@ label8 */T1)=>T2){}   //CTE
     paramsFunc2(a:(a:T2)=>T1){}
     paramsFunc3(a:(a:T3)=>T3){}
     paramsFunc4(a:(a:(a:T1)=>T2)=>T1){}
-    paramsFunc5(a:(a:/* @@ label11*/(a:T1)=>T1)=>T1){}   //CTE
-    paramsFunc6(a:(a:(a:/* @@ label12*/T2)=>T2)=>T1){}   //CTE
+    paramsFunc5(a:(a:/* @@ label9*/(a:T1)=>T1)=>T1){}   //CTE
     paramsFunc7(a:(a:(a:(a:T2)=>T1)=>T2)=>T1){}
+    paramsFunc8(a:T2){
+        this.readonlyfield1 = /* @@ label10*/a;
+    }
 }
 
 /* @@@ label1 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'invariant' position.  */
@@ -47,10 +49,7 @@ class A<in T1,out T2,T3>{
 /* @@@ label3 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'invariant' position.  */
 /* @@@ label4 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'invariant' position.  */
 /* @@@ label5 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
-/* @@@ label6 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'in' position.  */
-/* @@@ label7 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
-/* @@@ label8 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'in' position.  */
-/* @@@ label9 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'in' position.  */
-/* @@@ label10 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
-/* @@@ label11 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
-/* @@@ label12 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'in' position.  */
+/* @@@ label6 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
+/* @@@ label8 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
+/* @@@ label9 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
+/* @@@ label10 TypeError: Type 'T2' cannot be assigned to type '(a: T1) => T2'*/

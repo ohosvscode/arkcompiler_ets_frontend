@@ -330,6 +330,16 @@ public:
         flags_ = flags;
     }
 
+    void SetReadonly(bool isreadonly)
+    {
+        isReadonly_ = isreadonly;
+    }
+
+    bool IsReadonly()
+    {
+        return isReadonly_;
+    }
+
     void RemoveFlags(TypeRelationFlag flags)
     {
         flags_ &= ~flags;
@@ -346,6 +356,7 @@ private:
     Checker *checker_;
     RelationResult result_ {};
     TypeRelationFlag flags_ {};
+    bool isReadonly_ {};
     ir::Expression *node_ {};
     ArenaMap<checker::Type *, int8_t> instantiationRecursionMap_;
 };

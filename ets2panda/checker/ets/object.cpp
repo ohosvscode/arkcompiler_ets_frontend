@@ -2015,6 +2015,10 @@ void ETSChecker::ValidateReadonlyProperty(const ir::MemberExpression *const memb
     }
 
     if (classProp != nullptr && this->Context().ContainingSignature() != nullptr && classProp->IsReadonly()) {
+        if (ShouldGenerateSetterForReadonly(classProp, memberExpr->ObjType(), this)) {
+            return;
+        }
+
         if (!foundInThis || (!this->Context().ContainingSignature()->Function()->IsConstructor())) {
             LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
             return;
@@ -2070,7 +2074,6 @@ ETSFunctionType *ETSChecker::ResolveAccessorTypeByFlag(ir::MemberExpression *con
             LogError(diagnostic::ASSIGN_TO_READONLY_PROP, {}, sourcePos);
         }
     }
-
     return finalRes;
 }
 
@@ -2111,6 +2114,21 @@ ir::ClassProperty *ETSChecker::FindClassProperty(const ETSObjectType *const obje
         });
         if (foundValue != body.end()) {
             classProp = (*foundValue)->AsClassProperty();
+        }
+    }
+
+    if (classProp != nullptr || !objectType->GetDeclNode()->IsTSInterfaceDeclaration()) {
+        return classProp;
+    }
+
+    auto *interfaceDecl = objectType->GetDeclNode()->AsTSInterfaceDeclaration();
+    for (auto *node : interfaceDecl->Body()->Body()) {
+        if (node->IsClassProperty()) {
+            auto *prop = node->AsClassProperty();
+            if (prop->Key()->IsIdentifier() && prop->Key()->AsIdentifier()->Name() == propName) {
+                classProp = prop;
+                break;
+            }
         }
     }
 

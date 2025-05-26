@@ -695,6 +695,8 @@ public:
                                                              varbinder::ClassScope *scope, bool isSetter,
                                                              ETSChecker *checker);
     void GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalProp, ETSObjectType *classType);
+    bool ShouldGenerateSetterForReadonly(const ir::ClassProperty *classProp, const ETSObjectType *classType,
+                                         const ETSChecker *checker);
     void SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObjectType *classType, ir::MethodDefinition *getter,
                                 ir::MethodDefinition *setter, const bool inExternal);
     Type *GetImportSpecifierObjectType(ir::ETSImportDeclaration *importDecl, ir::Identifier *ident);

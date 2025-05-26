@@ -377,6 +377,11 @@ void ETSFunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
 {
     // For function, param is `in` and returntype is `out`，(in)=>out
     for (auto *sig : callSignatures_) {
+        if (sig->HasFunction() && sig->Function()->IsConstructor()) {
+            // Skipping variance checks for constructor
+            continue;
+        }
+
         if (sig->HasFunction() && sig->Function()->ReturnTypeAnnotation() != nullptr) {
             relation->SetNode(sig->Function()->ReturnTypeAnnotation());
         }
