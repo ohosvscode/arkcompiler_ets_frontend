@@ -8,12 +8,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 23,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 2,
             "program": "inheritance.ets"
           }
@@ -25,12 +25,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 22,
             "program": "inheritance.ets"
           }
@@ -39,12 +39,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "inheritance.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 10,
           "program": "inheritance.ets"
         }
@@ -57,12 +57,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 23,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 2,
             "program": "inheritance.ets"
           }
@@ -74,12 +74,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 11,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 19,
+            "line": 20,
             "column": 22,
             "program": "inheritance.ets"
           }
@@ -88,12 +88,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "inheritance.ets"
         },
         "end": {
-          "line": 22,
+          "line": 23,
           "column": 6,
           "program": "inheritance.ets"
         }
@@ -108,12 +108,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 7,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 17,
               "program": "inheritance.ets"
             }
@@ -130,12 +130,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "inheritance.ets"
                 }
@@ -155,12 +155,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "inheritance.ets"
                     }
@@ -175,12 +175,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "inheritance.ets"
                     }
@@ -188,12 +188,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 20,
                     "program": "inheritance.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 20,
                     "program": "inheritance.ets"
                   }
@@ -201,12 +201,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "inheritance.ets"
                 }
@@ -230,12 +230,12 @@
         ],
         "loc": {
           "start": {
-            "line": 22,
+            "line": 23,
             "column": 19,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 25,
+            "line": 26,
             "column": 6,
             "program": "inheritance.ets"
           }
@@ -243,12 +243,12 @@
       },
       "loc": {
         "start": {
-          "line": 22,
+          "line": 23,
           "column": 1,
           "program": "inheritance.ets"
         },
         "end": {
-          "line": 25,
+          "line": 26,
           "column": 6,
           "program": "inheritance.ets"
         }
@@ -263,12 +263,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 25,
+              "line": 26,
               "column": 7,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 25,
+              "line": 26,
               "column": 19,
               "program": "inheritance.ets"
             }
@@ -284,12 +284,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 28,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 38,
                   "program": "inheritance.ets"
                 }
@@ -297,12 +297,12 @@
             },
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 28,
                 "program": "inheritance.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 49,
                 "program": "inheritance.ets"
               }
@@ -310,12 +310,12 @@
           },
           "loc": {
             "start": {
-              "line": 25,
+              "line": 26,
               "column": 28,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 25,
+              "line": 26,
               "column": 49,
               "program": "inheritance.ets"
             }
@@ -334,12 +334,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 50,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 61,
                       "program": "inheritance.ets"
                     }
@@ -347,12 +347,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 50,
                     "program": "inheritance.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 62,
                     "program": "inheritance.ets"
                   }
@@ -360,12 +360,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 50,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 62,
                   "program": "inheritance.ets"
                 }
@@ -373,12 +373,12 @@
             },
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 50,
                 "program": "inheritance.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 62,
                 "program": "inheritance.ets"
               }
@@ -396,12 +396,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 63,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 74,
                       "program": "inheritance.ets"
                     }
@@ -409,12 +409,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 63,
                     "program": "inheritance.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 77,
                     "program": "inheritance.ets"
                   }
@@ -422,12 +422,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 63,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 77,
                   "program": "inheritance.ets"
                 }
@@ -435,12 +435,12 @@
             },
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 63,
                 "program": "inheritance.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 77,
                 "program": "inheritance.ets"
               }
@@ -456,12 +456,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 77,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 77,
                   "program": "inheritance.ets"
                 }
@@ -481,12 +481,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 77,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 77,
                       "program": "inheritance.ets"
                     }
@@ -501,12 +501,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 77,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 77,
                       "program": "inheritance.ets"
                     }
@@ -514,12 +514,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 77,
                     "program": "inheritance.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 77,
                     "program": "inheritance.ets"
                   }
@@ -527,12 +527,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 77,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 77,
                   "program": "inheritance.ets"
                 }
@@ -556,12 +556,12 @@
         ],
         "loc": {
           "start": {
-            "line": 25,
+            "line": 26,
             "column": 76,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 28,
+            "line": 29,
             "column": 6,
             "program": "inheritance.ets"
           }
@@ -569,12 +569,12 @@
       },
       "loc": {
         "start": {
-          "line": 25,
+          "line": 26,
           "column": 1,
           "program": "inheritance.ets"
         },
         "end": {
-          "line": 28,
+          "line": 29,
           "column": 6,
           "program": "inheritance.ets"
         }
@@ -589,12 +589,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 28,
+              "line": 29,
               "column": 7,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 28,
+              "line": 29,
               "column": 18,
               "program": "inheritance.ets"
             }
@@ -610,12 +610,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 27,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 37,
                   "program": "inheritance.ets"
                 }
@@ -623,12 +623,12 @@
             },
             "loc": {
               "start": {
-                "line": 28,
+                "line": 29,
                 "column": 27,
                 "program": "inheritance.ets"
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 40,
                 "program": "inheritance.ets"
               }
@@ -636,12 +636,12 @@
           },
           "loc": {
             "start": {
-              "line": 28,
+              "line": 29,
               "column": 27,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 28,
+              "line": 29,
               "column": 40,
               "program": "inheritance.ets"
             }
@@ -657,12 +657,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 40,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 40,
                   "program": "inheritance.ets"
                 }
@@ -682,12 +682,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 40,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 40,
                       "program": "inheritance.ets"
                     }
@@ -702,12 +702,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 40,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 40,
                       "program": "inheritance.ets"
                     }
@@ -715,12 +715,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 28,
+                    "line": 29,
                     "column": 40,
                     "program": "inheritance.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 40,
                     "program": "inheritance.ets"
                   }
@@ -728,12 +728,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 40,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 40,
                   "program": "inheritance.ets"
                 }
@@ -757,12 +757,12 @@
         ],
         "loc": {
           "start": {
-            "line": 28,
+            "line": 29,
             "column": 39,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 31,
+            "line": 32,
             "column": 9,
             "program": "inheritance.ets"
           }
@@ -770,12 +770,12 @@
       },
       "loc": {
         "start": {
-          "line": 28,
+          "line": 29,
           "column": 1,
           "program": "inheritance.ets"
         },
         "end": {
-          "line": 31,
+          "line": 32,
           "column": 9,
           "program": "inheritance.ets"
         }
@@ -790,12 +790,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 31,
+              "line": 32,
               "column": 16,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 31,
+              "line": 32,
               "column": 30,
               "program": "inheritance.ets"
             }
@@ -811,12 +811,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 39,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 49,
                   "program": "inheritance.ets"
                 }
@@ -824,12 +824,12 @@
             },
             "loc": {
               "start": {
-                "line": 31,
+                "line": 32,
                 "column": 39,
                 "program": "inheritance.ets"
               },
               "end": {
-                "line": 31,
+                "line": 32,
                 "column": 60,
                 "program": "inheritance.ets"
               }
@@ -837,12 +837,12 @@
           },
           "loc": {
             "start": {
-              "line": 31,
+              "line": 32,
               "column": 39,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 31,
+              "line": 32,
               "column": 60,
               "program": "inheritance.ets"
             }
@@ -861,12 +861,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 31,
+                      "line": 32,
                       "column": 61,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 72,
                       "program": "inheritance.ets"
                     }
@@ -874,12 +874,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 31,
+                    "line": 32,
                     "column": 61,
                     "program": "inheritance.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 75,
                     "program": "inheritance.ets"
                   }
@@ -887,12 +887,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 61,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 75,
                   "program": "inheritance.ets"
                 }
@@ -900,12 +900,12 @@
             },
             "loc": {
               "start": {
-                "line": 31,
+                "line": 32,
                 "column": 61,
                 "program": "inheritance.ets"
               },
               "end": {
-                "line": 31,
+                "line": 32,
                 "column": 75,
                 "program": "inheritance.ets"
               }
@@ -921,12 +921,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 75,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 75,
                   "program": "inheritance.ets"
                 }
@@ -946,12 +946,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 31,
+                      "line": 32,
                       "column": 75,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 75,
                       "program": "inheritance.ets"
                     }
@@ -966,12 +966,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 31,
+                      "line": 32,
                       "column": 75,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 75,
                       "program": "inheritance.ets"
                     }
@@ -979,12 +979,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 31,
+                    "line": 32,
                     "column": 75,
                     "program": "inheritance.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 75,
                     "program": "inheritance.ets"
                   }
@@ -992,12 +992,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 31,
+                  "line": 32,
                   "column": 75,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 75,
                   "program": "inheritance.ets"
                 }
@@ -1021,12 +1021,12 @@
         ],
         "loc": {
           "start": {
-            "line": 31,
+            "line": 32,
             "column": 74,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 34,
+            "line": 35,
             "column": 7,
             "program": "inheritance.ets"
           }
@@ -1034,12 +1034,12 @@
       },
       "loc": {
         "start": {
-          "line": 31,
+          "line": 32,
           "column": 10,
           "program": "inheritance.ets"
         },
         "end": {
-          "line": 34,
+          "line": 35,
           "column": 7,
           "program": "inheritance.ets"
         }
@@ -1054,12 +1054,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 34,
+              "line": 35,
               "column": 14,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 34,
+              "line": 35,
               "column": 25,
               "program": "inheritance.ets"
             }
@@ -1075,12 +1075,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 34,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 44,
                   "program": "inheritance.ets"
                 }
@@ -1088,12 +1088,12 @@
             },
             "loc": {
               "start": {
-                "line": 34,
+                "line": 35,
                 "column": 34,
                 "program": "inheritance.ets"
               },
               "end": {
-                "line": 34,
+                "line": 35,
                 "column": 47,
                 "program": "inheritance.ets"
               }
@@ -1101,12 +1101,12 @@
           },
           "loc": {
             "start": {
-              "line": 34,
+              "line": 35,
               "column": 34,
               "program": "inheritance.ets"
             },
             "end": {
-              "line": 34,
+              "line": 35,
               "column": 47,
               "program": "inheritance.ets"
             }
@@ -1122,12 +1122,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 47,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 47,
                   "program": "inheritance.ets"
                 }
@@ -1147,12 +1147,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 34,
+                      "line": 35,
                       "column": 47,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 47,
                       "program": "inheritance.ets"
                     }
@@ -1167,12 +1167,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 34,
+                      "line": 35,
                       "column": 47,
                       "program": "inheritance.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 47,
                       "program": "inheritance.ets"
                     }
@@ -1180,12 +1180,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 34,
+                    "line": 35,
                     "column": 47,
                     "program": "inheritance.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 47,
                     "program": "inheritance.ets"
                   }
@@ -1193,12 +1193,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 34,
+                  "line": 35,
                   "column": 47,
                   "program": "inheritance.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 47,
                   "program": "inheritance.ets"
                 }
@@ -1222,12 +1222,12 @@
         ],
         "loc": {
           "start": {
-            "line": 34,
+            "line": 35,
             "column": 46,
             "program": "inheritance.ets"
           },
           "end": {
-            "line": 36,
+            "line": 37,
             "column": 1,
             "program": "inheritance.ets"
           }
@@ -1235,12 +1235,12 @@
       },
       "loc": {
         "start": {
-          "line": 34,
+          "line": 35,
           "column": 8,
           "program": "inheritance.ets"
         },
         "end": {
-          "line": 36,
+          "line": 37,
           "column": 1,
           "program": "inheritance.ets"
         }
@@ -1516,7 +1516,7 @@
       "program": "inheritance.ets"
     },
     "end": {
-      "line": 36,
+      "line": 37,
       "column": 1,
       "program": "inheritance.ets"
     }

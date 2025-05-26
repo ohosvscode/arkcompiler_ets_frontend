@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,5 +26,5 @@ function main(): void {
     let klass : Klass = new Klass();
 }
 
-/* @@? 25:25 Error TypeError: Signature constructor(): void is not visible here.  */
-/* @@? 25:25 Error TypeError: No matching construct signature  */
+/* @@? 26:25 Error TypeError: Signature constructor(): void is not visible here.  */
+/* @@? 26:25 Error TypeError: No matching construct signature  */

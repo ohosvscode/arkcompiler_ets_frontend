@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ function foo (p: number){}
 
 let cb = foo;
 
-/* @@? 19:10 Error TypeError: Overloaded method is used as value */
+/* @@? 20:10 Error TypeError: Overloaded method is used as value */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -36,10 +37,10 @@ function main(): void {
     callAsyncLambda();
 }
 
-/* @@? 25:43 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 25:43 Error TypeError: Type '(_: Promise<void>) => Promise<void>' cannot be assigned to type '() => Promise<void>' */
-/* @@? 25:44 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 25:60 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 31:11 Error TypeError: Expected 1 arguments, got 0. */
-/* @@? 31:11 Error TypeError: No matching call signature */
-/* @@? 31:11 Error TypeError: 'await' expressions require Promise object as argument. */
+/* @@? 26:43 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 26:43 Error TypeError: Type '(_: Promise<void>) => Promise<void>' cannot be assigned to type '() => Promise<void>' */
+/* @@? 26:44 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 26:60 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 32:11 Error TypeError: Expected 1 arguments, got 0. */
+/* @@? 32:11 Error TypeError: No matching call signature */
+/* @@? 32:11 Error TypeError: 'await' expressions require Promise object as argument. */

@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "StaticFieldAndMethodSameName.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "StaticFieldAndMethodSameName.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 2,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -48,12 +48,12 @@
               "value": 10,
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 16,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 18,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -75,12 +75,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 7,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 13,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -88,12 +88,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 7,
                     "program": "StaticFieldAndMethodSameName.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 15,
                     "program": "StaticFieldAndMethodSameName.ets"
                   }
@@ -101,12 +101,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 7,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 15,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -116,12 +116,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 2,
                 "program": "StaticFieldAndMethodSameName.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 18,
                 "program": "StaticFieldAndMethodSameName.ets"
               }
@@ -135,12 +135,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 9,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 12,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -161,12 +161,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 9,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 12,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -180,12 +180,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 16,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 20,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -196,12 +196,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 21,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -209,12 +209,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 12,
                     "program": "StaticFieldAndMethodSameName.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 23,
                     "program": "StaticFieldAndMethodSameName.ets"
                   }
@@ -222,12 +222,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 12,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 23,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -237,12 +237,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 2,
                 "program": "StaticFieldAndMethodSameName.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 23,
                 "program": "StaticFieldAndMethodSameName.ets"
               }
@@ -256,12 +256,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -281,12 +281,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -301,12 +301,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -314,12 +314,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "StaticFieldAndMethodSameName.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "StaticFieldAndMethodSameName.ets"
                   }
@@ -327,12 +327,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -356,12 +356,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "StaticFieldAndMethodSameName.ets"
           },
           "end": {
-            "line": 21,
+            "line": 22,
             "column": 9,
             "program": "StaticFieldAndMethodSameName.ets"
           }
@@ -369,12 +369,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "StaticFieldAndMethodSameName.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 9,
           "program": "StaticFieldAndMethodSameName.ets"
         }
@@ -517,12 +517,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 14,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -543,12 +543,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 10,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 14,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -562,12 +562,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 18,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 22,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -588,12 +588,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 5,
                                 "program": "StaticFieldAndMethodSameName.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 6,
                                 "program": "StaticFieldAndMethodSameName.ets"
                               }
@@ -605,12 +605,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 7,
                                 "program": "StaticFieldAndMethodSameName.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 10,
                                 "program": "StaticFieldAndMethodSameName.ets"
                               }
@@ -620,12 +620,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 5,
                               "program": "StaticFieldAndMethodSameName.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 10,
                               "program": "StaticFieldAndMethodSameName.ets"
                             }
@@ -635,12 +635,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 5,
                             "program": "StaticFieldAndMethodSameName.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 12,
                             "program": "StaticFieldAndMethodSameName.ets"
                           }
@@ -648,12 +648,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 5,
                           "program": "StaticFieldAndMethodSameName.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 12,
                           "program": "StaticFieldAndMethodSameName.ets"
                         }
@@ -675,12 +675,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 9,
                                     "program": "StaticFieldAndMethodSameName.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 10,
                                     "program": "StaticFieldAndMethodSameName.ets"
                                   }
@@ -688,12 +688,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 9,
                                   "program": "StaticFieldAndMethodSameName.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 11,
                                   "program": "StaticFieldAndMethodSameName.ets"
                                 }
@@ -701,12 +701,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "StaticFieldAndMethodSameName.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 11,
                                 "program": "StaticFieldAndMethodSameName.ets"
                               }
@@ -715,12 +715,12 @@
                           "arguments": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 5,
                               "program": "StaticFieldAndMethodSameName.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 13,
                               "program": "StaticFieldAndMethodSameName.ets"
                             }
@@ -732,12 +732,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 13,
                               "program": "StaticFieldAndMethodSameName.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 16,
                               "program": "StaticFieldAndMethodSameName.ets"
                             }
@@ -747,12 +747,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 5,
                             "program": "StaticFieldAndMethodSameName.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 16,
                             "program": "StaticFieldAndMethodSameName.ets"
                           }
@@ -760,12 +760,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "StaticFieldAndMethodSameName.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 16,
                           "program": "StaticFieldAndMethodSameName.ets"
                         }
@@ -774,12 +774,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 23,
                       "program": "StaticFieldAndMethodSameName.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 2,
                       "program": "StaticFieldAndMethodSameName.ets"
                     }
@@ -787,12 +787,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 10,
                     "program": "StaticFieldAndMethodSameName.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 2,
                     "program": "StaticFieldAndMethodSameName.ets"
                   }
@@ -800,12 +800,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "StaticFieldAndMethodSameName.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 2,
                   "program": "StaticFieldAndMethodSameName.ets"
                 }
@@ -815,12 +815,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 1,
                 "program": "StaticFieldAndMethodSameName.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 2,
                 "program": "StaticFieldAndMethodSameName.ets"
               }
@@ -861,7 +861,7 @@
       "program": "StaticFieldAndMethodSameName.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "StaticFieldAndMethodSameName.ets"
     }

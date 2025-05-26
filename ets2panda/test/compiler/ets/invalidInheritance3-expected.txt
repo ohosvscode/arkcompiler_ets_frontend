@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "invalidInheritance3.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "invalidInheritance3.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "invalidInheritance3.ets"
                 }
@@ -61,12 +61,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 39,
                             "program": "invalidInheritance3.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 42,
                             "program": "invalidInheritance3.ets"
                           }
@@ -75,12 +75,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 36,
                           "program": "invalidInheritance3.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 42,
                           "program": "invalidInheritance3.ets"
                         }
@@ -88,12 +88,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 36,
                         "program": "invalidInheritance3.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 42,
                         "program": "invalidInheritance3.ets"
                       }
@@ -108,12 +108,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 47,
                             "program": "invalidInheritance3.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 50,
                             "program": "invalidInheritance3.ets"
                           }
@@ -122,12 +122,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 44,
                           "program": "invalidInheritance3.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 50,
                           "program": "invalidInheritance3.ets"
                         }
@@ -135,12 +135,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 44,
                         "program": "invalidInheritance3.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 50,
                         "program": "invalidInheritance3.ets"
                       }
@@ -155,12 +155,12 @@
                       "argument": null,
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 57,
                           "program": "invalidInheritance3.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 63,
                           "program": "invalidInheritance3.ets"
                         }
@@ -169,12 +169,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 55,
                       "program": "invalidInheritance3.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 65,
                       "program": "invalidInheritance3.ets"
                     }
@@ -182,12 +182,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 35,
                     "program": "invalidInheritance3.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 65,
                     "program": "invalidInheritance3.ets"
                   }
@@ -195,12 +195,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 35,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 65,
                   "program": "invalidInheritance3.ets"
                 }
@@ -224,12 +224,12 @@
                       "type": "ETSPrimitiveType",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 12,
                           "program": "invalidInheritance3.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 15,
                           "program": "invalidInheritance3.ets"
                         }
@@ -238,12 +238,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 9,
                         "program": "invalidInheritance3.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 15,
                         "program": "invalidInheritance3.ets"
                       }
@@ -251,12 +251,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "invalidInheritance3.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 15,
                       "program": "invalidInheritance3.ets"
                     }
@@ -271,12 +271,12 @@
                       "type": "ETSPrimitiveType",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 20,
                           "program": "invalidInheritance3.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 23,
                           "program": "invalidInheritance3.ets"
                         }
@@ -285,12 +285,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 17,
                         "program": "invalidInheritance3.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 23,
                         "program": "invalidInheritance3.ets"
                       }
@@ -298,12 +298,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 17,
                       "program": "invalidInheritance3.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 23,
                       "program": "invalidInheritance3.ets"
                     }
@@ -314,12 +314,12 @@
                 "type": "ETSPrimitiveType",
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 28,
                     "program": "invalidInheritance3.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 32,
                     "program": "invalidInheritance3.ets"
                   }
@@ -327,12 +327,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 32,
                   "program": "invalidInheritance3.ets"
                 }
@@ -342,12 +342,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "invalidInheritance3.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 65,
                 "program": "invalidInheritance3.ets"
               }
@@ -361,12 +361,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "invalidInheritance3.ets"
                 }
@@ -386,12 +386,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "invalidInheritance3.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "invalidInheritance3.ets"
                     }
@@ -406,12 +406,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "invalidInheritance3.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "invalidInheritance3.ets"
                     }
@@ -419,12 +419,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "invalidInheritance3.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "invalidInheritance3.ets"
                   }
@@ -432,12 +432,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "invalidInheritance3.ets"
                 }
@@ -461,12 +461,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "invalidInheritance3.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 6,
             "program": "invalidInheritance3.ets"
           }
@@ -474,12 +474,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "invalidInheritance3.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 6,
           "program": "invalidInheritance3.ets"
         }
@@ -494,12 +494,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 7,
               "program": "invalidInheritance3.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 8,
               "program": "invalidInheritance3.ets"
             }
@@ -515,12 +515,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 17,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 18,
                   "program": "invalidInheritance3.ets"
                 }
@@ -528,12 +528,12 @@
             },
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 17,
                 "program": "invalidInheritance3.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 20,
                 "program": "invalidInheritance3.ets"
               }
@@ -541,12 +541,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 17,
               "program": "invalidInheritance3.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 20,
               "program": "invalidInheritance3.ets"
             }
@@ -562,12 +562,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 5,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 6,
                   "program": "invalidInheritance3.ets"
                 }
@@ -578,12 +578,12 @@
               "value": 1,
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 14,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 15,
                   "program": "invalidInheritance3.ets"
                 }
@@ -599,12 +599,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 8,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 11,
                   "program": "invalidInheritance3.ets"
                 }
@@ -614,12 +614,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 5,
                 "program": "invalidInheritance3.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 15,
                 "program": "invalidInheritance3.ets"
               }
@@ -633,12 +633,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 20,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 20,
                   "program": "invalidInheritance3.ets"
                 }
@@ -658,12 +658,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 20,
                       "program": "invalidInheritance3.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 20,
                       "program": "invalidInheritance3.ets"
                     }
@@ -678,12 +678,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 20,
                       "program": "invalidInheritance3.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 20,
                       "program": "invalidInheritance3.ets"
                     }
@@ -691,12 +691,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 20,
                     "program": "invalidInheritance3.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 20,
                     "program": "invalidInheritance3.ets"
                   }
@@ -704,12 +704,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 20,
                   "program": "invalidInheritance3.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 20,
                   "program": "invalidInheritance3.ets"
                 }
@@ -733,12 +733,12 @@
         ],
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 19,
             "program": "invalidInheritance3.ets"
           },
           "end": {
-            "line": 23,
+            "line": 24,
             "column": 1,
             "program": "invalidInheritance3.ets"
           }
@@ -746,12 +746,12 @@
       },
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "invalidInheritance3.ets"
         },
         "end": {
-          "line": 23,
+          "line": 24,
           "column": 1,
           "program": "invalidInheritance3.ets"
         }
@@ -1027,7 +1027,7 @@
       "program": "invalidInheritance3.ets"
     },
     "end": {
-      "line": 23,
+      "line": 24,
       "column": 1,
       "program": "invalidInheritance3.ets"
     }

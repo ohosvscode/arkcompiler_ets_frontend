@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,4 +17,4 @@
 import X1/* @@ label */~ from
 
 /* @@@ label Error SyntaxError: Unexpected token, expected 'from'.  */
-/* @@? 20:1 Error SyntaxError: Unexpected token, expected string literal.  */
+/* @@? 21:1 Error SyntaxError: Unexpected token, expected string literal.  */

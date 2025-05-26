@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,6 +22,6 @@
   return x+1; 
 });
 
-/* @@? 16:2 Error SyntaxError: Unexpected token 'function'. */
-/* @@? 20:1 Error TypeError: Can't resolve array type */
-/* @@? 20:8 Error SyntaxError: Unexpected token 'function'. */
+/* @@? 17:2 Error SyntaxError: Unexpected token 'function'. */
+/* @@? 21:1 Error TypeError: Can't resolve array type */
+/* @@? 21:8 Error SyntaxError: Unexpected token 'function'. */

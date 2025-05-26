@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "overrideStaticFunc.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 10,
               "program": "overrideStaticFunc.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 18,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 12,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 18,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -77,12 +77,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 22,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 26,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -93,12 +93,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 27,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 29,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -106,12 +106,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 18,
                     "program": "overrideStaticFunc.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 29,
                     "program": "overrideStaticFunc.ets"
                   }
@@ -119,12 +119,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 18,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 29,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -134,12 +134,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "overrideStaticFunc.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 29,
                 "program": "overrideStaticFunc.ets"
               }
@@ -153,12 +153,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 12,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 12,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -178,12 +178,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 12,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 12,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -198,12 +198,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 12,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 12,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -211,12 +211,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 12,
                     "program": "overrideStaticFunc.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 12,
                     "program": "overrideStaticFunc.ets"
                   }
@@ -224,12 +224,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 12,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 12,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -253,12 +253,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "overrideStaticFunc.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 6,
             "program": "overrideStaticFunc.ets"
           }
@@ -266,12 +266,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "overrideStaticFunc.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 6,
           "program": "overrideStaticFunc.ets"
         }
@@ -286,12 +286,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 7,
               "program": "overrideStaticFunc.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 10,
               "program": "overrideStaticFunc.ets"
             }
@@ -307,12 +307,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 19,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 22,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -320,12 +320,12 @@
             },
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 19,
                 "program": "overrideStaticFunc.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 24,
                 "program": "overrideStaticFunc.ets"
               }
@@ -333,12 +333,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 19,
               "program": "overrideStaticFunc.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 24,
               "program": "overrideStaticFunc.ets"
             }
@@ -354,12 +354,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 5,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 11,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -380,12 +380,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 5,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 11,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -399,12 +399,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 15,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 19,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -415,12 +415,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 20,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 22,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -428,12 +428,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 11,
                     "program": "overrideStaticFunc.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 22,
                     "program": "overrideStaticFunc.ets"
                   }
@@ -441,12 +441,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 11,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 22,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -456,12 +456,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 5,
                 "program": "overrideStaticFunc.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 22,
                 "program": "overrideStaticFunc.ets"
               }
@@ -475,12 +475,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 24,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 24,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -500,12 +500,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 24,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 24,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -520,12 +520,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 24,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 24,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -533,12 +533,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 24,
                     "program": "overrideStaticFunc.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 24,
                     "program": "overrideStaticFunc.ets"
                   }
@@ -546,12 +546,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 24,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 24,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -575,12 +575,12 @@
         ],
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 23,
             "program": "overrideStaticFunc.ets"
           },
           "end": {
-            "line": 24,
+            "line": 25,
             "column": 10,
             "program": "overrideStaticFunc.ets"
           }
@@ -588,12 +588,12 @@
       },
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "overrideStaticFunc.ets"
         },
         "end": {
-          "line": 24,
+          "line": 25,
           "column": 10,
           "program": "overrideStaticFunc.ets"
         }
@@ -612,12 +612,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 5,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 9,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -638,12 +638,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 5,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 9,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -657,12 +657,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 13,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 17,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -673,12 +673,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 18,
                       "program": "overrideStaticFunc.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 20,
                       "program": "overrideStaticFunc.ets"
                     }
@@ -686,12 +686,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 9,
                     "program": "overrideStaticFunc.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 20,
                     "program": "overrideStaticFunc.ets"
                   }
@@ -699,12 +699,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 9,
                   "program": "overrideStaticFunc.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 20,
                   "program": "overrideStaticFunc.ets"
                 }
@@ -714,12 +714,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 5,
                 "program": "overrideStaticFunc.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 20,
                 "program": "overrideStaticFunc.ets"
               }
@@ -728,12 +728,12 @@
         ],
         "loc": {
           "start": {
-            "line": 24,
+            "line": 25,
             "column": 17,
             "program": "overrideStaticFunc.ets"
           },
           "end": {
-            "line": 26,
+            "line": 27,
             "column": 2,
             "program": "overrideStaticFunc.ets"
           }
@@ -745,12 +745,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 24,
+            "line": 25,
             "column": 11,
             "program": "overrideStaticFunc.ets"
           },
           "end": {
-            "line": 24,
+            "line": 25,
             "column": 16,
             "program": "overrideStaticFunc.ets"
           }
@@ -759,12 +759,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 24,
+          "line": 25,
           "column": 1,
           "program": "overrideStaticFunc.ets"
         },
         "end": {
-          "line": 27,
+          "line": 28,
           "column": 1,
           "program": "overrideStaticFunc.ets"
         }
@@ -1040,7 +1040,7 @@
       "program": "overrideStaticFunc.ets"
     },
     "end": {
-      "line": 27,
+      "line": 28,
       "column": 1,
       "program": "overrideStaticFunc.ets"
     }

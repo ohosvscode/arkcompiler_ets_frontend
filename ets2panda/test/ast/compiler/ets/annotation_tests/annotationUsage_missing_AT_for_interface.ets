@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ MyAnno({testProperty1: ""})
 interface itf {
 }
 
-/* @@? 19:1 Error TypeError: Annotation missing '@' symbol before annotation name.  */
-/* @@? 19:1 Error TypeError: This expression is not callable.  */
+/* @@? 20:1 Error TypeError: Annotation missing '@' symbol before annotation name.  */
+/* @@? 20:1 Error TypeError: This expression is not callable.  */

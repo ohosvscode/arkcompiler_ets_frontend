@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,4 +28,4 @@ class C extends B {
 }
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
-/* @@? 23:17 Error TypeError: Cannot inherit from class B, because class a is inherited with a different declaration type */
+/* @@? 24:17 Error TypeError: Cannot inherit from class B, because class a is inherited with a different declaration type */

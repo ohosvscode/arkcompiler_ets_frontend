@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,5 +23,5 @@ struct B extends A {
 }
 
 
-/* @@? 20:1 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
-/* @@? 20:18 Error TypeError: The super type of 'B' class is not extensible. */
+/* @@? 21:1 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
+/* @@? 21:18 Error TypeError: The super type of 'B' class is not extensible. */

@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "this_equality.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 13,
               "program": "this_equality.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "this_equality.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "this_equality.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "this_equality.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "this_equality.ets"
                     }
@@ -77,12 +77,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 13,
                       "program": "this_equality.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 20,
                       "program": "this_equality.ets"
                     }
@@ -100,12 +100,12 @@
                           "type": "ThisExpression",
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 13,
                               "program": "this_equality.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 17,
                               "program": "this_equality.ets"
                             }
@@ -115,12 +115,12 @@
                           "type": "ThisExpression",
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 22,
                               "program": "this_equality.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 26,
                               "program": "this_equality.ets"
                             }
@@ -128,12 +128,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 13,
                             "program": "this_equality.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 26,
                             "program": "this_equality.ets"
                           }
@@ -149,12 +149,12 @@
                               "value": true,
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 20,
                                   "program": "this_equality.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 24,
                                   "program": "this_equality.ets"
                                 }
@@ -162,12 +162,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 13,
                                 "program": "this_equality.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 25,
                                 "program": "this_equality.ets"
                               }
@@ -176,12 +176,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 28,
                             "program": "this_equality.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 10,
                             "program": "this_equality.ets"
                           }
@@ -190,12 +190,12 @@
                       "alternate": null,
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "this_equality.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 10,
                           "program": "this_equality.ets"
                         }
@@ -208,12 +208,12 @@
                         "value": false,
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 16,
                             "program": "this_equality.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 21,
                             "program": "this_equality.ets"
                           }
@@ -221,12 +221,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 9,
                           "program": "this_equality.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 22,
                           "program": "this_equality.ets"
                         }
@@ -235,12 +235,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 21,
                       "program": "this_equality.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 6,
                       "program": "this_equality.ets"
                     }
@@ -248,12 +248,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 9,
                     "program": "this_equality.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 6,
                     "program": "this_equality.ets"
                   }
@@ -261,12 +261,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "this_equality.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 6,
                   "program": "this_equality.ets"
                 }
@@ -276,12 +276,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "this_equality.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 6,
                 "program": "this_equality.ets"
               }
@@ -295,12 +295,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 15,
                   "program": "this_equality.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 15,
                   "program": "this_equality.ets"
                 }
@@ -320,12 +320,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 15,
                       "program": "this_equality.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 15,
                       "program": "this_equality.ets"
                     }
@@ -340,12 +340,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 15,
                       "program": "this_equality.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 15,
                       "program": "this_equality.ets"
                     }
@@ -353,12 +353,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 15,
                     "program": "this_equality.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 15,
                     "program": "this_equality.ets"
                   }
@@ -366,12 +366,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 15,
                   "program": "this_equality.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 15,
                   "program": "this_equality.ets"
                 }
@@ -395,12 +395,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 14,
             "program": "this_equality.ets"
           },
           "end": {
-            "line": 24,
+            "line": 25,
             "column": 1,
             "program": "this_equality.ets"
           }
@@ -408,12 +408,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "this_equality.ets"
         },
         "end": {
-          "line": 24,
+          "line": 25,
           "column": 1,
           "program": "this_equality.ets"
         }
@@ -689,7 +689,7 @@
       "program": "this_equality.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 1,
       "program": "this_equality.ets"
     }

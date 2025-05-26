@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "trailing_lambda_with_throw.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "trailing_lambda_with_throw.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "trailing_lambda_with_throw.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "trailing_lambda_with_throw.ets"
                     }
@@ -191,12 +191,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 21,
                               "program": "trailing_lambda_with_throw.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 25,
                               "program": "trailing_lambda_with_throw.ets"
                             }
@@ -205,12 +205,12 @@
                         "throwMarker": "throws",
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 17,
                             "program": "trailing_lambda_with_throw.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 25,
                             "program": "trailing_lambda_with_throw.ets"
                           }
@@ -219,12 +219,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 14,
                           "program": "trailing_lambda_with_throw.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 25,
                           "program": "trailing_lambda_with_throw.ets"
                         }
@@ -232,12 +232,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 14,
                         "program": "trailing_lambda_with_throw.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 25,
                         "program": "trailing_lambda_with_throw.ets"
                       }
@@ -249,12 +249,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 34,
                       "program": "trailing_lambda_with_throw.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 2,
                       "program": "trailing_lambda_with_throw.ets"
                     }
@@ -262,12 +262,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "trailing_lambda_with_throw.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 2,
                     "program": "trailing_lambda_with_throw.ets"
                   }
@@ -275,12 +275,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "trailing_lambda_with_throw.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 2,
                   "program": "trailing_lambda_with_throw.ets"
                 }
@@ -290,12 +290,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "trailing_lambda_with_throw.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 2,
                 "program": "trailing_lambda_with_throw.ets"
               }
@@ -309,12 +309,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "trailing_lambda_with_throw.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 14,
                   "program": "trailing_lambda_with_throw.ets"
                 }
@@ -335,12 +335,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "trailing_lambda_with_throw.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 14,
                       "program": "trailing_lambda_with_throw.ets"
                     }
@@ -362,12 +362,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 22,
                               "program": "trailing_lambda_with_throw.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 26,
                               "program": "trailing_lambda_with_throw.ets"
                             }
@@ -375,12 +375,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 18,
                             "program": "trailing_lambda_with_throw.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 26,
                             "program": "trailing_lambda_with_throw.ets"
                           }
@@ -389,12 +389,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 15,
                           "program": "trailing_lambda_with_throw.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 26,
                           "program": "trailing_lambda_with_throw.ets"
                         }
@@ -402,12 +402,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 19,
+                        "line": 20,
                         "column": 15,
                         "program": "trailing_lambda_with_throw.ets"
                       },
                       "end": {
-                        "line": 19,
+                        "line": 20,
                         "column": 26,
                         "program": "trailing_lambda_with_throw.ets"
                       }
@@ -419,12 +419,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 28,
                       "program": "trailing_lambda_with_throw.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "trailing_lambda_with_throw.ets"
                     }
@@ -432,12 +432,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 10,
                     "program": "trailing_lambda_with_throw.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "trailing_lambda_with_throw.ets"
                   }
@@ -445,12 +445,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "trailing_lambda_with_throw.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "trailing_lambda_with_throw.ets"
                 }
@@ -460,12 +460,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 1,
                 "program": "trailing_lambda_with_throw.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "trailing_lambda_with_throw.ets"
               }
@@ -479,12 +479,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "trailing_lambda_with_throw.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 14,
                   "program": "trailing_lambda_with_throw.ets"
                 }
@@ -505,12 +505,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "trailing_lambda_with_throw.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 14,
                       "program": "trailing_lambda_with_throw.ets"
                     }
@@ -533,12 +533,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 5,
                               "program": "trailing_lambda_with_throw.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 8,
                               "program": "trailing_lambda_with_throw.ets"
                             }
@@ -548,12 +548,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 5,
                             "program": "trailing_lambda_with_throw.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 10,
                             "program": "trailing_lambda_with_throw.ets"
                           }
@@ -561,12 +561,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "trailing_lambda_with_throw.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 10,
                           "program": "trailing_lambda_with_throw.ets"
                         }
@@ -582,12 +582,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 5,
                               "program": "trailing_lambda_with_throw.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 8,
                               "program": "trailing_lambda_with_throw.ets"
                             }
@@ -597,12 +597,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 5,
                             "program": "trailing_lambda_with_throw.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 10,
                             "program": "trailing_lambda_with_throw.ets"
                           }
@@ -610,12 +610,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 27,
+                          "line": 28,
                           "column": 5,
                           "program": "trailing_lambda_with_throw.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 10,
                           "program": "trailing_lambda_with_throw.ets"
                         }
@@ -631,12 +631,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 5,
                               "program": "trailing_lambda_with_throw.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 9,
                               "program": "trailing_lambda_with_throw.ets"
                             }
@@ -646,12 +646,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 29,
+                            "line": 30,
                             "column": 5,
                             "program": "trailing_lambda_with_throw.ets"
                           },
                           "end": {
-                            "line": 29,
+                            "line": 30,
                             "column": 11,
                             "program": "trailing_lambda_with_throw.ets"
                           }
@@ -659,12 +659,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 5,
                           "program": "trailing_lambda_with_throw.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 11,
                           "program": "trailing_lambda_with_throw.ets"
                         }
@@ -680,12 +680,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 5,
                               "program": "trailing_lambda_with_throw.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 9,
                               "program": "trailing_lambda_with_throw.ets"
                             }
@@ -695,12 +695,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 33,
+                            "line": 34,
                             "column": 5,
                             "program": "trailing_lambda_with_throw.ets"
                           },
                           "end": {
-                            "line": 33,
+                            "line": 34,
                             "column": 11,
                             "program": "trailing_lambda_with_throw.ets"
                           }
@@ -708,12 +708,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 34,
                           "column": 5,
                           "program": "trailing_lambda_with_throw.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 34,
                           "column": 11,
                           "program": "trailing_lambda_with_throw.ets"
                         }
@@ -722,12 +722,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 17,
                       "program": "trailing_lambda_with_throw.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 2,
                       "program": "trailing_lambda_with_throw.ets"
                     }
@@ -735,12 +735,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "trailing_lambda_with_throw.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 2,
                     "program": "trailing_lambda_with_throw.ets"
                   }
@@ -748,12 +748,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "trailing_lambda_with_throw.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 2,
                   "program": "trailing_lambda_with_throw.ets"
                 }
@@ -763,12 +763,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "trailing_lambda_with_throw.ets"
               },
               "end": {
-                "line": 34,
+                "line": 35,
                 "column": 2,
                 "program": "trailing_lambda_with_throw.ets"
               }
@@ -809,7 +809,7 @@
       "program": "trailing_lambda_with_throw.ets"
     },
     "end": {
-      "line": 35,
+      "line": 36,
       "column": 1,
       "program": "trailing_lambda_with_throw.ets"
     }

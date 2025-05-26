@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,5 +27,5 @@ class B{
     y0 : string
 }
 
-/* @@? 23:6 Error TypeError: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
-/* @@? 25:6 Error TypeError: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
+/* @@? 24:6 Error TypeError: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */
+/* @@? 26:6 Error TypeError: The required field 'testProperty2' must be specified. Fields without default values cannot be omitted. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ namespace MySpace {
 
 let a = new MySpace()
 
-/* @@? 19:13 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 20:13 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ function main() {
     A()
 }
 
-/* @@? 21:5 Error TypeError: No static $_invoke method and static $_instantiate method in A. A() is not allowed.  */
-/* @@? 21:5 Error TypeError: Type 'A' has no call signatures.  */
+/* @@? 22:5 Error TypeError: No static $_invoke method and static $_instantiate method in A. A() is not allowed.  */
+/* @@? 22:5 Error TypeError: Type 'A' has no call signatures.  */

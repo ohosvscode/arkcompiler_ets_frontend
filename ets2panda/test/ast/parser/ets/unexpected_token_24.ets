@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,6 +28,6 @@ function main(): void {
     }
 }
 
-/* @@? 19:5 Error TypeError: Unresolved reference with_param */
-/* @@? 20:31 Error SyntaxError: Expected '(', got 'identification literal'. */
-/* @@? 21:28 Error SyntaxError: Expected '{', got 'case'. */
+/* @@? 20:5 Error TypeError: Unresolved reference with_param */
+/* @@? 21:31 Error SyntaxError: Expected '(', got 'identification literal'. */
+/* @@? 22:28 Error SyntaxError: Expected '{', got 'case'. */

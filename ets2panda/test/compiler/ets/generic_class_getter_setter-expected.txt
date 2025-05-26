@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "generic_class_getter_setter.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "generic_class_getter_setter.ets"
             }
@@ -32,12 +32,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 9,
                     "program": "generic_class_getter_setter.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "generic_class_getter_setter.ets"
                   }
@@ -45,12 +45,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "generic_class_getter_setter.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "generic_class_getter_setter.ets"
                 }
@@ -59,12 +59,12 @@
           ],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "generic_class_getter_setter.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 11,
               "program": "generic_class_getter_setter.ets"
             }
@@ -81,12 +81,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "generic_class_getter_setter.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 13,
                   "program": "generic_class_getter_setter.ets"
                 }
@@ -107,12 +107,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 13,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -132,12 +132,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 17,
                           "program": "generic_class_getter_setter.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 23,
                           "program": "generic_class_getter_setter.ets"
                         }
@@ -145,12 +145,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 17,
                         "program": "generic_class_getter_setter.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 25,
                         "program": "generic_class_getter_setter.ets"
                       }
@@ -158,12 +158,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 17,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 25,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -179,12 +179,12 @@
                         "value": 1,
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 33,
                             "program": "generic_class_getter_setter.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 36,
                             "program": "generic_class_getter_setter.ets"
                           }
@@ -192,12 +192,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 26,
                           "program": "generic_class_getter_setter.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 37,
                           "program": "generic_class_getter_setter.ets"
                         }
@@ -206,12 +206,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 24,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 39,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -219,12 +219,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 13,
                     "program": "generic_class_getter_setter.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 39,
                     "program": "generic_class_getter_setter.ets"
                   }
@@ -232,12 +232,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 13,
                   "program": "generic_class_getter_setter.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 39,
                   "program": "generic_class_getter_setter.ets"
                 }
@@ -252,12 +252,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 9,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -278,12 +278,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "generic_class_getter_setter.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 13,
                           "program": "generic_class_getter_setter.ets"
                         }
@@ -308,12 +308,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 18,
                                     "program": "generic_class_getter_setter.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 24,
                                     "program": "generic_class_getter_setter.ets"
                                   }
@@ -321,12 +321,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 18,
                                   "program": "generic_class_getter_setter.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 25,
                                   "program": "generic_class_getter_setter.ets"
                                 }
@@ -334,12 +334,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 18,
                                 "program": "generic_class_getter_setter.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 25,
                                 "program": "generic_class_getter_setter.ets"
                               }
@@ -348,12 +348,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 14,
                               "program": "generic_class_getter_setter.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 25,
                               "program": "generic_class_getter_setter.ets"
                             }
@@ -361,12 +361,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 14,
                             "program": "generic_class_getter_setter.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 25,
                             "program": "generic_class_getter_setter.ets"
                           }
@@ -378,12 +378,12 @@
                       "statements": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 26,
                           "program": "generic_class_getter_setter.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 28,
                           "program": "generic_class_getter_setter.ets"
                         }
@@ -391,12 +391,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 13,
                         "program": "generic_class_getter_setter.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 28,
                         "program": "generic_class_getter_setter.ets"
                       }
@@ -404,12 +404,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 28,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -419,12 +419,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 13,
                     "program": "generic_class_getter_setter.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 28,
                     "program": "generic_class_getter_setter.ets"
                   }
@@ -434,12 +434,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 13,
                 "program": "generic_class_getter_setter.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 39,
                 "program": "generic_class_getter_setter.ets"
               }
@@ -453,12 +453,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generic_class_getter_setter.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generic_class_getter_setter.ets"
                 }
@@ -478,12 +478,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -498,12 +498,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -511,12 +511,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 13,
                     "program": "generic_class_getter_setter.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 13,
                     "program": "generic_class_getter_setter.ets"
                   }
@@ -524,12 +524,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generic_class_getter_setter.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "generic_class_getter_setter.ets"
                 }
@@ -553,12 +553,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 12,
             "program": "generic_class_getter_setter.ets"
           },
           "end": {
-            "line": 21,
+            "line": 22,
             "column": 9,
             "program": "generic_class_getter_setter.ets"
           }
@@ -566,12 +566,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "generic_class_getter_setter.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 9,
           "program": "generic_class_getter_setter.ets"
         }
@@ -714,12 +714,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "generic_class_getter_setter.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 14,
                   "program": "generic_class_getter_setter.ets"
                 }
@@ -740,12 +740,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 10,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 14,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -759,12 +759,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 18,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 22,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -791,12 +791,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 15,
                                       "program": "generic_class_getter_setter.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 21,
                                       "program": "generic_class_getter_setter.ets"
                                     }
@@ -804,12 +804,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 15,
                                     "program": "generic_class_getter_setter.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 23,
                                     "program": "generic_class_getter_setter.ets"
                                   }
@@ -817,12 +817,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 15,
                                   "program": "generic_class_getter_setter.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 23,
                                   "program": "generic_class_getter_setter.ets"
                                 }
@@ -831,12 +831,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 9,
                                 "program": "generic_class_getter_setter.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 13,
                                 "program": "generic_class_getter_setter.ets"
                               }
@@ -856,12 +856,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 28,
                                         "program": "generic_class_getter_setter.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 29,
                                         "program": "generic_class_getter_setter.ets"
                                       }
@@ -880,12 +880,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 30,
                                                 "program": "generic_class_getter_setter.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 36,
                                                 "program": "generic_class_getter_setter.ets"
                                               }
@@ -893,12 +893,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 30,
                                               "program": "generic_class_getter_setter.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 37,
                                               "program": "generic_class_getter_setter.ets"
                                             }
@@ -906,12 +906,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 30,
                                             "program": "generic_class_getter_setter.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 37,
                                             "program": "generic_class_getter_setter.ets"
                                           }
@@ -920,12 +920,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 29,
                                         "program": "generic_class_getter_setter.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 37,
                                         "program": "generic_class_getter_setter.ets"
                                       }
@@ -933,12 +933,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 28,
                                       "program": "generic_class_getter_setter.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 38,
                                       "program": "generic_class_getter_setter.ets"
                                     }
@@ -946,12 +946,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 28,
                                     "program": "generic_class_getter_setter.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 38,
                                     "program": "generic_class_getter_setter.ets"
                                   }
@@ -960,12 +960,12 @@
                               "arguments": [],
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 24,
                                   "program": "generic_class_getter_setter.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 40,
                                   "program": "generic_class_getter_setter.ets"
                                 }
@@ -977,12 +977,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 40,
                                   "program": "generic_class_getter_setter.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 44,
                                   "program": "generic_class_getter_setter.ets"
                                 }
@@ -992,12 +992,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 24,
                                 "program": "generic_class_getter_setter.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 44,
                                 "program": "generic_class_getter_setter.ets"
                               }
@@ -1005,12 +1005,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 9,
                               "program": "generic_class_getter_setter.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 44,
                               "program": "generic_class_getter_setter.ets"
                             }
@@ -1020,12 +1020,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 5,
                           "program": "generic_class_getter_setter.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 45,
                           "program": "generic_class_getter_setter.ets"
                         }
@@ -1034,12 +1034,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 23,
                       "program": "generic_class_getter_setter.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 2,
                       "program": "generic_class_getter_setter.ets"
                     }
@@ -1047,12 +1047,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 10,
                     "program": "generic_class_getter_setter.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 2,
                     "program": "generic_class_getter_setter.ets"
                   }
@@ -1060,12 +1060,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "generic_class_getter_setter.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 2,
                   "program": "generic_class_getter_setter.ets"
                 }
@@ -1075,12 +1075,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 1,
                 "program": "generic_class_getter_setter.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 2,
                 "program": "generic_class_getter_setter.ets"
               }
@@ -1121,7 +1121,7 @@
       "program": "generic_class_getter_setter.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 1,
       "program": "generic_class_getter_setter.ets"
     }

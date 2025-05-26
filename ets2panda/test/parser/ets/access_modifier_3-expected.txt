@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "access_modifier_3.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "access_modifier_3.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 19,
                   "program": "access_modifier_3.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 20,
                   "program": "access_modifier_3.ets"
                 }
@@ -53,12 +53,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 22,
                   "program": "access_modifier_3.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 25,
                   "program": "access_modifier_3.ets"
                 }
@@ -68,12 +68,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 19,
                 "program": "access_modifier_3.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 25,
                 "program": "access_modifier_3.ets"
               }
@@ -87,12 +87,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "access_modifier_3.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "access_modifier_3.ets"
                 }
@@ -112,12 +112,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "access_modifier_3.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "access_modifier_3.ets"
                     }
@@ -132,12 +132,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "access_modifier_3.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "access_modifier_3.ets"
                     }
@@ -145,12 +145,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "access_modifier_3.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "access_modifier_3.ets"
                   }
@@ -158,12 +158,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "access_modifier_3.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "access_modifier_3.ets"
                 }
@@ -187,12 +187,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "access_modifier_3.ets"
           },
           "end": {
-            "line": 19,
+            "line": 20,
             "column": 1,
             "program": "access_modifier_3.ets"
           }
@@ -200,12 +200,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "access_modifier_3.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "access_modifier_3.ets"
         }
@@ -481,7 +481,7 @@
       "program": "access_modifier_3.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "access_modifier_3.ets"
     }

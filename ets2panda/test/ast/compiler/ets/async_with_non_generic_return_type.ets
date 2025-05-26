@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@ async function foo(arg: number): str {
     return "";
 }
 
-/* @@? 18:16 Error TypeError: Return type of async function must be 'Promise'.  */
+/* @@? 19:16 Error TypeError: Return type of async function must be 'Promise'.  */

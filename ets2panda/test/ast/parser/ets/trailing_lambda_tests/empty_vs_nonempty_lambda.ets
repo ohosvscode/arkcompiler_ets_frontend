@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -42,5 +43,5 @@ function testEmptyLambda() {
     };
 }
 
-/* @@? 40:5 Error TypeError: Expected 2 arguments, got 1. */
-/* @@? 40:5 Error TypeError: No matching call signature for check("test") */
+/* @@? 41:5 Error TypeError: Expected 2 arguments, got 1. */
+/* @@? 41:5 Error TypeError: No matching call signature for check("test") */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,8 +19,8 @@ function main(): void {
     let a: [number, ...number[]] = [1];
 }
 
-/* @@? 18:21 Error SyntaxError: Invalid Type. */
-/* @@? 18:21 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 18:21 Error SyntaxError: Unexpected token '...'. */
-/* @@? 18:24 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 18:32 Error SyntaxError: Unexpected token ']'. */
+/* @@? 19:21 Error SyntaxError: Invalid Type. */
+/* @@? 19:21 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 19:21 Error SyntaxError: Unexpected token '...'. */
+/* @@? 19:24 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 19:32 Error SyntaxError: Unexpected token ']'. */

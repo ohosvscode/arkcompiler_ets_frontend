@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -123,15 +124,14 @@ function main(): void {
 }
 
 /* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected.  */
-/* @@? 18:46 Error TypeError: Cannot find type 'HashMap'. */
-/* @@? 18:18 Error TypeError: Cannot find type 'HashMap'. */
-/* @@? 19:50 Error TypeError: Cannot find type 'HashMap'. */
-/* @@? 19:22 Error TypeError: Cannot find type 'HashMap'. */
-/* @@? 52:35 Error TypeError: Cannot find type 'HashMap'. */
-/* @@? 54:26 Error TypeError: Cannot find type 'HashMap'. */
-/* @@? 84:41 Error TypeError: Cannot find type 'HashMap'. */
-/* @@? 95:34 Error TypeError: Cannot find type 'HashMap'. */
-/* @@? 21:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
+/* @@? 19:46 Error TypeError: Cannot find type 'HashMap'. */
+/* @@? 19:18 Error TypeError: Cannot find type 'HashMap'. */
+/* @@? 20:50 Error TypeError: Cannot find type 'HashMap'. */
+/* @@? 20:22 Error TypeError: Cannot find type 'HashMap'. */
+/* @@? 53:35 Error TypeError: Cannot find type 'HashMap'. */
+/* @@? 55:26 Error TypeError: Cannot find type 'HashMap'. */
+/* @@? 85:41 Error TypeError: Cannot find type 'HashMap'. */
+/* @@? 96:34 Error TypeError: Cannot find type 'HashMap'. */
 /* @@? 22:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
 /* @@? 23:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
 /* @@? 24:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
@@ -146,38 +146,39 @@ function main(): void {
 /* @@? 33:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
 /* @@? 34:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
 /* @@? 35:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 36:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
+/* @@? 36:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
 /* @@? 37:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
 /* @@? 38:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
 /* @@? 39:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
-/* @@? 47:13 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
-/* @@? 47:21 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
-/* @@? 47:28 Error TypeError: Static property 'A' must be accessed through it's class 'Random' */
-/* @@? 47:32 Error TypeError: Static property 'C' must be accessed through it's class 'Random' */
-/* @@? 47:37 Error TypeError: Static property 'M' must be accessed through it's class 'Random' */
-/* @@? 48:26 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
-/* @@? 48:33 Error TypeError: Static property 'M' must be accessed through it's class 'Random' */
-/* @@? 53:27 Error TypeError: Type 'null' cannot be assigned to type 'Char' */
-/* @@? 54:57 Error TypeError: 'For-of' statement source expression is not of iterable type. */
-/* @@? 71:33 Error TypeError: Type 'double' has no call signatures. */
-/* @@? 71:17 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 72:24 Error TypeError: Type 'double' has no call signatures. */
-/* @@? 77:33 Error TypeError: Type 'double' has no call signatures. */
-/* @@? 78:24 Error TypeError: Type 'double' has no call signatures. */
-/* @@? 86:9 Error TypeError: Static property 'makeCumulative' must be accessed through it's class 'StringFasta' */
-/* @@? 94:34 Error TypeError: Static property 'Random' must be accessed through it's class 'StringFasta' */
-/* @@? 95:65 Error TypeError: 'For-of' statement source expression is not of iterable type. */
-/* @@? 103:20 Error TypeError: Type 'double' has no call signatures. */
-/* @@? 112:16 Error TypeError: Static property 'fastaRepeat' must be accessed through it's class 'StringFasta' */
-/* @@? 112:32 Error TypeError: Function name 'count' used in the wrong context */
-/* @@? 112:28 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 112:48 Error TypeError: Static property 'ALU' must be accessed through it's class 'StringFasta' */
-/* @@? 113:16 Error TypeError: Static property 'fastaRandom' must be accessed through it's class 'StringFasta' */
+/* @@? 40:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
+/* @@? 48:13 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
+/* @@? 48:21 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
+/* @@? 48:28 Error TypeError: Static property 'A' must be accessed through it's class 'Random' */
+/* @@? 48:32 Error TypeError: Static property 'C' must be accessed through it's class 'Random' */
+/* @@? 48:37 Error TypeError: Static property 'M' must be accessed through it's class 'Random' */
+/* @@? 49:26 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
+/* @@? 49:33 Error TypeError: Static property 'M' must be accessed through it's class 'Random' */
+/* @@? 54:27 Error TypeError: Type 'null' cannot be assigned to type 'Char' */
+/* @@? 55:57 Error TypeError: 'For-of' statement source expression is not of iterable type. */
+/* @@? 72:33 Error TypeError: Type 'double' has no call signatures. */
+/* @@? 72:17 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 73:24 Error TypeError: Type 'double' has no call signatures. */
+/* @@? 78:33 Error TypeError: Type 'double' has no call signatures. */
+/* @@? 79:24 Error TypeError: Type 'double' has no call signatures. */
+/* @@? 87:9 Error TypeError: Static property 'makeCumulative' must be accessed through it's class 'StringFasta' */
+/* @@? 95:34 Error TypeError: Static property 'Random' must be accessed through it's class 'StringFasta' */
+/* @@? 96:65 Error TypeError: 'For-of' statement source expression is not of iterable type. */
+/* @@? 104:20 Error TypeError: Type 'double' has no call signatures. */
+/* @@? 113:16 Error TypeError: Static property 'fastaRepeat' must be accessed through it's class 'StringFasta' */
 /* @@? 113:32 Error TypeError: Function name 'count' used in the wrong context */
 /* @@? 113:28 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 113:46 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
+/* @@? 113:48 Error TypeError: Static property 'ALU' must be accessed through it's class 'StringFasta' */
 /* @@? 114:16 Error TypeError: Static property 'fastaRandom' must be accessed through it's class 'StringFasta' */
 /* @@? 114:32 Error TypeError: Function name 'count' used in the wrong context */
 /* @@? 114:28 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 114:46 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
-/* @@? 116:28 Error TypeError: 'expected' is a static property of 'StringFasta' */
+/* @@? 114:46 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
+/* @@? 115:16 Error TypeError: Static property 'fastaRandom' must be accessed through it's class 'StringFasta' */
+/* @@? 115:32 Error TypeError: Function name 'count' used in the wrong context */
+/* @@? 115:28 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 115:46 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
+/* @@? 117:28 Error TypeError: 'expected' is a static property of 'StringFasta' */

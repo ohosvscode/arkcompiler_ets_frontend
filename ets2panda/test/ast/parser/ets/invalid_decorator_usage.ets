@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,23 +16,23 @@
 
 @ q.M function i ( this : ( this : @ e ( ) [ ] ) => ( @ V ( ) "" ) ) { }
 
-/* @@? 16:3 Error TypeError: Cannot find type 'q'. */
-/* @@? 16:5 Error TypeError: 'M' is not an annotation. */
-/* @@? 16:5 Error TypeError: 'M' type does not exist. */
-/* @@? 16:16 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 16:29 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
-/* @@? 16:44 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 16:44 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 16:44 Error SyntaxError: Invalid Type. */
-/* @@? 16:44 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 16:44 Error SyntaxError: Unexpected token, expected '=>'. */
-/* @@? 16:44 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 16:44 Error SyntaxError: Invalid Type. */
-/* @@? 16:44 Error SyntaxError: Unexpected token, expected '=>'. */
-/* @@? 16:46 Error SyntaxError: Unexpected token ']'. */
-/* @@? 16:50 Error SyntaxError: Unexpected token '=>'. */
-/* @@? 16:59 Error SyntaxError: Annotations are not allowed on this type of declaration. */
-/* @@? 16:61 Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:63 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? 16:68 Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:70 Error SyntaxError: Unexpected token '{'. */
+/* @@? 17:3 Error TypeError: Cannot find type 'q'. */
+/* @@? 17:5 Error TypeError: 'M' is not an annotation. */
+/* @@? 17:5 Error TypeError: 'M' type does not exist. */
+/* @@? 17:16 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 17:29 Error SyntaxError: Unexpected 'this' keyword in non-receiver context. */
+/* @@? 17:44 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 17:44 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 17:44 Error SyntaxError: Invalid Type. */
+/* @@? 17:44 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 17:44 Error SyntaxError: Unexpected token, expected '=>'. */
+/* @@? 17:44 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 17:44 Error SyntaxError: Invalid Type. */
+/* @@? 17:44 Error SyntaxError: Unexpected token, expected '=>'. */
+/* @@? 17:46 Error SyntaxError: Unexpected token ']'. */
+/* @@? 17:50 Error SyntaxError: Unexpected token '=>'. */
+/* @@? 17:59 Error SyntaxError: Annotations are not allowed on this type of declaration. */
+/* @@? 17:61 Error SyntaxError: Unexpected token ')'. */
+/* @@? 17:63 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 17:68 Error SyntaxError: Unexpected token ')'. */
+/* @@? 17:70 Error SyntaxError: Unexpected token '{'. */

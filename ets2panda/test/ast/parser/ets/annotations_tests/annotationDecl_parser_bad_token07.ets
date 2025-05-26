@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@
 }
 
 
-/* @@? 15:1 Error SyntaxError: Unexpected token '@@'. */
-/* @@? 15:3 Error SyntaxError: Unexpected token 'interface'. */
+/* @@? 16:1 Error SyntaxError: Unexpected token '@@'. */
+/* @@? 16:3 Error SyntaxError: Unexpected token 'interface'. */

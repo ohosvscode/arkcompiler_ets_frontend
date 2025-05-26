@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,11 +30,11 @@ class /* @@ label3 */77 {}
 
 class /* @@ label4 */{/* @@ label5 */}
 
-/* @@? 17:19 Error SyntaxError: Unexpected token 'function'. */
-/* @@? 21:20 Error SyntaxError: Unexpected token 'let'. */
+/* @@? 18:19 Error SyntaxError: Unexpected token 'function'. */
 /* @@? 22:20 Error SyntaxError: Unexpected token 'let'. */
-/* @@? 24:17 Error TypeError: Type '"abc"' cannot be assigned to type 'double' */
-/* @@? 28:22 Error SyntaxError: Identifier expected, got 'number literal'. */
-/* @@? 30:22 Error SyntaxError: Identifier expected, got '{'. */
-/* @@? 30:38 Error SyntaxError: Expected '{', got '}'. */
-/* @@? 40:1 Error SyntaxError: Expected '}', got 'end of stream'. */
+/* @@? 23:20 Error SyntaxError: Unexpected token 'let'. */
+/* @@? 25:17 Error TypeError: Type '"abc"' cannot be assigned to type 'double' */
+/* @@? 29:22 Error SyntaxError: Identifier expected, got 'number literal'. */
+/* @@? 31:22 Error SyntaxError: Identifier expected, got '{'. */
+/* @@? 31:38 Error SyntaxError: Expected '{', got '}'. */
+/* @@? 41:1 Error SyntaxError: Expected '}', got 'end of stream'. */

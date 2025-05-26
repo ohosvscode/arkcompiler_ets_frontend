@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@ try {
 
 } catch (e: number /* @@ label1 */{}
 
-/* @@? 18:10 Error TypeError: Argument must be an instance of 'Exception' or 'Error' */
+/* @@? 19:10 Error TypeError: Argument must be an instance of 'Exception' or 'Error' */
 /* @@@ label1 Error SyntaxError: Expected ')', got '{'. */

@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "main_entry_point_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "main_entry_point_1.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "main_entry_point_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "main_entry_point_1.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "main_entry_point_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "main_entry_point_1.ets"
                     }
@@ -202,12 +202,12 @@
                       "argument": null,
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "main_entry_point_1.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 12,
                           "program": "main_entry_point_1.ets"
                         }
@@ -216,12 +216,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "main_entry_point_1.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 2,
                       "program": "main_entry_point_1.ets"
                     }
@@ -229,12 +229,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "main_entry_point_1.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 2,
                     "program": "main_entry_point_1.ets"
                   }
@@ -242,12 +242,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "main_entry_point_1.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 2,
                   "program": "main_entry_point_1.ets"
                 }
@@ -257,12 +257,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "main_entry_point_1.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 2,
                 "program": "main_entry_point_1.ets"
               }
@@ -303,7 +303,7 @@
       "program": "main_entry_point_1.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "main_entry_point_1.ets"
     }

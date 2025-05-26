@@ -10,12 +10,12 @@
           "value": "./export",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 19,
               "program": "re_export_4.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 29,
               "program": "re_export_4.ets"
             }
@@ -30,12 +30,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "re_export_4.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 12,
                   "program": "re_export_4.ets"
                 }
@@ -47,12 +47,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "re_export_4.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 12,
                   "program": "re_export_4.ets"
                 }
@@ -60,12 +60,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "re_export_4.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 12,
                 "program": "re_export_4.ets"
               }
@@ -74,12 +74,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 8,
             "program": "re_export_4.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 29,
             "program": "re_export_4.ets"
           }
@@ -107,12 +107,12 @@
           "value": "./export_2",
           "loc": {
             "start": {
-              "line": 17,
+              "line": 18,
               "column": 19,
               "program": "re_export_4.ets"
             },
             "end": {
-              "line": 17,
+              "line": 18,
               "column": 31,
               "program": "re_export_4.ets"
             }
@@ -127,12 +127,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "re_export_4.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "re_export_4.ets"
                 }
@@ -144,12 +144,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "re_export_4.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "re_export_4.ets"
                 }
@@ -157,12 +157,12 @@
             },
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 9,
                 "program": "re_export_4.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 12,
                 "program": "re_export_4.ets"
               }
@@ -171,12 +171,12 @@
         ],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 8,
             "program": "re_export_4.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 31,
             "program": "re_export_4.ets"
           }
@@ -465,10 +465,10 @@
       "program": "re_export_4.ets"
     },
     "end": {
-      "line": 18,
+      "line": 19,
       "column": 1,
       "program": "re_export_4.ets"
     }
   }
 }
-TypeError: Ambiguous export 'foo' [re_export_4.ets:17:8]
+TypeError: Ambiguous export 'foo' [re_export_4.ets:18:8]

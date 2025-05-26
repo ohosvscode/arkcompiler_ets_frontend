@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,12 +24,12 @@ let func3: (f: (a: number, b: string) => FixedArray<number>): FixedArray<number>
 // let func3: (f: (a: number, b: string) => FixedArray<number>): FixedArray<number>) => (a: number, b: boolean) => true;
 
 
-/* @@? 19:8 Error TypeError: 'void' used as type annotation. */
-/* @@? 22:61 Error SyntaxError: Unexpected token, expected '=>'. */
-/* @@? 22:61 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 22:61 Error SyntaxError: Invalid Type. */
-/* @@? 22:61 Error SyntaxError: Unexpected token '('. */
-/* @@? 22:63 Error TypeError: Unresolved reference FixedArray */
-/* @@? 22:82 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 22:116 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 22:116 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 20:8 Error TypeError: 'void' used as type annotation. */
+/* @@? 23:61 Error SyntaxError: Unexpected token, expected '=>'. */
+/* @@? 23:61 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 23:61 Error SyntaxError: Invalid Type. */
+/* @@? 23:61 Error SyntaxError: Unexpected token '('. */
+/* @@? 23:63 Error TypeError: Unresolved reference FixedArray */
+/* @@? 23:82 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 23:116 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 23:116 Error SyntaxError: Unexpected token, expected ')'. */

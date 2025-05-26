@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,4 +16,4 @@
 
 namespace MySpace{
 }}
-/* @@? 17:2 Error SyntaxError: Unexpected token '}'. */
+/* @@? 18:2 Error SyntaxError: Unexpected token '}'. */

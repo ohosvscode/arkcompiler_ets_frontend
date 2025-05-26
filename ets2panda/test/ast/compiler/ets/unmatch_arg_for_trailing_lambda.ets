@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,8 +20,8 @@ foo(1, "2")
 foo(1, 1)
 foo(1, () => { return "1" })
 
-/* @@? 18:1 Error TypeError: No matching call signature for foo(int, "2") */
-/* @@? 18:8 Error TypeError: Type '"2"' is not compatible with type '() => void|undefined' at index 2 */
-/* @@? 19:1 Error TypeError: No matching call signature for foo(int, int) */
-/* @@? 19:8 Error TypeError: Type 'int' is not compatible with type '() => void|undefined' at index 2 */
-/* @@? 20:23 Error TypeError: Unexpected return value, enclosing method return type is void. */
+/* @@? 19:1 Error TypeError: No matching call signature for foo(int, "2") */
+/* @@? 19:8 Error TypeError: Type '"2"' is not compatible with type '() => void|undefined' at index 2 */
+/* @@? 20:1 Error TypeError: No matching call signature for foo(int, int) */
+/* @@? 20:8 Error TypeError: Type 'int' is not compatible with type '() => void|undefined' at index 2 */
+/* @@? 21:23 Error TypeError: Unexpected return value, enclosing method return type is void. */

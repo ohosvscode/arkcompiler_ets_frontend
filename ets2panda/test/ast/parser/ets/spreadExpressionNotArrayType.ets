@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ function main() {
 }
 
 
-/* @@? 19:15 Error TypeError: Spread expression can be applied only to array or tuple type, but 'Object|null|undefined' is provided */
+/* @@? 20:15 Error TypeError: Spread expression can be applied only to array or tuple type, but 'Object|null|undefined' is provided */

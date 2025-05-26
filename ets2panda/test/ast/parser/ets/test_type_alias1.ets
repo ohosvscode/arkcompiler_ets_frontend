@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,7 +16,7 @@
 
 type 5 = number;
 
-/* @@? 16:1 Error TypeError: Unresolved reference type */
-/* @@? 16:6 Error SyntaxError: Unexpected token '5'. */
-/* @@? 16:6 Error TypeError: Invalid left-hand side of assignment expression */
-/* @@? 16:8 Error SyntaxError: Invalid left-hand side in assignment expression. */
+/* @@? 17:1 Error TypeError: Unresolved reference type */
+/* @@? 17:6 Error SyntaxError: Unexpected token '5'. */
+/* @@? 17:6 Error TypeError: Invalid left-hand side of assignment expression */
+/* @@? 17:8 Error SyntaxError: Invalid left-hand side in assignment expression. */

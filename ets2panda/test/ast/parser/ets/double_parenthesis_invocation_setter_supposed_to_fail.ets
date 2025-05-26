@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,10 +18,10 @@ interface Test {
     set color(s: string)()
 }
 
-/* @@? 17:25 Error SyntaxError: Unexpected token '('. */
-/* @@? 17:25 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:25 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 17:26 Error SyntaxError: Identifier expected. */
-/* @@? 17:26 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:26 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 18:1 Error SyntaxError: Identifier expected. */
+/* @@? 18:25 Error SyntaxError: Unexpected token '('. */
+/* @@? 18:25 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 18:25 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:26 Error SyntaxError: Identifier expected. */
+/* @@? 18:26 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 18:26 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 19:1 Error SyntaxError: Identifier expected. */

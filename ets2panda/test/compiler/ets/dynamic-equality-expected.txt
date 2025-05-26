@@ -8,12 +8,12 @@
         "value": "dynamic_import_tests",
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 19,
             "program": "dynamic-equality.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 41,
             "program": "dynamic-equality.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamic-equality.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamic-equality.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamic-equality.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamic-equality.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 10,
               "program": "dynamic-equality.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 11,
               "program": "dynamic-equality.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "dynamic-equality.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 41,
           "program": "dynamic-equality.ets"
         }
@@ -220,12 +220,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "dynamic-equality.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 14,
                   "program": "dynamic-equality.ets"
                 }
@@ -246,12 +246,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "dynamic-equality.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 14,
                       "program": "dynamic-equality.ets"
                     }
@@ -265,12 +265,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 18,
                       "program": "dynamic-equality.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 21,
                       "program": "dynamic-equality.ets"
                     }
@@ -290,12 +290,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "dynamic-equality.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 10,
                                 "program": "dynamic-equality.ets"
                               }
@@ -309,12 +309,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 13,
                                   "program": "dynamic-equality.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 14,
                                   "program": "dynamic-equality.ets"
                                 }
@@ -324,12 +324,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "dynamic-equality.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 16,
                                 "program": "dynamic-equality.ets"
                               }
@@ -337,12 +337,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "dynamic-equality.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 16,
                               "program": "dynamic-equality.ets"
                             }
@@ -352,12 +352,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "dynamic-equality.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 17,
                           "program": "dynamic-equality.ets"
                         }
@@ -374,12 +374,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "dynamic-equality.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 10,
                                 "program": "dynamic-equality.ets"
                               }
@@ -393,12 +393,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 13,
                                   "program": "dynamic-equality.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 14,
                                   "program": "dynamic-equality.ets"
                                 }
@@ -408,12 +408,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 13,
                                 "program": "dynamic-equality.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 16,
                                 "program": "dynamic-equality.ets"
                               }
@@ -421,12 +421,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "dynamic-equality.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 16,
                               "program": "dynamic-equality.ets"
                             }
@@ -436,12 +436,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "dynamic-equality.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 17,
                           "program": "dynamic-equality.ets"
                         }
@@ -458,12 +458,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 9,
                               "program": "dynamic-equality.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 10,
                               "program": "dynamic-equality.ets"
                             }
@@ -475,12 +475,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 15,
                               "program": "dynamic-equality.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 16,
                               "program": "dynamic-equality.ets"
                             }
@@ -488,12 +488,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 9,
                             "program": "dynamic-equality.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 16,
                             "program": "dynamic-equality.ets"
                           }
@@ -509,12 +509,12 @@
                               "value": 1,
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 16,
                                   "program": "dynamic-equality.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 17,
                                   "program": "dynamic-equality.ets"
                                 }
@@ -522,12 +522,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 9,
                                 "program": "dynamic-equality.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 18,
                                 "program": "dynamic-equality.ets"
                               }
@@ -536,12 +536,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 18,
                             "program": "dynamic-equality.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 6,
                             "program": "dynamic-equality.ets"
                           }
@@ -557,12 +557,12 @@
                               "value": 2,
                               "loc": {
                                 "start": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 16,
                                   "program": "dynamic-equality.ets"
                                 },
                                 "end": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 17,
                                   "program": "dynamic-equality.ets"
                                 }
@@ -570,12 +570,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 9,
                                 "program": "dynamic-equality.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 18,
                                 "program": "dynamic-equality.ets"
                               }
@@ -584,12 +584,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 12,
                             "program": "dynamic-equality.ets"
                           },
                           "end": {
-                            "line": 29,
+                            "line": 30,
                             "column": 6,
                             "program": "dynamic-equality.ets"
                           }
@@ -597,12 +597,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 5,
                           "program": "dynamic-equality.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 6,
                           "program": "dynamic-equality.ets"
                         }
@@ -611,12 +611,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 22,
                       "program": "dynamic-equality.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 2,
                       "program": "dynamic-equality.ets"
                     }
@@ -624,12 +624,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "dynamic-equality.ets"
                   },
                   "end": {
-                    "line": 30,
+                    "line": 31,
                     "column": 2,
                     "program": "dynamic-equality.ets"
                   }
@@ -637,12 +637,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "dynamic-equality.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 2,
                   "program": "dynamic-equality.ets"
                 }
@@ -652,12 +652,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "dynamic-equality.ets"
               },
               "end": {
-                "line": 30,
+                "line": 31,
                 "column": 2,
                 "program": "dynamic-equality.ets"
               }
@@ -1216,7 +1216,7 @@
       "program": "dynamic-equality.ets"
     },
     "end": {
-      "line": 31,
+      "line": 32,
       "column": 1,
       "program": "dynamic-equality.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,5 +34,5 @@ class E<T> extends A<T>{
     f1!: T // cte
 }
 
-/* @@? 17:10 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */
-/* @@? 33:10 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 18:10 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 34:10 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */

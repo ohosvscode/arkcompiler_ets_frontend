@@ -193,12 +193,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 5,
                               "program": "test_jsvalue_get_double.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 10,
                               "program": "test_jsvalue_get_double.ets"
                             }
@@ -210,12 +210,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 21,
                               "program": "test_jsvalue_get_double.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 22,
                               "program": "test_jsvalue_get_double.ets"
                             }
@@ -223,12 +223,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 5,
                             "program": "test_jsvalue_get_double.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 22,
                             "program": "test_jsvalue_get_double.ets"
                           }
@@ -236,12 +236,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "test_jsvalue_get_double.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 22,
                           "program": "test_jsvalue_get_double.ets"
                         }
@@ -310,12 +310,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 5,
                   "program": "test_jsvalue_get_double.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 6,
                   "program": "test_jsvalue_get_double.ets"
                 }
@@ -337,12 +337,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 8,
                       "program": "test_jsvalue_get_double.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 15,
                       "program": "test_jsvalue_get_double.ets"
                     }
@@ -350,12 +350,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 8,
                     "program": "test_jsvalue_get_double.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 16,
                     "program": "test_jsvalue_get_double.ets"
                   }
@@ -363,12 +363,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 8,
                   "program": "test_jsvalue_get_double.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 16,
                   "program": "test_jsvalue_get_double.ets"
                 }
@@ -378,12 +378,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 5,
                 "program": "test_jsvalue_get_double.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 6,
                 "program": "test_jsvalue_get_double.ets"
               }
@@ -397,12 +397,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "test_jsvalue_get_double.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 10,
                   "program": "test_jsvalue_get_double.ets"
                 }
@@ -418,12 +418,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "test_jsvalue_get_double.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 18,
                   "program": "test_jsvalue_get_double.ets"
                 }
@@ -433,12 +433,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "test_jsvalue_get_double.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 22,
                 "program": "test_jsvalue_get_double.ets"
               }
@@ -479,10 +479,10 @@
       "program": "test_jsvalue_get_double.ets"
     },
     "end": {
-      "line": 18,
+      "line": 19,
       "column": 1,
       "program": "test_jsvalue_get_double.ets"
     }
   }
 }
-TypeError: Variable 'v' is used before being assigned. [test_jsvalue_get_double.ets:17:21]
+TypeError: Variable 'v' is used before being assigned. [test_jsvalue_get_double.ets:18:21]

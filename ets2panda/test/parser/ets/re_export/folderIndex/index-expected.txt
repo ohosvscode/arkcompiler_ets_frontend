@@ -10,12 +10,12 @@
           "value": "./test",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 18,
               "program": "index.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 26,
               "program": "index.ets"
             }
@@ -30,12 +30,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "index.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "index.ets"
                 }
@@ -47,12 +47,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 9,
                   "program": "index.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 11,
                   "program": "index.ets"
                 }
@@ -60,12 +60,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "index.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 11,
                 "program": "index.ets"
               }
@@ -74,12 +74,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 8,
             "program": "index.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 27,
             "program": "index.ets"
           }
@@ -368,7 +368,7 @@
       "program": "index.ets"
     },
     "end": {
-      "line": 17,
+      "line": 18,
       "column": 1,
       "program": "index.ets"
     }

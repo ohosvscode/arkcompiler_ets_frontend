@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,8 +23,8 @@ function fun(this: A) {}
 
 class int {}
 
-/* @@? 17:12 Error TypeError: Getter must return a value */
-/* @@? 18:5 Error SyntaxError: Getter must not have formal parameters. */
-/* @@? 19:1 Error SyntaxError: Setter must have exactly one formal parameter. */
-/* @@? 23:7 Error SyntaxError: Cannot be used as user-defined type. */
-/* @@? 23:7 Error SyntaxError: Identifier expected, got 'int'. */
+/* @@? 18:12 Error TypeError: Getter must return a value */
+/* @@? 19:5 Error SyntaxError: Getter must not have formal parameters. */
+/* @@? 20:1 Error SyntaxError: Setter must have exactly one formal parameter. */
+/* @@? 24:7 Error SyntaxError: Cannot be used as user-defined type. */
+/* @@? 24:7 Error SyntaxError: Identifier expected, got 'int'. */

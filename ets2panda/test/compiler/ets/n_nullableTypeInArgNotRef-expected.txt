@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "n_nullableTypeInArgNotRef.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "n_nullableTypeInArgNotRef.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 19,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     }
@@ -208,12 +208,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 7,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 8,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               }
@@ -227,12 +227,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 11,
                                   "program": "n_nullableTypeInArgNotRef.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 14,
                                   "program": "n_nullableTypeInArgNotRef.ets"
                                 }
@@ -244,12 +244,12 @@
                                 "value": 5,
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 15,
                                     "program": "n_nullableTypeInArgNotRef.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 16,
                                     "program": "n_nullableTypeInArgNotRef.ets"
                                   }
@@ -259,12 +259,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 11,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 17,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               }
@@ -272,12 +272,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 7,
                               "program": "n_nullableTypeInArgNotRef.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 17,
                               "program": "n_nullableTypeInArgNotRef.ets"
                             }
@@ -287,12 +287,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 3,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 18,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         }
@@ -308,12 +308,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 3,
                               "program": "n_nullableTypeInArgNotRef.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 11,
                               "program": "n_nullableTypeInArgNotRef.ets"
                             }
@@ -326,12 +326,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 12,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 13,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               }
@@ -342,12 +342,12 @@
                             "value": 5,
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 15,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 16,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               }
@@ -357,12 +357,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 3,
                             "program": "n_nullableTypeInArgNotRef.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 17,
                             "program": "n_nullableTypeInArgNotRef.ets"
                           }
@@ -370,12 +370,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 3,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 18,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         }
@@ -384,12 +384,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 24,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 2,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     }
@@ -397,12 +397,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "n_nullableTypeInArgNotRef.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 2,
                     "program": "n_nullableTypeInArgNotRef.ets"
                   }
@@ -410,12 +410,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "n_nullableTypeInArgNotRef.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 2,
                   "program": "n_nullableTypeInArgNotRef.ets"
                 }
@@ -425,12 +425,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "n_nullableTypeInArgNotRef.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 2,
                 "program": "n_nullableTypeInArgNotRef.ets"
               }
@@ -444,12 +444,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "n_nullableTypeInArgNotRef.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 13,
                   "program": "n_nullableTypeInArgNotRef.ets"
                 }
@@ -470,12 +470,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 10,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 13,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     }
@@ -497,12 +497,12 @@
                             "type": "ETSPrimitiveType",
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 18,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 21,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               }
@@ -512,12 +512,12 @@
                             "type": "ETSNullType",
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 24,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 28,
                                 "program": "n_nullableTypeInArgNotRef.ets"
                               }
@@ -526,12 +526,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 18,
                             "program": "n_nullableTypeInArgNotRef.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 28,
                             "program": "n_nullableTypeInArgNotRef.ets"
                           }
@@ -540,12 +540,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 14,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 28,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         }
@@ -553,12 +553,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 21,
+                        "line": 22,
                         "column": 14,
                         "program": "n_nullableTypeInArgNotRef.ets"
                       },
                       "end": {
-                        "line": 21,
+                        "line": 22,
                         "column": 28,
                         "program": "n_nullableTypeInArgNotRef.ets"
                       }
@@ -578,12 +578,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 32,
                               "program": "n_nullableTypeInArgNotRef.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 35,
                               "program": "n_nullableTypeInArgNotRef.ets"
                             }
@@ -591,12 +591,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 32,
                             "program": "n_nullableTypeInArgNotRef.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 37,
                             "program": "n_nullableTypeInArgNotRef.ets"
                           }
@@ -604,12 +604,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 32,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 37,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         }
@@ -619,12 +619,12 @@
                       "type": "ETSNullType",
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 38,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 42,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         }
@@ -633,12 +633,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 32,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 42,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     }
@@ -655,12 +655,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 10,
                             "program": "n_nullableTypeInArgNotRef.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 11,
                             "program": "n_nullableTypeInArgNotRef.ets"
                           }
@@ -668,12 +668,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 3,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 12,
                           "program": "n_nullableTypeInArgNotRef.ets"
                         }
@@ -682,12 +682,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 43,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 2,
                       "program": "n_nullableTypeInArgNotRef.ets"
                     }
@@ -695,12 +695,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 10,
                     "program": "n_nullableTypeInArgNotRef.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 2,
                     "program": "n_nullableTypeInArgNotRef.ets"
                   }
@@ -708,12 +708,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "n_nullableTypeInArgNotRef.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 2,
                   "program": "n_nullableTypeInArgNotRef.ets"
                 }
@@ -723,12 +723,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 1,
                 "program": "n_nullableTypeInArgNotRef.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 2,
                 "program": "n_nullableTypeInArgNotRef.ets"
               }
@@ -769,7 +769,7 @@
       "program": "n_nullableTypeInArgNotRef.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 1,
       "program": "n_nullableTypeInArgNotRef.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ export type {A}
 export type MyA = A
 export type {MyA}
 
-/* @@? 20:14 Error SyntaxError: The given name 'MyA' is already used in another export. */
-/* @@? 20:14 Error SyntaxError: Cannot export 'MyA', it was already exported. */
+/* @@? 21:14 Error SyntaxError: The given name 'MyA' is already used in another export. */
+/* @@? 21:14 Error SyntaxError: Cannot export 'MyA', it was already exported. */

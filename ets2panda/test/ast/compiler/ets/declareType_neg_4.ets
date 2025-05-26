@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ let a : int[] = [1,2,3]
 let b : type_array_alias<string>  = a;
 
 
-/* @@? 21:37 Error TypeError: Type 'Array<Int>' cannot be assigned to type 'Array<Array<String>>|Array<String>'  */
+/* @@? 22:37 Error TypeError: Type 'Array<Int>' cannot be assigned to type 'Array<Array<String>>|Array<String>'  */
 

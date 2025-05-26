@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@ function main(): void {
     foo();
 }
 
-/* @@? 16:17 Error TypeError: Native and Declare methods should have explicit return type.  */
+/* @@? 17:17 Error TypeError: Native and Declare methods should have explicit return type.  */

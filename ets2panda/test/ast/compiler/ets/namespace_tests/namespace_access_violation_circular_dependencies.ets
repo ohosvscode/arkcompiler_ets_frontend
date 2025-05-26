@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,4 +23,4 @@ namespace NS2 {
     export let constant = NS1.value; // Error: Circular dependency
 }
 
-/* @@? 18:16 Error TypeError: Circular dependency detected for identifier: value  */
+/* @@? 19:16 Error TypeError: Circular dependency detected for identifier: value  */

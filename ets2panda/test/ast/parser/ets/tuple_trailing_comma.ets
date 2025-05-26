@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,14 +18,14 @@
 let a: [number, w: number, number,] = [1, 2, 3,];
 let b: [number, /* @@ label */,number, number,] = [1, 2, 3,];
 
-/* @@? 17:17 Error TypeError: Cannot find type 'w'. */
-/* @@? 17:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 17:18 Error SyntaxError: Unexpected token ':'. */
-/* @@? 17:20 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 17:20 Error TypeError: Type name 'number' used in the wrong context */
-/* @@? 17:26 Error SyntaxError: Unexpected token ','. */
-/* @@? 17:28 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 17:28 Error TypeError: Type name 'number' used in the wrong context */
-/* @@? 17:34 Error SyntaxError: Unexpected token ','. */
-/* @@? 17:35 Error SyntaxError: Unexpected token ']'. */
+/* @@? 18:17 Error TypeError: Cannot find type 'w'. */
+/* @@? 18:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 18:18 Error SyntaxError: Unexpected token ':'. */
+/* @@? 18:20 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 18:20 Error TypeError: Type name 'number' used in the wrong context */
+/* @@? 18:26 Error SyntaxError: Unexpected token ','. */
+/* @@? 18:28 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 18:28 Error TypeError: Type name 'number' used in the wrong context */
+/* @@? 18:34 Error SyntaxError: Unexpected token ','. */
+/* @@? 18:35 Error SyntaxError: Unexpected token ']'. */
 /* @@@ label Error SyntaxError: Invalid Type. */

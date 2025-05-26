@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ declare class A {
 }
 
 /* @@@ label Error SyntaxError: Initializers are not allowed in ambient contexts.  */
-/* @@? 17:18 Error TypeError: Initializers are not allowed in ambient contexts: f1 */
-/* @@? 17:18 Error TypeError: Type 'int' cannot be assigned to type 'String' */
+/* @@? 18:18 Error TypeError: Initializers are not allowed in ambient contexts: f1 */
+/* @@? 18:18 Error TypeError: Type 'int' cannot be assigned to type 'String' */

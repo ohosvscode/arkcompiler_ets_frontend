@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -30,5 +31,5 @@ declare namespace A {
 }
 
 export default A
-/* @@? 27:20 Error SyntaxError: Cannot export 'A', it was already exported. */
+/* @@? 28:20 Error SyntaxError: Cannot export 'A', it was already exported. */
 

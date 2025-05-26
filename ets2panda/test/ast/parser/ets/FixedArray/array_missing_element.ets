@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,8 +18,8 @@ function foo(): void {
   let b: FixedArray<number|undefined> = [ 1, 2, 3,  , 4, ]
 }
 
-/* @@? 17:53 Error SyntaxError: Unexpected token ','. */
-/* @@? 17:55 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 17:55 Error SyntaxError: Unexpected token '4'. */
-/* @@? 17:56 Error SyntaxError: Unexpected token ','. */
-/* @@? 17:58 Error SyntaxError: Unexpected token ']'. */
+/* @@? 18:53 Error SyntaxError: Unexpected token ','. */
+/* @@? 18:55 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 18:55 Error SyntaxError: Unexpected token '4'. */
+/* @@? 18:56 Error SyntaxError: Unexpected token ','. */
+/* @@? 18:58 Error SyntaxError: Unexpected token ']'. */

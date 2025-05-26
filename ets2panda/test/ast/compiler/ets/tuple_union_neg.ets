@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,5 +15,5 @@
  */
 let v: [number]|null = ["A"]
 
-/* @@? 15:25 Error TypeError: Array initializer's type is not assignable to tuple type at index: 0 */
+/* @@? 16:25 Error TypeError: Array initializer's type is not assignable to tuple type at index: 0 */
 

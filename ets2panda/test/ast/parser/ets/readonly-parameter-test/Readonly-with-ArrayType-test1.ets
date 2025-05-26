@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ function foo (p: int[]) {
 let x: Readonly<int[]> = []
 /* @@ label */foo(/* @@ label1 */x)
 
-/* @@? 20:15 Error TypeError: No matching call signature for foo(Readonly<Array<Int>>) */
-/* @@? 20:34 Error TypeError: Type 'Readonly<Array<Int>>' is not compatible with type 'Array<Int>' at index 1 */
+/* @@? 21:15 Error TypeError: No matching call signature for foo(Readonly<Array<Int>>) */
+/* @@? 21:34 Error TypeError: Type 'Readonly<Array<Int>>' is not compatible with type 'Array<Int>' at index 1 */

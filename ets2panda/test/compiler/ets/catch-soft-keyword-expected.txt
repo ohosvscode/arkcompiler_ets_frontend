@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "catch-soft-keyword.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 12,
               "program": "catch-soft-keyword.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "catch-soft-keyword.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "catch-soft-keyword.ets"
                 }
@@ -57,12 +57,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -77,12 +77,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -90,12 +90,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 14,
                     "program": "catch-soft-keyword.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 14,
                     "program": "catch-soft-keyword.ets"
                   }
@@ -103,12 +103,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "catch-soft-keyword.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "catch-soft-keyword.ets"
                 }
@@ -132,12 +132,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 13,
             "program": "catch-soft-keyword.ets"
           },
           "end": {
-            "line": 19,
+            "line": 20,
             "column": 6,
             "program": "catch-soft-keyword.ets"
           }
@@ -145,12 +145,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "catch-soft-keyword.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 6,
           "program": "catch-soft-keyword.ets"
         }
@@ -165,12 +165,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 19,
+              "line": 20,
               "column": 7,
               "program": "catch-soft-keyword.ets"
             },
             "end": {
-              "line": 19,
+              "line": 20,
               "column": 10,
               "program": "catch-soft-keyword.ets"
             }
@@ -187,12 +187,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 3,
                   "program": "catch-soft-keyword.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 8,
                   "program": "catch-soft-keyword.ets"
                 }
@@ -213,12 +213,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 3,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 8,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -232,12 +232,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 12,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 16,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -248,12 +248,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 17,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 19,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -261,12 +261,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 8,
                     "program": "catch-soft-keyword.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 19,
                     "program": "catch-soft-keyword.ets"
                   }
@@ -274,12 +274,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 8,
                   "program": "catch-soft-keyword.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 19,
                   "program": "catch-soft-keyword.ets"
                 }
@@ -289,12 +289,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 3,
                 "program": "catch-soft-keyword.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 19,
                 "program": "catch-soft-keyword.ets"
               }
@@ -308,12 +308,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 12,
                   "program": "catch-soft-keyword.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 12,
                   "program": "catch-soft-keyword.ets"
                 }
@@ -333,12 +333,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 12,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 12,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -353,12 +353,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 12,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 12,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -366,12 +366,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 12,
                     "program": "catch-soft-keyword.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 12,
                     "program": "catch-soft-keyword.ets"
                   }
@@ -379,12 +379,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 12,
                   "program": "catch-soft-keyword.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 12,
                   "program": "catch-soft-keyword.ets"
                 }
@@ -408,12 +408,12 @@
         ],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 11,
             "program": "catch-soft-keyword.ets"
           },
           "end": {
-            "line": 23,
+            "line": 24,
             "column": 9,
             "program": "catch-soft-keyword.ets"
           }
@@ -421,12 +421,12 @@
       },
       "loc": {
         "start": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "catch-soft-keyword.ets"
         },
         "end": {
-          "line": 23,
+          "line": 24,
           "column": 9,
           "program": "catch-soft-keyword.ets"
         }
@@ -675,12 +675,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "catch-soft-keyword.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 13,
                   "program": "catch-soft-keyword.ets"
                 }
@@ -701,12 +701,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 10,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 13,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -720,12 +720,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 17,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 21,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -746,12 +746,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 14,
                                   "program": "catch-soft-keyword.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 17,
                                   "program": "catch-soft-keyword.ets"
                                 }
@@ -760,12 +760,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 7,
                                 "program": "catch-soft-keyword.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 12,
                                 "program": "catch-soft-keyword.ets"
                               }
@@ -776,12 +776,12 @@
                             "value": 5,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 20,
                                 "program": "catch-soft-keyword.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 21,
                                 "program": "catch-soft-keyword.ets"
                               }
@@ -789,12 +789,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 7,
                               "program": "catch-soft-keyword.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 21,
                               "program": "catch-soft-keyword.ets"
                             }
@@ -804,12 +804,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 3,
                           "program": "catch-soft-keyword.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 22,
                           "program": "catch-soft-keyword.ets"
                         }
@@ -822,12 +822,12 @@
                         "statements": [],
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 7,
                             "program": "catch-soft-keyword.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 4,
                             "program": "catch-soft-keyword.ets"
                           }
@@ -841,12 +841,12 @@
                             "statements": [],
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 30,
                                 "program": "catch-soft-keyword.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 4,
                                 "program": "catch-soft-keyword.ets"
                               }
@@ -865,12 +865,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 26,
+                                      "line": 27,
                                       "column": 19,
                                       "program": "catch-soft-keyword.ets"
                                     },
                                     "end": {
-                                      "line": 26,
+                                      "line": 27,
                                       "column": 28,
                                       "program": "catch-soft-keyword.ets"
                                     }
@@ -878,12 +878,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 19,
                                     "program": "catch-soft-keyword.ets"
                                   },
                                   "end": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 29,
                                     "program": "catch-soft-keyword.ets"
                                   }
@@ -891,12 +891,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 19,
                                   "program": "catch-soft-keyword.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 29,
                                   "program": "catch-soft-keyword.ets"
                                 }
@@ -905,12 +905,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 12,
                                 "program": "catch-soft-keyword.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 17,
                                 "program": "catch-soft-keyword.ets"
                               }
@@ -918,12 +918,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 5,
                               "program": "catch-soft-keyword.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 4,
                               "program": "catch-soft-keyword.ets"
                             }
@@ -933,12 +933,12 @@
                       "finalizer": null,
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 3,
                           "program": "catch-soft-keyword.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 4,
                           "program": "catch-soft-keyword.ets"
                         }
@@ -947,12 +947,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 22,
                       "program": "catch-soft-keyword.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 2,
                       "program": "catch-soft-keyword.ets"
                     }
@@ -960,12 +960,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 10,
                     "program": "catch-soft-keyword.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 2,
                     "program": "catch-soft-keyword.ets"
                   }
@@ -973,12 +973,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "catch-soft-keyword.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 2,
                   "program": "catch-soft-keyword.ets"
                 }
@@ -988,12 +988,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 1,
                 "program": "catch-soft-keyword.ets"
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 2,
                 "program": "catch-soft-keyword.ets"
               }
@@ -1034,7 +1034,7 @@
       "program": "catch-soft-keyword.ets"
     },
     "end": {
-      "line": 29,
+      "line": 30,
       "column": 1,
       "program": "catch-soft-keyword.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -38,5 +39,5 @@ function labeledTest01(): int {
 
 /* @@@ label Error SyntaxError: Unexpected token, expected an identifier. */
 /* @@@ label1 Error SyntaxError: Unexpected token '^'. */
-/* @@? 27:57 Error SyntaxError: Unexpected token 'label1'. */
-/* @@? 27:57 Error TypeError: Identifier 'label1' is used in wrong context. */
+/* @@? 28:57 Error SyntaxError: Unexpected token 'label1'. */
+/* @@? 28:57 Error TypeError: Identifier 'label1' is used in wrong context. */

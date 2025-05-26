@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ class B {
     f!: A = undefined;
 };
 
-/* @@? 18:6 Error SyntaxError: Late-initialized field cannot have default value. */
-/* @@? 18:9 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 19:6 Error SyntaxError: Late-initialized field cannot have default value. */
+/* @@? 19:9 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */

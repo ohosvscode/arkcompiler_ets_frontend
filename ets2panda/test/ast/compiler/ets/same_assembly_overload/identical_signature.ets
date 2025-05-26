@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,5 +17,5 @@
 declare function foo(A:number|undefined|null)
 declare function foo(A:number|undefined|null)
 
-/* @@? 16:18 Error TypeError: Native and Declare methods should have explicit return type.  */
-/* @@? 17:1 Error TypeError: Function foo is already declared.  */
+/* @@? 17:18 Error TypeError: Native and Declare methods should have explicit return type.  */
+/* @@? 18:1 Error TypeError: Function foo is already declared.  */

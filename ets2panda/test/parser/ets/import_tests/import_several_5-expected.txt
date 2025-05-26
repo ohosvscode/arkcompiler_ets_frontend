@@ -8,12 +8,12 @@
         "value": "import_tests/packages",
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 22,
             "program": "import_several_5.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 45,
             "program": "import_several_5.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 13,
                 "program": "import_several_5.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 16,
                 "program": "import_several_5.ets"
               }
@@ -41,12 +41,12 @@
           },
           "loc": {
             "start": {
-              "line": 17,
+              "line": 18,
               "column": 8,
               "program": "import_several_5.ets"
             },
             "end": {
-              "line": 17,
+              "line": 18,
               "column": 16,
               "program": "import_several_5.ets"
             }
@@ -55,12 +55,12 @@
       ],
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 1,
           "program": "import_several_5.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 46,
           "program": "import_several_5.ets"
         }
@@ -73,12 +73,12 @@
         "value": "import_tests/packages",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 26,
             "program": "import_several_5.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 49,
             "program": "import_several_5.ets"
           }
@@ -93,12 +93,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 16,
                 "program": "import_several_5.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 19,
                 "program": "import_several_5.ets"
               }
@@ -110,12 +110,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "import_several_5.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 12,
                 "program": "import_several_5.ets"
               }
@@ -123,12 +123,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 9,
               "program": "import_several_5.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 19,
               "program": "import_several_5.ets"
             }
@@ -137,12 +137,12 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "import_several_5.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 50,
           "program": "import_several_5.ets"
         }
@@ -340,12 +340,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 5,
                               "program": "import_several_5.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 6,
                               "program": "import_several_5.ets"
                             }
@@ -359,12 +359,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "import_several_5.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 12,
                                 "program": "import_several_5.ets"
                               }
@@ -379,12 +379,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 13,
                                     "program": "import_several_5.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 16,
                                     "program": "import_several_5.ets"
                                   }
@@ -396,12 +396,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 17,
                                     "program": "import_several_5.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 20,
                                     "program": "import_several_5.ets"
                                   }
@@ -411,12 +411,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 13,
                                   "program": "import_several_5.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 20,
                                   "program": "import_several_5.ets"
                                 }
@@ -426,12 +426,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "import_several_5.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 50,
                               "program": "import_several_5.ets"
                             }
@@ -439,12 +439,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 5,
                             "program": "import_several_5.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 50,
                             "program": "import_several_5.ets"
                           }
@@ -452,12 +452,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "import_several_5.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 50,
                           "program": "import_several_5.ets"
                         }
@@ -474,12 +474,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 5,
                               "program": "import_several_5.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 6,
                               "program": "import_several_5.ets"
                             }
@@ -493,12 +493,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 9,
                                 "program": "import_several_5.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 12,
                                 "program": "import_several_5.ets"
                               }
@@ -513,12 +513,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 13,
                                     "program": "import_several_5.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 16,
                                     "program": "import_several_5.ets"
                                   }
@@ -530,12 +530,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 17,
                                     "program": "import_several_5.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 20,
                                     "program": "import_several_5.ets"
                                   }
@@ -545,12 +545,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 13,
                                   "program": "import_several_5.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 20,
                                   "program": "import_several_5.ets"
                                 }
@@ -560,12 +560,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 9,
                               "program": "import_several_5.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 49,
                               "program": "import_several_5.ets"
                             }
@@ -573,12 +573,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 5,
                             "program": "import_several_5.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 49,
                             "program": "import_several_5.ets"
                           }
@@ -586,12 +586,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 5,
                           "program": "import_several_5.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 49,
                           "program": "import_several_5.ets"
                         }
@@ -660,12 +660,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 5,
                   "program": "import_several_5.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 6,
                   "program": "import_several_5.ets"
                 }
@@ -679,12 +679,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 9,
                     "program": "import_several_5.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 12,
                     "program": "import_several_5.ets"
                   }
@@ -699,12 +699,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 19,
+                        "line": 20,
                         "column": 13,
                         "program": "import_several_5.ets"
                       },
                       "end": {
-                        "line": 19,
+                        "line": 20,
                         "column": 16,
                         "program": "import_several_5.ets"
                       }
@@ -716,12 +716,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 19,
+                        "line": 20,
                         "column": 17,
                         "program": "import_several_5.ets"
                       },
                       "end": {
-                        "line": 19,
+                        "line": 20,
                         "column": 20,
                         "program": "import_several_5.ets"
                       }
@@ -731,12 +731,12 @@
                   "optional": false,
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 13,
                       "program": "import_several_5.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 20,
                       "program": "import_several_5.ets"
                     }
@@ -746,12 +746,12 @@
               "optional": false,
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 9,
                   "program": "import_several_5.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 50,
                   "program": "import_several_5.ets"
                 }
@@ -767,12 +767,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 5,
                 "program": "import_several_5.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 50,
                 "program": "import_several_5.ets"
               }
@@ -786,12 +786,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 5,
                   "program": "import_several_5.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 6,
                   "program": "import_several_5.ets"
                 }
@@ -805,12 +805,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 9,
                     "program": "import_several_5.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 12,
                     "program": "import_several_5.ets"
                   }
@@ -825,12 +825,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 13,
                         "program": "import_several_5.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 16,
                         "program": "import_several_5.ets"
                       }
@@ -842,12 +842,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 17,
                         "program": "import_several_5.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 20,
                         "program": "import_several_5.ets"
                       }
@@ -857,12 +857,12 @@
                   "optional": false,
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 13,
                       "program": "import_several_5.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 20,
                       "program": "import_several_5.ets"
                     }
@@ -872,12 +872,12 @@
               "optional": false,
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 9,
                   "program": "import_several_5.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 49,
                   "program": "import_several_5.ets"
                 }
@@ -893,12 +893,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 5,
                 "program": "import_several_5.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 49,
                 "program": "import_several_5.ets"
               }
@@ -939,7 +939,7 @@
       "program": "import_several_5.ets"
     },
     "end": {
-      "line": 21,
+      "line": 22,
       "column": 1,
       "program": "import_several_5.ets"
     }

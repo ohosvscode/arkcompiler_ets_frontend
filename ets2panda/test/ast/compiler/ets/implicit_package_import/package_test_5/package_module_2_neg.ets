@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,8 +22,8 @@ let wont_exist: number = 8;
 
 syntax error
 
-/* @@? 22:1 Error SyntaxError: Invalid package toplevel statement */
-/* @@? 22:1 Error TypeError: Unresolved reference syntax */
-/* @@? 22:8 Error SyntaxError: Unexpected token 'error'. */
-/* @@? 22:8 Error SyntaxError: Invalid package toplevel statement */
-/* @@? 22:8 Error TypeError: Unresolved reference error */
+/* @@? 23:1 Error SyntaxError: Invalid package toplevel statement */
+/* @@? 23:1 Error TypeError: Unresolved reference syntax */
+/* @@? 23:8 Error SyntaxError: Unexpected token 'error'. */
+/* @@? 23:8 Error SyntaxError: Invalid package toplevel statement */
+/* @@? 23:8 Error TypeError: Unresolved reference error */

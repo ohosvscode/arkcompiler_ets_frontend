@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ a[0] = 1
 a[1] = "1"
 let b = a[0] + a[1]
 
-/* @@? 19:9 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String.  */
+/* @@? 20:9 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String.  */

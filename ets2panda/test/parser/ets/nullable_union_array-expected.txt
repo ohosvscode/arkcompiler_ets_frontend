@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "nullable_union_array.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "nullable_union_array.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "nullable_union_array.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "nullable_union_array.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "nullable_union_array.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "nullable_union_array.ets"
                     }
@@ -221,7 +221,7 @@
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "nullable_union_array.ets"
                                     }
                                   }
@@ -243,12 +243,12 @@
                                               "loc": {
                                                 "start": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 7,
                                                   "program": "nullable_union_array.ets"
                                                 },
                                                 "end": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 13,
                                                   "program": "nullable_union_array.ets"
                                                 }
                                               }
@@ -256,12 +256,12 @@
                                             "loc": {
                                               "start": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 7,
                                                 "program": "nullable_union_array.ets"
                                               },
                                               "end": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 13,
                                                 "program": "nullable_union_array.ets"
                                               }
                                             }
@@ -269,12 +269,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 7,
                                               "program": "nullable_union_array.ets"
                                             },
                                             "end": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "nullable_union_array.ets"
                                             }
                                           }
@@ -290,12 +290,12 @@
                                               "loc": {
                                                 "start": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 13,
                                                   "program": "nullable_union_array.ets"
                                                 },
                                                 "end": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 13,
                                                   "program": "nullable_union_array.ets"
                                                 }
                                               }
@@ -303,12 +303,12 @@
                                             "loc": {
                                               "start": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 13,
                                                 "program": "nullable_union_array.ets"
                                               },
                                               "end": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 13,
                                                 "program": "nullable_union_array.ets"
                                               }
                                             }
@@ -316,12 +316,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "nullable_union_array.ets"
                                             },
                                             "end": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "nullable_union_array.ets"
                                             }
                                           }
@@ -331,12 +331,12 @@
                                           "loc": {
                                             "start": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "nullable_union_array.ets"
                                             },
                                             "end": {
                                               "line": 1,
-                                              "column": 3,
+                                              "column": 13,
                                               "program": "nullable_union_array.ets"
                                             }
                                           }
@@ -345,12 +345,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 7,
                                           "program": "nullable_union_array.ets"
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "nullable_union_array.ets"
                                         }
                                       }
@@ -359,12 +359,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 6,
                                       "program": "nullable_union_array.ets"
                                     },
                                     "end": {
                                       "line": 1,
-                                      "column": 3,
+                                      "column": 13,
                                       "program": "nullable_union_array.ets"
                                     }
                                   }
@@ -377,19 +377,19 @@
                                   },
                                   "end": {
                                     "line": 1,
-                                    "column": 3,
+                                    "column": 13,
                                     "program": "nullable_union_array.ets"
                                   }
                                 }
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 34,
                                   "program": "nullable_union_array.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 36,
                                   "program": "nullable_union_array.ets"
                                 }
@@ -398,12 +398,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "nullable_union_array.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 15,
                                 "program": "nullable_union_array.ets"
                               }
@@ -417,12 +417,12 @@
                                 "value": "Test",
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 40,
                                     "program": "nullable_union_array.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 46,
                                     "program": "nullable_union_array.ets"
                                   }
@@ -433,12 +433,12 @@
                                 "value": 2,
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 48,
                                     "program": "nullable_union_array.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 49,
                                     "program": "nullable_union_array.ets"
                                   }
@@ -449,12 +449,12 @@
                                 "value": 3,
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 51,
                                     "program": "nullable_union_array.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 52,
                                     "program": "nullable_union_array.ets"
                                   }
@@ -465,12 +465,12 @@
                                 "value": null,
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 54,
                                     "program": "nullable_union_array.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 58,
                                     "program": "nullable_union_array.ets"
                                   }
@@ -481,12 +481,12 @@
                                 "value": 5,
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 60,
                                     "program": "nullable_union_array.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 61,
                                     "program": "nullable_union_array.ets"
                                   }
@@ -497,12 +497,12 @@
                                 "value": 10,
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 63,
                                     "program": "nullable_union_array.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 65,
                                     "program": "nullable_union_array.ets"
                                   }
@@ -513,12 +513,12 @@
                                 "value": null,
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 67,
                                     "program": "nullable_union_array.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 71,
                                     "program": "nullable_union_array.ets"
                                   }
@@ -527,12 +527,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 39,
                                 "program": "nullable_union_array.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 72,
                                 "program": "nullable_union_array.ets"
                               }
@@ -540,12 +540,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "nullable_union_array.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 72,
                               "program": "nullable_union_array.ets"
                             }
@@ -555,12 +555,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "nullable_union_array.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 73,
                           "program": "nullable_union_array.ets"
                         }
@@ -569,12 +569,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "nullable_union_array.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 2,
                       "program": "nullable_union_array.ets"
                     }
@@ -582,12 +582,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "nullable_union_array.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 2,
                     "program": "nullable_union_array.ets"
                   }
@@ -595,12 +595,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "nullable_union_array.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 2,
                   "program": "nullable_union_array.ets"
                 }
@@ -610,12 +610,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "nullable_union_array.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 2,
                 "program": "nullable_union_array.ets"
               }
@@ -656,7 +656,7 @@
       "program": "nullable_union_array.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "nullable_union_array.ets"
     }

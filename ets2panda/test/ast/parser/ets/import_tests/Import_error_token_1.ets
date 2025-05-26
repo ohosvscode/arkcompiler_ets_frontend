@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,8 +19,8 @@ function main():void{
     console.log("not hehe")
 }
 
-/* @@? 15:10 Error SyntaxError: Expected 'as', got 'number literal'. */
-/* @@? 15:10 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 15:16 Error SyntaxError: Unexpected token, expected 'from'. */
-/* @@? 15:21 Error SyntaxError: Unexpected token, expected string literal. */
-/* @@? 15:26 Error SyntaxError: Unexpected token 'import_tests/packages'. */
+/* @@? 16:10 Error SyntaxError: Expected 'as', got 'number literal'. */
+/* @@? 16:10 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 16:16 Error SyntaxError: Unexpected token, expected 'from'. */
+/* @@? 16:21 Error SyntaxError: Unexpected token, expected string literal. */
+/* @@? 16:26 Error SyntaxError: Unexpected token 'import_tests/packages'. */

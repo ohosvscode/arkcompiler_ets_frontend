@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@ let x: (i: int, a: A) => number;
 x = (i: int, t: /* @@ label */this): number => { return 2.0; };
 
 /* @@@ label Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions.  */
-/* @@? 19:5 Error TypeError: Type '(i: int, t: ETSGLOBAL) => double' cannot be assigned to type '(p1: Int, p2: A) => Double' */
+/* @@? 20:5 Error TypeError: Type '(i: int, t: ETSGLOBAL) => double' cannot be assigned to type '(p1: Int, p2: A) => Double' */

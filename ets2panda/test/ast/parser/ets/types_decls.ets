@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -57,8 +58,8 @@ let non_prim_c: Char = c'b';
 function v(): void {}
 
 /* @@@ label Error TypeError: Variable 'prim_b' has already been declared.  */
-/* @@? 45:27 Error TypeError: Cannot find type 'bool'. */
-/* @@? 45:34 Error TypeError: Type 'boolean' cannot be assigned to type 'byte' */
-/* @@? 46:5 Error TypeError: Variable 'non_prim_b' has already been declared. */
-/* @@? 46:17 Error TypeError: Cannot find type 'Bool'. */
-/* @@? 46:24 Error TypeError: Type 'boolean' cannot be assigned to type 'Byte' */
+/* @@? 46:27 Error TypeError: Cannot find type 'bool'. */
+/* @@? 46:34 Error TypeError: Type 'boolean' cannot be assigned to type 'byte' */
+/* @@? 47:5 Error TypeError: Variable 'non_prim_b' has already been declared. */
+/* @@? 47:17 Error TypeError: Cannot find type 'Bool'. */
+/* @@? 47:24 Error TypeError: Type 'boolean' cannot be assigned to type 'Byte' */

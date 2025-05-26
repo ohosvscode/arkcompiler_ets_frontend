@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ function main() {
     foo(2,3);
 }
 
-/* @@? 17:25 Error TypeError: Expected initializer for parameter b.  */
+/* @@? 18:25 Error TypeError: Expected initializer for parameter b.  */
 /* @@? 1:1 Error SyntaxError: Required parameter follows default parameter(s). */

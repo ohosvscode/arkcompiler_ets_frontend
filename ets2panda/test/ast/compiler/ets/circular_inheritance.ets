@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,5 +27,5 @@ class cls implements I1 {
     foo2():void {}
 }
 
-/* @@? 16:11 Error TypeError: Cyclic inheritance involving I1.   */
+/* @@? 17:11 Error TypeError: Cyclic inheritance involving I1.   */
 

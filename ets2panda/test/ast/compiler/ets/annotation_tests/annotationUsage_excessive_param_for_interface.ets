@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,6 +27,6 @@ interface itf {
     x : int
 }
 
-/* @@? 21:2 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
-/* @@? 23:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
-/* @@? 25:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
+/* @@? 22:2 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
+/* @@? 24:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
+/* @@? 26:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,8 +18,8 @@
     class A{}
 }
 
-/* @@? 17:5 Error SyntaxError: Identifier expected, got 'class'. */
-/* @@? 17:12 Error SyntaxError: Missing type annotation for property 'A'. */
-/* @@? 17:12 Error SyntaxError: Identifier expected, got '{'. */
-/* @@? 17:13 Error SyntaxError: Identifier expected, got '}'. */
-/* @@? 18:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 18:5 Error SyntaxError: Identifier expected, got 'class'. */
+/* @@? 18:12 Error SyntaxError: Missing type annotation for property 'A'. */
+/* @@? 18:12 Error SyntaxError: Identifier expected, got '{'. */
+/* @@? 18:13 Error SyntaxError: Identifier expected, got '}'. */
+/* @@? 19:1 Error SyntaxError: Unexpected token '}'. */

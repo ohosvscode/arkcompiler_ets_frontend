@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda-type-inference-overloaded-2.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "lambda-type-inference-overloaded-2.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     }
@@ -191,12 +191,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 30,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 34,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             }
@@ -204,12 +204,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 24,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 34,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           }
@@ -218,12 +218,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 14,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 34,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         }
@@ -231,12 +231,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 14,
                         "program": "lambda-type-inference-overloaded-2.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 34,
                         "program": "lambda-type-inference-overloaded-2.ets"
                       }
@@ -251,12 +251,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 39,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 42,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           }
@@ -265,12 +265,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 36,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 42,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         }
@@ -278,12 +278,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 36,
                         "program": "lambda-type-inference-overloaded-2.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 42,
                         "program": "lambda-type-inference-overloaded-2.ets"
                       }
@@ -294,12 +294,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 45,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 49,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     }
@@ -310,12 +310,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 50,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 2,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     }
@@ -323,12 +323,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "lambda-type-inference-overloaded-2.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 2,
                     "program": "lambda-type-inference-overloaded-2.ets"
                   }
@@ -336,12 +336,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda-type-inference-overloaded-2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 2,
                   "program": "lambda-type-inference-overloaded-2.ets"
                 }
@@ -356,12 +356,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 13,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     }
@@ -382,12 +382,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 10,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 13,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         }
@@ -414,12 +414,12 @@
                                     "type": "ETSPrimitiveType",
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 28,
                                         "program": "lambda-type-inference-overloaded-2.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 31,
                                         "program": "lambda-type-inference-overloaded-2.ets"
                                       }
@@ -428,12 +428,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 25,
                                       "program": "lambda-type-inference-overloaded-2.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 31,
                                       "program": "lambda-type-inference-overloaded-2.ets"
                                     }
@@ -441,12 +441,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 25,
                                     "program": "lambda-type-inference-overloaded-2.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 31,
                                     "program": "lambda-type-inference-overloaded-2.ets"
                                   }
@@ -457,12 +457,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 36,
                                   "program": "lambda-type-inference-overloaded-2.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 43,
                                   "program": "lambda-type-inference-overloaded-2.ets"
                                 }
@@ -470,12 +470,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 24,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 43,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               }
@@ -484,12 +484,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 14,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 43,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             }
@@ -497,12 +497,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 14,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 43,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           }
@@ -517,12 +517,12 @@
                             "type": "ETSPrimitiveType",
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 48,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 55,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               }
@@ -531,12 +531,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 45,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 55,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             }
@@ -544,12 +544,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 45,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 55,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           }
@@ -560,12 +560,12 @@
                       "type": "ETSPrimitiveType",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 58,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 62,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         }
@@ -576,12 +576,12 @@
                       "statements": [],
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 63,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 2,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         }
@@ -589,12 +589,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 19,
+                        "line": 20,
                         "column": 10,
                         "program": "lambda-type-inference-overloaded-2.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 2,
                         "program": "lambda-type-inference-overloaded-2.ets"
                       }
@@ -602,12 +602,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     }
@@ -617,12 +617,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 1,
                     "program": "lambda-type-inference-overloaded-2.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "lambda-type-inference-overloaded-2.ets"
                   }
@@ -632,12 +632,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "lambda-type-inference-overloaded-2.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 2,
                 "program": "lambda-type-inference-overloaded-2.ets"
               }
@@ -651,12 +651,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "lambda-type-inference-overloaded-2.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 14,
                   "program": "lambda-type-inference-overloaded-2.ets"
                 }
@@ -677,12 +677,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 14,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     }
@@ -696,12 +696,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 18,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 22,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     }
@@ -720,12 +720,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 5,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 8,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             }
@@ -746,12 +746,12 @@
                                 "statements": [],
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 15,
                                     "program": "lambda-type-inference-overloaded-2.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 17,
                                     "program": "lambda-type-inference-overloaded-2.ets"
                                   }
@@ -759,12 +759,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 9,
                                   "program": "lambda-type-inference-overloaded-2.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 17,
                                   "program": "lambda-type-inference-overloaded-2.ets"
                                 }
@@ -772,12 +772,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 17,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               }
@@ -788,12 +788,12 @@
                             "value": 0,
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 19,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 20,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               }
@@ -803,12 +803,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 5,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 21,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           }
@@ -816,12 +816,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 22,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         }
@@ -837,12 +837,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 5,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 8,
                               "program": "lambda-type-inference-overloaded-2.ets"
                             }
@@ -866,12 +866,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 10,
                                         "program": "lambda-type-inference-overloaded-2.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 11,
                                         "program": "lambda-type-inference-overloaded-2.ets"
                                       }
@@ -879,12 +879,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 10,
                                       "program": "lambda-type-inference-overloaded-2.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 11,
                                       "program": "lambda-type-inference-overloaded-2.ets"
                                     }
@@ -901,12 +901,12 @@
                                       "value": false,
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 25,
                                           "program": "lambda-type-inference-overloaded-2.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 30,
                                           "program": "lambda-type-inference-overloaded-2.ets"
                                         }
@@ -914,12 +914,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 18,
                                         "program": "lambda-type-inference-overloaded-2.ets"
                                       },
                                       "end": {
-                                        "line": 24,
+                                        "line": 25,
                                         "column": 30,
                                         "program": "lambda-type-inference-overloaded-2.ets"
                                       }
@@ -928,12 +928,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 16,
                                     "program": "lambda-type-inference-overloaded-2.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 32,
                                     "program": "lambda-type-inference-overloaded-2.ets"
                                   }
@@ -941,12 +941,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 9,
                                   "program": "lambda-type-inference-overloaded-2.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 32,
                                   "program": "lambda-type-inference-overloaded-2.ets"
                                 }
@@ -954,12 +954,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 32,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               }
@@ -970,12 +970,12 @@
                             "value": false,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 34,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 39,
                                 "program": "lambda-type-inference-overloaded-2.ets"
                               }
@@ -985,12 +985,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 5,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 40,
                             "program": "lambda-type-inference-overloaded-2.ets"
                           }
@@ -998,12 +998,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 41,
                           "program": "lambda-type-inference-overloaded-2.ets"
                         }
@@ -1012,12 +1012,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 23,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 2,
                       "program": "lambda-type-inference-overloaded-2.ets"
                     }
@@ -1025,12 +1025,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "lambda-type-inference-overloaded-2.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 2,
                     "program": "lambda-type-inference-overloaded-2.ets"
                   }
@@ -1038,12 +1038,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "lambda-type-inference-overloaded-2.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 2,
                   "program": "lambda-type-inference-overloaded-2.ets"
                 }
@@ -1053,12 +1053,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "lambda-type-inference-overloaded-2.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 2,
                 "program": "lambda-type-inference-overloaded-2.ets"
               }
@@ -1099,7 +1099,7 @@
       "program": "lambda-type-inference-overloaded-2.ets"
     },
     "end": {
-      "line": 26,
+      "line": 27,
       "column": 1,
       "program": "lambda-type-inference-overloaded-2.ets"
     }

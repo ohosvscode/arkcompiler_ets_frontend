@@ -10,11 +10,11 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 15
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 27
             }
           }
@@ -30,11 +30,11 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 13
                 }
               }
@@ -44,11 +44,11 @@
               "value": 5,
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 21
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 22
                 }
               }
@@ -63,11 +63,11 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 15
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 18
                 }
               }
@@ -76,11 +76,11 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 12
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 22
               }
             }
@@ -169,11 +169,11 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 2
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 2
               }
             }
@@ -181,22 +181,22 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 28
           },
           "end": {
-            "line": 18,
+            "line": 19,
             "column": 2
           }
         }
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 8
         },
         "end": {
-          "line": 18,
+          "line": 19,
           "column": 2
         }
       }
@@ -346,7 +346,7 @@
       "column": 1
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1
     }
   }

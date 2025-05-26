@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,4 +38,4 @@ const router:RouterT = {
 
 
 
-/* @@? 32:5 Error TypeError: Method 'back' cannot be used as a key of object literal. */
+/* @@? 33:5 Error TypeError: Method 'back' cannot be used as a key of object literal. */

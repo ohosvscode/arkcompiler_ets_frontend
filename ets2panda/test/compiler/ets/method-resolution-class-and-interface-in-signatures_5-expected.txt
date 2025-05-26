@@ -8,12 +8,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 13,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 15,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           }
@@ -25,12 +25,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 12,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           }
@@ -39,12 +39,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 10,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         }
@@ -57,12 +57,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 13,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 15,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           }
@@ -74,12 +74,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 11,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 12,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           }
@@ -88,12 +88,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 1,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 6,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         }
@@ -108,12 +108,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 19,
+              "line": 20,
               "column": 7,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             },
             "end": {
-              "line": 19,
+              "line": 20,
               "column": 8,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             }
@@ -130,12 +130,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -155,12 +155,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -175,12 +175,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -188,12 +188,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 10,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 10,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -201,12 +201,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 10,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -230,12 +230,12 @@
         ],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 9,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 6,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           }
@@ -243,12 +243,12 @@
       },
       "loc": {
         "start": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 6,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         }
@@ -263,12 +263,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 7,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 8,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             }
@@ -284,12 +284,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 17,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 18,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -297,12 +297,12 @@
             },
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 17,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 29,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
@@ -310,12 +310,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 17,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 29,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             }
@@ -334,12 +334,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 30,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 31,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -347,12 +347,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 30,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 32,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -360,12 +360,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 30,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 32,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -373,12 +373,12 @@
             },
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 30,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 32,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
@@ -396,12 +396,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 33,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 34,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -409,12 +409,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 33,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 36,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -422,12 +422,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 33,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 36,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -435,12 +435,12 @@
             },
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 33,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 36,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
@@ -456,12 +456,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 36,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 36,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -481,12 +481,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 36,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 36,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -501,12 +501,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 36,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 36,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -514,12 +514,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 36,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 36,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -527,12 +527,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 36,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 36,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -556,12 +556,12 @@
         ],
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 35,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
-            "line": 21,
+            "line": 22,
             "column": 6,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           }
@@ -569,12 +569,12 @@
       },
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 6,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         }
@@ -589,12 +589,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 21,
+              "line": 22,
               "column": 7,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             },
             "end": {
-              "line": 21,
+              "line": 22,
               "column": 8,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             }
@@ -610,12 +610,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 17,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 18,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -623,12 +623,12 @@
             },
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 17,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 20,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
@@ -636,12 +636,12 @@
           },
           "loc": {
             "start": {
-              "line": 21,
+              "line": 22,
               "column": 17,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             },
             "end": {
-              "line": 21,
+              "line": 22,
               "column": 20,
               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
             }
@@ -657,12 +657,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 20,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 20,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -682,12 +682,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 20,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 20,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -702,12 +702,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 20,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 20,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -715,12 +715,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 20,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 20,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -728,12 +728,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 20,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 20,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -757,12 +757,12 @@
         ],
         "loc": {
           "start": {
-            "line": 21,
+            "line": 22,
             "column": 19,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           },
           "end": {
-            "line": 23,
+            "line": 24,
             "column": 9,
             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
           }
@@ -770,12 +770,12 @@
       },
       "loc": {
         "start": {
-          "line": 21,
+          "line": 22,
           "column": 1,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         },
         "end": {
-          "line": 23,
+          "line": 24,
           "column": 9,
           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
         }
@@ -918,12 +918,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 13,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -944,12 +944,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 13,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -974,12 +974,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 17,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 18,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -987,12 +987,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 17,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 19,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1000,12 +1000,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 17,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 19,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -1014,12 +1014,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 14,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 19,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1027,12 +1027,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 14,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       },
                       "end": {
-                        "line": 23,
+                        "line": 24,
                         "column": 19,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       }
@@ -1049,12 +1049,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 21,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 27,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1062,12 +1062,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 21,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       },
                       "end": {
-                        "line": 23,
+                        "line": 24,
                         "column": 29,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       }
@@ -1075,12 +1075,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 21,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 29,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -1096,12 +1096,12 @@
                         "value": "I",
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 12,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 15,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -1109,12 +1109,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 16,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1123,12 +1123,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 28,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 2,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -1136,12 +1136,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 10,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 2,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -1149,12 +1149,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 2,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -1169,12 +1169,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 13,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -1195,12 +1195,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 10,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 13,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1225,12 +1225,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 17,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   },
                                   "end": {
-                                    "line": 26,
+                                    "line": 27,
                                     "column": 18,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   }
@@ -1238,12 +1238,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 17,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 19,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 }
@@ -1251,12 +1251,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 17,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 19,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -1265,12 +1265,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 14,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 19,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1278,12 +1278,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 26,
+                            "line": 27,
                             "column": 14,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 19,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -1300,12 +1300,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 21,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 27,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1313,12 +1313,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 26,
+                            "line": 27,
                             "column": 21,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 29,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -1326,12 +1326,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 21,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 29,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1347,12 +1347,12 @@
                             "value": "J",
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 12,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 15,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -1360,12 +1360,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 5,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 16,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1374,12 +1374,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 28,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 28,
+                          "line": 29,
                           "column": 2,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1387,12 +1387,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 26,
+                        "line": 27,
                         "column": 10,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       },
                       "end": {
-                        "line": 28,
+                        "line": 29,
                         "column": 2,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       }
@@ -1400,12 +1400,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 2,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -1415,12 +1415,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 26,
+                    "line": 27,
                     "column": 1,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 2,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -1434,12 +1434,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 13,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -1460,12 +1460,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 10,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 13,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1490,12 +1490,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 17,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   },
                                   "end": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 18,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   }
@@ -1503,12 +1503,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 17,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 19,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 }
@@ -1516,12 +1516,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 17,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 19,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -1530,12 +1530,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 14,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 19,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1543,12 +1543,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 29,
+                            "line": 30,
                             "column": 14,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 29,
+                            "line": 30,
                             "column": 19,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -1565,12 +1565,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 21,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 27,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1578,12 +1578,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 29,
+                            "line": 30,
                             "column": 21,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 29,
+                            "line": 30,
                             "column": 29,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -1591,12 +1591,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 21,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 29,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1612,12 +1612,12 @@
                             "value": "A",
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 12,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 15,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -1625,12 +1625,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 5,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 16,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1639,12 +1639,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 28,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 31,
+                          "line": 32,
                           "column": 2,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1652,12 +1652,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 29,
+                        "line": 30,
                         "column": 10,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       },
                       "end": {
-                        "line": 31,
+                        "line": 32,
                         "column": 2,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       }
@@ -1665,12 +1665,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 2,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -1680,12 +1680,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 29,
+                    "line": 30,
                     "column": 1,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 2,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -1699,12 +1699,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 32,
+                      "line": 33,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 32,
+                      "line": 33,
                       "column": 13,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -1725,12 +1725,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 32,
+                          "line": 33,
                           "column": 10,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 13,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1755,12 +1755,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 17,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   },
                                   "end": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 18,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   }
@@ -1768,12 +1768,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 17,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 },
                                 "end": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 19,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 }
@@ -1781,12 +1781,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 17,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 19,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -1795,12 +1795,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 32,
+                              "line": 33,
                               "column": 14,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 32,
+                              "line": 33,
                               "column": 19,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1808,12 +1808,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 32,
+                            "line": 33,
                             "column": 14,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 32,
+                            "line": 33,
                             "column": 19,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -1830,12 +1830,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 32,
+                              "line": 33,
                               "column": 21,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 32,
+                              "line": 33,
                               "column": 27,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1843,12 +1843,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 32,
+                            "line": 33,
                             "column": 21,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 32,
+                            "line": 33,
                             "column": 29,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -1856,12 +1856,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 32,
+                          "line": 33,
                           "column": 21,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 29,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1877,12 +1877,12 @@
                             "value": "B",
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 12,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 15,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -1890,12 +1890,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 5,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 16,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -1904,12 +1904,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 32,
+                          "line": 33,
                           "column": 28,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 34,
+                          "line": 35,
                           "column": 2,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -1917,12 +1917,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 32,
+                        "line": 33,
                         "column": 10,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       },
                       "end": {
-                        "line": 34,
+                        "line": 35,
                         "column": 2,
                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                       }
@@ -1930,12 +1930,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 32,
+                      "line": 33,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 2,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -1945,12 +1945,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 32,
+                    "line": 33,
                     "column": 1,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 2,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -1960,12 +1960,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 1,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 2,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
@@ -1979,12 +1979,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 10,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 36,
+                  "line": 37,
                   "column": 14,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -2005,12 +2005,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 36,
+                      "line": 37,
                       "column": 10,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 36,
+                      "line": 37,
                       "column": 14,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -2024,12 +2024,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 36,
+                      "line": 37,
                       "column": 18,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 36,
+                      "line": 37,
                       "column": 21,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -2056,12 +2056,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 37,
+                                      "line": 38,
                                       "column": 13,
                                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                     },
                                     "end": {
-                                      "line": 37,
+                                      "line": 38,
                                       "column": 19,
                                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                     }
@@ -2069,12 +2069,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 37,
+                                    "line": 38,
                                     "column": 13,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   },
                                   "end": {
-                                    "line": 37,
+                                    "line": 38,
                                     "column": 21,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   }
@@ -2082,12 +2082,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 37,
+                                  "line": 38,
                                   "column": 13,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 },
                                 "end": {
-                                  "line": 37,
+                                  "line": 38,
                                   "column": 21,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 }
@@ -2096,12 +2096,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 9,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 10,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -2115,12 +2115,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 37,
+                                  "line": 38,
                                   "column": 22,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 },
                                 "end": {
-                                  "line": 37,
+                                  "line": 38,
                                   "column": 25,
                                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                 }
@@ -2139,12 +2139,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 37,
+                                          "line": 38,
                                           "column": 30,
                                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                         },
                                         "end": {
-                                          "line": 37,
+                                          "line": 38,
                                           "column": 31,
                                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                         }
@@ -2152,12 +2152,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 37,
+                                        "line": 38,
                                         "column": 30,
                                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                       },
                                       "end": {
-                                        "line": 37,
+                                        "line": 38,
                                         "column": 32,
                                         "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                       }
@@ -2165,12 +2165,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 37,
+                                      "line": 38,
                                       "column": 30,
                                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                     },
                                     "end": {
-                                      "line": 37,
+                                      "line": 38,
                                       "column": 32,
                                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                     }
@@ -2179,12 +2179,12 @@
                                 "arguments": [],
                                 "loc": {
                                   "start": {
-                                    "line": 37,
+                                    "line": 38,
                                     "column": 26,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   },
                                   "end": {
-                                    "line": 37,
+                                    "line": 38,
                                     "column": 34,
                                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                                   }
@@ -2194,12 +2194,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 22,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               },
                               "end": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 34,
                                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                               }
@@ -2207,12 +2207,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 37,
+                              "line": 38,
                               "column": 9,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             },
                             "end": {
-                              "line": 37,
+                              "line": 38,
                               "column": 34,
                               "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                             }
@@ -2222,12 +2222,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 37,
+                          "line": 38,
                           "column": 5,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 37,
+                          "line": 38,
                           "column": 35,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -2240,12 +2240,12 @@
                         "value": 0,
                         "loc": {
                           "start": {
-                            "line": 38,
+                            "line": 39,
                             "column": 12,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           },
                           "end": {
-                            "line": 38,
+                            "line": 39,
                             "column": 13,
                             "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                           }
@@ -2253,12 +2253,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 38,
+                          "line": 39,
                           "column": 5,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         },
                         "end": {
-                          "line": 38,
+                          "line": 39,
                           "column": 14,
                           "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                         }
@@ -2267,12 +2267,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 36,
+                      "line": 37,
                       "column": 22,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 2,
                       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                     }
@@ -2280,12 +2280,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 36,
+                    "line": 37,
                     "column": 10,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   },
                   "end": {
-                    "line": 39,
+                    "line": 40,
                     "column": 2,
                     "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                   }
@@ -2293,12 +2293,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 36,
+                  "line": 37,
                   "column": 10,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 2,
                   "program": "method-resolution-class-and-interface-in-signatures_5.ets"
                 }
@@ -2308,12 +2308,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 36,
+                "line": 37,
                 "column": 1,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               },
               "end": {
-                "line": 39,
+                "line": 40,
                 "column": 2,
                 "program": "method-resolution-class-and-interface-in-signatures_5.ets"
               }
@@ -2354,7 +2354,7 @@
       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
     },
     "end": {
-      "line": 41,
+      "line": 42,
       "column": 1,
       "program": "method-resolution-class-and-interface-in-signatures_5.ets"
     }

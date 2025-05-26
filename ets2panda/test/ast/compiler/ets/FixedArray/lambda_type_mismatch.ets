@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,6 +20,6 @@ let fob:(...args:FixedArray<number>)=>number = (...args:FixedArray<number>) =>{}
 
 let foc:(c:string, ...args:FixedArray<number>)=>string = (c:number, ...args:FixedArray<string>):string=>{}
 
-/* @@? 16:56 Error TypeError: Type '(c: Double, ...args: FixedArray<double>) => void' cannot be assigned to type '(c: String, ...args: FixedArray<double>) => void' */
-/* @@? 18:48 Error TypeError: Type '(...args: FixedArray<double>) => void' cannot be assigned to type '(...args: FixedArray<double>) => Double' */
-/* @@? 20:58 Error TypeError: Type '(c: Double, ...args: FixedArray<String>) => String' cannot be assigned to type '(c: String, ...args: FixedArray<double>) => String' */
+/* @@? 17:56 Error TypeError: Type '(c: Double, ...args: FixedArray<double>) => void' cannot be assigned to type '(c: String, ...args: FixedArray<double>) => void' */
+/* @@? 19:48 Error TypeError: Type '(...args: FixedArray<double>) => void' cannot be assigned to type '(...args: FixedArray<double>) => Double' */
+/* @@? 21:58 Error TypeError: Type '(c: Double, ...args: FixedArray<String>) => String' cannot be assigned to type '(c: String, ...args: FixedArray<double>) => String' */

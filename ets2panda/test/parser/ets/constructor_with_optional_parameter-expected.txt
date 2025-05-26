@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "constructor_with_optional_parameter.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 13,
               "program": "constructor_with_optional_parameter.ets"
             }
@@ -32,12 +32,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 14,
                     "program": "constructor_with_optional_parameter.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 15,
                     "program": "constructor_with_optional_parameter.ets"
                   }
@@ -45,12 +45,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "constructor_with_optional_parameter.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 16,
                   "program": "constructor_with_optional_parameter.ets"
                 }
@@ -59,12 +59,12 @@
           ],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 13,
               "program": "constructor_with_optional_parameter.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 16,
               "program": "constructor_with_optional_parameter.ets"
             }
@@ -140,12 +140,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 24,
                                     "program": "constructor_with_optional_parameter.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 30,
                                     "program": "constructor_with_optional_parameter.ets"
                                   }
@@ -164,12 +164,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 31,
                                             "program": "constructor_with_optional_parameter.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 32,
                                             "program": "constructor_with_optional_parameter.ets"
                                           }
@@ -177,12 +177,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 31,
                                           "program": "constructor_with_optional_parameter.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 33,
                                           "program": "constructor_with_optional_parameter.ets"
                                         }
@@ -190,12 +190,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 31,
                                         "program": "constructor_with_optional_parameter.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 33,
                                         "program": "constructor_with_optional_parameter.ets"
                                       }
@@ -204,12 +204,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 30,
                                     "program": "constructor_with_optional_parameter.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 33,
                                     "program": "constructor_with_optional_parameter.ets"
                                   }
@@ -217,12 +217,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 24,
                                   "program": "constructor_with_optional_parameter.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 34,
                                   "program": "constructor_with_optional_parameter.ets"
                                 }
@@ -230,12 +230,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 24,
                                 "program": "constructor_with_optional_parameter.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 34,
                                 "program": "constructor_with_optional_parameter.ets"
                               }
@@ -273,12 +273,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 17,
                           "program": "constructor_with_optional_parameter.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 34,
                           "program": "constructor_with_optional_parameter.ets"
                         }
@@ -286,12 +286,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 17,
                         "program": "constructor_with_optional_parameter.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 34,
                         "program": "constructor_with_optional_parameter.ets"
                       }
@@ -303,12 +303,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 35,
                       "program": "constructor_with_optional_parameter.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 37,
                       "program": "constructor_with_optional_parameter.ets"
                     }
@@ -316,12 +316,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 16,
                     "program": "constructor_with_optional_parameter.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 37,
                     "program": "constructor_with_optional_parameter.ets"
                   }
@@ -329,12 +329,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 16,
                   "program": "constructor_with_optional_parameter.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 37,
                   "program": "constructor_with_optional_parameter.ets"
                 }
@@ -433,12 +433,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 5,
                                 "program": "constructor_with_optional_parameter.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 37,
                                 "program": "constructor_with_optional_parameter.ets"
                               }
@@ -473,12 +473,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 5,
                         "program": "constructor_with_optional_parameter.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 5,
                         "program": "constructor_with_optional_parameter.ets"
                       }
@@ -501,7 +501,7 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 5,
                     "program": "constructor_with_optional_parameter.ets"
                   },
@@ -516,12 +516,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "constructor_with_optional_parameter.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 37,
                 "program": "constructor_with_optional_parameter.ets"
               }
@@ -530,12 +530,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 17,
             "program": "constructor_with_optional_parameter.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 9,
             "program": "constructor_with_optional_parameter.ets"
           }
@@ -543,12 +543,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "constructor_with_optional_parameter.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 9,
           "program": "constructor_with_optional_parameter.ets"
         }
@@ -691,12 +691,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "constructor_with_optional_parameter.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 14,
                   "program": "constructor_with_optional_parameter.ets"
                 }
@@ -717,12 +717,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "constructor_with_optional_parameter.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 14,
                       "program": "constructor_with_optional_parameter.ets"
                     }
@@ -736,12 +736,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 18,
                       "program": "constructor_with_optional_parameter.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 22,
                       "program": "constructor_with_optional_parameter.ets"
                     }
@@ -752,12 +752,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 23,
                       "program": "constructor_with_optional_parameter.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 25,
                       "program": "constructor_with_optional_parameter.ets"
                     }
@@ -765,12 +765,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "constructor_with_optional_parameter.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 25,
                     "program": "constructor_with_optional_parameter.ets"
                   }
@@ -778,12 +778,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "constructor_with_optional_parameter.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 25,
                   "program": "constructor_with_optional_parameter.ets"
                 }
@@ -793,12 +793,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 1,
                 "program": "constructor_with_optional_parameter.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 25,
                 "program": "constructor_with_optional_parameter.ets"
               }
@@ -839,7 +839,7 @@
       "program": "constructor_with_optional_parameter.ets"
     },
     "end": {
-      "line": 21,
+      "line": 22,
       "column": 1,
       "program": "constructor_with_optional_parameter.ets"
     }

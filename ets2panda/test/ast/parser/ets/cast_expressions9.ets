@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@ function main(): void {
   let long_a: long[][] = int_a as long[][];
 }
 
-/* @@? 19:26 Error TypeError: Cannot cast type 'Array<Array<Int>>' to 'Array<Array<Long>>' */
+/* @@? 20:26 Error TypeError: Cannot cast type 'Array<Array<Int>>' to 'Array<Array<Long>>' */

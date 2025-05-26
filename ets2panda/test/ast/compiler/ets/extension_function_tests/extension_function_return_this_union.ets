@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024 -2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ function f1(this : B): /* @@ label*/this | A {
     return this;
 }
 /* @@@ label Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 19:37 Error TypeError: A 'this' cannot be used as a part of union type. */
-/* @@? 20:12 Error TypeError: Type 'B' is not compatible with the enclosing method's return type 'ETSGLOBAL|A' */
+/* @@? 20:37 Error TypeError: A 'this' cannot be used as a part of union type. */
+/* @@? 21:12 Error TypeError: Type 'B' is not compatible with the enclosing method's return type 'ETSGLOBAL|A' */

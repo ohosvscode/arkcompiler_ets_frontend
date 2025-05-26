@@ -1,3 +1,4 @@
+"use static"
  /*
   * Copyright (c) 2025 Huawei Device Co., Ltd.
   * Licensed under the Apache License, Version 2.0 (the "License");
@@ -31,9 +32,9 @@
    let recordarrA  = Type.from<Record<Array<string>,Array<string>>>();
    let recordarrT  = Type.from<Record<Array<T>,Array<T>>>();
  }
-  /* @@? 17:20 Error TypeError: No matching call signature */
-  /* @@? 30:19 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-  /* @@? 30:29 Error TypeError: No static $_invoke method and static $_instantiate method in Record. Record() is not allowed. */
-  /* @@? 30:29 Error TypeError: Type 'Record<K,V>' has no call signatures. */
-  /* @@? 31:38 Error TypeError: Type Array<String> is not assignable to constraint type Numeric|String */
-  /* @@? 32:38 Error TypeError: Type Array<T> is not assignable to constraint type Numeric|String */
+  /* @@? 18:20 Error TypeError: No matching call signature */
+  /* @@? 31:19 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+  /* @@? 31:29 Error TypeError: No static $_invoke method and static $_instantiate method in Record. Record() is not allowed. */
+  /* @@? 31:29 Error TypeError: Type 'Record<K,V>' has no call signatures. */
+  /* @@? 32:38 Error TypeError: Type Array<String> is not assignable to constraint type Numeric|String */
+  /* @@? 33:38 Error TypeError: Type Array<T> is not assignable to constraint type Numeric|String */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,15 +18,15 @@ function foo(...^number: FixedArray<int>): int {
     return number[0]
 }
 
-/* @@? 16:10 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 16:17 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 16:18 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 16:18 Error SyntaxError: Rest parameter must be the last formal parameter. */
-/* @@? 16:41 Error SyntaxError: Unexpected token ')'. */
-/* @@? 16:42 Error SyntaxError: Unexpected token ':'. */
-/* @@? 16:44 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 16:48 Error SyntaxError: Unexpected token '{'. */
-/* @@? 17:5 Error SyntaxError: return keyword should be used in function body. */
-/* @@? 17:12 Error TypeError: Type name 'number' used in the wrong context */
-/* @@? 17:12 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 17:12 Error TypeError: All return statements in the function should be empty or have a value. */
+/* @@? 17:10 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 17:17 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 17:18 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:18 Error SyntaxError: Rest parameter must be the last formal parameter. */
+/* @@? 17:41 Error SyntaxError: Unexpected token ')'. */
+/* @@? 17:42 Error SyntaxError: Unexpected token ':'. */
+/* @@? 17:44 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 17:48 Error SyntaxError: Unexpected token '{'. */
+/* @@? 18:5 Error SyntaxError: return keyword should be used in function body. */
+/* @@? 18:12 Error TypeError: Type name 'number' used in the wrong context */
+/* @@? 18:12 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 18:12 Error TypeError: All return statements in the function should be empty or have a value. */

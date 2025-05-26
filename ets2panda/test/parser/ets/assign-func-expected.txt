@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "assign-func.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 10,
               "program": "assign-func.ets"
             }
@@ -85,12 +85,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 27,
                               "program": "assign-func.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 31,
                               "program": "assign-func.ets"
                             }
@@ -98,12 +98,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 21,
                             "program": "assign-func.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 31,
                             "program": "assign-func.ets"
                           }
@@ -112,12 +112,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 17,
                           "program": "assign-func.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 31,
                           "program": "assign-func.ets"
                         }
@@ -125,12 +125,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 17,
                         "program": "assign-func.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 31,
                         "program": "assign-func.ets"
                       }
@@ -151,12 +151,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 9,
                                 "program": "assign-func.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 13,
                                 "program": "assign-func.ets"
                               }
@@ -168,12 +168,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 14,
                                 "program": "assign-func.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 22,
                                 "program": "assign-func.ets"
                               }
@@ -183,12 +183,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "assign-func.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 22,
                               "program": "assign-func.ets"
                             }
@@ -200,12 +200,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 25,
                               "program": "assign-func.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 27,
                               "program": "assign-func.ets"
                             }
@@ -213,12 +213,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 9,
                             "program": "assign-func.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 27,
                             "program": "assign-func.ets"
                           }
@@ -226,12 +226,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "assign-func.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 28,
                           "program": "assign-func.ets"
                         }
@@ -240,12 +240,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 33,
                       "program": "assign-func.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 6,
                       "program": "assign-func.ets"
                     }
@@ -253,12 +253,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 16,
                     "program": "assign-func.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 6,
                     "program": "assign-func.ets"
                   }
@@ -266,12 +266,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 16,
                   "program": "assign-func.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 6,
                   "program": "assign-func.ets"
                 }
@@ -281,12 +281,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "assign-func.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 6,
                 "program": "assign-func.ets"
               }
@@ -300,12 +300,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 13,
                   "program": "assign-func.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 21,
                   "program": "assign-func.ets"
                 }
@@ -324,12 +324,12 @@
                 "type": "ETSPrimitiveType",
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 29,
                     "program": "assign-func.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 33,
                     "program": "assign-func.ets"
                   }
@@ -337,12 +337,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 23,
                   "program": "assign-func.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 33,
                   "program": "assign-func.ets"
                 }
@@ -352,12 +352,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 13,
                 "program": "assign-func.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 33,
                 "program": "assign-func.ets"
               }
@@ -366,12 +366,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "assign-func.ets"
           },
           "end": {
-            "line": 23,
+            "line": 24,
             "column": 1,
             "program": "assign-func.ets"
           }
@@ -379,12 +379,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "assign-func.ets"
         },
         "end": {
-          "line": 23,
+          "line": 24,
           "column": 1,
           "program": "assign-func.ets"
         }
@@ -660,7 +660,7 @@
       "program": "assign-func.ets"
     },
     "end": {
-      "line": 23,
+      "line": 24,
       "column": 1,
       "program": "assign-func.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,4 +24,4 @@ function foo(a : int, b:int, c:int = 10) : string
     return "aaaa";
 }
 
-/* @@? 21:1 Error TypeError: Function foo is already declared. */
+/* @@? 22:1 Error TypeError: Function foo is already declared. */

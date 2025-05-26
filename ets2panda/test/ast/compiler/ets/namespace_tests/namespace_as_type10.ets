@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ namespace MySpace {
 
 let a = 1 instanceof MySpace
 
-/* @@? 19:22 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
-/* @@? 19:9 Error TypeError: Bad operand type, the types of the operands must be same type.  */
+/* @@? 20:22 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 20:9 Error TypeError: Bad operand type, the types of the operands must be same type.  */

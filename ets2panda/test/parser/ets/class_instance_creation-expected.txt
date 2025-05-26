@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "class_instance_creation.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 30,
               "program": "class_instance_creation.ets"
             }
@@ -82,12 +82,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 21,
                             "program": "class_instance_creation.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 24,
                             "program": "class_instance_creation.ets"
                           }
@@ -96,12 +96,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 17,
                           "program": "class_instance_creation.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 24,
                           "program": "class_instance_creation.ets"
                         }
@@ -109,12 +109,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 17,
                         "program": "class_instance_creation.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 24,
                         "program": "class_instance_creation.ets"
                       }
@@ -126,12 +126,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 26,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 6,
                       "program": "class_instance_creation.ets"
                     }
@@ -139,12 +139,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 16,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 6,
                     "program": "class_instance_creation.ets"
                   }
@@ -152,12 +152,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 16,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 6,
                   "program": "class_instance_creation.ets"
                 }
@@ -218,12 +218,12 @@
                       "statements": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 19,
                           "program": "class_instance_creation.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 6,
                           "program": "class_instance_creation.ets"
                         }
@@ -231,12 +231,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 16,
                         "program": "class_instance_creation.ets"
                       },
                       "end": {
-                        "line": 21,
+                        "line": 22,
                         "column": 6,
                         "program": "class_instance_creation.ets"
                       }
@@ -244,12 +244,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 16,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 6,
                       "program": "class_instance_creation.ets"
                     }
@@ -259,12 +259,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 5,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 6,
                     "program": "class_instance_creation.ets"
                   }
@@ -334,12 +334,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 21,
                                     "program": "class_instance_creation.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 27,
                                     "program": "class_instance_creation.ets"
                                   }
@@ -347,12 +347,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 21,
                                   "program": "class_instance_creation.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 28,
                                   "program": "class_instance_creation.ets"
                                 }
@@ -360,12 +360,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 21,
                                 "program": "class_instance_creation.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 28,
                                 "program": "class_instance_creation.ets"
                               }
@@ -374,12 +374,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 17,
                               "program": "class_instance_creation.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 28,
                               "program": "class_instance_creation.ets"
                             }
@@ -387,12 +387,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 17,
                             "program": "class_instance_creation.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 28,
                             "program": "class_instance_creation.ets"
                           }
@@ -407,12 +407,12 @@
                             "type": "ETSPrimitiveType",
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 33,
                                 "program": "class_instance_creation.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 39,
                                 "program": "class_instance_creation.ets"
                               }
@@ -421,12 +421,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 29,
                               "program": "class_instance_creation.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 39,
                               "program": "class_instance_creation.ets"
                             }
@@ -434,12 +434,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 29,
                             "program": "class_instance_creation.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 39,
                             "program": "class_instance_creation.ets"
                           }
@@ -451,12 +451,12 @@
                       "statements": [],
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 41,
                           "program": "class_instance_creation.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 6,
                           "program": "class_instance_creation.ets"
                         }
@@ -464,12 +464,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 23,
+                        "line": 24,
                         "column": 16,
                         "program": "class_instance_creation.ets"
                       },
                       "end": {
-                        "line": 24,
+                        "line": 25,
                         "column": 6,
                         "program": "class_instance_creation.ets"
                       }
@@ -477,12 +477,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 16,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 6,
                       "program": "class_instance_creation.ets"
                     }
@@ -492,12 +492,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 5,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 6,
                     "program": "class_instance_creation.ets"
                   }
@@ -507,12 +507,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "class_instance_creation.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 6,
                 "program": "class_instance_creation.ets"
               }
@@ -526,12 +526,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 26,
+                  "line": 27,
                   "column": 12,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 17,
                   "program": "class_instance_creation.ets"
                 }
@@ -549,12 +549,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 26,
+                        "line": 27,
                         "column": 50,
                         "program": "class_instance_creation.ets"
                       },
                       "end": {
-                        "line": 26,
+                        "line": 27,
                         "column": 73,
                         "program": "class_instance_creation.ets"
                       }
@@ -562,12 +562,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 50,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 74,
                       "program": "class_instance_creation.ets"
                     }
@@ -575,12 +575,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 26,
+                    "line": 27,
                     "column": 50,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 74,
                     "program": "class_instance_creation.ets"
                   }
@@ -589,12 +589,12 @@
               "arguments": [],
               "loc": {
                 "start": {
-                  "line": 26,
+                  "line": 27,
                   "column": 46,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 76,
                   "program": "class_instance_creation.ets"
                 }
@@ -616,12 +616,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 20,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 43,
                       "program": "class_instance_creation.ets"
                     }
@@ -629,12 +629,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 26,
+                    "line": 27,
                     "column": 20,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 45,
                     "program": "class_instance_creation.ets"
                   }
@@ -642,12 +642,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 26,
+                  "line": 27,
                   "column": 20,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 45,
                   "program": "class_instance_creation.ets"
                 }
@@ -657,12 +657,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 26,
+                "line": 27,
                 "column": 12,
                 "program": "class_instance_creation.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 76,
                 "program": "class_instance_creation.ets"
               }
@@ -676,12 +676,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 28,
                   "column": 12,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 17,
                   "program": "class_instance_creation.ets"
                 }
@@ -699,12 +699,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 27,
+                        "line": 28,
                         "column": 50,
                         "program": "class_instance_creation.ets"
                       },
                       "end": {
-                        "line": 27,
+                        "line": 28,
                         "column": 73,
                         "program": "class_instance_creation.ets"
                       }
@@ -712,12 +712,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 27,
+                      "line": 28,
                       "column": 50,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 27,
+                      "line": 28,
                       "column": 74,
                       "program": "class_instance_creation.ets"
                     }
@@ -725,12 +725,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 27,
+                    "line": 28,
                     "column": 50,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 27,
+                    "line": 28,
                     "column": 74,
                     "program": "class_instance_creation.ets"
                   }
@@ -742,12 +742,12 @@
                   "value": 3,
                   "loc": {
                     "start": {
-                      "line": 27,
+                      "line": 28,
                       "column": 74,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 27,
+                      "line": 28,
                       "column": 75,
                       "program": "class_instance_creation.ets"
                     }
@@ -756,12 +756,12 @@
               ],
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 28,
                   "column": 46,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 77,
                   "program": "class_instance_creation.ets"
                 }
@@ -783,12 +783,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 27,
+                      "line": 28,
                       "column": 20,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 27,
+                      "line": 28,
                       "column": 43,
                       "program": "class_instance_creation.ets"
                     }
@@ -796,12 +796,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 27,
+                    "line": 28,
                     "column": 20,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 27,
+                    "line": 28,
                     "column": 45,
                     "program": "class_instance_creation.ets"
                   }
@@ -809,12 +809,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 27,
+                  "line": 28,
                   "column": 20,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 45,
                   "program": "class_instance_creation.ets"
                 }
@@ -824,12 +824,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 27,
+                "line": 28,
                 "column": 12,
                 "program": "class_instance_creation.ets"
               },
               "end": {
-                "line": 27,
+                "line": 28,
                 "column": 77,
                 "program": "class_instance_creation.ets"
               }
@@ -843,12 +843,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 12,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 17,
                   "program": "class_instance_creation.ets"
                 }
@@ -866,12 +866,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 28,
+                        "line": 29,
                         "column": 50,
                         "program": "class_instance_creation.ets"
                       },
                       "end": {
-                        "line": 28,
+                        "line": 29,
                         "column": 73,
                         "program": "class_instance_creation.ets"
                       }
@@ -879,12 +879,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 50,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 74,
                       "program": "class_instance_creation.ets"
                     }
@@ -892,12 +892,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 28,
+                    "line": 29,
                     "column": 50,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 74,
                     "program": "class_instance_creation.ets"
                   }
@@ -909,12 +909,12 @@
                   "value": "ss",
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 74,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 78,
                       "program": "class_instance_creation.ets"
                     }
@@ -925,12 +925,12 @@
                   "value": 7.8,
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 80,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 83,
                       "program": "class_instance_creation.ets"
                     }
@@ -939,12 +939,12 @@
               ],
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 46,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 85,
                   "program": "class_instance_creation.ets"
                 }
@@ -966,12 +966,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 20,
                       "program": "class_instance_creation.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 43,
                       "program": "class_instance_creation.ets"
                     }
@@ -979,12 +979,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 28,
+                    "line": 29,
                     "column": 20,
                     "program": "class_instance_creation.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 45,
                     "program": "class_instance_creation.ets"
                   }
@@ -992,12 +992,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 20,
                   "program": "class_instance_creation.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 45,
                   "program": "class_instance_creation.ets"
                 }
@@ -1007,12 +1007,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 28,
+                "line": 29,
                 "column": 12,
                 "program": "class_instance_creation.ets"
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 85,
                 "program": "class_instance_creation.ets"
               }
@@ -1021,12 +1021,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 32,
             "program": "class_instance_creation.ets"
           },
           "end": {
-            "line": 30,
+            "line": 31,
             "column": 1,
             "program": "class_instance_creation.ets"
           }
@@ -1034,12 +1034,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "class_instance_creation.ets"
         },
         "end": {
-          "line": 30,
+          "line": 31,
           "column": 1,
           "program": "class_instance_creation.ets"
         }
@@ -1315,7 +1315,7 @@
       "program": "class_instance_creation.ets"
     },
     "end": {
-      "line": 30,
+      "line": 31,
       "column": 1,
       "program": "class_instance_creation.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@ let c: number
 
 console.log(a, b, c)
 
-/* @@? 20:16 Error TypeError: Variable 'b' is used before being assigned.  */
+/* @@? 21:16 Error TypeError: Variable 'b' is used before being assigned.  */

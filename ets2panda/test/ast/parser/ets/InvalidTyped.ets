@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -30,26 +31,26 @@ interface I {
 // This should be the last test to show the absent of the '}'.
 
 
-/* @@? 16:21 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 16:21 Error SyntaxError: Identifier expected. */
-/* @@? 16:21 Error TypeError: Interface expected here. */
-/* @@? 16:23 Error SyntaxError: Identifier expected. */
-/* @@? 16:23 Error TypeError: Interface expected here. */
-/* @@? 18:1 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 18:1 Error TypeError: Variable 'C' has already been declared. */
-/* @@? 18:23 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:25 Error SyntaxError: Identifier expected. */
-/* @@? 20:1 Error TypeError: Variable 'C' has already been declared. */
-/* @@? 20:1 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 20:21 Error SyntaxError: Identifier expected. */
-/* @@? 22:20 Error SyntaxError: Implements clause can not be empty. */
-/* @@? 24:7 Error TypeError: Variable 'A' has already been declared. */
-/* @@? 24:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 24:21 Error SyntaxError: Expected '{', got ','. */
-/* @@? 24:21 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 24:23 Error SyntaxError: Unexpected token '{'. */
-/* @@? 26:13 Error SyntaxError: Interface declaration cannot have 'implements' clause. */
-/* @@? 28:1 Error TypeError: Variable 'I' has already been declared. */
-/* @@? 28:1 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
-/* @@? 29:5 Error SyntaxError: 'override' modifier cannot appear in interfaces. */
-/* @@? 56:1 Error SyntaxError: Unexpected token, expected '}'. */
+/* @@? 17:21 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 17:21 Error SyntaxError: Identifier expected. */
+/* @@? 17:21 Error TypeError: Interface expected here. */
+/* @@? 17:23 Error SyntaxError: Identifier expected. */
+/* @@? 17:23 Error TypeError: Interface expected here. */
+/* @@? 19:1 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 19:1 Error TypeError: Variable 'C' has already been declared. */
+/* @@? 19:23 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 19:25 Error SyntaxError: Identifier expected. */
+/* @@? 21:1 Error TypeError: Variable 'C' has already been declared. */
+/* @@? 21:1 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 21:21 Error SyntaxError: Identifier expected. */
+/* @@? 23:20 Error SyntaxError: Implements clause can not be empty. */
+/* @@? 25:7 Error TypeError: Variable 'A' has already been declared. */
+/* @@? 25:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 25:21 Error SyntaxError: Expected '{', got ','. */
+/* @@? 25:21 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 25:23 Error SyntaxError: Unexpected token '{'. */
+/* @@? 27:13 Error SyntaxError: Interface declaration cannot have 'implements' clause. */
+/* @@? 29:1 Error TypeError: Variable 'I' has already been declared. */
+/* @@? 29:1 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
+/* @@? 30:5 Error SyntaxError: 'override' modifier cannot appear in interfaces. */
+/* @@? 57:1 Error SyntaxError: Unexpected token, expected '}'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,7 +20,7 @@ interface IEmployee {
   sdskdsopd?: string;
 }
 
-/* @@? 17:7 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 17:7 Error SyntaxError: Expected 'method name', got '^'. */
-/* @@? 17:7 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 17:25 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 18:7 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 18:7 Error SyntaxError: Expected 'method name', got '^'. */
+/* @@? 18:7 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 18:25 Error SyntaxError: Unexpected token, expected ',' or ')'. */

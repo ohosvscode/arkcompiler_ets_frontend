@@ -8,12 +8,12 @@
         "value": "dynamic_import_tests",
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 25,
             "program": "dynamicJsImport.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 47,
             "program": "dynamicJsImport.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 15,
                 "program": "dynamicJsImport.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 17,
                 "program": "dynamicJsImport.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamicJsImport.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamicJsImport.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 10,
               "program": "dynamicJsImport.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 17,
               "program": "dynamicJsImport.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "dynamicJsImport.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 47,
           "program": "dynamicJsImport.ets"
         }
@@ -90,12 +90,12 @@
         "value": "dynamic_import_tests",
         "loc": {
           "start": {
-            "line": 21,
+            "line": 22,
             "column": 19,
             "program": "dynamicJsImport.ets"
           },
           "end": {
-            "line": 21,
+            "line": 22,
             "column": 41,
             "program": "dynamicJsImport.ets"
           }
@@ -110,12 +110,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 10,
                 "program": "dynamicJsImport.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 11,
                 "program": "dynamicJsImport.ets"
               }
@@ -127,12 +127,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 10,
                 "program": "dynamicJsImport.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 11,
                 "program": "dynamicJsImport.ets"
               }
@@ -140,12 +140,12 @@
           },
           "loc": {
             "start": {
-              "line": 21,
+              "line": 22,
               "column": 10,
               "program": "dynamicJsImport.ets"
             },
             "end": {
-              "line": 21,
+              "line": 22,
               "column": 11,
               "program": "dynamicJsImport.ets"
             }
@@ -154,12 +154,12 @@
       ],
       "loc": {
         "start": {
-          "line": 21,
+          "line": 22,
           "column": 1,
           "program": "dynamicJsImport.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 41,
           "program": "dynamicJsImport.ets"
         }
@@ -302,12 +302,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "dynamicJsImport.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 14,
                   "program": "dynamicJsImport.ets"
                 }
@@ -328,12 +328,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 10,
                       "program": "dynamicJsImport.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 14,
                       "program": "dynamicJsImport.ets"
                     }
@@ -347,12 +347,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 18,
                       "program": "dynamicJsImport.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 22,
                       "program": "dynamicJsImport.ets"
                     }
@@ -379,12 +379,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 12,
                                       "program": "dynamicJsImport.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 13,
                                       "program": "dynamicJsImport.ets"
                                     }
@@ -392,12 +392,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 12,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 15,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -405,12 +405,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 12,
                                   "program": "dynamicJsImport.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 15,
                                   "program": "dynamicJsImport.ets"
                                 }
@@ -419,12 +419,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "dynamicJsImport.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 10,
                                 "program": "dynamicJsImport.ets"
                               }
@@ -442,12 +442,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 20,
                                       "program": "dynamicJsImport.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 21,
                                       "program": "dynamicJsImport.ets"
                                     }
@@ -455,12 +455,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 20,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 22,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -468,12 +468,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 20,
                                   "program": "dynamicJsImport.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 22,
                                   "program": "dynamicJsImport.ets"
                                 }
@@ -488,12 +488,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 22,
                                       "program": "dynamicJsImport.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 24,
                                       "program": "dynamicJsImport.ets"
                                     }
@@ -505,12 +505,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 25,
                                       "program": "dynamicJsImport.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 26,
                                       "program": "dynamicJsImport.ets"
                                     }
@@ -520,12 +520,12 @@
                                 "optional": false,
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 22,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 26,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -536,12 +536,12 @@
                                 "value": 1,
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 28,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 29,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -552,12 +552,12 @@
                                 "value": 2,
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 31,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 34,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -566,12 +566,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 16,
                                 "program": "dynamicJsImport.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 8,
                                 "program": "dynamicJsImport.ets"
                               }
@@ -579,12 +579,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "dynamicJsImport.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 8,
                               "program": "dynamicJsImport.ets"
                             }
@@ -594,12 +594,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "dynamicJsImport.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 8,
                           "program": "dynamicJsImport.ets"
                         }
@@ -616,12 +616,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 9,
                                 "program": "dynamicJsImport.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 10,
                                 "program": "dynamicJsImport.ets"
                               }
@@ -637,12 +637,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 13,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 14,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -654,12 +654,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 15,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 18,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -669,12 +669,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 13,
                                   "program": "dynamicJsImport.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 18,
                                   "program": "dynamicJsImport.ets"
                                 }
@@ -686,12 +686,12 @@
                                 "value": 3,
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 19,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 22,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -702,12 +702,12 @@
                                 "value": 4,
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 24,
                                     "program": "dynamicJsImport.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 25,
                                     "program": "dynamicJsImport.ets"
                                   }
@@ -717,12 +717,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 13,
                                 "program": "dynamicJsImport.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 26,
                                 "program": "dynamicJsImport.ets"
                               }
@@ -730,12 +730,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 9,
                               "program": "dynamicJsImport.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 26,
                               "program": "dynamicJsImport.ets"
                             }
@@ -745,12 +745,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 5,
                           "program": "dynamicJsImport.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 26,
                           "program": "dynamicJsImport.ets"
                         }
@@ -767,12 +767,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 9,
                                 "program": "dynamicJsImport.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 10,
                                 "program": "dynamicJsImport.ets"
                               }
@@ -786,12 +786,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 13,
                                   "program": "dynamicJsImport.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 14,
                                   "program": "dynamicJsImport.ets"
                                 }
@@ -802,12 +802,12 @@
                               "value": 10,
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 15,
                                   "program": "dynamicJsImport.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 17,
                                   "program": "dynamicJsImport.ets"
                                 }
@@ -817,12 +817,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 13,
                                 "program": "dynamicJsImport.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 18,
                                 "program": "dynamicJsImport.ets"
                               }
@@ -830,12 +830,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 9,
                               "program": "dynamicJsImport.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 18,
                               "program": "dynamicJsImport.ets"
                             }
@@ -845,12 +845,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 5,
                           "program": "dynamicJsImport.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 18,
                           "program": "dynamicJsImport.ets"
                         }
@@ -866,12 +866,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 5,
                               "program": "dynamicJsImport.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 6,
                               "program": "dynamicJsImport.ets"
                             }
@@ -881,12 +881,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 5,
                             "program": "dynamicJsImport.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 8,
                             "program": "dynamicJsImport.ets"
                           }
@@ -894,12 +894,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 27,
+                          "line": 28,
                           "column": 5,
                           "program": "dynamicJsImport.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 9,
                           "program": "dynamicJsImport.ets"
                         }
@@ -908,12 +908,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 23,
                       "program": "dynamicJsImport.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 2,
                       "program": "dynamicJsImport.ets"
                     }
@@ -921,12 +921,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 10,
                     "program": "dynamicJsImport.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 2,
                     "program": "dynamicJsImport.ets"
                   }
@@ -934,12 +934,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "dynamicJsImport.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 2,
                   "program": "dynamicJsImport.ets"
                 }
@@ -949,12 +949,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 1,
                 "program": "dynamicJsImport.ets"
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 2,
                 "program": "dynamicJsImport.ets"
               }
@@ -2667,7 +2667,7 @@
       "program": "dynamicJsImport.ets"
     },
     "end": {
-      "line": 29,
+      "line": 30,
       "column": 1,
       "program": "dynamicJsImport.ets"
     }

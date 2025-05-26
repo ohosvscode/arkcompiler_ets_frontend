@@ -8,12 +8,12 @@
         "value": "dynamic_import_tests/modules/module",
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 19,
             "program": "dynamic_iface_decl_bad.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 56,
             "program": "dynamic_iface_decl_bad.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamic_iface_decl_bad.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamic_iface_decl_bad.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "dynamic_iface_decl_bad.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "dynamic_iface_decl_bad.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 10,
               "program": "dynamic_iface_decl_bad.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 11,
               "program": "dynamic_iface_decl_bad.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "dynamic_iface_decl_bad.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 56,
           "program": "dynamic_iface_decl_bad.ets"
         }
@@ -354,12 +354,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 22,
+              "line": 23,
               "column": 7,
               "program": "dynamic_iface_decl_bad.ets"
             },
             "end": {
-              "line": 22,
+              "line": 23,
               "column": 8,
               "program": "dynamic_iface_decl_bad.ets"
             }
@@ -379,12 +379,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 20,
                       "program": "dynamic_iface_decl_bad.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 21,
                       "program": "dynamic_iface_decl_bad.ets"
                     }
@@ -392,12 +392,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 20,
                     "program": "dynamic_iface_decl_bad.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 23,
                     "program": "dynamic_iface_decl_bad.ets"
                   }
@@ -405,12 +405,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 20,
                   "program": "dynamic_iface_decl_bad.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 23,
                   "program": "dynamic_iface_decl_bad.ets"
                 }
@@ -418,12 +418,12 @@
             },
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 20,
                 "program": "dynamic_iface_decl_bad.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 23,
                 "program": "dynamic_iface_decl_bad.ets"
               }
@@ -439,12 +439,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 23,
                   "program": "dynamic_iface_decl_bad.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 23,
                   "program": "dynamic_iface_decl_bad.ets"
                 }
@@ -464,12 +464,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 23,
                       "program": "dynamic_iface_decl_bad.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 23,
                       "program": "dynamic_iface_decl_bad.ets"
                     }
@@ -484,12 +484,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 23,
                       "program": "dynamic_iface_decl_bad.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 23,
                       "program": "dynamic_iface_decl_bad.ets"
                     }
@@ -497,12 +497,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 23,
                     "program": "dynamic_iface_decl_bad.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 23,
                     "program": "dynamic_iface_decl_bad.ets"
                   }
@@ -510,12 +510,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 23,
                   "program": "dynamic_iface_decl_bad.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 23,
                   "program": "dynamic_iface_decl_bad.ets"
                 }
@@ -539,12 +539,12 @@
         ],
         "loc": {
           "start": {
-            "line": 22,
+            "line": 23,
             "column": 22,
             "program": "dynamic_iface_decl_bad.ets"
           },
           "end": {
-            "line": 24,
+            "line": 25,
             "column": 2,
             "program": "dynamic_iface_decl_bad.ets"
           }
@@ -552,12 +552,12 @@
       },
       "loc": {
         "start": {
-          "line": 22,
+          "line": 23,
           "column": 1,
           "program": "dynamic_iface_decl_bad.ets"
         },
         "end": {
-          "line": 24,
+          "line": 25,
           "column": 2,
           "program": "dynamic_iface_decl_bad.ets"
         }
@@ -1047,10 +1047,10 @@
       "program": "dynamic_iface_decl_bad.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 2,
       "program": "dynamic_iface_decl_bad.ets"
     }
   }
 }
-TypeError: A is not abstract and does not override abstract method f1(p: String): double in I [dynamic_iface_decl_bad.ets:22:22]
+TypeError: A is not abstract and does not override abstract method f1(p: String): double in I [dynamic_iface_decl_bad.ets:23:22]

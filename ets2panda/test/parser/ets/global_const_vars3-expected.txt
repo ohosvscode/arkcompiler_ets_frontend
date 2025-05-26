@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 19,
+              "line": 20,
               "column": 7,
               "program": "global_const_vars3.ets"
             },
             "end": {
-              "line": 19,
+              "line": 20,
               "column": 10,
               "program": "global_const_vars3.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 21,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 25,
                   "program": "global_const_vars3.ets"
                 }
@@ -59,12 +59,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 27,
                       "program": "global_const_vars3.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 31,
                       "program": "global_const_vars3.ets"
                     }
@@ -72,12 +72,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 27,
                     "program": "global_const_vars3.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 32,
                     "program": "global_const_vars3.ets"
                   }
@@ -85,12 +85,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 27,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 32,
                   "program": "global_const_vars3.ets"
                 }
@@ -100,12 +100,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 21,
                 "program": "global_const_vars3.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 32,
                 "program": "global_const_vars3.ets"
               }
@@ -174,12 +174,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "global_const_vars3.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 13,
                                 "program": "global_const_vars3.ets"
                               }
@@ -191,12 +191,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 14,
                                 "program": "global_const_vars3.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 18,
                                 "program": "global_const_vars3.ets"
                               }
@@ -206,12 +206,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "global_const_vars3.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 18,
                               "program": "global_const_vars3.ets"
                             }
@@ -229,12 +229,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 25,
                                     "program": "global_const_vars3.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 29,
                                     "program": "global_const_vars3.ets"
                                   }
@@ -242,12 +242,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 25,
                                   "program": "global_const_vars3.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 30,
                                   "program": "global_const_vars3.ets"
                                 }
@@ -255,12 +255,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 25,
                                 "program": "global_const_vars3.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 30,
                                 "program": "global_const_vars3.ets"
                               }
@@ -269,12 +269,12 @@
                           "arguments": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 21,
                               "program": "global_const_vars3.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 32,
                               "program": "global_const_vars3.ets"
                             }
@@ -282,12 +282,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 9,
                             "program": "global_const_vars3.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 32,
                             "program": "global_const_vars3.ets"
                           }
@@ -295,12 +295,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 9,
                           "program": "global_const_vars3.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 32,
                           "program": "global_const_vars3.ets"
                         }
@@ -309,12 +309,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 19,
                       "program": "global_const_vars3.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 6,
                       "program": "global_const_vars3.ets"
                     }
@@ -322,12 +322,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 16,
                     "program": "global_const_vars3.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 6,
                     "program": "global_const_vars3.ets"
                   }
@@ -335,12 +335,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 16,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 6,
                   "program": "global_const_vars3.ets"
                 }
@@ -350,12 +350,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 5,
                 "program": "global_const_vars3.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 6,
                 "program": "global_const_vars3.ets"
               }
@@ -369,12 +369,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 26,
+                  "line": 27,
                   "column": 12,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 16,
                   "program": "global_const_vars3.ets"
                 }
@@ -395,12 +395,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 12,
                       "program": "global_const_vars3.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 16,
                       "program": "global_const_vars3.ets"
                     }
@@ -414,12 +414,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 20,
                       "program": "global_const_vars3.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 24,
                       "program": "global_const_vars3.ets"
                     }
@@ -430,12 +430,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 26,
+                      "line": 27,
                       "column": 25,
                       "program": "global_const_vars3.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 27,
                       "program": "global_const_vars3.ets"
                     }
@@ -443,12 +443,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 26,
+                    "line": 27,
                     "column": 16,
                     "program": "global_const_vars3.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 27,
                     "program": "global_const_vars3.ets"
                   }
@@ -456,12 +456,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 26,
+                  "line": 27,
                   "column": 16,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 27,
                   "program": "global_const_vars3.ets"
                 }
@@ -471,12 +471,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 26,
+                "line": 27,
                 "column": 5,
                 "program": "global_const_vars3.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 27,
                 "program": "global_const_vars3.ets"
               }
@@ -485,12 +485,12 @@
         ],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 11,
             "program": "global_const_vars3.ets"
           },
           "end": {
-            "line": 28,
+            "line": 29,
             "column": 1,
             "program": "global_const_vars3.ets"
           }
@@ -498,12 +498,12 @@
       },
       "loc": {
         "start": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "global_const_vars3.ets"
         },
         "end": {
-          "line": 28,
+          "line": 29,
           "column": 1,
           "program": "global_const_vars3.ets"
         }
@@ -752,12 +752,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 7,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 8,
                   "program": "global_const_vars3.ets"
                 }
@@ -768,12 +768,12 @@
               "value": 2,
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 16,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 17,
                   "program": "global_const_vars3.ets"
                 }
@@ -789,12 +789,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "global_const_vars3.ets"
                 }
@@ -804,12 +804,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 7,
                 "program": "global_const_vars3.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 17,
                 "program": "global_const_vars3.ets"
               }
@@ -823,12 +823,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 7,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 10,
                   "program": "global_const_vars3.ets"
                 }
@@ -846,12 +846,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 23,
                         "program": "global_const_vars3.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 27,
                         "program": "global_const_vars3.ets"
                       }
@@ -859,12 +859,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 23,
                       "program": "global_const_vars3.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 28,
                       "program": "global_const_vars3.ets"
                     }
@@ -872,12 +872,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 23,
                     "program": "global_const_vars3.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 28,
                     "program": "global_const_vars3.ets"
                   }
@@ -886,12 +886,12 @@
               "arguments": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 19,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 30,
                   "program": "global_const_vars3.ets"
                 }
@@ -913,12 +913,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 12,
                       "program": "global_const_vars3.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 16,
                       "program": "global_const_vars3.ets"
                     }
@@ -926,12 +926,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 12,
                     "program": "global_const_vars3.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 18,
                     "program": "global_const_vars3.ets"
                   }
@@ -939,12 +939,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 12,
                   "program": "global_const_vars3.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 18,
                   "program": "global_const_vars3.ets"
                 }
@@ -954,12 +954,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 7,
                 "program": "global_const_vars3.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 30,
                 "program": "global_const_vars3.ets"
               }
@@ -1000,7 +1000,7 @@
       "program": "global_const_vars3.ets"
     },
     "end": {
-      "line": 28,
+      "line": 29,
       "column": 1,
       "program": "global_const_vars3.ets"
     }

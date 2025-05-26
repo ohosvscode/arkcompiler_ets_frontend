@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,14 +21,14 @@ interface A {
     }
 }
 
-/* @@? 17:16 Error SyntaxError: Interface member initialization is prohibited. */
-/* @@? 17:18 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:18 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 18:12 Error TypeError: Cannot find type 'B'. */
-/* @@? 18:14 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:14 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 19:20 Error SyntaxError: Interface member initialization is prohibited. */
-/* @@? 19:22 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 19:22 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 20:5 Error SyntaxError: Identifier expected. */
-/* @@? 21:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 18:16 Error SyntaxError: Interface member initialization is prohibited. */
+/* @@? 18:18 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 18:18 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 19:12 Error TypeError: Cannot find type 'B'. */
+/* @@? 19:14 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 19:14 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 20:20 Error SyntaxError: Interface member initialization is prohibited. */
+/* @@? 20:22 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 20:22 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 21:5 Error SyntaxError: Identifier expected. */
+/* @@? 22:1 Error SyntaxError: Unexpected token '}'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,4 +23,4 @@
 function foo(@MyAnno ...a/* @@ label */){}
 
 /* @@@ label Error SyntaxError: Parameter declaration should have an explicit type annotation.  */
-/* @@? 22:15 Error TypeError: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */
+/* @@? 23:15 Error TypeError: The required field 'testProperty1' must be specified. Fields without default values cannot be omitted. */

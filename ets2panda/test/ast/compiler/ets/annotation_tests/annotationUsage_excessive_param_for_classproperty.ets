@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,5 +27,5 @@ class B{
     y : string
 }
 
-/* @@? 23:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined. */
-/* @@? 25:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined. */
+/* @@? 24:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined. */
+/* @@? 26:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined. */

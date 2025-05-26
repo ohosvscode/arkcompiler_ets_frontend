@@ -8,12 +8,12 @@
         "value": "./test_lib1",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 19,
             "program": "test_lib2.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 32,
             "program": "test_lib2.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 10,
                 "program": "test_lib2.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 11,
                 "program": "test_lib2.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 10,
                 "program": "test_lib2.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 11,
                 "program": "test_lib2.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 10,
               "program": "test_lib2.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 11,
               "program": "test_lib2.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "test_lib2.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 32,
           "program": "test_lib2.ets"
         }
@@ -326,12 +326,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 17,
                   "program": "test_lib2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 18,
                   "program": "test_lib2.ets"
                 }
@@ -352,12 +352,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 17,
                       "program": "test_lib2.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 18,
                       "program": "test_lib2.ets"
                     }
@@ -382,12 +382,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 22,
                                 "program": "test_lib2.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 23,
                                 "program": "test_lib2.ets"
                               }
@@ -395,12 +395,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 22,
                               "program": "test_lib2.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 24,
                               "program": "test_lib2.ets"
                             }
@@ -408,12 +408,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 22,
                             "program": "test_lib2.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 24,
                             "program": "test_lib2.ets"
                           }
@@ -422,12 +422,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 19,
                           "program": "test_lib2.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 24,
                           "program": "test_lib2.ets"
                         }
@@ -435,12 +435,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 19,
                         "program": "test_lib2.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 24,
                         "program": "test_lib2.ets"
                       }
@@ -452,12 +452,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 25,
                       "program": "test_lib2.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 27,
                       "program": "test_lib2.ets"
                     }
@@ -465,12 +465,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 17,
                     "program": "test_lib2.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 27,
                     "program": "test_lib2.ets"
                   }
@@ -478,12 +478,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 17,
                   "program": "test_lib2.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 27,
                   "program": "test_lib2.ets"
                 }
@@ -493,12 +493,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 8,
                 "program": "test_lib2.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 27,
                 "program": "test_lib2.ets"
               }
@@ -539,7 +539,7 @@
       "program": "test_lib2.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "test_lib2.ets"
     }

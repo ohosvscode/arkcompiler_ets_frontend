@@ -193,12 +193,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 5,
                               "program": "typeAlias.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 6,
                               "program": "typeAlias.ets"
                             }
@@ -214,12 +214,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 9,
                                   "program": "typeAlias.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 15,
                                   "program": "typeAlias.ets"
                                 }
@@ -231,12 +231,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 16,
                                   "program": "typeAlias.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 25,
                                   "program": "typeAlias.ets"
                                 }
@@ -246,12 +246,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "typeAlias.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 25,
                                 "program": "typeAlias.ets"
                               }
@@ -263,12 +263,12 @@
                               "value": 1,
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 26,
                                   "program": "typeAlias.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 27,
                                   "program": "typeAlias.ets"
                                 }
@@ -278,12 +278,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "typeAlias.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 28,
                               "program": "typeAlias.ets"
                             }
@@ -291,12 +291,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 5,
                             "program": "typeAlias.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 28,
                             "program": "typeAlias.ets"
                           }
@@ -304,12 +304,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "typeAlias.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 28,
                           "program": "typeAlias.ets"
                         }
@@ -378,12 +378,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "typeAlias.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "typeAlias.ets"
                 }
@@ -399,12 +399,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 9,
                       "program": "typeAlias.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 15,
                       "program": "typeAlias.ets"
                     }
@@ -416,12 +416,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 16,
                       "program": "typeAlias.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 25,
                       "program": "typeAlias.ets"
                     }
@@ -431,12 +431,12 @@
                 "optional": false,
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 9,
                     "program": "typeAlias.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 25,
                     "program": "typeAlias.ets"
                   }
@@ -448,12 +448,12 @@
                   "value": 1,
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 26,
                       "program": "typeAlias.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 27,
                       "program": "typeAlias.ets"
                     }
@@ -463,12 +463,12 @@
               "optional": false,
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 9,
                   "program": "typeAlias.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 28,
                   "program": "typeAlias.ets"
                 }
@@ -484,12 +484,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "typeAlias.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 28,
                 "program": "typeAlias.ets"
               }
@@ -530,7 +530,7 @@
       "program": "typeAlias.ets"
     },
     "end": {
-      "line": 18,
+      "line": 19,
       "column": 1,
       "program": "typeAlias.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,7 +21,7 @@
 @MyAnno({testProperty1: "123", testProperty2: 123/* @@ label */;/* @@ label1 */})
 class A{}
 
-/* @@? 20:2 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined. */
-/* @@? 20:64 Error SyntaxError: Expected ',', got ';'. */
-/* @@? 20:64 Error SyntaxError: Identifier expected, got ';'. */
-/* @@? 20:80 Error SyntaxError: Identifier expected, got '}'. */
+/* @@? 21:2 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined. */
+/* @@? 21:64 Error SyntaxError: Expected ',', got ';'. */
+/* @@? 21:64 Error SyntaxError: Identifier expected, got ';'. */
+/* @@? 21:80 Error SyntaxError: Identifier expected, got '}'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,6 +22,6 @@ function main(): void {
     }
 }
 
-/* @@? 19:17 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? 19:19 Error SyntaxError: Unexpected token 'x'. */
-/* @@? 19:22 Error SyntaxError: Unexpected token ')'. */
+/* @@? 20:17 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 20:19 Error SyntaxError: Unexpected token 'x'. */
+/* @@? 20:22 Error SyntaxError: Unexpected token ')'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,6 +17,6 @@
 let f = ()=>int {}
 f()
 
-/* @@? 16:13 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 16:13 Error TypeError: Unexpected return value, enclosing method return type is void. */
-/* @@? 16:17 Error SyntaxError: Unexpected token '{'. */
+/* @@? 17:13 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 17:13 Error TypeError: Unexpected return value, enclosing method return type is void. */
+/* @@? 17:17 Error SyntaxError: Unexpected token '{'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,52 +38,52 @@ class Class2 {
 
 let var6: [a0: , a1: ];
 
-/* @@? 18:23 Error SyntaxError: Type annotation isn't allowed for constructor. */
-/* @@? 24:12 Error TypeError: FixedArray<T> must have only one type parameter. */
-/* @@? 24:23 Error SyntaxError: Invalid Type. */
-/* @@? 24:23 Error SyntaxError: Unexpected token, expected '>'. */
-/* @@? 24:23 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 24:23 Error SyntaxError: Unexpected token '>'. */
-/* @@? 24:26 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 24:26 Error TypeError: Type name 'number' used in the wrong context */
-/* @@? 24:26 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 24:33 Error SyntaxError: Unexpected token ','. */
-/* @@? 24:35 Error SyntaxError: Unexpected token 'FixedArray'. */
-/* @@? 24:35 Error TypeError: Unresolved reference FixedArray */
-/* @@? 24:46 Error SyntaxError: Unexpected token '...'. */
-/* @@? 24:49 Error SyntaxError: Unexpected token 'string'. */
-/* @@? 24:49 Error TypeError: Type name 'string' used in the wrong context */
-/* @@? 24:56 Error SyntaxError: Unexpected token ']'. */
-/* @@? 26:12 Error TypeError: FixedArray<T> must have only one type parameter. */
-/* @@? 26:23 Error SyntaxError: Invalid Type. */
-/* @@? 26:23 Error SyntaxError: Unexpected token, expected '>'. */
-/* @@? 26:23 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 26:23 Error SyntaxError: Unexpected token '>'. */
-/* @@? 26:26 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 26:26 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 26:26 Error TypeError: Type name 'number' used in the wrong context */
-/* @@? 26:33 Error SyntaxError: Unexpected token ','. */
-/* @@? 26:35 Error SyntaxError: Unexpected token 'string'. */
-/* @@? 26:35 Error TypeError: Type name 'string' used in the wrong context */
-/* @@? 26:41 Error SyntaxError: Unexpected token ']'. */
-/* @@? 28:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 28:18 Error SyntaxError: Unexpected token '?'. */
-/* @@? 28:19 Error SyntaxError: Unexpected token ']'. */
-/* @@? 30:18 Error SyntaxError: Unexpected token ':'. */
-/* @@? 30:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 30:18 Error SyntaxError: Unexpected token ':'. */
-/* @@? 30:20 Error SyntaxError: Unexpected token '...'. */
-/* @@? 30:23 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 30:26 Error SyntaxError: Unexpected token ']'. */
-/* @@? 32:19 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 32:19 Error SyntaxError: Unexpected token 'number'. */
-/* @@? 32:19 Error TypeError: Type name 'number' used in the wrong context */
-/* @@? 32:25 Error SyntaxError: Unexpected token ']'. */
-/* @@? 35:21 Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 38:12 Error TypeError: Cannot find type 'a0'. */
-/* @@? 38:14 Error SyntaxError: Unexpected token ':'. */
-/* @@? 38:14 Error SyntaxError: Unexpected token, expected ',' or ']'. */
-/* @@? 38:16 Error SyntaxError: Unexpected token ','. */
-/* @@? 38:18 Error SyntaxError: Unexpected token 'a1'. */
-/* @@? 38:22 Error SyntaxError: Unexpected token ']'. */
-/* @@? 38:22 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 19:23 Error SyntaxError: Type annotation isn't allowed for constructor. */
+/* @@? 25:12 Error TypeError: FixedArray<T> must have only one type parameter. */
+/* @@? 25:23 Error SyntaxError: Invalid Type. */
+/* @@? 25:23 Error SyntaxError: Unexpected token, expected '>'. */
+/* @@? 25:23 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 25:23 Error SyntaxError: Unexpected token '>'. */
+/* @@? 25:26 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 25:26 Error TypeError: Type name 'number' used in the wrong context */
+/* @@? 25:26 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 25:33 Error SyntaxError: Unexpected token ','. */
+/* @@? 25:35 Error SyntaxError: Unexpected token 'FixedArray'. */
+/* @@? 25:35 Error TypeError: Unresolved reference FixedArray */
+/* @@? 25:46 Error SyntaxError: Unexpected token '...'. */
+/* @@? 25:49 Error SyntaxError: Unexpected token 'string'. */
+/* @@? 25:49 Error TypeError: Type name 'string' used in the wrong context */
+/* @@? 25:56 Error SyntaxError: Unexpected token ']'. */
+/* @@? 27:12 Error TypeError: FixedArray<T> must have only one type parameter. */
+/* @@? 27:23 Error SyntaxError: Invalid Type. */
+/* @@? 27:23 Error SyntaxError: Unexpected token, expected '>'. */
+/* @@? 27:23 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 27:23 Error SyntaxError: Unexpected token '>'. */
+/* @@? 27:26 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 27:26 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 27:26 Error TypeError: Type name 'number' used in the wrong context */
+/* @@? 27:33 Error SyntaxError: Unexpected token ','. */
+/* @@? 27:35 Error SyntaxError: Unexpected token 'string'. */
+/* @@? 27:35 Error TypeError: Type name 'string' used in the wrong context */
+/* @@? 27:41 Error SyntaxError: Unexpected token ']'. */
+/* @@? 29:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 29:18 Error SyntaxError: Unexpected token '?'. */
+/* @@? 29:19 Error SyntaxError: Unexpected token ']'. */
+/* @@? 31:18 Error SyntaxError: Unexpected token ':'. */
+/* @@? 31:18 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 31:18 Error SyntaxError: Unexpected token ':'. */
+/* @@? 31:20 Error SyntaxError: Unexpected token '...'. */
+/* @@? 31:23 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 31:26 Error SyntaxError: Unexpected token ']'. */
+/* @@? 33:19 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 33:19 Error SyntaxError: Unexpected token 'number'. */
+/* @@? 33:19 Error TypeError: Type name 'number' used in the wrong context */
+/* @@? 33:25 Error SyntaxError: Unexpected token ']'. */
+/* @@? 36:21 Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
+/* @@? 39:12 Error TypeError: Cannot find type 'a0'. */
+/* @@? 39:14 Error SyntaxError: Unexpected token ':'. */
+/* @@? 39:14 Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@? 39:16 Error SyntaxError: Unexpected token ','. */
+/* @@? 39:18 Error SyntaxError: Unexpected token 'a1'. */
+/* @@? 39:22 Error SyntaxError: Unexpected token ']'. */
+/* @@? 39:22 Error SyntaxError: Label must be followed by a loop statement. */

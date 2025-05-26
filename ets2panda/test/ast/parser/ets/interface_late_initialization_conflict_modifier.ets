@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ interface A {
     f2!?:number
 }
 
-/* @@? 17:7 Error SyntaxError: Conflicting modifiers '!' and '?' on field. */
 /* @@? 18:7 Error SyntaxError: Conflicting modifiers '!' and '?' on field. */
+/* @@? 19:7 Error SyntaxError: Conflicting modifiers '!' and '?' on field. */

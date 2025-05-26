@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,4 +29,4 @@ function main() {
     console.println(/* @@label */banana.name(2));
 }
 
-/* @@? 28:34 Error TypeError: No matching call signature for name(int) */
+/* @@? 29:34 Error TypeError: No matching call signature for name(int) */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,10 +19,10 @@
 }
 
 
-/* @@? 17:8 Error SyntaxError: Annotation can not have method as property. */
-/* @@? 17:8 Error SyntaxError: Missing type annotation for property 'foo'. */
-/* @@? 17:8 Error SyntaxError: Identifier expected, got '('. */
-/* @@? 17:9 Error SyntaxError: Identifier expected, got ')'. */
-/* @@? 17:10 Error SyntaxError: Identifier expected, got '{'. */
-/* @@? 17:11 Error SyntaxError: Identifier expected, got '}'. */
-/* @@? 18:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 18:8 Error SyntaxError: Annotation can not have method as property. */
+/* @@? 18:8 Error SyntaxError: Missing type annotation for property 'foo'. */
+/* @@? 18:8 Error SyntaxError: Identifier expected, got '('. */
+/* @@? 18:9 Error SyntaxError: Identifier expected, got ')'. */
+/* @@? 18:10 Error SyntaxError: Identifier expected, got '{'. */
+/* @@? 18:11 Error SyntaxError: Identifier expected, got '}'. */
+/* @@? 19:1 Error SyntaxError: Unexpected token '}'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,6 +16,6 @@
 
 export type {B/* @@ label */]
 
-/* @@? 16:14 Error SyntaxError: Cannot find name 'B' to export. */
+/* @@? 17:14 Error SyntaxError: Cannot find name 'B' to export. */
 /* @@@ label Error SyntaxError: Unexpected token, expected ',' or '}'. */
 /* @@@ label Error SyntaxError: Unexpected token ']'. */

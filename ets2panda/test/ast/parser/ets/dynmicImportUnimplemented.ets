@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,5 +28,5 @@ function main() {
     assertTrue(!"nothing was thrown")
 }
 
-/* @@? 18:15 Error SyntaxError: Unexpected token 'import'. */
-/* @@? 18:15 Error TypeError: 'await' expressions require Promise object as argument. */
+/* @@? 19:15 Error SyntaxError: Unexpected token 'import'. */
+/* @@? 19:15 Error TypeError: 'await' expressions require Promise object as argument. */

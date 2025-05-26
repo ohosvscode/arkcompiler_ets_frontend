@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 16,
               "program": "infer_overriding_method_return_type.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 20,
               "program": "infer_overriding_method_return_type.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 14,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 20,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 14,
                       "program": "infer_overriding_method_return_type.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 20,
                       "program": "infer_overriding_method_return_type.ets"
                     }
@@ -83,12 +83,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 24,
                           "program": "infer_overriding_method_return_type.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 30,
                           "program": "infer_overriding_method_return_type.ets"
                         }
@@ -96,12 +96,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 17,
+                        "line": 18,
                         "column": 24,
                         "program": "infer_overriding_method_return_type.ets"
                       },
                       "end": {
-                        "line": 17,
+                        "line": 18,
                         "column": 31,
                         "program": "infer_overriding_method_return_type.ets"
                       }
@@ -109,12 +109,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 24,
                       "program": "infer_overriding_method_return_type.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 31,
                       "program": "infer_overriding_method_return_type.ets"
                     }
@@ -122,12 +122,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 20,
                     "program": "infer_overriding_method_return_type.ets"
                   },
                   "end": {
-                    "line": 17,
+                    "line": 18,
                     "column": 20,
                     "program": "infer_overriding_method_return_type.ets"
                   }
@@ -135,12 +135,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 20,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 20,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -150,12 +150,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "infer_overriding_method_return_type.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 20,
                 "program": "infer_overriding_method_return_type.ets"
               }
@@ -169,12 +169,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 22,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 22,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -194,12 +194,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "infer_overriding_method_return_type.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "infer_overriding_method_return_type.ets"
                     }
@@ -214,12 +214,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "infer_overriding_method_return_type.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "infer_overriding_method_return_type.ets"
                     }
@@ -227,12 +227,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 22,
                     "program": "infer_overriding_method_return_type.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 22,
                     "program": "infer_overriding_method_return_type.ets"
                   }
@@ -240,12 +240,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 22,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 22,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -269,12 +269,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 21,
             "program": "infer_overriding_method_return_type.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 6,
             "program": "infer_overriding_method_return_type.ets"
           }
@@ -282,12 +282,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 10,
           "program": "infer_overriding_method_return_type.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 6,
           "program": "infer_overriding_method_return_type.ets"
         }
@@ -302,12 +302,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 7,
               "program": "infer_overriding_method_return_type.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 14,
               "program": "infer_overriding_method_return_type.ets"
             }
@@ -323,12 +323,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 23,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 27,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -336,12 +336,12 @@
             },
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 23,
                 "program": "infer_overriding_method_return_type.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 29,
                 "program": "infer_overriding_method_return_type.ets"
               }
@@ -349,12 +349,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 23,
               "program": "infer_overriding_method_return_type.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 29,
               "program": "infer_overriding_method_return_type.ets"
             }
@@ -370,12 +370,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 5,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 11,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -396,12 +396,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 5,
                       "program": "infer_overriding_method_return_type.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 11,
                       "program": "infer_overriding_method_return_type.ets"
                     }
@@ -421,12 +421,12 @@
                         "value": 1,
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 16,
                             "program": "infer_overriding_method_return_type.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 19,
                             "program": "infer_overriding_method_return_type.ets"
                           }
@@ -434,12 +434,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 9,
                           "program": "infer_overriding_method_return_type.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 19,
                           "program": "infer_overriding_method_return_type.ets"
                         }
@@ -448,12 +448,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 14,
                       "program": "infer_overriding_method_return_type.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 6,
                       "program": "infer_overriding_method_return_type.ets"
                     }
@@ -461,12 +461,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 11,
                     "program": "infer_overriding_method_return_type.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 6,
                     "program": "infer_overriding_method_return_type.ets"
                   }
@@ -474,12 +474,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 11,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 6,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -489,12 +489,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 5,
                 "program": "infer_overriding_method_return_type.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 6,
                 "program": "infer_overriding_method_return_type.ets"
               }
@@ -508,12 +508,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 29,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 29,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -533,12 +533,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 29,
                       "program": "infer_overriding_method_return_type.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 29,
                       "program": "infer_overriding_method_return_type.ets"
                     }
@@ -553,12 +553,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 29,
                       "program": "infer_overriding_method_return_type.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 29,
                       "program": "infer_overriding_method_return_type.ets"
                     }
@@ -566,12 +566,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 29,
                     "program": "infer_overriding_method_return_type.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 29,
                     "program": "infer_overriding_method_return_type.ets"
                   }
@@ -579,12 +579,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 29,
                   "program": "infer_overriding_method_return_type.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 29,
                   "program": "infer_overriding_method_return_type.ets"
                 }
@@ -608,12 +608,12 @@
         ],
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 28,
             "program": "infer_overriding_method_return_type.ets"
           },
           "end": {
-            "line": 24,
+            "line": 25,
             "column": 2,
             "program": "infer_overriding_method_return_type.ets"
           }
@@ -621,12 +621,12 @@
       },
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "infer_overriding_method_return_type.ets"
         },
         "end": {
-          "line": 24,
+          "line": 25,
           "column": 2,
           "program": "infer_overriding_method_return_type.ets"
         }
@@ -902,7 +902,7 @@
       "program": "infer_overriding_method_return_type.ets"
     },
     "end": {
-      "line": 24,
+      "line": 25,
       "column": 2,
       "program": "infer_overriding_method_return_type.ets"
     }

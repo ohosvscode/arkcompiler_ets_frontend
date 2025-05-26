@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,5 +23,5 @@ const invalidUsage2 = @AddMetadata("array") [1, 2, 3];
 
 
 
-/* @@? 20:45 Error SyntaxError: Annotations are not allowed on this type of declaration. */
 /* @@? 21:45 Error SyntaxError: Annotations are not allowed on this type of declaration. */
+/* @@? 22:45 Error SyntaxError: Annotations are not allowed on this type of declaration. */

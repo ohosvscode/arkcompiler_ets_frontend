@@ -8,12 +8,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 25,
             "program": "selective_export_interface.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 27,
             "program": "selective_export_interface.ets"
           }
@@ -25,12 +25,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "selective_export_interface.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 24,
             "program": "selective_export_interface.ets"
           }
@@ -39,12 +39,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "selective_export_interface.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 10,
           "program": "selective_export_interface.ets"
         }
@@ -57,12 +57,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 28,
             "program": "selective_export_interface.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 30,
             "program": "selective_export_interface.ets"
           }
@@ -74,12 +74,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 11,
             "program": "selective_export_interface.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 27,
             "program": "selective_export_interface.ets"
           }
@@ -88,12 +88,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 1,
           "program": "selective_export_interface.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 7,
           "program": "selective_export_interface.ets"
         }
@@ -369,7 +369,7 @@
       "program": "selective_export_interface.ets"
     },
     "end": {
-      "line": 23,
+      "line": 24,
       "column": 1,
       "program": "selective_export_interface.ets"
     }

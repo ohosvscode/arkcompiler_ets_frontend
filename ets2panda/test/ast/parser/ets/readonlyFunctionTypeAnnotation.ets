@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,13 +17,13 @@
 
 func: readonly  (Y : object | long [] )  => [  ]
 
-/* @@? 17:7 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 17:7 Error TypeError: Unresolved reference readonly */
-/* @@? 17:17 Error SyntaxError: Invalid Type. */
-/* @@? 17:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 17:20 Error SyntaxError: Unexpected token ':'. */
-/* @@? 17:22 Error SyntaxError: Unexpected token 'object'. */
-/* @@? 17:22 Error TypeError: Type name 'object' used in the wrong context */
-/* @@? 17:22 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 17:39 Error SyntaxError: Unexpected token ')'. */
-/* @@? 17:42 Error SyntaxError: Unexpected token '=>'. */
+/* @@? 18:7 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 18:7 Error TypeError: Unresolved reference readonly */
+/* @@? 18:17 Error SyntaxError: Invalid Type. */
+/* @@? 18:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 18:20 Error SyntaxError: Unexpected token ':'. */
+/* @@? 18:22 Error SyntaxError: Unexpected token 'object'. */
+/* @@? 18:22 Error TypeError: Type name 'object' used in the wrong context */
+/* @@? 18:22 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 18:39 Error SyntaxError: Unexpected token ')'. */
+/* @@? 18:42 Error SyntaxError: Unexpected token '=>'. */

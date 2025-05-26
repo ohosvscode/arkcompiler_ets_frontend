@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@ function toString(this: double[]) /* @@ label */{
     return "ext-func"
 }
 
-/* @@? 16:49 Error TypeError: The extension function 'toString' has the same name with public method in class Array */
-/* @@? 16:49 Error TypeError: The extension function 'toString' has the same name with public method in class Object */
+/* @@? 17:49 Error TypeError: The extension function 'toString' has the same name with public method in class Array */
+/* @@? 17:49 Error TypeError: The extension function 'toString' has the same name with public method in class Object */

@@ -8,12 +8,12 @@
         "value": "./enum_export",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 36,
             "program": "enum_import.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 51,
             "program": "enum_import.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 10,
                 "program": "enum_import.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 15,
                 "program": "enum_import.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 10,
                 "program": "enum_import.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 15,
                 "program": "enum_import.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 10,
               "program": "enum_import.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 15,
               "program": "enum_import.ets"
             }
@@ -77,12 +77,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 17,
                 "program": "enum_import.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 25,
                 "program": "enum_import.ets"
               }
@@ -94,12 +94,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 17,
                 "program": "enum_import.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 25,
                 "program": "enum_import.ets"
               }
@@ -107,12 +107,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 17,
               "program": "enum_import.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 25,
               "program": "enum_import.ets"
             }
@@ -126,12 +126,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 27,
                 "program": "enum_import.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 28,
                 "program": "enum_import.ets"
               }
@@ -143,12 +143,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 27,
                 "program": "enum_import.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 28,
                 "program": "enum_import.ets"
               }
@@ -156,12 +156,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 27,
               "program": "enum_import.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 28,
               "program": "enum_import.ets"
             }
@@ -170,12 +170,12 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "enum_import.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 52,
           "program": "enum_import.ets"
         }
@@ -318,12 +318,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "enum_import.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 14,
                   "program": "enum_import.ets"
                 }
@@ -344,12 +344,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "enum_import.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 14,
                       "program": "enum_import.ets"
                     }
@@ -374,12 +374,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 5,
                                 "program": "enum_import.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 12,
                                 "program": "enum_import.ets"
                               }
@@ -391,12 +391,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 13,
                                 "program": "enum_import.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 16,
                                 "program": "enum_import.ets"
                               }
@@ -406,12 +406,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 5,
                               "program": "enum_import.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 16,
                               "program": "enum_import.ets"
                             }
@@ -430,12 +430,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 17,
                                       "program": "enum_import.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 22,
                                       "program": "enum_import.ets"
                                     }
@@ -447,12 +447,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 23,
                                       "program": "enum_import.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 27,
                                       "program": "enum_import.ets"
                                     }
@@ -462,12 +462,12 @@
                                 "optional": false,
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 17,
                                     "program": "enum_import.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 27,
                                     "program": "enum_import.ets"
                                   }
@@ -479,12 +479,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 28,
                                     "program": "enum_import.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 35,
                                     "program": "enum_import.ets"
                                   }
@@ -494,12 +494,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 17,
                                   "program": "enum_import.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 35,
                                   "program": "enum_import.ets"
                                 }
@@ -509,12 +509,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 17,
                                 "program": "enum_import.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 37,
                                 "program": "enum_import.ets"
                               }
@@ -524,12 +524,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 5,
                             "program": "enum_import.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 38,
                             "program": "enum_import.ets"
                           }
@@ -537,12 +537,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "enum_import.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 39,
                           "program": "enum_import.ets"
                         }
@@ -560,12 +560,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 5,
                                 "program": "enum_import.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 12,
                                 "program": "enum_import.ets"
                               }
@@ -577,12 +577,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 13,
                                 "program": "enum_import.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 16,
                                 "program": "enum_import.ets"
                               }
@@ -592,12 +592,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 5,
                               "program": "enum_import.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 16,
                               "program": "enum_import.ets"
                             }
@@ -616,12 +616,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 17,
                                       "program": "enum_import.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 25,
                                       "program": "enum_import.ets"
                                     }
@@ -633,12 +633,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 26,
                                       "program": "enum_import.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 30,
                                       "program": "enum_import.ets"
                                     }
@@ -648,12 +648,12 @@
                                 "optional": false,
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 17,
                                     "program": "enum_import.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 30,
                                     "program": "enum_import.ets"
                                   }
@@ -665,12 +665,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 31,
                                     "program": "enum_import.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 38,
                                     "program": "enum_import.ets"
                                   }
@@ -680,12 +680,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 17,
                                   "program": "enum_import.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 38,
                                   "program": "enum_import.ets"
                                 }
@@ -695,12 +695,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 17,
                                 "program": "enum_import.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 40,
                                 "program": "enum_import.ets"
                               }
@@ -710,12 +710,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 5,
                             "program": "enum_import.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 41,
                             "program": "enum_import.ets"
                           }
@@ -723,12 +723,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 5,
                           "program": "enum_import.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 42,
                           "program": "enum_import.ets"
                         }
@@ -737,12 +737,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 17,
                       "program": "enum_import.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 2,
                       "program": "enum_import.ets"
                     }
@@ -750,12 +750,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "enum_import.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 2,
                     "program": "enum_import.ets"
                   }
@@ -763,12 +763,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "enum_import.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 2,
                   "program": "enum_import.ets"
                 }
@@ -778,12 +778,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "enum_import.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 2,
                 "program": "enum_import.ets"
               }
@@ -824,7 +824,7 @@
       "program": "enum_import.ets"
     },
     "end": {
-      "line": 22,
+      "line": 23,
       "column": 1,
       "program": "enum_import.ets"
     }

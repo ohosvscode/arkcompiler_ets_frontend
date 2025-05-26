@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ function main(){
               Test escape characters` | "X";
 }
 
-/* @@? 17:15 Error SyntaxError: Invalid character escape sequence. */
-/* @@? 17:15 Error SyntaxError: Invalid Unicode escape. */
+/* @@? 18:15 Error SyntaxError: Invalid character escape sequence. */
+/* @@? 18:15 Error SyntaxError: Invalid Unicode escape. */

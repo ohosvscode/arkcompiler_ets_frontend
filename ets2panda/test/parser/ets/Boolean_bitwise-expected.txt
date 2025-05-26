@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "Boolean_bitwise.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "Boolean_bitwise.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "Boolean_bitwise.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "Boolean_bitwise.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "Boolean_bitwise.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "Boolean_bitwise.ets"
                     }
@@ -215,12 +215,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 10,
                                       "program": "Boolean_bitwise.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 17,
                                       "program": "Boolean_bitwise.ets"
                                     }
@@ -228,12 +228,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 10,
                                     "program": "Boolean_bitwise.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 19,
                                     "program": "Boolean_bitwise.ets"
                                   }
@@ -241,12 +241,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 10,
                                   "program": "Boolean_bitwise.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 19,
                                   "program": "Boolean_bitwise.ets"
                                 }
@@ -255,12 +255,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 7,
                                 "program": "Boolean_bitwise.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 8,
                                 "program": "Boolean_bitwise.ets"
                               }
@@ -271,12 +271,12 @@
                             "value": true,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 20,
                                 "program": "Boolean_bitwise.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 24,
                                 "program": "Boolean_bitwise.ets"
                               }
@@ -284,12 +284,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 7,
                               "program": "Boolean_bitwise.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 24,
                               "program": "Boolean_bitwise.ets"
                             }
@@ -299,12 +299,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 3,
                           "program": "Boolean_bitwise.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 25,
                           "program": "Boolean_bitwise.ets"
                         }
@@ -328,12 +328,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 10,
                                       "program": "Boolean_bitwise.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 17,
                                       "program": "Boolean_bitwise.ets"
                                     }
@@ -341,12 +341,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 10,
                                     "program": "Boolean_bitwise.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 19,
                                     "program": "Boolean_bitwise.ets"
                                   }
@@ -354,12 +354,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 10,
                                   "program": "Boolean_bitwise.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 19,
                                   "program": "Boolean_bitwise.ets"
                                 }
@@ -368,12 +368,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 7,
                                 "program": "Boolean_bitwise.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 8,
                                 "program": "Boolean_bitwise.ets"
                               }
@@ -384,12 +384,12 @@
                             "value": false,
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 20,
                                 "program": "Boolean_bitwise.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 25,
                                 "program": "Boolean_bitwise.ets"
                               }
@@ -397,12 +397,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 7,
                               "program": "Boolean_bitwise.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 25,
                               "program": "Boolean_bitwise.ets"
                             }
@@ -412,12 +412,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 3,
                           "program": "Boolean_bitwise.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 26,
                           "program": "Boolean_bitwise.ets"
                         }
@@ -441,12 +441,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 13,
                                       "program": "Boolean_bitwise.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 20,
                                       "program": "Boolean_bitwise.ets"
                                     }
@@ -454,12 +454,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 13,
                                     "program": "Boolean_bitwise.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 22,
                                     "program": "Boolean_bitwise.ets"
                                   }
@@ -467,12 +467,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 13,
                                   "program": "Boolean_bitwise.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 22,
                                   "program": "Boolean_bitwise.ets"
                                 }
@@ -481,12 +481,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 7,
                                 "program": "Boolean_bitwise.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 11,
                                 "program": "Boolean_bitwise.ets"
                               }
@@ -501,12 +501,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 23,
                                   "program": "Boolean_bitwise.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 24,
                                   "program": "Boolean_bitwise.ets"
                                 }
@@ -518,12 +518,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 27,
                                   "program": "Boolean_bitwise.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 28,
                                   "program": "Boolean_bitwise.ets"
                                 }
@@ -531,12 +531,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 23,
                                 "program": "Boolean_bitwise.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 28,
                                 "program": "Boolean_bitwise.ets"
                               }
@@ -544,12 +544,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 7,
                               "program": "Boolean_bitwise.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 28,
                               "program": "Boolean_bitwise.ets"
                             }
@@ -559,12 +559,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 3,
                           "program": "Boolean_bitwise.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 29,
                           "program": "Boolean_bitwise.ets"
                         }
@@ -573,12 +573,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "Boolean_bitwise.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "Boolean_bitwise.ets"
                     }
@@ -586,12 +586,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "Boolean_bitwise.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "Boolean_bitwise.ets"
                   }
@@ -599,12 +599,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "Boolean_bitwise.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "Boolean_bitwise.ets"
                 }
@@ -614,12 +614,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "Boolean_bitwise.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "Boolean_bitwise.ets"
               }
@@ -660,7 +660,7 @@
       "program": "Boolean_bitwise.ets"
     },
     "end": {
-      "line": 20,
+      "line": 21,
       "column": 2,
       "program": "Boolean_bitwise.ets"
     }

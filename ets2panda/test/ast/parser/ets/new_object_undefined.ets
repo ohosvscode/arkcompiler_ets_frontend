@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ function main()
     new null();
 }
 
-/* @@? 18:5 Error TypeError: Type 'undefined' is not constructible.  */
-/* @@? 19:5 Error TypeError: Type 'null' is not constructible.  */
+/* @@? 19:5 Error TypeError: Type 'undefined' is not constructible.  */
+/* @@? 20:5 Error TypeError: Type 'null' is not constructible.  */

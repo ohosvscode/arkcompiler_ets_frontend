@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ import {/* @@ label */A} from "./type"
 let aa:A;
 
 /* @@@ label Error TypeError: Cannot find imported element 'A'  */
-/* @@? 18:8 Error TypeError: Cannot find type 'A'. */
+/* @@? 19:8 Error TypeError: Cannot find type 'A'. */

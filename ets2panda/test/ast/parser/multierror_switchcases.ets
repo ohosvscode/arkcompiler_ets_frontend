@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -36,12 +37,12 @@ switch (arg){
         break;
 }
 
-/* @@? 31:10 Error TypeError: Switch case type 'int' is not comparable to discriminant type 'String'  */
-/* @@? 33:10 Error TypeError: Switch case type 'null|Int' is not comparable to discriminant type 'String'  */
-/* @@? 35:10 Error TypeError: Class name 'A' used in the wrong context */
-/* @@? 35:10 Error TypeError: Switch case type 'A' is not comparable to discriminant type 'String'  */
-/* @@? 33:5 Error TypeError: Constant expression required */
-/* @@? 35:5 Error TypeError: Constant expression required */
-/* @@? 27:5 Error TypeError: Case duplicate */
-/* @@? 29:5 Error TypeError: Case duplicate */
-/* @@? 31:5 Error TypeError: Case duplicate */
+/* @@? 32:10 Error TypeError: Switch case type 'int' is not comparable to discriminant type 'String'  */
+/* @@? 34:10 Error TypeError: Switch case type 'null|Int' is not comparable to discriminant type 'String'  */
+/* @@? 36:10 Error TypeError: Class name 'A' used in the wrong context */
+/* @@? 36:10 Error TypeError: Switch case type 'A' is not comparable to discriminant type 'String'  */
+/* @@? 34:5 Error TypeError: Constant expression required */
+/* @@? 36:5 Error TypeError: Constant expression required */
+/* @@? 28:5 Error TypeError: Case duplicate */
+/* @@? 30:5 Error TypeError: Case duplicate */
+/* @@? 32:5 Error TypeError: Case duplicate */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ function foo<T>(data : T): void {
     let aNumber = data as boolean
 }
 
-/* @@? 17:19 Error TypeError: Cannot cast type 'T' to 'boolean' */
+/* @@? 18:19 Error TypeError: Cannot cast type 'T' to 'boolean' */

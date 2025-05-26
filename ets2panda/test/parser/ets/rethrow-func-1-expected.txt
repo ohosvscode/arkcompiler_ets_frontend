@@ -9,12 +9,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 6,
             "program": "rethrow-func-1.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 15,
             "program": "rethrow-func-1.ets"
           }
@@ -27,12 +27,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 24,
               "program": "rethrow-func-1.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 28,
               "program": "rethrow-func-1.ets"
             }
@@ -41,12 +41,12 @@
         "throwMarker": "throws",
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 18,
             "program": "rethrow-func-1.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 28,
             "program": "rethrow-func-1.ets"
           }
@@ -54,12 +54,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "rethrow-func-1.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 36,
           "program": "rethrow-func-1.ets"
         }
@@ -202,12 +202,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "rethrow-func-1.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 24,
                   "program": "rethrow-func-1.ets"
                 }
@@ -228,12 +228,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "rethrow-func-1.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 24,
                       "program": "rethrow-func-1.ets"
                     }
@@ -258,12 +258,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 32,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 41,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -271,12 +271,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 32,
                               "program": "rethrow-func-1.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 42,
                               "program": "rethrow-func-1.ets"
                             }
@@ -284,12 +284,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 32,
                             "program": "rethrow-func-1.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 42,
                             "program": "rethrow-func-1.ets"
                           }
@@ -298,12 +298,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 25,
                           "program": "rethrow-func-1.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 42,
                           "program": "rethrow-func-1.ets"
                         }
@@ -311,12 +311,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 25,
                         "program": "rethrow-func-1.ets"
                       },
                       "end": {
-                        "line": 18,
+                        "line": 19,
                         "column": 42,
                         "program": "rethrow-func-1.ets"
                       }
@@ -338,12 +338,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 5,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 12,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -355,12 +355,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 13,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 20,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -370,12 +370,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 5,
                               "program": "rethrow-func-1.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 20,
                               "program": "rethrow-func-1.ets"
                             }
@@ -387,12 +387,12 @@
                             "value": "Hello in RethrowingFunc",
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 21,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 46,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -402,12 +402,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 5,
                             "program": "rethrow-func-1.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 47,
                             "program": "rethrow-func-1.ets"
                           }
@@ -415,12 +415,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "rethrow-func-1.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 47,
                           "program": "rethrow-func-1.ets"
                         }
@@ -436,12 +436,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 5,
                               "program": "rethrow-func-1.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 10,
                               "program": "rethrow-func-1.ets"
                             }
@@ -451,12 +451,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 5,
                             "program": "rethrow-func-1.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 12,
                             "program": "rethrow-func-1.ets"
                           }
@@ -464,12 +464,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 5,
                           "program": "rethrow-func-1.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 12,
                           "program": "rethrow-func-1.ets"
                         }
@@ -478,12 +478,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 52,
                       "program": "rethrow-func-1.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 2,
                       "program": "rethrow-func-1.ets"
                     }
@@ -492,12 +492,12 @@
                 "throwMarker": "rethrows",
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "rethrow-func-1.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 2,
                     "program": "rethrow-func-1.ets"
                   }
@@ -505,12 +505,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "rethrow-func-1.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 2,
                   "program": "rethrow-func-1.ets"
                 }
@@ -520,12 +520,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "rethrow-func-1.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 2,
                 "program": "rethrow-func-1.ets"
               }
@@ -539,12 +539,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "rethrow-func-1.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 14,
                   "program": "rethrow-func-1.ets"
                 }
@@ -565,12 +565,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 10,
                       "program": "rethrow-func-1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 14,
                       "program": "rethrow-func-1.ets"
                     }
@@ -584,12 +584,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 18,
                       "program": "rethrow-func-1.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 22,
                       "program": "rethrow-func-1.ets"
                     }
@@ -616,12 +616,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 17,
                                       "program": "rethrow-func-1.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 26,
                                       "program": "rethrow-func-1.ets"
                                     }
@@ -629,12 +629,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 17,
                                     "program": "rethrow-func-1.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 28,
                                     "program": "rethrow-func-1.ets"
                                   }
@@ -642,12 +642,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 17,
                                   "program": "rethrow-func-1.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 28,
                                   "program": "rethrow-func-1.ets"
                                 }
@@ -656,12 +656,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 15,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -680,12 +680,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 33,
                                     "program": "rethrow-func-1.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 37,
                                     "program": "rethrow-func-1.ets"
                                   }
@@ -706,12 +706,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 9,
                                               "program": "rethrow-func-1.ets"
                                             },
                                             "end": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 16,
                                               "program": "rethrow-func-1.ets"
                                             }
@@ -723,12 +723,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 17,
                                               "program": "rethrow-func-1.ets"
                                             },
                                             "end": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 24,
                                               "program": "rethrow-func-1.ets"
                                             }
@@ -738,12 +738,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 25,
+                                            "line": 26,
                                             "column": 9,
                                             "program": "rethrow-func-1.ets"
                                           },
                                           "end": {
-                                            "line": 25,
+                                            "line": 26,
                                             "column": 24,
                                             "program": "rethrow-func-1.ets"
                                           }
@@ -755,12 +755,12 @@
                                           "value": "Hello in my_var",
                                           "loc": {
                                             "start": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 25,
                                               "program": "rethrow-func-1.ets"
                                             },
                                             "end": {
-                                              "line": 25,
+                                              "line": 26,
                                               "column": 42,
                                               "program": "rethrow-func-1.ets"
                                             }
@@ -770,12 +770,12 @@
                                       "optional": false,
                                       "loc": {
                                         "start": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 9,
                                           "program": "rethrow-func-1.ets"
                                         },
                                         "end": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 43,
                                           "program": "rethrow-func-1.ets"
                                         }
@@ -783,12 +783,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 9,
                                         "program": "rethrow-func-1.ets"
                                       },
                                       "end": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 43,
                                         "program": "rethrow-func-1.ets"
                                       }
@@ -805,12 +805,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 26,
+                                              "line": 27,
                                               "column": 13,
                                               "program": "rethrow-func-1.ets"
                                             },
                                             "end": {
-                                              "line": 26,
+                                              "line": 27,
                                               "column": 14,
                                               "program": "rethrow-func-1.ets"
                                             }
@@ -824,12 +824,12 @@
                                             "value": 1,
                                             "loc": {
                                               "start": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 17,
                                                 "program": "rethrow-func-1.ets"
                                               },
                                               "end": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 18,
                                                 "program": "rethrow-func-1.ets"
                                               }
@@ -840,12 +840,12 @@
                                             "value": 0,
                                             "loc": {
                                               "start": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 21,
                                                 "program": "rethrow-func-1.ets"
                                               },
                                               "end": {
-                                                "line": 26,
+                                                "line": 27,
                                                 "column": 22,
                                                 "program": "rethrow-func-1.ets"
                                               }
@@ -853,12 +853,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 26,
+                                              "line": 27,
                                               "column": 17,
                                               "program": "rethrow-func-1.ets"
                                             },
                                             "end": {
-                                              "line": 26,
+                                              "line": 27,
                                               "column": 22,
                                               "program": "rethrow-func-1.ets"
                                             }
@@ -866,12 +866,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 26,
+                                            "line": 27,
                                             "column": 13,
                                             "program": "rethrow-func-1.ets"
                                           },
                                           "end": {
-                                            "line": 26,
+                                            "line": 27,
                                             "column": 22,
                                             "program": "rethrow-func-1.ets"
                                           }
@@ -881,12 +881,12 @@
                                     "kind": "let",
                                     "loc": {
                                       "start": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 9,
                                         "program": "rethrow-func-1.ets"
                                       },
                                       "end": {
-                                        "line": 26,
+                                        "line": 27,
                                         "column": 22,
                                         "program": "rethrow-func-1.ets"
                                       }
@@ -895,12 +895,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 41,
                                     "program": "rethrow-func-1.ets"
                                   },
                                   "end": {
-                                    "line": 27,
+                                    "line": 28,
                                     "column": 6,
                                     "program": "rethrow-func-1.ets"
                                   }
@@ -908,12 +908,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 29,
                                   "program": "rethrow-func-1.ets"
                                 },
                                 "end": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 6,
                                   "program": "rethrow-func-1.ets"
                                 }
@@ -921,12 +921,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 29,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 6,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -934,12 +934,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "rethrow-func-1.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 6,
                               "program": "rethrow-func-1.ets"
                             }
@@ -949,12 +949,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "rethrow-func-1.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 6,
                           "program": "rethrow-func-1.ets"
                         }
@@ -975,12 +975,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 9,
                                     "program": "rethrow-func-1.ets"
                                   },
                                   "end": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 23,
                                     "program": "rethrow-func-1.ets"
                                   }
@@ -993,12 +993,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 24,
                                       "program": "rethrow-func-1.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 30,
                                       "program": "rethrow-func-1.ets"
                                     }
@@ -1008,12 +1008,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 9,
                                   "program": "rethrow-func-1.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 31,
                                   "program": "rethrow-func-1.ets"
                                 }
@@ -1021,12 +1021,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 9,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 32,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -1035,12 +1035,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 28,
+                            "line": 29,
                             "column": 9,
                             "program": "rethrow-func-1.ets"
                           },
                           "end": {
-                            "line": 30,
+                            "line": 31,
                             "column": 6,
                             "program": "rethrow-func-1.ets"
                           }
@@ -1064,12 +1064,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 9,
                                           "program": "rethrow-func-1.ets"
                                         },
                                         "end": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 16,
                                           "program": "rethrow-func-1.ets"
                                         }
@@ -1081,12 +1081,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 17,
                                           "program": "rethrow-func-1.ets"
                                         },
                                         "end": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 24,
                                           "program": "rethrow-func-1.ets"
                                         }
@@ -1096,12 +1096,12 @@
                                     "optional": false,
                                     "loc": {
                                       "start": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 9,
                                         "program": "rethrow-func-1.ets"
                                       },
                                       "end": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 24,
                                         "program": "rethrow-func-1.ets"
                                       }
@@ -1113,12 +1113,12 @@
                                       "value": "Hello in exception",
                                       "loc": {
                                         "start": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 25,
                                           "program": "rethrow-func-1.ets"
                                         },
                                         "end": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 45,
                                           "program": "rethrow-func-1.ets"
                                         }
@@ -1128,12 +1128,12 @@
                                   "optional": false,
                                   "loc": {
                                     "start": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 9,
                                       "program": "rethrow-func-1.ets"
                                     },
                                     "end": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 46,
                                       "program": "rethrow-func-1.ets"
                                     }
@@ -1141,12 +1141,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 9,
                                     "program": "rethrow-func-1.ets"
                                   },
                                   "end": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 46,
                                     "program": "rethrow-func-1.ets"
                                   }
@@ -1155,12 +1155,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 17,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 6,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -1172,12 +1172,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 14,
                                 "program": "rethrow-func-1.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 15,
                                 "program": "rethrow-func-1.ets"
                               }
@@ -1185,12 +1185,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 7,
                               "program": "rethrow-func-1.ets"
                             },
                             "end": {
-                              "line": 32,
+                              "line": 33,
                               "column": 6,
                               "program": "rethrow-func-1.ets"
                             }
@@ -1200,12 +1200,12 @@
                       "finalizer": null,
                       "loc": {
                         "start": {
-                          "line": 28,
+                          "line": 29,
                           "column": 5,
                           "program": "rethrow-func-1.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 6,
                           "program": "rethrow-func-1.ets"
                         }
@@ -1214,12 +1214,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 23,
                       "program": "rethrow-func-1.ets"
                     },
                     "end": {
-                      "line": 33,
+                      "line": 34,
                       "column": 2,
                       "program": "rethrow-func-1.ets"
                     }
@@ -1227,12 +1227,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 10,
                     "program": "rethrow-func-1.ets"
                   },
                   "end": {
-                    "line": 33,
+                    "line": 34,
                     "column": 2,
                     "program": "rethrow-func-1.ets"
                   }
@@ -1240,12 +1240,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 10,
                   "program": "rethrow-func-1.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 2,
                   "program": "rethrow-func-1.ets"
                 }
@@ -1255,12 +1255,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 1,
                 "program": "rethrow-func-1.ets"
               },
               "end": {
-                "line": 33,
+                "line": 34,
                 "column": 2,
                 "program": "rethrow-func-1.ets"
               }
@@ -1301,7 +1301,7 @@
       "program": "rethrow-func-1.ets"
     },
     "end": {
-      "line": 34,
+      "line": 35,
       "column": 1,
       "program": "rethrow-func-1.ets"
     }

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -31,5 +32,5 @@ abstract class C implements I
    }
 }
 
-/* @@? 25:13 Error TypeError: field(): Object|undefined in C cannot override field(): undefined|String|Double in I because overriding return type is not compatible with the other return type.  */
-/* @@? 25:13 Error TypeError: Method field(): Object|undefined in C not overriding any method  */
+/* @@? 26:13 Error TypeError: field(): Object|undefined in C cannot override field(): undefined|String|Double in I because overriding return type is not compatible with the other return type.  */
+/* @@? 26:13 Error TypeError: Method field(): Object|undefined in C not overriding any method  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,7 +20,7 @@ import * as Src from "./annotation_export"
 Src.MyAnno
 class /* @@ label */A/* @@ label1 */{}
 
-/* @@? 19:1 Error TypeError: Class literal is not yet supported. */
-/* @@? 20:21 Error SyntaxError: Unexpected token 'A'. */
-/* @@? 20:21 Error TypeError: Unresolved reference A */
-/* @@? 20:37 Error SyntaxError: Unexpected token '{'. */
+/* @@? 20:1 Error TypeError: Class literal is not yet supported. */
+/* @@? 21:21 Error SyntaxError: Unexpected token 'A'. */
+/* @@? 21:21 Error TypeError: Unresolved reference A */
+/* @@? 21:37 Error SyntaxError: Unexpected token '{'. */

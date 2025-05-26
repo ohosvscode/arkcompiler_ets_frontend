@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ class A {
 }
 
 /* @@@ label Error SyntaxError: A 'this' type is available only as return type in a non-static method of a class or struct and extension functions. */
-/* @@? 17:62 Error TypeError: 'this' cannot be referenced from a static context */
+/* @@? 18:62 Error TypeError: 'this' cannot be referenced from a static context */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ export class B {
 var not_ok = false
 
 // Second level import import with both types of error
-/* @@? import_2.ets:17:17 Error TypeError: Type 'int' cannot be assigned to type 'String' */
-/* @@? import_2.ets:20:5 Error SyntaxError: 'var' keyword is not supported. Use 'let' instead. */
+/* @@? import_2.ets:18:17 Error TypeError: Type 'int' cannot be assigned to type 'String' */
+/* @@? import_2.ets:21:5 Error SyntaxError: 'var' keyword is not supported. Use 'let' instead. */

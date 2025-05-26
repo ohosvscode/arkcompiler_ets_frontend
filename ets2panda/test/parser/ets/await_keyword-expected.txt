@@ -193,12 +193,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 5,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 16,
                               "program": "await_keyword.ets"
                             }
@@ -223,12 +223,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 59,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 66,
                                       "program": "await_keyword.ets"
                                     }
@@ -250,12 +250,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 67,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 73,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -263,12 +263,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 67,
                                                 "program": "await_keyword.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 75,
                                                 "program": "await_keyword.ets"
                                               }
@@ -276,12 +276,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 67,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 75,
                                               "program": "await_keyword.ets"
                                             }
@@ -291,12 +291,12 @@
                                           "type": "ETSNullType",
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 76,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 80,
                                               "program": "await_keyword.ets"
                                             }
@@ -305,12 +305,12 @@
                                       ],
                                       "loc": {
                                         "start": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 67,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 80,
                                           "program": "await_keyword.ets"
                                         }
@@ -319,12 +319,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 66,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 81,
                                       "program": "await_keyword.ets"
                                     }
@@ -332,12 +332,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 59,
                                     "program": "await_keyword.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 84,
                                     "program": "await_keyword.ets"
                                   }
@@ -345,12 +345,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 59,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 84,
                                   "program": "await_keyword.ets"
                                 }
@@ -380,12 +380,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 18,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 25,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -407,12 +407,12 @@
                                                               "decorators": [],
                                                               "loc": {
                                                                 "start": {
-                                                                  "line": 23,
+                                                                  "line": 24,
                                                                   "column": 26,
                                                                   "program": "await_keyword.ets"
                                                                 },
                                                                 "end": {
-                                                                  "line": 23,
+                                                                  "line": 24,
                                                                   "column": 32,
                                                                   "program": "await_keyword.ets"
                                                                 }
@@ -420,12 +420,12 @@
                                                             },
                                                             "loc": {
                                                               "start": {
-                                                                "line": 23,
+                                                                "line": 24,
                                                                 "column": 26,
                                                                 "program": "await_keyword.ets"
                                                               },
                                                               "end": {
-                                                                "line": 23,
+                                                                "line": 24,
                                                                 "column": 34,
                                                                 "program": "await_keyword.ets"
                                                               }
@@ -433,12 +433,12 @@
                                                           },
                                                           "loc": {
                                                             "start": {
-                                                              "line": 23,
+                                                              "line": 24,
                                                               "column": 26,
                                                               "program": "await_keyword.ets"
                                                             },
                                                             "end": {
-                                                              "line": 23,
+                                                              "line": 24,
                                                               "column": 34,
                                                               "program": "await_keyword.ets"
                                                             }
@@ -448,12 +448,12 @@
                                                           "type": "ETSNullType",
                                                           "loc": {
                                                             "start": {
-                                                              "line": 23,
+                                                              "line": 24,
                                                               "column": 35,
                                                               "program": "await_keyword.ets"
                                                             },
                                                             "end": {
-                                                              "line": 23,
+                                                              "line": 24,
                                                               "column": 39,
                                                               "program": "await_keyword.ets"
                                                             }
@@ -462,12 +462,12 @@
                                                       ],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 23,
+                                                          "line": 24,
                                                           "column": 26,
                                                           "program": "await_keyword.ets"
                                                         },
                                                         "end": {
-                                                          "line": 23,
+                                                          "line": 24,
                                                           "column": 39,
                                                           "program": "await_keyword.ets"
                                                         }
@@ -476,12 +476,12 @@
                                                   ],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 25,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 40,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -489,12 +489,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 23,
+                                                    "line": 24,
                                                     "column": 18,
                                                     "program": "await_keyword.ets"
                                                   },
                                                   "end": {
-                                                    "line": 23,
+                                                    "line": 24,
                                                     "column": 42,
                                                     "program": "await_keyword.ets"
                                                   }
@@ -502,12 +502,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 18,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 42,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -517,12 +517,12 @@
                                               "type": "ETSNullType",
                                               "loc": {
                                                 "start": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 43,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 47,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -531,12 +531,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 18,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 47,
                                               "program": "await_keyword.ets"
                                             }
@@ -545,12 +545,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 9,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 16,
                                             "program": "await_keyword.ets"
                                           }
@@ -580,12 +580,12 @@
                                                       "decorators": [],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 23,
+                                                          "line": 24,
                                                           "column": 54,
                                                           "program": "await_keyword.ets"
                                                         },
                                                         "end": {
-                                                          "line": 23,
+                                                          "line": 24,
                                                           "column": 61,
                                                           "program": "await_keyword.ets"
                                                         }
@@ -607,12 +607,12 @@
                                                                   "decorators": [],
                                                                   "loc": {
                                                                     "start": {
-                                                                      "line": 23,
+                                                                      "line": 24,
                                                                       "column": 62,
                                                                       "program": "await_keyword.ets"
                                                                     },
                                                                     "end": {
-                                                                      "line": 23,
+                                                                      "line": 24,
                                                                       "column": 68,
                                                                       "program": "await_keyword.ets"
                                                                     }
@@ -620,12 +620,12 @@
                                                                 },
                                                                 "loc": {
                                                                   "start": {
-                                                                    "line": 23,
+                                                                    "line": 24,
                                                                     "column": 62,
                                                                     "program": "await_keyword.ets"
                                                                   },
                                                                   "end": {
-                                                                    "line": 23,
+                                                                    "line": 24,
                                                                     "column": 70,
                                                                     "program": "await_keyword.ets"
                                                                   }
@@ -633,12 +633,12 @@
                                                               },
                                                               "loc": {
                                                                 "start": {
-                                                                  "line": 23,
+                                                                  "line": 24,
                                                                   "column": 62,
                                                                   "program": "await_keyword.ets"
                                                                 },
                                                                 "end": {
-                                                                  "line": 23,
+                                                                  "line": 24,
                                                                   "column": 70,
                                                                   "program": "await_keyword.ets"
                                                                 }
@@ -648,12 +648,12 @@
                                                               "type": "ETSNullType",
                                                               "loc": {
                                                                 "start": {
-                                                                  "line": 23,
+                                                                  "line": 24,
                                                                   "column": 71,
                                                                   "program": "await_keyword.ets"
                                                                 },
                                                                 "end": {
-                                                                  "line": 23,
+                                                                  "line": 24,
                                                                   "column": 75,
                                                                   "program": "await_keyword.ets"
                                                                 }
@@ -662,12 +662,12 @@
                                                           ],
                                                           "loc": {
                                                             "start": {
-                                                              "line": 23,
+                                                              "line": 24,
                                                               "column": 62,
                                                               "program": "await_keyword.ets"
                                                             },
                                                             "end": {
-                                                              "line": 23,
+                                                              "line": 24,
                                                               "column": 75,
                                                               "program": "await_keyword.ets"
                                                             }
@@ -676,12 +676,12 @@
                                                       ],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 23,
+                                                          "line": 24,
                                                           "column": 61,
                                                           "program": "await_keyword.ets"
                                                         },
                                                         "end": {
-                                                          "line": 23,
+                                                          "line": 24,
                                                           "column": 76,
                                                           "program": "await_keyword.ets"
                                                         }
@@ -689,12 +689,12 @@
                                                     },
                                                     "loc": {
                                                       "start": {
-                                                        "line": 23,
+                                                        "line": 24,
                                                         "column": 54,
                                                         "program": "await_keyword.ets"
                                                       },
                                                       "end": {
-                                                        "line": 23,
+                                                        "line": 24,
                                                         "column": 78,
                                                         "program": "await_keyword.ets"
                                                       }
@@ -702,12 +702,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 54,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 78,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -717,12 +717,12 @@
                                                   "type": "ETSNullType",
                                                   "loc": {
                                                     "start": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 79,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 83,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -731,12 +731,12 @@
                                               ],
                                               "loc": {
                                                 "start": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 54,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 83,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -752,12 +752,12 @@
                                                     "value": null,
                                                     "loc": {
                                                       "start": {
-                                                        "line": 23,
+                                                        "line": 24,
                                                         "column": 96,
                                                         "program": "await_keyword.ets"
                                                       },
                                                       "end": {
-                                                        "line": 23,
+                                                        "line": 24,
                                                         "column": 100,
                                                         "program": "await_keyword.ets"
                                                       }
@@ -765,12 +765,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 89,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 23,
+                                                      "line": 24,
                                                       "column": 101,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -779,12 +779,12 @@
                                               ],
                                               "loc": {
                                                 "start": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 87,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 103,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -792,12 +792,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 23,
+                                                "line": 24,
                                                 "column": 50,
                                                 "program": "await_keyword.ets"
                                               },
                                               "end": {
-                                                "line": 23,
+                                                "line": 24,
                                                 "column": 103,
                                                 "program": "await_keyword.ets"
                                               }
@@ -805,12 +805,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 50,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 103,
                                               "program": "await_keyword.ets"
                                             }
@@ -820,12 +820,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 50,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 105,
                                             "program": "await_keyword.ets"
                                           }
@@ -833,12 +833,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 9,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 105,
                                           "program": "await_keyword.ets"
                                         }
@@ -848,12 +848,12 @@
                                   "kind": "let",
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 5,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 106,
                                       "program": "await_keyword.ets"
                                     }
@@ -880,12 +880,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 24,
+                                                      "line": 25,
                                                       "column": 14,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 24,
+                                                      "line": 25,
                                                       "column": 20,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -893,12 +893,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 24,
+                                                    "line": 25,
                                                     "column": 14,
                                                     "program": "await_keyword.ets"
                                                   },
                                                   "end": {
-                                                    "line": 24,
+                                                    "line": 25,
                                                     "column": 22,
                                                     "program": "await_keyword.ets"
                                                   }
@@ -906,12 +906,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 14,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 22,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -921,12 +921,12 @@
                                               "type": "ETSNullType",
                                               "loc": {
                                                 "start": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 23,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 24,
+                                                  "line": 25,
                                                   "column": 27,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -935,12 +935,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 14,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 27,
                                               "program": "await_keyword.ets"
                                             }
@@ -949,12 +949,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 9,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 12,
                                             "program": "await_keyword.ets"
                                           }
@@ -970,12 +970,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 24,
+                                                "line": 25,
                                                 "column": 36,
                                                 "program": "await_keyword.ets"
                                               },
                                               "end": {
-                                                "line": 24,
+                                                "line": 25,
                                                 "column": 43,
                                                 "program": "await_keyword.ets"
                                               }
@@ -983,12 +983,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 36,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 24,
+                                              "line": 25,
                                               "column": 44,
                                               "program": "await_keyword.ets"
                                             }
@@ -996,12 +996,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 30,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 24,
+                                            "line": 25,
                                             "column": 44,
                                             "program": "await_keyword.ets"
                                           }
@@ -1009,12 +1009,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 9,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 24,
+                                          "line": 25,
                                           "column": 44,
                                           "program": "await_keyword.ets"
                                         }
@@ -1024,12 +1024,12 @@
                                   "kind": "let",
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 5,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 45,
                                       "program": "await_keyword.ets"
                                     }
@@ -1043,12 +1043,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 12,
                                         "program": "await_keyword.ets"
                                       },
                                       "end": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 19,
                                         "program": "await_keyword.ets"
                                       }
@@ -1056,12 +1056,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 5,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 20,
                                       "program": "await_keyword.ets"
                                     }
@@ -1070,12 +1070,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 85,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 2,
                                   "program": "await_keyword.ets"
                                 }
@@ -1083,12 +1083,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 55,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 2,
                                 "program": "await_keyword.ets"
                               }
@@ -1096,12 +1096,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 55,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 2,
                               "program": "await_keyword.ets"
                             }
@@ -1109,12 +1109,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 5,
                             "program": "await_keyword.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 2,
                             "program": "await_keyword.ets"
                           }
@@ -1122,12 +1122,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 2,
                           "program": "await_keyword.ets"
                         }
@@ -1144,12 +1144,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 5,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 11,
                               "program": "await_keyword.ets"
                             }
@@ -1168,12 +1168,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 30,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 34,
                                   "program": "await_keyword.ets"
                                 }
@@ -1203,12 +1203,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 18,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 25,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -1230,12 +1230,12 @@
                                                               "decorators": [],
                                                               "loc": {
                                                                 "start": {
-                                                                  "line": 34,
+                                                                  "line": 35,
                                                                   "column": 26,
                                                                   "program": "await_keyword.ets"
                                                                 },
                                                                 "end": {
-                                                                  "line": 34,
+                                                                  "line": 35,
                                                                   "column": 32,
                                                                   "program": "await_keyword.ets"
                                                                 }
@@ -1243,12 +1243,12 @@
                                                             },
                                                             "loc": {
                                                               "start": {
-                                                                "line": 34,
+                                                                "line": 35,
                                                                 "column": 26,
                                                                 "program": "await_keyword.ets"
                                                               },
                                                               "end": {
-                                                                "line": 34,
+                                                                "line": 35,
                                                                 "column": 34,
                                                                 "program": "await_keyword.ets"
                                                               }
@@ -1256,12 +1256,12 @@
                                                           },
                                                           "loc": {
                                                             "start": {
-                                                              "line": 34,
+                                                              "line": 35,
                                                               "column": 26,
                                                               "program": "await_keyword.ets"
                                                             },
                                                             "end": {
-                                                              "line": 34,
+                                                              "line": 35,
                                                               "column": 34,
                                                               "program": "await_keyword.ets"
                                                             }
@@ -1271,12 +1271,12 @@
                                                           "type": "ETSNullType",
                                                           "loc": {
                                                             "start": {
-                                                              "line": 34,
+                                                              "line": 35,
                                                               "column": 35,
                                                               "program": "await_keyword.ets"
                                                             },
                                                             "end": {
-                                                              "line": 34,
+                                                              "line": 35,
                                                               "column": 39,
                                                               "program": "await_keyword.ets"
                                                             }
@@ -1285,12 +1285,12 @@
                                                       ],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 34,
+                                                          "line": 35,
                                                           "column": 26,
                                                           "program": "await_keyword.ets"
                                                         },
                                                         "end": {
-                                                          "line": 34,
+                                                          "line": 35,
                                                           "column": 39,
                                                           "program": "await_keyword.ets"
                                                         }
@@ -1299,12 +1299,12 @@
                                                   ],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 25,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 40,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -1312,12 +1312,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 34,
+                                                    "line": 35,
                                                     "column": 18,
                                                     "program": "await_keyword.ets"
                                                   },
                                                   "end": {
-                                                    "line": 34,
+                                                    "line": 35,
                                                     "column": 42,
                                                     "program": "await_keyword.ets"
                                                   }
@@ -1325,12 +1325,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 18,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 42,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -1340,12 +1340,12 @@
                                               "type": "ETSNullType",
                                               "loc": {
                                                 "start": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 43,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 47,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -1354,12 +1354,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 18,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 47,
                                               "program": "await_keyword.ets"
                                             }
@@ -1368,12 +1368,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 9,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 16,
                                             "program": "await_keyword.ets"
                                           }
@@ -1403,12 +1403,12 @@
                                                       "decorators": [],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 34,
+                                                          "line": 35,
                                                           "column": 54,
                                                           "program": "await_keyword.ets"
                                                         },
                                                         "end": {
-                                                          "line": 34,
+                                                          "line": 35,
                                                           "column": 61,
                                                           "program": "await_keyword.ets"
                                                         }
@@ -1430,12 +1430,12 @@
                                                                   "decorators": [],
                                                                   "loc": {
                                                                     "start": {
-                                                                      "line": 34,
+                                                                      "line": 35,
                                                                       "column": 62,
                                                                       "program": "await_keyword.ets"
                                                                     },
                                                                     "end": {
-                                                                      "line": 34,
+                                                                      "line": 35,
                                                                       "column": 68,
                                                                       "program": "await_keyword.ets"
                                                                     }
@@ -1443,12 +1443,12 @@
                                                                 },
                                                                 "loc": {
                                                                   "start": {
-                                                                    "line": 34,
+                                                                    "line": 35,
                                                                     "column": 62,
                                                                     "program": "await_keyword.ets"
                                                                   },
                                                                   "end": {
-                                                                    "line": 34,
+                                                                    "line": 35,
                                                                     "column": 70,
                                                                     "program": "await_keyword.ets"
                                                                   }
@@ -1456,12 +1456,12 @@
                                                               },
                                                               "loc": {
                                                                 "start": {
-                                                                  "line": 34,
+                                                                  "line": 35,
                                                                   "column": 62,
                                                                   "program": "await_keyword.ets"
                                                                 },
                                                                 "end": {
-                                                                  "line": 34,
+                                                                  "line": 35,
                                                                   "column": 70,
                                                                   "program": "await_keyword.ets"
                                                                 }
@@ -1471,12 +1471,12 @@
                                                               "type": "ETSNullType",
                                                               "loc": {
                                                                 "start": {
-                                                                  "line": 34,
+                                                                  "line": 35,
                                                                   "column": 71,
                                                                   "program": "await_keyword.ets"
                                                                 },
                                                                 "end": {
-                                                                  "line": 34,
+                                                                  "line": 35,
                                                                   "column": 75,
                                                                   "program": "await_keyword.ets"
                                                                 }
@@ -1485,12 +1485,12 @@
                                                           ],
                                                           "loc": {
                                                             "start": {
-                                                              "line": 34,
+                                                              "line": 35,
                                                               "column": 62,
                                                               "program": "await_keyword.ets"
                                                             },
                                                             "end": {
-                                                              "line": 34,
+                                                              "line": 35,
                                                               "column": 75,
                                                               "program": "await_keyword.ets"
                                                             }
@@ -1499,12 +1499,12 @@
                                                       ],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 34,
+                                                          "line": 35,
                                                           "column": 61,
                                                           "program": "await_keyword.ets"
                                                         },
                                                         "end": {
-                                                          "line": 34,
+                                                          "line": 35,
                                                           "column": 76,
                                                           "program": "await_keyword.ets"
                                                         }
@@ -1512,12 +1512,12 @@
                                                     },
                                                     "loc": {
                                                       "start": {
-                                                        "line": 34,
+                                                        "line": 35,
                                                         "column": 54,
                                                         "program": "await_keyword.ets"
                                                       },
                                                       "end": {
-                                                        "line": 34,
+                                                        "line": 35,
                                                         "column": 78,
                                                         "program": "await_keyword.ets"
                                                       }
@@ -1525,12 +1525,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 54,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 78,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -1540,12 +1540,12 @@
                                                   "type": "ETSNullType",
                                                   "loc": {
                                                     "start": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 79,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 83,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -1554,12 +1554,12 @@
                                               ],
                                               "loc": {
                                                 "start": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 54,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 83,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -1575,12 +1575,12 @@
                                                     "value": null,
                                                     "loc": {
                                                       "start": {
-                                                        "line": 34,
+                                                        "line": 35,
                                                         "column": 96,
                                                         "program": "await_keyword.ets"
                                                       },
                                                       "end": {
-                                                        "line": 34,
+                                                        "line": 35,
                                                         "column": 100,
                                                         "program": "await_keyword.ets"
                                                       }
@@ -1588,12 +1588,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 89,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 34,
+                                                      "line": 35,
                                                       "column": 101,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -1602,12 +1602,12 @@
                                               ],
                                               "loc": {
                                                 "start": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 87,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 34,
+                                                  "line": 35,
                                                   "column": 103,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -1615,12 +1615,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 34,
+                                                "line": 35,
                                                 "column": 50,
                                                 "program": "await_keyword.ets"
                                               },
                                               "end": {
-                                                "line": 34,
+                                                "line": 35,
                                                 "column": 103,
                                                 "program": "await_keyword.ets"
                                               }
@@ -1628,12 +1628,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 50,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 34,
+                                              "line": 35,
                                               "column": 103,
                                               "program": "await_keyword.ets"
                                             }
@@ -1643,12 +1643,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 50,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 34,
+                                            "line": 35,
                                             "column": 105,
                                             "program": "await_keyword.ets"
                                           }
@@ -1656,12 +1656,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 9,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 34,
+                                          "line": 35,
                                           "column": 105,
                                           "program": "await_keyword.ets"
                                         }
@@ -1671,12 +1671,12 @@
                                   "kind": "let",
                                   "loc": {
                                     "start": {
-                                      "line": 34,
+                                      "line": 35,
                                       "column": 5,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 34,
+                                      "line": 35,
                                       "column": 106,
                                       "program": "await_keyword.ets"
                                     }
@@ -1703,12 +1703,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 35,
+                                                      "line": 36,
                                                       "column": 14,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 35,
+                                                      "line": 36,
                                                       "column": 20,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -1716,12 +1716,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 35,
+                                                    "line": 36,
                                                     "column": 14,
                                                     "program": "await_keyword.ets"
                                                   },
                                                   "end": {
-                                                    "line": 35,
+                                                    "line": 36,
                                                     "column": 22,
                                                     "program": "await_keyword.ets"
                                                   }
@@ -1729,12 +1729,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 35,
+                                                  "line": 36,
                                                   "column": 14,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 35,
+                                                  "line": 36,
                                                   "column": 22,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -1744,12 +1744,12 @@
                                               "type": "ETSNullType",
                                               "loc": {
                                                 "start": {
-                                                  "line": 35,
+                                                  "line": 36,
                                                   "column": 23,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 35,
+                                                  "line": 36,
                                                   "column": 27,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -1758,12 +1758,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 35,
+                                              "line": 36,
                                               "column": 14,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 35,
+                                              "line": 36,
                                               "column": 27,
                                               "program": "await_keyword.ets"
                                             }
@@ -1772,12 +1772,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 35,
+                                            "line": 36,
                                             "column": 9,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 35,
+                                            "line": 36,
                                             "column": 12,
                                             "program": "await_keyword.ets"
                                           }
@@ -1793,12 +1793,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 35,
+                                                "line": 36,
                                                 "column": 36,
                                                 "program": "await_keyword.ets"
                                               },
                                               "end": {
-                                                "line": 35,
+                                                "line": 36,
                                                 "column": 43,
                                                 "program": "await_keyword.ets"
                                               }
@@ -1806,12 +1806,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 35,
+                                              "line": 36,
                                               "column": 36,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 35,
+                                              "line": 36,
                                               "column": 44,
                                               "program": "await_keyword.ets"
                                             }
@@ -1819,12 +1819,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 35,
+                                            "line": 36,
                                             "column": 30,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 35,
+                                            "line": 36,
                                             "column": 44,
                                             "program": "await_keyword.ets"
                                           }
@@ -1832,12 +1832,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 35,
+                                          "line": 36,
                                           "column": 9,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 35,
+                                          "line": 36,
                                           "column": 44,
                                           "program": "await_keyword.ets"
                                         }
@@ -1847,12 +1847,12 @@
                                   "kind": "let",
                                   "loc": {
                                     "start": {
-                                      "line": 35,
+                                      "line": 36,
                                       "column": 5,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 35,
+                                      "line": 36,
                                       "column": 45,
                                       "program": "await_keyword.ets"
                                     }
@@ -1861,12 +1861,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 38,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 2,
                                   "program": "await_keyword.ets"
                                 }
@@ -1874,12 +1874,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 26,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 36,
+                                "line": 37,
                                 "column": 2,
                                 "program": "await_keyword.ets"
                               }
@@ -1887,12 +1887,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 26,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 36,
+                              "line": 37,
                               "column": 2,
                               "program": "await_keyword.ets"
                             }
@@ -1900,12 +1900,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 33,
+                            "line": 34,
                             "column": 5,
                             "program": "await_keyword.ets"
                           },
                           "end": {
-                            "line": 36,
+                            "line": 37,
                             "column": 2,
                             "program": "await_keyword.ets"
                           }
@@ -1913,12 +1913,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 34,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 36,
+                          "line": 37,
                           "column": 2,
                           "program": "await_keyword.ets"
                         }
@@ -1935,12 +1935,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 38,
+                              "line": 39,
                               "column": 5,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 38,
+                              "line": 39,
                               "column": 12,
                               "program": "await_keyword.ets"
                             }
@@ -1951,12 +1951,12 @@
                           "value": null,
                           "loc": {
                             "start": {
-                              "line": 38,
+                              "line": 39,
                               "column": 46,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 38,
+                              "line": 39,
                               "column": 50,
                               "program": "await_keyword.ets"
                             }
@@ -1964,12 +1964,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 38,
+                            "line": 39,
                             "column": 5,
                             "program": "await_keyword.ets"
                           },
                           "end": {
-                            "line": 38,
+                            "line": 39,
                             "column": 50,
                             "program": "await_keyword.ets"
                           }
@@ -1977,12 +1977,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 38,
+                          "line": 39,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 38,
+                          "line": 39,
                           "column": 50,
                           "program": "await_keyword.ets"
                         }
@@ -1999,12 +1999,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 39,
+                              "line": 40,
                               "column": 5,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 39,
+                              "line": 40,
                               "column": 8,
                               "program": "await_keyword.ets"
                             }
@@ -2020,12 +2020,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 39,
+                                  "line": 40,
                                   "column": 32,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 39,
+                                  "line": 40,
                                   "column": 39,
                                   "program": "await_keyword.ets"
                                 }
@@ -2033,12 +2033,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 39,
+                                "line": 40,
                                 "column": 32,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 39,
+                                "line": 40,
                                 "column": 40,
                                 "program": "await_keyword.ets"
                               }
@@ -2046,12 +2046,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 39,
+                              "line": 40,
                               "column": 26,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 39,
+                              "line": 40,
                               "column": 40,
                               "program": "await_keyword.ets"
                             }
@@ -2059,12 +2059,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 39,
+                            "line": 40,
                             "column": 5,
                             "program": "await_keyword.ets"
                           },
                           "end": {
-                            "line": 39,
+                            "line": 40,
                             "column": 40,
                             "program": "await_keyword.ets"
                           }
@@ -2072,12 +2072,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 39,
+                          "line": 40,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 39,
+                          "line": 40,
                           "column": 40,
                           "program": "await_keyword.ets"
                         }
@@ -2146,12 +2146,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 16,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 24,
                   "program": "await_keyword.ets"
                 }
@@ -2172,12 +2172,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 16,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 24,
                       "program": "await_keyword.ets"
                     }
@@ -2197,12 +2197,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 28,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 35,
                           "program": "await_keyword.ets"
                         }
@@ -2224,12 +2224,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 36,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 42,
                                       "program": "await_keyword.ets"
                                     }
@@ -2237,12 +2237,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 36,
                                     "program": "await_keyword.ets"
                                   },
                                   "end": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 44,
                                     "program": "await_keyword.ets"
                                   }
@@ -2250,12 +2250,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 36,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 44,
                                   "program": "await_keyword.ets"
                                 }
@@ -2265,12 +2265,12 @@
                               "type": "ETSNullType",
                               "loc": {
                                 "start": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 45,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 49,
                                   "program": "await_keyword.ets"
                                 }
@@ -2279,12 +2279,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 36,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 49,
                               "program": "await_keyword.ets"
                             }
@@ -2293,12 +2293,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 35,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 50,
                           "program": "await_keyword.ets"
                         }
@@ -2306,12 +2306,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 28,
                         "program": "await_keyword.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 52,
                         "program": "await_keyword.ets"
                       }
@@ -2319,12 +2319,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 28,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 52,
                       "program": "await_keyword.ets"
                     }
@@ -2354,12 +2354,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 18,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 25,
                                           "program": "await_keyword.ets"
                                         }
@@ -2381,12 +2381,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 17,
+                                                      "line": 18,
                                                       "column": 26,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 17,
+                                                      "line": 18,
                                                       "column": 32,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -2394,12 +2394,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 17,
+                                                    "line": 18,
                                                     "column": 26,
                                                     "program": "await_keyword.ets"
                                                   },
                                                   "end": {
-                                                    "line": 17,
+                                                    "line": 18,
                                                     "column": 34,
                                                     "program": "await_keyword.ets"
                                                   }
@@ -2407,12 +2407,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 26,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 34,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -2422,12 +2422,12 @@
                                               "type": "ETSNullType",
                                               "loc": {
                                                 "start": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 35,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 39,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -2436,12 +2436,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 26,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 39,
                                               "program": "await_keyword.ets"
                                             }
@@ -2450,12 +2450,12 @@
                                       ],
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 25,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 40,
                                           "program": "await_keyword.ets"
                                         }
@@ -2463,12 +2463,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 18,
                                         "program": "await_keyword.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 42,
                                         "program": "await_keyword.ets"
                                       }
@@ -2476,12 +2476,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 18,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 42,
                                       "program": "await_keyword.ets"
                                     }
@@ -2491,12 +2491,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 43,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 47,
                                       "program": "await_keyword.ets"
                                     }
@@ -2505,12 +2505,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 18,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 47,
                                   "program": "await_keyword.ets"
                                 }
@@ -2519,12 +2519,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 16,
                                 "program": "await_keyword.ets"
                               }
@@ -2554,12 +2554,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 54,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 61,
                                               "program": "await_keyword.ets"
                                             }
@@ -2581,12 +2581,12 @@
                                                       "decorators": [],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 17,
+                                                          "line": 18,
                                                           "column": 62,
                                                           "program": "await_keyword.ets"
                                                         },
                                                         "end": {
-                                                          "line": 17,
+                                                          "line": 18,
                                                           "column": 68,
                                                           "program": "await_keyword.ets"
                                                         }
@@ -2594,12 +2594,12 @@
                                                     },
                                                     "loc": {
                                                       "start": {
-                                                        "line": 17,
+                                                        "line": 18,
                                                         "column": 62,
                                                         "program": "await_keyword.ets"
                                                       },
                                                       "end": {
-                                                        "line": 17,
+                                                        "line": 18,
                                                         "column": 70,
                                                         "program": "await_keyword.ets"
                                                       }
@@ -2607,12 +2607,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 17,
+                                                      "line": 18,
                                                       "column": 62,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 17,
+                                                      "line": 18,
                                                       "column": 70,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -2622,12 +2622,12 @@
                                                   "type": "ETSNullType",
                                                   "loc": {
                                                     "start": {
-                                                      "line": 17,
+                                                      "line": 18,
                                                       "column": 71,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 17,
+                                                      "line": 18,
                                                       "column": 75,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -2636,12 +2636,12 @@
                                               ],
                                               "loc": {
                                                 "start": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 62,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 17,
+                                                  "line": 18,
                                                   "column": 75,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -2650,12 +2650,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 61,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 17,
+                                              "line": 18,
                                               "column": 76,
                                               "program": "await_keyword.ets"
                                             }
@@ -2663,12 +2663,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 54,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 78,
                                             "program": "await_keyword.ets"
                                           }
@@ -2676,12 +2676,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 54,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 78,
                                           "program": "await_keyword.ets"
                                         }
@@ -2691,12 +2691,12 @@
                                       "type": "ETSNullType",
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 79,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 83,
                                           "program": "await_keyword.ets"
                                         }
@@ -2705,12 +2705,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 54,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 83,
                                       "program": "await_keyword.ets"
                                     }
@@ -2726,12 +2726,12 @@
                                         "value": null,
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 96,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 100,
                                             "program": "await_keyword.ets"
                                           }
@@ -2739,12 +2739,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 89,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 101,
                                           "program": "await_keyword.ets"
                                         }
@@ -2753,12 +2753,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 87,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 103,
                                       "program": "await_keyword.ets"
                                     }
@@ -2766,12 +2766,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 50,
                                     "program": "await_keyword.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 103,
                                     "program": "await_keyword.ets"
                                   }
@@ -2779,12 +2779,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 50,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 103,
                                   "program": "await_keyword.ets"
                                 }
@@ -2794,12 +2794,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 50,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 105,
                                 "program": "await_keyword.ets"
                               }
@@ -2807,12 +2807,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 105,
                               "program": "await_keyword.ets"
                             }
@@ -2822,12 +2822,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 106,
                           "program": "await_keyword.ets"
                         }
@@ -2854,12 +2854,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 14,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 20,
                                           "program": "await_keyword.ets"
                                         }
@@ -2867,12 +2867,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 14,
                                         "program": "await_keyword.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 22,
                                         "program": "await_keyword.ets"
                                       }
@@ -2880,12 +2880,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 14,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 22,
                                       "program": "await_keyword.ets"
                                     }
@@ -2895,12 +2895,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 23,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 27,
                                       "program": "await_keyword.ets"
                                     }
@@ -2909,12 +2909,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 14,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 27,
                                   "program": "await_keyword.ets"
                                 }
@@ -2923,12 +2923,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 9,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 12,
                                 "program": "await_keyword.ets"
                               }
@@ -2944,12 +2944,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 36,
                                     "program": "await_keyword.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 43,
                                     "program": "await_keyword.ets"
                                   }
@@ -2957,12 +2957,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 36,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 44,
                                   "program": "await_keyword.ets"
                                 }
@@ -2970,12 +2970,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 30,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 44,
                                 "program": "await_keyword.ets"
                               }
@@ -2983,12 +2983,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 44,
                               "program": "await_keyword.ets"
                             }
@@ -2998,12 +2998,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 45,
                           "program": "await_keyword.ets"
                         }
@@ -3017,12 +3017,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 12,
                             "program": "await_keyword.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 19,
                             "program": "await_keyword.ets"
                           }
@@ -3030,12 +3030,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 20,
                           "program": "await_keyword.ets"
                         }
@@ -3044,12 +3044,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 51,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "await_keyword.ets"
                     }
@@ -3057,12 +3057,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 16,
                     "program": "await_keyword.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "await_keyword.ets"
                   }
@@ -3070,12 +3070,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 16,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "await_keyword.ets"
                 }
@@ -3085,12 +3085,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "await_keyword.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "await_keyword.ets"
               }
@@ -3104,12 +3104,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 5,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 16,
                   "program": "await_keyword.ets"
                 }
@@ -3134,12 +3134,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 22,
+                        "line": 23,
                         "column": 24,
                         "program": "await_keyword.ets"
                       },
                       "end": {
-                        "line": 22,
+                        "line": 23,
                         "column": 31,
                         "program": "await_keyword.ets"
                       }
@@ -3161,12 +3161,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 32,
                                     "program": "await_keyword.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 38,
                                     "program": "await_keyword.ets"
                                   }
@@ -3174,12 +3174,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 32,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 40,
                                   "program": "await_keyword.ets"
                                 }
@@ -3187,12 +3187,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 32,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 40,
                                 "program": "await_keyword.ets"
                               }
@@ -3202,12 +3202,12 @@
                             "type": "ETSNullType",
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 41,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 45,
                                 "program": "await_keyword.ets"
                               }
@@ -3216,12 +3216,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 32,
                             "program": "await_keyword.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 45,
                             "program": "await_keyword.ets"
                           }
@@ -3230,12 +3230,12 @@
                     ],
                     "loc": {
                       "start": {
-                        "line": 22,
+                        "line": 23,
                         "column": 31,
                         "program": "await_keyword.ets"
                       },
                       "end": {
-                        "line": 22,
+                        "line": 23,
                         "column": 46,
                         "program": "await_keyword.ets"
                       }
@@ -3243,12 +3243,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 24,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 48,
                       "program": "await_keyword.ets"
                     }
@@ -3256,12 +3256,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 24,
                     "program": "await_keyword.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 48,
                     "program": "await_keyword.ets"
                   }
@@ -3269,12 +3269,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 18,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 48,
                   "program": "await_keyword.ets"
                 }
@@ -3284,12 +3284,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 5,
                 "program": "await_keyword.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 2,
                 "program": "await_keyword.ets"
               }
@@ -3303,12 +3303,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 10,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 13,
                   "program": "await_keyword.ets"
                 }
@@ -3329,12 +3329,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 10,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 13,
                       "program": "await_keyword.ets"
                     }
@@ -3348,12 +3348,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 17,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 21,
                       "program": "await_keyword.ets"
                     }
@@ -3383,12 +3383,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 18,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 25,
                                           "program": "await_keyword.ets"
                                         }
@@ -3410,12 +3410,12 @@
                                                   "decorators": [],
                                                   "loc": {
                                                     "start": {
-                                                      "line": 29,
+                                                      "line": 30,
                                                       "column": 26,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 29,
+                                                      "line": 30,
                                                       "column": 32,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -3423,12 +3423,12 @@
                                                 },
                                                 "loc": {
                                                   "start": {
-                                                    "line": 29,
+                                                    "line": 30,
                                                     "column": 26,
                                                     "program": "await_keyword.ets"
                                                   },
                                                   "end": {
-                                                    "line": 29,
+                                                    "line": 30,
                                                     "column": 34,
                                                     "program": "await_keyword.ets"
                                                   }
@@ -3436,12 +3436,12 @@
                                               },
                                               "loc": {
                                                 "start": {
-                                                  "line": 29,
+                                                  "line": 30,
                                                   "column": 26,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 29,
+                                                  "line": 30,
                                                   "column": 34,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -3451,12 +3451,12 @@
                                               "type": "ETSNullType",
                                               "loc": {
                                                 "start": {
-                                                  "line": 29,
+                                                  "line": 30,
                                                   "column": 35,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 29,
+                                                  "line": 30,
                                                   "column": 39,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -3465,12 +3465,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 26,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 39,
                                               "program": "await_keyword.ets"
                                             }
@@ -3479,12 +3479,12 @@
                                       ],
                                       "loc": {
                                         "start": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 25,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 40,
                                           "program": "await_keyword.ets"
                                         }
@@ -3492,12 +3492,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 29,
+                                        "line": 30,
                                         "column": 18,
                                         "program": "await_keyword.ets"
                                       },
                                       "end": {
-                                        "line": 29,
+                                        "line": 30,
                                         "column": 42,
                                         "program": "await_keyword.ets"
                                       }
@@ -3505,12 +3505,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 18,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 42,
                                       "program": "await_keyword.ets"
                                     }
@@ -3520,12 +3520,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 43,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 47,
                                       "program": "await_keyword.ets"
                                     }
@@ -3534,12 +3534,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 18,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 47,
                                   "program": "await_keyword.ets"
                                 }
@@ -3548,12 +3548,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 9,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 16,
                                 "program": "await_keyword.ets"
                               }
@@ -3583,12 +3583,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 54,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 61,
                                               "program": "await_keyword.ets"
                                             }
@@ -3610,12 +3610,12 @@
                                                       "decorators": [],
                                                       "loc": {
                                                         "start": {
-                                                          "line": 29,
+                                                          "line": 30,
                                                           "column": 62,
                                                           "program": "await_keyword.ets"
                                                         },
                                                         "end": {
-                                                          "line": 29,
+                                                          "line": 30,
                                                           "column": 68,
                                                           "program": "await_keyword.ets"
                                                         }
@@ -3623,12 +3623,12 @@
                                                     },
                                                     "loc": {
                                                       "start": {
-                                                        "line": 29,
+                                                        "line": 30,
                                                         "column": 62,
                                                         "program": "await_keyword.ets"
                                                       },
                                                       "end": {
-                                                        "line": 29,
+                                                        "line": 30,
                                                         "column": 70,
                                                         "program": "await_keyword.ets"
                                                       }
@@ -3636,12 +3636,12 @@
                                                   },
                                                   "loc": {
                                                     "start": {
-                                                      "line": 29,
+                                                      "line": 30,
                                                       "column": 62,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 29,
+                                                      "line": 30,
                                                       "column": 70,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -3651,12 +3651,12 @@
                                                   "type": "ETSNullType",
                                                   "loc": {
                                                     "start": {
-                                                      "line": 29,
+                                                      "line": 30,
                                                       "column": 71,
                                                       "program": "await_keyword.ets"
                                                     },
                                                     "end": {
-                                                      "line": 29,
+                                                      "line": 30,
                                                       "column": 75,
                                                       "program": "await_keyword.ets"
                                                     }
@@ -3665,12 +3665,12 @@
                                               ],
                                               "loc": {
                                                 "start": {
-                                                  "line": 29,
+                                                  "line": 30,
                                                   "column": 62,
                                                   "program": "await_keyword.ets"
                                                 },
                                                 "end": {
-                                                  "line": 29,
+                                                  "line": 30,
                                                   "column": 75,
                                                   "program": "await_keyword.ets"
                                                 }
@@ -3679,12 +3679,12 @@
                                           ],
                                           "loc": {
                                             "start": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 61,
                                               "program": "await_keyword.ets"
                                             },
                                             "end": {
-                                              "line": 29,
+                                              "line": 30,
                                               "column": 76,
                                               "program": "await_keyword.ets"
                                             }
@@ -3692,12 +3692,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 29,
+                                            "line": 30,
                                             "column": 54,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 29,
+                                            "line": 30,
                                             "column": 78,
                                             "program": "await_keyword.ets"
                                           }
@@ -3705,12 +3705,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 54,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 78,
                                           "program": "await_keyword.ets"
                                         }
@@ -3720,12 +3720,12 @@
                                       "type": "ETSNullType",
                                       "loc": {
                                         "start": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 79,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 83,
                                           "program": "await_keyword.ets"
                                         }
@@ -3734,12 +3734,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 54,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 83,
                                       "program": "await_keyword.ets"
                                     }
@@ -3755,12 +3755,12 @@
                                         "value": null,
                                         "loc": {
                                           "start": {
-                                            "line": 29,
+                                            "line": 30,
                                             "column": 96,
                                             "program": "await_keyword.ets"
                                           },
                                           "end": {
-                                            "line": 29,
+                                            "line": 30,
                                             "column": 100,
                                             "program": "await_keyword.ets"
                                           }
@@ -3768,12 +3768,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 89,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 29,
+                                          "line": 30,
                                           "column": 101,
                                           "program": "await_keyword.ets"
                                         }
@@ -3782,12 +3782,12 @@
                                   ],
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 87,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 103,
                                       "program": "await_keyword.ets"
                                     }
@@ -3795,12 +3795,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 50,
                                     "program": "await_keyword.ets"
                                   },
                                   "end": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 103,
                                     "program": "await_keyword.ets"
                                   }
@@ -3808,12 +3808,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 50,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 103,
                                   "program": "await_keyword.ets"
                                 }
@@ -3823,12 +3823,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 50,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 105,
                                 "program": "await_keyword.ets"
                               }
@@ -3836,12 +3836,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 9,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 105,
                               "program": "await_keyword.ets"
                             }
@@ -3851,12 +3851,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 106,
                           "program": "await_keyword.ets"
                         }
@@ -3883,12 +3883,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 30,
+                                          "line": 31,
                                           "column": 14,
                                           "program": "await_keyword.ets"
                                         },
                                         "end": {
-                                          "line": 30,
+                                          "line": 31,
                                           "column": 20,
                                           "program": "await_keyword.ets"
                                         }
@@ -3896,12 +3896,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 30,
+                                        "line": 31,
                                         "column": 14,
                                         "program": "await_keyword.ets"
                                       },
                                       "end": {
-                                        "line": 30,
+                                        "line": 31,
                                         "column": 22,
                                         "program": "await_keyword.ets"
                                       }
@@ -3909,12 +3909,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 14,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 22,
                                       "program": "await_keyword.ets"
                                     }
@@ -3924,12 +3924,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 23,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 27,
                                       "program": "await_keyword.ets"
                                     }
@@ -3938,12 +3938,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 14,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 27,
                                   "program": "await_keyword.ets"
                                 }
@@ -3952,12 +3952,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 9,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 12,
                                 "program": "await_keyword.ets"
                               }
@@ -3973,12 +3973,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 36,
                                     "program": "await_keyword.ets"
                                   },
                                   "end": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 43,
                                     "program": "await_keyword.ets"
                                   }
@@ -3986,12 +3986,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 36,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 44,
                                   "program": "await_keyword.ets"
                                 }
@@ -3999,12 +3999,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 30,
                                 "program": "await_keyword.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 44,
                                 "program": "await_keyword.ets"
                               }
@@ -4012,12 +4012,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 9,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 44,
                               "program": "await_keyword.ets"
                             }
@@ -4027,12 +4027,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 5,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 45,
                           "program": "await_keyword.ets"
                         }
@@ -4041,12 +4041,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 28,
+                      "line": 29,
                       "column": 22,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 31,
+                      "line": 32,
                       "column": 2,
                       "program": "await_keyword.ets"
                     }
@@ -4054,12 +4054,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 28,
+                    "line": 29,
                     "column": 10,
                     "program": "await_keyword.ets"
                   },
                   "end": {
-                    "line": 31,
+                    "line": 32,
                     "column": 2,
                     "program": "await_keyword.ets"
                   }
@@ -4067,12 +4067,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 28,
+                  "line": 29,
                   "column": 10,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 31,
+                  "line": 32,
                   "column": 2,
                   "program": "await_keyword.ets"
                 }
@@ -4082,12 +4082,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 28,
+                "line": 29,
                 "column": 1,
                 "program": "await_keyword.ets"
               },
               "end": {
-                "line": 31,
+                "line": 32,
                 "column": 2,
                 "program": "await_keyword.ets"
               }
@@ -4101,12 +4101,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 5,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 11,
                   "program": "await_keyword.ets"
                 }
@@ -4125,12 +4125,12 @@
                 "type": "ETSPrimitiveType",
                 "loc": {
                   "start": {
-                    "line": 33,
+                    "line": 34,
                     "column": 19,
                     "program": "await_keyword.ets"
                   },
                   "end": {
-                    "line": 33,
+                    "line": 34,
                     "column": 23,
                     "program": "await_keyword.ets"
                   }
@@ -4138,12 +4138,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 33,
+                  "line": 34,
                   "column": 13,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 33,
+                  "line": 34,
                   "column": 23,
                   "program": "await_keyword.ets"
                 }
@@ -4153,12 +4153,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 33,
+                "line": 34,
                 "column": 5,
                 "program": "await_keyword.ets"
               },
               "end": {
-                "line": 36,
+                "line": 37,
                 "column": 2,
                 "program": "await_keyword.ets"
               }
@@ -4172,12 +4172,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 5,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 12,
                   "program": "await_keyword.ets"
                 }
@@ -4202,12 +4202,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 38,
+                          "line": 39,
                           "column": 14,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 38,
+                          "line": 39,
                           "column": 21,
                           "program": "await_keyword.ets"
                         }
@@ -4229,12 +4229,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 38,
+                                      "line": 39,
                                       "column": 22,
                                       "program": "await_keyword.ets"
                                     },
                                     "end": {
-                                      "line": 38,
+                                      "line": 39,
                                       "column": 28,
                                       "program": "await_keyword.ets"
                                     }
@@ -4242,12 +4242,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 38,
+                                    "line": 39,
                                     "column": 22,
                                     "program": "await_keyword.ets"
                                   },
                                   "end": {
-                                    "line": 38,
+                                    "line": 39,
                                     "column": 30,
                                     "program": "await_keyword.ets"
                                   }
@@ -4255,12 +4255,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 22,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 30,
                                   "program": "await_keyword.ets"
                                 }
@@ -4270,12 +4270,12 @@
                               "type": "ETSNullType",
                               "loc": {
                                 "start": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 31,
                                   "program": "await_keyword.ets"
                                 },
                                 "end": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 35,
                                   "program": "await_keyword.ets"
                                 }
@@ -4284,12 +4284,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 38,
+                              "line": 39,
                               "column": 22,
                               "program": "await_keyword.ets"
                             },
                             "end": {
-                              "line": 38,
+                              "line": 39,
                               "column": 35,
                               "program": "await_keyword.ets"
                             }
@@ -4298,12 +4298,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 38,
+                          "line": 39,
                           "column": 21,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 38,
+                          "line": 39,
                           "column": 36,
                           "program": "await_keyword.ets"
                         }
@@ -4311,12 +4311,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 38,
+                        "line": 39,
                         "column": 14,
                         "program": "await_keyword.ets"
                       },
                       "end": {
-                        "line": 38,
+                        "line": 39,
                         "column": 38,
                         "program": "await_keyword.ets"
                       }
@@ -4324,12 +4324,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 38,
+                      "line": 39,
                       "column": 14,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 38,
+                      "line": 39,
                       "column": 38,
                       "program": "await_keyword.ets"
                     }
@@ -4339,12 +4339,12 @@
                   "type": "ETSNullType",
                   "loc": {
                     "start": {
-                      "line": 38,
+                      "line": 39,
                       "column": 39,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 38,
+                      "line": 39,
                       "column": 43,
                       "program": "await_keyword.ets"
                     }
@@ -4353,12 +4353,12 @@
               ],
               "loc": {
                 "start": {
-                  "line": 38,
+                  "line": 39,
                   "column": 14,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 38,
+                  "line": 39,
                   "column": 43,
                   "program": "await_keyword.ets"
                 }
@@ -4368,12 +4368,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 38,
+                "line": 39,
                 "column": 5,
                 "program": "await_keyword.ets"
               },
               "end": {
-                "line": 38,
+                "line": 39,
                 "column": 50,
                 "program": "await_keyword.ets"
               }
@@ -4387,12 +4387,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 5,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 8,
                   "program": "await_keyword.ets"
                 }
@@ -4417,12 +4417,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 39,
+                          "line": 40,
                           "column": 10,
                           "program": "await_keyword.ets"
                         },
                         "end": {
-                          "line": 39,
+                          "line": 40,
                           "column": 16,
                           "program": "await_keyword.ets"
                         }
@@ -4430,12 +4430,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 39,
+                        "line": 40,
                         "column": 10,
                         "program": "await_keyword.ets"
                       },
                       "end": {
-                        "line": 39,
+                        "line": 40,
                         "column": 18,
                         "program": "await_keyword.ets"
                       }
@@ -4443,12 +4443,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 10,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 18,
                       "program": "await_keyword.ets"
                     }
@@ -4458,12 +4458,12 @@
                   "type": "ETSNullType",
                   "loc": {
                     "start": {
-                      "line": 39,
+                      "line": 40,
                       "column": 19,
                       "program": "await_keyword.ets"
                     },
                     "end": {
-                      "line": 39,
+                      "line": 40,
                       "column": 23,
                       "program": "await_keyword.ets"
                     }
@@ -4472,12 +4472,12 @@
               ],
               "loc": {
                 "start": {
-                  "line": 39,
+                  "line": 40,
                   "column": 10,
                   "program": "await_keyword.ets"
                 },
                 "end": {
-                  "line": 39,
+                  "line": 40,
                   "column": 23,
                   "program": "await_keyword.ets"
                 }
@@ -4487,12 +4487,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 39,
+                "line": 40,
                 "column": 5,
                 "program": "await_keyword.ets"
               },
               "end": {
-                "line": 39,
+                "line": 40,
                 "column": 40,
                 "program": "await_keyword.ets"
               }
@@ -4533,7 +4533,7 @@
       "program": "await_keyword.ets"
     },
     "end": {
-      "line": 40,
+      "line": 41,
       "column": 1,
       "program": "await_keyword.ets"
     }

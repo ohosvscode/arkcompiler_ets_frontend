@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,5 +17,5 @@
 declare namespace MySpace{
     foo():void
 }
-/* @@? 17:10 Error SyntaxError: Unexpected token ':'. */
-/* @@? 17:11 Error SyntaxError: Unexpected token 'void'. */
+/* @@? 18:10 Error SyntaxError: Unexpected token ':'. */
+/* @@? 18:11 Error SyntaxError: Unexpected token 'void'. */

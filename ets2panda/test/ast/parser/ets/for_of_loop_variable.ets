@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -30,7 +31,7 @@ for (let value = 40 /* @@ label2 */of iterable2) {
   console.log(value);
 }
 
-/* @@? 18:1 Error TypeError: Source element type 'Double' is not assignable to the loop iterator type 'int'. */
-/* @@? 18:38 Error SyntaxError: for-of loop variable declaration may not have an initializer. */
-/* @@? 28:1 Error TypeError: Source element type 'Double' is not assignable to the loop iterator type 'int'. */
-/* @@? 28:36 Error SyntaxError: for-of loop variable declaration may not have an initializer. */
+/* @@? 19:1 Error TypeError: Source element type 'Double' is not assignable to the loop iterator type 'int'. */
+/* @@? 19:38 Error SyntaxError: for-of loop variable declaration may not have an initializer. */
+/* @@? 29:1 Error TypeError: Source element type 'Double' is not assignable to the loop iterator type 'int'. */
+/* @@? 29:36 Error SyntaxError: for-of loop variable declaration may not have an initializer. */

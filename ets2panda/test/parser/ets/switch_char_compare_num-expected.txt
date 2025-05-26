@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "switch_char_compare_num.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "switch_char_compare_num.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "switch_char_compare_num.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "switch_char_compare_num.ets"
                     }
@@ -193,12 +193,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "switch_char_compare_num.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "switch_char_compare_num.ets"
                               }
@@ -209,12 +209,12 @@
                             "value": "a",
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 13,
                                 "program": "switch_char_compare_num.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 17,
                                 "program": "switch_char_compare_num.ets"
                               }
@@ -222,12 +222,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "switch_char_compare_num.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 17,
                               "program": "switch_char_compare_num.ets"
                             }
@@ -237,12 +237,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "switch_char_compare_num.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 17,
                           "program": "switch_char_compare_num.ets"
                         }
@@ -256,12 +256,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 13,
                             "program": "switch_char_compare_num.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 14,
                             "program": "switch_char_compare_num.ets"
                           }
@@ -275,12 +275,12 @@
                             "value": "?",
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 14,
                                 "program": "switch_char_compare_num.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 18,
                                 "program": "switch_char_compare_num.ets"
                               }
@@ -292,12 +292,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 13,
                                   "program": "switch_char_compare_num.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 19,
                                   "program": "switch_char_compare_num.ets"
                                 }
@@ -306,12 +306,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "switch_char_compare_num.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 19,
                               "program": "switch_char_compare_num.ets"
                             }
@@ -324,12 +324,12 @@
                             "value": 97,
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 14,
                                 "program": "switch_char_compare_num.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 16,
                                 "program": "switch_char_compare_num.ets"
                               }
@@ -341,12 +341,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 13,
                                   "program": "switch_char_compare_num.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 19,
                                   "program": "switch_char_compare_num.ets"
                                 }
@@ -355,12 +355,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 9,
                               "program": "switch_char_compare_num.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 19,
                               "program": "switch_char_compare_num.ets"
                             }
@@ -369,12 +369,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "switch_char_compare_num.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 6,
                           "program": "switch_char_compare_num.ets"
                         }
@@ -383,12 +383,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 17,
                       "program": "switch_char_compare_num.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 2,
                       "program": "switch_char_compare_num.ets"
                     }
@@ -396,12 +396,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "switch_char_compare_num.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 2,
                     "program": "switch_char_compare_num.ets"
                   }
@@ -409,12 +409,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "switch_char_compare_num.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 2,
                   "program": "switch_char_compare_num.ets"
                 }
@@ -424,12 +424,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "switch_char_compare_num.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 2,
                 "program": "switch_char_compare_num.ets"
               }
@@ -470,7 +470,7 @@
       "program": "switch_char_compare_num.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "switch_char_compare_num.ets"
     }

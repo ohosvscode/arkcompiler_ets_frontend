@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ function main(): void {
     }
 }
 
-/* @@? 17:16 Error TypeError: Cannot assign to a constant variable i */
+/* @@? 18:16 Error TypeError: Cannot assign to a constant variable i */
 /* @@@ label1 Error SyntaxError: Expected ';', got 'identification literal'. */

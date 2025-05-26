@@ -8,12 +8,12 @@
         "body": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 13,
             "program": "objectLiteralInterface.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 15,
             "program": "objectLiteralInterface.ets"
           }
@@ -25,12 +25,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "objectLiteralInterface.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 12,
             "program": "objectLiteralInterface.ets"
           }
@@ -39,12 +39,12 @@
       "extends": [],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "objectLiteralInterface.ets"
         },
         "end": {
-          "line": 18,
+          "line": 19,
           "column": 4,
           "program": "objectLiteralInterface.ets"
         }
@@ -242,12 +242,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 5,
                               "program": "objectLiteralInterface.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 6,
                               "program": "objectLiteralInterface.ets"
                             }
@@ -258,12 +258,12 @@
                           "properties": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 12,
                               "program": "objectLiteralInterface.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 14,
                               "program": "objectLiteralInterface.ets"
                             }
@@ -271,12 +271,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 5,
                             "program": "objectLiteralInterface.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 14,
                             "program": "objectLiteralInterface.ets"
                           }
@@ -284,12 +284,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "objectLiteralInterface.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 14,
                           "program": "objectLiteralInterface.ets"
                         }
@@ -358,12 +358,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "objectLiteralInterface.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 6,
                   "program": "objectLiteralInterface.ets"
                 }
@@ -385,12 +385,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 8,
                       "program": "objectLiteralInterface.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 9,
                       "program": "objectLiteralInterface.ets"
                     }
@@ -398,12 +398,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 8,
                     "program": "objectLiteralInterface.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 11,
                     "program": "objectLiteralInterface.ets"
                   }
@@ -411,12 +411,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "objectLiteralInterface.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 11,
                   "program": "objectLiteralInterface.ets"
                 }
@@ -426,12 +426,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "objectLiteralInterface.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 14,
                 "program": "objectLiteralInterface.ets"
               }
@@ -472,7 +472,7 @@
       "program": "objectLiteralInterface.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "objectLiteralInterface.ets"
     }

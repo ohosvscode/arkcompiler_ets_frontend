@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ class Base {
 class Derived extends Base { }
 
 // Discussion about change that phrase #23218
-/* @@? 20:29 Error TypeError: Must call super constructor */
+/* @@? 21:29 Error TypeError: Must call super constructor */

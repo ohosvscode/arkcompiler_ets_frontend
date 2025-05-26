@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -30,7 +31,7 @@ function foo(){}
 @Retention("RUNTIME")
 @interface ClassAuthor{} // Ok
 
-/* @@? 18:2 Error TypeError: Only standard annotations are allowed to be applied on annotations. */
-/* @@? 21:2 Error TypeError: Annotation '@Retention' can only be applied to annotation declarations. */
-/* @@? 24:2 Error TypeError: Annotation '@Retention' can only be applied to annotation declarations. */
-/* @@? 27:12 Error TypeError: Invalid value for 'policy' field. The policy must be one of the following:'SOURCE', 'CLASS', or 'RUNTIME'. */
+/* @@? 19:2 Error TypeError: Only standard annotations are allowed to be applied on annotations. */
+/* @@? 22:2 Error TypeError: Annotation '@Retention' can only be applied to annotation declarations. */
+/* @@? 25:2 Error TypeError: Annotation '@Retention' can only be applied to annotation declarations. */
+/* @@? 28:12 Error TypeError: Invalid value for 'policy' field. The policy must be one of the following:'SOURCE', 'CLASS', or 'RUNTIME'. */

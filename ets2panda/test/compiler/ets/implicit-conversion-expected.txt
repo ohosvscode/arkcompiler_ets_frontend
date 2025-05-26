@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "implicit-conversion.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "implicit-conversion.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "implicit-conversion.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "implicit-conversion.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "implicit-conversion.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "implicit-conversion.ets"
                     }
@@ -215,12 +215,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 17,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 21,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -228,12 +228,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 17,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 23,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -241,12 +241,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 17,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 23,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -255,12 +255,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 14,
                                 "program": "implicit-conversion.ets"
                               }
@@ -271,12 +271,12 @@
                             "value": 0,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 24,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 25,
                                 "program": "implicit-conversion.ets"
                               }
@@ -284,12 +284,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 25,
                               "program": "implicit-conversion.ets"
                             }
@@ -299,12 +299,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 26,
                           "program": "implicit-conversion.ets"
                         }
@@ -328,12 +328,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 18,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 23,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -341,12 +341,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 18,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 25,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -354,12 +354,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 18,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 25,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -368,12 +368,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 15,
                                 "program": "implicit-conversion.ets"
                               }
@@ -384,12 +384,12 @@
                             "value": 1,
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 26,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 27,
                                 "program": "implicit-conversion.ets"
                               }
@@ -397,12 +397,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 27,
                               "program": "implicit-conversion.ets"
                             }
@@ -412,12 +412,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 28,
                           "program": "implicit-conversion.ets"
                         }
@@ -441,12 +441,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 18,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 21,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -454,12 +454,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 18,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 23,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -467,12 +467,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 18,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 23,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -481,12 +481,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 15,
                                 "program": "implicit-conversion.ets"
                               }
@@ -497,12 +497,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 24,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 25,
                                 "program": "implicit-conversion.ets"
                               }
@@ -510,12 +510,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 25,
                               "program": "implicit-conversion.ets"
                             }
@@ -525,12 +525,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 26,
                           "program": "implicit-conversion.ets"
                         }
@@ -554,12 +554,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 16,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 20,
+                                      "line": 21,
                                       "column": 20,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -567,12 +567,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 16,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 22,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -580,12 +580,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 16,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 22,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -594,12 +594,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 13,
                                 "program": "implicit-conversion.ets"
                               }
@@ -610,12 +610,12 @@
                             "value": 3,
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 23,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 26,
                                 "program": "implicit-conversion.ets"
                               }
@@ -623,12 +623,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 26,
                               "program": "implicit-conversion.ets"
                             }
@@ -638,12 +638,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 27,
                           "program": "implicit-conversion.ets"
                         }
@@ -667,12 +667,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 22,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 27,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -680,12 +680,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 22,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 21,
+                                    "line": 22,
                                     "column": 29,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -693,12 +693,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 22,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 29,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -707,12 +707,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 19,
                                 "program": "implicit-conversion.ets"
                               }
@@ -723,12 +723,12 @@
                             "value": 4,
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 30,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 33,
                                 "program": "implicit-conversion.ets"
                               }
@@ -736,12 +736,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 33,
                               "program": "implicit-conversion.ets"
                             }
@@ -751,12 +751,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 34,
                           "program": "implicit-conversion.ets"
                         }
@@ -780,12 +780,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 15,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 20,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -793,12 +793,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 15,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 22,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -806,12 +806,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 15,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 22,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -820,12 +820,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 12,
                                 "program": "implicit-conversion.ets"
                               }
@@ -836,12 +836,12 @@
                             "value": 4,
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 23,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 26,
                                 "program": "implicit-conversion.ets"
                               }
@@ -849,12 +849,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 26,
                               "program": "implicit-conversion.ets"
                             }
@@ -864,12 +864,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 27,
                           "program": "implicit-conversion.ets"
                         }
@@ -893,12 +893,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 17,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 23,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -906,12 +906,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 17,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 25,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -919,12 +919,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 17,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 25,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -933,12 +933,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 14,
                                 "program": "implicit-conversion.ets"
                               }
@@ -949,12 +949,12 @@
                             "value": -5,
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 26,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 30,
                                 "program": "implicit-conversion.ets"
                               }
@@ -962,12 +962,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 30,
                               "program": "implicit-conversion.ets"
                             }
@@ -977,12 +977,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 31,
                           "program": "implicit-conversion.ets"
                         }
@@ -1006,12 +1006,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 25,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 31,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -1019,12 +1019,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 25,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 33,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -1032,12 +1032,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 25,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 33,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -1046,12 +1046,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 22,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1062,12 +1062,12 @@
                             "value": 5,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 34,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 37,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1075,12 +1075,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 37,
                               "program": "implicit-conversion.ets"
                             }
@@ -1090,12 +1090,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 38,
                           "program": "implicit-conversion.ets"
                         }
@@ -1119,12 +1119,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 22,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 26,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -1132,12 +1132,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 22,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 28,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -1145,12 +1145,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 22,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 28,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -1159,12 +1159,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 19,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1175,12 +1175,12 @@
                             "value": 65,
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 29,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 31,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1188,12 +1188,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 31,
                               "program": "implicit-conversion.ets"
                             }
@@ -1203,12 +1203,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 32,
                           "program": "implicit-conversion.ets"
                         }
@@ -1232,12 +1232,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 28,
+                                      "line": 29,
                                       "column": 21,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 28,
+                                      "line": 29,
                                       "column": 26,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -1245,12 +1245,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 28,
+                                    "line": 29,
                                     "column": 21,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 28,
+                                    "line": 29,
                                     "column": 28,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -1258,12 +1258,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 21,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 28,
+                                  "line": 29,
                                   "column": 28,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -1272,12 +1272,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 18,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1288,12 +1288,12 @@
                             "value": 1,
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 29,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 32,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1301,12 +1301,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 28,
+                              "line": 29,
                               "column": 32,
                               "program": "implicit-conversion.ets"
                             }
@@ -1316,12 +1316,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 28,
+                          "line": 29,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 28,
+                          "line": 29,
                           "column": 33,
                           "program": "implicit-conversion.ets"
                         }
@@ -1345,12 +1345,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 22,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 29,
+                                      "line": 30,
                                       "column": 25,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -1358,12 +1358,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 22,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 29,
+                                    "line": 30,
                                     "column": 27,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -1371,12 +1371,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 22,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 27,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -1385,12 +1385,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 19,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1401,12 +1401,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 28,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 29,
+                                "line": 30,
                                 "column": 31,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1414,12 +1414,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 29,
+                              "line": 30,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 31,
                               "program": "implicit-conversion.ets"
                             }
@@ -1429,12 +1429,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 29,
+                          "line": 30,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 29,
+                          "line": 30,
                           "column": 32,
                           "program": "implicit-conversion.ets"
                         }
@@ -1458,12 +1458,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 18,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 30,
+                                      "line": 31,
                                       "column": 22,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -1471,12 +1471,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 18,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 30,
+                                    "line": 31,
                                     "column": 24,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -1484,12 +1484,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 18,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 30,
+                                  "line": 31,
                                   "column": 24,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -1498,12 +1498,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 15,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1514,12 +1514,12 @@
                             "value": 3,
                             "loc": {
                               "start": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 25,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 30,
+                                "line": 31,
                                 "column": 28,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1527,12 +1527,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 30,
+                              "line": 31,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 30,
+                              "line": 31,
                               "column": 28,
                               "program": "implicit-conversion.ets"
                             }
@@ -1542,12 +1542,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 30,
+                          "line": 31,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 29,
                           "program": "implicit-conversion.ets"
                         }
@@ -1571,12 +1571,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 21,
                                       "program": "implicit-conversion.ets"
                                     },
                                     "end": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 25,
                                       "program": "implicit-conversion.ets"
                                     }
@@ -1584,12 +1584,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 21,
                                     "program": "implicit-conversion.ets"
                                   },
                                   "end": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 27,
                                     "program": "implicit-conversion.ets"
                                   }
@@ -1597,12 +1597,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 21,
                                   "program": "implicit-conversion.ets"
                                 },
                                 "end": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 27,
                                   "program": "implicit-conversion.ets"
                                 }
@@ -1611,12 +1611,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 9,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 18,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1627,12 +1627,12 @@
                             "value": 65,
                             "loc": {
                               "start": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 28,
                                 "program": "implicit-conversion.ets"
                               },
                               "end": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 32,
                                 "program": "implicit-conversion.ets"
                               }
@@ -1640,12 +1640,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 31,
+                              "line": 32,
                               "column": 9,
                               "program": "implicit-conversion.ets"
                             },
                             "end": {
-                              "line": 31,
+                              "line": 32,
                               "column": 32,
                               "program": "implicit-conversion.ets"
                             }
@@ -1655,12 +1655,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 31,
+                          "line": 32,
                           "column": 5,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 31,
+                          "line": 32,
                           "column": 33,
                           "program": "implicit-conversion.ets"
                         }
@@ -1671,12 +1671,12 @@
                       "argument": null,
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 34,
                           "column": 3,
                           "program": "implicit-conversion.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 34,
                           "column": 10,
                           "program": "implicit-conversion.ets"
                         }
@@ -1685,12 +1685,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 23,
                       "program": "implicit-conversion.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 2,
                       "program": "implicit-conversion.ets"
                     }
@@ -1698,12 +1698,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "implicit-conversion.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 2,
                     "program": "implicit-conversion.ets"
                   }
@@ -1711,12 +1711,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "implicit-conversion.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 2,
                   "program": "implicit-conversion.ets"
                 }
@@ -1726,12 +1726,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "implicit-conversion.ets"
               },
               "end": {
-                "line": 34,
+                "line": 35,
                 "column": 2,
                 "program": "implicit-conversion.ets"
               }
@@ -1772,7 +1772,7 @@
       "program": "implicit-conversion.ets"
     },
     "end": {
-      "line": 36,
+      "line": 37,
       "column": 1,
       "program": "implicit-conversion.ets"
     }

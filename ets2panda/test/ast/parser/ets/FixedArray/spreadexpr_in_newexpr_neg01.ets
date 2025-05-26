@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,13 +27,13 @@ function main() {
     let a2 = new A(...nums);
 }
 
-/* @@? 18:16 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 18:41 Error SyntaxError: Rest parameter must be the last formal parameter. */
-/* @@? 18:49 Error SyntaxError: Unexpected token ')'. */
-/* @@? 18:51 Error SyntaxError: Unexpected token '{'. */
-/* @@? 19:9 Error SyntaxError: Unexpected token 'this'. */
-/* @@? 19:13 Error SyntaxError: Unexpected token '.'. */
-/* @@? 19:14 Error TypeError: Variable 'fld' has already been declared. */
-/* @@? 19:14 Error TypeError: Property 'fld' must be accessed through 'this' */
-/* @@? 19:20 Error TypeError: Unresolved reference p */
-/* @@? 21:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 19:16 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 19:41 Error SyntaxError: Rest parameter must be the last formal parameter. */
+/* @@? 19:49 Error SyntaxError: Unexpected token ')'. */
+/* @@? 19:51 Error SyntaxError: Unexpected token '{'. */
+/* @@? 20:9 Error SyntaxError: Unexpected token 'this'. */
+/* @@? 20:13 Error SyntaxError: Unexpected token '.'. */
+/* @@? 20:14 Error TypeError: Variable 'fld' has already been declared. */
+/* @@? 20:14 Error TypeError: Property 'fld' must be accessed through 'this' */
+/* @@? 20:20 Error TypeError: Unresolved reference p */
+/* @@? 22:1 Error SyntaxError: Unexpected token '}'. */

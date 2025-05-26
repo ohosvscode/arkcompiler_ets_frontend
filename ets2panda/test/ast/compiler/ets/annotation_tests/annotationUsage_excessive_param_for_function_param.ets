@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,5 +25,5 @@ function foo(@MyAnno({testProperty1:"", testProperty2: "", testProperty3: "", te
 
 }
 
-/* @@? 22:15 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
 /* @@? 23:15 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
+/* @@? 24:15 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */

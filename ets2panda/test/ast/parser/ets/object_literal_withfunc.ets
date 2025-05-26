@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,9 +17,9 @@
 interface A { foo(): void}
 const x: A = {foo() {}}
 
-/* @@? 17:15 Error TypeError: Method 'foo' cannot be used as a key of object literal. */
-/* @@? 17:18 Error SyntaxError: Unexpected token, expected ':'. */
-/* @@? 17:19 Error SyntaxError: Unexpected token ')'. */
-/* @@? 17:21 Error SyntaxError: Unexpected token. */
-/* @@? 17:22 Error SyntaxError: Unexpected token '}'. */
-/* @@? 17:23 Error SyntaxError: Unexpected token '}'. */
+/* @@? 18:15 Error TypeError: Method 'foo' cannot be used as a key of object literal. */
+/* @@? 18:18 Error SyntaxError: Unexpected token, expected ':'. */
+/* @@? 18:19 Error SyntaxError: Unexpected token ')'. */
+/* @@? 18:21 Error SyntaxError: Unexpected token. */
+/* @@? 18:22 Error SyntaxError: Unexpected token '}'. */
+/* @@? 18:23 Error SyntaxError: Unexpected token '}'. */

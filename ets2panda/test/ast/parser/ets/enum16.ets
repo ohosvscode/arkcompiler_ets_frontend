@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,8 +20,8 @@ enum InvalidInitTypeEnum {
   Blue
 }
 
-/* @@? 18:13 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 18:13 Error TypeError: Unresolved reference b7 */
-/* @@? 18:15 Error SyntaxError: Unexpected token ','. */
-/* @@? 19:3 Error TypeError: Unresolved reference Blue */
-/* @@? 20:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 19:13 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 19:13 Error TypeError: Unresolved reference b7 */
+/* @@? 19:15 Error SyntaxError: Unexpected token ','. */
+/* @@? 20:3 Error TypeError: Unresolved reference Blue */
+/* @@? 21:1 Error SyntaxError: Unexpected token '}'. */

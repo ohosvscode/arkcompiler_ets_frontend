@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,15 +19,15 @@ package package_with_errors
 // "importantInfo" is imported in "import_in_package_with_error.ets"
 export let moreImportantInfo = importantInfo as number;
 
-/* @@? import_in_package_with_error.ets:20:17 Error TypeError: Cannot find type 'notInit'. */
-/* @@? import_in_package_with_error.ets:20:29 Error SyntaxError: Unexpected token '='. */
-/* @@? import_in_package_with_error.ets:20:30 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? import_in_package_with_error.ets:20:32 Error SyntaxError: Unexpected token ')'. */
+/* @@? import_in_package_with_error.ets:21:17 Error TypeError: Cannot find type 'notInit'. */
+/* @@? import_in_package_with_error.ets:21:29 Error SyntaxError: Unexpected token '='. */
+/* @@? import_in_package_with_error.ets:21:30 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? import_in_package_with_error.ets:21:32 Error SyntaxError: Unexpected token ')'. */
 
-/* @@? distant_package.ets:22:22 Error SyntaxError: Variable must be initialized or it's type must be declared. */
+/* @@? distant_package.ets:23:22 Error SyntaxError: Variable must be initialized or it's type must be declared. */
 
-/* @@? package_with_errors_2.ets:19:16 Error SyntaxError: Non-constant initializer of Package should be apply in Initializer Block. */
-/* @@? package_with_errors_2.ets:19:16 Error TypeError: Unresolved reference foo */
-/* @@? package_with_errors_2.ets:19:16 Error TypeError: This expression is not callable. */
+/* @@? package_with_errors_2.ets:20:16 Error SyntaxError: Non-constant initializer of Package should be apply in Initializer Block. */
+/* @@? package_with_errors_2.ets:20:16 Error TypeError: Unresolved reference foo */
+/* @@? package_with_errors_2.ets:20:16 Error TypeError: This expression is not callable. */
 
-/* @@? package_with_errors_1.ets:19:32 Error TypeError: Cannot cast type 'String' to 'double' */
+/* @@? package_with_errors_1.ets:20:32 Error TypeError: Cannot cast type 'String' to 'double' */

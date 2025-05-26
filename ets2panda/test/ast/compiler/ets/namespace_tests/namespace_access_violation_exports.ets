@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ namespace DuplicateSpace {
 }
 
 
-/* @@? 19:16 Error TypeError: Variable 'shared' has already been declared.  */
+/* @@? 20:16 Error TypeError: Variable 'shared' has already been declared.  */

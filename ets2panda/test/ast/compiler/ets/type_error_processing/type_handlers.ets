@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -37,17 +38,17 @@ type T13 = Required<A, A>
 type T14 = Required<A, int>
 type T15 = Required<int>
 
-/* @@? 22:18 Error TypeError: Invalid number of type parameters for Partial type, should be 1. */
-/* @@? 24:18 Error TypeError: Invalid number of type parameters for Partial type, should be 1. */
+/* @@? 23:18 Error TypeError: Invalid number of type parameters for Partial type, should be 1. */
 /* @@? 25:18 Error TypeError: Invalid number of type parameters for Partial type, should be 1. */
-/* @@? 26:18 Error TypeError: Only reference types can be converted to utility types. */
+/* @@? 26:18 Error TypeError: Invalid number of type parameters for Partial type, should be 1. */
+/* @@? 27:18 Error TypeError: Only reference types can be converted to utility types. */
 
-/* @@? 28:19 Error TypeError: Invalid number of type parameters for Readonly type, should be 1. */
-/* @@? 30:19 Error TypeError: Invalid number of type parameters for Readonly type, should be 1. */
+/* @@? 29:19 Error TypeError: Invalid number of type parameters for Readonly type, should be 1. */
 /* @@? 31:19 Error TypeError: Invalid number of type parameters for Readonly type, should be 1. */
-/* @@? 32:20 Error TypeError: Only reference types can be converted to utility types. */
+/* @@? 32:19 Error TypeError: Invalid number of type parameters for Readonly type, should be 1. */
+/* @@? 33:20 Error TypeError: Only reference types can be converted to utility types. */
 
-/* @@? 34:20 Error TypeError: Invalid number of type parameters for Required type, should be 1. */
-/* @@? 36:20 Error TypeError: Invalid number of type parameters for Required type, should be 1. */
+/* @@? 35:20 Error TypeError: Invalid number of type parameters for Required type, should be 1. */
 /* @@? 37:20 Error TypeError: Invalid number of type parameters for Required type, should be 1. */
-/* @@? 38:20 Error TypeError: Only reference types can be converted to utility types. */
+/* @@? 38:20 Error TypeError: Invalid number of type parameters for Required type, should be 1. */
+/* @@? 39:20 Error TypeError: Only reference types can be converted to utility types. */

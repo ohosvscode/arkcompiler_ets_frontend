@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@
 
 let a = new MyAnno()
 
-/* @@? 19:13 Error TypeError: Annotations cannot be used as a type.  */
+/* @@? 20:13 Error TypeError: Annotations cannot be used as a type.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +19,7 @@ class A {
     f2!?:number
 }
 
-/* @@? 17:7 Error SyntaxError: Conflicting modifiers '!' and '?' on field. */
-/* @@? 17:10 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */
 /* @@? 18:7 Error SyntaxError: Conflicting modifiers '!' and '?' on field. */
 /* @@? 18:10 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 19:7 Error SyntaxError: Conflicting modifiers '!' and '?' on field. */
+/* @@? 19:10 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */

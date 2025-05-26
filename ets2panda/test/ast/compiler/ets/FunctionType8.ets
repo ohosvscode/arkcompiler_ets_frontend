@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -36,5 +37,5 @@ function main(): void {
   instance.cb(1, 2);
 }
 
-/* @@? 36:3 Error TypeError: Expected 1 arguments, got 2.  */
-/* @@? 36:3 Error TypeError: No matching call signature for (int, int)  */
+/* @@? 37:3 Error TypeError: Expected 1 arguments, got 2.  */
+/* @@? 37:3 Error TypeError: No matching call signature for (int, int)  */

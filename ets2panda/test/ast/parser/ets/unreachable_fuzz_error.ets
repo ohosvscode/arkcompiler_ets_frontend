@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,12 +22,12 @@
     
 classtext: string, reviver: ((key: string, value: NullishType) => NullishType) | undefined, type: Type
 
-/* @@? 16:13 Error TypeError: Unresolved reference z */
-/* @@? 22:12 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 22:18 Error SyntaxError: Unexpected token ','. */
-/* @@? 22:20 Error SyntaxError: Unexpected token 'reviver'. */
-/* @@? 22:29 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 22:91 Error SyntaxError: Unexpected token ','. */
-/* @@? 22:93 Error SyntaxError: Unexpected token 'type'. */
-/* @@? 22:99 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 33:1 Error SyntaxError: Expected '}', got 'end of stream'. */
+/* @@? 17:13 Error TypeError: Unresolved reference z */
+/* @@? 23:12 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 23:18 Error SyntaxError: Unexpected token ','. */
+/* @@? 23:20 Error SyntaxError: Unexpected token 'reviver'. */
+/* @@? 23:29 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 23:91 Error SyntaxError: Unexpected token ','. */
+/* @@? 23:93 Error SyntaxError: Unexpected token 'type'. */
+/* @@? 23:99 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 34:1 Error SyntaxError: Expected '}', got 'end of stream'. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,6 +20,6 @@ function main(): void {
     }
 }
 
-/* @@? 17:23 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 17:27 Error TypeError: Variable 'i' is accessed before it's initialization. */
+/* @@? 18:23 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
+/* @@? 18:27 Error TypeError: Variable 'i' is accessed before it's initialization. */
 /* @@@ label Error SyntaxError: Expected ';', got ')'. */

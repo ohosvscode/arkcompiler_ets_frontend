@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,6 +25,6 @@ let obj1: @Anno @Anno() object
 let obj2: @Anno @Anno()MyClass
 let obj3: @Anno @Anno() C
 
-/* @@? 23:18 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
 /* @@? 24:18 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
 /* @@? 25:18 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 26:18 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */

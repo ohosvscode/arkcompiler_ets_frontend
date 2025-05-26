@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,4 +28,4 @@ interface I0 {
 interface I1 extends I, I0 {
 }
 
-/* @@? 22:28 Error TypeError: 'nopnop' is an instance property of 'I0' */
+/* @@? 23:28 Error TypeError: 'nopnop' is an instance property of 'I0' */

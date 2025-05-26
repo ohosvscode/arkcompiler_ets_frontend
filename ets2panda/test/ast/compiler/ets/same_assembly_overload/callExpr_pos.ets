@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,5 +25,5 @@ foo(b)
 foo(1,2)
 foo(1.1)
 
-/* @@? 17:1 Warning Warning: Function foo with this assembly signature already declared.  */
-/* @@? 23:5 Error TypeError: Variable 'b' is used before being assigned. */
+/* @@? 18:1 Warning Warning: Function foo with this assembly signature already declared.  */
+/* @@? 24:5 Error TypeError: Variable 'b' is used before being assigned. */

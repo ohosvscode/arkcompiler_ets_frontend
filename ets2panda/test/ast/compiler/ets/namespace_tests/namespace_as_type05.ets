@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,4 +23,4 @@ class A<T>{
 
 new A<MySpace>()
 
-/* @@? 23:7 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 24:7 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */

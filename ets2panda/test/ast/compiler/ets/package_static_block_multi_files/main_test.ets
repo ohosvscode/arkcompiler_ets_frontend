@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,4 +16,4 @@
 
 import {nn3, nn4} from "./P1"
 
-/* @@? P1_1.ets:20:5 Error SyntaxError: static block cannot apply to multi-files for one package */
+/* @@? P1_1.ets:21:5 Error SyntaxError: static block cannot apply to multi-files for one package */

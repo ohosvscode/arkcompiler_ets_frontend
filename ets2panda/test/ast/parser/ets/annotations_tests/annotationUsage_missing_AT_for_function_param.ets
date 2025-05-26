@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,47 +26,47 @@ function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: 
 function foo(MyAnno({testProperty1: ""}) x: int, MyAnno({testProperty1: ""}) y: string) {
 }
 
-/* @@? 19:10 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 19:14 Error TypeError: The type of parameter 'MyAnno' cannot be inferred */
-/* @@? 19:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 19:20 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 19:20 Error TypeError: need to specify target type for class composite */
-/* @@? 19:42 Error SyntaxError: Unexpected token 'x'. */
-/* @@? 19:45 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 19:45 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 19:48 Error SyntaxError: Unexpected token ')'. */
-/* @@? 19:50 Error SyntaxError: Unexpected token '{'. */
-/* @@? 22:1 Error TypeError: Function foo is already declared. */
-/* @@? 22:14 Error TypeError: The type of parameter 'MyAnno' cannot be inferred */
-/* @@? 22:20 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 22:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 22:20 Error TypeError: need to specify target type for class composite */
-/* @@? 22:42 Error SyntaxError: Unexpected token 'x'. */
-/* @@? 22:45 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 22:45 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 22:48 Error SyntaxError: Unexpected token ','. */
-/* @@? 22:50 Error SyntaxError: Unexpected token 'MyAnno'. */
-/* @@? 22:50 Error TypeError: This expression is not callable. */
-/* @@? 22:50 Error TypeError: Annotation missing '@' symbol before annotation name. */
-/* @@? 22:78 Error SyntaxError: Unexpected token 'y'. */
-/* @@? 22:81 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 22:81 Error TypeError: Type name 'string' used in the wrong context */
-/* @@? 22:87 Error SyntaxError: Unexpected token ')'. */
-/* @@? 22:89 Error SyntaxError: Unexpected token '{'. */
-/* @@? 25:1 Error TypeError: Function foo is already declared. */
-/* @@? 25:14 Error TypeError: The type of parameter 'MyAnno' cannot be inferred */
-/* @@? 25:20 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 25:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 25:20 Error TypeError: need to specify target type for class composite */
-/* @@? 25:42 Error SyntaxError: Unexpected token 'x'. */
-/* @@? 25:45 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 25:45 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 25:48 Error SyntaxError: Unexpected token ','. */
-/* @@? 25:50 Error SyntaxError: Unexpected token 'MyAnno'. */
-/* @@? 25:50 Error TypeError: Annotation missing '@' symbol before annotation name. */
-/* @@? 25:50 Error TypeError: This expression is not callable. */
-/* @@? 25:78 Error SyntaxError: Unexpected token 'y'. */
-/* @@? 25:81 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 25:81 Error TypeError: Type name 'string' used in the wrong context */
-/* @@? 25:87 Error SyntaxError: Unexpected token ')'. */
-/* @@? 25:89 Error SyntaxError: Unexpected token '{'. */
+/* @@? 20:10 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 20:14 Error TypeError: The type of parameter 'MyAnno' cannot be inferred */
+/* @@? 20:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 20:20 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 20:20 Error TypeError: need to specify target type for class composite */
+/* @@? 20:42 Error SyntaxError: Unexpected token 'x'. */
+/* @@? 20:45 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 20:45 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 20:48 Error SyntaxError: Unexpected token ')'. */
+/* @@? 20:50 Error SyntaxError: Unexpected token '{'. */
+/* @@? 23:1 Error TypeError: Function foo is already declared. */
+/* @@? 23:14 Error TypeError: The type of parameter 'MyAnno' cannot be inferred */
+/* @@? 23:20 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 23:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 23:20 Error TypeError: need to specify target type for class composite */
+/* @@? 23:42 Error SyntaxError: Unexpected token 'x'. */
+/* @@? 23:45 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 23:45 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 23:48 Error SyntaxError: Unexpected token ','. */
+/* @@? 23:50 Error SyntaxError: Unexpected token 'MyAnno'. */
+/* @@? 23:50 Error TypeError: This expression is not callable. */
+/* @@? 23:50 Error TypeError: Annotation missing '@' symbol before annotation name. */
+/* @@? 23:78 Error SyntaxError: Unexpected token 'y'. */
+/* @@? 23:81 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 23:81 Error TypeError: Type name 'string' used in the wrong context */
+/* @@? 23:87 Error SyntaxError: Unexpected token ')'. */
+/* @@? 23:89 Error SyntaxError: Unexpected token '{'. */
+/* @@? 26:1 Error TypeError: Function foo is already declared. */
+/* @@? 26:14 Error TypeError: The type of parameter 'MyAnno' cannot be inferred */
+/* @@? 26:20 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 26:20 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 26:20 Error TypeError: need to specify target type for class composite */
+/* @@? 26:42 Error SyntaxError: Unexpected token 'x'. */
+/* @@? 26:45 Error SyntaxError: Unexpected token 'int'. */
+/* @@? 26:45 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 26:48 Error SyntaxError: Unexpected token ','. */
+/* @@? 26:50 Error SyntaxError: Unexpected token 'MyAnno'. */
+/* @@? 26:50 Error TypeError: Annotation missing '@' symbol before annotation name. */
+/* @@? 26:50 Error TypeError: This expression is not callable. */
+/* @@? 26:78 Error SyntaxError: Unexpected token 'y'. */
+/* @@? 26:81 Error SyntaxError: Label must be followed by a loop statement. */
+/* @@? 26:81 Error TypeError: Type name 'string' used in the wrong context */
+/* @@? 26:87 Error SyntaxError: Unexpected token ')'. */
+/* @@? 26:89 Error SyntaxError: Unexpected token '{'. */

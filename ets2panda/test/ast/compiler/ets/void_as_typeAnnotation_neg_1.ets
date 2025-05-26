@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,5 +15,5 @@
  */
 function foo (): void
 let y = foo()
-/* @@? 16:9 Error TypeError: Cannot use type 'void' as value.   */
-/* @@? 15:10 Error TypeError: Only abstract or native methods can't have body.  */
+/* @@? 17:9 Error TypeError: Cannot use type 'void' as value.   */
+/* @@? 16:10 Error TypeError: Only abstract or native methods can't have body.  */

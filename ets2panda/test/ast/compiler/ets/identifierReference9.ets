@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,4 +26,4 @@ class A {
   }
 }
 
-/* @@? 24:16 Error TypeError: Type 'int' cannot be assigned to type '() => void'  */
+/* @@? 25:16 Error TypeError: Type 'int' cannot be assigned to type '() => void'  */

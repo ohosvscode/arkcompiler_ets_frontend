@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@ import * as Test from "import_tests/packages";
 
 let x = foo(dbl /* double based signature */);
 
-/* @@? 20:9 Error TypeError: Unresolved reference foo */
-/* @@? 20:9 Error TypeError: This expression is not callable. */
+/* @@? 21:9 Error TypeError: Unresolved reference foo */
+/* @@? 21:9 Error TypeError: This expression is not callable. */

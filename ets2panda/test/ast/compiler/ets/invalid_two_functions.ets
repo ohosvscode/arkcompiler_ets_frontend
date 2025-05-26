@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ const b = a.map(function (e) {
     return e * 2;
 });
 
-/* @@? 16:2 Error SyntaxError: Unexpected token 'function'. */
-/* @@? 19:17 Error SyntaxError: Unexpected token 'function'. */
+/* @@? 17:2 Error SyntaxError: Unexpected token 'function'. */
+/* @@? 20:17 Error SyntaxError: Unexpected token 'function'. */

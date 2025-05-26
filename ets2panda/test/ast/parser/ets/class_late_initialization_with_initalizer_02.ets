@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +18,7 @@ interface A {
     f!: string = "abc"
 }
 
-/* @@? 17:16 Error SyntaxError: Interface member initialization is prohibited. */
-/* @@? 17:18 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:18 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 18:1 Error SyntaxError: Identifier expected. */
+/* @@? 18:16 Error SyntaxError: Interface member initialization is prohibited. */
+/* @@? 18:18 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 18:18 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 19:1 Error SyntaxError: Identifier expected. */

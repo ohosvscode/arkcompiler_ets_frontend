@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,12 +29,12 @@ WeakSet [12] = new undefined()
 // *NOTE* error has printed twice, that is known issue #20560
 
 
-/* @@? 16:9 Error TypeError: Type 'null' is not constructible. */
-/* @@? 17:1 Error TypeError: Type 'null' is not constructible. */
-/* @@? 18:1 Error TypeError: Type 'undefined' is not constructible. */
-/* @@? 19:1 Error TypeError: Type 'never' is not constructible. */
-/* @@? 20:1 Error TypeError: This expression is not constructible. */
-/* @@? 23:1 Error TypeError: The union type is not constructible. */
-/* @@? 26:1 Error TypeError: Indexed signatures are not allowed. Use arrays instead! */
-/* @@? 26:1 Error TypeError: Class name 'WeakSet' used in the wrong context */
-/* @@? 26:16 Error TypeError: Type 'undefined' is not constructible. */
+/* @@? 17:9 Error TypeError: Type 'null' is not constructible. */
+/* @@? 18:1 Error TypeError: Type 'null' is not constructible. */
+/* @@? 19:1 Error TypeError: Type 'undefined' is not constructible. */
+/* @@? 20:1 Error TypeError: Type 'never' is not constructible. */
+/* @@? 21:1 Error TypeError: This expression is not constructible. */
+/* @@? 24:1 Error TypeError: The union type is not constructible. */
+/* @@? 27:1 Error TypeError: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 27:1 Error TypeError: Class name 'WeakSet' used in the wrong context */
+/* @@? 27:16 Error TypeError: Type 'undefined' is not constructible. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ import * as all from "./selective_export"
 
 let test_var = new all.TestClass();
 
-/* @@? 18:24 Error TypeError: 'TestClass' type does not exist.  */
+/* @@? 19:24 Error TypeError: 'TestClass' type does not exist.  */

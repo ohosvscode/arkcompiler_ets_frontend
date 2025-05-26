@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,6 +16,6 @@
 
 let x = "\u{}";
 
-/* @@? 16:9 Error SyntaxError: Hexadecimal digit expected. */
-/* @@? 16:9 Error SyntaxError: Invalid Unicode escape. */
-/* @@? 16:9 Error SyntaxError: Newline is not allowed in strings */
+/* @@? 17:9 Error SyntaxError: Hexadecimal digit expected. */
+/* @@? 17:9 Error SyntaxError: Invalid Unicode escape. */
+/* @@? 17:9 Error SyntaxError: Newline is not allowed in strings */

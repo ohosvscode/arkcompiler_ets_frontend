@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "array_indexing_with_chaining_non_nullish.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "array_indexing_with_chaining_non_nullish.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 }
@@ -57,12 +57,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "array_indexing_with_chaining_non_nullish.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "array_indexing_with_chaining_non_nullish.ets"
                     }
@@ -77,12 +77,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "array_indexing_with_chaining_non_nullish.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "array_indexing_with_chaining_non_nullish.ets"
                     }
@@ -90,12 +90,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "array_indexing_with_chaining_non_nullish.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "array_indexing_with_chaining_non_nullish.ets"
                   }
@@ -103,12 +103,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 }
@@ -132,12 +132,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "array_indexing_with_chaining_non_nullish.ets"
           },
           "end": {
-            "line": 18,
+            "line": 19,
             "column": 4,
             "program": "array_indexing_with_chaining_non_nullish.ets"
           }
@@ -145,12 +145,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "array_indexing_with_chaining_non_nullish.ets"
         },
         "end": {
-          "line": 18,
+          "line": 19,
           "column": 4,
           "program": "array_indexing_with_chaining_non_nullish.ets"
         }
@@ -382,12 +382,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 5,
                               "program": "array_indexing_with_chaining_non_nullish.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 8,
                               "program": "array_indexing_with_chaining_non_nullish.ets"
                             }
@@ -408,12 +408,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 27,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 33,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       }
@@ -421,12 +421,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 27,
                                       "program": "array_indexing_with_chaining_non_nullish.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 34,
                                       "program": "array_indexing_with_chaining_non_nullish.ets"
                                     }
@@ -434,12 +434,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 27,
                                     "program": "array_indexing_with_chaining_non_nullish.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 34,
                                     "program": "array_indexing_with_chaining_non_nullish.ets"
                                   }
@@ -448,12 +448,12 @@
                               "arguments": [],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 23,
                                   "program": "array_indexing_with_chaining_non_nullish.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 36,
                                   "program": "array_indexing_with_chaining_non_nullish.ets"
                                 }
@@ -471,12 +471,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 41,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 42,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       }
@@ -484,12 +484,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 41,
                                       "program": "array_indexing_with_chaining_non_nullish.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 43,
                                       "program": "array_indexing_with_chaining_non_nullish.ets"
                                     }
@@ -497,12 +497,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 41,
                                     "program": "array_indexing_with_chaining_non_nullish.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 43,
                                     "program": "array_indexing_with_chaining_non_nullish.ets"
                                   }
@@ -511,12 +511,12 @@
                               "arguments": [],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 37,
                                   "program": "array_indexing_with_chaining_non_nullish.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 45,
                                   "program": "array_indexing_with_chaining_non_nullish.ets"
                                 }
@@ -525,12 +525,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 22,
                               "program": "array_indexing_with_chaining_non_nullish.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 45,
                               "program": "array_indexing_with_chaining_non_nullish.ets"
                             }
@@ -538,12 +538,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 5,
                             "program": "array_indexing_with_chaining_non_nullish.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 45,
                             "program": "array_indexing_with_chaining_non_nullish.ets"
                           }
@@ -551,12 +551,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "array_indexing_with_chaining_non_nullish.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 45,
                           "program": "array_indexing_with_chaining_non_nullish.ets"
                         }
@@ -573,12 +573,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 5,
                               "program": "array_indexing_with_chaining_non_nullish.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "array_indexing_with_chaining_non_nullish.ets"
                             }
@@ -615,12 +615,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 33,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 36,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       }
@@ -643,12 +643,12 @@
                               "kind": "let",
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 5,
                                   "program": "array_indexing_with_chaining_non_nullish.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 41,
                                   "program": "array_indexing_with_chaining_non_nullish.ets"
                                 }
@@ -731,12 +731,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 33,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 41,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       }
@@ -747,12 +747,12 @@
                                     "value": 0,
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 39,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 40,
                                         "program": "array_indexing_with_chaining_non_nullish.ets"
                                       }
@@ -762,12 +762,12 @@
                                   "optional": false,
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 33,
                                       "program": "array_indexing_with_chaining_non_nullish.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 41,
                                       "program": "array_indexing_with_chaining_non_nullish.ets"
                                     }
@@ -802,12 +802,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 5,
                               "program": "array_indexing_with_chaining_non_nullish.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 41,
                               "program": "array_indexing_with_chaining_non_nullish.ets"
                             }
@@ -815,12 +815,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 5,
                             "program": "array_indexing_with_chaining_non_nullish.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 41,
                             "program": "array_indexing_with_chaining_non_nullish.ets"
                           }
@@ -828,12 +828,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "array_indexing_with_chaining_non_nullish.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 41,
                           "program": "array_indexing_with_chaining_non_nullish.ets"
                         }
@@ -902,12 +902,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 }
@@ -1019,12 +1019,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 17,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 19,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 }
@@ -1034,12 +1034,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "array_indexing_with_chaining_non_nullish.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 45,
                 "program": "array_indexing_with_chaining_non_nullish.ets"
               }
@@ -1053,12 +1053,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 5,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 9,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 }
@@ -1083,12 +1083,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 12,
                           "program": "array_indexing_with_chaining_non_nullish.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 18,
                           "program": "array_indexing_with_chaining_non_nullish.ets"
                         }
@@ -1096,12 +1096,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 19,
+                        "line": 20,
                         "column": 12,
                         "program": "array_indexing_with_chaining_non_nullish.ets"
                       },
                       "end": {
-                        "line": 19,
+                        "line": 20,
                         "column": 20,
                         "program": "array_indexing_with_chaining_non_nullish.ets"
                       }
@@ -1109,12 +1109,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 12,
                       "program": "array_indexing_with_chaining_non_nullish.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 20,
                       "program": "array_indexing_with_chaining_non_nullish.ets"
                     }
@@ -1124,12 +1124,12 @@
                   "type": "ETSUndefinedType",
                   "loc": {
                     "start": {
-                      "line": 19,
+                      "line": 20,
                       "column": 21,
                       "program": "array_indexing_with_chaining_non_nullish.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 30,
                       "program": "array_indexing_with_chaining_non_nullish.ets"
                     }
@@ -1138,12 +1138,12 @@
               ],
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 12,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 30,
                   "program": "array_indexing_with_chaining_non_nullish.ets"
                 }
@@ -1153,12 +1153,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 5,
                 "program": "array_indexing_with_chaining_non_nullish.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 41,
                 "program": "array_indexing_with_chaining_non_nullish.ets"
               }
@@ -1199,7 +1199,7 @@
       "program": "array_indexing_with_chaining_non_nullish.ets"
     },
     "end": {
-      "line": 20,
+      "line": 21,
       "column": 1,
       "program": "array_indexing_with_chaining_non_nullish.ets"
     }

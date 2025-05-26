@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -64,5 +65,5 @@ function labeledcontinue(): void {
   }
 }
 
-/* @@? 19:15 Error TypeError: Unresolved reference i */
-/* @@? 19:15 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 20:15 Error TypeError: Unresolved reference i */
+/* @@? 20:15 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */

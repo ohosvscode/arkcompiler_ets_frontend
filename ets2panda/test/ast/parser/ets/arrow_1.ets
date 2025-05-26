@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,4 +28,4 @@ let a: A = {
     }
 }
 
-/* @@? 22:12 Error SyntaxError: Expected '=>', got ','. */
+/* @@? 23:12 Error SyntaxError: Expected '=>', got ','. */

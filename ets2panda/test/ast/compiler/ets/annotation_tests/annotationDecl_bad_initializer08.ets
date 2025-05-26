@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,10 +25,10 @@ enum Size{S, M, L, XL, XXL}
     testProperty5: Size[] = [Color.GREEN, Color.BLUE]
 }
 
-/* @@? 20:29 Error TypeError: Type 'int' cannot be assigned to type 'String' */
-/* @@? 21:30 Error TypeError: Type '"false"' cannot be assigned to type 'boolean' */
-/* @@? 22:29 Error TypeError: Array element at index 0 with type 'double' is not compatible with the target array element type 'Int' */
-/* @@? 22:34 Error TypeError: Array element at index 1 with type 'double' is not compatible with the target array element type 'Int' */
-/* @@? 23:28 Error TypeError: Type 'Size' cannot be assigned to type 'Color' */
-/* @@? 24:30 Error TypeError: Array element at index 0 with type 'Color' is not compatible with the target array element type 'Size' */
-/* @@? 24:43 Error TypeError: Array element at index 1 with type 'Color' is not compatible with the target array element type 'Size' */
+/* @@? 21:29 Error TypeError: Type 'int' cannot be assigned to type 'String' */
+/* @@? 22:30 Error TypeError: Type '"false"' cannot be assigned to type 'boolean' */
+/* @@? 23:29 Error TypeError: Array element at index 0 with type 'double' is not compatible with the target array element type 'Int' */
+/* @@? 23:34 Error TypeError: Array element at index 1 with type 'double' is not compatible with the target array element type 'Int' */
+/* @@? 24:28 Error TypeError: Type 'Size' cannot be assigned to type 'Color' */
+/* @@? 25:30 Error TypeError: Array element at index 0 with type 'Color' is not compatible with the target array element type 'Size' */
+/* @@? 25:43 Error TypeError: Array element at index 1 with type 'Color' is not compatible with the target array element type 'Size' */

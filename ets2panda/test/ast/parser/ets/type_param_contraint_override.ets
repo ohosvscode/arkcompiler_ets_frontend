@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,5 +33,5 @@ function main() {
     assertEQ(res, 2);
 }
 
-/* @@? 25:17 Error TypeError: foo<T>(x: T): void in B cannot override foo<T>(x: T): void in A because overriding type parameter's conatraints are not compatible with type parameter constraints of the overridden method.  */
-/* @@? 25:17 Error TypeError: Method foo<T>(x: T): void in B not overriding any method  */
+/* @@? 26:17 Error TypeError: foo<T>(x: T): void in B cannot override foo<T>(x: T): void in A because overriding type parameter's conatraints are not compatible with type parameter constraints of the overridden method.  */
+/* @@? 26:17 Error TypeError: Method foo<T>(x: T): void in B not overriding any method  */

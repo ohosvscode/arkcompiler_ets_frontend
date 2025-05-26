@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,4 +22,4 @@ function main(): void {
    let a: CE<Int> = new CE<Int>();
 }
 
-/* @@? 16:1 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase.  */
+/* @@? 17:1 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase.  */

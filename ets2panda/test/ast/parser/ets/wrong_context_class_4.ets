@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,5 +27,5 @@ function main()
     a[3]
 }
 
-/* @@? 26:5 Error TypeError: Indexed signatures are not allowed. Use arrays instead!  */
-/* @@? 26:5 Error TypeError: Class name 'a' used in the wrong context  */
+/* @@? 27:5 Error TypeError: Indexed signatures are not allowed. Use arrays instead!  */
+/* @@? 27:5 Error TypeError: Class name 'a' used in the wrong context  */

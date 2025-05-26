@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,8 +21,8 @@ class A extends MySpace{}
 class B implements MySpace{}
 type C = MySpace
 
-/* @@? 19:17 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
-/* @@? 19:17 Error TypeError: The super type of 'A' class is not extensible. */
-/* @@? 20:20 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */ 
-/* @@? 20:20 Error TypeError: Interface expected here. */
-/* @@? 21:10 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */ 
+/* @@? 20:17 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 20:17 Error TypeError: The super type of 'A' class is not extensible. */
+/* @@? 21:20 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */ 
+/* @@? 21:20 Error TypeError: Interface expected here. */
+/* @@? 22:10 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */ 

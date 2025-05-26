@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,13 +24,13 @@ declare class Environment {
     static foo7(props1: {key:string, value:int}[], props2: FixedArray<int>): void;
 }
 
-/* @@? 17:23 Error SyntaxError: Invalid Type. */
-/* @@? 18:25 Error SyntaxError: Invalid Type. */
+/* @@? 18:23 Error SyntaxError: Invalid Type. */
 /* @@? 19:25 Error SyntaxError: Invalid Type. */
-/* @@? 21:20 Error SyntaxError: Invalid Type. */
-/* @@? 21:28 Error SyntaxError: Invalid Type. */
-/* @@? 21:37 Error SyntaxError: Unexpected token, expected '=>'. */
-/* @@? 21:37 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 21:37 Error SyntaxError: Invalid Type. */
+/* @@? 20:25 Error SyntaxError: Invalid Type. */
 /* @@? 22:20 Error SyntaxError: Invalid Type. */
-/* @@? 23:25 Error SyntaxError: Invalid Type. */
+/* @@? 22:28 Error SyntaxError: Invalid Type. */
+/* @@? 22:37 Error SyntaxError: Unexpected token, expected '=>'. */
+/* @@? 22:37 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 22:37 Error SyntaxError: Invalid Type. */
+/* @@? 23:20 Error SyntaxError: Invalid Type. */
+/* @@? 24:25 Error SyntaxError: Invalid Type. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,6 +20,6 @@ let fob:(...args:number[])=>number = (...args:number[]) =>{}
 
 let foc:(c:string, ...args:number[])=>string = (c:number, ...args:string[]):string=>{}
 
-/* @@? 16:46 Error TypeError: Type '(c: Double, ...args: Array<Double>) => void' cannot be assigned to type '(c: String, ...args: Array<Double>) => void' */
-/* @@? 18:38 Error TypeError: Type '(...args: Array<Double>) => void' cannot be assigned to type '(...args: Array<Double>) => Double' */
-/* @@? 20:48 Error TypeError: Type '(c: Double, ...args: Array<String>) => String' cannot be assigned to type '(c: String, ...args: Array<Double>) => String' */
+/* @@? 17:46 Error TypeError: Type '(c: Double, ...args: Array<Double>) => void' cannot be assigned to type '(c: String, ...args: Array<Double>) => void' */
+/* @@? 19:38 Error TypeError: Type '(...args: Array<Double>) => void' cannot be assigned to type '(...args: Array<Double>) => Double' */
+/* @@? 21:48 Error TypeError: Type '(c: Double, ...args: Array<String>) => String' cannot be assigned to type '(c: String, ...args: Array<Double>) => String' */

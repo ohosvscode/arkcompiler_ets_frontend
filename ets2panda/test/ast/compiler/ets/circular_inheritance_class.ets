@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -30,5 +31,5 @@ class C extends A {
     }
 }
 
-/* @@? 16:7 Error TypeError: Cyclic inheritance involving A.   */
+/* @@? 17:7 Error TypeError: Cyclic inheritance involving A.   */
 

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -35,5 +36,5 @@ function main(): void {
     klass.foo();
 }
 
-/* @@? 35:5 Error TypeError: Signature foo(): void is not visible here.  */
-/* @@? 35:5 Error TypeError: No matching call signature  */
+/* @@? 36:5 Error TypeError: Signature foo(): void is not visible here.  */
+/* @@? 36:5 Error TypeError: No matching call signature  */

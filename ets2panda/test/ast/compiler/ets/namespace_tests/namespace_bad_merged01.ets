@@ -1,3 +1,4 @@
+"use static"
 /*
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
@@ -21,6 +22,6 @@ namespace B {
   namespace C {}  // CTE
 }
 
-/* @@? 17:1 Error SyntaxError: Unable to merge namespaces 'A', because their modifiers are different.  */
-/* @@? 21:3 Error SyntaxError: Unable to merge namespaces 'C', because their modifiers are different.  */
+/* @@? 18:1 Error SyntaxError: Unable to merge namespaces 'A', because their modifiers are different.  */
+/* @@? 22:3 Error SyntaxError: Unable to merge namespaces 'C', because their modifiers are different.  */
 

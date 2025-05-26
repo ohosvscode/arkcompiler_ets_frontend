@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ package mypackage;
 
 function foo(): void {}
 
-/* @@? package_module_1_neg.ets:19:1 Error TypeError: Function foo is already declared.  */
+/* @@? package_module_1_neg.ets:20:1 Error TypeError: Function foo is already declared.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,4 +27,4 @@ class B {
 
 export default {A, B}
 
-/* @@? 27:20 Error SyntaxError: export default is not allowed to export multiple specifiers.  */
+/* @@? 28:20 Error SyntaxError: export default is not allowed to export multiple specifiers.  */

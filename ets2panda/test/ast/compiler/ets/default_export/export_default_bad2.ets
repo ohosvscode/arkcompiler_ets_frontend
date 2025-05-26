@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,4 +16,4 @@
 
 export default * from './export_default1'
 
-/* @@? 16:18 Error SyntaxError: Cannot use 'export default' in re-export context */
+/* @@? 17:18 Error SyntaxError: Cannot use 'export default' in re-export context */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ function main(/* @@ label */i : FixedArray<int>): void {
     return;
 }
 
-/* @@? 16:29 Error TypeError: Only 'FixedArray<string>' type argument is allowed. */
+/* @@? 17:29 Error TypeError: Only 'FixedArray<string>' type argument is allowed. */

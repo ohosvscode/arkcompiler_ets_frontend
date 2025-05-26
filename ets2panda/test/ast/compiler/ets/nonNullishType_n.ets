@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,8 +24,8 @@ class A<T> {
   }
 }
 
-/* @@? 19:13 Error TypeError: Only type parameters can be used as a nonnullish type  */
 /* @@? 20:13 Error TypeError: Only type parameters can be used as a nonnullish type  */
 /* @@? 21:13 Error TypeError: Only type parameters can be used as a nonnullish type  */
-/* @@? 22:12 Error TypeError: Type 'NonNullable<T>' is not compatible with the enclosing method's return type 'Test'  */
-/* @@? 22:12 Error TypeError: Type 'NonNullable<T>' is not compatible with the enclosing method's return type 'Test'  */
+/* @@? 22:13 Error TypeError: Only type parameters can be used as a nonnullish type  */
+/* @@? 23:12 Error TypeError: Type 'NonNullable<T>' is not compatible with the enclosing method's return type 'Test'  */
+/* @@? 23:12 Error TypeError: Type 'NonNullable<T>' is not compatible with the enclosing method's return type 'Test'  */

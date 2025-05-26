@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "assignNullableFromMethodToNullableParam.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "assignNullableFromMethodToNullableParam.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 8,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     }
@@ -86,12 +86,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 13,
                               "program": "assignNullableFromMethodToNullableParam.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 14,
                               "program": "assignNullableFromMethodToNullableParam.ets"
                             }
@@ -99,12 +99,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 13,
                             "program": "assignNullableFromMethodToNullableParam.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 16,
                             "program": "assignNullableFromMethodToNullableParam.ets"
                           }
@@ -112,12 +112,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 13,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 16,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         }
@@ -127,12 +127,12 @@
                       "type": "ETSNullType",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 17,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 21,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         }
@@ -141,12 +141,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 13,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 21,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     }
@@ -169,12 +169,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 20,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 21,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 }
@@ -182,12 +182,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 20,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 22,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               }
@@ -195,12 +195,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 20,
                               "program": "assignNullableFromMethodToNullableParam.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 22,
                               "program": "assignNullableFromMethodToNullableParam.ets"
                             }
@@ -209,12 +209,12 @@
                         "arguments": [],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 16,
                             "program": "assignNullableFromMethodToNullableParam.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 24,
                             "program": "assignNullableFromMethodToNullableParam.ets"
                           }
@@ -222,12 +222,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 24,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         }
@@ -236,12 +236,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 22,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 6,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     }
@@ -249,12 +249,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 8,
                     "program": "assignNullableFromMethodToNullableParam.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 6,
                     "program": "assignNullableFromMethodToNullableParam.ets"
                   }
@@ -262,12 +262,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 6,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 }
@@ -277,12 +277,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "assignNullableFromMethodToNullableParam.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 6,
                 "program": "assignNullableFromMethodToNullableParam.ets"
               }
@@ -296,12 +296,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 }
@@ -321,12 +321,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     }
@@ -341,12 +341,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     }
@@ -354,12 +354,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "assignNullableFromMethodToNullableParam.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "assignNullableFromMethodToNullableParam.ets"
                   }
@@ -367,12 +367,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 }
@@ -396,12 +396,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "assignNullableFromMethodToNullableParam.ets"
           },
           "end": {
-            "line": 22,
+            "line": 23,
             "column": 9,
             "program": "assignNullableFromMethodToNullableParam.ets"
           }
@@ -409,12 +409,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "assignNullableFromMethodToNullableParam.ets"
         },
         "end": {
-          "line": 22,
+          "line": 23,
           "column": 9,
           "program": "assignNullableFromMethodToNullableParam.ets"
         }
@@ -557,12 +557,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 14,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 }
@@ -583,12 +583,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 14,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     }
@@ -602,12 +602,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 18,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 22,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     }
@@ -637,12 +637,12 @@
                                       "decorators": [],
                                       "loc": {
                                         "start": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 14,
                                           "program": "assignNullableFromMethodToNullableParam.ets"
                                         },
                                         "end": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 15,
                                           "program": "assignNullableFromMethodToNullableParam.ets"
                                         }
@@ -650,12 +650,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 14,
                                         "program": "assignNullableFromMethodToNullableParam.ets"
                                       },
                                       "end": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 17,
                                         "program": "assignNullableFromMethodToNullableParam.ets"
                                       }
@@ -663,12 +663,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 14,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 17,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     }
@@ -678,12 +678,12 @@
                                   "type": "ETSNullType",
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 18,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 22,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     }
@@ -692,12 +692,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 14,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 22,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 }
@@ -706,12 +706,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 11,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               }
@@ -729,12 +729,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 29,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 30,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     }
@@ -742,12 +742,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 29,
                                     "program": "assignNullableFromMethodToNullableParam.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 31,
                                     "program": "assignNullableFromMethodToNullableParam.ets"
                                   }
@@ -755,12 +755,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 29,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 31,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 }
@@ -769,12 +769,12 @@
                             "arguments": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 25,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 33,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               }
@@ -782,12 +782,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 9,
                               "program": "assignNullableFromMethodToNullableParam.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 33,
                               "program": "assignNullableFromMethodToNullableParam.ets"
                             }
@@ -797,12 +797,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 33,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         }
@@ -826,12 +826,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 13,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 19,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     }
@@ -839,12 +839,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 13,
                                     "program": "assignNullableFromMethodToNullableParam.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 21,
                                     "program": "assignNullableFromMethodToNullableParam.ets"
                                   }
@@ -852,12 +852,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 13,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 21,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 }
@@ -866,12 +866,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 9,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 10,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               }
@@ -889,12 +889,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 22,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 24,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     }
@@ -906,12 +906,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 25,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 28,
                                       "program": "assignNullableFromMethodToNullableParam.ets"
                                     }
@@ -921,12 +921,12 @@
                                 "optional": false,
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 22,
                                     "program": "assignNullableFromMethodToNullableParam.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 28,
                                     "program": "assignNullableFromMethodToNullableParam.ets"
                                   }
@@ -936,12 +936,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 22,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 30,
                                   "program": "assignNullableFromMethodToNullableParam.ets"
                                 }
@@ -949,12 +949,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 22,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 31,
                                 "program": "assignNullableFromMethodToNullableParam.ets"
                               }
@@ -962,12 +962,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 9,
                               "program": "assignNullableFromMethodToNullableParam.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 31,
                               "program": "assignNullableFromMethodToNullableParam.ets"
                             }
@@ -977,12 +977,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 5,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 32,
                           "program": "assignNullableFromMethodToNullableParam.ets"
                         }
@@ -991,12 +991,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 23,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 2,
                       "program": "assignNullableFromMethodToNullableParam.ets"
                     }
@@ -1004,12 +1004,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "assignNullableFromMethodToNullableParam.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 2,
                     "program": "assignNullableFromMethodToNullableParam.ets"
                   }
@@ -1017,12 +1017,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 2,
                   "program": "assignNullableFromMethodToNullableParam.ets"
                 }
@@ -1032,12 +1032,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "assignNullableFromMethodToNullableParam.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 2,
                 "program": "assignNullableFromMethodToNullableParam.ets"
               }
@@ -1078,7 +1078,7 @@
       "program": "assignNullableFromMethodToNullableParam.ets"
     },
     "end": {
-      "line": 26,
+      "line": 27,
       "column": 1,
       "program": "assignNullableFromMethodToNullableParam.ets"
     }

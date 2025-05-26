@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,4 +26,4 @@ function main()
 }
 
 /* @@@ label Error TypeError: Cannot find type 'a'.  */
-/* @@? 24:5 Error TypeError: Using the 'instance of' operator with non-object type 'b' */
+/* @@? 25:5 Error TypeError: Using the 'instance of' operator with non-object type 'b' */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,5 +28,5 @@ function main() : void {
     type t2<T> = Array<T>
 }
 
-/* @@? 26:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
-/* @@? 22:2 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
+/* @@? 27:6 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */
+/* @@? 23:2 Error TypeError: The number of arguments provided for the annotation exceeds the number of fields defined.  */

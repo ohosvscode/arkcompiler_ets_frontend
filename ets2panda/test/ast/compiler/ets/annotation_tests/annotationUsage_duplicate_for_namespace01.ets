@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,6 +30,6 @@ namespace A{
     namespace C{}
 }
 
-/* @@? 25:2 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno2' has already been applied to this element.  */
-/* @@? 21:2 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno1' has already been applied to this element.  */
-/* @@? 28:6 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno3' has already been applied to this element.  */
+/* @@? 26:2 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno2' has already been applied to this element.  */
+/* @@? 22:2 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno1' has already been applied to this element.  */
+/* @@? 29:6 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno3' has already been applied to this element.  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,6 +21,6 @@ class A {}
 }
 
 
-/* @@? 18:18 Error TypeError: Cannot cast type 'int' to 'String'  */
-/* @@? 19:15 Error TypeError: Cannot cast type 'int' to 'A'  */
-/* @@? 19:15 Error TypeError: Type 'A' cannot be assigned to type 'int'  */
+/* @@? 19:18 Error TypeError: Cannot cast type 'int' to 'String'  */
+/* @@? 20:15 Error TypeError: Cannot cast type 'int' to 'A'  */
+/* @@? 20:15 Error TypeError: Type 'A' cannot be assigned to type 'int'  */

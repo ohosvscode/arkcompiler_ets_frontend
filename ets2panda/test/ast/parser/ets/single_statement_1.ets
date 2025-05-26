@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ function main(): int {
 }
 
 /* @@@ label1 Error SyntaxError: Lexical declaration is not allowed in single statement context. */
-/* @@? 18:17 Error TypeError: Unresolved reference aaaa */
+/* @@? 19:17 Error TypeError: Unresolved reference aaaa */
 /* @@@ label2 Error SyntaxError: Unexpected token ')'. */

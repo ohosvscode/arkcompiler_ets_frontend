@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -47,6 +48,6 @@ function main(): void {
     assertEQ(res, "abc");
 }
 
-/* @@? 46:19 Error TypeError: Iterator method must return an object which implements Iterator<T> */
-/* @@? 46:19 Error TypeError: 'For-of' statement source expression is not of iterable type. */
-/* @@? 18:15 Error TypeError: The return type of '$_iterator' must be a type that implements Iterator interface. */
+/* @@? 47:19 Error TypeError: Iterator method must return an object which implements Iterator<T> */
+/* @@? 47:19 Error TypeError: 'For-of' statement source expression is not of iterable type. */
+/* @@? 19:15 Error TypeError: The return type of '$_iterator' must be a type that implements Iterator interface. */

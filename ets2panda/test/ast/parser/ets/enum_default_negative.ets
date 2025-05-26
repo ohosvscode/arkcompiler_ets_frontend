@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,12 +27,12 @@ enum D {
 }
 
 
-/* @@? 17:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
-/* @@? 17:10 Error SyntaxError: Unexpected token ')'. */
-/* @@? 18:1 Error SyntaxError: Unexpected token, expected ')'. */
-/* @@? 20:1 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 21:9 Error SyntaxError: Unexpected token ')'. */
-/* @@? 21:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
-/* @@? 26:1 Error SyntaxError: Unexpected token, expected ':'. */
-/* @@? 38:1 Error SyntaxError: Unexpected token 'end of stream'. */
-/* @@? 38:1 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 18:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
+/* @@? 18:10 Error SyntaxError: Unexpected token ')'. */
+/* @@? 19:1 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 21:1 Error SyntaxError: Unexpected token, expected ',' or '}'. */
+/* @@? 22:9 Error SyntaxError: Unexpected token ')'. */
+/* @@? 22:9 Error TypeError: Enumeration members can be initialized only by compile-time expressions and initializers must be of the same type. */
+/* @@? 27:1 Error SyntaxError: Unexpected token, expected ':'. */
+/* @@? 39:1 Error SyntaxError: Unexpected token 'end of stream'. */
+/* @@? 39:1 Error SyntaxError: Unexpected token, expected ',' or '}'. */

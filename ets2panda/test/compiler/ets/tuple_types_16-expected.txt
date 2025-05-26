@@ -9,12 +9,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 6,
             "program": "tuple_types_16.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 11,
             "program": "tuple_types_16.ets"
           }
@@ -38,12 +38,12 @@
                     "decorators": [],
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 22,
                         "program": "tuple_types_16.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 28,
                         "program": "tuple_types_16.ets"
                       }
@@ -51,12 +51,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "tuple_types_16.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 29,
                       "program": "tuple_types_16.ets"
                     }
@@ -64,12 +64,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 22,
                     "program": "tuple_types_16.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 29,
                     "program": "tuple_types_16.ets"
                   }
@@ -78,12 +78,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 15,
                   "program": "tuple_types_16.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 29,
                   "program": "tuple_types_16.ets"
                 }
@@ -91,12 +91,12 @@
             },
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 15,
                 "program": "tuple_types_16.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 29,
                 "program": "tuple_types_16.ets"
               }
@@ -107,12 +107,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 33,
               "program": "tuple_types_16.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 37,
               "program": "tuple_types_16.ets"
             }
@@ -120,12 +120,12 @@
         },
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 14,
             "program": "tuple_types_16.ets"
           },
           "end": {
-            "line": 16,
+            "line": 17,
             "column": 37,
             "program": "tuple_types_16.ets"
           }
@@ -133,12 +133,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "tuple_types_16.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 5,
           "program": "tuple_types_16.ets"
         }
@@ -152,12 +152,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 6,
             "program": "tuple_types_16.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 11,
             "program": "tuple_types_16.ets"
           }
@@ -170,12 +170,12 @@
           "type": "ETSPrimitiveType",
           "loc": {
             "start": {
-              "line": 17,
+              "line": 18,
               "column": 20,
               "program": "tuple_types_16.ets"
             },
             "end": {
-              "line": 17,
+              "line": 18,
               "column": 24,
               "program": "tuple_types_16.ets"
             }
@@ -183,12 +183,12 @@
         },
         "loc": {
           "start": {
-            "line": 17,
+            "line": 18,
             "column": 14,
             "program": "tuple_types_16.ets"
           },
           "end": {
-            "line": 17,
+            "line": 18,
             "column": 24,
             "program": "tuple_types_16.ets"
           }
@@ -196,12 +196,12 @@
       },
       "loc": {
         "start": {
-          "line": 17,
+          "line": 18,
           "column": 1,
           "program": "tuple_types_16.ets"
         },
         "end": {
-          "line": 17,
+          "line": 18,
           "column": 25,
           "program": "tuple_types_16.ets"
         }
@@ -215,12 +215,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 18,
+            "line": 19,
             "column": 6,
             "program": "tuple_types_16.ets"
           },
           "end": {
-            "line": 18,
+            "line": 19,
             "column": 16,
             "program": "tuple_types_16.ets"
           }
@@ -239,12 +239,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 20,
                     "program": "tuple_types_16.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 25,
                     "program": "tuple_types_16.ets"
                   }
@@ -252,12 +252,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 20,
                   "program": "tuple_types_16.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 26,
                   "program": "tuple_types_16.ets"
                 }
@@ -265,12 +265,12 @@
             },
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 20,
                 "program": "tuple_types_16.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 26,
                 "program": "tuple_types_16.ets"
               }
@@ -286,12 +286,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 27,
                     "program": "tuple_types_16.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 32,
                     "program": "tuple_types_16.ets"
                   }
@@ -299,12 +299,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 27,
                   "program": "tuple_types_16.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 33,
                   "program": "tuple_types_16.ets"
                 }
@@ -312,12 +312,12 @@
             },
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 27,
                 "program": "tuple_types_16.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 33,
                 "program": "tuple_types_16.ets"
               }
@@ -326,12 +326,12 @@
         ],
         "loc": {
           "start": {
-            "line": 18,
+            "line": 19,
             "column": 19,
             "program": "tuple_types_16.ets"
           },
           "end": {
-            "line": 18,
+            "line": 19,
             "column": 33,
             "program": "tuple_types_16.ets"
           }
@@ -339,12 +339,12 @@
       },
       "loc": {
         "start": {
-          "line": 18,
+          "line": 19,
           "column": 1,
           "program": "tuple_types_16.ets"
         },
         "end": {
-          "line": 19,
+          "line": 20,
           "column": 5,
           "program": "tuple_types_16.ets"
         }
@@ -358,12 +358,12 @@
         "decorators": [],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 6,
             "program": "tuple_types_16.ets"
           },
           "end": {
-            "line": 19,
+            "line": 20,
             "column": 16,
             "program": "tuple_types_16.ets"
           }
@@ -382,12 +382,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 20,
                     "program": "tuple_types_16.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 25,
                     "program": "tuple_types_16.ets"
                   }
@@ -395,12 +395,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 20,
                   "program": "tuple_types_16.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 26,
                   "program": "tuple_types_16.ets"
                 }
@@ -408,12 +408,12 @@
             },
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 20,
                 "program": "tuple_types_16.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 26,
                 "program": "tuple_types_16.ets"
               }
@@ -429,12 +429,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 27,
                     "program": "tuple_types_16.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 32,
                     "program": "tuple_types_16.ets"
                   }
@@ -442,12 +442,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 27,
                   "program": "tuple_types_16.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 33,
                   "program": "tuple_types_16.ets"
                 }
@@ -455,12 +455,12 @@
             },
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 27,
                 "program": "tuple_types_16.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 33,
                 "program": "tuple_types_16.ets"
               }
@@ -476,12 +476,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 19,
+                    "line": 20,
                     "column": 34,
                     "program": "tuple_types_16.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 39,
                     "program": "tuple_types_16.ets"
                   }
@@ -489,12 +489,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 19,
+                  "line": 20,
                   "column": 34,
                   "program": "tuple_types_16.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 40,
                   "program": "tuple_types_16.ets"
                 }
@@ -502,12 +502,12 @@
             },
             "loc": {
               "start": {
-                "line": 19,
+                "line": 20,
                 "column": 34,
                 "program": "tuple_types_16.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 40,
                 "program": "tuple_types_16.ets"
               }
@@ -516,12 +516,12 @@
         ],
         "loc": {
           "start": {
-            "line": 19,
+            "line": 20,
             "column": 19,
             "program": "tuple_types_16.ets"
           },
           "end": {
-            "line": 19,
+            "line": 20,
             "column": 40,
             "program": "tuple_types_16.ets"
           }
@@ -529,12 +529,12 @@
       },
       "loc": {
         "start": {
-          "line": 19,
+          "line": 20,
           "column": 1,
           "program": "tuple_types_16.ets"
         },
         "end": {
-          "line": 21,
+          "line": 22,
           "column": 9,
           "program": "tuple_types_16.ets"
         }
@@ -677,12 +677,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "tuple_types_16.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 14,
                   "program": "tuple_types_16.ets"
                 }
@@ -703,12 +703,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 10,
                       "program": "tuple_types_16.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 14,
                       "program": "tuple_types_16.ets"
                     }
@@ -722,12 +722,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 18,
                       "program": "tuple_types_16.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 22,
                       "program": "tuple_types_16.ets"
                     }
@@ -754,12 +754,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 11,
                                       "program": "tuple_types_16.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 21,
                                       "program": "tuple_types_16.ets"
                                     }
@@ -767,12 +767,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 11,
                                     "program": "tuple_types_16.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 23,
                                     "program": "tuple_types_16.ets"
                                   }
@@ -780,12 +780,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 11,
                                   "program": "tuple_types_16.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 23,
                                   "program": "tuple_types_16.ets"
                                 }
@@ -794,12 +794,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 7,
                                 "program": "tuple_types_16.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 9,
                                 "program": "tuple_types_16.ets"
                               }
@@ -832,12 +832,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 33,
                                                   "program": "tuple_types_16.ets"
                                                 },
                                                 "end": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 39,
                                                   "program": "tuple_types_16.ets"
                                                 }
@@ -845,12 +845,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 33,
                                                 "program": "tuple_types_16.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 40,
                                                 "program": "tuple_types_16.ets"
                                               }
@@ -858,12 +858,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 33,
                                               "program": "tuple_types_16.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 40,
                                               "program": "tuple_types_16.ets"
                                             }
@@ -872,12 +872,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 26,
                                             "program": "tuple_types_16.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 40,
                                             "program": "tuple_types_16.ets"
                                           }
@@ -885,12 +885,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 26,
                                           "program": "tuple_types_16.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 40,
                                           "program": "tuple_types_16.ets"
                                         }
@@ -902,12 +902,12 @@
                                     "statements": [],
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 44,
                                         "program": "tuple_types_16.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 46,
                                         "program": "tuple_types_16.ets"
                                       }
@@ -915,12 +915,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 25,
                                       "program": "tuple_types_16.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 46,
                                       "program": "tuple_types_16.ets"
                                     }
@@ -928,12 +928,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 25,
                                     "program": "tuple_types_16.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 46,
                                     "program": "tuple_types_16.ets"
                                   }
@@ -963,12 +963,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 56,
                                                   "program": "tuple_types_16.ets"
                                                 },
                                                 "end": {
-                                                  "line": 22,
+                                                  "line": 23,
                                                   "column": 62,
                                                   "program": "tuple_types_16.ets"
                                                 }
@@ -976,12 +976,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 56,
                                                 "program": "tuple_types_16.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 63,
                                                 "program": "tuple_types_16.ets"
                                               }
@@ -989,12 +989,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 56,
                                               "program": "tuple_types_16.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 63,
                                               "program": "tuple_types_16.ets"
                                             }
@@ -1003,12 +1003,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 49,
                                             "program": "tuple_types_16.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 63,
                                             "program": "tuple_types_16.ets"
                                           }
@@ -1016,12 +1016,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 49,
                                           "program": "tuple_types_16.ets"
                                         },
                                         "end": {
-                                          "line": 22,
+                                          "line": 23,
                                           "column": 63,
                                           "program": "tuple_types_16.ets"
                                         }
@@ -1033,12 +1033,12 @@
                                     "statements": [],
                                     "loc": {
                                       "start": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 67,
                                         "program": "tuple_types_16.ets"
                                       },
                                       "end": {
-                                        "line": 22,
+                                        "line": 23,
                                         "column": 69,
                                         "program": "tuple_types_16.ets"
                                       }
@@ -1046,12 +1046,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 48,
                                       "program": "tuple_types_16.ets"
                                     },
                                     "end": {
-                                      "line": 22,
+                                      "line": 23,
                                       "column": 69,
                                       "program": "tuple_types_16.ets"
                                     }
@@ -1059,12 +1059,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 48,
                                     "program": "tuple_types_16.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 69,
                                     "program": "tuple_types_16.ets"
                                   }
@@ -1073,12 +1073,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 24,
                                 "program": "tuple_types_16.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 70,
                                 "program": "tuple_types_16.ets"
                               }
@@ -1086,12 +1086,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 7,
                               "program": "tuple_types_16.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 70,
                               "program": "tuple_types_16.ets"
                             }
@@ -1101,12 +1101,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 3,
                           "program": "tuple_types_16.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 70,
                           "program": "tuple_types_16.ets"
                         }
@@ -1130,12 +1130,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 11,
                                       "program": "tuple_types_16.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 21,
                                       "program": "tuple_types_16.ets"
                                     }
@@ -1143,12 +1143,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 11,
                                     "program": "tuple_types_16.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 23,
                                     "program": "tuple_types_16.ets"
                                   }
@@ -1156,12 +1156,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 11,
                                   "program": "tuple_types_16.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 23,
                                   "program": "tuple_types_16.ets"
                                 }
@@ -1170,12 +1170,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 7,
                                 "program": "tuple_types_16.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 9,
                                 "program": "tuple_types_16.ets"
                               }
@@ -1208,12 +1208,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 33,
                                                   "program": "tuple_types_16.ets"
                                                 },
                                                 "end": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 39,
                                                   "program": "tuple_types_16.ets"
                                                 }
@@ -1221,12 +1221,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 23,
+                                                "line": 24,
                                                 "column": 33,
                                                 "program": "tuple_types_16.ets"
                                               },
                                               "end": {
-                                                "line": 23,
+                                                "line": 24,
                                                 "column": 40,
                                                 "program": "tuple_types_16.ets"
                                               }
@@ -1234,12 +1234,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 33,
                                               "program": "tuple_types_16.ets"
                                             },
                                             "end": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 40,
                                               "program": "tuple_types_16.ets"
                                             }
@@ -1248,12 +1248,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 26,
                                             "program": "tuple_types_16.ets"
                                           },
                                           "end": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 40,
                                             "program": "tuple_types_16.ets"
                                           }
@@ -1261,12 +1261,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 26,
                                           "program": "tuple_types_16.ets"
                                         },
                                         "end": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 40,
                                           "program": "tuple_types_16.ets"
                                         }
@@ -1278,12 +1278,12 @@
                                     "statements": [],
                                     "loc": {
                                       "start": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 44,
                                         "program": "tuple_types_16.ets"
                                       },
                                       "end": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 46,
                                         "program": "tuple_types_16.ets"
                                       }
@@ -1291,12 +1291,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 25,
                                       "program": "tuple_types_16.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 46,
                                       "program": "tuple_types_16.ets"
                                     }
@@ -1304,12 +1304,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 25,
                                     "program": "tuple_types_16.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 46,
                                     "program": "tuple_types_16.ets"
                                   }
@@ -1339,12 +1339,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 56,
                                                   "program": "tuple_types_16.ets"
                                                 },
                                                 "end": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 62,
                                                   "program": "tuple_types_16.ets"
                                                 }
@@ -1352,12 +1352,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 23,
+                                                "line": 24,
                                                 "column": 56,
                                                 "program": "tuple_types_16.ets"
                                               },
                                               "end": {
-                                                "line": 23,
+                                                "line": 24,
                                                 "column": 63,
                                                 "program": "tuple_types_16.ets"
                                               }
@@ -1365,12 +1365,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 56,
                                               "program": "tuple_types_16.ets"
                                             },
                                             "end": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 63,
                                               "program": "tuple_types_16.ets"
                                             }
@@ -1379,12 +1379,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 49,
                                             "program": "tuple_types_16.ets"
                                           },
                                           "end": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 63,
                                             "program": "tuple_types_16.ets"
                                           }
@@ -1392,12 +1392,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 49,
                                           "program": "tuple_types_16.ets"
                                         },
                                         "end": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 63,
                                           "program": "tuple_types_16.ets"
                                         }
@@ -1409,12 +1409,12 @@
                                     "statements": [],
                                     "loc": {
                                       "start": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 67,
                                         "program": "tuple_types_16.ets"
                                       },
                                       "end": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 69,
                                         "program": "tuple_types_16.ets"
                                       }
@@ -1422,12 +1422,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 48,
                                       "program": "tuple_types_16.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 69,
                                       "program": "tuple_types_16.ets"
                                     }
@@ -1435,12 +1435,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 48,
                                     "program": "tuple_types_16.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 69,
                                     "program": "tuple_types_16.ets"
                                   }
@@ -1460,12 +1460,12 @@
                                     "statements": [],
                                     "loc": {
                                       "start": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 77,
                                         "program": "tuple_types_16.ets"
                                       },
                                       "end": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 79,
                                         "program": "tuple_types_16.ets"
                                       }
@@ -1473,12 +1473,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 71,
                                       "program": "tuple_types_16.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 79,
                                       "program": "tuple_types_16.ets"
                                     }
@@ -1486,12 +1486,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 71,
                                     "program": "tuple_types_16.ets"
                                   },
                                   "end": {
-                                    "line": 23,
+                                    "line": 24,
                                     "column": 79,
                                     "program": "tuple_types_16.ets"
                                   }
@@ -1500,12 +1500,12 @@
                             ],
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 24,
                                 "program": "tuple_types_16.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 80,
                                 "program": "tuple_types_16.ets"
                               }
@@ -1513,12 +1513,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 7,
                               "program": "tuple_types_16.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 80,
                               "program": "tuple_types_16.ets"
                             }
@@ -1528,12 +1528,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 3,
                           "program": "tuple_types_16.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 80,
                           "program": "tuple_types_16.ets"
                         }
@@ -1542,12 +1542,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 23,
                       "program": "tuple_types_16.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 2,
                       "program": "tuple_types_16.ets"
                     }
@@ -1555,12 +1555,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 10,
                     "program": "tuple_types_16.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 2,
                     "program": "tuple_types_16.ets"
                   }
@@ -1568,12 +1568,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 10,
                   "program": "tuple_types_16.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 2,
                   "program": "tuple_types_16.ets"
                 }
@@ -1583,12 +1583,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 1,
                 "program": "tuple_types_16.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 2,
                 "program": "tuple_types_16.ets"
               }
@@ -1629,7 +1629,7 @@
       "program": "tuple_types_16.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "tuple_types_16.ets"
     }

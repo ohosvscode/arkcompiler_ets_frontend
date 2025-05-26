@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 7,
               "program": "switchStatementCorrectConversion.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 8,
               "program": "switchStatementCorrectConversion.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "switchStatementCorrectConversion.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "switchStatementCorrectConversion.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 5,
                       "program": "switchStatementCorrectConversion.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 8,
                       "program": "switchStatementCorrectConversion.ets"
                     }
@@ -77,12 +77,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 12,
                       "program": "switchStatementCorrectConversion.ets"
                     },
                     "end": {
-                      "line": 17,
+                      "line": 18,
                       "column": 16,
                       "program": "switchStatementCorrectConversion.ets"
                     }
@@ -103,12 +103,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 16,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 20,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -117,12 +117,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 13,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 14,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -133,12 +133,12 @@
                             "value": 60000000000,
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 23,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 34,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -146,12 +146,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 34,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -161,12 +161,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 9,
                           "program": "switchStatementCorrectConversion.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 35,
                           "program": "switchStatementCorrectConversion.ets"
                         }
@@ -180,12 +180,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 16,
                             "program": "switchStatementCorrectConversion.ets"
                           },
                           "end": {
-                            "line": 19,
+                            "line": 20,
                             "column": 17,
                             "program": "switchStatementCorrectConversion.ets"
                           }
@@ -199,12 +199,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 18,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 19,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -216,12 +216,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 17,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 21,
+                                  "line": 22,
                                   "column": 23,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -230,12 +230,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 20,
+                              "line": 21,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 23,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -248,12 +248,12 @@
                             "value": 200,
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 18,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 21,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -265,12 +265,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 17,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 23,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -279,12 +279,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 23,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -297,12 +297,12 @@
                             "value": 200000,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 18,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 24,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -314,12 +314,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 17,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 23,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -328,12 +328,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 23,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -346,12 +346,12 @@
                             "value": 200000000000,
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 18,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 30,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -363,12 +363,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 17,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 27,
+                                  "line": 28,
                                   "column": 23,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -377,12 +377,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 23,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -395,12 +395,12 @@
                             "value": "l",
                             "loc": {
                               "start": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 18,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 28,
+                                "line": 29,
                                 "column": 22,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -412,12 +412,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 17,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 29,
+                                  "line": 30,
                                   "column": 23,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -426,12 +426,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 28,
+                              "line": 29,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 29,
+                              "line": 30,
                               "column": 23,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -440,12 +440,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 9,
                           "program": "switchStatementCorrectConversion.ets"
                         },
                         "end": {
-                          "line": 30,
+                          "line": 31,
                           "column": 10,
                           "program": "switchStatementCorrectConversion.ets"
                         }
@@ -469,12 +469,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 16,
                                       "program": "switchStatementCorrectConversion.ets"
                                     },
                                     "end": {
-                                      "line": 32,
+                                      "line": 33,
                                       "column": 19,
                                       "program": "switchStatementCorrectConversion.ets"
                                     }
@@ -482,12 +482,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 16,
                                     "program": "switchStatementCorrectConversion.ets"
                                   },
                                   "end": {
-                                    "line": 32,
+                                    "line": 33,
                                     "column": 21,
                                     "program": "switchStatementCorrectConversion.ets"
                                   }
@@ -495,12 +495,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 16,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 32,
+                                  "line": 33,
                                   "column": 21,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -509,12 +509,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 13,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 14,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -525,12 +525,12 @@
                             "value": 200000,
                             "loc": {
                               "start": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 22,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 32,
+                                "line": 33,
                                 "column": 28,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -538,12 +538,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 32,
+                              "line": 33,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 32,
+                              "line": 33,
                               "column": 28,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -553,12 +553,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 32,
+                          "line": 33,
                           "column": 9,
                           "program": "switchStatementCorrectConversion.ets"
                         },
                         "end": {
-                          "line": 32,
+                          "line": 33,
                           "column": 29,
                           "program": "switchStatementCorrectConversion.ets"
                         }
@@ -576,12 +576,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 18,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 21,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -590,12 +590,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 15,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 16,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -606,12 +606,12 @@
                             "value": 210000,
                             "loc": {
                               "start": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 24,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 30,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -619,12 +619,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 33,
+                              "line": 34,
                               "column": 15,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 33,
+                              "line": 34,
                               "column": 30,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -634,12 +634,12 @@
                       "kind": "const",
                       "loc": {
                         "start": {
-                          "line": 33,
+                          "line": 34,
                           "column": 9,
                           "program": "switchStatementCorrectConversion.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 34,
                           "column": 31,
                           "program": "switchStatementCorrectConversion.ets"
                         }
@@ -653,12 +653,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 34,
+                            "line": 35,
                             "column": 16,
                             "program": "switchStatementCorrectConversion.ets"
                           },
                           "end": {
-                            "line": 34,
+                            "line": 35,
                             "column": 17,
                             "program": "switchStatementCorrectConversion.ets"
                           }
@@ -672,12 +672,12 @@
                             "value": 300000,
                             "loc": {
                               "start": {
-                                "line": 35,
+                                "line": 36,
                                 "column": 18,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 35,
+                                "line": 36,
                                 "column": 24,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -689,12 +689,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 17,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 36,
+                                  "line": 37,
                                   "column": 23,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -703,12 +703,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 35,
+                              "line": 36,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 36,
+                              "line": 37,
                               "column": 23,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -722,12 +722,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 18,
                                 "program": "switchStatementCorrectConversion.ets"
                               },
                               "end": {
-                                "line": 37,
+                                "line": 38,
                                 "column": 19,
                                 "program": "switchStatementCorrectConversion.ets"
                               }
@@ -739,12 +739,12 @@
                               "label": null,
                               "loc": {
                                 "start": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 17,
                                   "program": "switchStatementCorrectConversion.ets"
                                 },
                                 "end": {
-                                  "line": 38,
+                                  "line": 39,
                                   "column": 23,
                                   "program": "switchStatementCorrectConversion.ets"
                                 }
@@ -753,12 +753,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 37,
+                              "line": 38,
                               "column": 13,
                               "program": "switchStatementCorrectConversion.ets"
                             },
                             "end": {
-                              "line": 38,
+                              "line": 39,
                               "column": 23,
                               "program": "switchStatementCorrectConversion.ets"
                             }
@@ -767,12 +767,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 34,
+                          "line": 35,
                           "column": 9,
                           "program": "switchStatementCorrectConversion.ets"
                         },
                         "end": {
-                          "line": 39,
+                          "line": 40,
                           "column": 10,
                           "program": "switchStatementCorrectConversion.ets"
                         }
@@ -781,12 +781,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 17,
+                      "line": 18,
                       "column": 16,
                       "program": "switchStatementCorrectConversion.ets"
                     },
                     "end": {
-                      "line": 40,
+                      "line": 41,
                       "column": 6,
                       "program": "switchStatementCorrectConversion.ets"
                     }
@@ -794,12 +794,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 17,
+                    "line": 18,
                     "column": 8,
                     "program": "switchStatementCorrectConversion.ets"
                   },
                   "end": {
-                    "line": 40,
+                    "line": 41,
                     "column": 6,
                     "program": "switchStatementCorrectConversion.ets"
                   }
@@ -807,12 +807,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "switchStatementCorrectConversion.ets"
                 },
                 "end": {
-                  "line": 40,
+                  "line": 41,
                   "column": 6,
                   "program": "switchStatementCorrectConversion.ets"
                 }
@@ -822,12 +822,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "switchStatementCorrectConversion.ets"
               },
               "end": {
-                "line": 40,
+                "line": 41,
                 "column": 6,
                 "program": "switchStatementCorrectConversion.ets"
               }
@@ -841,12 +841,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "switchStatementCorrectConversion.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "switchStatementCorrectConversion.ets"
                 }
@@ -866,12 +866,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "switchStatementCorrectConversion.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "switchStatementCorrectConversion.ets"
                     }
@@ -886,12 +886,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "switchStatementCorrectConversion.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "switchStatementCorrectConversion.ets"
                     }
@@ -899,12 +899,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "switchStatementCorrectConversion.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "switchStatementCorrectConversion.ets"
                   }
@@ -912,12 +912,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "switchStatementCorrectConversion.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "switchStatementCorrectConversion.ets"
                 }
@@ -941,12 +941,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 9,
             "program": "switchStatementCorrectConversion.ets"
           },
           "end": {
-            "line": 42,
+            "line": 43,
             "column": 1,
             "program": "switchStatementCorrectConversion.ets"
           }
@@ -954,12 +954,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "switchStatementCorrectConversion.ets"
         },
         "end": {
-          "line": 42,
+          "line": 43,
           "column": 1,
           "program": "switchStatementCorrectConversion.ets"
         }
@@ -1235,7 +1235,7 @@
       "program": "switchStatementCorrectConversion.ets"
     },
     "end": {
-      "line": 42,
+      "line": 43,
       "column": 1,
       "program": "switchStatementCorrectConversion.ets"
     }

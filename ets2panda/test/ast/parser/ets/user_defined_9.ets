@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ class /* @@ label */string{
 }
 
 /* @@@ label Error SyntaxError: Cannot be used as user-defined type.  */
-/* @@? 1:3 Error TypeError: Variable 'string' is already defined with different type. */
-/* @@? 17:16 Error TypeError: Type '"15"' cannot be assigned to type 'string' */
+/* @@? 1:13 Error TypeError: Variable 'string' is already defined with different type. */
+/* @@? 18:16 Error TypeError: Type '"15"' cannot be assigned to type 'string' */

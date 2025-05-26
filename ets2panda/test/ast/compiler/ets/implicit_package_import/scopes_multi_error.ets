@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,8 +29,8 @@ function main(i : string[], g : int): void {
 export default function TestFunc(): void {}
 export default function TestFuncToo(): void {}
 
-/* @@? 20:10 Error TypeError: Main overload is not enabled */
-/* @@? 20:15 Error TypeError: Only 'FixedArray<string>' type argument is allowed. */
-/* @@? 24:10 Error TypeError: Main overload is not enabled */
-/* @@? 24:10 Error TypeError: 0 or 1 argument are allowed */
-/* @@? 29:16 Error TypeError: Only one default export is allowed in a module */
+/* @@? 21:10 Error TypeError: Main overload is not enabled */
+/* @@? 21:15 Error TypeError: Only 'FixedArray<string>' type argument is allowed. */
+/* @@? 25:10 Error TypeError: Main overload is not enabled */
+/* @@? 25:10 Error TypeError: 0 or 1 argument are allowed */
+/* @@? 30:16 Error TypeError: Only one default export is allowed in a module */

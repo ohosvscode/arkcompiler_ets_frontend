@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ async function foo():Promise<void>{
     return void;
 }
 
-/* @@? 17:12 Error SyntaxError: Unexpected token 'void'. */
+/* @@? 18:12 Error SyntaxError: Unexpected token 'void'. */

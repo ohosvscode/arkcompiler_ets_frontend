@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,5 +22,5 @@ let c = new C()
 
 /* @@@ label Error SyntaxError: Type import requires selective binding to define the required imported elements.  */
 /* @@@ label1 Error SyntaxError: Unexpected token, expected 'as'.  */
-/* @@? 16:49 Error TypeError: Class 'C' is already defined. */
+/* @@? 17:49 Error TypeError: Class 'C' is already defined. */
 /* @@? export_type.ets:1:1 Error TypeError: Function main is already declared. */

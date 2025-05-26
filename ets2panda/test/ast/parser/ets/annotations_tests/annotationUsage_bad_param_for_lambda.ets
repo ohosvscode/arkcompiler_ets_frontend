@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@
 
 @ClassAuthor (x: 1) => x * 2;
 
-/* @@? 20:2 Error TypeError: Cannot find type 'ClassAuthor'. */
-/* @@? 20:18 Error SyntaxError: Invalid Type. */
+/* @@? 21:2 Error TypeError: Cannot find type 'ClassAuthor'. */
+/* @@? 21:18 Error SyntaxError: Invalid Type. */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,6 +24,6 @@ let a = 1 as @Anno @Anno() Int
 class C1<@Anno @Anno() T>{}
 new C1<Int>() instanceof @Anno @Anno() C1
 
-/* @@? 20:28 Error SyntaxError: Annotations are not allowed on this type of declaration.  */
-/* @@? 24:40 Error SyntaxError: Annotations are not allowed on this type of declaration.  */
-/* @@? 23:17 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */
+/* @@? 21:28 Error SyntaxError: Annotations are not allowed on this type of declaration.  */
+/* @@? 25:40 Error SyntaxError: Annotations are not allowed on this type of declaration.  */
+/* @@? 24:17 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element. */

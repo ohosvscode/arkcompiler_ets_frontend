@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,4 +20,4 @@ function main(){
     ]
 }
 
-/* @@? 17:48 Error TypeError: Expected type for array literal should be an array type, got () => FixedArray<int> */
+/* @@? 18:48 Error TypeError: Expected type for array literal should be an array type, got () => FixedArray<int> */

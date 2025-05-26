@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,4 +23,4 @@ namespace A.B {
 A.foo(); // Error: 'A' does not contain a member named 'foo'
 
 
-/* @@? 22:3 Error TypeError: Property 'foo' does not exist on type 'A'  */
+/* @@? 23:3 Error TypeError: Property 'foo' does not exist on type 'A'  */

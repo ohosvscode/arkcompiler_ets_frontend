@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "trailing_lambda_overload_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "trailing_lambda_overload_1.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "trailing_lambda_overload_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "trailing_lambda_overload_1.ets"
                     }
@@ -202,12 +202,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 22,
                                         "program": "trailing_lambda_overload_1.ets"
                                       },
                                       "end": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 28,
                                         "program": "trailing_lambda_overload_1.ets"
                                       }
@@ -215,12 +215,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 22,
                                       "program": "trailing_lambda_overload_1.ets"
                                     },
                                     "end": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 29,
                                       "program": "trailing_lambda_overload_1.ets"
                                     }
@@ -228,12 +228,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 22,
                                     "program": "trailing_lambda_overload_1.ets"
                                   },
                                   "end": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 29,
                                     "program": "trailing_lambda_overload_1.ets"
                                   }
@@ -242,12 +242,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 19,
                                   "program": "trailing_lambda_overload_1.ets"
                                 },
                                 "end": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 29,
                                   "program": "trailing_lambda_overload_1.ets"
                                 }
@@ -255,12 +255,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 19,
                                 "program": "trailing_lambda_overload_1.ets"
                               },
                               "end": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 29,
                                 "program": "trailing_lambda_overload_1.ets"
                               }
@@ -271,12 +271,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 31,
                               "program": "trailing_lambda_overload_1.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 35,
                               "program": "trailing_lambda_overload_1.ets"
                             }
@@ -284,12 +284,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 18,
                             "program": "trailing_lambda_overload_1.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 35,
                             "program": "trailing_lambda_overload_1.ets"
                           }
@@ -298,12 +298,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 14,
                           "program": "trailing_lambda_overload_1.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 35,
                           "program": "trailing_lambda_overload_1.ets"
                         }
@@ -311,12 +311,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 14,
                         "program": "trailing_lambda_overload_1.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 35,
                         "program": "trailing_lambda_overload_1.ets"
                       }
@@ -334,12 +334,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 45,
                               "program": "trailing_lambda_overload_1.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 49,
                               "program": "trailing_lambda_overload_1.ets"
                             }
@@ -347,12 +347,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 41,
                             "program": "trailing_lambda_overload_1.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 49,
                             "program": "trailing_lambda_overload_1.ets"
                           }
@@ -361,12 +361,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 37,
                           "program": "trailing_lambda_overload_1.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 49,
                           "program": "trailing_lambda_overload_1.ets"
                         }
@@ -374,12 +374,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 37,
                         "program": "trailing_lambda_overload_1.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 49,
                         "program": "trailing_lambda_overload_1.ets"
                       }
@@ -391,12 +391,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 51,
                       "program": "trailing_lambda_overload_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 53,
                       "program": "trailing_lambda_overload_1.ets"
                     }
@@ -404,12 +404,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "trailing_lambda_overload_1.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 53,
                     "program": "trailing_lambda_overload_1.ets"
                   }
@@ -417,12 +417,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "trailing_lambda_overload_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 53,
                   "program": "trailing_lambda_overload_1.ets"
                 }
@@ -437,12 +437,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "trailing_lambda_overload_1.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 13,
                       "program": "trailing_lambda_overload_1.ets"
                     }
@@ -463,12 +463,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 10,
                           "program": "trailing_lambda_overload_1.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 13,
                           "program": "trailing_lambda_overload_1.ets"
                         }
@@ -495,12 +495,12 @@
                                     "type": "ETSPrimitiveType",
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 22,
                                         "program": "trailing_lambda_overload_1.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 25,
                                         "program": "trailing_lambda_overload_1.ets"
                                       }
@@ -509,12 +509,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 19,
                                       "program": "trailing_lambda_overload_1.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 25,
                                       "program": "trailing_lambda_overload_1.ets"
                                     }
@@ -522,12 +522,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 19,
                                     "program": "trailing_lambda_overload_1.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 25,
                                     "program": "trailing_lambda_overload_1.ets"
                                   }
@@ -538,12 +538,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 28,
                                   "program": "trailing_lambda_overload_1.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 32,
                                   "program": "trailing_lambda_overload_1.ets"
                                 }
@@ -551,12 +551,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 18,
                                 "program": "trailing_lambda_overload_1.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 32,
                                 "program": "trailing_lambda_overload_1.ets"
                               }
@@ -565,12 +565,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 14,
                               "program": "trailing_lambda_overload_1.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 32,
                               "program": "trailing_lambda_overload_1.ets"
                             }
@@ -578,12 +578,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 14,
                             "program": "trailing_lambda_overload_1.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 32,
                             "program": "trailing_lambda_overload_1.ets"
                           }
@@ -595,12 +595,12 @@
                       "statements": [],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 34,
                           "program": "trailing_lambda_overload_1.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 2,
                           "program": "trailing_lambda_overload_1.ets"
                         }
@@ -608,12 +608,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 18,
+                        "line": 19,
                         "column": 10,
                         "program": "trailing_lambda_overload_1.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 2,
                         "program": "trailing_lambda_overload_1.ets"
                       }
@@ -621,12 +621,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "trailing_lambda_overload_1.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "trailing_lambda_overload_1.ets"
                     }
@@ -636,12 +636,12 @@
                 "decorators": [],
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 1,
                     "program": "trailing_lambda_overload_1.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "trailing_lambda_overload_1.ets"
                   }
@@ -651,12 +651,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "trailing_lambda_overload_1.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 53,
                 "program": "trailing_lambda_overload_1.ets"
               }
@@ -670,12 +670,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "trailing_lambda_overload_1.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 14,
                   "program": "trailing_lambda_overload_1.ets"
                 }
@@ -696,12 +696,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "trailing_lambda_overload_1.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 14,
                       "program": "trailing_lambda_overload_1.ets"
                     }
@@ -724,12 +724,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 5,
                               "program": "trailing_lambda_overload_1.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 8,
                               "program": "trailing_lambda_overload_1.ets"
                             }
@@ -754,12 +754,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 13,
                                           "program": "trailing_lambda_overload_1.ets"
                                         },
                                         "end": {
-                                          "line": 25,
+                                          "line": 26,
                                           "column": 16,
                                           "program": "trailing_lambda_overload_1.ets"
                                         }
@@ -768,12 +768,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 10,
                                         "program": "trailing_lambda_overload_1.ets"
                                       },
                                       "end": {
-                                        "line": 25,
+                                        "line": 26,
                                         "column": 16,
                                         "program": "trailing_lambda_overload_1.ets"
                                       }
@@ -781,12 +781,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 10,
                                       "program": "trailing_lambda_overload_1.ets"
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 16,
                                       "program": "trailing_lambda_overload_1.ets"
                                     }
@@ -798,12 +798,12 @@
                                 "statements": [],
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 19,
                                     "program": "trailing_lambda_overload_1.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 21,
                                     "program": "trailing_lambda_overload_1.ets"
                                   }
@@ -811,12 +811,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 9,
                                   "program": "trailing_lambda_overload_1.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 21,
                                   "program": "trailing_lambda_overload_1.ets"
                                 }
@@ -824,12 +824,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 9,
                                 "program": "trailing_lambda_overload_1.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 21,
                                 "program": "trailing_lambda_overload_1.ets"
                               }
@@ -839,12 +839,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 5,
                             "program": "trailing_lambda_overload_1.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 22,
                             "program": "trailing_lambda_overload_1.ets"
                           }
@@ -852,12 +852,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 5,
                           "program": "trailing_lambda_overload_1.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 22,
                           "program": "trailing_lambda_overload_1.ets"
                         }
@@ -866,12 +866,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 17,
                       "program": "trailing_lambda_overload_1.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 2,
                       "program": "trailing_lambda_overload_1.ets"
                     }
@@ -879,12 +879,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "trailing_lambda_overload_1.ets"
                   },
                   "end": {
-                    "line": 29,
+                    "line": 30,
                     "column": 2,
                     "program": "trailing_lambda_overload_1.ets"
                   }
@@ -892,12 +892,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "trailing_lambda_overload_1.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 2,
                   "program": "trailing_lambda_overload_1.ets"
                 }
@@ -907,12 +907,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "trailing_lambda_overload_1.ets"
               },
               "end": {
-                "line": 29,
+                "line": 30,
                 "column": 2,
                 "program": "trailing_lambda_overload_1.ets"
               }
@@ -953,7 +953,7 @@
       "program": "trailing_lambda_overload_1.ets"
     },
     "end": {
-      "line": 30,
+      "line": 31,
       "column": 1,
       "program": "trailing_lambda_overload_1.ets"
     }

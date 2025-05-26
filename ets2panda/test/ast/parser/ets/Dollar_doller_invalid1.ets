@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ function main(){
  let b = $$a;
 }
 
-/* @@? 20:10 Error TypeError: Unresolved reference $$a */
+/* @@? 21:10 Error TypeError: Unresolved reference $$a */

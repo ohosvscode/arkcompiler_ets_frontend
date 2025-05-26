@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,4 +25,4 @@ function main(): void {
   test(Color.Red);
 }
 
-/* @@? 20:28 Error TypeError: 'valueOf' is an instance property of 'Color'  */
+/* @@? 21:28 Error TypeError: 'valueOf' is an instance property of 'Color'  */

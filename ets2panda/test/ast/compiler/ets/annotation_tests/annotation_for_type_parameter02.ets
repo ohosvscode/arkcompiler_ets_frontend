@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,11 +28,11 @@ class A{
 function foo<T>(){}
 foo<@Anno T>()
 
-/* @@? 17:27 Error SyntaxError: Annotations are not allowed on this type of declaration. */
-/* @@? 17:52 Error SyntaxError: Annotations are not allowed on this type of declaration. */
-/* @@? 22:17 Error SyntaxError: Annotations are not allowed on this type of declaration. */
-/* @@? 22:17 Error TypeError: Cannot find type 'T'. */
-/* @@? 23:22 Error SyntaxError: Annotations are not allowed on this type of declaration. */
-/* @@? 23:22 Error TypeError: Cannot find type 'T'. */
-/* @@? 28:11 Error SyntaxError: Annotations are not allowed on this type of declaration. */
-/* @@? 28:11 Error TypeError: Cannot find type 'T'. */
+/* @@? 18:27 Error SyntaxError: Annotations are not allowed on this type of declaration. */
+/* @@? 18:52 Error SyntaxError: Annotations are not allowed on this type of declaration. */
+/* @@? 23:17 Error SyntaxError: Annotations are not allowed on this type of declaration. */
+/* @@? 23:17 Error TypeError: Cannot find type 'T'. */
+/* @@? 24:22 Error SyntaxError: Annotations are not allowed on this type of declaration. */
+/* @@? 24:22 Error TypeError: Cannot find type 'T'. */
+/* @@? 29:11 Error SyntaxError: Annotations are not allowed on this type of declaration. */
+/* @@? 29:11 Error TypeError: Cannot find type 'T'. */

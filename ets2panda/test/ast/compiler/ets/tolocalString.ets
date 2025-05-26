@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ class A {
     toLocaleString = () => {}
 }
 
-/* @@? 16:7 Error TypeError: Cannot inherit from class Object, because field toLocaleString is inherited with a different declaration type  */
+/* @@? 17:7 Error TypeError: Cannot inherit from class Object, because field toLocaleString is inherited with a different declaration type  */

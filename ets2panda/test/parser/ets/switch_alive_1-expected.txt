@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "switch_alive_1.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "switch_alive_1.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "switch_alive_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "switch_alive_1.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 18,
                       "program": "switch_alive_1.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 21,
                       "program": "switch_alive_1.ets"
                     }
@@ -209,12 +209,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 9,
                                   "program": "switch_alive_1.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 12,
                                   "program": "switch_alive_1.ets"
                                 }
@@ -223,12 +223,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 6,
                                 "program": "switch_alive_1.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 7,
                                 "program": "switch_alive_1.ets"
                               }
@@ -239,12 +239,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 15,
                                 "program": "switch_alive_1.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 16,
                                 "program": "switch_alive_1.ets"
                               }
@@ -252,12 +252,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 6,
                               "program": "switch_alive_1.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 16,
                               "program": "switch_alive_1.ets"
                             }
@@ -267,12 +267,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 2,
                           "program": "switch_alive_1.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 17,
                           "program": "switch_alive_1.ets"
                         }
@@ -286,12 +286,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 10,
                             "program": "switch_alive_1.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 11,
                             "program": "switch_alive_1.ets"
                           }
@@ -305,12 +305,12 @@
                             "value": 1,
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 8,
                                 "program": "switch_alive_1.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "switch_alive_1.ets"
                               }
@@ -324,12 +324,12 @@
                                 "value": 1,
                                 "loc": {
                                   "start": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 11,
                                     "program": "switch_alive_1.ets"
                                   },
                                   "end": {
-                                    "line": 20,
+                                    "line": 21,
                                     "column": 12,
                                     "program": "switch_alive_1.ets"
                                   }
@@ -337,12 +337,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 4,
                                   "program": "switch_alive_1.ets"
                                 },
                                 "end": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 13,
                                   "program": "switch_alive_1.ets"
                                 }
@@ -351,12 +351,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 3,
                               "program": "switch_alive_1.ets"
                             },
                             "end": {
-                              "line": 20,
+                              "line": 21,
                               "column": 13,
                               "program": "switch_alive_1.ets"
                             }
@@ -369,12 +369,12 @@
                             "value": 2,
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 8,
                                 "program": "switch_alive_1.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 9,
                                 "program": "switch_alive_1.ets"
                               }
@@ -388,12 +388,12 @@
                                 "value": 2,
                                 "loc": {
                                   "start": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 11,
                                     "program": "switch_alive_1.ets"
                                   },
                                   "end": {
-                                    "line": 22,
+                                    "line": 23,
                                     "column": 12,
                                     "program": "switch_alive_1.ets"
                                   }
@@ -401,12 +401,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 4,
                                   "program": "switch_alive_1.ets"
                                 },
                                 "end": {
-                                  "line": 22,
+                                  "line": 23,
                                   "column": 13,
                                   "program": "switch_alive_1.ets"
                                 }
@@ -415,12 +415,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 3,
                               "program": "switch_alive_1.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 13,
                               "program": "switch_alive_1.ets"
                             }
@@ -437,12 +437,12 @@
                                 "value": 255,
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 11,
                                     "program": "switch_alive_1.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 14,
                                     "program": "switch_alive_1.ets"
                                   }
@@ -450,12 +450,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 4,
                                   "program": "switch_alive_1.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 15,
                                   "program": "switch_alive_1.ets"
                                 }
@@ -464,12 +464,12 @@
                           ],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 3,
                               "program": "switch_alive_1.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 15,
                               "program": "switch_alive_1.ets"
                             }
@@ -478,12 +478,12 @@
                       ],
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 2,
                           "program": "switch_alive_1.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 3,
                           "program": "switch_alive_1.ets"
                         }
@@ -492,12 +492,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "switch_alive_1.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 2,
                       "program": "switch_alive_1.ets"
                     }
@@ -505,12 +505,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "switch_alive_1.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 2,
                     "program": "switch_alive_1.ets"
                   }
@@ -518,12 +518,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "switch_alive_1.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 2,
                   "program": "switch_alive_1.ets"
                 }
@@ -533,12 +533,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "switch_alive_1.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 2,
                 "program": "switch_alive_1.ets"
               }
@@ -579,7 +579,7 @@
       "program": "switch_alive_1.ets"
     },
     "end": {
-      "line": 27,
+      "line": 28,
       "column": 1,
       "program": "switch_alive_1.ets"
     }

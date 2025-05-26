@@ -244,12 +244,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "dynamicLambdaJSValueCast.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 13,
                   "program": "dynamicLambdaJSValueCast.ets"
                 }
@@ -270,12 +270,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "dynamicLambdaJSValueCast.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 13,
                       "program": "dynamicLambdaJSValueCast.ets"
                     }
@@ -289,12 +289,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 17,
                       "program": "dynamicLambdaJSValueCast.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 20,
                       "program": "dynamicLambdaJSValueCast.ets"
                     }
@@ -321,12 +321,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 12,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 19,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     }
@@ -334,12 +334,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 12,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 21,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   }
@@ -347,12 +347,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 12,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 21,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 }
@@ -361,12 +361,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               }
@@ -390,12 +390,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 26,
                                           "program": "dynamicLambdaJSValueCast.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 29,
                                           "program": "dynamicLambdaJSValueCast.ets"
                                         }
@@ -404,12 +404,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 23,
                                         "program": "dynamicLambdaJSValueCast.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 29,
                                         "program": "dynamicLambdaJSValueCast.ets"
                                       }
@@ -417,12 +417,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 23,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 29,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     }
@@ -433,12 +433,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 32,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 35,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   }
@@ -458,12 +458,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 48,
                                             "program": "dynamicLambdaJSValueCast.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 49,
                                             "program": "dynamicLambdaJSValueCast.ets"
                                           }
@@ -475,12 +475,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 52,
                                             "program": "dynamicLambdaJSValueCast.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 53,
                                             "program": "dynamicLambdaJSValueCast.ets"
                                           }
@@ -488,12 +488,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 48,
                                           "program": "dynamicLambdaJSValueCast.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 53,
                                           "program": "dynamicLambdaJSValueCast.ets"
                                         }
@@ -501,12 +501,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 41,
                                         "program": "dynamicLambdaJSValueCast.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 54,
                                         "program": "dynamicLambdaJSValueCast.ets"
                                       }
@@ -515,12 +515,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 39,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 56,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   }
@@ -528,12 +528,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 22,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 56,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 }
@@ -541,12 +541,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 22,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 56,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               }
@@ -554,12 +554,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "dynamicLambdaJSValueCast.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 56,
                               "program": "dynamicLambdaJSValueCast.ets"
                             }
@@ -569,12 +569,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "dynamicLambdaJSValueCast.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 56,
                           "program": "dynamicLambdaJSValueCast.ets"
                         }
@@ -600,12 +600,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 17,
                                           "program": "dynamicLambdaJSValueCast.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 20,
                                           "program": "dynamicLambdaJSValueCast.ets"
                                         }
@@ -614,12 +614,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 14,
                                         "program": "dynamicLambdaJSValueCast.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 20,
                                         "program": "dynamicLambdaJSValueCast.ets"
                                       }
@@ -627,12 +627,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 14,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 20,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     }
@@ -643,12 +643,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 25,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 28,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   }
@@ -656,12 +656,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 13,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 28,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 }
@@ -670,12 +670,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 9,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 11,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               }
@@ -689,12 +689,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 31,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 32,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 }
@@ -712,12 +712,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 40,
                                           "program": "dynamicLambdaJSValueCast.ets"
                                         },
                                         "end": {
-                                          "line": 18,
+                                          "line": 19,
                                           "column": 43,
                                           "program": "dynamicLambdaJSValueCast.ets"
                                         }
@@ -726,12 +726,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 37,
                                         "program": "dynamicLambdaJSValueCast.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 43,
                                         "program": "dynamicLambdaJSValueCast.ets"
                                       }
@@ -739,12 +739,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 37,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 43,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     }
@@ -755,12 +755,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 48,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 51,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   }
@@ -768,12 +768,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 36,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 51,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 }
@@ -781,12 +781,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 31,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 32,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               }
@@ -794,12 +794,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "dynamicLambdaJSValueCast.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 32,
                               "program": "dynamicLambdaJSValueCast.ets"
                             }
@@ -809,12 +809,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "dynamicLambdaJSValueCast.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 52,
                           "program": "dynamicLambdaJSValueCast.ets"
                         }
@@ -831,12 +831,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 12,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               }
@@ -852,12 +852,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 15,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 17,
                                     "program": "dynamicLambdaJSValueCast.ets"
                                   }
@@ -869,12 +869,12 @@
                                   "value": 5,
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 18,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 19,
                                       "program": "dynamicLambdaJSValueCast.ets"
                                     }
@@ -884,12 +884,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 15,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 20,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 }
@@ -899,12 +899,12 @@
                               "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 24,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 27,
                                   "program": "dynamicLambdaJSValueCast.ets"
                                 }
@@ -912,12 +912,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 15,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 20,
                                 "program": "dynamicLambdaJSValueCast.ets"
                               }
@@ -925,12 +925,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "dynamicLambdaJSValueCast.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 20,
                               "program": "dynamicLambdaJSValueCast.ets"
                             }
@@ -940,12 +940,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "dynamicLambdaJSValueCast.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 20,
                           "program": "dynamicLambdaJSValueCast.ets"
                         }
@@ -959,12 +959,12 @@
                         "decorators": [],
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 12,
                             "program": "dynamicLambdaJSValueCast.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 15,
                             "program": "dynamicLambdaJSValueCast.ets"
                           }
@@ -972,12 +972,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 5,
                           "program": "dynamicLambdaJSValueCast.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 16,
                           "program": "dynamicLambdaJSValueCast.ets"
                         }
@@ -986,12 +986,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 21,
                       "program": "dynamicLambdaJSValueCast.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 2,
                       "program": "dynamicLambdaJSValueCast.ets"
                     }
@@ -999,12 +999,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "dynamicLambdaJSValueCast.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 2,
                     "program": "dynamicLambdaJSValueCast.ets"
                   }
@@ -1012,12 +1012,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "dynamicLambdaJSValueCast.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 2,
                   "program": "dynamicLambdaJSValueCast.ets"
                 }
@@ -1027,12 +1027,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "dynamicLambdaJSValueCast.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 2,
                 "program": "dynamicLambdaJSValueCast.ets"
               }
@@ -1073,7 +1073,7 @@
       "program": "dynamicLambdaJSValueCast.ets"
     },
     "end": {
-      "line": 22,
+      "line": 23,
       "column": 1,
       "program": "dynamicLambdaJSValueCast.ets"
     }

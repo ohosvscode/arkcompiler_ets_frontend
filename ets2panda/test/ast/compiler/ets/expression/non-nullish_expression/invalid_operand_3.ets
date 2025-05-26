@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,4 +19,4 @@ function foo() {
     return x!
 }
 
-/* @@? 18:12 Warning Warning: Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'. */
+/* @@? 19:12 Warning Warning: Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'. */

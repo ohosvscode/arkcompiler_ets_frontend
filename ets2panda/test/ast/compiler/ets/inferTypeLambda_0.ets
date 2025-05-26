@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,5 +25,5 @@ function bar(arr:number[]){
     })
 }
 
-/* @@? 17:12 Error TypeError: No matching call signature for (T) */
-/* @@? 17:14 Error TypeError: Type 'T' is not compatible with type 'Array<T>' at index 1 */
+/* @@? 18:12 Error TypeError: No matching call signature for (T) */
+/* @@? 18:14 Error TypeError: Type 'T' is not compatible with type 'Array<T>' at index 1 */

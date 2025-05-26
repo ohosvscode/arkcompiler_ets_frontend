@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,5 +20,5 @@
 let readonlyArray: readonly @Anno @Anno() Int[][]
 let readonlyTuple: readonly @Anno @Anno() [Int, String, Float, Object[]]
 
-/* @@? 19:36 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
 /* @@? 20:36 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@? 21:36 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */

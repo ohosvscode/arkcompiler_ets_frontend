@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 14,
               "program": "Point.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 19,
               "program": "Point.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 5,
                   "program": "Point.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 6,
                   "program": "Point.ets"
                 }
@@ -53,12 +53,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 17,
+                  "line": 18,
                   "column": 8,
                   "program": "Point.ets"
                 },
                 "end": {
-                  "line": 17,
+                  "line": 18,
                   "column": 14,
                   "program": "Point.ets"
                 }
@@ -68,12 +68,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 17,
+                "line": 18,
                 "column": 5,
                 "program": "Point.ets"
               },
               "end": {
-                "line": 17,
+                "line": 18,
                 "column": 14,
                 "program": "Point.ets"
               }
@@ -87,12 +87,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 5,
                   "program": "Point.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 6,
                   "program": "Point.ets"
                 }
@@ -108,12 +108,12 @@
               "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 8,
                   "program": "Point.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 14,
                   "program": "Point.ets"
                 }
@@ -123,12 +123,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 5,
                 "program": "Point.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 14,
                 "program": "Point.ets"
               }
@@ -192,12 +192,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 20,
                             "program": "Point.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 26,
                             "program": "Point.ets"
                           }
@@ -206,12 +206,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 17,
                           "program": "Point.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 26,
                           "program": "Point.ets"
                         }
@@ -219,12 +219,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 17,
                         "program": "Point.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 26,
                         "program": "Point.ets"
                       }
@@ -239,12 +239,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 20,
+                            "line": 21,
                             "column": 31,
                             "program": "Point.ets"
                           },
                           "end": {
-                            "line": 20,
+                            "line": 21,
                             "column": 37,
                             "program": "Point.ets"
                           }
@@ -253,12 +253,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 20,
+                          "line": 21,
                           "column": 28,
                           "program": "Point.ets"
                         },
                         "end": {
-                          "line": 20,
+                          "line": 21,
                           "column": 37,
                           "program": "Point.ets"
                         }
@@ -266,12 +266,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 20,
+                        "line": 21,
                         "column": 28,
                         "program": "Point.ets"
                       },
                       "end": {
-                        "line": 20,
+                        "line": 21,
                         "column": 37,
                         "program": "Point.ets"
                       }
@@ -292,12 +292,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 9,
                                 "program": "Point.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 13,
                                 "program": "Point.ets"
                               }
@@ -309,12 +309,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 14,
                                 "program": "Point.ets"
                               },
                               "end": {
-                                "line": 21,
+                                "line": 22,
                                 "column": 15,
                                 "program": "Point.ets"
                               }
@@ -324,12 +324,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 9,
                               "program": "Point.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 15,
                               "program": "Point.ets"
                             }
@@ -341,12 +341,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 21,
+                              "line": 22,
                               "column": 18,
                               "program": "Point.ets"
                             },
                             "end": {
-                              "line": 21,
+                              "line": 22,
                               "column": 19,
                               "program": "Point.ets"
                             }
@@ -354,12 +354,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 9,
                             "program": "Point.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 19,
                             "program": "Point.ets"
                           }
@@ -367,12 +367,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 9,
                           "program": "Point.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 20,
                           "program": "Point.ets"
                         }
@@ -389,12 +389,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 9,
                                 "program": "Point.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 13,
                                 "program": "Point.ets"
                               }
@@ -406,12 +406,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 14,
                                 "program": "Point.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 15,
                                 "program": "Point.ets"
                               }
@@ -421,12 +421,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 9,
                               "program": "Point.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 15,
                               "program": "Point.ets"
                             }
@@ -438,12 +438,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 18,
                               "program": "Point.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 19,
                               "program": "Point.ets"
                             }
@@ -451,12 +451,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 9,
                             "program": "Point.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 19,
                             "program": "Point.ets"
                           }
@@ -464,12 +464,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 9,
                           "program": "Point.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 20,
                           "program": "Point.ets"
                         }
@@ -478,12 +478,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 39,
                       "program": "Point.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 6,
                       "program": "Point.ets"
                     }
@@ -491,12 +491,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 16,
                     "program": "Point.ets"
                   },
                   "end": {
-                    "line": 23,
+                    "line": 24,
                     "column": 6,
                     "program": "Point.ets"
                   }
@@ -504,12 +504,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 16,
                   "program": "Point.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 6,
                   "program": "Point.ets"
                 }
@@ -519,12 +519,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 5,
                 "program": "Point.ets"
               },
               "end": {
-                "line": 23,
+                "line": 24,
                 "column": 6,
                 "program": "Point.ets"
               }
@@ -538,12 +538,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 5,
                   "program": "Point.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 8,
                   "program": "Point.ets"
                 }
@@ -564,12 +564,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 5,
                       "program": "Point.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 8,
                       "program": "Point.ets"
                     }
@@ -588,12 +588,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 12,
                             "program": "Point.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 18,
                             "program": "Point.ets"
                           }
@@ -602,12 +602,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 9,
                           "program": "Point.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 18,
                           "program": "Point.ets"
                         }
@@ -615,12 +615,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 25,
+                        "line": 26,
                         "column": 9,
                         "program": "Point.ets"
                       },
                       "end": {
-                        "line": 25,
+                        "line": 26,
                         "column": 18,
                         "program": "Point.ets"
                       }
@@ -635,12 +635,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 25,
+                            "line": 26,
                             "column": 23,
                             "program": "Point.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 29,
                             "program": "Point.ets"
                           }
@@ -649,12 +649,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 20,
                           "program": "Point.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 29,
                           "program": "Point.ets"
                         }
@@ -662,12 +662,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 25,
+                        "line": 26,
                         "column": 20,
                         "program": "Point.ets"
                       },
                       "end": {
-                        "line": 25,
+                        "line": 26,
                         "column": 29,
                         "program": "Point.ets"
                       }
@@ -678,12 +678,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 32,
                       "program": "Point.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 36,
                       "program": "Point.ets"
                     }
@@ -703,12 +703,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 9,
                                 "program": "Point.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 13,
                                 "program": "Point.ets"
                               }
@@ -720,12 +720,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 14,
                                 "program": "Point.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 15,
                                 "program": "Point.ets"
                               }
@@ -735,12 +735,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 9,
                               "program": "Point.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 15,
                               "program": "Point.ets"
                             }
@@ -752,12 +752,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 18,
                               "program": "Point.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 19,
                               "program": "Point.ets"
                             }
@@ -765,12 +765,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 26,
+                            "line": 27,
                             "column": 9,
                             "program": "Point.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 19,
                             "program": "Point.ets"
                           }
@@ -778,12 +778,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 9,
                           "program": "Point.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 20,
                           "program": "Point.ets"
                         }
@@ -800,12 +800,12 @@
                             "type": "ThisExpression",
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 9,
                                 "program": "Point.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 13,
                                 "program": "Point.ets"
                               }
@@ -817,12 +817,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 14,
                                 "program": "Point.ets"
                               },
                               "end": {
-                                "line": 27,
+                                "line": 28,
                                 "column": 15,
                                 "program": "Point.ets"
                               }
@@ -832,12 +832,12 @@
                           "optional": false,
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 9,
                               "program": "Point.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 15,
                               "program": "Point.ets"
                             }
@@ -849,12 +849,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 27,
+                              "line": 28,
                               "column": 18,
                               "program": "Point.ets"
                             },
                             "end": {
-                              "line": 27,
+                              "line": 28,
                               "column": 19,
                               "program": "Point.ets"
                             }
@@ -862,12 +862,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 27,
+                            "line": 28,
                             "column": 9,
                             "program": "Point.ets"
                           },
                           "end": {
-                            "line": 27,
+                            "line": 28,
                             "column": 19,
                             "program": "Point.ets"
                           }
@@ -875,12 +875,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 27,
+                          "line": 28,
                           "column": 9,
                           "program": "Point.ets"
                         },
                         "end": {
-                          "line": 27,
+                          "line": 28,
                           "column": 20,
                           "program": "Point.ets"
                         }
@@ -889,12 +889,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 37,
                       "program": "Point.ets"
                     },
                     "end": {
-                      "line": 28,
+                      "line": 29,
                       "column": 6,
                       "program": "Point.ets"
                     }
@@ -902,12 +902,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 8,
                     "program": "Point.ets"
                   },
                   "end": {
-                    "line": 28,
+                    "line": 29,
                     "column": 6,
                     "program": "Point.ets"
                   }
@@ -915,12 +915,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 8,
                   "program": "Point.ets"
                 },
                 "end": {
-                  "line": 28,
+                  "line": 29,
                   "column": 6,
                   "program": "Point.ets"
                 }
@@ -930,12 +930,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 5,
                 "program": "Point.ets"
               },
               "end": {
-                "line": 28,
+                "line": 29,
                 "column": 6,
                 "program": "Point.ets"
               }
@@ -944,12 +944,12 @@
         ],
         "loc": {
           "start": {
-            "line": 16,
+            "line": 17,
             "column": 20,
             "program": "Point.ets"
           },
           "end": {
-            "line": 30,
+            "line": 31,
             "column": 1,
             "program": "Point.ets"
           }
@@ -957,12 +957,12 @@
       },
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 8,
           "program": "Point.ets"
         },
         "end": {
-          "line": 30,
+          "line": 31,
           "column": 1,
           "program": "Point.ets"
         }
@@ -1238,7 +1238,7 @@
       "program": "Point.ets"
     },
     "end": {
-      "line": 30,
+      "line": 31,
       "column": 1,
       "program": "Point.ets"
     }

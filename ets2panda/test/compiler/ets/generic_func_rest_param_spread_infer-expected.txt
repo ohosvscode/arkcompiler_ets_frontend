@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "generic_func_rest_param_spread_infer.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "generic_func_rest_param_spread_infer.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "generic_func_rest_param_spread_infer.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "generic_func_rest_param_spread_infer.ets"
                     }
@@ -193,12 +193,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 13,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               }
@@ -214,12 +214,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 16,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 21,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -231,12 +231,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 22,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 24,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -246,12 +246,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 16,
                                   "program": "generic_func_rest_param_spread_infer.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 24,
                                   "program": "generic_func_rest_param_spread_infer.ets"
                                 }
@@ -270,12 +270,12 @@
                                         "value": 1,
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 30,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 31,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -286,12 +286,12 @@
                                         "value": 2,
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 33,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 34,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -302,12 +302,12 @@
                                         "value": 3,
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 36,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 37,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -316,12 +316,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 29,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 38,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       }
@@ -343,7 +343,7 @@
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 6,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
@@ -362,12 +362,12 @@
                                                 "loc": {
                                                   "start": {
                                                     "line": 1,
-                                                    "column": 3,
+                                                    "column": 7,
                                                     "program": "generic_func_rest_param_spread_infer.ets"
                                                   },
                                                   "end": {
                                                     "line": 1,
-                                                    "column": 3,
+                                                    "column": 10,
                                                     "program": "generic_func_rest_param_spread_infer.ets"
                                                   }
                                                 }
@@ -375,12 +375,12 @@
                                               "loc": {
                                                 "start": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 7,
                                                   "program": "generic_func_rest_param_spread_infer.ets"
                                                 },
                                                 "end": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 11,
                                                   "program": "generic_func_rest_param_spread_infer.ets"
                                                 }
                                               }
@@ -388,12 +388,12 @@
                                             "loc": {
                                               "start": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 7,
                                                 "program": "generic_func_rest_param_spread_infer.ets"
                                               },
                                               "end": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 11,
                                                 "program": "generic_func_rest_param_spread_infer.ets"
                                               }
                                             }
@@ -402,12 +402,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 6,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 11,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
@@ -420,19 +420,19 @@
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 11,
                                           "program": "generic_func_rest_param_spread_infer.ets"
                                         }
                                       }
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 45,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 47,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       }
@@ -440,12 +440,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 28,
                                       "program": "generic_func_rest_param_spread_infer.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 48,
                                       "program": "generic_func_rest_param_spread_infer.ets"
                                     }
@@ -453,12 +453,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 25,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 48,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -468,12 +468,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 16,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 49,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               }
@@ -481,12 +481,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "generic_func_rest_param_spread_infer.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 49,
                               "program": "generic_func_rest_param_spread_infer.ets"
                             }
@@ -496,12 +496,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "generic_func_rest_param_spread_infer.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 50,
                           "program": "generic_func_rest_param_spread_infer.ets"
                         }
@@ -518,12 +518,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 9,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 13,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               }
@@ -539,12 +539,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 16,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 21,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -556,12 +556,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 22,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 24,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -571,12 +571,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 16,
                                   "program": "generic_func_rest_param_spread_infer.ets"
                                 },
                                 "end": {
-                                  "line": 18,
+                                  "line": 19,
                                   "column": 24,
                                   "program": "generic_func_rest_param_spread_infer.ets"
                                 }
@@ -595,12 +595,12 @@
                                         "value": 1,
                                         "loc": {
                                           "start": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 30,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 31,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -611,12 +611,12 @@
                                         "value": 2,
                                         "loc": {
                                           "start": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 33,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 34,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -627,12 +627,12 @@
                                         "value": 3,
                                         "loc": {
                                           "start": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 36,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 18,
+                                            "line": 19,
                                             "column": 37,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -641,12 +641,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 29,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 38,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       }
@@ -668,7 +668,7 @@
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 6,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
@@ -687,12 +687,12 @@
                                                 "loc": {
                                                   "start": {
                                                     "line": 1,
-                                                    "column": 3,
+                                                    "column": 7,
                                                     "program": "generic_func_rest_param_spread_infer.ets"
                                                   },
                                                   "end": {
                                                     "line": 1,
-                                                    "column": 3,
+                                                    "column": 13,
                                                     "program": "generic_func_rest_param_spread_infer.ets"
                                                   }
                                                 }
@@ -700,12 +700,12 @@
                                               "loc": {
                                                 "start": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 7,
                                                   "program": "generic_func_rest_param_spread_infer.ets"
                                                 },
                                                 "end": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 13,
                                                   "program": "generic_func_rest_param_spread_infer.ets"
                                                 }
                                               }
@@ -713,12 +713,12 @@
                                             "loc": {
                                               "start": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 7,
                                                 "program": "generic_func_rest_param_spread_infer.ets"
                                               },
                                               "end": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 13,
                                                 "program": "generic_func_rest_param_spread_infer.ets"
                                               }
                                             }
@@ -727,12 +727,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 6,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 13,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
@@ -745,19 +745,19 @@
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "generic_func_rest_param_spread_infer.ets"
                                         }
                                       }
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 48,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       },
                                       "end": {
-                                        "line": 18,
+                                        "line": 19,
                                         "column": 50,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       }
@@ -765,12 +765,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 28,
                                       "program": "generic_func_rest_param_spread_infer.ets"
                                     },
                                     "end": {
-                                      "line": 18,
+                                      "line": 19,
                                       "column": 51,
                                       "program": "generic_func_rest_param_spread_infer.ets"
                                     }
@@ -778,12 +778,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 25,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 18,
+                                    "line": 19,
                                     "column": 51,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -793,12 +793,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 16,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 52,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               }
@@ -806,12 +806,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "generic_func_rest_param_spread_infer.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 52,
                               "program": "generic_func_rest_param_spread_infer.ets"
                             }
@@ -821,12 +821,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "generic_func_rest_param_spread_infer.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 53,
                           "program": "generic_func_rest_param_spread_infer.ets"
                         }
@@ -843,12 +843,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 9,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 13,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               }
@@ -864,12 +864,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 16,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 21,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -881,12 +881,12 @@
                                 "decorators": [],
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 22,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 24,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -896,12 +896,12 @@
                               "optional": false,
                               "loc": {
                                 "start": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 16,
                                   "program": "generic_func_rest_param_spread_infer.ets"
                                 },
                                 "end": {
-                                  "line": 19,
+                                  "line": 20,
                                   "column": 24,
                                   "program": "generic_func_rest_param_spread_infer.ets"
                                 }
@@ -920,12 +920,12 @@
                                         "value": 1,
                                         "loc": {
                                           "start": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 30,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 31,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -936,12 +936,12 @@
                                         "value": 2,
                                         "loc": {
                                           "start": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 33,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 34,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -952,12 +952,12 @@
                                         "value": 3,
                                         "loc": {
                                           "start": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 36,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
-                                            "line": 19,
+                                            "line": 20,
                                             "column": 37,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
@@ -966,12 +966,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 29,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 38,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       }
@@ -993,7 +993,7 @@
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 6,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
@@ -1012,12 +1012,12 @@
                                                 "loc": {
                                                   "start": {
                                                     "line": 1,
-                                                    "column": 3,
+                                                    "column": 7,
                                                     "program": "generic_func_rest_param_spread_infer.ets"
                                                   },
                                                   "end": {
                                                     "line": 1,
-                                                    "column": 3,
+                                                    "column": 13,
                                                     "program": "generic_func_rest_param_spread_infer.ets"
                                                   }
                                                 }
@@ -1025,12 +1025,12 @@
                                               "loc": {
                                                 "start": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 7,
                                                   "program": "generic_func_rest_param_spread_infer.ets"
                                                 },
                                                 "end": {
                                                   "line": 1,
-                                                  "column": 3,
+                                                  "column": 13,
                                                   "program": "generic_func_rest_param_spread_infer.ets"
                                                 }
                                               }
@@ -1038,12 +1038,12 @@
                                             "loc": {
                                               "start": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 7,
                                                 "program": "generic_func_rest_param_spread_infer.ets"
                                               },
                                               "end": {
                                                 "line": 1,
-                                                "column": 3,
+                                                "column": 13,
                                                 "program": "generic_func_rest_param_spread_infer.ets"
                                               }
                                             }
@@ -1052,12 +1052,12 @@
                                         "loc": {
                                           "start": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 6,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           },
                                           "end": {
                                             "line": 1,
-                                            "column": 3,
+                                            "column": 13,
                                             "program": "generic_func_rest_param_spread_infer.ets"
                                           }
                                         }
@@ -1070,19 +1070,19 @@
                                         },
                                         "end": {
                                           "line": 1,
-                                          "column": 3,
+                                          "column": 13,
                                           "program": "generic_func_rest_param_spread_infer.ets"
                                         }
                                       }
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 48,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       },
                                       "end": {
-                                        "line": 19,
+                                        "line": 20,
                                         "column": 50,
                                         "program": "generic_func_rest_param_spread_infer.ets"
                                       }
@@ -1090,12 +1090,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 28,
                                       "program": "generic_func_rest_param_spread_infer.ets"
                                     },
                                     "end": {
-                                      "line": 19,
+                                      "line": 20,
                                       "column": 51,
                                       "program": "generic_func_rest_param_spread_infer.ets"
                                     }
@@ -1103,12 +1103,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 25,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   },
                                   "end": {
-                                    "line": 19,
+                                    "line": 20,
                                     "column": 51,
                                     "program": "generic_func_rest_param_spread_infer.ets"
                                   }
@@ -1118,12 +1118,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 16,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               },
                               "end": {
-                                "line": 19,
+                                "line": 20,
                                 "column": 52,
                                 "program": "generic_func_rest_param_spread_infer.ets"
                               }
@@ -1131,12 +1131,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 19,
+                              "line": 20,
                               "column": 9,
                               "program": "generic_func_rest_param_spread_infer.ets"
                             },
                             "end": {
-                              "line": 19,
+                              "line": 20,
                               "column": 52,
                               "program": "generic_func_rest_param_spread_infer.ets"
                             }
@@ -1146,12 +1146,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "generic_func_rest_param_spread_infer.ets"
                         },
                         "end": {
-                          "line": 19,
+                          "line": 20,
                           "column": 53,
                           "program": "generic_func_rest_param_spread_infer.ets"
                         }
@@ -1160,12 +1160,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 17,
                       "program": "generic_func_rest_param_spread_infer.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 2,
                       "program": "generic_func_rest_param_spread_infer.ets"
                     }
@@ -1173,12 +1173,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "generic_func_rest_param_spread_infer.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 2,
                     "program": "generic_func_rest_param_spread_infer.ets"
                   }
@@ -1186,12 +1186,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "generic_func_rest_param_spread_infer.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 2,
                   "program": "generic_func_rest_param_spread_infer.ets"
                 }
@@ -1201,12 +1201,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "generic_func_rest_param_spread_infer.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 2,
                 "program": "generic_func_rest_param_spread_infer.ets"
               }
@@ -1247,7 +1247,7 @@
       "program": "generic_func_rest_param_spread_infer.ets"
     },
     "end": {
-      "line": 21,
+      "line": 22,
       "column": 1,
       "program": "generic_func_rest_param_spread_infer.ets"
     }

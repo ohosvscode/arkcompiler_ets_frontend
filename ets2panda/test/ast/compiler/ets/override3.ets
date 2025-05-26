@@ -1,3 +1,4 @@
+"use static"
 /**
  * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@ interface I {
   toString(): int;
 }
 
-/* @@? 17:11 Error TypeError: toString(): int in I cannot override toString(): String in Object because overriding return type is not compatible with the other return type.  */
-/* @@? 17:11 Error TypeError: Method toString(): int in I not overriding any method  */
+/* @@? 18:11 Error TypeError: toString(): int in I cannot override toString(): String in Object because overriding return type is not compatible with the other return type.  */
+/* @@? 18:11 Error TypeError: Method toString(): int in I not overriding any method  */

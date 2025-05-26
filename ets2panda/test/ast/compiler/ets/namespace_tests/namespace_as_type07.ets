@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,7 +24,7 @@ class A{
 let tuple:[int, string, MySpace] = [1, "1", new MySpace()]
 let union:int|string|MySpace = 1
 
-/* @@? 23:25 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
-/* @@? 24:22 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
-/* @@? 23:49 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
-/* @@? 20:7 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 24:25 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 25:22 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 24:49 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */
+/* @@? 21:7 Error TypeError: Namespace 'MySpace' cannot be used as a type.  */

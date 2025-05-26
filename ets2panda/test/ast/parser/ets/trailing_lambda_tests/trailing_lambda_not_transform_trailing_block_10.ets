@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,4 +24,4 @@ function main(): void {
     new A() { console.print(2); }; // It is forbidden to extend a class by an anonymous class
 }
 
-/* @@? 23:13 Error SyntaxError: Unexpected token '{'. */
+/* @@? 24:13 Error SyntaxError: Unexpected token '{'. */

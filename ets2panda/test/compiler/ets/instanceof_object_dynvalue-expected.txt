@@ -8,12 +8,12 @@
         "value": "dynamic_import_tests",
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 19,
             "program": "instanceof_object_dynvalue.ets"
           },
           "end": {
-            "line": 20,
+            "line": 21,
             "column": 41,
             "program": "instanceof_object_dynvalue.ets"
           }
@@ -28,12 +28,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "instanceof_object_dynvalue.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "instanceof_object_dynvalue.ets"
               }
@@ -45,12 +45,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 20,
+                "line": 21,
                 "column": 10,
                 "program": "instanceof_object_dynvalue.ets"
               },
               "end": {
-                "line": 20,
+                "line": 21,
                 "column": 11,
                 "program": "instanceof_object_dynvalue.ets"
               }
@@ -58,12 +58,12 @@
           },
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 10,
               "program": "instanceof_object_dynvalue.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 11,
               "program": "instanceof_object_dynvalue.ets"
             }
@@ -72,12 +72,12 @@
       ],
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "instanceof_object_dynvalue.ets"
         },
         "end": {
-          "line": 20,
+          "line": 21,
           "column": 41,
           "program": "instanceof_object_dynvalue.ets"
         }
@@ -326,12 +326,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "instanceof_object_dynvalue.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 12,
                   "program": "instanceof_object_dynvalue.ets"
                 }
@@ -352,12 +352,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 10,
                       "program": "instanceof_object_dynvalue.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 12,
                       "program": "instanceof_object_dynvalue.ets"
                     }
@@ -382,12 +382,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 16,
                                 "program": "instanceof_object_dynvalue.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 22,
                                 "program": "instanceof_object_dynvalue.ets"
                               }
@@ -395,12 +395,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 16,
                               "program": "instanceof_object_dynvalue.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 23,
                               "program": "instanceof_object_dynvalue.ets"
                             }
@@ -408,12 +408,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 16,
                             "program": "instanceof_object_dynvalue.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 23,
                             "program": "instanceof_object_dynvalue.ets"
                           }
@@ -422,12 +422,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 13,
                           "program": "instanceof_object_dynvalue.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 23,
                           "program": "instanceof_object_dynvalue.ets"
                         }
@@ -435,12 +435,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 22,
+                        "line": 23,
                         "column": 13,
                         "program": "instanceof_object_dynvalue.ets"
                       },
                       "end": {
-                        "line": 22,
+                        "line": 23,
                         "column": 23,
                         "program": "instanceof_object_dynvalue.ets"
                       }
@@ -451,12 +451,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 25,
                       "program": "instanceof_object_dynvalue.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 32,
                       "program": "instanceof_object_dynvalue.ets"
                     }
@@ -476,12 +476,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 12,
                               "program": "instanceof_object_dynvalue.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 13,
                               "program": "instanceof_object_dynvalue.ets"
                             }
@@ -497,12 +497,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 25,
                                   "program": "instanceof_object_dynvalue.ets"
                                 },
                                 "end": {
-                                  "line": 23,
+                                  "line": 24,
                                   "column": 26,
                                   "program": "instanceof_object_dynvalue.ets"
                                 }
@@ -510,12 +510,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 25,
                                 "program": "instanceof_object_dynvalue.ets"
                               },
                               "end": {
-                                "line": 23,
+                                "line": 24,
                                 "column": 27,
                                 "program": "instanceof_object_dynvalue.ets"
                               }
@@ -523,12 +523,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 23,
+                              "line": 24,
                               "column": 25,
                               "program": "instanceof_object_dynvalue.ets"
                             },
                             "end": {
-                              "line": 23,
+                              "line": 24,
                               "column": 27,
                               "program": "instanceof_object_dynvalue.ets"
                             }
@@ -536,12 +536,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 23,
+                            "line": 24,
                             "column": 12,
                             "program": "instanceof_object_dynvalue.ets"
                           },
                           "end": {
-                            "line": 23,
+                            "line": 24,
                             "column": 27,
                             "program": "instanceof_object_dynvalue.ets"
                           }
@@ -549,12 +549,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 23,
+                          "line": 24,
                           "column": 5,
                           "program": "instanceof_object_dynvalue.ets"
                         },
                         "end": {
-                          "line": 23,
+                          "line": 24,
                           "column": 27,
                           "program": "instanceof_object_dynvalue.ets"
                         }
@@ -563,12 +563,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 33,
                       "program": "instanceof_object_dynvalue.ets"
                     },
                     "end": {
-                      "line": 24,
+                      "line": 25,
                       "column": 2,
                       "program": "instanceof_object_dynvalue.ets"
                     }
@@ -576,12 +576,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 10,
                     "program": "instanceof_object_dynvalue.ets"
                   },
                   "end": {
-                    "line": 24,
+                    "line": 25,
                     "column": 2,
                     "program": "instanceof_object_dynvalue.ets"
                   }
@@ -589,12 +589,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 10,
                   "program": "instanceof_object_dynvalue.ets"
                 },
                 "end": {
-                  "line": 24,
+                  "line": 25,
                   "column": 2,
                   "program": "instanceof_object_dynvalue.ets"
                 }
@@ -604,12 +604,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 1,
                 "program": "instanceof_object_dynvalue.ets"
               },
               "end": {
-                "line": 24,
+                "line": 25,
                 "column": 2,
                 "program": "instanceof_object_dynvalue.ets"
               }
@@ -650,10 +650,10 @@
       "program": "instanceof_object_dynvalue.ets"
     },
     "end": {
-      "line": 25,
+      "line": 26,
       "column": 1,
       "program": "instanceof_object_dynvalue.ets"
     }
   }
 }
-TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_object_dynvalue.ets:23:12]
+TypeError: Right-hand side of instanceof expression must represent a type. [instanceof_object_dynvalue.ets:24:12]

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,4 +22,4 @@ export namespace NS {
     }
 }
 
-/* @@? P2_02.ets:20:9 Error SyntaxError: Only one static block is allowed in one namespace or class. */
+/* @@? P2_02.ets:21:9 Error SyntaxError: Only one static block is allowed in one namespace or class. */

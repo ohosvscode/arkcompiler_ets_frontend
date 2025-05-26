@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 20,
+              "line": 21,
               "column": 7,
               "program": "func-ref-private.ets"
             },
             "end": {
-              "line": 20,
+              "line": 21,
               "column": 8,
               "program": "func-ref-private.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 12,
                   "program": "func-ref-private.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 13,
                   "program": "func-ref-private.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 12,
                       "program": "func-ref-private.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 13,
                       "program": "func-ref-private.ets"
                     }
@@ -82,12 +82,12 @@
                         "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
-                            "line": 21,
+                            "line": 22,
                             "column": 17,
                             "program": "func-ref-private.ets"
                           },
                           "end": {
-                            "line": 21,
+                            "line": 22,
                             "column": 20,
                             "program": "func-ref-private.ets"
                           }
@@ -96,12 +96,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 21,
+                          "line": 22,
                           "column": 14,
                           "program": "func-ref-private.ets"
                         },
                         "end": {
-                          "line": 21,
+                          "line": 22,
                           "column": 20,
                           "program": "func-ref-private.ets"
                         }
@@ -109,12 +109,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 21,
+                        "line": 22,
                         "column": 14,
                         "program": "func-ref-private.ets"
                       },
                       "end": {
-                        "line": 21,
+                        "line": 22,
                         "column": 20,
                         "program": "func-ref-private.ets"
                       }
@@ -126,12 +126,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 22,
                       "program": "func-ref-private.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 24,
                       "program": "func-ref-private.ets"
                     }
@@ -139,12 +139,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 13,
                     "program": "func-ref-private.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 24,
                     "program": "func-ref-private.ets"
                   }
@@ -152,12 +152,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 13,
                   "program": "func-ref-private.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 24,
                   "program": "func-ref-private.ets"
                 }
@@ -167,12 +167,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 21,
+                "line": 22,
                 "column": 4,
                 "program": "func-ref-private.ets"
               },
               "end": {
-                "line": 21,
+                "line": 22,
                 "column": 24,
                 "program": "func-ref-private.ets"
               }
@@ -186,12 +186,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 4,
                   "program": "func-ref-private.ets"
                 },
                 "end": {
-                  "line": 23,
+                  "line": 24,
                   "column": 8,
                   "program": "func-ref-private.ets"
                 }
@@ -212,12 +212,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 4,
                       "program": "func-ref-private.ets"
                     },
                     "end": {
-                      "line": 23,
+                      "line": 24,
                       "column": 8,
                       "program": "func-ref-private.ets"
                     }
@@ -240,12 +240,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 24,
+                              "line": 25,
                               "column": 8,
                               "program": "func-ref-private.ets"
                             },
                             "end": {
-                              "line": 24,
+                              "line": 25,
                               "column": 13,
                               "program": "func-ref-private.ets"
                             }
@@ -258,12 +258,12 @@
                               "type": "ThisExpression",
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 14,
                                   "program": "func-ref-private.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 18,
                                   "program": "func-ref-private.ets"
                                 }
@@ -275,12 +275,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 19,
                                   "program": "func-ref-private.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 20,
                                   "program": "func-ref-private.ets"
                                 }
@@ -290,12 +290,12 @@
                             "optional": false,
                             "loc": {
                               "start": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 14,
                                 "program": "func-ref-private.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 20,
                                 "program": "func-ref-private.ets"
                               }
@@ -305,12 +305,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 24,
+                            "line": 25,
                             "column": 8,
                             "program": "func-ref-private.ets"
                           },
                           "end": {
-                            "line": 24,
+                            "line": 25,
                             "column": 21,
                             "program": "func-ref-private.ets"
                           }
@@ -318,12 +318,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 24,
+                          "line": 25,
                           "column": 8,
                           "program": "func-ref-private.ets"
                         },
                         "end": {
-                          "line": 24,
+                          "line": 25,
                           "column": 21,
                           "program": "func-ref-private.ets"
                         }
@@ -332,12 +332,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 23,
+                      "line": 24,
                       "column": 11,
                       "program": "func-ref-private.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 5,
                       "program": "func-ref-private.ets"
                     }
@@ -345,12 +345,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 23,
+                    "line": 24,
                     "column": 8,
                     "program": "func-ref-private.ets"
                   },
                   "end": {
-                    "line": 25,
+                    "line": 26,
                     "column": 5,
                     "program": "func-ref-private.ets"
                   }
@@ -358,12 +358,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 23,
+                  "line": 24,
                   "column": 8,
                   "program": "func-ref-private.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 5,
                   "program": "func-ref-private.ets"
                 }
@@ -373,12 +373,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 23,
+                "line": 24,
                 "column": 4,
                 "program": "func-ref-private.ets"
               },
               "end": {
-                "line": 25,
+                "line": 26,
                 "column": 5,
                 "program": "func-ref-private.ets"
               }
@@ -392,12 +392,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "func-ref-private.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "func-ref-private.ets"
                 }
@@ -417,12 +417,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "func-ref-private.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "func-ref-private.ets"
                     }
@@ -437,12 +437,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "func-ref-private.ets"
                     },
                     "end": {
-                      "line": 20,
+                      "line": 21,
                       "column": 10,
                       "program": "func-ref-private.ets"
                     }
@@ -450,12 +450,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "func-ref-private.ets"
                   },
                   "end": {
-                    "line": 20,
+                    "line": 21,
                     "column": 10,
                     "program": "func-ref-private.ets"
                   }
@@ -463,12 +463,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "func-ref-private.ets"
                 },
                 "end": {
-                  "line": 20,
+                  "line": 21,
                   "column": 10,
                   "program": "func-ref-private.ets"
                 }
@@ -492,12 +492,12 @@
         ],
         "loc": {
           "start": {
-            "line": 20,
+            "line": 21,
             "column": 9,
             "program": "func-ref-private.ets"
           },
           "end": {
-            "line": 27,
+            "line": 28,
             "column": 1,
             "program": "func-ref-private.ets"
           }
@@ -505,12 +505,12 @@
       },
       "loc": {
         "start": {
-          "line": 20,
+          "line": 21,
           "column": 1,
           "program": "func-ref-private.ets"
         },
         "end": {
-          "line": 27,
+          "line": 28,
           "column": 1,
           "program": "func-ref-private.ets"
         }
@@ -759,12 +759,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "func-ref-private.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 15,
                   "program": "func-ref-private.ets"
                 }
@@ -785,12 +785,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "func-ref-private.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 15,
                       "program": "func-ref-private.ets"
                     }
@@ -817,12 +817,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 24,
                                     "program": "func-ref-private.ets"
                                   },
                                   "end": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 27,
                                     "program": "func-ref-private.ets"
                                   }
@@ -831,12 +831,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 21,
                                   "program": "func-ref-private.ets"
                                 },
                                 "end": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 27,
                                   "program": "func-ref-private.ets"
                                 }
@@ -844,12 +844,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 21,
                                 "program": "func-ref-private.ets"
                               },
                               "end": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 27,
                                 "program": "func-ref-private.ets"
                               }
@@ -860,12 +860,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 32,
                               "program": "func-ref-private.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 36,
                               "program": "func-ref-private.ets"
                             }
@@ -873,12 +873,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 20,
                             "program": "func-ref-private.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 36,
                             "program": "func-ref-private.ets"
                           }
@@ -887,12 +887,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 16,
                           "program": "func-ref-private.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 36,
                           "program": "func-ref-private.ets"
                         }
@@ -900,12 +900,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 16,
                         "program": "func-ref-private.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 36,
                         "program": "func-ref-private.ets"
                       }
@@ -925,12 +925,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 5,
                               "program": "func-ref-private.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 7,
                               "program": "func-ref-private.ets"
                             }
@@ -942,12 +942,12 @@
                             "value": 33,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 8,
                                 "program": "func-ref-private.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "func-ref-private.ets"
                               }
@@ -957,12 +957,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 17,
+                            "line": 18,
                             "column": 5,
                             "program": "func-ref-private.ets"
                           },
                           "end": {
-                            "line": 17,
+                            "line": 18,
                             "column": 11,
                             "program": "func-ref-private.ets"
                           }
@@ -970,12 +970,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "func-ref-private.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 11,
                           "program": "func-ref-private.ets"
                         }
@@ -984,12 +984,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 38,
                       "program": "func-ref-private.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 2,
                       "program": "func-ref-private.ets"
                     }
@@ -997,12 +997,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "func-ref-private.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 2,
                     "program": "func-ref-private.ets"
                   }
@@ -1010,12 +1010,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "func-ref-private.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 2,
                   "program": "func-ref-private.ets"
                 }
@@ -1025,12 +1025,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "func-ref-private.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 2,
                 "program": "func-ref-private.ets"
               }
@@ -1071,10 +1071,10 @@
       "program": "func-ref-private.ets"
     },
     "end": {
-      "line": 27,
+      "line": 28,
       "column": 1,
       "program": "func-ref-private.ets"
     }
   }
 }
-TypeError: Private method is used as value [func-ref-private.ets:24:19]
+TypeError: Private method is used as value [func-ref-private.ets:25:19]

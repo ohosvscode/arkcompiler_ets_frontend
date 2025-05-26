@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ export v,m
 let v = 1
 let m = 2
 
-/* @@? 16:9 Error SyntaxError: Unexpected token ','. */
-/* @@? 16:10 Error SyntaxError: Unexpected token 'm'. */
+/* @@? 17:9 Error SyntaxError: Unexpected token ','. */
+/* @@? 17:10 Error SyntaxError: Unexpected token 'm'. */

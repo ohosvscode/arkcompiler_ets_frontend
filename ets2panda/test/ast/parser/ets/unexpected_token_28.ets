@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,11 +18,11 @@ interface A {}
 interface B {}
 interface C extends A, B [}
 
-/* @@? 18:26 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:27 Error SyntaxError: Identifier expected. */
-/* @@? 18:27 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:27 Error TypeError: Interface expected here. */
-/* @@? 28:1 Error SyntaxError: Identifier expected. */
-/* @@? 28:1 Error SyntaxError: Unexpected token, expected '{'. */
-/* @@? 28:1 Error SyntaxError: Unexpected token, expected '}'. */
-/* @@? 28:1 Error TypeError: Interface expected here. */
+/* @@? 19:26 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 19:27 Error SyntaxError: Identifier expected. */
+/* @@? 19:27 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 19:27 Error TypeError: Interface expected here. */
+/* @@? 29:1 Error SyntaxError: Identifier expected. */
+/* @@? 29:1 Error SyntaxError: Unexpected token, expected '{'. */
+/* @@? 29:1 Error SyntaxError: Unexpected token, expected '}'. */
+/* @@? 29:1 Error TypeError: Interface expected here. */

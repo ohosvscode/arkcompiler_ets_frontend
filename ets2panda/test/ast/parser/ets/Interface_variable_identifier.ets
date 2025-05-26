@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +19,7 @@ interface A{
     gensym%%_4:string;
 }
 
-/* @@? 18:11 Error SyntaxError: Interface fields must have type annotation. */
-/* @@? 18:12 Error SyntaxError: Invalid Type. */
-/* @@? 18:12 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:12 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 19:11 Error SyntaxError: Interface fields must have type annotation. */
+/* @@? 19:12 Error SyntaxError: Invalid Type. */
+/* @@? 19:12 Error SyntaxError: Unexpected token, expected ','. */
+/* @@? 19:12 Error SyntaxError: Unexpected token, expected 'private' or identifier. */

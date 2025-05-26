@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,5 +21,5 @@ declare namespace MySpace{
     }
 }
 
-/* @@? 18:20 Error TypeError: Native, Abstract and Declare methods cannot have body.  */
-/* @@? 19:12 Error TypeError: Native and Declare methods should have explicit return type.  */
+/* @@? 19:20 Error TypeError: Native, Abstract and Declare methods cannot have body.  */
+/* @@? 20:12 Error TypeError: Native and Declare methods should have explicit return type.  */

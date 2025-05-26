@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ class Point {
 let p: Point = {x: 1, y: 2}
 console.log(p["x"])
 
-/* @@? 21:13 Error TypeError: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 22:13 Error TypeError: Indexed signatures are not allowed. Use arrays instead! */

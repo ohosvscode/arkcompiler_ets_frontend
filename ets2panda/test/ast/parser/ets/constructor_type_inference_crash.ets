@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,8 +21,8 @@ class C {
 }
 let c = new C(10, 'foo');
 
-/* @@? 17:14 Error TypeError: Only abstract or native methods can't have body.  */
-/* @@? 19:3 Error TypeError: No matching call signature for constructor  */
-/* @@? 19:19 Error TypeError: Cannot find type 'any'.  */
-/* @@? 19:28 Error TypeError: Cannot find type 'any'.  */
+/* @@? 18:14 Error TypeError: Only abstract or native methods can't have body.  */
+/* @@? 20:3 Error TypeError: No matching call signature for constructor  */
+/* @@? 20:19 Error TypeError: Cannot find type 'any'.  */
+/* @@? 20:28 Error TypeError: Cannot find type 'any'.  */
 

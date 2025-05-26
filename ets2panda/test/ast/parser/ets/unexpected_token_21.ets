@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,6 +18,6 @@ async function asyncFunc): Promise<boolean> {
     return true;
 }
 
-/* @@? 16:25 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 16:26 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 16:45 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 17:25 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 17:26 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 17:45 Error SyntaxError: Unexpected token, expected ',' or ')'. */

@@ -1,3 +1,4 @@
+"use static"
 /**
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,5 +24,5 @@ function main(): void {
     assertEQ(SameName.a, 32);
 }
 
-/* @@? 19:12 Error TypeError: Variable 'a' has already been declared. */
-/* @@? 19:12 Error TypeError: Property 'a' must be accessed through 'this' */
+/* @@? 20:12 Error TypeError: Variable 'a' has already been declared. */
+/* @@? 20:12 Error TypeError: Property 'a' must be accessed through 'this' */

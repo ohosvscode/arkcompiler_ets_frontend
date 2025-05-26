@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,5 +19,5 @@ function main(): void {
     let d: char[] = /* @@ label1 */null;
 }
 
-/* @@? 17:38 Error TypeError: Type 'null' cannot be assigned to type 'Array<Float>' */
-/* @@? 18:36 Error TypeError: Type 'null' cannot be assigned to type 'Array<Char>' */
+/* @@? 18:38 Error TypeError: Type 'null' cannot be assigned to type 'Array<Float>' */
+/* @@? 19:36 Error TypeError: Type 'null' cannot be assigned to type 'Array<Char>' */

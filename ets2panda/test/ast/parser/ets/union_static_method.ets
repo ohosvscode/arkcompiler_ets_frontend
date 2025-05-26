@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -29,4 +30,4 @@ function main() {
     UT.met()
 }
 
-/* @@? 29:5 Error TypeError: Static union member expression cannot be interpreted. */
+/* @@? 30:5 Error TypeError: Static union member expression cannot be interpreted. */

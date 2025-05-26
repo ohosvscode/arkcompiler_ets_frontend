@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -35,8 +36,8 @@ export let plug: Plug
 
 console.log(car, animal, mutant, jsvalue, plug)
 
-/* @@? 36:13 Error TypeError: Variable 'car' is used before being assigned. */
-/* @@? 36:18 Error TypeError: Variable 'animal' is used before being assigned. */
-/* @@? 36:26 Error TypeError: Variable 'mutant' is used before being assigned. */
-/* @@? 36:34 Error TypeError: Variable 'jsvalue' is used before being assigned. */
-/* @@? 36:43 Error TypeError: Variable 'plug' is used before being assigned. */
+/* @@? 37:13 Error TypeError: Variable 'car' is used before being assigned. */
+/* @@? 37:18 Error TypeError: Variable 'animal' is used before being assigned. */
+/* @@? 37:26 Error TypeError: Variable 'mutant' is used before being assigned. */
+/* @@? 37:34 Error TypeError: Variable 'jsvalue' is used before being assigned. */
+/* @@? 37:43 Error TypeError: Variable 'plug' is used before being assigned. */

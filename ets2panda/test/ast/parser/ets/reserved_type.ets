@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -34,12 +35,12 @@ function main() {
     let n = new Partial<Partial>()
 }
 
-/* @@? 16:16 Error SyntaxError: 'Required' is reserved and cannot be used as a variable/type name */
-/* @@? 20:16 Error SyntaxError: 'Readonly' is reserved and cannot be used as a variable/type name */
-/* @@? 24:15 Error SyntaxError: 'Partial' is reserved and cannot be used as a variable/type name */
-/* @@? 29:13 Error SyntaxError: 'Required' is reserved and cannot be used as a variable/type name */
-/* @@? 30:13 Error SyntaxError: 'Readonly' is reserved and cannot be used as a variable/type name */
-/* @@? 31:13 Error SyntaxError: 'Partial' is reserved and cannot be used as a variable/type name */
-/* @@? 32:26 Error SyntaxError: 'Required' is reserved and cannot be used as a variable/type name */
-/* @@? 33:26 Error SyntaxError: 'Readonly' is reserved and cannot be used as a variable/type name */
-/* @@? 34:25 Error SyntaxError: 'Partial' is reserved and cannot be used as a variable/type name */
+/* @@? 17:16 Error SyntaxError: 'Required' is reserved and cannot be used as a variable/type name */
+/* @@? 21:16 Error SyntaxError: 'Readonly' is reserved and cannot be used as a variable/type name */
+/* @@? 25:15 Error SyntaxError: 'Partial' is reserved and cannot be used as a variable/type name */
+/* @@? 30:13 Error SyntaxError: 'Required' is reserved and cannot be used as a variable/type name */
+/* @@? 31:13 Error SyntaxError: 'Readonly' is reserved and cannot be used as a variable/type name */
+/* @@? 32:13 Error SyntaxError: 'Partial' is reserved and cannot be used as a variable/type name */
+/* @@? 33:26 Error SyntaxError: 'Required' is reserved and cannot be used as a variable/type name */
+/* @@? 34:26 Error SyntaxError: 'Readonly' is reserved and cannot be used as a variable/type name */
+/* @@? 35:25 Error SyntaxError: 'Partial' is reserved and cannot be used as a variable/type name */

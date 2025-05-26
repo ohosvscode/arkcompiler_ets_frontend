@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,5 +18,5 @@ import * as Test from "import_tests/packages";
 
 function main() { Test() }
 
-/* @@? 18:19 Error TypeError: Namespace style identifier Test is not callable.  */
-/* @@? 18:19 Error TypeError: No static $_invoke method and static $_instantiate method in Test. Test() is not allowed.  */
+/* @@? 19:19 Error TypeError: Namespace style identifier Test is not callable.  */
+/* @@? 19:19 Error TypeError: No static $_invoke method and static $_instantiate method in Test. Test() is not allowed.  */

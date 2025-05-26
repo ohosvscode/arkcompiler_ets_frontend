@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,4 +18,4 @@ class A {
   constructor() 
 }
 
-/* @@? 17:14 Error TypeError: Only abstract or native methods can't have body.  */
+/* @@? 18:14 Error TypeError: Only abstract or native methods can't have body.  */

@@ -10,12 +10,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 21,
+              "line": 22,
               "column": 7,
               "program": "globalVarInLambdaInStatic.ets"
             },
             "end": {
-              "line": 21,
+              "line": 22,
               "column": 19,
               "program": "globalVarInLambdaInStatic.ets"
             }
@@ -32,12 +32,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 5,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 19,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -58,12 +58,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 5,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 19,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -88,12 +88,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 23,
                                 "program": "globalVarInLambdaInStatic.ets"
                               },
                               "end": {
-                                "line": 22,
+                                "line": 23,
                                 "column": 29,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
@@ -101,12 +101,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 22,
+                              "line": 23,
                               "column": 23,
                               "program": "globalVarInLambdaInStatic.ets"
                             },
                             "end": {
-                              "line": 22,
+                              "line": 23,
                               "column": 30,
                               "program": "globalVarInLambdaInStatic.ets"
                             }
@@ -114,12 +114,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 22,
+                            "line": 23,
                             "column": 23,
                             "program": "globalVarInLambdaInStatic.ets"
                           },
                           "end": {
-                            "line": 22,
+                            "line": 23,
                             "column": 30,
                             "program": "globalVarInLambdaInStatic.ets"
                           }
@@ -128,12 +128,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 22,
+                          "line": 23,
                           "column": 20,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
-                          "line": 22,
+                          "line": 23,
                           "column": 30,
                           "program": "globalVarInLambdaInStatic.ets"
                         }
@@ -141,12 +141,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 22,
+                        "line": 23,
                         "column": 20,
                         "program": "globalVarInLambdaInStatic.ets"
                       },
                       "end": {
-                        "line": 22,
+                        "line": 23,
                         "column": 30,
                         "program": "globalVarInLambdaInStatic.ets"
                       }
@@ -157,12 +157,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 31,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 35,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -173,12 +173,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 22,
+                      "line": 23,
                       "column": 36,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 22,
+                      "line": 23,
                       "column": 38,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -186,12 +186,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 22,
+                    "line": 23,
                     "column": 19,
                     "program": "globalVarInLambdaInStatic.ets"
                   },
                   "end": {
-                    "line": 22,
+                    "line": 23,
                     "column": 38,
                     "program": "globalVarInLambdaInStatic.ets"
                   }
@@ -199,12 +199,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 22,
+                  "line": 23,
                   "column": 19,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 22,
+                  "line": 23,
                   "column": 38,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -214,12 +214,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 22,
+                "line": 23,
                 "column": 5,
                 "program": "globalVarInLambdaInStatic.ets"
               },
               "end": {
-                "line": 22,
+                "line": 23,
                 "column": 38,
                 "program": "globalVarInLambdaInStatic.ets"
               }
@@ -233,12 +233,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 21,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 21,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -258,12 +258,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 21,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 21,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -278,12 +278,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 21,
+                      "line": 22,
                       "column": 21,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 21,
+                      "line": 22,
                       "column": 21,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -291,12 +291,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 21,
+                    "line": 22,
                     "column": 21,
                     "program": "globalVarInLambdaInStatic.ets"
                   },
                   "end": {
-                    "line": 21,
+                    "line": 22,
                     "column": 21,
                     "program": "globalVarInLambdaInStatic.ets"
                   }
@@ -304,12 +304,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 21,
+                  "line": 22,
                   "column": 21,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 21,
+                  "line": 22,
                   "column": 21,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -333,12 +333,12 @@
         ],
         "loc": {
           "start": {
-            "line": 21,
+            "line": 22,
             "column": 20,
             "program": "globalVarInLambdaInStatic.ets"
           },
           "end": {
-            "line": 25,
+            "line": 26,
             "column": 9,
             "program": "globalVarInLambdaInStatic.ets"
           }
@@ -346,12 +346,12 @@
       },
       "loc": {
         "start": {
-          "line": 21,
+          "line": 22,
           "column": 1,
           "program": "globalVarInLambdaInStatic.ets"
         },
         "end": {
-          "line": 25,
+          "line": 26,
           "column": 9,
           "program": "globalVarInLambdaInStatic.ets"
         }
@@ -366,12 +366,12 @@
           "decorators": [],
           "loc": {
             "start": {
-              "line": 29,
+              "line": 30,
               "column": 7,
               "program": "globalVarInLambdaInStatic.ets"
             },
             "end": {
-              "line": 29,
+              "line": 30,
               "column": 19,
               "program": "globalVarInLambdaInStatic.ets"
             }
@@ -388,12 +388,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 12,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 30,
+                  "line": 31,
                   "column": 27,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -414,12 +414,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 12,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 30,
+                      "line": 31,
                       "column": 27,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -442,12 +442,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 31,
+                              "line": 32,
                               "column": 9,
                               "program": "globalVarInLambdaInStatic.ets"
                             },
                             "end": {
-                              "line": 31,
+                              "line": 32,
                               "column": 23,
                               "program": "globalVarInLambdaInStatic.ets"
                             }
@@ -478,12 +478,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 31,
+                                              "line": 32,
                                               "column": 30,
                                               "program": "globalVarInLambdaInStatic.ets"
                                             },
                                             "end": {
-                                              "line": 31,
+                                              "line": 32,
                                               "column": 36,
                                               "program": "globalVarInLambdaInStatic.ets"
                                             }
@@ -491,12 +491,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 31,
+                                            "line": 32,
                                             "column": 30,
                                             "program": "globalVarInLambdaInStatic.ets"
                                           },
                                           "end": {
-                                            "line": 31,
+                                            "line": 32,
                                             "column": 37,
                                             "program": "globalVarInLambdaInStatic.ets"
                                           }
@@ -504,12 +504,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 30,
                                           "program": "globalVarInLambdaInStatic.ets"
                                         },
                                         "end": {
-                                          "line": 31,
+                                          "line": 32,
                                           "column": 37,
                                           "program": "globalVarInLambdaInStatic.ets"
                                         }
@@ -518,12 +518,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 25,
                                         "program": "globalVarInLambdaInStatic.ets"
                                       },
                                       "end": {
-                                        "line": 31,
+                                        "line": 32,
                                         "column": 37,
                                         "program": "globalVarInLambdaInStatic.ets"
                                       }
@@ -531,12 +531,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 25,
                                       "program": "globalVarInLambdaInStatic.ets"
                                     },
                                     "end": {
-                                      "line": 31,
+                                      "line": 32,
                                       "column": 37,
                                       "program": "globalVarInLambdaInStatic.ets"
                                     }
@@ -547,12 +547,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 38,
                                     "program": "globalVarInLambdaInStatic.ets"
                                   },
                                   "end": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 42,
                                     "program": "globalVarInLambdaInStatic.ets"
                                   }
@@ -575,12 +575,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 32,
+                                                "line": 33,
                                                 "column": 13,
                                                 "program": "globalVarInLambdaInStatic.ets"
                                               },
                                               "end": {
-                                                "line": 32,
+                                                "line": 33,
                                                 "column": 25,
                                                 "program": "globalVarInLambdaInStatic.ets"
                                               }
@@ -590,12 +590,12 @@
                                           "optional": false,
                                           "loc": {
                                             "start": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 13,
                                               "program": "globalVarInLambdaInStatic.ets"
                                             },
                                             "end": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 27,
                                               "program": "globalVarInLambdaInStatic.ets"
                                             }
@@ -607,12 +607,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 28,
                                               "program": "globalVarInLambdaInStatic.ets"
                                             },
                                             "end": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 42,
                                               "program": "globalVarInLambdaInStatic.ets"
                                             }
@@ -622,12 +622,12 @@
                                         "optional": false,
                                         "loc": {
                                           "start": {
-                                            "line": 32,
+                                            "line": 33,
                                             "column": 13,
                                             "program": "globalVarInLambdaInStatic.ets"
                                           },
                                           "end": {
-                                            "line": 32,
+                                            "line": 33,
                                             "column": 42,
                                             "program": "globalVarInLambdaInStatic.ets"
                                           }
@@ -640,12 +640,12 @@
                                           "decorators": [],
                                           "loc": {
                                             "start": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 43,
                                               "program": "globalVarInLambdaInStatic.ets"
                                             },
                                             "end": {
-                                              "line": 32,
+                                              "line": 33,
                                               "column": 46,
                                               "program": "globalVarInLambdaInStatic.ets"
                                             }
@@ -655,12 +655,12 @@
                                       "optional": false,
                                       "loc": {
                                         "start": {
-                                          "line": 32,
+                                          "line": 33,
                                           "column": 13,
                                           "program": "globalVarInLambdaInStatic.ets"
                                         },
                                         "end": {
-                                          "line": 32,
+                                          "line": 33,
                                           "column": 47,
                                           "program": "globalVarInLambdaInStatic.ets"
                                         }
@@ -668,12 +668,12 @@
                                     },
                                     "loc": {
                                       "start": {
-                                        "line": 32,
+                                        "line": 33,
                                         "column": 13,
                                         "program": "globalVarInLambdaInStatic.ets"
                                       },
                                       "end": {
-                                        "line": 32,
+                                        "line": 33,
                                         "column": 48,
                                         "program": "globalVarInLambdaInStatic.ets"
                                       }
@@ -682,12 +682,12 @@
                                 ],
                                 "loc": {
                                   "start": {
-                                    "line": 31,
+                                    "line": 32,
                                     "column": 46,
                                     "program": "globalVarInLambdaInStatic.ets"
                                   },
                                   "end": {
-                                    "line": 33,
+                                    "line": 34,
                                     "column": 10,
                                     "program": "globalVarInLambdaInStatic.ets"
                                   }
@@ -695,12 +695,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 31,
+                                  "line": 32,
                                   "column": 24,
                                   "program": "globalVarInLambdaInStatic.ets"
                                 },
                                 "end": {
-                                  "line": 33,
+                                  "line": 34,
                                   "column": 10,
                                   "program": "globalVarInLambdaInStatic.ets"
                                 }
@@ -708,12 +708,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 31,
+                                "line": 32,
                                 "column": 24,
                                 "program": "globalVarInLambdaInStatic.ets"
                               },
                               "end": {
-                                "line": 33,
+                                "line": 34,
                                 "column": 10,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
@@ -723,12 +723,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 31,
+                            "line": 32,
                             "column": 9,
                             "program": "globalVarInLambdaInStatic.ets"
                           },
                           "end": {
-                            "line": 33,
+                            "line": 34,
                             "column": 11,
                             "program": "globalVarInLambdaInStatic.ets"
                           }
@@ -736,12 +736,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 31,
+                          "line": 32,
                           "column": 9,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
-                          "line": 33,
+                          "line": 34,
                           "column": 12,
                           "program": "globalVarInLambdaInStatic.ets"
                         }
@@ -750,12 +750,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 30,
+                      "line": 31,
                       "column": 30,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 34,
+                      "line": 35,
                       "column": 6,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -763,12 +763,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 30,
+                    "line": 31,
                     "column": 27,
                     "program": "globalVarInLambdaInStatic.ets"
                   },
                   "end": {
-                    "line": 34,
+                    "line": 35,
                     "column": 6,
                     "program": "globalVarInLambdaInStatic.ets"
                   }
@@ -776,12 +776,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 30,
+                  "line": 31,
                   "column": 27,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 34,
+                  "line": 35,
                   "column": 6,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -791,12 +791,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 30,
+                "line": 31,
                 "column": 5,
                 "program": "globalVarInLambdaInStatic.ets"
               },
               "end": {
-                "line": 34,
+                "line": 35,
                 "column": 6,
                 "program": "globalVarInLambdaInStatic.ets"
               }
@@ -810,12 +810,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 21,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 21,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -835,12 +835,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 21,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 21,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -855,12 +855,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 29,
+                      "line": 30,
                       "column": 21,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 29,
+                      "line": 30,
                       "column": 21,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -868,12 +868,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 29,
+                    "line": 30,
                     "column": 21,
                     "program": "globalVarInLambdaInStatic.ets"
                   },
                   "end": {
-                    "line": 29,
+                    "line": 30,
                     "column": 21,
                     "program": "globalVarInLambdaInStatic.ets"
                   }
@@ -881,12 +881,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 29,
+                  "line": 30,
                   "column": 21,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 29,
+                  "line": 30,
                   "column": 21,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -910,12 +910,12 @@
         ],
         "loc": {
           "start": {
-            "line": 29,
+            "line": 30,
             "column": 20,
             "program": "globalVarInLambdaInStatic.ets"
           },
           "end": {
-            "line": 36,
+            "line": 37,
             "column": 1,
             "program": "globalVarInLambdaInStatic.ets"
           }
@@ -923,12 +923,12 @@
       },
       "loc": {
         "start": {
-          "line": 29,
+          "line": 30,
           "column": 1,
           "program": "globalVarInLambdaInStatic.ets"
         },
         "end": {
-          "line": 36,
+          "line": 37,
           "column": 1,
           "program": "globalVarInLambdaInStatic.ets"
         }
@@ -1177,12 +1177,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 24,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -1203,12 +1203,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 24,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -1241,12 +1241,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 37,
                                         "program": "globalVarInLambdaInStatic.ets"
                                       },
                                       "end": {
-                                        "line": 16,
+                                        "line": 17,
                                         "column": 43,
                                         "program": "globalVarInLambdaInStatic.ets"
                                       }
@@ -1254,12 +1254,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 37,
                                       "program": "globalVarInLambdaInStatic.ets"
                                     },
                                     "end": {
-                                      "line": 16,
+                                      "line": 17,
                                       "column": 44,
                                       "program": "globalVarInLambdaInStatic.ets"
                                     }
@@ -1267,12 +1267,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 37,
                                     "program": "globalVarInLambdaInStatic.ets"
                                   },
                                   "end": {
-                                    "line": 16,
+                                    "line": 17,
                                     "column": 44,
                                     "program": "globalVarInLambdaInStatic.ets"
                                   }
@@ -1281,12 +1281,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 32,
                                   "program": "globalVarInLambdaInStatic.ets"
                                 },
                                 "end": {
-                                  "line": 16,
+                                  "line": 17,
                                   "column": 44,
                                   "program": "globalVarInLambdaInStatic.ets"
                                 }
@@ -1294,12 +1294,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 32,
                                 "program": "globalVarInLambdaInStatic.ets"
                               },
                               "end": {
-                                "line": 16,
+                                "line": 17,
                                 "column": 44,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
@@ -1310,12 +1310,12 @@
                           "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
-                              "line": 16,
+                              "line": 17,
                               "column": 47,
                               "program": "globalVarInLambdaInStatic.ets"
                             },
                             "end": {
-                              "line": 16,
+                              "line": 17,
                               "column": 51,
                               "program": "globalVarInLambdaInStatic.ets"
                             }
@@ -1323,12 +1323,12 @@
                         },
                         "loc": {
                           "start": {
-                            "line": 16,
+                            "line": 17,
                             "column": 31,
                             "program": "globalVarInLambdaInStatic.ets"
                           },
                           "end": {
-                            "line": 16,
+                            "line": 17,
                             "column": 51,
                             "program": "globalVarInLambdaInStatic.ets"
                           }
@@ -1337,12 +1337,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 16,
+                          "line": 17,
                           "column": 25,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
-                          "line": 16,
+                          "line": 17,
                           "column": 51,
                           "program": "globalVarInLambdaInStatic.ets"
                         }
@@ -1350,12 +1350,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 16,
+                        "line": 17,
                         "column": 25,
                         "program": "globalVarInLambdaInStatic.ets"
                       },
                       "end": {
-                        "line": 16,
+                        "line": 17,
                         "column": 51,
                         "program": "globalVarInLambdaInStatic.ets"
                       }
@@ -1383,12 +1383,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 17,
                                       "program": "globalVarInLambdaInStatic.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 23,
                                       "program": "globalVarInLambdaInStatic.ets"
                                     }
@@ -1396,12 +1396,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 17,
                                     "program": "globalVarInLambdaInStatic.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 25,
                                     "program": "globalVarInLambdaInStatic.ets"
                                   }
@@ -1409,12 +1409,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 17,
                                   "program": "globalVarInLambdaInStatic.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 25,
                                   "program": "globalVarInLambdaInStatic.ets"
                                 }
@@ -1423,12 +1423,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "globalVarInLambdaInStatic.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 15,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
@@ -1439,12 +1439,12 @@
                             "value": 0,
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 26,
                                 "program": "globalVarInLambdaInStatic.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 27,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
@@ -1452,12 +1452,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "globalVarInLambdaInStatic.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 27,
                               "program": "globalVarInLambdaInStatic.ets"
                             }
@@ -1467,12 +1467,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 28,
                           "program": "globalVarInLambdaInStatic.ets"
                         }
@@ -1488,12 +1488,12 @@
                           "decorators": [],
                           "loc": {
                             "start": {
-                              "line": 18,
+                              "line": 19,
                               "column": 5,
                               "program": "globalVarInLambdaInStatic.ets"
                             },
                             "end": {
-                              "line": 18,
+                              "line": 19,
                               "column": 9,
                               "program": "globalVarInLambdaInStatic.ets"
                             }
@@ -1506,12 +1506,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 10,
                                 "program": "globalVarInLambdaInStatic.ets"
                               },
                               "end": {
-                                "line": 18,
+                                "line": 19,
                                 "column": 16,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
@@ -1521,12 +1521,12 @@
                         "optional": false,
                         "loc": {
                           "start": {
-                            "line": 18,
+                            "line": 19,
                             "column": 5,
                             "program": "globalVarInLambdaInStatic.ets"
                           },
                           "end": {
-                            "line": 18,
+                            "line": 19,
                             "column": 17,
                             "program": "globalVarInLambdaInStatic.ets"
                           }
@@ -1534,12 +1534,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
-                          "line": 18,
+                          "line": 19,
                           "column": 18,
                           "program": "globalVarInLambdaInStatic.ets"
                         }
@@ -1548,12 +1548,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 52,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 19,
+                      "line": 20,
                       "column": 2,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -1561,12 +1561,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "globalVarInLambdaInStatic.ets"
                   },
                   "end": {
-                    "line": 19,
+                    "line": 20,
                     "column": 2,
                     "program": "globalVarInLambdaInStatic.ets"
                   }
@@ -1574,12 +1574,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 19,
+                  "line": 20,
                   "column": 2,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -1589,12 +1589,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "globalVarInLambdaInStatic.ets"
               },
               "end": {
-                "line": 19,
+                "line": 20,
                 "column": 2,
                 "program": "globalVarInLambdaInStatic.ets"
               }
@@ -1608,12 +1608,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 10,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 25,
+                  "line": 26,
                   "column": 22,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -1634,12 +1634,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 10,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 22,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -1659,12 +1659,12 @@
                       "decorators": [],
                       "loc": {
                         "start": {
-                          "line": 25,
+                          "line": 26,
                           "column": 26,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 38,
                           "program": "globalVarInLambdaInStatic.ets"
                         }
@@ -1672,12 +1672,12 @@
                     },
                     "loc": {
                       "start": {
-                        "line": 25,
+                        "line": 26,
                         "column": 26,
                         "program": "globalVarInLambdaInStatic.ets"
                       },
                       "end": {
-                        "line": 25,
+                        "line": 26,
                         "column": 40,
                         "program": "globalVarInLambdaInStatic.ets"
                       }
@@ -1685,12 +1685,12 @@
                   },
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 26,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 25,
+                      "line": 26,
                       "column": 40,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -1713,12 +1713,12 @@
                               "decorators": [],
                               "loc": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 16,
                                   "program": "globalVarInLambdaInStatic.ets"
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 27,
                                   "column": 28,
                                   "program": "globalVarInLambdaInStatic.ets"
                                 }
@@ -1726,12 +1726,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 16,
                                 "program": "globalVarInLambdaInStatic.ets"
                               },
                               "end": {
-                                "line": 26,
+                                "line": 27,
                                 "column": 29,
                                 "program": "globalVarInLambdaInStatic.ets"
                               }
@@ -1739,12 +1739,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 26,
+                              "line": 27,
                               "column": 16,
                               "program": "globalVarInLambdaInStatic.ets"
                             },
                             "end": {
-                              "line": 26,
+                              "line": 27,
                               "column": 29,
                               "program": "globalVarInLambdaInStatic.ets"
                             }
@@ -1753,12 +1753,12 @@
                         "arguments": [],
                         "loc": {
                           "start": {
-                            "line": 26,
+                            "line": 27,
                             "column": 12,
                             "program": "globalVarInLambdaInStatic.ets"
                           },
                           "end": {
-                            "line": 26,
+                            "line": 27,
                             "column": 31,
                             "program": "globalVarInLambdaInStatic.ets"
                           }
@@ -1766,12 +1766,12 @@
                       },
                       "loc": {
                         "start": {
-                          "line": 26,
+                          "line": 27,
                           "column": 5,
                           "program": "globalVarInLambdaInStatic.ets"
                         },
                         "end": {
-                          "line": 26,
+                          "line": 27,
                           "column": 31,
                           "program": "globalVarInLambdaInStatic.ets"
                         }
@@ -1780,12 +1780,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 25,
+                      "line": 26,
                       "column": 39,
                       "program": "globalVarInLambdaInStatic.ets"
                     },
                     "end": {
-                      "line": 27,
+                      "line": 28,
                       "column": 2,
                       "program": "globalVarInLambdaInStatic.ets"
                     }
@@ -1793,12 +1793,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 25,
+                    "line": 26,
                     "column": 10,
                     "program": "globalVarInLambdaInStatic.ets"
                   },
                   "end": {
-                    "line": 27,
+                    "line": 28,
                     "column": 2,
                     "program": "globalVarInLambdaInStatic.ets"
                   }
@@ -1806,12 +1806,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 25,
+                  "line": 26,
                   "column": 10,
                   "program": "globalVarInLambdaInStatic.ets"
                 },
                 "end": {
-                  "line": 27,
+                  "line": 28,
                   "column": 2,
                   "program": "globalVarInLambdaInStatic.ets"
                 }
@@ -1821,12 +1821,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 25,
+                "line": 26,
                 "column": 1,
                 "program": "globalVarInLambdaInStatic.ets"
               },
               "end": {
-                "line": 27,
+                "line": 28,
                 "column": 2,
                 "program": "globalVarInLambdaInStatic.ets"
               }
@@ -1867,7 +1867,7 @@
       "program": "globalVarInLambdaInStatic.ets"
     },
     "end": {
-      "line": 36,
+      "line": 37,
       "column": 1,
       "program": "globalVarInLambdaInStatic.ets"
     }

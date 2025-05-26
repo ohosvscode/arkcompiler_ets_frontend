@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,4 +21,4 @@ function bar(): int {
 }
 
 //Throw error: Function already declared.
-/* @@? check_exported_3.ets:16:8 Error TypeError: Function bar is already declared.  */
+/* @@? check_exported_3.ets:17:8 Error TypeError: Function bar is already declared.  */

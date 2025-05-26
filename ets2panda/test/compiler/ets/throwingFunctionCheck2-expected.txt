@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "throwingFunctionCheck2.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 22,
                   "program": "throwingFunctionCheck2.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "throwingFunctionCheck2.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 22,
                       "program": "throwingFunctionCheck2.ets"
                     }
@@ -183,12 +183,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 26,
                       "program": "throwingFunctionCheck2.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 30,
                       "program": "throwingFunctionCheck2.ets"
                     }
@@ -199,12 +199,12 @@
                   "statements": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 38,
                       "program": "throwingFunctionCheck2.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 40,
                       "program": "throwingFunctionCheck2.ets"
                     }
@@ -213,12 +213,12 @@
                 "throwMarker": "throws",
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "throwingFunctionCheck2.ets"
                   },
                   "end": {
-                    "line": 16,
+                    "line": 17,
                     "column": 40,
                     "program": "throwingFunctionCheck2.ets"
                   }
@@ -226,12 +226,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "throwingFunctionCheck2.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 40,
                   "program": "throwingFunctionCheck2.ets"
                 }
@@ -241,12 +241,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "throwingFunctionCheck2.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 40,
                 "program": "throwingFunctionCheck2.ets"
               }
@@ -260,12 +260,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "throwingFunctionCheck2.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 14,
                   "program": "throwingFunctionCheck2.ets"
                 }
@@ -286,12 +286,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 10,
                       "program": "throwingFunctionCheck2.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 14,
                       "program": "throwingFunctionCheck2.ets"
                     }
@@ -305,12 +305,12 @@
                   "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 18,
                       "program": "throwingFunctionCheck2.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 22,
                       "program": "throwingFunctionCheck2.ets"
                     }
@@ -344,12 +344,12 @@
                                             "decorators": [],
                                             "loc": {
                                               "start": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 17,
                                                 "program": "throwingFunctionCheck2.ets"
                                               },
                                               "end": {
-                                                "line": 22,
+                                                "line": 23,
                                                 "column": 29,
                                                 "program": "throwingFunctionCheck2.ets"
                                               }
@@ -359,12 +359,12 @@
                                           "optional": false,
                                           "loc": {
                                             "start": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 17,
                                               "program": "throwingFunctionCheck2.ets"
                                             },
                                             "end": {
-                                              "line": 22,
+                                              "line": 23,
                                               "column": 31,
                                               "program": "throwingFunctionCheck2.ets"
                                             }
@@ -372,12 +372,12 @@
                                         },
                                         "loc": {
                                           "start": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 17,
                                             "program": "throwingFunctionCheck2.ets"
                                           },
                                           "end": {
-                                            "line": 22,
+                                            "line": 23,
                                             "column": 32,
                                             "program": "throwingFunctionCheck2.ets"
                                           }
@@ -386,12 +386,12 @@
                                     ],
                                     "loc": {
                                       "start": {
-                                        "line": 21,
+                                        "line": 22,
                                         "column": 17,
                                         "program": "throwingFunctionCheck2.ets"
                                       },
                                       "end": {
-                                        "line": 23,
+                                        "line": 24,
                                         "column": 14,
                                         "program": "throwingFunctionCheck2.ets"
                                       }
@@ -405,12 +405,12 @@
                                         "statements": [],
                                         "loc": {
                                           "start": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 36,
                                             "program": "throwingFunctionCheck2.ets"
                                           },
                                           "end": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 38,
                                             "program": "throwingFunctionCheck2.ets"
                                           }
@@ -429,12 +429,12 @@
                                               "decorators": [],
                                               "loc": {
                                                 "start": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 25,
                                                   "program": "throwingFunctionCheck2.ets"
                                                 },
                                                 "end": {
-                                                  "line": 23,
+                                                  "line": 24,
                                                   "column": 34,
                                                   "program": "throwingFunctionCheck2.ets"
                                                 }
@@ -442,12 +442,12 @@
                                             },
                                             "loc": {
                                               "start": {
-                                                "line": 23,
+                                                "line": 24,
                                                 "column": 25,
                                                 "program": "throwingFunctionCheck2.ets"
                                               },
                                               "end": {
-                                                "line": 23,
+                                                "line": 24,
                                                 "column": 35,
                                                 "program": "throwingFunctionCheck2.ets"
                                               }
@@ -455,12 +455,12 @@
                                           },
                                           "loc": {
                                             "start": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 25,
                                               "program": "throwingFunctionCheck2.ets"
                                             },
                                             "end": {
-                                              "line": 23,
+                                              "line": 24,
                                               "column": 35,
                                               "program": "throwingFunctionCheck2.ets"
                                             }
@@ -469,12 +469,12 @@
                                         "decorators": [],
                                         "loc": {
                                           "start": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 22,
                                             "program": "throwingFunctionCheck2.ets"
                                           },
                                           "end": {
-                                            "line": 23,
+                                            "line": 24,
                                             "column": 23,
                                             "program": "throwingFunctionCheck2.ets"
                                           }
@@ -482,12 +482,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 15,
                                           "program": "throwingFunctionCheck2.ets"
                                         },
                                         "end": {
-                                          "line": 23,
+                                          "line": 24,
                                           "column": 38,
                                           "program": "throwingFunctionCheck2.ets"
                                         }
@@ -497,12 +497,12 @@
                                   "finalizer": null,
                                   "loc": {
                                     "start": {
-                                      "line": 21,
+                                      "line": 22,
                                       "column": 13,
                                       "program": "throwingFunctionCheck2.ets"
                                     },
                                     "end": {
-                                      "line": 23,
+                                      "line": 24,
                                       "column": 38,
                                       "program": "throwingFunctionCheck2.ets"
                                     }
@@ -511,12 +511,12 @@
                               ],
                               "loc": {
                                 "start": {
-                                  "line": 20,
+                                  "line": 21,
                                   "column": 13,
                                   "program": "throwingFunctionCheck2.ets"
                                 },
                                 "end": {
-                                  "line": 24,
+                                  "line": 25,
                                   "column": 10,
                                   "program": "throwingFunctionCheck2.ets"
                                 }
@@ -530,12 +530,12 @@
                                   "statements": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 21,
                                       "program": "throwingFunctionCheck2.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 23,
                                       "program": "throwingFunctionCheck2.ets"
                                     }
@@ -547,12 +547,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 18,
                                       "program": "throwingFunctionCheck2.ets"
                                     },
                                     "end": {
-                                      "line": 24,
+                                      "line": 25,
                                       "column": 19,
                                       "program": "throwingFunctionCheck2.ets"
                                     }
@@ -560,12 +560,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 11,
                                     "program": "throwingFunctionCheck2.ets"
                                   },
                                   "end": {
-                                    "line": 24,
+                                    "line": 25,
                                     "column": 23,
                                     "program": "throwingFunctionCheck2.ets"
                                   }
@@ -575,12 +575,12 @@
                             "finalizer": null,
                             "loc": {
                               "start": {
-                                "line": 20,
+                                "line": 21,
                                 "column": 9,
                                 "program": "throwingFunctionCheck2.ets"
                               },
                               "end": {
-                                "line": 24,
+                                "line": 25,
                                 "column": 23,
                                 "program": "throwingFunctionCheck2.ets"
                               }
@@ -589,12 +589,12 @@
                         ],
                         "loc": {
                           "start": {
-                            "line": 19,
+                            "line": 20,
                             "column": 9,
                             "program": "throwingFunctionCheck2.ets"
                           },
                           "end": {
-                            "line": 25,
+                            "line": 26,
                             "column": 6,
                             "program": "throwingFunctionCheck2.ets"
                           }
@@ -608,12 +608,12 @@
                             "statements": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 28,
                                 "program": "throwingFunctionCheck2.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 30,
                                 "program": "throwingFunctionCheck2.ets"
                               }
@@ -632,12 +632,12 @@
                                   "decorators": [],
                                   "loc": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 17,
                                       "program": "throwingFunctionCheck2.ets"
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 26,
                                       "column": 26,
                                       "program": "throwingFunctionCheck2.ets"
                                     }
@@ -645,12 +645,12 @@
                                 },
                                 "loc": {
                                   "start": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 17,
                                     "program": "throwingFunctionCheck2.ets"
                                   },
                                   "end": {
-                                    "line": 25,
+                                    "line": 26,
                                     "column": 27,
                                     "program": "throwingFunctionCheck2.ets"
                                   }
@@ -658,12 +658,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 17,
                                   "program": "throwingFunctionCheck2.ets"
                                 },
                                 "end": {
-                                  "line": 25,
+                                  "line": 26,
                                   "column": 27,
                                   "program": "throwingFunctionCheck2.ets"
                                 }
@@ -672,12 +672,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 14,
                                 "program": "throwingFunctionCheck2.ets"
                               },
                               "end": {
-                                "line": 25,
+                                "line": 26,
                                 "column": 15,
                                 "program": "throwingFunctionCheck2.ets"
                               }
@@ -685,12 +685,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 25,
+                              "line": 26,
                               "column": 7,
                               "program": "throwingFunctionCheck2.ets"
                             },
                             "end": {
-                              "line": 25,
+                              "line": 26,
                               "column": 30,
                               "program": "throwingFunctionCheck2.ets"
                             }
@@ -700,12 +700,12 @@
                       "finalizer": null,
                       "loc": {
                         "start": {
-                          "line": 19,
+                          "line": 20,
                           "column": 5,
                           "program": "throwingFunctionCheck2.ets"
                         },
                         "end": {
-                          "line": 25,
+                          "line": 26,
                           "column": 30,
                           "program": "throwingFunctionCheck2.ets"
                         }
@@ -714,12 +714,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 18,
+                      "line": 19,
                       "column": 23,
                       "program": "throwingFunctionCheck2.ets"
                     },
                     "end": {
-                      "line": 26,
+                      "line": 27,
                       "column": 2,
                       "program": "throwingFunctionCheck2.ets"
                     }
@@ -727,12 +727,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 18,
+                    "line": 19,
                     "column": 10,
                     "program": "throwingFunctionCheck2.ets"
                   },
                   "end": {
-                    "line": 26,
+                    "line": 27,
                     "column": 2,
                     "program": "throwingFunctionCheck2.ets"
                   }
@@ -740,12 +740,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 18,
+                  "line": 19,
                   "column": 10,
                   "program": "throwingFunctionCheck2.ets"
                 },
                 "end": {
-                  "line": 26,
+                  "line": 27,
                   "column": 2,
                   "program": "throwingFunctionCheck2.ets"
                 }
@@ -755,12 +755,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 18,
+                "line": 19,
                 "column": 1,
                 "program": "throwingFunctionCheck2.ets"
               },
               "end": {
-                "line": 26,
+                "line": 27,
                 "column": 2,
                 "program": "throwingFunctionCheck2.ets"
               }
@@ -801,7 +801,7 @@
       "program": "throwingFunctionCheck2.ets"
     },
     "end": {
-      "line": 27,
+      "line": 28,
       "column": 1,
       "program": "throwingFunctionCheck2.ets"
     }

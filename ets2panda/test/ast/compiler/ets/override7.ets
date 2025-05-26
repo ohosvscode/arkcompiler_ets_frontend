@@ -1,3 +1,4 @@
+"use static"
 /**
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,5 +24,5 @@ abstract class A implements I {
   public override fn(): int { return 1; }
 }
 
-/* @@? 23:21 Error TypeError: fn(): int in A cannot override fn(): void in J because overriding return type is not compatible with the other return type.  */
-/* @@? 23:21 Error TypeError: Method fn(): int in A not overriding any method  */
+/* @@? 24:21 Error TypeError: fn(): int in A cannot override fn(): void in J because overriding return type is not compatible with the other return type.  */
+/* @@? 24:21 Error TypeError: Method fn(): int in A not overriding any method  */

@@ -1,3 +1,4 @@
+"use static"
 /*
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,19 +26,19 @@ export class MathSpectralNorm {
   }
 }
 
-/* @@? 19:16 Error TypeError: Unresolved reference i */
-/* @@? 19:18 Error SyntaxError: Unexpected token '='. */
-/* @@? 19:23 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 19:29 Error SyntaxError: Expected ';', got ':'. */
-/* @@? 19:29 Error SyntaxError: Unexpected token ':'. */
-/* @@? 19:31 Error SyntaxError: Expected ')', got 'identification literal'. */
-/* @@? 19:34 Error SyntaxError: Unexpected token ')'. */
-/* @@? 19:36 Error SyntaxError: Unexpected token '{'. */
-/* @@? 20:7 Error TypeError: Unresolved reference vbv */
-/* @@? 20:14 Error TypeError: Unresolved reference u */
-/* @@? 20:14 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 20:21 Error TypeError: Unresolved reference v */
-/* @@? 20:21 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 21:7 Error TypeError: Unresolved reference vv */
+/* @@? 20:16 Error TypeError: Unresolved reference i */
+/* @@? 20:18 Error SyntaxError: Unexpected token '='. */
+/* @@? 20:23 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 20:29 Error SyntaxError: Expected ';', got ':'. */
+/* @@? 20:29 Error SyntaxError: Unexpected token ':'. */
+/* @@? 20:31 Error SyntaxError: Expected ')', got 'identification literal'. */
+/* @@? 20:34 Error SyntaxError: Unexpected token ')'. */
+/* @@? 20:36 Error SyntaxError: Unexpected token '{'. */
+/* @@? 21:7 Error TypeError: Unresolved reference vbv */
+/* @@? 21:14 Error TypeError: Unresolved reference u */
 /* @@? 21:14 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 21:21 Error TypeError: Unresolved reference v */
 /* @@? 21:21 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 22:7 Error TypeError: Unresolved reference vv */
+/* @@? 22:14 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 22:21 Error TypeError: Indexed access is not supported for such expression type. */

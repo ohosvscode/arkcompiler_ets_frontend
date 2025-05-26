@@ -138,12 +138,12 @@
               "decorators": [],
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda_infer_type_param2.ets"
                 },
                 "end": {
-                  "line": 16,
+                  "line": 17,
                   "column": 14,
                   "program": "lambda_infer_type_param2.ets"
                 }
@@ -164,12 +164,12 @@
                   "decorators": [],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 10,
                       "program": "lambda_infer_type_param2.ets"
                     },
                     "end": {
-                      "line": 16,
+                      "line": 17,
                       "column": 14,
                       "program": "lambda_infer_type_param2.ets"
                     }
@@ -202,12 +202,12 @@
                                       "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 20,
                                           "program": "lambda_infer_type_param2.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 25,
                                           "program": "lambda_infer_type_param2.ets"
                                         }
@@ -216,12 +216,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 13,
                                         "program": "lambda_infer_type_param2.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 25,
                                         "program": "lambda_infer_type_param2.ets"
                                       }
@@ -229,12 +229,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 13,
                                       "program": "lambda_infer_type_param2.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 25,
                                       "program": "lambda_infer_type_param2.ets"
                                     }
@@ -245,12 +245,12 @@
                                 "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 30,
                                     "program": "lambda_infer_type_param2.ets"
                                   },
                                   "end": {
-                                    "line": 17,
+                                    "line": 18,
                                     "column": 35,
                                     "program": "lambda_infer_type_param2.ets"
                                   }
@@ -258,12 +258,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 12,
                                   "program": "lambda_infer_type_param2.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 35,
                                   "program": "lambda_infer_type_param2.ets"
                                 }
@@ -272,12 +272,12 @@
                             "decorators": [],
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 9,
                                 "program": "lambda_infer_type_param2.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 10,
                                 "program": "lambda_infer_type_param2.ets"
                               }
@@ -300,12 +300,12 @@
                                     "decorators": [],
                                     "loc": {
                                       "start": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 39,
                                         "program": "lambda_infer_type_param2.ets"
                                       },
                                       "end": {
-                                        "line": 17,
+                                        "line": 18,
                                         "column": 44,
                                         "program": "lambda_infer_type_param2.ets"
                                       }
@@ -313,12 +313,12 @@
                                   },
                                   "loc": {
                                     "start": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 39,
                                       "program": "lambda_infer_type_param2.ets"
                                     },
                                     "end": {
-                                      "line": 17,
+                                      "line": 18,
                                       "column": 44,
                                       "program": "lambda_infer_type_param2.ets"
                                     }
@@ -337,12 +337,12 @@
                                         "value": 3,
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 49,
                                             "program": "lambda_infer_type_param2.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 50,
                                             "program": "lambda_infer_type_param2.ets"
                                           }
@@ -352,12 +352,12 @@
                                         "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 54,
                                             "program": "lambda_infer_type_param2.ets"
                                           },
                                           "end": {
-                                            "line": 17,
+                                            "line": 18,
                                             "column": 59,
                                             "program": "lambda_infer_type_param2.ets"
                                           }
@@ -365,12 +365,12 @@
                                       },
                                       "loc": {
                                         "start": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 49,
                                           "program": "lambda_infer_type_param2.ets"
                                         },
                                         "end": {
-                                          "line": 17,
+                                          "line": 18,
                                           "column": 50,
                                           "program": "lambda_infer_type_param2.ets"
                                         }
@@ -405,12 +405,12 @@
                               },
                               "loc": {
                                 "start": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 38,
                                   "program": "lambda_infer_type_param2.ets"
                                 },
                                 "end": {
-                                  "line": 17,
+                                  "line": 18,
                                   "column": 50,
                                   "program": "lambda_infer_type_param2.ets"
                                 }
@@ -418,12 +418,12 @@
                             },
                             "loc": {
                               "start": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 38,
                                 "program": "lambda_infer_type_param2.ets"
                               },
                               "end": {
-                                "line": 17,
+                                "line": 18,
                                 "column": 50,
                                 "program": "lambda_infer_type_param2.ets"
                               }
@@ -431,12 +431,12 @@
                           },
                           "loc": {
                             "start": {
-                              "line": 17,
+                              "line": 18,
                               "column": 9,
                               "program": "lambda_infer_type_param2.ets"
                             },
                             "end": {
-                              "line": 17,
+                              "line": 18,
                               "column": 50,
                               "program": "lambda_infer_type_param2.ets"
                             }
@@ -446,12 +446,12 @@
                       "kind": "let",
                       "loc": {
                         "start": {
-                          "line": 17,
+                          "line": 18,
                           "column": 5,
                           "program": "lambda_infer_type_param2.ets"
                         },
                         "end": {
-                          "line": 17,
+                          "line": 18,
                           "column": 50,
                           "program": "lambda_infer_type_param2.ets"
                         }
@@ -460,12 +460,12 @@
                   ],
                   "loc": {
                     "start": {
-                      "line": 16,
+                      "line": 17,
                       "column": 17,
                       "program": "lambda_infer_type_param2.ets"
                     },
                     "end": {
-                      "line": 18,
+                      "line": 19,
                       "column": 2,
                       "program": "lambda_infer_type_param2.ets"
                     }
@@ -473,12 +473,12 @@
                 },
                 "loc": {
                   "start": {
-                    "line": 16,
+                    "line": 17,
                     "column": 10,
                     "program": "lambda_infer_type_param2.ets"
                   },
                   "end": {
-                    "line": 18,
+                    "line": 19,
                     "column": 2,
                     "program": "lambda_infer_type_param2.ets"
                   }
@@ -486,12 +486,12 @@
               },
               "loc": {
                 "start": {
-                  "line": 16,
+                  "line": 17,
                   "column": 10,
                   "program": "lambda_infer_type_param2.ets"
                 },
                 "end": {
-                  "line": 18,
+                  "line": 19,
                   "column": 2,
                   "program": "lambda_infer_type_param2.ets"
                 }
@@ -501,12 +501,12 @@
             "decorators": [],
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 1,
                 "program": "lambda_infer_type_param2.ets"
               },
               "end": {
-                "line": 18,
+                "line": 19,
                 "column": 2,
                 "program": "lambda_infer_type_param2.ets"
               }
@@ -547,7 +547,7 @@
       "program": "lambda_infer_type_param2.ets"
     },
     "end": {
-      "line": 19,
+      "line": 20,
       "column": 1,
       "program": "lambda_infer_type_param2.ets"
     }

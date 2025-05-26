@@ -1,3 +1,4 @@
+"use static"
 /**
  * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -22,6 +23,6 @@ function attr(name: String): String {
   return A;
 }
 
-/* @@? 21:10 Error TypeError: Type 'int' is not compatible with the enclosing method's return type 'String' */
-/* @@? 22:10 Error TypeError: Class name 'A' used in the wrong context */
-/* @@? 22:10 Error TypeError: Type 'A' is not compatible with the enclosing method's return type 'String'  */
+/* @@? 22:10 Error TypeError: Type 'int' is not compatible with the enclosing method's return type 'String' */
+/* @@? 23:10 Error TypeError: Class name 'A' used in the wrong context */
+/* @@? 23:10 Error TypeError: Type 'A' is not compatible with the enclosing method's return type 'String'  */
