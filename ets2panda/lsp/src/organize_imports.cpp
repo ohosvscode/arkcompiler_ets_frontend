@@ -19,6 +19,7 @@
 #include <sstream>
 
 #include "public/public.h"
+#include "lsp/include/types.h"
 #include "lsp/include/api.h"
 #include "lsp/include/organize_imports.h"
 

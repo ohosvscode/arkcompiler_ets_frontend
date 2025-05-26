@@ -49,6 +49,10 @@ set(ES2PANDA_LSP_SRC
   ./src/todo_comments.cpp
   ./src/get_definition_and_bound_span.cpp
   ./src/types.cpp
+  ./src/services/text_change/change_tracker.cpp
+  ./src/code_fix_provider.cpp
+  ./src/register_code_fix/add_missing_declare_property.cpp
+
 )
 
 panda_add_library(${LSP_LIB} SHARED ${ES2PANDA_LSP_SRC})

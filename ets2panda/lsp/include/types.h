@@ -20,6 +20,10 @@
 #include <string>
 #include <vector>
 
+#include "formatting/formatting_context.h"
+#include "user_preferences.h"
+#include "cancellation_token.h"
+
 // NOLINTBEGIN
 
 #ifdef __cplusplus
@@ -205,6 +209,27 @@ public:
         parameters_.clear();
         documentation_.clear();
     }
+};
+
+struct LanguageServiceHost {
+    std::string a;
+};
+
+struct TextChange {
+    TextSpan span;
+    std::string newText;
+    TextChange(TextSpan s, const std::string &t) : span(s), newText(t) {}
+};
+
+struct FileTextChanges {
+    std::string fileName;
+    std::vector<TextChange> textChanges;
+    FileTextChanges(const std::string &f, const std::vector<TextChange> &t) : fileName(f), textChanges(t) {}
+};
+struct TextChangesContext {
+    LanguageServiceHost host = {};
+    ark::es2panda::lsp::FormattingContext formattingContext;
+    ark::es2panda::lsp::UserPreferences preferences;
 };
 
 struct SignatureHelpItems {
