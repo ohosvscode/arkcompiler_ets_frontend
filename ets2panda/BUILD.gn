@@ -1140,6 +1140,8 @@ ohos_shared_library("libes2panda") {
 ohos_source_set("libes2panda_frontend_static") {
   sources = libes2panda_sources
 
+  sources += [ "$ark_root/static_core/temp/temp.cpp" ]
+
   configs = libes2panda_configs
 
   deps = [
