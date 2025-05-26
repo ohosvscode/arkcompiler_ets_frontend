@@ -33,8 +33,6 @@ let c: A = {
     "field": '3',
 }
 
-
-/* @@? 22:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
-/* @@? 27:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
-/* @@? 28:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
-/* @@? 33:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
+/* @@? 20:12 Error TypeError: key in class composite should be identifier. */
+/* @@? 25:12 Error TypeError: key in class composite should be identifier. */
+/* @@? 31:12 Error TypeError: key in class composite should be identifier. */
