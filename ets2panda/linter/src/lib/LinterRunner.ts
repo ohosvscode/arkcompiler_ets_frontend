@@ -43,6 +43,9 @@ import type { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
 
 function prepareInputFilesList(cmdOptions: CommandLineOptions): string[] {
   let inputFiles = cmdOptions.inputFiles;
+  if (cmdOptions.arktsWholeProjectFiles) {
+    inputFiles = cmdOptions.arktsWholeProjectFiles;
+  }
   if (!cmdOptions.parsedConfigFile) {
     return inputFiles;
   }

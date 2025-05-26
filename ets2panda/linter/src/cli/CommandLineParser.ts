@@ -101,6 +101,7 @@ function formSdkOptions(cmdOptions: CommandLineOptions, commanderOpts: OptionVal
   }
   if (commanderOpts.arktsWholeProjectPath) {
     cmdOptions.arktsWholeProjectPath = commanderOpts.arktsWholeProjectPath;
+    doWholeProjectFolderArg(commanderOpts.arktsWholeProjectPath, cmdOptions);
   }
 }
 
@@ -321,4 +322,16 @@ function doProjectArg(cfgPath: string, opts: CommandLineOptions): void {
     Logger.error('Failed to read config file: ' + error);
     process.exit(-1);
   }
+}
+
+function doWholeProjectFolderArg(prjFolders: string, opts: CommandLineOptions): void {
+    try {
+      if (!opts.arktsWholeProjectFiles) {
+        opts.arktsWholeProjectFiles = [];
+    }
+      opts.arktsWholeProjectFiles.push(...getFiles(prjFolders));
+    } catch (error) {
+      Logger.error('Failed to read folder: ' + error);
+      process.exit(-1);
+    }
 }
