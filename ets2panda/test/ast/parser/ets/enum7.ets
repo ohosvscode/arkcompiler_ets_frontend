@@ -22,3 +22,4 @@ function main(): void {
 }
 
 /* @@@ label Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@@ label Error TypeError: Operator '!=' cannot be applied to types 'Color' and 'Color2'. */
