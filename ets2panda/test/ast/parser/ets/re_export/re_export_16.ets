@@ -14,3 +14,4 @@
  */
 
 export * as name from './export.ets'
+export {test2} from './export_6'
