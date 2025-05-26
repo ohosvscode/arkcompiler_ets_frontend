@@ -75,7 +75,136 @@
                 "params": [],
                 "body": {
                   "type": "BlockStatement",
-                  "statements": [],
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "index1",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 7,
+                              "program": "tupleIndexWithNumbers.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 13,
+                              "program": "tupleIndexWithNumbers.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 1,
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 21,
+                              "program": "tupleIndexWithNumbers.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 22,
+                              "program": "tupleIndexWithNumbers.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 7,
+                            "program": "tupleIndexWithNumbers.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 22,
+                            "program": "tupleIndexWithNumbers.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 7,
+                          "program": "tupleIndexWithNumbers.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 22,
+                          "program": "tupleIndexWithNumbers.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "index2",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "tupleIndexWithNumbers.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 13,
+                              "program": "tupleIndexWithNumbers.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 1,
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 22,
+                              "program": "tupleIndexWithNumbers.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 23,
+                              "program": "tupleIndexWithNumbers.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 7,
+                            "program": "tupleIndexWithNumbers.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 23,
+                            "program": "tupleIndexWithNumbers.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 7,
+                          "program": "tupleIndexWithNumbers.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 23,
+                          "program": "tupleIndexWithNumbers.ets"
+                        }
+                      }
+                    }
+                  ],
                   "loc": {
                     "start": {
                       "line": 1,

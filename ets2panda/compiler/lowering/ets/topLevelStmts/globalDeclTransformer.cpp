@@ -14,6 +14,7 @@
  */
 
 #include "compiler/lowering/ets/topLevelStmts/globalDeclTransformer.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 
@@ -153,7 +154,7 @@ ir::Identifier *GlobalDeclTransformer::RefIdent(const util::StringView &name)
 ir::ExpressionStatement *GlobalDeclTransformer::InitTopLevelProperty(ir::ClassProperty *classProperty)
 {
     const auto initializer = classProperty->Value();
-    if (classProperty->IsConst() || initializer == nullptr) {
+    if (initializer == nullptr) {
         classProperty->SetStart(classProperty->Id()->Start());
         return nullptr;
     }
@@ -172,11 +173,13 @@ ir::ExpressionStatement *GlobalDeclTransformer::InitTopLevelProperty(ir::ClassPr
 
     classProperty->SetRange({ident->Start(), initializer->End()});
 
-    if (classProperty->TypeAnnotation() != nullptr) {
+    if (classProperty->TypeAnnotation() != nullptr && !classProperty->IsConst()) {
         classProperty->SetValue(nullptr);
     } else {
         // Code will be ignored, but checker is going to deduce the type.
         classProperty->SetValue(initializer->Clone(allocator_, classProperty)->AsExpression());
+        RefineSourceRanges(classProperty->Value());
+        assignmentExpression->SetIgnoreConstAssign();
     }
     return expressionStatement;
 }

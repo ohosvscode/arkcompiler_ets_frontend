@@ -189,6 +189,70 @@
                         "operator": "=",
                         "left": {
                           "type": "Identifier",
+                          "name": "n",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 7,
+                              "program": "null_valid.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 8,
+                              "program": "null_valid.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NullLiteral",
+                          "value": null,
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 11,
+                              "program": "null_valid.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 15,
+                              "program": "null_valid.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 7,
+                            "program": "null_valid.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 15,
+                            "program": "null_valid.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 7,
+                          "program": "null_valid.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 15,
+                          "program": "null_valid.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
                           "name": "o",
                           "decorators": [],
                           "loc": {

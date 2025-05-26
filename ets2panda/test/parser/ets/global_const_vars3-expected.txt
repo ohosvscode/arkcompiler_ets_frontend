@@ -689,7 +689,183 @@
                 "params": [],
                 "body": {
                   "type": "BlockStatement",
-                  "statements": [],
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "a",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 7,
+                              "program": "global_const_vars3.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 8,
+                              "program": "global_const_vars3.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 2,
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 16,
+                              "program": "global_const_vars3.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 17,
+                              "program": "global_const_vars3.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 7,
+                            "program": "global_const_vars3.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 17,
+                            "program": "global_const_vars3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 7,
+                          "program": "global_const_vars3.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 17,
+                          "program": "global_const_vars3.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "dae",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "global_const_vars3.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 10,
+                              "program": "global_const_vars3.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "ETSNewClassInstanceExpression",
+                          "typeReference": {
+                            "type": "ETSTypeReference",
+                            "part": {
+                              "type": "ETSTypeReferencePart",
+                              "name": {
+                                "type": "Identifier",
+                                "name": "Date",
+                                "decorators": [],
+                                "loc": {
+                                  "start": {
+                                    "line": 17,
+                                    "column": 23,
+                                    "program": "global_const_vars3.ets"
+                                  },
+                                  "end": {
+                                    "line": 17,
+                                    "column": 27,
+                                    "program": "global_const_vars3.ets"
+                                  }
+                                }
+                              },
+                              "loc": {
+                                "start": {
+                                  "line": 17,
+                                  "column": 23,
+                                  "program": "global_const_vars3.ets"
+                                },
+                                "end": {
+                                  "line": 17,
+                                  "column": 28,
+                                  "program": "global_const_vars3.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 17,
+                                "column": 23,
+                                "program": "global_const_vars3.ets"
+                              },
+                              "end": {
+                                "line": 17,
+                                "column": 28,
+                                "program": "global_const_vars3.ets"
+                              }
+                            }
+                          },
+                          "arguments": [],
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 19,
+                              "program": "global_const_vars3.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 30,
+                              "program": "global_const_vars3.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 7,
+                            "program": "global_const_vars3.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 30,
+                            "program": "global_const_vars3.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 7,
+                          "program": "global_const_vars3.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 30,
+                          "program": "global_const_vars3.ets"
+                        }
+                      }
+                    }
+                  ],
                   "loc": {
                     "start": {
                       "line": 1,

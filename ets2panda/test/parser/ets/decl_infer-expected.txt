@@ -501,6 +501,326 @@
                           "program": "decl_infer.ets"
                         }
                       }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "ci",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 7,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 9,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 0,
+                          "loc": {
+                            "start": {
+                              "line": 22,
+                              "column": 12,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 22,
+                              "column": 13,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 22,
+                            "column": 7,
+                            "program": "decl_infer.ets"
+                          },
+                          "end": {
+                            "line": 22,
+                            "column": 13,
+                            "program": "decl_infer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 22,
+                          "column": 7,
+                          "program": "decl_infer.ets"
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 13,
+                          "program": "decl_infer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "cd",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 7,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 9,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 0,
+                          "loc": {
+                            "start": {
+                              "line": 23,
+                              "column": 12,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 23,
+                              "column": 15,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 23,
+                            "column": 7,
+                            "program": "decl_infer.ets"
+                          },
+                          "end": {
+                            "line": 23,
+                            "column": 15,
+                            "program": "decl_infer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 23,
+                          "column": 7,
+                          "program": "decl_infer.ets"
+                        },
+                        "end": {
+                          "line": 23,
+                          "column": 15,
+                          "program": "decl_infer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "cc",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 7,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 9,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "CharLiteral",
+                          "value": "a",
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 12,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 16,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 7,
+                            "program": "decl_infer.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 16,
+                            "program": "decl_infer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 7,
+                          "program": "decl_infer.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 16,
+                          "program": "decl_infer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "cs",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 7,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 9,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "StringLiteral",
+                          "value": "11",
+                          "loc": {
+                            "start": {
+                              "line": 25,
+                              "column": 12,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 16,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 25,
+                            "column": 7,
+                            "program": "decl_infer.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 16,
+                            "program": "decl_infer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 25,
+                          "column": 7,
+                          "program": "decl_infer.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 16,
+                          "program": "decl_infer.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "cb",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 7,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 9,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "BooleanLiteral",
+                          "value": false,
+                          "loc": {
+                            "start": {
+                              "line": 26,
+                              "column": 12,
+                              "program": "decl_infer.ets"
+                            },
+                            "end": {
+                              "line": 26,
+                              "column": 17,
+                              "program": "decl_infer.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 26,
+                            "column": 7,
+                            "program": "decl_infer.ets"
+                          },
+                          "end": {
+                            "line": 26,
+                            "column": 17,
+                            "program": "decl_infer.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 26,
+                          "column": 7,
+                          "program": "decl_infer.ets"
+                        },
+                        "end": {
+                          "line": 26,
+                          "column": 17,
+                          "program": "decl_infer.ets"
+                        }
+                      }
                     }
                   ],
                   "loc": {

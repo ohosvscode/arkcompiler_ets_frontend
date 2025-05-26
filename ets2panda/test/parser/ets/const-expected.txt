@@ -181,7 +181,136 @@
                 "params": [],
                 "body": {
                   "type": "BlockStatement",
-                  "statements": [],
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "x",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 7,
+                              "program": "const.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 8,
+                              "program": "const.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 1,
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 11,
+                              "program": "const.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 12,
+                              "program": "const.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 7,
+                            "program": "const.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 12,
+                            "program": "const.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 7,
+                          "program": "const.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 12,
+                          "program": "const.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "y",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "const.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 8,
+                              "program": "const.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "StringLiteral",
+                          "value": "Hello",
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 19,
+                              "program": "const.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 26,
+                              "program": "const.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 7,
+                            "program": "const.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 26,
+                            "program": "const.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 7,
+                          "program": "const.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 26,
+                          "program": "const.ets"
+                        }
+                      }
+                    }
+                  ],
                   "loc": {
                     "start": {
                       "line": 1,

@@ -174,6 +174,7 @@ DiagnosticReferences GetSemanticDiagnostics(es2panda_Context *context)
 {
     DiagnosticReferences result {};
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
+    ctx->diagnosticEngine->CleanDuplicateLog(util::DiagnosticType::SEMANTIC);
     const auto &diagnostics = ctx->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
     for (const auto &diagnostic : diagnostics) {
         result.diagnostic.push_back(CreateDiagnosticForError(context, *diagnostic));
@@ -185,6 +186,7 @@ DiagnosticReferences GetSyntacticDiagnostics(es2panda_Context *context)
 {
     DiagnosticReferences result {};
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
+    ctx->diagnosticEngine->CleanDuplicateLog(util::DiagnosticType::SYNTAX);
     const auto &diagnostics = ctx->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::SYNTAX);
     for (const auto &diagnostic : diagnostics) {
         result.diagnostic.push_back(CreateDiagnosticForError(context, *diagnostic));

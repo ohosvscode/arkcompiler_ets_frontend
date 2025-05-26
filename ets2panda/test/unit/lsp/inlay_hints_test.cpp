@@ -213,8 +213,8 @@ TEST_F(LSPInlayHintsTests, VisitFunctionDeclarationLikeForReturnTypeTest1)
     )"};
 
     const std::string doubleString = "double";
-    const size_t addIndex = 89;
-    const size_t multiplyIndex = 186;
+    const size_t addIndex = 186;
+    const size_t multiplyIndex = 89;
     const size_t i0 = 0;
     const size_t i1 = 1;
     const size_t i2 = 2;
@@ -257,8 +257,8 @@ TEST_F(LSPInlayHintsTests, VisitFunctionDeclarationLikeForReturnTypeTest2)
     const std::string voidString = "void";
     const std::string stdString = "String";
 
-    const size_t greetIndex = 95;
-    const size_t sayHelloIndex = 179;
+    const size_t greetIndex = 179;
+    const size_t sayHelloIndex = 95;
     const size_t i0 = 0;
     const size_t i1 = 1;
     const size_t i2 = 2;
@@ -280,9 +280,9 @@ TEST_F(LSPInlayHintsTests, VisitFunctionDeclarationLikeForReturnTypeTest2)
         }
         return false;
     });
-    ASSERT_EQ(result.hints[i2].text, stdString);
+    ASSERT_EQ(result.hints[i2].text, voidString);
     ASSERT_EQ(result.hints[i2].number, greetIndex);
-    ASSERT_EQ(result.hints[i3].text, voidString);
+    ASSERT_EQ(result.hints[i3].text, stdString);
     ASSERT_EQ(result.hints[i3].number, sayHelloIndex);
     initializer.DestroyContext(ctx);
 }
