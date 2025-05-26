@@ -198,14 +198,22 @@ static To CastValTo(const ir::Literal *lit)
 
 static bool IsConvertibleToNumericType(const ir::Literal *lit)
 {
-    // true if CharLiteral and NumberLiteral
-    return !(lit->IsStringLiteral() || lit->IsBooleanLiteral() || lit->IsNullLiteral() || lit->IsUndefinedLiteral());
+    return lit->IsCharLiteral() || lit->IsNumberLiteral();
 }
 
 static void LogError(public_lib::Context *context, const diagnostic::DiagnosticKind &diagnostic,
                      const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos)
 {
     context->diagnosticEngine->LogDiagnostic(diagnostic, diagnosticParams, pos);
+}
+
+static bool IsCorrectNumberLiteral(const ir::AstNode *lit)
+{
+    if (!lit->IsNumberLiteral()) {
+        return false;
+    }
+
+    return !lit->AsNumberLiteral()->Number().ConversionError();
 }
 
 static bool IsSupportedLiteral(ir::Expression *const node)
@@ -215,7 +223,7 @@ static bool IsSupportedLiteral(ir::Expression *const node)
     }
 
     auto literal = node->AsLiteral();
-    return literal->IsNumberLiteral() || literal->IsCharLiteral() || literal->IsBooleanLiteral() ||
+    return IsCorrectNumberLiteral(literal) || literal->IsCharLiteral() || literal->IsBooleanLiteral() ||
            literal->IsStringLiteral() || literal->IsUndefinedLiteral() || literal->IsNullLiteral();
 }
 
@@ -394,7 +402,7 @@ static ir::PrimitiveType GetRightTypeOfNumberOrCharLiteral(const ir::Literal *li
 
 static ir::AstNode *TryToCorrectNumberOrCharLiteral(ir::AstNode *node, public_lib::Context *context)
 {
-    if (node->IsNumberLiteral() || node->IsCharLiteral()) {
+    if (IsCorrectNumberLiteral(node) || node->IsCharLiteral()) {
         auto lit = node->AsExpression()->AsLiteral();
         return CorrectNumberOrCharLiteral(lit, GetRightTypeOfNumberOrCharLiteral(lit), context);
     }
