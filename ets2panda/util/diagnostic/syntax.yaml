@@ -1231,3 +1231,7 @@ syntax:
 - name: DEEP_NESTING
   id: 305
   message: "Maximum allowed nesting level exceeded."
+
+- name: GENERATOR_FUNCTION
+  id: 306
+  message: "Generator functions are not supported, please use async/await mechanism for multitasking"
