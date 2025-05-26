@@ -1071,6 +1071,11 @@ static void TryAddValueOfFlagToIntEnumOperand(ir::Expression *op)
     }
 }
 
+static bool IsBoxedPrimitiveOrString(checker::Type *t)
+{
+    return (t->IsETSObjectType() && t->AsETSObjectType()->IsBoxedPrimitive()) || t->IsETSStringType();
+}
+
 static void CheckEnumInOperatorContext(ir::Expression *expression, lexer::TokenType opType, ir::Expression *left,
                                        ir::Expression *right, ETSChecker *checker)
 {
@@ -1087,8 +1092,10 @@ static void CheckEnumInOperatorContext(ir::Expression *expression, lexer::TokenT
                 checker->LogError(diagnostic::BINOP_INCOMPARABLE, {}, expression->Start());
                 return;
             }
-            if (lType->IsETSEnumType() != rType->IsETSEnumType()) {
-                // Avoid adding 'GENERATE_VALUE_OF'-flag:
+            if (!IsBoxedPrimitiveOrString(lType) && rType->IsETSEnumType()) {
+                return;
+            }
+            if (lType->IsETSEnumType() && !IsBoxedPrimitiveOrString(rType)) {
                 return;
             }
             [[fallthrough]];
