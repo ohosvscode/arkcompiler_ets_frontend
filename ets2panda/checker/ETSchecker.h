@@ -25,7 +25,6 @@
 #include "checker/types/ets/etsResizableArrayType.h"
 #include "checker/types/ets/types.h"
 #include "checker/resolveResult.h"
-#include "checker/types/globalTypesHolder.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/visitor/AstVisitor.h"
 #include "util/helpers.h"

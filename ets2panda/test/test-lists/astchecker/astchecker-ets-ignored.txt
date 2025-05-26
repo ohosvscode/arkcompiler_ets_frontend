@@ -189,7 +189,7 @@ ast/parser/ets/ets_never_type_without_affect_other.ets
 ast/parser/ets/non_constant_expression.ets
 
 
-# No-primitives #25023 [start]
+# No-primitives #24986 [start]
 ast/compiler/ets/enum-argument-private-method-call.ets
 ast/parser/ets/FixedArray/illegal_union_member_exp.ets
 ast/parser/ets/illegal_union_member_exp.ets
@@ -229,4 +229,4 @@ ast/compiler/ets/enum_not_constant_var.ets
 ast/compiler/ets/readonly_array02.ets
 ast/parser/ets/enum_default_negative1.ets
 
-# No-primitives #25023 [end]
+# No-primitives #24986 [end]

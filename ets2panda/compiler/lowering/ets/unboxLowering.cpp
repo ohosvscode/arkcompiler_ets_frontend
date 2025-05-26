@@ -1129,8 +1129,8 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         ES2PANDA_UNREACHABLE();
     }
 
-    // CC-OFFNXT(C_RULE_ID_FUNCTION_NESTING_LEVEL, huge_depth, huge_method[C++], huge_cca_cyclomatic_complexity[C++],
-    // huge_cyclomatic_complexity, G.FUN.01-CPP, G.FUD.05) solid logic
+    // CC-OFFNXT(C_RULE_ID_FUNCTION_NESTING_LEVEL, huge_method[C++], huge_cca_cyclomatic_complexity[C++]) solid logic
+    // CC-OFFNXT(huge_cyclomatic_complexity, huge_depth[C++], huge_depth, huge_method, G.FUN.01-CPP, G.FUN.05) solid
     void VisitMemberExpression(ir::MemberExpression *mexpr) override
     {
         if (mexpr->Object()->TsType()->IsETSDynamicType()) {

@@ -118,7 +118,7 @@ rest_object_literal.ets
 union_generic_class.ets
 stringliteral_to_char.ets
 
-# No-primitives #25023 [start]
+# No-primitives #24986 [start]
 enum_as_key_of_record.ets
 enum-initialize-with-itself.ets
 
@@ -164,4 +164,4 @@ ArrayLiteral.ets
 Enum2.ets
 string_from_nullish.ets
 
-# No-primitives #25023 [end]
+# No-primitives #24986 [end]

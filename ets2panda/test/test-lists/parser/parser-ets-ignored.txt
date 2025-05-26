@@ -37,7 +37,7 @@ parser/js/test-logical-expression.js
 parser/js/test-nullish-coalescing.js
 parser/ets/tuple_type_1.ets
 
-# No-primitives #25023 [start]
+# No-primitives #24986 [start]
 
 # Assertion failed: tsAsExpression.cpp:80...
 parser/ets/test_jsvalue_get_double.ets
@@ -45,4 +45,4 @@ parser/ets/test_jsvalue_get_double.ets
 # Expected CTE "Cannot infer type"
 parser/ets/lambda-type-inference-overloaded.ets
 
-# No-primitives #25023 [end]
+# No-primitives #24986 [end]
