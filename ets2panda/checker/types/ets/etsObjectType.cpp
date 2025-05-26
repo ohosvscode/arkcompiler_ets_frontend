@@ -214,11 +214,13 @@ static void AddSignature(std::vector<Signature *> &signatures, PropertySearchFla
         if (((flags & PropertySearchFlags::IGNORE_ABSTRACT) != 0) && it->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
             continue;
         }
-        if (std::any_of(signatures.begin(), signatures.end(), [&it, &checker](auto sig) {
-                return checker->AreOverrideCompatible(sig, it) &&
-                       it->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE) &&
-                       (checker->Relation()->IsSupertypeOf(it->Owner(), sig->Owner()) ||
-                        !sig->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE));
+        if (!(it->IsFinal() || it->HasSignatureFlag(SignatureFlags::STATIC)) &&
+            std::any_of(signatures.begin(), signatures.end(), [&it, &checker](auto sig) {
+                return checker->AreOverrideCompatible(it, sig) &&
+                       ((checker->Relation()->IsSupertypeOf(it->Owner(), sig->Owner()) &&
+                         !checker->Relation()->IsIdenticalTo(it->Owner(), sig->Owner())) ||
+                        (it->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE) &&
+                         !sig->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE)));
             })) {
             continue;
         }
