@@ -28,8 +28,8 @@ namespace ark::es2panda::compiler {
 static bool CheckCalleeConversionNeed(ir::Expression *callee)
 {
     return !(!callee->IsMemberExpression() ||
-        callee->AsMemberExpression()->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS ||
-        !callee->AsMemberExpression()->Property()->IsIdentifier());
+             callee->AsMemberExpression()->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS ||
+             !callee->AsMemberExpression()->Property()->IsIdentifier());
 }
 
 static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExpression *call)
