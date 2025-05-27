@@ -31,8 +31,8 @@ config("libes2panda_public_config") {
   ]
 }
 
-action("check_api_consistency") {
-  script = "./scripts/check_api_consistency.py" 
+action("check_build_system_consistency") {
+  script = "./scripts/check_build_system_consistency.py" 
 }
 
 libes2panda_sources = [
