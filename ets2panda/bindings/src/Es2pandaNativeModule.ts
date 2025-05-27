@@ -600,7 +600,15 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
-  _getSafeDeleteInfo(context: KNativePointer, position: KInt, path: String): boolean {
+  _getSafeDeleteInfo(context: KNativePointer, declInfo: KNativePointer): boolean {
+    throw new Error('Not implemented');
+  }
+
+  _isTouchingNodeLibraryDefinedOrTypeParam(context: KNativePointer, position: KInt, path: String): boolean {
+    throw new Error('Not implemented');
+  }
+
+  _nodeIsEligibleForSafeDelete(context: KNativePointer, position: KInt): boolean {
     throw new Error('Not implemented');
   }
 

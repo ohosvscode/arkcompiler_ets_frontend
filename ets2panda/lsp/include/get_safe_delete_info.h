@@ -14,9 +14,13 @@
  */
 #ifndef GET_SAFE_DELETE_INFO_H
 #define GET_SAFE_DELETE_INFO_H
+#include "api.h"
 #include "public/es2panda_lib.h"
+#include "ir/astNode.h"
 namespace ark::es2panda::lsp {
 // This function judge whether indicated part can be deleted.
-bool GetSafeDeleteInfoImpl(es2panda_Context *context, size_t position, const std::string &path);
+bool GetSafeDeleteInfoImpl(es2panda_Context *context, DeclInfo *declInfo);
+bool IsTouchingNodeLibraryDefinedOrTypeParamImpl(es2panda_Context *context, size_t position, const std::string &path);
+bool NodeIsEligibleForSafeDeleteImpl(es2panda_Context *context, size_t position);
 }  // namespace ark::es2panda::lsp
 #endif

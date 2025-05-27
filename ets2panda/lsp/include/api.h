@@ -486,7 +486,9 @@ typedef struct LSPAPI {
     std::vector<ark::es2panda::lsp::ClassHierarchyItemInfo> (*getClassHierarchiesImpl)(es2panda_Context *context,
                                                                                        const std::string &fileName,
                                                                                        size_t pos);
-    bool (*getSafeDeleteInfo)(es2panda_Context *context, size_t position, const char *path);
+    bool (*getSafeDeleteInfo)(es2panda_Context *context, DeclInfo *declInfo);
+    bool (*isTouchingNodeLibraryDefinedOrTypeParam)(es2panda_Context *context, size_t position, const char *path);
+    bool (*nodeIsEligibleForSafeDelete)(es2panda_Context *context, size_t position);
     References (*getReferencesAtPosition)(es2panda_Context *context, DeclInfo *declInfo);
     es2panda_AstNode *(*getPrecedingToken)(es2panda_Context *context, const size_t pos);
     std::string (*getCurrentTokenValue)(es2panda_Context *context, size_t position);

@@ -21,6 +21,7 @@
 #include "internal_api.h"
 #include "public/public.h"
 #include "references.h"
+#include "rename.h"
 
 namespace ark::es2panda::lsp {
 bool NodeIsEligibleForSafeDelete(ir::AstNode *astNode)
@@ -38,19 +39,6 @@ bool NodeIsEligibleForSafeDelete(ir::AstNode *astNode)
     }
 }
 
-DeclInfo GetDeclInfoCur(es2panda_Context *context, size_t position)
-{
-    DeclInfo result;
-    if (context == nullptr) {
-        return result;
-    }
-    auto astNode = GetTouchingToken(context, position, false);
-    auto declInfo = GetDeclInfoImpl(astNode);
-    result.fileName = std::get<0>(declInfo);
-    result.fileText = std::get<1>(declInfo);
-    return result;
-}
-
 // This function judge whether type is standard library file defined type.
 bool IsLibrayFile(ir::AstNode *node, const std::string &path)
 {
@@ -59,39 +47,100 @@ bool IsLibrayFile(ir::AstNode *node, const std::string &path)
     if (fileName.empty()) {
         return false;
     }
-    if (fileName.find("ets1.2") != std::string::npos) {
+    if ((fileName.find("ets1.2") != std::string::npos && !path.empty()) ||
+        (fileName.find("ets") != std::string::npos && !path.empty())) {
         return fileName.find(path) != std::string::npos;
     }
-    return true;
+    return false;
 }
 
-bool IsAllowToDeleteDeclaration(ir::AstNode *node, const std::string &path)
+bool GetTargetClassDeclaration(const ir::AstNode *node)
 {
-    return (node->IsETSModule() && node->AsETSModule()->IsNamespace()) || node->IsTSTypeParameterDeclaration() ||
+    auto tmp = node;
+    while (tmp != nullptr) {
+        if (tmp->IsClassDeclaration()) {
+            auto classDefinition = tmp->AsClassDeclaration()->Definition();
+            if (classDefinition != nullptr) {
+                return true;
+            }
+        } else if (tmp->IsETSStructDeclaration()) {
+            return true;
+        } else if (tmp->Type() == ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION) {
+            return true;
+        }
+
+        tmp = tmp->Parent();
+    }
+    return false;
+}
+
+bool IsImportExportDeletable(ir::AstNode *node)
+{
+    auto tmp = node;
+    while (tmp != nullptr) {
+        if (tmp->Type() == ir::AstNodeType::IMPORT_NAMESPACE_SPECIFIER) {
+            return true;
+        }
+        if (tmp->Type() == ir::AstNodeType::REEXPORT_STATEMENT) {
+            return true;
+        }
+        tmp = tmp->Parent();
+    }
+    return false;
+}
+
+bool IsVariableDeclaration(ir::AstNode *node)
+{
+    auto tmp = node;
+    while (tmp != nullptr) {
+        if (tmp->Type() == ir::AstNodeType::VARIABLE_DECLARATION) {
+            return true;
+        }
+        tmp = tmp->Parent();
+    }
+    return false;
+}
+
+bool IsScriptFunction(ir::AstNode *node)
+{
+    auto tmp = node;
+    while (tmp != nullptr) {
+        if (tmp->Type() == ir::AstNodeType::SCRIPT_FUNCTION) {
+            return true;
+        }
+        tmp = tmp->Parent();
+    }
+    return false;
+}
+
+bool IsAllowToDeleteDeclaration(ir::AstNode *node)
+{
+    return (node->IsETSModule() && node->AsETSModule()->IsNamespace()) ||
            (node->Type() == ir::AstNodeType::IDENTIFIER && node->Parent()->IsTSModuleDeclaration()) ||
-           IsLibrayFile(node, path) || node->IsArrowFunctionExpression() || node->IsETSStringLiteralType();
+           node->IsArrowFunctionExpression() ||
+           (node->IsETSStringLiteralType() && TryGetImportFromModuleSpecifier(node) != nullptr) ||
+           GetTargetClassDeclaration(node) || IsImportExportDeletable(node) || IsVariableDeclaration(node) ||
+           IsScriptFunction(node);
 }
 
-bool GetSafeDeleteInfoForNode(es2panda_Context *context, size_t position, const std::string &path)
+bool GetSafeDeleteInfoImpl(es2panda_Context *context, DeclInfo *declInfo)
 {
-    auto declInfoData = GetDeclInfoCur(context, position);
-    DeclInfoType declInfo = {declInfoData.fileName, declInfoData.fileText};
+    DeclInfoType declInfoData = {declInfo->fileName, declInfo->fileText};
     std::vector<ir::AstNode *> nodes;
-
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(context);
     if (ctx->parserProgram == nullptr || ctx->parserProgram->Ast() == nullptr) {
         return false;
     }
     auto astNode = reinterpret_cast<ir::AstNode *>(ctx->parserProgram->Ast());
-    astNode->IterateRecursively([declInfo, &nodes](ir::AstNode *child) {
+    astNode->IterateRecursively([declInfoData, &nodes](ir::AstNode *child) {
         auto info = GetDeclInfoImpl(child);
-        if (info == declInfo) {
+        if (info == declInfoData) {
             nodes.push_back(child);
         }
     });
     std::vector<ir::AstNode *> filterNodes;
-    std::for_each(nodes.begin(), nodes.end(), [&filterNodes, path](ir::AstNode *node) {
-        if (IsAllowToDeleteDeclaration(node, path)) {
+    std::for_each(nodes.begin(), nodes.end(), [&filterNodes](ir::AstNode *node) {
+        if (IsAllowToDeleteDeclaration(node)) {
             filterNodes.push_back(node);
         }
     });
@@ -99,12 +148,27 @@ bool GetSafeDeleteInfoForNode(es2panda_Context *context, size_t position, const 
     return !filterNodes.empty();
 }
 
-bool GetSafeDeleteInfoImpl(es2panda_Context *context, size_t position, const std::string &path)
+bool NodeIsEligibleForSafeDeleteImpl(es2panda_Context *context, size_t position)
 {
     auto astNode = GetTouchingToken(context, position, false);
-    if (NodeIsEligibleForSafeDelete(astNode)) {
-        return GetSafeDeleteInfoForNode(context, position, path);
+    return NodeIsEligibleForSafeDelete(astNode);
+}
+
+bool IsTypeParameterDeclaration(ir::AstNode *node)
+{
+    auto tmp = node;
+    while (tmp != nullptr) {
+        if (tmp->IsTSTypeParameterDeclaration()) {
+            return true;
+        }
+        tmp = tmp->Parent();
     }
     return false;
+}
+
+bool IsTouchingNodeLibraryDefinedOrTypeParamImpl(es2panda_Context *context, size_t position, const std::string &path)
+{
+    auto astNode = GetTouchingToken(context, position, false);
+    return IsLibrayFile(astNode, path) || IsTypeParameterDeclaration(astNode);
 }
 }  // namespace ark::es2panda::lsp

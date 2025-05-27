@@ -948,13 +948,29 @@ KNativePointer impl_getLocationFromList(KNativePointer listPtr)
 }
 TS_INTEROP_1(getLocationFromList, KNativePointer, KNativePointer)
 
-KBoolean impl_getSafeDeleteInfo(KNativePointer context, KInt position, KStringPtr &path)
+KBoolean impl_getSafeDeleteInfo(KNativePointer context, KNativePointer declInfo)
 {
     LSPAPI const *ctx = GetImpl();
     return static_cast<KBoolean>(
-        ctx->getSafeDeleteInfo(reinterpret_cast<es2panda_Context *>(context), position, GetStringCopy(path)));
+        ctx->getSafeDeleteInfo(reinterpret_cast<es2panda_Context *>(context), reinterpret_cast<DeclInfo *>(declInfo)));
 }
-TS_INTEROP_3(getSafeDeleteInfo, KBoolean, KNativePointer, KInt, KStringPtr)
+TS_INTEROP_2(getSafeDeleteInfo, KBoolean, KNativePointer, KNativePointer)
+
+KBoolean impl_isTouchingNodeLibraryDefinedOrTypeParam(KNativePointer context, KInt position, KStringPtr &path)
+{
+    LSPAPI const *ctx = GetImpl();
+    return static_cast<KBoolean>(ctx->isTouchingNodeLibraryDefinedOrTypeParam(
+        reinterpret_cast<es2panda_Context *>(context), position, GetStringCopy(path)));
+}
+TS_INTEROP_3(isTouchingNodeLibraryDefinedOrTypeParam, KBoolean, KNativePointer, KInt, KStringPtr)
+
+KBoolean impl_nodeIsEligibleForSafeDelete(KNativePointer context, KInt position)
+{
+    LSPAPI const *ctx = GetImpl();
+    return static_cast<KBoolean>(
+        ctx->nodeIsEligibleForSafeDelete(reinterpret_cast<es2panda_Context *>(context), position));
+}
+TS_INTEROP_2(nodeIsEligibleForSafeDelete, KBoolean, KNativePointer, KInt)
 
 KNativePointer impl_toLineColumnOffset(KNativePointer context, KInt position)
 {
