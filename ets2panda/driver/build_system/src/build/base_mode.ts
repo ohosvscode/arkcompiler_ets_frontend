@@ -173,7 +173,8 @@ export abstract class BaseMode {
       arkts.generateTsDeclarationsFromContext(
         declEtsOutputPath,
         etsOutputPath,
-        false
+        false,
+        path.join(moduleInfo.declgenV1OutPath as string, moduleInfo.packageName, "static.Record.d.ts")
       ); // Generate 1.0 declaration files & 1.0 glue code
       this.logger.printInfo('declaration files generated');
     } catch (error) {

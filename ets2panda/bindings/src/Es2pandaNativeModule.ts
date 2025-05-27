@@ -65,7 +65,8 @@ export class Es2pandaNativeModule {
     config: KPtr,
     outputDeclEts: String,
     outputEts: String,
-    exportAll: KBoolean
+    exportAll: KBoolean,
+    recordFilePath: String
   ): KPtr {
     throw new Error('Not implemented');
   }

@@ -30,6 +30,7 @@ struct DeclgenOptions {
     bool isIsolatedDeclgen = false;
     std::string outputDeclEts;
     std::string outputEts;
+    std::string recordFilePath;
 };
 
 // Consume program after checker stage and generate out_path typescript file with declarations
@@ -61,6 +62,7 @@ public:
     }
 
     bool Generate();
+    void GenOtherDeclarations(const std::string &outputDeclEts, const std::string &recordFilePath);
     void GenImportDeclarations();
 
     std::string GetDtsOutput() const
