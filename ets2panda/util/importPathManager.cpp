@@ -95,6 +95,7 @@ ImportPathManager::ImportMetadata ImportPathManager::GatherImportMetadata(parser
 
     if (globalProgram_->AbsoluteName() != resolvedImportPath) {
         AddToParseList(importData);
+        program->DirectExternalSourcePaths().insert(importData.resolvedSource);
     }
 
     return importData;

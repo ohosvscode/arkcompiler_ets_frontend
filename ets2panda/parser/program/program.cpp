@@ -51,6 +51,22 @@ void Program::DumpSilent() const
     ES2PANDA_ASSERT(!dumper.Str().empty());
 }
 
+Program::DirectExternalSource &Program::NonTrivalDirectExternalSources()
+{
+    if (directExternalSources_.empty()) {
+        for (const auto &[name, extProgs] : externalSources_) {
+            if (directExternalSourcePaths_.find(name) == directExternalSourcePaths_.end()) {
+                continue;
+            }
+            directExternalSources_.try_emplace(name, Allocator()->Adapter());
+            for (auto *prog : extProgs) {
+                directExternalSources_.at(name).emplace_back(prog);
+            }
+        }
+    }
+    return directExternalSources_;
+}
+
 varbinder::ClassScope *Program::GlobalClassScope()
 {
     ES2PANDA_ASSERT(globalClass_ != nullptr);
