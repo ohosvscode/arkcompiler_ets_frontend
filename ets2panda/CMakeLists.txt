@@ -189,7 +189,7 @@ panda_gen(
 
 find_package(Python3 REQUIRED)
 execute_process(
-    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_api_consistency.py
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_build_system_consistency.py
     RESULT_VARIABLE result
     OUTPUT_VARIABLE output
 )
