@@ -31,6 +31,10 @@ config("libes2panda_public_config") {
   ]
 }
 
+action("check_api_consistency") {
+  script = "./scripts/check_api_consistency.py" 
+}
+
 libes2panda_sources = [
   "ast_verifier/ASTVerifier.cpp",
   "ast_verifier/helpers.cpp",
@@ -490,6 +494,7 @@ libes2panda_sources = [
   "util/path.cpp",
   "util/plugin.cpp",
   "util/ustring.cpp",
+  "test/utils/panda_executable_path_getter.cpp",
   "varbinder/ASBinder.cpp",
   "varbinder/ETSBinder.cpp",
   "varbinder/JSBinder.cpp",
@@ -770,6 +775,8 @@ HEADERS_TO_BE_PARSED = [
   "es2panda.h",
   "ast_verifier/ASTVerifier.h",
   "util/importPathManager.h",
+  "util/path.h",
+  "util/arktsconfig.h"
 ]
 
 ES2PANDA_API_GENERATED = [
@@ -1037,6 +1044,8 @@ ES2PANDA_API_GENERATED = [
   "$LIBGEN_DIR/gen/headers/parser/program/program.yaml",
   "$LIBGEN_DIR/gen/headers/ast_verifier/ASTVerifier.yaml",
   "$LIBGEN_DIR/gen/headers/util/importPathManager.yaml",
+  "$LIBGEN_DIR/gen/headers/util/path.yaml",
+  "$LIBGEN_DIR/gen/headers/util/arktsconfig.yaml"
 ]
 
 ES2PANDA_API = [
