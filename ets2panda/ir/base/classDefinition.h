@@ -57,6 +57,7 @@ enum class ClassDefinitionModifiers : uint32_t {
     STRING_ENUM_TRANSFORMED = 1U << 14U,
     INT_ENUM_TRANSFORMED = 1U << 15U,
     FROM_STRUCT = 1U << 16U,
+    LAMBDA = 1U << 17U,
     DECLARATION_ID_REQUIRED = DECLARATION | ID_REQUIRED,
     ETS_MODULE = NAMESPACE_TRANSFORMED | GLOBAL
 };
@@ -338,6 +339,14 @@ public:
         ctor_ = ctor;
     }
 
+    [[nodiscard]] MethodDefinition *CalleeMethod() noexcept {
+        return calleeMethod_;
+    }
+
+    void SetCalleeMethod(MethodDefinition *calleeMethod) {
+        calleeMethod_ = calleeMethod;
+    }
+
     [[nodiscard]] ArenaVector<ir::TSClassImplements *> &Implements() noexcept
     {
         return implements_;
@@ -509,6 +518,7 @@ private:
     TSTypeParameterInstantiation *superTypeParams_ {};
     ArenaVector<TSClassImplements *> implements_;
     MethodDefinition *ctor_ {};
+    MethodDefinition *calleeMethod_ {};
     Expression *superClass_ {};
     ArenaVector<AstNode *> body_;
     ClassDefinitionModifiers modifiers_;

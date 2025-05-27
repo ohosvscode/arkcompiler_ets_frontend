@@ -112,6 +112,16 @@ public:
         isDefault_ = isDefault;
     }
 
+    [[nodiscard]] ir::ClassDeclaration *LambdaClass() const noexcept
+    {
+        return lambdaClass_;
+    }
+
+    void SetLambdaClass(ir::ClassDeclaration *lambdaClass)
+    {
+        lambdaClass_ = lambdaClass;
+    }
+
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
     {
         return overloads_;
@@ -215,6 +225,7 @@ private:
 
     friend class SizeOfNodeTest;
     bool isDefault_ = false;
+    ir::ClassDeclaration *lambdaClass_ {};
     MethodDefinitionKind kind_;
     // Overloads are stored like in an 1:N fashion.
     // The very firstly processed method becomes the base(1) and the others tied into it as overloads(N).
