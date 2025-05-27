@@ -25,6 +25,13 @@ namespace ark::es2panda::compiler {
 // such that one is virtual and takes no arguments, the other one has the same name, is static and takes
 // an object of the containing type as parameter.
 
+static bool CheckCalleeConversionNeed(ir::Expression *callee)
+{
+    return !(!callee->IsMemberExpression() ||
+        callee->AsMemberExpression()->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS ||
+        !callee->AsMemberExpression()->Property()->IsIdentifier());
+}
+
 static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExpression *call)
 {
     if (!call->Arguments().empty()) {
@@ -32,9 +39,7 @@ static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExp
     }
 
     auto *callee = call->Callee();
-    if (!callee->IsMemberExpression() ||
-        callee->AsMemberExpression()->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS ||
-        !callee->AsMemberExpression()->Property()->IsIdentifier()) {
+    if (!CheckCalleeConversionNeed(callee)) {
         return call;
     }
 
