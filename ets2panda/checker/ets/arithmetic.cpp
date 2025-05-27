@@ -120,6 +120,12 @@ static Type *TryConvertToPrimitiveType(ETSChecker *checker, Type *type)
     }
 
     if (type->IsETSIntEnumType()) {
+        // Pull out the type argument to BaseEnum
+        if (type->AsETSObjectType()->SuperType() != nullptr &&
+            type->AsETSObjectType()->SuperType()->TypeArguments().size() > 0) {
+            auto *baseEnumArg = type->AsETSObjectType()->SuperType()->TypeArguments()[0];
+            return checker->MaybeUnboxInRelation(baseEnumArg);
+        }
         return checker->GlobalIntType();
     }
 
@@ -186,6 +192,7 @@ static Type *BinaryGetPromotedType(ETSChecker *checker, Type *left, Type *right,
     if (checker->CheckIfNumeric(typeR)) {
         return typeR;
     }
+
     return typeL;
 }
 
@@ -246,6 +253,40 @@ void ETSChecker::SetGenerateValueOfFlags(std::tuple<checker::Type *, checker::Ty
     }
 }
 
+static bool TypeIsAppropriateForArithmetic(const checker::Type *type, ETSChecker *checker)
+{
+    return type->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
+           (type->IsETSObjectType() &&
+            checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), type));
+}
+
+static checker::Type *CheckBinaryOperatorForIntEnums(ETSChecker *checker, checker::Type *const leftType,
+                                                     checker::Type *const rightType)
+{
+    if (!leftType->IsETSEnumType() && !rightType->IsETSEnumType()) {
+        return nullptr;
+    }
+    if (TypeIsAppropriateForArithmetic(leftType, checker) && TypeIsAppropriateForArithmetic(rightType, checker)) {
+        Type *leftNumeric;
+        if (leftType->IsETSIntEnumType()) {
+            leftNumeric = checker->MaybeBoxInRelation(TryConvertToPrimitiveType(checker, leftType));
+        } else {
+            leftNumeric = leftType;
+        }
+
+        Type *rightNumeric;
+        if (rightType->IsETSIntEnumType()) {
+            rightNumeric = checker->MaybeBoxInRelation(TryConvertToPrimitiveType(checker, rightType));
+        } else {
+            rightNumeric = rightType;
+        }
+
+        return EffectiveTypeOfNumericOp(checker, leftNumeric, rightNumeric);
+    }
+
+    return nullptr;
+}
+
 checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
     std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
     std::tuple<checker::Type *, checker::Type *, Type *, Type *> types)
@@ -266,7 +307,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
     }
 
     if (promotedType == nullptr || !CheckIfNumeric(leftType) || !CheckIfNumeric(rightType)) {
-        auto type = CheckBinaryOperatorForIntEnums(leftType, rightType);
+        auto type = CheckBinaryOperatorForIntEnums(this, leftType, rightType);
         if (type != nullptr) {
             return type;
         }
@@ -275,37 +316,6 @@ checker::Type *ETSChecker::CheckBinaryOperatorMulDivMod(
     }
 
     return promotedType;
-}
-
-static bool TypeIsAppropriateForArithmetic(const checker::Type *type, ETSChecker *checker)
-{
-    return type->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC) ||
-           (type->IsETSObjectType() &&
-            checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), type));
-}
-
-checker::Type *ETSChecker::CheckBinaryOperatorForIntEnums(const checker::Type *const leftType,
-                                                          const checker::Type *const rightType)
-{
-    if (!leftType->IsETSEnumType() && !rightType->IsETSEnumType()) {
-        return nullptr;
-    }
-    if (TypeIsAppropriateForArithmetic(leftType, this) && TypeIsAppropriateForArithmetic(rightType, this)) {
-        if (leftType->IsETSIntEnumType() && rightType->IsETSIntEnumType()) {
-            return GlobalIntBuiltinType();
-        }
-        if (leftType->IsFloatType() || rightType->IsFloatType()) {
-            return GlobalFloatBuiltinType();
-        }
-        if (leftType->IsDoubleType() || rightType->IsDoubleType()) {
-            return GlobalDoubleBuiltinType();
-        }
-        if (leftType->IsLongType() || rightType->IsLongType()) {
-            return GlobalLongBuiltinType();
-        }
-        return GlobalIntBuiltinType();
-    }
-    return nullptr;
 }
 
 checker::Type *ETSChecker::CheckBinaryBitwiseOperatorForIntEnums(const checker::Type *const leftType,
@@ -332,15 +342,15 @@ checker::Type *ETSChecker::CheckBinaryBitwiseOperatorForIntEnums(const checker::
     return nullptr;
 }
 
-checker::Type *ETSChecker::CheckBinaryOperatorPlusForEnums(const checker::Type *const leftType,
-                                                           const checker::Type *const rightType)
+static checker::Type *CheckBinaryOperatorPlusForEnums(ETSChecker *checker, checker::Type *const leftType,
+                                                      checker::Type *const rightType)
 {
-    if (auto numericType = CheckBinaryOperatorForIntEnums(leftType, rightType); numericType != nullptr) {
+    if (auto numericType = CheckBinaryOperatorForIntEnums(checker, leftType, rightType); numericType != nullptr) {
         return numericType;
     }
     if ((leftType->IsETSStringEnumType() && (rightType->IsETSStringType() || rightType->IsETSStringEnumType())) ||
         (rightType->IsETSStringEnumType() && (leftType->IsETSStringType() || leftType->IsETSStringEnumType()))) {
-        return GlobalETSStringLiteralType();
+        return checker->GlobalETSStringLiteralType();
     }
     return nullptr;
 }
@@ -374,7 +384,7 @@ checker::Type *ETSChecker::CheckBinaryOperatorPlus(
     }
     auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
     if (promotedType == nullptr || !CheckIfNumeric(rightType) || !CheckIfNumeric(leftType)) {
-        auto type = CheckBinaryOperatorPlusForEnums(leftType, rightType);
+        auto type = CheckBinaryOperatorPlusForEnums(this, leftType, rightType);
         if (type != nullptr) {
             return type;
         }
