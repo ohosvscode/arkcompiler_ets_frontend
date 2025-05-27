@@ -187,6 +187,16 @@ panda_gen(
     DESTINATION ${GENERATED_DIR}
 )
 
+find_package(Python3 REQUIRED)
+execute_process(
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_build_system_consistency.py
+    RESULT_VARIABLE result
+    OUTPUT_VARIABLE output
+)
+if(NOT result EQUAL 0)
+    message(FATAL_ERROR "Python script execution failed: ${output}")
+endif()
+
 set(ES2PANDA_LIB_SRC
   ast_verifier/ASTVerifier.cpp
   ast_verifier/helpers.cpp
@@ -643,6 +653,7 @@ set(ES2PANDA_LIB_SRC
   util/helpers.cpp
   util/importPathManager.cpp
   util/path.cpp
+  util/plugin.cpp
   util/ustring.cpp
   test/utils/panda_executable_path_getter.cpp
   evaluate/debugInfoDeserialization/debugInfoDeserializer.cpp
@@ -728,6 +739,7 @@ if(PANDA_TARGET_LINUX OR PANDA_TARGET_WINDOWS)
   set(ES2PANDA_NAPI_LIB_DIR "bindings")
   add_subdirectory(${ES2PANDA_NAPI_LIB_DIR})
 endif()
+
 
 if(PANDA_WITH_TESTS)
   add_subdirectory(test)
