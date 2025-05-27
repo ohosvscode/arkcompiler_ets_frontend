@@ -722,7 +722,7 @@ static ArenaVector<std::pair<Type *, ir::Expression *>> GetElementTypes(ETSCheck
             continue;
         }
 
-        if (exprPreferredType->IsETSTupleType()) {
+        if (exprTupleType != nullptr && exprPreferredType->IsETSTupleType()) {
             if (idx >= exprTupleType->GetTupleSize() ||
                 !ValidArrayExprSizeForTupleSize(checker, exprTupleType->GetTypeAtIndex(idx), element)) {
                 elementTypes.emplace_back(element->SetTsType(checker->GlobalTypeError()), element);
