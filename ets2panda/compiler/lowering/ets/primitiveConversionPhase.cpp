@@ -25,7 +25,7 @@ namespace ark::es2panda::compiler {
 // such that one is virtual and takes no arguments, the other one has the same name, is static and takes
 // an object of the containing type as parameter.
 
-static ir::Expression *ConvertCallIfNeeded(checker::ETSChecker *checker, ir::CallExpression *call)
+static ir::Expression *ConvertCallIfNeeded(public_lib::Context *ctx, ir::CallExpression *call)
 {
     if (!call->Arguments().empty()) {
         return call;
@@ -55,6 +55,8 @@ static ir::Expression *ConvertCallIfNeeded(checker::ETSChecker *checker, ir::Cal
     if (staticMethodVar == nullptr) {
         return call;
     }
+
+    auto *checker = ctx->checker->AsETSChecker();
     auto *staticSig = staticMethodVar->TsType()->AsETSFunctionType()->CallSignatures()[0];
     if (staticSig->Params().size() != 1 ||
         !checker->Relation()->IsIdenticalTo(staticSig->Params()[0]->TsType(), calleeObjType) ||
@@ -66,7 +68,7 @@ static ir::Expression *ConvertCallIfNeeded(checker::ETSChecker *checker, ir::Cal
        except that when the call is `x.toX()`, we can just return `x`.
     */
 
-    auto *allocator = checker->Allocator();
+    auto *allocator = ctx->Allocator();
 
     if (checker->Relation()->IsIdenticalTo(calleeObjType, call->TsType())) {
         calleeObj->SetParent(call->Parent());
@@ -98,7 +100,7 @@ bool PrimitiveConversionPhase::PerformForModule(public_lib::Context *ctx, parser
         // clang-format off
         [&](ir::AstNode *ast) -> ir::AstNode* {
             if (ast->IsCallExpression()) {
-                return ConvertCallIfNeeded(ctx->checker->AsETSChecker(), ast->AsCallExpression());
+                return ConvertCallIfNeeded(ctx, ast->AsCallExpression());
             }
             return ast;
         },

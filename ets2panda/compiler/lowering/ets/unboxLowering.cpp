@@ -28,8 +28,12 @@ namespace ark::es2panda::compiler {
 namespace {
 struct UnboxContext {
     // NOLINTNEXTLINE(misc-non-private-member-variables-in-classes,readability-identifier-naming)
-    explicit UnboxContext(parser::ETSParser *_parser, varbinder::ETSBinder *_varbinder, checker::ETSChecker *_checker)
-        : parser(_parser), varbinder(_varbinder), checker(_checker), handled(_checker->Allocator()->Adapter())
+    explicit UnboxContext(public_lib::Context *ctx)
+        : parser(ctx->parser->AsETSParser()),
+          varbinder(ctx->checker->VarBinder()->AsETSBinder()),
+          checker(ctx->checker->AsETSChecker()),
+          allocator(ctx->Allocator()),
+          handled(ctx->Allocator()->Adapter())
     {
     }
 
@@ -37,6 +41,7 @@ struct UnboxContext {
     parser::ETSParser *parser;
     varbinder::ETSBinder *varbinder;
     checker::ETSChecker *checker;
+    ArenaAllocator *allocator;
     ArenaSet<ir::AstNode *> handled;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
@@ -114,7 +119,7 @@ static checker::Type *MaybeRecursivelyUnboxType(UnboxContext *uctx, checker::Typ
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 static checker::Type *MaybeRecursivelyUnboxReferenceType(UnboxContext *uctx, checker::Type *t)
 {
-    auto *allocator = uctx->checker->Allocator();
+    auto *allocator = uctx->allocator;
     bool anyChange = false;
     static std::uint64_t typeId = 0U;
 
@@ -211,8 +216,8 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
                 if (typeNodeType == nullptr || typeNodeType->IsETSDynamicType()) {
                     return child;
                 }
-                auto r = uctx->checker->Allocator()->New<ir::OpaqueTypeNode>(NormalizeType(uctx, typeNodeType),
-                                                                             uctx->checker->Allocator());
+                auto r = uctx->allocator->New<ir::OpaqueTypeNode>(NormalizeType(uctx, typeNodeType),
+                                                                             uctx->allocator);
                 r->SetRange(child->Range());
                 r->SetParent(child->Parent());
                 return r;
@@ -253,7 +258,7 @@ static void HandleScriptFunctionHeader(UnboxContext *uctx, ir::ScriptFunction *f
 
     // Special case for enum boxing function -- this should still return a boxed value
     if (func->Parent()->Parent()->IsMethodDefinition() &&
-        func->Parent()->Parent()->AsMethodDefinition()->Id()->Name() == "boxedfromInt") {
+        func->Parent()->Parent()->AsMethodDefinition()->Id()->Name() == "boxedFromInt") {
         return;
     }
 
@@ -343,7 +348,7 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
     auto *unboxedType = MaybeRecursivelyUnboxType(uctx, boxedType);
     auto *parent = expr->Parent();
 
-    auto *allocator = uctx->checker->Allocator();
+    auto *allocator = uctx->allocator;
 
     // Avoid unboxing application right on top of boxing.
     if (expr->IsETSNewClassInstanceExpression() &&
@@ -382,18 +387,19 @@ static ir::Expression *InsertUnboxing(UnboxContext *uctx, ir::Expression *expr)
 static ir::Expression *CreateToIntrinsicCallExpression(UnboxContext *uctx, checker::Type *toType,
                                                        checker::Type *exprType, ir::Expression *expr)
 {
+    auto *allocator = uctx->allocator;
+
     auto *parent = expr->Parent();
     auto *boxedToType = uctx->checker->MaybeBoxType(toType)->AsETSObjectType();
     auto *boxedExprType = uctx->checker->MaybeBoxType(exprType)->AsETSObjectType();
-    auto args = ArenaVector<ir::Expression *>(uctx->checker->Allocator()->Adapter());
-    std::stringstream ss;
-    auto *allocator = uctx->checker->Allocator();
-    ss << "to" << boxedToType->ToStringAsSrc();
-    auto name = std::string_view(*allocator->New<std::string>(ss.str()));
+    auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
+    auto name = util::UString("to" + boxedToType->ToStringAsSrc(), allocator).View();
+
     auto *memberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
         allocator, allocator->New<ir::OpaqueTypeNode>(boxedExprType, allocator),
         allocator->New<ir::Identifier>(name, allocator), ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     args.push_back(expr);
+
     auto *call =
         util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, memberExpr, std::move(args), nullptr, false);
     call->SetParent(parent);
@@ -435,14 +441,14 @@ static ir::Expression *InsertBoxing(UnboxContext *uctx, ir::Expression *expr)
         return ret;
     }
 
-    auto *allocator = uctx->checker->Allocator();
+    auto *allocator = uctx->allocator;
 
     auto args = ArenaVector<ir::Expression *>(allocator->Adapter());
 
     if (unboxedType->IsETSIntEnumType() || unboxedType->IsETSStringEnumType()) {
         auto *memberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
             allocator, allocator->New<ir::OpaqueTypeNode>(boxedType, allocator),
-            allocator->New<ir::Identifier>("boxedfromInt", allocator), ir::MemberExpressionKind::PROPERTY_ACCESS, false,
+            allocator->New<ir::Identifier>("boxedFromInt", allocator), ir::MemberExpressionKind::PROPERTY_ACCESS, false,
             false);
         auto *asExpr = CreateToIntrinsicCallExpression(uctx, uctx->checker->GlobalIntType(), unboxedType, expr);
         args.push_back(asExpr);
@@ -575,7 +581,7 @@ static ir::Expression *InsertPrimitiveConversionIfNeeded(UnboxContext *uctx, ir:
 // CC-OFFNXT(huge_cyclomatic_complexity, huge_cca_cyclomatic_complexity[C++], G.FUN.01-CPP) solid logic
 static ir::Expression *PerformLiteralConversion(UnboxContext *uctx, lexer::Number const &n, checker::Type *expectedType)
 {
-    auto *allocator = uctx->checker->Allocator();
+    auto *allocator = uctx->allocator;
     bool isInt = false;
     int64_t longValue = 0;
     double doubleValue = 0.0;
@@ -666,7 +672,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
     }
     if (actualType->IsETSDynamicType()) {
         auto *parent = expr->Parent();
-        auto *allocator = uctx->checker->Allocator();
+        auto *allocator = uctx->allocator;
         auto *res = util::NodeAllocator::ForceSetParent<ir::TSAsExpression>(
             allocator, expr, allocator->New<ir::OpaqueTypeNode>(expectedType, allocator), false);
         res->SetParent(parent);
@@ -675,7 +681,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
         return res;
     }
 
-    if (actualType->IsETSPrimitiveType() && uctx->checker->IsReferenceType(expectedType)) {
+    if (actualType->IsETSPrimitiveType() && checker::ETSChecker::IsReferenceType(expectedType)) {
         expr = InsertPrimitiveConversionIfNeeded(uctx, expr, expectedType);
         ES2PANDA_ASSERT(
             uctx->checker->Relation()->IsSupertypeOf(expectedType, uctx->checker->MaybeBoxType(expr->TsType())) ||
@@ -688,7 +694,7 @@ static ir::Expression *AdjustType(UnboxContext *uctx, ir::Expression *expr, chec
         expectedType->IsETSPrimitiveType()) {
         return InsertConversionBetweenPrimitivesIfNeeded(uctx, InsertUnboxing(uctx, expr), expectedType);
     }
-    if (TypeIsBoxedPrimitive(actualType) && uctx->checker->IsReferenceType(expectedType) &&
+    if (TypeIsBoxedPrimitive(actualType) && checker::ETSChecker::IsReferenceType(expectedType) &&
         !uctx->checker->Relation()->IsSupertypeOf(expectedType, actualType)) {
         return AdjustType(uctx, InsertUnboxing(uctx, expr), expectedType);
     }
@@ -1422,7 +1428,7 @@ void SetUpBuiltinConstructorsAndMethods(UnboxContext *uctx)
 
     for (auto tpix = (size_t)checker::GlobalTypeId::ETS_BOOLEAN; tpix < (size_t)checker::GlobalTypeId::ETS_BIG_INT;
          tpix++) {
-        setUpType(checker->GetGlobalTypesHolder()->GlobalTypes()[tpix]);
+        setUpType(checker->GetGlobalTypesHolder()->GlobalTypes().at(tpix));
     }
 }
 
@@ -1462,8 +1468,7 @@ static void VisitExternalPrograms(UnboxVisitor *visitor, parser::Program *progra
 
 bool UnboxPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    auto uctx = UnboxContext(ctx->parser->AsETSParser(), ctx->checker->VarBinder()->AsETSBinder(),
-                             ctx->checker->AsETSChecker());
+    auto uctx = UnboxContext(ctx);
 
     SetUpBuiltinConstructorsAndMethods(&uctx);
 
