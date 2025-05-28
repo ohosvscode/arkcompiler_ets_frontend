@@ -1243,3 +1243,11 @@ syntax:
 - name: ERROR_ARKTS_NO_AMBIENT_DECLS
   id: 308
   message: "Ambient module declaration is not supported!"
+
+- name: LITERAL_VALUE_IDENT
+  id: 309
+  message: "Number, string or computed value property name '{}' is not allowed, use classes to access data by property names that are identifiers"
+
+- name: HARD_KEYWORD_IDENT
+  id: 310
+  message: "Hard keyword '{}' cannot be used as identifier"
