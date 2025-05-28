@@ -580,14 +580,25 @@ public:
         lexicalVarNameAndTypes_.emplace(slot, std::pair<util::StringView, int>(name, type));
     }
 
+    void AddSendableVarNameAndType(uint32_t slot, util::StringView name, int type)
+    {
+        sendableVarNameAndTypes_.emplace(slot, std::pair<util::StringView, int>(name, type));
+    }
+
     ArenaMap<uint32_t, std::pair<util::StringView, int>> &GetLexicalVarNameAndTypes()
     {
         return lexicalVarNameAndTypes_;
     }
 
+    ArenaMap<uint32_t, std::pair<util::StringView, int>> &GetSendableVarNameAndTypes()
+    {
+        return sendableVarNameAndTypes_;
+    }
+
 protected:
     explicit VariableScope(ArenaAllocator *allocator, Scope *parent) : Scope(allocator, parent),
-                                                                       lexicalVarNameAndTypes_(allocator->Adapter()) {}
+                                                                       lexicalVarNameAndTypes_(allocator->Adapter()),
+                                                                       sendableVarNameAndTypes_(allocator->Adapter()) {}
 
     inline VariableFlags DeclFlagToVariableFlag(DeclarationFlags declFlag);
 
@@ -614,6 +625,7 @@ protected:
     uint32_t slotIndex_ {};
     uint32_t sendableSlotIndex_ {};
     ArenaMap<uint32_t, std::pair<util::StringView, int>> lexicalVarNameAndTypes_; // for debuginfo and patchFix
+    ArenaMap<uint32_t, std::pair<util::StringView, int>> sendableVarNameAndTypes_;
 };
 
 class ParamScope : public Scope {

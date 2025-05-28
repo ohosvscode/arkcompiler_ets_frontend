@@ -273,7 +273,7 @@ void PandaGen::InitializeLexEnv(const ir::AstNode *node)
     }
 
     if (topScope_->NeedSendableEnv()) {
-        NewSendableEnv(node, topScope_->SendableSlots());
+        NewSendableVarEnv(node, topScope_->SendableSlots(), topScope_);
     }
 }
 
@@ -311,6 +311,21 @@ int32_t PandaGen::AddLexicalVarNamesForDebugInfo(ArenaMap<uint32_t, std::pair<ut
     auto *buf = NewLiteralBuffer();
     buf->Add(Allocator()->New<ir::NumberLiteral>(lexicalVars.size()));
     for (auto &iter : lexicalVars) {
+        // The slot is set to UINT32_MAX when the variable is a patchvar while its value is not stored in the slot
+        // The patchvar info should not be added to the DebugInfo since its value cannot be found in slot UINT32_MAX
+        if (iter.first != UINT32_MAX) {
+            buf->Add(Allocator()->New<ir::StringLiteral>(iter.second.first));
+            buf->Add(Allocator()->New<ir::NumberLiteral>(iter.first));
+        }
+    }
+    return AddLiteralBuffer(buf);
+}
+
+int32_t PandaGen::AddSendableVarNamesForDebugInfo(ArenaMap<uint32_t, std::pair<util::StringView, int>> &sendableVars)
+{
+    auto *buf = NewLiteralBuffer();
+    buf->Add(Allocator()->New<ir::NumberLiteral>(sendableVars.size()));
+    for (auto &iter : sendableVars) {
         // The slot is set to UINT32_MAX when the variable is a patchvar while its value is not stored in the slot
         // The patchvar info should not be added to the DebugInfo since its value cannot be found in slot UINT32_MAX
         if (iter.first != UINT32_MAX) {
@@ -2046,6 +2061,17 @@ void PandaGen::NewLexicalEnv(const ir::AstNode *node, uint32_t num, binder::Vari
     NewLexEnv(node, num);
 }
 
+void PandaGen::NewSendableVarEnv(const ir::AstNode * node, uint32_t num, binder::VariableScope *scope)
+{
+    if (IsDebug()) {
+        int32_t scopeInfoIdx = AddSendableVarNamesForDebugInfo(scope->GetSendableVarNameAndTypes());
+        NewSendableEnvWithScopeInfo(node, num, scopeInfoIdx);
+        return;
+    }
+
+    NewSendableEnv(node, num);
+}
+
 void PandaGen::NewLexEnv(const ir::AstNode *node, uint32_t num)
 {
     num <= util::Helpers::MAX_INT8 ? ra_.Emit<Newlexenv>(node, num) : ra_.Emit<WideNewlexenv>(node, num);
@@ -2063,6 +2089,14 @@ void PandaGen::NewLexEnvWithScopeInfo(const ir::AstNode *node, uint32_t num, int
     util::UString litId(idxStr, allocator_);
     num <= util::Helpers::MAX_INT8 ? ra_.Emit<Newlexenvwithname>(node, num, litId.View()) :
                                      ra_.Emit<WideNewlexenvwithname>(node, num, litId.View());
+}
+
+void PandaGen::NewSendableEnvWithScopeInfo(const ir::AstNode *node, uint32_t num, int32_t scopeInfoIdx)
+{
+    std::string idxStr = std::string(context_->Binder()->Program()->RecordName()) + "_" + std::to_string(scopeInfoIdx);
+    util::UString litId(idxStr, allocator_);
+    num <= util::Helpers::MAX_INT8 ? ra_.Emit<CallruntimeNewsendableenvwithname>(node, num, litId.View()) :
+                                     ra_.Emit<CallruntimeWidenewsendableenvwithname>(node, num, litId.View());
 }
 
 uint32_t PandaGen::TryDepth() const
