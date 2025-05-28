@@ -54,7 +54,7 @@ export const printerTimeAndMemDataConfig = {
 
 export function initObfuscationConfig(projectConfig: any, arkProjectConfig: any, printObfLogger: Function): void {
   const obConfig: ObConfigResolver = new ObConfigResolver(projectConfig, printObfLogger, true);
-  let mergedObConfig: MergedConfig = obConfig.resolveObfuscationConfigs();
+  let mergedObConfig: MergedConfig = obConfig.resolveObfuscationConfigs(true);
   if (arkProjectConfig.allowEtsAnnotations) {
     mergedObConfig.options.enableEtsAnnotation = arkProjectConfig.allowEtsAnnotations;
   }

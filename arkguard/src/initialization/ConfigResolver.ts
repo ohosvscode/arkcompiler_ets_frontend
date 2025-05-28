@@ -234,8 +234,12 @@ export class ObConfigResolver {
     this.isHspCompiled = projectConfig.compileShared;
     this.isTerser = isTerser;
   }
-
-  public resolveObfuscationConfigs(): MergedConfig {
+    /**
+     * 'deferEmit' is set to true only when obfuscate is enabled,
+     * because we need to delay emit consumer config until the whitelist collection
+     * process is complete.
+     */
+  public resolveObfuscationConfigs(deferEmit: boolean = false): MergedConfig {
     let sourceObConfig = this.sourceObConfig;
     if (!sourceObConfig) {
       return new MergedConfig();
@@ -300,11 +304,10 @@ export class ObConfigResolver {
         ArkObfuscator.stopRecordStage(recordInfo);
       }
     }
-
-    // when atKeep is enabled, we can not emit here since we need to collect names marked with atKeep
-    if (!mergedConfigs.options.enableAtKeep) {
-      this.emitConsumerConfigFiles();
-    }
+    // when obfuscation is enabled, we need to emit consumerConfig files after we collection white list.
+    if (!mergedConfigs.options.disableObfuscation) {
+       this.emitConsumerConfigFiles();
+     }
     return mergedConfigs;
   }
 
@@ -944,6 +947,7 @@ export class ObConfigResolver {
       selfConsumerConfig.mergeAllRules(dependencyConfigs);
     }
     this.addKeepConsumer(selfConsumerConfig, AtKeepCollections.keepAsConsumer);
+    this.addIntentCollections(selfConsumerConfig, AtIntentCollections);
     selfConsumerConfig.sortAndDeduplicate();
     this.writeConsumerConfigFile(selfConsumerConfig, sourceObConfig.exportRulePath);
   }
@@ -953,6 +957,24 @@ export class ObConfigResolver {
       selfConsumerConfig.reservedPropertyNames.push(propertyName);
     });
     keepAsConsumer.globalNames.forEach((globalName) =>{
+      selfConsumerConfig.reservedGlobalNames.push(globalName);
+    });
+  }
+
+  private addIntentCollections(selfConsumerConfig: MergedConfig, intentCollections: KeepInfo): void {
+    intentCollections.propertyNames.forEach((propertyName) => {
+      selfConsumerConfig.reservedPropertyNames.push(propertyName);
+    });
+    intentCollections.globalNames.forEach((globalName) =>{
+      selfConsumerConfig.reservedGlobalNames.push(globalName);
+    });
+  }
+
+  private addIntentCollections(selfConsumerConfig: MergedConfig, intentCollections: KeepInfo): void {
+    intentCollections.propertyNames.forEach((propertyName) => {
+      selfConsumerConfig.reservedPropertyNames.push(propertyName);
+    });
+    intentCollections.globalNames.forEach((globalName) =>{
       selfConsumerConfig.reservedGlobalNames.push(globalName);
     });
   }
