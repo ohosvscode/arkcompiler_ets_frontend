@@ -22,6 +22,7 @@
 
 namespace ark::es2panda::compiler {
 
+static constexpr std::string_view objectLiteralSuffix = "$ObjectLiteral";
 using ReadonlyFieldHolder =
     std::tuple<util::UString, util::StringView, checker::Type *>;  // anonClassFieldName, paramName, fieldType
 
@@ -122,23 +123,25 @@ static ir::MethodDefinition *CreateAnonClassFieldGetterSetter(public_lib::Contex
 }
 
 static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> *classBody,
-                          const ArenaVector<ir::AstNode *> &ifaceBody, ir::ObjectExpression *objExpr,
-                          ArenaVector<ReadonlyFieldHolder> &readonlyFields,
+                          const ArenaVector<ir::AstNode *> &ifaceBody, ArenaVector<ReadonlyFieldHolder> &readonlyFields,
                           checker::ETSObjectType *currentType = nullptr)
 {
-    auto *checker = ctx->checker->AsETSChecker();
-
     for (auto *it : ifaceBody) {
         ES2PANDA_ASSERT(it->IsMethodDefinition());
         auto *ifaceMethod = it->AsMethodDefinition();
 
-        if (!ifaceMethod->Function()->IsGetter() && !ifaceMethod->Function()->IsSetter()) {
-            checker->LogError(diagnostic::INTERFACE_WITH_METHOD, {}, objExpr->Start());
-            objExpr->SetTsType(checker->GlobalTypeError());
-            return;
+        if (!ifaceMethod->Function()->IsGetter()) {
+            continue;
         }
 
-        if (!ifaceMethod->Function()->IsGetter()) {
+        auto iter = std::find_if(classBody->begin(), classBody->end(), [ifaceMethod](ir::AstNode *ast) -> bool {
+            if (ast->IsMethodDefinition() && ast->AsMethodDefinition()->Function()->IsGetter() &&
+                ast->AsMethodDefinition()->Id()->Name() == ifaceMethod->Id()->Name()) {
+                return true;
+            }
+            return false;
+        });
+        if (iter != classBody->end()) {
             continue;
         }
 
@@ -182,38 +185,36 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> *
 
 // CC-OFFNXT(G.FUN.01-CPP) solid logic
 static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> *classBody,
-                              ir::TSInterfaceDeclaration *ifaceNode, ir::ObjectExpression *objExpr,
-                              ArenaVector<ReadonlyFieldHolder> &readonlyFields,
+                              ir::TSInterfaceDeclaration *ifaceNode, ArenaVector<ReadonlyFieldHolder> &readonlyFields,
                               checker::ETSObjectType *interfaceType = nullptr)
 {
+    FillClassBody(ctx, classBody, ifaceNode->Body()->Body(), readonlyFields, interfaceType);
     for (auto *extendedIface : ifaceNode->TsType()->AsETSObjectType()->Interfaces()) {
-        FillAnonClassBody(ctx, classBody, extendedIface->GetDeclNode()->AsTSInterfaceDeclaration(), objExpr,
-                          readonlyFields, extendedIface);
+        FillAnonClassBody(ctx, classBody, extendedIface->GetDeclNode()->AsTSInterfaceDeclaration(), readonlyFields,
+                          extendedIface);
     }
-
-    FillClassBody(ctx, classBody, ifaceNode->Body()->Body(), objExpr, readonlyFields, interfaceType);
 }
 
-static checker::Type *GenerateAnonClassTypeFromInterface(public_lib::Context *ctx,
-                                                         ir::TSInterfaceDeclaration *ifaceNode,
-                                                         ir::ObjectExpression *objExpr)
+static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSInterfaceDeclaration *ifaceNode)
 {
     auto *checker = ctx->checker->AsETSChecker();
 
     if (ifaceNode->GetAnonClass() != nullptr) {
-        return ifaceNode->GetAnonClass()->Definition()->TsType()->AsETSObjectType();
+        return;
     }
 
-    auto classBodyBuilder = [ctx, checker, ifaceNode, objExpr](ArenaVector<ir::AstNode *> *classBody) {
+    auto classBodyBuilder = [ctx, checker, ifaceNode](ArenaVector<ir::AstNode *> *classBody) {
         if (ifaceNode->TsType() == nullptr) {
             ifaceNode->Check(checker);
         }
         ArenaVector<ReadonlyFieldHolder> readonlyFields(ctx->Allocator()->Adapter());
-        FillAnonClassBody(ctx, classBody, ifaceNode, objExpr, readonlyFields);
+        FillAnonClassBody(ctx, classBody, ifaceNode, readonlyFields);
         classBody->push_back(CreateAnonClassImplCtor(ctx, readonlyFields));
     };
 
-    auto anonClassName = GenName(ctx->Allocator());
+    auto originalName = std::string {ifaceNode->InternalName()};
+    std::replace(originalName.begin(), originalName.end(), '.', '$');
+    auto anonClassName = util::UString(originalName.append(objectLiteralSuffix), checker->Allocator());
     auto *classDecl = checker->BuildClass(anonClassName.View(), classBodyBuilder);
     auto *classDef = classDecl->Definition();
     auto *classType = classDef->TsType()->AsETSObjectType();
@@ -242,20 +243,17 @@ static checker::Type *GenerateAnonClassTypeFromInterface(public_lib::Context *ct
     checker->GetInterfacesOfClass(classType);
 
     ifaceNode->SetAnonClass(classDecl);
-    return classType;
 }
 
-static checker::Type *GenerateAnonClassTypeFromAbstractClass(public_lib::Context *ctx,
-                                                             ir::ClassDefinition *abstractClassNode,
-                                                             ir::ObjectExpression *objExpr)
+static void GenerateAnonClassTypeFromAbstractClass(public_lib::Context *ctx, ir::ClassDefinition *abstractClassNode)
 {
     auto *checker = ctx->checker->AsETSChecker();
 
     if (abstractClassNode->GetAnonClass() != nullptr) {
-        return abstractClassNode->GetAnonClass()->Definition()->TsType()->AsETSObjectType();
+        return;
     }
 
-    auto classBodyBuilder = [checker, abstractClassNode, objExpr](ArenaVector<ir::AstNode *> *classBody) {
+    auto classBodyBuilder = [checker](ArenaVector<ir::AstNode *> *classBody) {
         checker::ETSChecker::ClassInitializerBuilder initBuilder =
             [checker]([[maybe_unused]] ArenaVector<ir::Statement *> *statements,
                       [[maybe_unused]] ArenaVector<ir::Expression *> *params) {
@@ -264,16 +262,11 @@ static checker::Type *GenerateAnonClassTypeFromAbstractClass(public_lib::Context
 
         auto ctor = checker->CreateClassInstanceInitializer(initBuilder);
         classBody->push_back(ctor);
-
-        for (auto *it : abstractClassNode->Body()) {
-            if (it->IsMethodDefinition() && it->AsMethodDefinition()->IsAbstract()) {
-                checker->LogError(diagnostic::ABSTRACT_METH_IN_ABSTRACT_CLASS, {it->AsMethodDefinition()->Id()->Name()},
-                                  objExpr->Start());
-            }
-        }
     };
 
-    auto anonClassName = GenName(ctx->Allocator());
+    auto originalName = std::string {abstractClassNode->InternalName()};
+    std::replace(originalName.begin(), originalName.end(), '.', '$');
+    auto anonClassName = util::UString(originalName.append(objectLiteralSuffix), checker->Allocator());
     auto *classDecl = checker->BuildClass(anonClassName.View(), classBodyBuilder);
     auto *classDef = classDecl->Definition();
     auto *classType = classDef->TsType()->AsETSObjectType();
@@ -294,8 +287,7 @@ static checker::Type *GenerateAnonClassTypeFromAbstractClass(public_lib::Context
     }
 
     abstractClassNode->SetAnonClass(classDecl);
-    classType->SetSuperType(objExpr->TsType()->AsETSObjectType());
-    return classType;
+    classType->SetSuperType(abstractClassNode->TsType()->AsETSObjectType());
 }
 
 static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpression *objExpr)
@@ -306,11 +298,30 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
     checker::Type *resultType;
     if (targetType->AsETSObjectType()->GetDeclNode()->IsTSInterfaceDeclaration()) {
         auto *ifaceNode = targetType->AsETSObjectType()->GetDeclNode()->AsTSInterfaceDeclaration();
-        resultType = GenerateAnonClassTypeFromInterface(ctx, ifaceNode, objExpr);
+        if (ifaceNode->GetAnonClass() == nullptr) {
+            checker->LogError(diagnostic::INTERFACE_WITH_METHOD, {}, objExpr->Start());
+            objExpr->SetTsType(checker->GlobalTypeError());
+            return;
+        }
+        resultType = ifaceNode->GetAnonClass()->Definition()->TsType();
     } else {
         ES2PANDA_ASSERT(targetType->AsETSObjectType()->GetDeclNode()->AsClassDefinition()->IsAbstract());
         auto *abstractClassNode = targetType->AsETSObjectType()->GetDeclNode()->AsClassDefinition();
-        resultType = GenerateAnonClassTypeFromAbstractClass(ctx, abstractClassNode, objExpr);
+        if (abstractClassNode->GetAnonClass() == nullptr) {
+            for (auto it : abstractClassNode->Body()) {
+                if (!it->IsMethodDefinition()) {
+                    continue;
+                }
+
+                if (it->AsMethodDefinition()->IsAbstract()) {
+                    checker->LogError(diagnostic::ABSTRACT_METH_IN_ABSTRACT_CLASS,
+                                      {it->AsMethodDefinition()->Id()->Name()}, objExpr->Start());
+                    objExpr->SetTsType(checker->GlobalTypeError());
+                    return;
+                }
+            }
+        }
+        resultType = abstractClassNode->GetAnonClass()->Definition()->TsType();
     }
 
     if (targetType->AsETSObjectType()->IsPartial()) {
@@ -336,7 +347,50 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
     objExpr->SetTsType(resultType);
 }
 
-bool InterfaceObjectLiteralLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
+static bool CheckInterfaceShouldGenerateAnonClass(ir::TSInterfaceDeclaration *interfaceDecl)
+{
+    for (auto it : interfaceDecl->Body()->Body()) {
+        ES2PANDA_ASSERT(it->IsMethodDefinition());
+        auto methodDef = it->AsMethodDefinition();
+        if (!methodDef->Function()->IsGetter() && !methodDef->Function()->IsSetter()) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static bool CheckAbstractClassShouldGenerateAnonClass(ir::ClassDefinition *classDef)
+{
+    auto constructorSigs = classDef->TsType()->AsETSObjectType()->ConstructSignatures();
+    if (auto res = std::find_if(constructorSigs.cbegin(), constructorSigs.cend(),
+                                [](checker::Signature *sig) -> bool { return sig->MinArgCount() == 0; });
+        res == constructorSigs.cend()) {
+        return false;
+    }
+    for (auto it : classDef->Body()) {
+        if (it->IsMethodDefinition() && it->AsMethodDefinition()->IsAbstract()) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static void TransfromInterfaceDecl(public_lib::Context *ctx, parser::Program *program)
+{
+    program->Ast()->IterateRecursivelyPostorder([ctx, program](ir::AstNode *ast) -> void {
+        if (ast->IsTSInterfaceDeclaration() && CheckInterfaceShouldGenerateAnonClass(ast->AsTSInterfaceDeclaration())) {
+            GenerateAnonClassTypeFromInterface(ctx, ast->AsTSInterfaceDeclaration());
+        } else if (ast->IsClassDefinition() && ast != program->GlobalClass() &&
+                   ast->AsClassDefinition()->IsAbstract() &&
+                   CheckAbstractClassShouldGenerateAnonClass(ast->AsClassDefinition())) {
+            GenerateAnonClassTypeFromAbstractClass(ctx, ast->AsClassDefinition());
+        }
+    });
+}
+
+static void TransfromInterfaceLiteral(public_lib::Context *ctx, parser::Program *program)
 {
     program->Ast()->IterateRecursivelyPostorder([ctx](ir::AstNode *ast) -> void {
         if (ast->IsObjectExpression() && (IsInterfaceType(ast->AsObjectExpression()->TsType()) ||
@@ -344,16 +398,39 @@ bool InterfaceObjectLiteralLowering::PerformForModule(public_lib::Context *ctx, 
             HandleInterfaceLowering(ctx, ast->AsObjectExpression());
         }
     });
+}
+
+bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::Program *program)
+{
+    auto *varbinder = program->VarBinder()->AsETSBinder();
+    for (auto &[_, extPrograms] : program->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            auto *savedProgram = varbinder->Program();
+            auto *savedRecordTable = varbinder->GetRecordTable();
+            auto *savedTopScope = varbinder->TopScope();
+            varbinder->ResetTopScope(extProg->GlobalScope());
+            varbinder->SetRecordTable(varbinder->GetExternalRecordTable().at(extProg));
+            varbinder->SetProgram(extProg);
+            TransfromInterfaceDecl(ctx, extProg);
+            varbinder->SetProgram(savedProgram);
+            varbinder->SetRecordTable(savedRecordTable);
+            varbinder->ResetTopScope(savedTopScope);
+        }
+    }
+
+    TransfromInterfaceDecl(ctx, program);
+
+    for (auto &[_, extPrograms] : program->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            TransfromInterfaceLiteral(ctx, extProg);
+        }
+    }
+
+    TransfromInterfaceLiteral(ctx, program);
 
     return true;
 }
 
-bool InterfaceObjectLiteralLowering::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx,
-                                                            const parser::Program *program)
-{
-    return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) -> bool {
-        return ast->IsObjectExpression() && (IsInterfaceType(ast->AsObjectExpression()->TsType()) ||
-                                             IsAbstractClassType(ast->AsObjectExpression()->TsType()));
-    });
-}
 }  // namespace ark::es2panda::compiler
