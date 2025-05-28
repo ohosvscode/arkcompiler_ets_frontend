@@ -468,11 +468,17 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
             newClassDefinition->Body().emplace_back(newProp);
         }
 
+        // spec 5.3.1: If class T has a user-defined getter, setter, or both, then none of those is called
+        // when object literal is used with Partial<T> variables.
         if (prop->IsMethodDefinition() && (prop->AsMethodDefinition()->Function()->IsGetter() ||
                                            prop->AsMethodDefinition()->Function()->IsSetter())) {
             auto *method = prop->AsMethodDefinition();
             if (newClassDefinition->Scope()->FindLocal(method->Id()->Name(),
                                                        varbinder::ResolveBindingOptions::VARIABLES) != nullptr) {
+                continue;
+            }
+            auto *func = method->Function();
+            if (func != nullptr && func->Start().Program() != nullptr) {
                 continue;
             }
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -923,6 +929,34 @@ ir::MethodDefinition *ETSChecker::CreateNonStaticClassInitializer(varbinder::Cla
     return ctor;
 }
 
+static void RemoveSetterMethods(ETSObjectType *const classType)
+{
+    auto &instanceMethods = classType->InstanceMethods();
+    for (auto it = instanceMethods.begin(); it != instanceMethods.end();) {
+        auto *prop = it->second;
+        auto *decl = prop->Declaration();
+        if (decl == nullptr) {
+            continue;
+        }
+        auto *node = decl->Node();
+        if (node == nullptr) {
+            continue;
+        }
+        if (!node->IsMethodDefinition()) {
+            continue;
+        }
+        auto *func = node->AsMethodDefinition()->Function();
+        if (func == nullptr) {
+            continue;
+        }
+        if (func->IsSetter()) {
+            it = instanceMethods.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
 Type *ETSChecker::GetReadonlyType(Type *type)
 {
     if (const auto found = NamedTypeStack().find(type); found != NamedTypeStack().end()) {
@@ -947,6 +981,7 @@ Type *ETSChecker::GetReadonlyType(Type *type)
         type->AsETSObjectType()->InstanceFields();
         auto *clonedType = type->Clone(this)->AsETSObjectType();
         MakePropertiesReadonly(clonedType);
+        RemoveSetterMethods(clonedType);
         return clonedType;
     }
     if (type->IsETSTypeParameter()) {
