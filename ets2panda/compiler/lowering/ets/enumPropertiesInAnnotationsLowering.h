@@ -1,5 +1,5 @@
-/**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,19 +13,23 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_CONST_STRING_TO_CHAR_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_CONST_STRING_TO_CHAR_LOWERING_H
+#ifndef ES2PANDA_COMPILER_ENUM_PROPERTIES_IN_ANNOTATIONS_LOWERING_H
+#define ES2PANDA_COMPILER_ENUM_PROPERTIES_IN_ANNOTATIONS_LOWERING_H
 
 #include "compiler/lowering/phase.h"
 
 namespace ark::es2panda::compiler {
 
-class ConstStringToCharLowering : public PhaseForBodies {
+class EnumPropertiesInAnnotationsLoweringPhase : public PhaseForDeclarations {
 public:
-    std::string_view Name() const override;
+    EnumPropertiesInAnnotationsLoweringPhase() noexcept = default;
+    std::string_view Name() const override
+    {
+        return "EnumPropertiesInAnnotationsLoweringPhase";
+    }
     bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
 };
 
 }  // namespace ark::es2panda::compiler
 
-#endif  // ES2PANDA_COMPILER_LOWERING_CONST_STRING_TO_CHAR_LOWERING_H
+#endif  // ES2PANDA_COMPILER_ENUM_PROPERTIES_IN_ANNOTATIONS_LOWERING_H

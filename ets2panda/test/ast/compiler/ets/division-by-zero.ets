@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 - 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,7 +13,14 @@
  * limitations under the License.
  */
 
-#include "narrowingWideningConverter.h"
+function main() : void {
+    let div_int : int  = /* @@ label1 */1 / 0;
+    let div_long: long = /* @@ label2 */1 / 0;
+    let mod_int : int  = /* @@ label3 */1 % 0;
+    let mod_long: long = /* @@ label4 */1 % 0;
+}
 
-namespace ark::es2panda::checker {
-}  // namespace ark::es2panda::checker
+/* @@@ label1 Error SyntaxError: Division by zero is not allowed. */
+/* @@@ label2 Error SyntaxError: Division by zero is not allowed. */
+/* @@@ label3 Error SyntaxError: Division by zero is not allowed. */
+/* @@@ label4 Error SyntaxError: Division by zero is not allowed. */

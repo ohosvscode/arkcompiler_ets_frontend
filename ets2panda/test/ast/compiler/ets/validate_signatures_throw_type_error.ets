@@ -16,5 +16,3 @@
 function main() : void {
     let a: Byte = /* @@ label */new Byte(2);
 }
-
-/* @@@ label Error TypeError: No matching construct signature for std.core.Byte(int)  */

@@ -80,14 +80,6 @@ void StringView::Iterator::SkipCp()
     }
 }
 
-bool StringView::IsConvertibleToChar() const
-{
-    Iterator it(*this);
-    size_t size = 0;
-    char32_t ch = it.PeekCp(&size);
-    return size == Length() && ch != Iterator::INVALID_CP;
-}
-
 }  // namespace ark::es2panda::util
 
 // NOLINTNEXTLINE(cert-dcl58-cpp)

@@ -23,6 +23,5 @@ function main() : void {
     refInt(b); // primitive widening before boxing is not allowed
 }
 
-/* @@@ label Error TypeError: No matching construct signature for std.core.Short(int)  */
-/* @@@ label1 Error TypeError: Type 'int' cannot be assigned to type 'short'  */
-/* @@@ label2 Error TypeError: Type 'int' cannot be assigned to type 'short'  */
+/* @@@ label1 Error TypeError: Type 'Int' cannot be assigned to type 'Short'  */
+/* @@@ label2 Error TypeError: Type 'Int' cannot be assigned to type 'Short'  */

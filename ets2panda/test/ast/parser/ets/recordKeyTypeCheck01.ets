@@ -19,4 +19,3 @@ function main(){
         "key2": 2
     } 
 }
-/* @@@ label Error TypeError: Type Char|String is not assignable to constraint type Numeric|String  */

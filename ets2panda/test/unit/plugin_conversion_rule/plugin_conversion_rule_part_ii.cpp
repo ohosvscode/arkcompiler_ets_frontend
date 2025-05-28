@@ -462,14 +462,15 @@ TEST_F(PluginConversionRuleUnitTest, BindingPropsPtrInputParameter)
 TEST_F(PluginConversionRuleUnitTest, CheckerPtrInputParameter)
 {
     std::string targetCAPI {R"(
-    extern "C" uint32_t TypeGetPrecedence([[maybe_unused]] es2panda_Context *context, es2panda_Type *classInstance,
-[[maybe_unused]] es2panda_Type *type/*return_args:*/)
+    static std::uint32_t GetPrecedence(checker::ETSChecker *checker, ETSObjectType const *type) noexcept */
+    extern "C" uint32_t ETSObjectTypeGetPrecedence([[maybe_unused]] es2panda_Context *context,
+    es2panda_Type *classInstance, [[maybe_unused]] es2panda_Type *type/*return_args:*/)
     {
-        auto *typeE2p = reinterpret_cast<checker::Type *>(type);
-        auto apiRes = ((reinterpret_cast<checker::Type *>(classInstance))->GetPrecedence(typeE2p));
-	    return apiRes;
-    }
-    )"};
+    auto *checkerE2p = reinterpret_cast<Context *>(context)->checker->AsETSChecker();
+    auto *typeE2p = reinterpret_cast<checker::ETSObjectType *>(type);
+    auto apiRes = ((reinterpret_cast< checker::ETSObjectType *>(classInstance))->GetPrecedence(checkerE2p, typeE2p));
+	return apiRes;
+    })"};
 
     std::string targetAPIWithNoSpace = RemoveWhitespace(targetCAPI);
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));

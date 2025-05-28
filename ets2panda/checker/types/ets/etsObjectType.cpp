@@ -171,13 +171,10 @@ static void UpdateDeclarationForGetterSetter(varbinder::LocalVariable *res, cons
 varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(const util::StringView &name,
                                                                               PropertySearchFlags flags) const
 {
-    std::vector<Signature *> signatures;
-    varbinder::LocalVariable *functionalInterface = CollectSignaturesForSyntheticType(signatures, name, flags);
-    // #22952: the called function *always* returns nullptr
-    ES2PANDA_ASSERT(functionalInterface == nullptr);
-    (void)functionalInterface;
+    std::multimap<size_t, Signature *> signatureSet;
+    CollectSignaturesForSyntheticType(signatureSet, name, flags);
 
-    if (signatures.empty()) {
+    if (signatureSet.empty()) {
         return nullptr;
     }
 
@@ -185,8 +182,8 @@ varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(co
                                                                               varbinder::VariableFlags::METHOD);
 
     ETSFunctionType *funcType = CreateMethodTypeForProp(name);
-    for (auto &s : signatures) {
-        funcType->AddCallSignature(s);
+    for (auto &s : signatureSet) {
+        funcType->AddCallSignature(s.second);
     }
 
     res->SetTsType(funcType);
@@ -204,41 +201,48 @@ ETSFunctionType *ETSObjectType::CreateMethodTypeForProp(const util::StringView &
     return checker->CreateETSMethodType(name, {{}, Allocator()->Adapter()});
 }
 
-static void AddSignature(std::vector<Signature *> &signatures, PropertySearchFlags flags, ETSChecker *checker,
-                         varbinder::LocalVariable *found)
+// CC-OFFNXT(huge_depth) solid logic
+static void AddSignatureToSignatureSet(std::multimap<size_t, Signature *> &signatureSet,
+                                       varbinder::LocalVariable *found, TypeRelation *relation,
+                                       PropertySearchFlags flags)
 {
-    for (auto *it : found->TsType()->AsETSFunctionType()->CallSignatures()) {
-        if (std::find(signatures.begin(), signatures.end(), it) != signatures.end()) {
+    for (auto *sigToInsert : found->TsType()->AsETSFunctionType()->CallSignatures()) {
+        if (((flags & PropertySearchFlags::IGNORE_ABSTRACT) != 0) &&
+            sigToInsert->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
             continue;
         }
-        if (((flags & PropertySearchFlags::IGNORE_ABSTRACT) != 0) && it->HasSignatureFlag(SignatureFlags::ABSTRACT)) {
-            continue;
+
+        if (signatureSet.count(sigToInsert->ArgCount()) != 0U) {
+            auto range = signatureSet.equal_range(sigToInsert->ArgCount());
+            bool replaced = false;
+            for (auto it = range.first; it != range.second; ++it) {
+                auto sigToReplace = it->second;
+
+                if (relation->IsSupertypeOf(sigToReplace->Owner(), sigToInsert->Owner()) &&
+                    relation->SignatureIsSupertypeOf(sigToReplace, sigToInsert)) {
+                    signatureSet.erase(it);
+                    signatureSet.insert({sigToInsert->ArgCount(), sigToInsert});
+                    replaced = true;
+                    break;
+                }
+            }
+            if (!replaced) {
+                signatureSet.insert({sigToInsert->ArgCount(), sigToInsert});
+            }
+        } else {
+            signatureSet.insert({sigToInsert->ArgCount(), sigToInsert});
         }
-        if (std::any_of(signatures.begin(), signatures.end(), [&it, &checker](auto sig) {
-                return checker->AreOverrideCompatible(sig, it) &&
-                       it->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE) &&
-                       (checker->Relation()->IsSupertypeOf(it->Owner(), sig->Owner()) ||
-                        !sig->Owner()->HasObjectFlag(ETSObjectFlags::INTERFACE));
-            })) {
-            continue;
-        }
-        // Issue: #18720
-        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-        signatures.emplace_back(it);
     }
 }
 
-varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::vector<Signature *> &signatures,
-                                                                           const util::StringView &name,
-                                                                           PropertySearchFlags flags) const
+void ETSObjectType::CollectSignaturesForSyntheticType(std::multimap<size_t, Signature *> &signatureSet,
+                                                      const util::StringView &name, PropertySearchFlags flags) const
 {
-    auto *checker = GetRelation()->GetChecker()->AsETSChecker();
-
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
         if (auto *found = GetOwnProperty<PropertyType::STATIC_METHOD>(name);
             found != nullptr && !found->TsType()->IsTypeError()) {
             ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-            AddSignature(signatures, flags, checker, found);
+            AddSignatureToSignatureSet(signatureSet, found, GetRelation(), flags);
         }
     }
 
@@ -246,29 +250,19 @@ varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::
         if (auto *found = GetOwnProperty<PropertyType::INSTANCE_METHOD>(name);
             found != nullptr && !found->TsType()->IsTypeError()) {
             ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-            AddSignature(signatures, flags, checker, found);
+            AddSignatureToSignatureSet(signatureSet, found, GetRelation(), flags);
         }
     }
 
     if (superType_ != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0)) {
-        superType_->CollectSignaturesForSyntheticType(signatures, name, flags);
+        superType_->CollectSignaturesForSyntheticType(signatureSet, name, flags);
     }
 
-    ArenaVector<ETSObjectType *> interfaces(Allocator()->Adapter());
-    checker->GetInterfacesOfClass(const_cast<ETSObjectType *>(this), interfaces);
-
-    for (auto *const &interface : interfaces) {
-        if (interface != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) &&
-            !this->IsPartial()) {  // NOTE: issue 24548
-            if (auto *found =
-                    interface->GetProperty(name, flags | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
-                found != nullptr && !found->TsType()->IsTypeError()) {
-                ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-                AddSignature(signatures, flags, checker, found);
-            }
+    if ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
+        for (auto *interface : interfaces_) {
+            interface->CollectSignaturesForSyntheticType(signatureSet, name, flags);
         }
     }
-    return nullptr;
 }
 
 std::vector<varbinder::LocalVariable *> ETSObjectType::GetAllProperties() const
@@ -541,6 +535,9 @@ bool ETSObjectType::IsBoxedPrimitive() const
     if (this->IsETSDynamicType()) {
         return false;
     }
+    if (this->IsETSEnumType()) {
+        return false;
+    }
 
     return this->IsETSUnboxableObject();
 }
@@ -576,8 +573,8 @@ ETSFunctionType *ETSObjectType::GetFunctionalInterfaceInvokeType() const
     return invoke->TsType()->AsETSFunctionType();
 }
 
-bool ETSObjectType::CastWideningNarrowing(TypeRelation *const relation, Type *const target, TypeFlag unboxFlags,
-                                          TypeFlag wideningFlags, TypeFlag narrowingFlags)
+bool ETSObjectType::CastWidening(TypeRelation *const relation, Type *const target, TypeFlag unboxFlags,
+                                 TypeFlag wideningFlags)
 {
     if (target->HasTypeFlag(unboxFlags)) {
         conversion::Unboxing(relation, this);
@@ -585,10 +582,6 @@ bool ETSObjectType::CastWideningNarrowing(TypeRelation *const relation, Type *co
     }
     if (target->HasTypeFlag(wideningFlags)) {
         conversion::UnboxingWideningPrimitive(relation, this, target);
-        return true;
-    }
-    if (target->HasTypeFlag(narrowingFlags)) {
-        conversion::UnboxingNarrowingPrimitive(relation, this, target);
         return true;
     }
     return false;
@@ -605,7 +598,7 @@ bool ETSObjectType::TryCastByte(TypeRelation *const relation, Type *const target
         return true;
     }
     if (target->HasTypeFlag(TypeFlag::CHAR)) {
-        conversion::UnboxingWideningNarrowingPrimitive(relation, this, target);
+        conversion::UnboxingWideningPrimitive(relation, this, target);
         return true;
     }
     return false;
@@ -617,25 +610,21 @@ bool ETSObjectType::TryCastIntegral(TypeRelation *const relation, Type *const ta
         return true;
     }
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_SHORT) &&
-        CastWideningNarrowing(relation, target, TypeFlag::SHORT,
-                              TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::CHAR)) {
+        CastWidening(relation, target, TypeFlag::SHORT,
+                     TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
         return true;
     }
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_CHAR) &&
-        CastWideningNarrowing(relation, target, TypeFlag::CHAR,
-                              TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::SHORT)) {
+        CastWidening(relation, target, TypeFlag::CHAR,
+                     TypeFlag::SHORT | TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
         return true;
     }
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_INT) &&
-        CastWideningNarrowing(relation, target, TypeFlag::INT, TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR)) {
+        CastWidening(relation, target, TypeFlag::INT, TypeFlag::LONG | TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
         return true;
     }
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_LONG) &&
-        CastWideningNarrowing(relation, target, TypeFlag::LONG, TypeFlag::FLOAT | TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR | TypeFlag::INT)) {
+        CastWidening(relation, target, TypeFlag::LONG, TypeFlag::FLOAT | TypeFlag::DOUBLE)) {
         return true;
     }
     return false;
@@ -644,14 +633,11 @@ bool ETSObjectType::TryCastIntegral(TypeRelation *const relation, Type *const ta
 bool ETSObjectType::TryCastFloating(TypeRelation *const relation, Type *const target)
 {
     if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_FLOAT) &&
-        CastWideningNarrowing(relation, target, TypeFlag::FLOAT, TypeFlag::DOUBLE,
-                              TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR | TypeFlag::INT | TypeFlag::LONG)) {
+        CastWidening(relation, target, TypeFlag::FLOAT, TypeFlag::DOUBLE)) {
         return true;
     }
-    if (auto narrowingFlags =
-            TypeFlag::BYTE | TypeFlag::SHORT | TypeFlag::CHAR | TypeFlag::INT | TypeFlag::LONG | TypeFlag::FLOAT;
-        this->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE) &&
-        CastWideningNarrowing(relation, target, TypeFlag::DOUBLE, TypeFlag::NONE, narrowingFlags)) {
+    if (this->HasObjectFlag(ETSObjectFlags::BUILTIN_DOUBLE) &&
+        CastWidening(relation, target, TypeFlag::DOUBLE, TypeFlag::NONE)) {
         return true;
     }
     return false;
@@ -673,6 +659,12 @@ bool ETSObjectType::TryCastUnboxable(TypeRelation *const relation, Type *const t
         conversion::WideningReference(relation, this, target->AsETSObjectType());
         return true;
     }
+
+    if (target->IsETSEnumType()) {
+        auto unboxedThis = relation->GetChecker()->AsETSChecker()->MaybeUnboxInRelation(this);
+        return relation->IsCastableTo(unboxedThis, target);
+    }
+
     conversion::Forbidden(relation);
     return true;
 }
@@ -697,10 +689,6 @@ bool ETSObjectType::CastNumericObject(TypeRelation *const relation, Type *const 
     }
     if (this->IsETSUnboxableObject()) {
         return TryCastUnboxable(relation, target);
-    }
-    if (target->IsETSPrimitiveType()) {
-        conversion::NarrowingReferenceUnboxing(relation, this, target);
-        return true;
     }
     return false;
 }
