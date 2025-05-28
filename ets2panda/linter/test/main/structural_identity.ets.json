@@ -653,6 +653,26 @@
             "suggest": "",
             "rule": "Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals)",
             "severity": "ERROR"
+        },
+        {
+            "line": 699,
+            "column": 15,
+            "endLine": 699,
+            "endColumn": 21,
+            "problem": "ParameterProperties",
+            "suggest": "",
+            "rule": "Declaring fields in \"constructor\" is not supported (arkts-no-ctor-prop-decls)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 725,
+            "column": 33,
+            "endLine": 725,
+            "endColumn": 46,
+            "problem": "IsOperator",
+            "suggest": "",
+            "rule": "Type guarding is supported with \"instanceof\" and \"as\" (arkts-no-is)",
+            "severity": "ERROR"
         }
     ]
 }
