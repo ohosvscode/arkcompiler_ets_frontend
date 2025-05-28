@@ -25,7 +25,7 @@ function main() : void{
     } finally {
       a = 1;
     }
-  } catch (e) {}    
+  } catch (e : Exception) {}    
 
   assertEQ(a, 1)
 }

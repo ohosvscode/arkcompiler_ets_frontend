@@ -17,7 +17,7 @@ function TestFunc(): void {
     try {
         try {
             throw new Exception();
-        } catch (e) {
+        } catch (e : Exception) {
             throw e as Exception;
         }
     } catch (e) {

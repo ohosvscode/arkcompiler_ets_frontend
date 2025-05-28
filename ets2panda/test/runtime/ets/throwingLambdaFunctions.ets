@@ -17,7 +17,7 @@ function funcWithThrowsParam(f: () => void throws) {
     try {
         f()
         assertTrue(false)
-    } catch (e) {
+    } catch (e : Exception) {
         assertTrue(true)
     }
 }
@@ -35,7 +35,7 @@ function funcDoubleThrows(ff: (f: () => void throws) => void throws) {
     try {
         ff(funcThrows)
         assertTrue(false)
-    } catch (e) {
+    } catch (e : Exception) {
         assertTrue(true)
     }
 }
@@ -46,7 +46,7 @@ function main() {
    try {
          funcRethrows(funcThrows)
          assertTrue(false)
-    } catch (e) {
+    } catch (e : Exception) {
          assertTrue(true)
    }
 

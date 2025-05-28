@@ -509,7 +509,7 @@
                                   "loc": {
                                     "start": {
                                       "line": 20,
-                                      "column": 21,
+                                      "column": 33,
                                       "program": "throwInCatchClause3.ets"
                                     },
                                     "end": {
@@ -522,6 +522,53 @@
                                 "param": {
                                   "type": "Identifier",
                                   "name": "e",
+                                  "typeAnnotation": {
+                                    "type": "ETSTypeReference",
+                                    "part": {
+                                      "type": "ETSTypeReferencePart",
+                                      "name": {
+                                        "type": "Identifier",
+                                        "name": "Exception",
+                                        "decorators": [],
+                                        "loc": {
+                                          "start": {
+                                            "line": 20,
+                                            "column": 22,
+                                            "program": "throwInCatchClause3.ets"
+                                          },
+                                          "end": {
+                                            "line": 20,
+                                            "column": 31,
+                                            "program": "throwInCatchClause3.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 20,
+                                          "column": 22,
+                                          "program": "throwInCatchClause3.ets"
+                                        },
+                                        "end": {
+                                          "line": 20,
+                                          "column": 32,
+                                          "program": "throwInCatchClause3.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 20,
+                                        "column": 22,
+                                        "program": "throwInCatchClause3.ets"
+                                      },
+                                      "end": {
+                                        "line": 20,
+                                        "column": 32,
+                                        "program": "throwInCatchClause3.ets"
+                                      }
+                                    }
+                                  },
                                   "decorators": [],
                                   "loc": {
                                     "start": {
