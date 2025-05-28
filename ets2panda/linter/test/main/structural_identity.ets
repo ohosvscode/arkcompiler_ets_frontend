@@ -693,3 +693,59 @@ interface goodPerson extends IPerson {
        return new MyObj2()
     }
  }
+ 
+
+class Animal {
+  constructor(public name: string) {}
+  move(distance: number = 0) {
+    console.log(`${this.name} moved ${distance}m.`);
+  }
+}
+
+class Dog extends Animal {
+  bark() {
+    console.log('Woof! Woof!');
+  }
+}
+
+class Cat extends Animal {
+  meow() {
+    console.log('Meow!');
+  }
+}
+
+const myPet: Animal = new Dog("Buddy");
+
+const myDog = myPet as Dog;
+myDog.bark();
+
+const myCat = myPet as Cat;  //error
+myCat.meow();
+
+function isDog(animal: Animal): animal is Dog {
+  return (animal as Dog).bark !== undefined;  //error
+}
+
+if (isDog(myPet)) {
+  myPet.bark();
+}
+const dog:Dog=new Dog("Buddy");
+function isAnimal(dog: Dog){
+  (dog as Animal).move(1);
+}
+
+
+class AAA {}
+class BBB extends AAA {}
+
+let aaa : AAA = new BBB();
+aaa as BBB;
+function getB(){
+  return new BBB();
+}
+const bbb = new BBB();
+aaa = bbb;
+let aaa1:AAA = bbb;
+aaa1 as BBB;
+let aaa2:AAA = getB();
+aaa2 as BBB;

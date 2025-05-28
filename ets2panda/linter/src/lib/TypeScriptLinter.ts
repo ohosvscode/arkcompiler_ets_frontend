@@ -5122,9 +5122,15 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (this.tsUtils.isWrongSendableFunctionAssignment(targetType, exprType)) {
       this.incrementCounters(tsAsExpr, FaultID.SendableFunctionAsExpr);
     }
+    const initialType = this.addCondForStructuralIdentity(tsAsExpr);
     if (
       this.options.arkts2 &&
-      this.tsUtils.needToDeduceStructuralIdentity(targetType, exprType, tsAsExpr.expression, true)
+      this.tsUtils.needToDeduceStructuralIdentity(
+        targetType,
+        initialType ? initialType : exprType,
+        tsAsExpr.expression,
+        true
+      )
     ) {
       if (!this.tsUtils.isObject(exprType)) {
         this.incrementCounters(node, FaultID.StructuralIdentity);
@@ -5132,6 +5138,24 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
     this.handleAsExpressionImport(tsAsExpr);
     this.handleNoTuplesArrays(node, targetType, exprType);
+  }
+
+  private addCondForStructuralIdentity(express: ts.AsExpression): ts.Type | undefined {
+    if (!express) {
+      return undefined;
+    }
+    let varType: ts.Type | undefined;
+    const targetSym = this.tsUtils.trueSymbolAtLocation(express.expression);
+    const targetDecl = TsUtils.getDeclaration(targetSym);
+    if (
+      targetDecl &&
+      ts.isVariableDeclaration(targetDecl) &&
+      targetDecl.initializer &&
+      !ts.isObjectLiteralExpression(targetDecl.initializer)
+    ) {
+      varType = this.tsTypeChecker.getTypeAtLocation(targetDecl.initializer);
+    }
+    return varType;
   }
 
   private handleAsExpressionImport(tsAsExpr: ts.AsExpression): void {
