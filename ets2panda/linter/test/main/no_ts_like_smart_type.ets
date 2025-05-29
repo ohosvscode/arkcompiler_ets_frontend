@@ -37,4 +37,9 @@ class A {
         static get():A {
         return A.instance;
     }
+}class A {
+    private static instance:A = new A();
+        static get():A {
+        return A.instance;
+    }
 }
