@@ -122,6 +122,7 @@ util::StringView ImportPathManager::ResolvePathAPI(StringView curModulePath, ir:
 ImportPathManager::ResolvedPathRes ImportPathManager::ResolvePath(std::string_view curModulePath,
                                                                   ir::StringLiteral *importPath) const
 {
+    isDynamic_ = program->ModuleInfo().isDeclForDynamicStaticInterop;
     if (importPath->Str().Empty()) {
         diagnosticEngine_.LogDiagnostic(diagnostic::EMPTY_IMPORT_PATH, util::DiagnosticMessageParams {});
         return {*importPath};
@@ -138,8 +139,32 @@ ImportPathManager::ResolvedPathRes ImportPathManager::ResolvePath(std::string_vi
         auto resolvedPath = UString(currentDirectory, allocator_);
         resolvedPath.Append(pathDelimiter_);
         resolvedPath.Append(*importPath);
+
+        if (!isDnamic_) {
+          const std::string& baseUrl = arktsConfig->BaseUrl();
+          std::string currentStr = newResolvedPath.View().Utf8();
+
+          if (currentStr.rfind(baseUrl, 0) == 0) {
+              std::string trimmedStr = currentStr.substr(baseUrl.length());
+              newResolvedPath = UString(trimmedStr, resolvedPath.allocator_);
+          }
+
+        }
+
         // NOTE(dkofanov): Suspicious shortcut: shouldn't it fallthrough into `ResolveAbsolutePath`?
-        return AppendExtensionOrIndexFileIfOmitted(resolvedPath.View());
+        auto result = AppendExtensionOrIndexFileIfOmitted(resolvedPath.View());
+        if (result.resolvedPath.empty()) {
+          auto absolutePath= program->AbsoluteName()
+          const size_t pos = absolutePath.find_last_of("/\\");
+          ES2PANDA_ASSERT(pos != std::string::npos);
+
+          auto currentDirectory = absolutePath.substr(0, pos);
+          auto resolvedPath = UString(currentDirectory, allocator_);
+          resolvedPath.Append(pathDelimiter_);
+          resolvedPath.Append(*importPath);
+          return AppendExtensionOrIndexFileIfOmitted(resolvedPath.View());
+        }
+        return result;
     }
 
     return ResolveAbsolutePath(*importPath);
