@@ -79,5 +79,5 @@ class Object {
 
 myAaa.typeOf(); //error
 Person.instantiate().getPropertyByName('name').typeOf()  //error
-Person.instantiate().getPropertyByName('getName').invoke().typeOf() //error
-Person.instantiate().getPropertyByName('setAge').invoke(ESValue.wrap(22.0)).typeOf() //error
+Person.instantiate().invokeMethod("getName").typeOf() //error
+Person.instantiate().invokeMethod("setAge", ESValue.wrap(22.0)).typeOf() //error

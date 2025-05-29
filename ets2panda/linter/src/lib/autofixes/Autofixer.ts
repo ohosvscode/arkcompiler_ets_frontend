@@ -53,6 +53,7 @@ import {
   WRAP,
   INSTANTIATE,
   TO_NUMBER,
+  TO_PROMISE,
   INVOKE,
   INVOKE_METHOD
 } from '../utils/consts/InteropAPI';
@@ -3603,7 +3604,7 @@ export class Autofixer {
 
     let start = node.getStart();
     let end = node.getEnd();
-    let replacementText = `${objName}.getPropertyByName('${propName}')`;
+    let replacementText = `${objName}.${GET_PROPERTY_BY_NAME}('${propName}')`;
 
     // Check if there is an "as number" type assertion in the statement
     if (ts.isAsExpression(node.parent) && node.parent.type.kind === ts.SyntaxKind.NumberKeyword) {
@@ -3622,7 +3623,8 @@ export class Autofixer {
     const start = node.getStart();
     const end = node.getEnd();
 
-    const replacement = `${objName}.getPropertyByName('${propName}')${this.utils.findTypeOfNodeForConversion(node)}`;
+    const typeTag = this.utils.findTypeOfNodeForConversion(node);
+    const replacement = `${objName}.${GET_PROPERTY_BY_NAME}('${propName}')${typeTag}`;
 
     return [{ replacementText: replacement, start, end }];
   }
@@ -3757,30 +3759,52 @@ export class Autofixer {
     return '';
   }
 
-  private static fixInterOpImportJsWrapArgs(args: ts.NodeArray<ts.Expression>): string {
-    return args.
-      map((arg) => {
-        return `ESValue.wrap(${arg.getText()})`;
-      }).
-      join(', ');
-  }
-
-  private fixInterOpImportJsProcessNode(node: ts.Node): string {
+  private fixInterOpImportJsProcessNode(node: ts.Node): string | undefined {
     if (ts.isIdentifier(node)) {
       return node.text;
     } else if (ts.isCallExpression(node)) {
-      const callee = this.fixInterOpImportJsProcessNode(node.expression);
-      const args = Autofixer.fixInterOpImportJsWrapArgs(node.arguments);
-      return `${callee}.invoke(${args})`;
+      const newArgs = this.createArgs(node.arguments);
+      const callee = node.expression;
+      switch (callee.kind) {
+        case ts.SyntaxKind.PropertyAccessExpression: {
+          const propertyAccessExpr = node.expression as ts.PropertyAccessExpression;
+          const newCallExpr = this.createJSInvokeCallExpression(propertyAccessExpr.expression, INVOKE_METHOD, [
+            ts.factory.createStringLiteral(propertyAccessExpr.name.text),
+            ...newArgs || []
+          ]);
+
+          if (!newCallExpr) {
+            return undefined;
+          }
+          return this.printer.printNode(ts.EmitHint.Unspecified, newCallExpr, node.getSourceFile());
+        }
+        default: {
+          const callExpr = this.createJSInvokeCallExpression(node.expression, INVOKE, [...newArgs || []]);
+
+          if (!callExpr) {
+            return undefined;
+          }
+
+          return this.printer.printNode(ts.EmitHint.Unspecified, callExpr, node.getSourceFile());
+        }
+      }
     } else if (ts.isPropertyAccessExpression(node)) {
       const base = this.fixInterOpImportJsProcessNode(node.expression);
+      if (!base) {
+        return undefined;
+      }
       const propName = node.name.text;
-      return `${base}.getPropertyByName('${propName}')`;
+      return `${base}.${GET_PROPERTY_BY_NAME}('${propName}')`;
     } else if (ts.isNewExpression(node)) {
-      const constructor = this.fixInterOpImportJsProcessNode(node.expression);
-      return `${constructor}.instantiate()`;
+      const newArgs = this.createArgs(node.arguments);
+      const newCallExpr = this.createJSInvokeCallExpression(node.expression, INSTANTIATE, [...newArgs || []]);
+
+      if (!newCallExpr) {
+        return undefined;
+      }
+      return this.printer.printNode(ts.EmitHint.Unspecified, newCallExpr, node.getSourceFile());
     }
-    return '';
+    return undefined;
   }
 
   fixInterOpImportJs(
@@ -3986,8 +4010,11 @@ export class Autofixer {
     const start = typeofExpress.getStart();
     const end = typeofExpress.getEnd();
     const processed = this.fixInterOpImportJsProcessNode(node);
+    if (!processed) {
+      return undefined;
+    }
     const replacementText = `${processed}.typeOf()`;
-    return replacementText ? [{ start, end, replacementText }] : undefined;
+    return [{ start, end, replacementText }];
   }
 
   fixInteropInterfaceConvertNum(express: ts.PrefixUnaryExpression): Autofix[] | undefined {
@@ -4248,6 +4275,80 @@ export class Autofixer {
       return funcNode.type;
     }
     return undefined;
+  }
+
+  private createJSInvokeCallExpression(
+    ident: ts.Expression,
+    method: string,
+    args: ts.Expression[] | undefined
+  ): ts.CallExpression | undefined {
+    if (ts.isNewExpression(ident)) {
+      const instantiatedClass = this.createJSInvokeCallExpression(
+        ident.expression,
+        INSTANTIATE,
+        this.createArgs(ident.arguments)
+      );
+      if (!instantiatedClass) {
+        return undefined;
+      }
+      return this.createJSInvokeCallExpression(instantiatedClass, method, args);
+    }
+    return ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(ident, ts.factory.createIdentifier(method)),
+      undefined,
+      args
+    );
+  }
+
+  fixAwaitJsCallExpression(ident: ts.Identifier, args: ts.NodeArray<ts.Expression> | undefined): Autofix[] | undefined {
+    const newArgs = this.createArgs(args);
+
+    const newCallExpr = this.createJSInvokeCallExpression(ident, INVOKE, newArgs);
+    if (!newCallExpr) {
+      return undefined;
+    }
+
+    const replacedNode = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(newCallExpr, ts.factory.createIdentifier(TO_PROMISE)),
+      undefined,
+      undefined
+    );
+
+    const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, replacedNode, ident.getSourceFile());
+    return [{ start: ident.parent.getStart(), end: ident.parent.getEnd(), replacementText }];
+  }
+
+  fixAwaitJsMethodCallExpression(
+    ident: ts.Identifier,
+    args: ts.NodeArray<ts.Expression> | undefined
+  ): Autofix[] | undefined {
+    const propertyAccessExpr = ident.parent as ts.PropertyAccessExpression;
+    const accessedProperty = propertyAccessExpr.expression;
+    const newArgs = this.createArgs(args);
+
+    const newCallExpr = this.createJSInvokeCallExpression(accessedProperty, INVOKE_METHOD, [
+      ts.factory.createStringLiteral(ident.text),
+      ...newArgs || []
+    ]);
+
+    if (!newCallExpr) {
+      return undefined;
+    }
+
+    const replacedNode = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(newCallExpr, ts.factory.createIdentifier(TO_PROMISE)),
+      undefined,
+      undefined
+    );
+
+    const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, replacedNode, ident.getSourceFile());
+    return [{ start: propertyAccessExpr.parent.getStart(), end: propertyAccessExpr.parent.getEnd(), replacementText }];
+  }
+
+  fixAwaitJsPromise(ident: ts.Identifier): Autofix[] {
+    void this;
+    const replacementText = `${ident.text}.toPromise()`;
+    return [{ start: ident.getStart(), end: ident.getEnd(), replacementText }];
   }
 
   fixMissingAttribute(node: ts.PropertyAccessExpression): Autofix[] {

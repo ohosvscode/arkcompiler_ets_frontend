@@ -3654,7 +3654,7 @@ export class TsUtils {
         ) {
           return false;
         }
-        
+
         return true;
       }
       current = current.parent;

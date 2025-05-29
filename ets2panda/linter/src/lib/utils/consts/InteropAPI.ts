@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import type * as ts from 'typescript';
 
 export const USE_STATIC = '\'use static\'';
 export const ARE_EQUAL = 'areEqual';
@@ -20,6 +21,7 @@ export const WRAP = 'wrap';
 export const INSTANTIATE = 'instantiate';
 export const INVOKE = 'invoke';
 export const INVOKE_METHOD = 'invokeMethod';
+export const TO_PROMISE = 'toPromise';
 
 export const REFLECT_PROPERTIES = [
   'get',
@@ -73,3 +75,8 @@ export enum InteropType {
   LEGACY = '1.0',
   NONE = 'none'
 }
+
+export type IdentifierAndArguments = {
+  ident: undefined | ts.Identifier;
+  args: ts.NodeArray<ts.Expression> | undefined;
+};
