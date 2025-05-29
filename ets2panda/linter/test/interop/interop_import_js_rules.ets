@@ -27,7 +27,7 @@ import { ff4 } from "./interop_import_js_rules_js"
 import { handle } from "./interop_import_js_rules_js"
 
 import { expand } from "./interop_import_js_rules_js"
-
+import { orange } from "./interop_import_js_rules_js"
 if (foo.isGood) {}
 
 if (ff1.f1 > 18) {
@@ -65,3 +65,8 @@ handle(lambda)
 
 class X{a = 1; b= 2; c= 3}
 expand(new X()) // ERROR expand-static
+
+let flag = false;
+if (orange.isVegetable1 === 123) {
+flag = true
+}
