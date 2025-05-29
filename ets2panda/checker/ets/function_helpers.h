@@ -132,6 +132,11 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(ETSChec
                 continue;
             }
             if (newTypeParam->GetDefaultType() == nullptr) {
+                if (signature->HasSignatureFlag(SignatureFlags::INSTANTIATE)) {
+                    checker->EmplaceSubstituted(&substitution, newTypeParam, signature->Owner()->AsETSObjectType());
+                    continue;
+                }
+                
                 checker->EmplaceSubstituted(&substitution, newTypeParam, checker->GlobalETSNeverType());
                 continue;
             }
@@ -148,7 +153,6 @@ static std::optional<Substitution> BuildImplicitSubstitutionForArguments(ETSChec
                                               signature->ReturnType(), &substitution))) {
         return std::nullopt;
     }
-
     return substitution;
 }
 

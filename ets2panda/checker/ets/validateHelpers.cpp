@@ -71,8 +71,8 @@ void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, T
     if (type->IsETSFunctionType()) {
         return;
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    if (TryTransformingToStaticInvoke(ident, type)) {
+
+    if (ValidateStaticInvoke(ident, type)) {
         return;
     }
 

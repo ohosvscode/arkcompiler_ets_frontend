@@ -646,6 +646,13 @@ Signature *ETSChecker::ValidateSignature(
         compareCount = compareCount - 1;
     }
 
+    if (signature->HasSignatureFlag(SignatureFlags::INSTANTIATE)) {
+        if (baseSignature->Params().empty()) {
+            LogError(diagnostic::NO_MATCHING_SIG_2, {"call"}, pos);
+        }
+        return signature;
+    }
+
     if (compareCount < signature->MinArgCount() || (argCount > signature->ArgCount() && !hasRestParameter)) {
         if (reportError) {
             LogError(diagnostic::PARAM_COUNT_MISMATCH, {signature->MinArgCount(), argCount}, pos);
@@ -1299,6 +1306,10 @@ Signature *ETSChecker::MakeSignatureInvocable(Signature *sig, ir::CallExpression
     for (std::size_t idx = 0; idx < count; ++idx) {
         // Kludge to make promise code compile
         if (callExpr->Arguments().at(idx)->IsArrowFunctionExpression()) {
+            continue;
+        }
+
+        if (sig->HasSignatureFlag(SignatureFlags::INSTANTIATE)) {
             continue;
         }
 
