@@ -1168,6 +1168,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     const tsForOfStmt = node as ts.ForOfStatement;
     const tsForOfInit = tsForOfStmt.initializer;
     this.checkForLoopDestructuring(tsForOfInit);
+    this.handleForOfJsArray(tsForOfStmt);
   }
 
   private handleIfStatement(ifStatement: ts.IfStatement): void {
@@ -1424,14 +1425,16 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
 
       return current;
-    }
+    };
 
     const firstObjNode = getFirstObjectNode(propertyAccessNode);
     const isFromJs = this.tsUtils.isJsImport(firstObjNode);
 
-    if(isFromJs) {
-      if (ts.isBinaryExpression(propertyAccessNode.parent) &&
-          propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+    if (isFromJs) {
+      if (
+        ts.isBinaryExpression(propertyAccessNode.parent) &&
+        propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
+      ) {
         const autofix = this.autofixer?.fixInteropBinaryExpression(propertyAccessNode.parent);
         this.incrementCounters(propertyAccessNode.parent, FaultID.InteropObjectProperty, autofix);
       } else {
@@ -8002,10 +8005,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
-    const autofix = this.autofixer?.createReplacementJsImportElementAccessExpression(
-      elementAccessExpr,
-      elementAccessExpr.expression as ts.Identifier
-    );
+    const autofix = this.autofixer?.fixJsImportElementAccessExpression(elementAccessExpr);
 
     this.incrementCounters(elementAccessExpr, FaultID.InteropJsObjectTraverseJsInstance, autofix);
   }
@@ -8068,6 +8068,25 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       taskpoolExpr.expression.text === STDLIB_TASKPOOL_OBJECT_NAME &&
       taskpoolExpr.name.text === STDLIB_TASK_CLASS_NAME
     );
+  }
+
+  private handleForOfJsArray(node: ts.ForOfStatement): void {
+    if (!this.options.arkts2 || !this.useStatic) {
+      return;
+    }
+
+    const expr = node.expression;
+    if (!ts.isIdentifier(expr) || !this.tsUtils.isPossiblyImportedFromJS(expr)) {
+      return;
+    }
+
+    const exprType = this.tsTypeChecker.getTypeAtLocation(expr);
+
+    if (!this.tsUtils.isArray(exprType)) {
+      return;
+    }
+
+    this.incrementCounters(node, FaultID.InteropJsObjectTraverseJsInstance);
   }
 
   private checkStdLibConcurrencyImport(importDeclaration: ts.ImportDeclaration): void {
@@ -8983,7 +9002,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return (type.flags & ts.TypeFlags.Number) !== 0 || (type.flags & ts.TypeFlags.NumberLiteral) !== 0;
     };
 
-    const isBigIntAndNumberOperand = isNumber(leftType) && isBigInt(rightType) || isBigInt(leftType) && isNumber(rightType);
+    const isBigIntAndNumberOperand =
+      isNumber(leftType) && isBigInt(rightType) || isBigInt(leftType) && isNumber(rightType);
     if (isBigIntAndNumberOperand) {
       this.incrementCounters(node, FaultID.NumericBigintCompare);
     }

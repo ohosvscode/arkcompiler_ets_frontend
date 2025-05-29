@@ -54,7 +54,8 @@ import {
   INSTANTIATE,
   TO_NUMBER,
   INVOKE,
-  INVOKE_METHOD
+  INVOKE_METHOD,
+  LENGTH
 } from '../utils/consts/InteropAPI';
 import { ESLIB_SHAREDARRAYBUFFER } from '../utils/consts/ConcurrentAPI';
 
@@ -3627,22 +3628,85 @@ export class Autofixer {
     return [{ replacementText: replacement, start, end }];
   }
 
-  createReplacementJsImportElementAccessExpression(
-    elementAccessExpr: ts.ElementAccessExpression,
-    identifier: ts.Identifier
-  ): Autofix[] {
-    const isParentBinaryExp = ts.isBinaryExpression(elementAccessExpr.parent);
-    const exprText = elementAccessExpr.argumentExpression.getText();
-    const start = isParentBinaryExp ? elementAccessExpr.parent.getStart() : elementAccessExpr.getStart();
-    const end = isParentBinaryExp ? elementAccessExpr.parent.getEnd() : elementAccessExpr.getEnd();
+  /**
+   * Converts a JS element access (e.g. `arr[index]`) into the corresponding
+   * interop call:
+   *   - On assignment (`arr[index] = value`), emits `arr.setPropertyByIndex(index, ESValue.wrap(value))`
+   *   - On read, emits `arr.getPropertyByIndex(index)` plus any type conversion suffix
+   *
+   * @param elementAccessExpr The original `ElementAccessExpression` node.
+   * @returns An array with a single `Autofix` describing the replacement range and text.
+   */
+  fixJsImportElementAccessExpression(elementAccessExpr: ts.ElementAccessExpression): Autofix[] {
+    const parent = elementAccessExpr.parent;
 
-    const replacementText =
-      isParentBinaryExp && elementAccessExpr.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken ?
-        `${identifier.text}.setPropertyByIndex(${exprText},` +
-          ` ESValue.wrap(${elementAccessExpr.parent.right.getText()}))` :
-        `${identifier.text}.getPropertyByIndex(${exprText})` +
-          this.utils.findTypeOfNodeForConversion(elementAccessExpr);
+    const isAssignment =
+      parent !== undefined && ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken;
+
+    // array identifier (e.g. "arr")
+    const identifierNode = elementAccessExpr.expression as ts.Identifier;
+
+    let replacementText: string;
+    if (isAssignment) {
+      // arr.setPropertyByIndex(index, ESValue.wrap(value))
+      const wrapped = ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(
+          ts.factory.createIdentifier(ES_VALUE),
+          ts.factory.createIdentifier(WRAP)
+        ),
+        undefined,
+        [parent.right]
+      );
+
+      const callExpr = ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(identifierNode, ts.factory.createIdentifier(SET_PROPERTY_BY_INDEX)),
+        undefined,
+        [elementAccessExpr.argumentExpression, wrapped]
+      );
+
+      replacementText = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, elementAccessExpr.getSourceFile());
+    } else {
+      // arr.getPropertyByIndex(index) plus conversion
+      const callExpr = ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(identifierNode, ts.factory.createIdentifier(GET_PROPERTY_BY_INDEX)),
+        undefined,
+        [elementAccessExpr.argumentExpression]
+      );
+
+      replacementText =
+        this.printer.printNode(ts.EmitHint.Unspecified, callExpr, elementAccessExpr.getSourceFile()) +
+        this.utils.findTypeOfNodeForConversion(elementAccessExpr);
+    }
+
+    const start = isAssignment ? (parent as ts.Node).getStart() : elementAccessExpr.getStart();
+    const end = isAssignment ? (parent as ts.Node).getEnd() : elementAccessExpr.getEnd();
+
     return [{ replacementText, start, end }];
+  }
+
+  /**
+   * Replace each loop‐variable reference (e.g. `element`) with
+   * `array.getPropertyByIndex(i)` plus appropriate conversion.
+   *
+   * @param identifier The Identifier node of the loop variable usage.
+   * @param arrayName  The name of the array being iterated.
+   */
+  fixInteropArrayElementUsage(identifier: ts.Identifier, arrayName: string): Autofix {
+    // arr.getPropertyByIndex(i)
+    const callExpr = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+        ts.factory.createIdentifier(arrayName),
+        ts.factory.createIdentifier(GET_PROPERTY_BY_INDEX)
+      ),
+      undefined,
+      [ts.factory.createIdentifier('i')]
+    );
+
+    // Print and append proper conversion suffix
+    const printed = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, identifier.getSourceFile());
+    const replacementText = printed + this.utils.findTypeOfNodeForConversion(identifier);
+
+    return { replacementText, start: identifier.getStart(), end: identifier.getEnd() };
   }
 
   fixSharedArrayBufferConstructor(node: ts.NewExpression): Autofix[] | undefined {
@@ -3669,6 +3733,63 @@ export class Autofixer {
     const replacementText = 'ArrayBuffer';
 
     return [{ replacementText, start: node.getStart(), end: node.getEnd() }];
+  }
+
+  /**
+   * Converts a `for...of` over an interop array into
+   * an index-based `for` loop using `getPropertyByName("length")`.
+   *
+   * @param node The `ForOfStatement` node to fix.
+   * @returns A single Autofix for the loop header replacement.
+   */
+  fixInteropArrayForOf(node: ts.ForOfStatement): Autofix {
+    const iterableName = node.expression.getText();
+
+    const initializer = ts.factory.createVariableDeclarationList(
+      [
+        ts.factory.createVariableDeclaration(
+          ts.factory.createIdentifier('i'),
+          undefined,
+          undefined,
+          ts.factory.createNumericLiteral('0')
+        )
+      ],
+      ts.NodeFlags.Let
+    );
+
+    const lengthAccess = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+        ts.factory.createIdentifier(iterableName),
+        ts.factory.createIdentifier(GET_PROPERTY_BY_NAME)
+      ),
+      undefined,
+      [ts.factory.createStringLiteral(LENGTH)]
+    );
+    const condition = ts.factory.createBinaryExpression(
+      ts.factory.createIdentifier('i'),
+      ts.SyntaxKind.LessThanToken,
+      lengthAccess
+    );
+
+    const incrementor = ts.factory.createPrefixUnaryExpression(
+      ts.SyntaxKind.PlusPlusToken,
+      ts.factory.createIdentifier('i')
+    );
+
+    // Render just the "(initializer; condition; incrementor)" text:
+    const headerText = [
+      this.printer.printNode(ts.EmitHint.Unspecified, initializer, node.getSourceFile()),
+      '; ',
+      this.printer.printNode(ts.EmitHint.Unspecified, condition, node.getSourceFile()),
+      '; ',
+      this.printer.printNode(ts.EmitHint.Unspecified, incrementor, node.getSourceFile())
+    ].join('');
+
+    // Only replace from the start of the initializer to the end of the 'of' expression
+    const start = node.initializer.getStart();
+    const end = node.expression.getEnd();
+
+    return { start, end, replacementText: headerText };
   }
 
   fixAppStorageCallExpression(callExpr: ts.CallExpression): Autofix[] | undefined {
