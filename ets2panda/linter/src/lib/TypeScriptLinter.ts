@@ -6833,10 +6833,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private isDeclarationInSameFile(node: ts.Node): boolean {
     const symbol = this.tsTypeChecker.getSymbolAtLocation(node);
-      const decl = TsUtils.getDeclaration(symbol);
-      if (decl?.getSourceFile() === node.getSourceFile()) {
-        return true;
-      }
+    const decl = TsUtils.getDeclaration(symbol);
+    if (decl?.getSourceFile() === node.getSourceFile()) {
+      return true;
+    }
 
     return false;
   }
@@ -8827,14 +8827,24 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
     const className = classDecl.name?.getText();
+    const initializedProperties = new Set<string | undefined>();
+    classDecl.members.forEach((member) => {
+      if (ts.isPropertyDeclaration(member) && member.initializer) {
+        initializedProperties.add(member.name.getText());
+      }
+    });
     classDecl.members.forEach((member) => {
       if (ts.isMethodDeclaration(member)) {
-        this.checkMethod(member, className);
+        this.checkMethod(member, className, initializedProperties);
       }
     });
   }
 
-  private checkMethod(methodNode: ts.MethodDeclaration, className: string | undefined): void {
+  private checkMethod(
+    methodNode: ts.MethodDeclaration,
+    className: string | undefined,
+    initializedProperties: Set<string | undefined>
+  ): void {
     const variableDeclarations = new Map<string, ts.TypeNode | undefined>();
     const returnStatements: ts.ReturnStatement[] = [];
     if (methodNode.body) {
@@ -8842,17 +8852,24 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.visitMethodBody(node, variableDeclarations, returnStatements);
       });
     }
-
-    const isStaticPropertyAccess = (node: ts.Expression, className: string): boolean => {
-      return (
-        ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === className
-      );
+    const isStaticPropertyAccess = (node: ts.Expression): boolean => {
+      if (
+        ts.isPropertyAccessExpression(node) &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === className
+      ) {
+        const nextNode = node.name;
+        return ts.isIdentifier(nextNode) && !initializedProperties.has(nextNode.text);
+      }
+      return false;
     };
-
     const isInstancePropertyAccess = (node: ts.Expression): boolean => {
-      return ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword;
+      if (ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword) {
+        const nextNode = node.name;
+        return ts.isIdentifier(nextNode) && !initializedProperties.has(nextNode.text);
+      }
+      return false;
     };
-
     this.checkReturnStatements(returnStatements, className, isStaticPropertyAccess, isInstancePropertyAccess);
   }
 
