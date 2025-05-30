@@ -1,0 +1,7 @@
+import A from "./infer_function_return_type_with_literal";
+import B from "./infer_function_return_type_with_literal";
+import C from "./infer_function_return_type_with_literal";
+export declare let b: A;
+declare let d: number;
+export default d;
+export declare function foo(a: number, c: C): A | Array<boolean> | Array<number> | Array<string> | B | number | string;

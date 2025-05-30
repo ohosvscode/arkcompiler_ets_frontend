@@ -13,4 +13,33 @@
  * limitations under the License.
  */
  
- export declare function foo(a: int): Int|Boolean|String;
+import * as np from "./infer_function_return_type_with_literal.ets"
+import {B, C0 as C} from "./hello.ets"
+
+export let b: np.A = new np.A
+
+export default let d: int = 1
+
+export function foo(a: int, c: C) 
+{
+    if (a < 0) {
+        return 1;
+    }
+    if (a == 0) {
+        return b;
+    }
+    if (a == 1) {
+        return new B;
+    }
+    if (a == 2) {
+        return ["hello", "arkts"];
+    }
+    if (a == 3) {
+        return [0, 1, 2];
+    }
+    if (a == 4) {
+        return [true, false, false, true];
+    }
+    
+    return "hello";
+}

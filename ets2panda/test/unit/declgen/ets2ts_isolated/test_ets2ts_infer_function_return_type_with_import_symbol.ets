@@ -13,19 +13,33 @@
  * limitations under the License.
  */
  
-class A {}
-class B {}
+import A from "./infer_function_return_type_with_literal.ets"
+import B from "./infer_function_return_type_with_literal.ets"
+import C from "./infer_function_return_type_with_literal.ets"
 
-export function foo(a: int) 
+export let b: A = new A
+
+export default let d: int = 1
+
+export function foo(a: int, c: C) 
 {
     if (a < 0) {
         return 1;
     }
     if (a == 0) {
-        return new A;
+        return b;
     }
-    if (a > 0) {
+    if (a == 1) {
         return new B;
+    }
+    if (a == 2) {
+        return ["hello", "arkts"];
+    }
+    if (a == 3) {
+        return [0, 1, 2];
+    }
+    if (a == 4) {
+        return [true, false, false, true];
     }
     
     return "hello";

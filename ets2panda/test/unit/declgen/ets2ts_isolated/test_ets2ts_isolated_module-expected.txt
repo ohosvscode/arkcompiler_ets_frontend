@@ -1,0 +1,6 @@
+import * as np from "./infer_function_return_type_with_literal";
+import { B, C0 as C } from "./hello";
+export declare let b: np.A;
+declare let d: number;
+export default d;
+export declare function foo(a: number, c: C): Array<boolean> | Array<number> | Array<string> | B | np.A | number | string;
