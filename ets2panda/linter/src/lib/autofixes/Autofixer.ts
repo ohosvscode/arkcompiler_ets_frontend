@@ -52,7 +52,8 @@ import {
   ARE_STRICTLY_EQUAL,
   WRAP,
   INSTANTIATE,
-  TO_NUMBER
+  TO_NUMBER,
+  IS_INSTANCE_OF
 } from '../utils/consts/InteropAPI';
 import { ESLIB_SHAREDARRAYBUFFER } from '../utils/consts/ConcurrentAPI';
 
@@ -3555,6 +3556,30 @@ export class Autofixer {
     const replacementText = `${base}.setPropertyByName('${prop}',ESValue.wrap(${rhs.getText()}))`;
 
     return [{ start: binaryExpr.getStart(), end: binaryExpr.getEnd(), replacementText }];
+  }
+
+  /**
+   * Autofix for `foo instanceof Foo` → `foo.isInstanceOf(Foo)`.
+   *
+   * @param node The binary `instanceof` expression node.
+   * @returns A single Autofix replacing the entire `foo instanceof Foo` text.
+   */
+  fixInteropJsInstanceOfExpression(node: ts.BinaryExpression): Autofix[] {
+    // left-hand and right-hand operands of the `instanceof`
+    const leftExpr = node.left;
+    const rightExpr = node.right;
+
+    // build: leftExpr.isInstanceOf(rightExpr)
+    const callExpr = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(leftExpr, ts.factory.createIdentifier(IS_INSTANCE_OF)),
+      undefined,
+      [rightExpr]
+    );
+
+    // render back to source text
+    const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, node.getSourceFile());
+
+    return [{ replacementText, start: node.getStart(), end: node.getEnd() }];
   }
 
   createReplacementForJsIndirectImportPropertyAccessExpression(node: ts.PropertyAccessExpression): Autofix[] {
