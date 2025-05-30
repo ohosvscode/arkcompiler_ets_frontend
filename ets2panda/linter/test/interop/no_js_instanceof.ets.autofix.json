@@ -1,0 +1,403 @@
+{
+  "copyright": [
+    "Copyright (c) 2025 Huawei Device Co., Ltd.",
+    "Licensed under the Apache License, Version 2.0 (the 'License');",
+    "you may not use this file except in compliance with the License.",
+    "You may obtain a copy of the License at",
+    "",
+    "http://www.apache.org/licenses/LICENSE-2.0",
+    "",
+    "Unless required by applicable law or agreed to in writing, software",
+    "distributed under the License is distributed on an 'AS IS' BASIS,",
+    "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+    "See the License for the specific language governing permissions and",
+    "limitations under the License."
+  ],
+  "result": [
+    {
+      "line": 17,
+      "column": 1,
+      "endLine": 17,
+      "endColumn": 88,
+      "problem": "ImportAfterStatement",
+      "suggest": "",
+      "rule": "\"import\" statements after other statements are not allowed (arkts-no-misplaced-imports)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 17,
+      "column": 1,
+      "endLine": 17,
+      "endColumn": 88,
+      "problem": "InterOpImportJs",
+      "autofix": [
+        {
+          "start": 618,
+          "end": 705,
+          "replacementText": "",
+          "line": 17,
+          "column": 1,
+          "endLine": 17,
+          "endColumn": 88
+        },
+        {
+          "start": 705,
+          "end": 705,
+          "replacementText": "let GeneratedImportVar_1 = ESValue.load('./no_js_instanceof_file.js');\nlet Foo = GeneratedImportVar_1.getPropertyByName('Foo');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\nlet CreatePerson = GeneratedImportVar_1.getPropertyByName('CreatePerson');\nlet a = GeneratedImportVar_1.getPropertyByName('a');\nlet b = GeneratedImportVar_1.getPropertyByName('b');\nlet MyNamespace = GeneratedImportVar_1.getPropertyByName('MyNamespace');\n",
+          "line": 17,
+          "column": 1,
+          "endLine": 17,
+          "endColumn": 88
+        }
+      ],
+      "suggest": "",
+      "rule": "Importing directly from \"JS\" module is not supported (arkts-interop-js2s-import-js)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 27,
+      "column": 4,
+      "endLine": 27,
+      "endColumn": 22,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "foo.isInstanceOf(Foo)",
+          "start": 779,
+          "end": 797,
+          "line": 27,
+          "column": 4,
+          "endLine": 27,
+          "endColumn": 22
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 31,
+      "column": 4,
+      "endLine": 31,
+      "endColumn": 23,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "foo1.isInstanceOf(Foo)",
+          "start": 812,
+          "end": 831,
+          "line": 31,
+          "column": 4,
+          "endLine": 31,
+          "endColumn": 23
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 35,
+      "column": 4,
+      "endLine": 35,
+      "endColumn": 23,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "foo.isInstanceOf(Foo1)",
+          "start": 842,
+          "end": 861,
+          "line": 35,
+          "column": 4,
+          "endLine": 35,
+          "endColumn": 23
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 39,
+      "column": 28,
+      "endLine": 39,
+      "endColumn": 50,
+      "problem": "CallJSFunction",
+      "suggest": "",
+      "rule": "ArkTS directly call JS functions or parameters is not supported (arkts-interop-js2s-call-js-func)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 39,
+      "column": 47,
+      "endLine": 39,
+      "endColumn": 49,
+      "problem": "NumericSemantics",
+      "autofix": [
+        {
+          "start": 915,
+          "end": 917,
+          "replacementText": "18.0",
+          "line": 39,
+          "column": 47,
+          "endLine": 39,
+          "endColumn": 49
+        }
+      ],
+      "suggest": "",
+      "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 41,
+      "column": 4,
+      "endLine": 41,
+      "endColumn": 34,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "person.isInstanceOf(CreatePerson)",
+          "start": 923,
+          "end": 953,
+          "line": 41,
+          "column": 4,
+          "endLine": 41,
+          "endColumn": 34
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 46,
+      "column": 8,
+      "endLine": 46,
+      "endColumn": 38,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "person.isInstanceOf(CreatePerson)",
+          "start": 993,
+          "end": 1023,
+          "line": 46,
+          "column": 8,
+          "endLine": 46,
+          "endColumn": 38
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 52,
+      "column": 8,
+      "endLine": 52,
+      "endColumn": 38,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "person.isInstanceOf(CreatePerson)",
+          "start": 1072,
+          "end": 1102,
+          "line": 52,
+          "column": 8,
+          "endLine": 52,
+          "endColumn": 38
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 59,
+      "column": 12,
+      "endLine": 59,
+      "endColumn": 42,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "person.isInstanceOf(CreatePerson)",
+          "start": 1160,
+          "end": 1190,
+          "line": 59,
+          "column": 12,
+          "endLine": 59,
+          "endColumn": 42
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 65,
+      "column": 4,
+      "endLine": 65,
+      "endColumn": 22,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "a.isInstanceOf(Array)",
+          "start": 1217,
+          "end": 1235,
+          "line": 65,
+          "column": 4,
+          "endLine": 65,
+          "endColumn": 22
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 69,
+      "column": 4,
+      "endLine": 69,
+      "endColumn": 24,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "b().isInstanceOf(Array)",
+          "start": 1246,
+          "end": 1266,
+          "line": 69,
+          "column": 4,
+          "endLine": 69,
+          "endColumn": 24
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 69,
+      "column": 4,
+      "endLine": 69,
+      "endColumn": 7,
+      "problem": "CallJSFunction",
+      "suggest": "",
+      "rule": "ArkTS directly call JS functions or parameters is not supported (arkts-interop-js2s-call-js-func)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 73,
+      "column": 36,
+      "endLine": 73,
+      "endColumn": 51,
+      "problem": "DynamicCtorCall",
+      "suggest": "",
+      "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 73,
+      "column": 36,
+      "endLine": 73,
+      "endColumn": 51,
+      "problem": "InteropObjectProperty",
+      "autofix": [
+        {
+          "start": 1309,
+          "end": 1324,
+          "replacementText": "MyNamespace.getPropertyByName(\"Dog\")",
+          "line": 73,
+          "column": 36,
+          "endLine": 73,
+          "endColumn": 51
+        }
+      ],
+      "suggest": "",
+      "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 73,
+      "column": 36,
+      "endLine": 73,
+      "endColumn": 51,
+      "problem": "InteropJsObjectUsage",
+      "autofix": [
+        {
+          "replacementText": "MyNamespace.getPropertyByName('Dog')",
+          "start": 1309,
+          "end": 1324,
+          "line": 73,
+          "column": 36,
+          "endLine": 73,
+          "endColumn": 51
+        }
+      ],
+      "suggest": "",
+      "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 75,
+      "column": 5,
+      "endLine": 75,
+      "endColumn": 37,
+      "problem": "InteropJsInstanceof",
+      "autofix": [
+        {
+          "replacementText": "myDog.isInstanceOf(MyNamespace.Dog)",
+          "start": 1340,
+          "end": 1372,
+          "line": 75,
+          "column": 5,
+          "endLine": 75,
+          "endColumn": 37
+        }
+      ],
+      "suggest": "",
+      "rule": "Usage of \"instanceof\" operator is not allowed with interop objects (arkts-interop-js2s-instanceof-js-type)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 75,
+      "column": 22,
+      "endLine": 75,
+      "endColumn": 37,
+      "problem": "InteropObjectProperty",
+      "autofix": [
+        {
+          "start": 1357,
+          "end": 1372,
+          "replacementText": "MyNamespace.getPropertyByName(\"Dog\")",
+          "line": 75,
+          "column": 22,
+          "endLine": 75,
+          "endColumn": 37
+        }
+      ],
+      "suggest": "",
+      "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 75,
+      "column": 22,
+      "endLine": 75,
+      "endColumn": 37,
+      "problem": "InteropJsObjectConditionJudgment",
+      "autofix": [
+        {
+          "replacementText": "MyNamespace.getPropertyByName('Dog')",
+          "start": 1357,
+          "end": 1372,
+          "line": 75,
+          "column": 22,
+          "endLine": 75,
+          "endColumn": 37
+        }
+      ],
+      "suggest": "",
+      "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js2s-condition-judgment)",
+      "severity": "ERROR"
+    }
+  ]
+}

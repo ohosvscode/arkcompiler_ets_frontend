@@ -1376,7 +1376,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleTsInterop(propertyAccessNode, () => {
       this.checkInteropForPropertyAccess(propertyAccessNode);
     });
-     this.propertyAccessExpressionForInterop(propertyAccessNode);
+    this.propertyAccessExpressionForInterop(propertyAccessNode);
     if (this.isPrototypePropertyAccess(propertyAccessNode, exprSym, baseExprSym, baseExprType)) {
       this.incrementCounters(propertyAccessNode.name, FaultID.Prototype);
     }
@@ -1422,23 +1422,25 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       while (ts.isPropertyAccessExpression(current)) {
         current = current.expression;
       }
-      
+
       return current;
-    }
+    };
 
     const firstObjNode = getFirstObjectNode(propertyAccessNode);
     const isFromJs = this.tsUtils.isJsImport(firstObjNode);
-    
-    if(isFromJs) {
-      if (ts.isBinaryExpression(propertyAccessNode.parent) &&
-          propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+
+    if (isFromJs) {
+      if (
+        ts.isBinaryExpression(propertyAccessNode.parent) &&
+        propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
+      ) {
         const autofix = this.autofixer?.fixInteropBinaryExpression(propertyAccessNode.parent);
         this.incrementCounters(propertyAccessNode.parent, FaultID.InteropObjectProperty, autofix);
       } else {
         const autofix = this.autofixer?.fixInteropPropertyAccessExpression(propertyAccessNode);
         this.incrementCounters(propertyAccessNode, FaultID.InteropObjectProperty, autofix);
       }
-    }   
+    }
   }
 
   private checkDepricatedIsConcurrent(node: ts.PropertyAccessExpression): void {
@@ -5192,7 +5194,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       type.getText() === 'null';
     if (isNullAssertion) {
       this.incrementCounters(tsAsExpr, FaultID.InterOpConvertImport);
-
     }
   }
 
@@ -8290,16 +8291,22 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!this.options.arkts2 || !this.useStatic) {
       return;
     }
+
     const left = node.left;
     const right = node.right;
     const getNode = (expr: ts.Expression): ts.Node => {
       return ts.isPropertyAccessExpression(expr) || ts.isCallExpression(expr) ? expr.expression : expr;
     };
+
     const leftExpr = getNode(left);
     const rightExpr = getNode(right);
-    if (this.tsUtils.isJsImport(leftExpr) || this.tsUtils.isJsImport(rightExpr)) {
-      this.incrementCounters(node, FaultID.InteropJsInstanceof);
+
+    if (!this.tsUtils.isJsImport(leftExpr) && !this.tsUtils.isJsImport(rightExpr)) {
+      return;
     }
+
+    const autofix = this.autofixer?.fixInteropJsInstanceOfExpression(node);
+    this.incrementCounters(node, FaultID.InteropJsInstanceof, autofix);
   }
 
   private checkAutoIncrementDecrement(unaryExpr: ts.PostfixUnaryExpression | ts.PrefixUnaryExpression): void {
@@ -8947,7 +8954,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         return;
       }
 
-      const returnType = this.tsTypeChecker.getTypeAtLocation(returnStmt.expression); 
+      const returnType = this.tsTypeChecker.getTypeAtLocation(returnStmt.expression);
       if (className && isStaticPropertyAccess(returnStmt.expression, className) && returnType.isUnion()) {
         this.incrementCounters(returnStmt, FaultID.NoTsLikeSmartType);
       }
