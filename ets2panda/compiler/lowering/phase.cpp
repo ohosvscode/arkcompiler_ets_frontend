@@ -257,6 +257,8 @@ void PhaseManager::Restart()
 
 bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 {
+    std::cout << "Phase::Apply: " << Name() << std::endl;
+
     SetPhaseManager(ctx->phaseManager);
     GetPhaseManager()->SetCurrentPhaseId(id_);
 
