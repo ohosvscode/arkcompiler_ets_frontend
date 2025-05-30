@@ -37,8 +37,8 @@ static void TransformArgumentsForTrailingLambda(public_lib::Context *ctx, ir::Ca
 static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLike, checker::Signature *signature,
                                ArenaVector<ir::Expression *> &arguments)
 {
-    if (signature->ArgCount() < arguments.size()) {
-        ES2PANDA_ASSERT(signature->HasRestParameter());
+    if (signature == nullptr || signature->ArgCount() < arguments.size()) {
+        ES2PANDA_ASSERT(signature == nullptr || signature->HasRestParameter());
         return;
     }
     ES2PANDA_ASSERT(signature->ArgCount() >= signature->MinArgCount());

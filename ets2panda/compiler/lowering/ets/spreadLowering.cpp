@@ -368,10 +368,15 @@ bool SpreadConstructionPhase::PerformForModule(public_lib::Context *ctx, parser:
                     varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), NearestScope(node));
 
                 const auto *const arrayExprType = node->AsArrayExpression()->TsType();
-                ir::BlockExpression *blockExpression =
-                    arrayExprType->IsETSArrayType() || arrayExprType->IsETSResizableArrayType()
-                        ? CreateLoweredExpressionForArray(ctx, node->AsArrayExpression())
-                        : CreateLoweredExpressionForTuple(ctx, node->AsArrayExpression());
+                ir::BlockExpression *blockExpression = nullptr;
+                if (arrayExprType->IsETSArrayType() || arrayExprType->IsETSResizableArrayType()) {
+                    blockExpression = CreateLoweredExpressionForArray(ctx, node->AsArrayExpression());
+                } else if (arrayExprType->IsETSTupleType()) {
+                    blockExpression = CreateLoweredExpressionForTuple(ctx, node->AsArrayExpression());
+                } else {
+                    checker->LogError(diagnostic::SPREAD_OF_INVALID_TYPE, {arrayExprType}, node->Start());
+                    return node;
+                }
                 blockExpression->SetParent(node->Parent());
 
                 // NOTE: this blockExpression is a kind of formatted-dummy code, which is invisible to users,
