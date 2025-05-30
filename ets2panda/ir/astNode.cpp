@@ -349,6 +349,9 @@ AstNode *AstNode::GetHistoryNode() const
         node = const_cast<AstNode *>(this);
     }
 
+    if (node == nullptr) {
+        std::cout << "AstNode::GetHistoryNode: node == nullptr" << std::endl;
+    }
     ES2PANDA_ASSERT(node != nullptr);
     return node;
 }
@@ -361,6 +364,9 @@ AstNode *AstNode::GetOrCreateHistoryNode() const
         node = history_->At(compiler::GetPhaseManager()->CurrentPhaseId());
         if (node == nullptr) {
             node = history_->Get(compiler::GetPhaseManager()->PreviousPhaseId());
+            if (node == nullptr) {
+                std::cout << "AstNode::GetOrCreateHistoryNode: node == nullptr" << std::endl;
+            }
             ES2PANDA_ASSERT(node != nullptr);
             node = node->ShallowClone(compiler::GetPhaseManager()->Allocator());
             history_->Set(node, compiler::GetPhaseManager()->CurrentPhaseId());

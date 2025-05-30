@@ -230,6 +230,12 @@ thread_local PhaseManager *g_phaseManager {nullptr};
 
 PhaseManager *GetPhaseManager()
 {
+    if (g_phaseManager == nullptr) {
+        std::cout << "g_phaseManager == nullptr" << std::endl;
+    }
+    if (g_phaseManager != nullptr && !g_phaseManager->IsInitialized()) {
+        std::cout << "g_phaseManager != nullptr && !g_phaseManager->IsInitialized()" << std::endl;
+    }
     ES2PANDA_ASSERT(g_phaseManager != nullptr && g_phaseManager->IsInitialized());
     return g_phaseManager;
 }
