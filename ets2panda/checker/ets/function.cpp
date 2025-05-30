@@ -583,6 +583,10 @@ Signature *ETSChecker::ValidateSignature(
     size_t const argCount = arguments.size();
     auto const hasRestParameter = signature->RestVar() != nullptr;
     auto const reportError = (flags & TypeRelationFlag::NO_THROW) == 0;
+
+    if (((Relation()->GetTypeRelationFlags() & TypeRelationFlag::REST_ARGS_CONTEXT) != 0) && !hasRestParameter) {
+        return nullptr;
+    }
     size_t compareCount = argCount;
     if ((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0 && !signature->Params().empty() &&
         signature->Params().back()->Declaration()->Node()->AsETSParameterExpression()->IsOptional()) {
@@ -1049,14 +1053,7 @@ Signature *ETSChecker::ChooseMostSpecificSignature(ArenaVector<Signature *> &sig
             return *zeroParamSignature;
         }
         // If there are multiple rest parameter signatures with different argument types, throw error
-        if (signatures.size() > 1 &&
-            std::any_of(signatures.begin(), signatures.end(), [signatures, this](const auto *param) {
-                auto left = MaybeBoxType(GetElementTypeOfArray(param->RestVar()->TsType()));
-                auto right = MaybeBoxType(GetElementTypeOfArray(signatures.front()->RestVar()->TsType()));
-                Relation()->IsIdenticalTo(left, right);
-                return !Relation()->IsTrue();
-            })) {
-            LogError(diagnostic::AMBIGUOUS_CALL_2, {signatures.front()->Function()->Id()->Name()}, pos);
+        if (signatures.size() > 1) {
             return nullptr;
         }
         // Else return the signature with the rest parameter

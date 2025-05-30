@@ -523,10 +523,6 @@ semantic:
   id: 128
   message: "No matching {} signature"
 
-- name: AMBIGUOUS_CALL_2
-  id: 129
-  message: "Call to `{}` is ambiguous "
-
 - name: FUNCTION_REDECL_BY_TYPE_SIG
   id: 130
   message: "Function {} is already declared."
