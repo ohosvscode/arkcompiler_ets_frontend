@@ -145,12 +145,78 @@ bool ETSChecker::ValidateTypeSubstitution(const ArenaVector<Type *> &typeParams,
             Relation()->IsAssignableTo(argumentType, substitution->at(ctype->AsETSTypeParameter())));
 }
 
+static size_t CalculateTypeDepth(Type *type, checker::ETSChecker *checker, ETSTypeParameter *targetParam)
+{
+    if (type->IsETSTypeParameter() && targetParam == type->AsETSTypeParameter()) {
+        return 1;
+    }
+
+    size_t depth = 1;
+
+    if (type->IsETSObjectType()) {
+        const auto &typeArgs = type->AsETSObjectType()->TypeArguments();
+        if (typeArgs.size() == 1) {
+            depth += CalculateTypeDepth(typeArgs[0], checker, targetParam);
+        }
+    } else if (type->IsETSArrayType()) {
+        depth += CalculateTypeDepth(type->AsETSArrayType()->ElementType(), checker, targetParam);
+    } else if (type->IsETSResizableArrayType()) {
+        depth += CalculateTypeDepth(type->AsETSResizableArrayType()->ElementType(), checker, targetParam);
+    } else if (type->IsETSTupleType()) {
+        size_t maxElementDepth = 0;
+        for (auto elementType : type->AsETSTupleType()->GetTupleTypesList()) {
+            size_t elementDepth = CalculateTypeDepth(elementType, checker, targetParam);
+            maxElementDepth = std::max(maxElementDepth, elementDepth);
+        }
+        depth += maxElementDepth;
+    }
+
+    return depth;
+}
+
+static ArenaVector<Type *> SortTypesByDepth(const ArenaVector<Type *> &typeParams, const ArenaVector<Type *> &types,
+                                            checker::ETSChecker *checker)
+{
+    // Note: Here we only temporarily implement the optimal inference of the most common single-type parameters. The
+    // general solution needs to be discussed and implemented later.
+    if (typeParams.size() != 1 || types.empty()) {
+        return types;
+    }
+
+    auto *targetParam = typeParams[0]->AsETSTypeParameter();
+
+    struct TypeWithDepth {
+        Type *type;
+        size_t depth;
+    };
+
+    ArenaVector<TypeWithDepth> typedEntries(checker->Allocator()->Adapter());
+    typedEntries.reserve(types.size());
+
+    for (auto *type : types) {
+        size_t depth = CalculateTypeDepth(type, checker, targetParam);
+        typedEntries.push_back({type, depth});
+    }
+
+    std::sort(typedEntries.begin(), typedEntries.end(),
+              [](const TypeWithDepth &a, const TypeWithDepth &b) { return a.depth > b.depth; });
+
+    ArenaVector<Type *> sortedTypes(checker->Allocator()->Adapter());
+    sortedTypes.reserve(typedEntries.size());
+    for (const auto &entry : typedEntries) {
+        sortedTypes.push_back(entry.type);
+    }
+
+    return sortedTypes;
+}
+
 bool ETSChecker::EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typeParams, ETSUnionType *paramUn,
                                              Type *argumentType, Substitution *substitution)
 {
     if (!argumentType->IsETSUnionType()) {
         bool foundValid = false;
-        for (Type *ctype : paramUn->ConstituentTypes()) {
+        ArenaVector<checker::Type *> types = SortTypesByDepth(typeParams, paramUn->ConstituentTypes(), this);
+        for (Type *ctype : types) {
             foundValid |= ValidateTypeSubstitution(typeParams, ctype, argumentType, substitution);
         }
         return foundValid;
