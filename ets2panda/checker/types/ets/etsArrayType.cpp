@@ -111,7 +111,9 @@ void ETSArrayType::AssignmentTarget(TypeRelation *relation, Type *source)
             source->AsETSArrayType()->ElementType()->IsETSPrimitiveOrEnumType()) {
             return;
         }
-        relation->IsAssignableTo(source->AsETSArrayType()->ElementType(), element_);
+        bool same = relation->IsIdenticalTo(source->AsETSArrayType()->ElementType(), this->ElementType());
+        relation->Result(same);
+        //relation->IsAssignableTo(source->AsETSArrayType()->ElementType(), element_);
     }
 }
 
