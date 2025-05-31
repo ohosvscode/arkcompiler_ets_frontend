@@ -18,6 +18,7 @@ export const ARE_EQUAL = 'areEqual';
 export const ARE_STRICTLY_EQUAL = 'areStrictlyEqual';
 export const WRAP = 'wrap';
 export const INSTANTIATE = 'instantiate';
+export const LENGTH = 'length';
 export const INVOKE = 'invoke';
 export const INVOKE_METHOD = 'invokeMethod';
 
