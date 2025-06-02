@@ -76,27 +76,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 19,
-            "column": 1,
-            "endLine": 19,
-            "endColumn": 9,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('name').toString()",
-                    "start": 678,
-                    "end": 686,
-                    "line": 19,
-                    "column": 1,
-                    "endLine": 19,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 20,
             "column": 1,
             "endLine": 20,
@@ -118,27 +97,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 20,
-            "column": 1,
-            "endLine": 20,
-            "endColumn": 9,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('name').toString()",
-                    "start": 687,
-                    "end": 695,
-                    "line": 20,
-                    "column": 1,
-                    "endLine": 20,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 21,
             "column": 1,
             "endLine": 21,
@@ -157,27 +115,6 @@
             ],
             "suggest": "",
             "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 21,
-            "column": 1,
-            "endLine": 21,
-            "endColumn": 11,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "person.getPropertyByName('age').toNumber()",
-                    "start": 704,
-                    "end": 714,
-                    "line": 21,
-                    "column": 1,
-                    "endLine": 21,
-                    "endColumn": 11
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {
@@ -220,27 +157,6 @@
             ],
             "suggest": "",
             "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 22,
-            "column": 1,
-            "endLine": 22,
-            "endColumn": 12,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "person.getPropertyByName('male')",
-                    "start": 720,
-                    "end": 731,
-                    "line": 22,
-                    "column": 1,
-                    "endLine": 22,
-                    "endColumn": 12
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {
@@ -304,27 +220,6 @@
             ],
             "suggest": "",
             "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 23,
-            "column": 1,
-            "endLine": 23,
-            "endColumn": 8,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('age')",
-                    "start": 741,
-                    "end": 748,
-                    "line": 23,
-                    "column": 1,
-                    "endLine": 23,
-                    "endColumn": 8
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {

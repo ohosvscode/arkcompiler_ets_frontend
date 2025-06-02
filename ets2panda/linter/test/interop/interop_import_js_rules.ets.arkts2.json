@@ -199,16 +199,6 @@
             "column": 5,
             "endLine": 31,
             "endColumn": 15,
-            "problem": "InteropObjectProperty",
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 31,
-            "column": 5,
-            "endLine": 31,
-            "endColumn": 15,
             "problem": "InteropJsObjectConditionJudgment",
             "suggest": "",
             "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js2s-condition-judgment)",
@@ -222,16 +212,6 @@
             "problem": "InterOpImportJsDataCompare",
             "suggest": "",
             "rule": "Importing data directly from the \"JS\" module for comparison is not supported (arkts-interop-js2s-compare-js-data)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 33,
-            "column": 5,
-            "endLine": 33,
-            "endColumn": 11,
-            "problem": "InteropObjectProperty",
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
             "severity": "ERROR"
         },
         {
@@ -312,26 +292,6 @@
             "problem": "InteropObjectProperty",
             "suggest": "",
             "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 49,
-            "column": 11,
-            "endLine": 49,
-            "endColumn": 18,
-            "problem": "InteropJsObjectUsage",
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 50,
-            "column": 11,
-            "endLine": 50,
-            "endColumn": 21,
-            "problem": "InteropJsObjectUsage",
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {
@@ -592,26 +552,6 @@
             "problem": "InteropEqualityJudgment",
             "suggest": "",
             "rule": "\"JS\" objects can't be used directly as operands of the equality operators (arkts-interop-js2s-equality-judgment)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 79,
-            "column": 5,
-            "endLine": 79,
-            "endColumn": 24,
-            "problem": "InteropObjectProperty",
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 79,
-            "column": 5,
-            "endLine": 79,
-            "endColumn": 24,
-            "problem": "InteropJsObjectUsage",
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {

@@ -1,18 +1,18 @@
 {
-    "copyright": [
-        "Copyright (c) 2025 Huawei Device Co., Ltd.",
-        "Licensed under the Apache License, Version 2.0 (the 'License');",
-        "you may not use this file except in compliance with the License.",
-        "You may obtain a copy of the License at",
-        "",
-        "http://www.apache.org/licenses/LICENSE-2.0",
-        "",
-        "Unless required by applicable law or agreed to in writing, software",
-        "distributed under the License is distributed on an 'AS IS' BASIS,",
-        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
-        "See the License for the specific language governing permissions and",
-        "limitations under the License."
-    ],
+  "copyright": [
+      "Copyright (c) 2025 Huawei Device Co., Ltd.",
+      "Licensed under the Apache License, Version 2.0 (the 'License');",
+      "you may not use this file except in compliance with the License.",
+      "You may obtain a copy of the License at",
+      "",
+      "http://www.apache.org/licenses/LICENSE-2.0",
+      "",
+      "Unless required by applicable law or agreed to in writing, software",
+      "distributed under the License is distributed on an 'AS IS' BASIS,",
+      "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+      "See the License for the specific language governing permissions and",
+      "limitations under the License."
+  ],
     "result": [
         {
             "line": 17,
@@ -43,7 +43,11 @@
                 {
                     "start": 663,
                     "end": 663,
-                    "replacementText": "let GeneratedImportVar_1 = ESValue.load('./interop_property_num_js');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\n"
+                    "replacementText": "let GeneratedImportVar_1 = ESValue.load('./interop_property_num_js');\nlet foo = GeneratedImportVar_1.getPropertyByName('foo');\n",
+                    "line": 17,
+                    "column": 1,
+                    "endLine": 17,
+                    "endColumn": 46
                 }
             ],
             "suggest": "",
@@ -72,48 +76,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 19,
-            "column": 2,
-            "endLine": 19,
-            "endColumn": 9,
-            "problem": "InteropObjectProperty",
-            "autofix": [
-                {
-                    "start": 666,
-                    "end": 673,
-                    "replacementText": "foo.getPropertyByName(\"num\")",
-                    "line": 19,
-                    "column": 2,
-                    "endLine": 19,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 19,
-            "column": 2,
-            "endLine": 19,
-            "endColumn": 9,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('num').toNumber()",
-                    "start": 666,
-                    "end": 673,
-                    "line": 19,
-                    "column": 2,
-                    "endLine": 19,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 20,
             "column": 1,
             "endLine": 20,
@@ -132,48 +94,6 @@
             ],
             "suggest": "",
             "rule": "Interop object does not have property num (arkts-interop-js2s-unary-op)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 20,
-            "column": 2,
-            "endLine": 20,
-            "endColumn": 9,
-            "problem": "InteropObjectProperty",
-            "autofix": [
-                {
-                    "start": 676,
-                    "end": 683,
-                    "replacementText": "foo.getPropertyByName(\"num\")",
-                    "line": 20,
-                    "column": 2,
-                    "endLine": 20,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 20,
-            "column": 2,
-            "endLine": 20,
-            "endColumn": 9,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('num').toNumber()",
-                    "start": 676,
-                    "end": 683,
-                    "line": 20,
-                    "column": 2,
-                    "endLine": 20,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {
@@ -198,48 +118,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 21,
-            "column": 2,
-            "endLine": 21,
-            "endColumn": 9,
-            "problem": "InteropObjectProperty",
-            "autofix": [
-                {
-                    "start": 686,
-                    "end": 693,
-                    "replacementText": "foo.getPropertyByName(\"num\")",
-                    "line": 21,
-                    "column": 2,
-                    "endLine": 21,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 21,
-            "column": 2,
-            "endLine": 21,
-            "endColumn": 9,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('num').toNumber()",
-                    "start": 686,
-                    "end": 693,
-                    "line": 21,
-                    "column": 2,
-                    "endLine": 21,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 22,
             "column": 1,
             "endLine": 22,
@@ -258,48 +136,6 @@
             ],
             "suggest": "",
             "rule": "Interop object does not have property num (arkts-interop-js2s-unary-op)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 22,
-            "column": 2,
-            "endLine": 22,
-            "endColumn": 9,
-            "problem": "InteropObjectProperty",
-            "autofix": [
-                {
-                    "start": 696,
-                    "end": 703,
-                    "replacementText": "foo.getPropertyByName(\"num\")",
-                    "line": 22,
-                    "column": 2,
-                    "endLine": 22,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 22,
-            "column": 2,
-            "endLine": 22,
-            "endColumn": 9,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('num').toNumber()",
-                    "start": 696,
-                    "end": 703,
-                    "line": 22,
-                    "column": 2,
-                    "endLine": 22,
-                    "endColumn": 9
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {
@@ -324,48 +160,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 23,
-            "column": 3,
-            "endLine": 23,
-            "endColumn": 10,
-            "problem": "InteropObjectProperty",
-            "autofix": [
-                {
-                    "start": 707,
-                    "end": 714,
-                    "replacementText": "foo.getPropertyByName(\"num\")",
-                    "line": 23,
-                    "column": 3,
-                    "endLine": 23,
-                    "endColumn": 10
-                }
-            ],
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 23,
-            "column": 3,
-            "endLine": 23,
-            "endColumn": 10,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('num').toNumber()",
-                    "start": 707,
-                    "end": 714,
-                    "line": 23,
-                    "column": 3,
-                    "endLine": 23,
-                    "endColumn": 10
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 24,
             "column": 1,
             "endLine": 24,
@@ -384,48 +178,6 @@
             ],
             "suggest": "",
             "rule": "Interop object does not have property num (arkts-interop-js2s-unary-op)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 24,
-            "column": 3,
-            "endLine": 24,
-            "endColumn": 10,
-            "problem": "InteropObjectProperty",
-            "autofix": [
-                {
-                    "start": 719,
-                    "end": 726,
-                    "replacementText": "foo.getPropertyByName(\"num\")",
-                    "line": 24,
-                    "column": 3,
-                    "endLine": 24,
-                    "endColumn": 10
-                }
-            ],
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 24,
-            "column": 3,
-            "endLine": 24,
-            "endColumn": 10,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('num').toNumber()",
-                    "start": 719,
-                    "end": 726,
-                    "line": 24,
-                    "column": 3,
-                    "endLine": 24,
-                    "endColumn": 10
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {
@@ -450,48 +202,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 25,
-            "column": 3,
-            "endLine": 25,
-            "endColumn": 10,
-            "problem": "InteropObjectProperty",
-            "autofix": [
-                {
-                    "start": 731,
-                    "end": 738,
-                    "replacementText": "foo.getPropertyByName(\"num\")",
-                    "line": 25,
-                    "column": 3,
-                    "endLine": 25,
-                    "endColumn": 10
-                }
-            ],
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 25,
-            "column": 3,
-            "endLine": 25,
-            "endColumn": 10,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('num').toNumber()",
-                    "start": 731,
-                    "end": 738,
-                    "line": 25,
-                    "column": 3,
-                    "endLine": 25,
-                    "endColumn": 10
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 26,
             "column": 1,
             "endLine": 26,
@@ -510,48 +220,6 @@
             ],
             "suggest": "",
             "rule": "Interop object does not have property num (arkts-interop-js2s-unary-op)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 26,
-            "column": 3,
-            "endLine": 26,
-            "endColumn": 10,
-            "problem": "InteropObjectProperty",
-            "autofix": [
-                {
-                    "start": 743,
-                    "end": 750,
-                    "replacementText": "foo.getPropertyByName(\"num\")",
-                    "line": 26,
-                    "column": 3,
-                    "endLine": 26,
-                    "endColumn": 10
-                }
-            ],
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 26,
-            "column": 3,
-            "endLine": 26,
-            "endColumn": 10,
-            "problem": "InteropJsObjectUsage",
-            "autofix": [
-                {
-                    "replacementText": "foo.getPropertyByName('num').toNumber()",
-                    "start": 743,
-                    "end": 750,
-                    "line": 26,
-                    "column": 3,
-                    "endLine": 26,
-                    "endColumn": 10
-                }
-            ],
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         }
     ]

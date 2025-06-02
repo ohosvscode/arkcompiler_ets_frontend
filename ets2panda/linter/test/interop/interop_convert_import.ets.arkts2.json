@@ -45,26 +45,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 19,
-            "column": 18,
-            "endLine": 19,
-            "endColumn": 25,
-            "problem": "InteropObjectProperty",
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 19,
-            "column": 18,
-            "endLine": 19,
-            "endColumn": 25,
-            "problem": "InteropJsObjectUsage",
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 20,
             "column": 20,
             "endLine": 20,
@@ -75,26 +55,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 20,
-            "column": 20,
-            "endLine": 20,
-            "endColumn": 29,
-            "problem": "InteropObjectProperty",
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 20,
-            "column": 20,
-            "endLine": 20,
-            "endColumn": 29,
-            "problem": "InteropJsObjectUsage",
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 21,
             "column": 19,
             "endLine": 21,
@@ -105,26 +65,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 21,
-            "column": 19,
-            "endLine": 21,
-            "endColumn": 27,
-            "problem": "InteropObjectProperty",
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 21,
-            "column": 19,
-            "endLine": 21,
-            "endColumn": 27,
-            "problem": "InteropJsObjectUsage",
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
-            "severity": "ERROR"
-        },
-        {
             "line": 22,
             "column": 19,
             "endLine": 22,
@@ -132,26 +72,6 @@
             "problem": "InterOpConvertImport",
             "suggest": "",
             "rule": "Casting interop JS objects to primitive types is not allowed (arkts-interop-js2s-convert-js-type)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 22,
-            "column": 19,
-            "endLine": 22,
-            "endColumn": 27,
-            "problem": "InteropObjectProperty",
-            "suggest": "",
-            "rule": "Properties of interop objects can't be accessed directly (arkts-interop-js2s-access-js-prop)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 22,
-            "column": 19,
-            "endLine": 22,
-            "endColumn": 27,
-            "problem": "InteropJsObjectUsage",
-            "suggest": "",
-            "rule": "Direct usage of interop JS objects is not supported (arkts-interop-js-object-usage)",
             "severity": "ERROR"
         },
         {
