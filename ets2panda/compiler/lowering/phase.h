@@ -18,11 +18,9 @@
 
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "phase_id.h"
 
 namespace ark::es2panda::compiler {
-
-constexpr int32_t INVALID_PHASE_ID = -2;
-constexpr int32_t PARSER_PHASE_ID = -1;
 
 class Phase {
 public:
@@ -99,12 +97,12 @@ public:
         Restart();
     }
 
-    int32_t PreviousPhaseId() const
+    PhaseId PreviousPhaseId() const
     {
         return prev_;
     }
 
-    int32_t CurrentPhaseId() const
+    PhaseId CurrentPhaseId() const
     {
         return curr_;
     }
@@ -112,7 +110,11 @@ public:
     void SetCurrentPhaseId(int32_t phaseId)
     {
         prev_ = curr_;
-        curr_ = phaseId;
+
+        if (curr_.minor > phaseId) {
+            curr_.major++;
+        }
+        curr_.minor = phaseId;
     }
 
     ArenaAllocator *Allocator() const
@@ -146,8 +148,8 @@ public:
 
 private:
     void InitializePhases();
-    int32_t prev_ {INVALID_PHASE_ID};
-    int32_t curr_ {INVALID_PHASE_ID};
+    PhaseId prev_ {0, INVALID_PHASE_ID};
+    PhaseId curr_ {0, INVALID_PHASE_ID};
     int32_t next_ {INVALID_PHASE_ID};
 
     ArenaAllocator *allocator_ {nullptr};

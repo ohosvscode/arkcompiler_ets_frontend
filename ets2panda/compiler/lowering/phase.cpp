@@ -247,8 +247,8 @@ void SetPhaseManager(PhaseManager *phaseManager)
 
 void PhaseManager::Restart()
 {
-    prev_ = INVALID_PHASE_ID;
-    curr_ = PARSER_PHASE_ID;
+    prev_ = {0, INVALID_PHASE_ID};
+    curr_ = {0, PARSER_PHASE_ID};
     next_ = PARSER_PHASE_ID + 1;
     ES2PANDA_ASSERT(next_ == 0);
 
