@@ -48,4 +48,22 @@ void CompilerBugAction(const lexer::SourcePosition &position)
     std::cerr << " and include the crash backtrace, source code and associated run script. ";
     std::cerr << std::endl;
 }
+
+[[noreturn]] void AssertionFail1(const char *expr, const char *file, unsigned line, const char *function)
+{
+    int errnum = errno;
+    std::cerr << "ASSERTION FAILED: " << expr << std::endl;
+    std::cerr << "IN " << file << ":" << std::dec << line << ": " << function << std::endl;
+    if (errnum != 0) {
+        std::cerr << "ERRNO: " << errnum << " (" << std::strerror(errnum) << ")" << std::endl;
+    }
+    std::cerr << "Backtrace [tid=" << os::thread::GetCurrentThreadId() << "]:\n";
+    PrintStack(std::cerr);
+#ifdef FUZZING_EXIT_ON_FAILED_ASSERT
+    ark::terminate::Terminate(file);
+#else
+    std::abort();
+#endif
+}
+
 }  // namespace ark::es2panda

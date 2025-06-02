@@ -48,9 +48,12 @@ class Program;
 namespace ark::es2panda {
 lexer::SourcePosition GetPositionForDiagnostic();
 void CompilerBugAction(const lexer::SourcePosition &pos);
+[[noreturn]] void AssertionFail1(const char *expr, const char *file, unsigned line, const char *function);
 }  // namespace ark::es2panda
 
-#ifndef NDEBUG
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define ASSERT_FAIL(expr) ark::es2panda::AssertionFail1(expr, __FILE__, __LINE__, __FUNCTION__)
+
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define ES2PANDA_ASSERT_POS(cond, position)         \
@@ -72,20 +75,5 @@ void CompilerBugAction(const lexer::SourcePosition &pos);
 // CC-OFFNXT(G.PRE.06, G.PRE.09) solid logic
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define ES2PANDA_UNREACHABLE() ES2PANDA_UNREACHABLE_POS(GetPositionForDiagnostic())
-
-#else  // NDEBUG
-// CC-OFFNXT(G.PRE.06) solid logic
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define ES2PANDA_ASSERT_POS(cond, position) static_cast<void>(0)
-// CC-OFFNXT(G.PRE.06) solid logic
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define ES2PANDA_ASSERT(cond) static_cast<void>(0)
-// CC-OFFNXT(G.PRE.06) solid logic
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define ES2PANDA_UNREACHABLE_POS(position) __builtin_unreachable()
-// CC-OFFNXT(G.PRE.06) solid logic
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define ES2PANDA_UNREACHABLE() __builtin_unreachable()
-#endif
 
 #endif  // ES2PANDA_UTIL_ES2PANDA_MACROS_H
