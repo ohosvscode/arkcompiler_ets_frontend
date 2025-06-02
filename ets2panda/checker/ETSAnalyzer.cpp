@@ -3517,31 +3517,85 @@ checker::Type *ETSAnalyzer::Check(ir::TSEnumDeclaration *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << ": TSInterfaceDeclaration *st=" << (void *)st << std::endl;
+    }
     if (st->TsType() != nullptr) {
         return st->TsType();
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ETSChecker *checker = GetETSChecker();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *stmtType = checker->BuildBasicInterfaceProperties(st);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ES2PANDA_ASSERT(stmtType != nullptr);
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (stmtType->IsTypeError()) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         return st->SetTsType(stmtType);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *interfaceType = stmtType->AsETSObjectType();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     checker->CheckInterfaceAnnotations(st);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     interfaceType->SetSuperType(checker->GlobalETSObjectType());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     checker->CheckInvokeMethodsLegitimacy(interfaceType);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     st->SetTsType(interfaceType);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     checker::ScopeContext scopeCtx(checker, st->Scope());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_INTERFACE, interfaceType);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     for (auto *it : st->Body()->Body()) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         it->Check(checker);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
+    }
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
     return st->TsType();
 }
