@@ -57,7 +57,7 @@ bool TestClassAnnotation(es2panda_Context *context, es2panda_AstNode *ast)
     }
 
     size_t n;
-    auto **annotations = impl->ClassDefinitionAnnotations(context, classDef, &n);
+    auto **annotations = impl->ClassDefinitionAnnotationsConst(context, classDef, &n);
     if (annotations == nullptr || n != 1) {
         std::cerr << "ANNOTATION NOT FOUND" << n << std::endl;
         return false;

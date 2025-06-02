@@ -365,7 +365,7 @@ ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassB
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *classDecl = ProgramAllocNode<ir::ClassDeclaration>(classDef, ProgramAllocator());
 
-    VarBinder()->Program()->Ast()->Statements().push_back(classDecl);
+    VarBinder()->Program()->Ast()->StatementsMutable().push_back(classDecl);
     classDecl->SetParent(VarBinder()->Program()->Ast());
 
     auto varBinder = VarBinder()->AsETSBinder();
@@ -597,7 +597,7 @@ void ETSChecker::EmitDynamicModuleClassInitCall()
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const node = ProgramAllocNode<ir::ExpressionStatement>(initCall);
     node->SetParent(cctorBody);
-    cctorBody->Statements().push_back(node);
+    cctorBody->StatementsMutable().push_back(node);
 
     ProcessScopesNode(this, node);
     ProcessCheckerNode(this, node);

@@ -31,7 +31,7 @@
  * - AstNodeRecheck
  * - AstNodeSetParent
  * - BlockStatementSetStatements
- * - BlockStatementStatements
+ * - BlockStatementStatementsConst
  * - ContextProgram
  * - ContextState
  * - CreateConfig
@@ -85,7 +85,7 @@ void AppendStatement(es2panda_AstNode *blockStatement, es2panda_AstNode *stateme
         return;
     }
     size_t sizeOfStatements = 0;
-    auto *statements = impl->BlockStatementStatements(context, blockStatement, &sizeOfStatements);
+    auto *statements = impl->BlockStatementStatementsConst(context, blockStatement, &sizeOfStatements);
     if (!statements) {
         return;
     }

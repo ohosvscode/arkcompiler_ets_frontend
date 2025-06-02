@@ -29,7 +29,7 @@
  * - AstNodeDumpJSONConst
  * - AstNodeSetParent
  * - BlockStatementSetStatements
- * - BlockStatementStatements
+ * - BlockStatementStatementsConst
  * - ContextProgram
  * - ContextState
  * - CreateConfig
@@ -59,7 +59,7 @@ import { PI as PI } from "std/math"
 bool UpdateImportDeclaration(es2panda_Context *context)
 {
     size_t sizeOfStatements = 0;
-    auto *statements = impl->BlockStatementStatements(context, program, &sizeOfStatements);
+    auto *statements = impl->BlockStatementStatementsConst(context, program, &sizeOfStatements);
     auto *importNode = statements[0];
 
     const char *sourceName = "new/std/math";

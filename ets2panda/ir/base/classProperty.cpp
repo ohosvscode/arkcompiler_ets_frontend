@@ -25,53 +25,58 @@
 namespace ark::es2panda::ir {
 void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(key_); key_ != transformedNode) {
-        key_->SetTransformedNode(transformationName, transformedNode);
-        key_ = transformedNode->AsExpression();
-    }
-
-    if (value_ != nullptr) {
-        if (auto *transformedNode = cb(value_); value_ != transformedNode) {
-            value_->SetTransformedNode(transformationName, transformedNode);
-            value_ = transformedNode->AsExpression();
+    auto key = Key();
+    if (key != nullptr) {
+        if (auto *transformedNode = cb(key); key != transformedNode) {
+            key->SetTransformedNode(transformationName, transformedNode);
+            SetKey(transformedNode->AsExpression());
         }
     }
 
-    if (typeAnnotation_ != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation_); typeAnnotation_ != transformedNode) {
-            typeAnnotation_->SetTransformedNode(transformationName, transformedNode);
-            typeAnnotation_ = static_cast<TypeNode *>(transformedNode);
+    auto value = Value();
+    if (value != nullptr) {
+        if (auto *transformedNode = cb(value); value != transformedNode) {
+            value->SetTransformedNode(transformationName, transformedNode);
+            SetValue(transformedNode->AsExpression());
         }
     }
 
-    for (auto *&it : VectorIterationGuard(decorators_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsDecorator();
+    auto typeAnnotation = TypeAnnotation();
+    if (typeAnnotation != nullptr) {
+        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
+            typeAnnotation->SetTransformedNode(transformationName, transformedNode);
+            SetTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }
 
-    for (auto *&it : Annotations()) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
+    auto &decorators = Decorators();
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < decorators.size(); ix++) {
+        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+            decorators[ix]->SetTransformedNode(transformationName, transformedNode);
+            DecoratorsMutable()[ix] = transformedNode->AsDecorator();
         }
     }
+
+    TransformAnnotations(cb, transformationName);
 }
 
 void ClassProperty::Iterate(const NodeTraverser &cb) const
 {
-    cb(key_);
+    auto key = HISTORY_GET(key_);
+    cb(key);
 
-    if (value_ != nullptr) {
-        cb(value_);
+    auto value = HISTORY_GET(value_);
+    if (value != nullptr) {
+        cb(value);
     }
 
-    if (typeAnnotation_ != nullptr) {
-        cb(typeAnnotation_);
+    auto typeAnnotation = TypeAnnotation();
+    if (typeAnnotation != nullptr) {
+        cb(typeAnnotation);
     }
 
-    for (auto *it : VectorIterationGuard(decorators_)) {
+    for (auto *it : VectorIterationGuard(Decorators())) {
         cb(it);
     }
 
@@ -82,18 +87,19 @@ void ClassProperty::Iterate(const NodeTraverser &cb) const
 
 void ClassProperty::Dump(ir::AstDumper *dumper) const
 {
+    // CC-OFFNXT(WordsTool.5) sensitive word copnflict
     dumper->Add({{"type", "ClassProperty"},
-                 {"key", key_},
-                 {"value", AstDumper::Optional(value_)},
-                 {"accessibility", AstDumper::Optional(AstDumper::ModifierToString(flags_))},
+                 {"key", Key()},
+                 {"value", AstDumper::Optional(Value())},
+                 {"accessibility", AstDumper::Optional(AstDumper::ModifierToString(Modifiers()))},
                  {"static", IsStatic()},
                  {"readonly", IsReadonly()},
                  {"declare", IsDeclare()},
                  {"optional", IsOptionalDeclaration()},
-                 {"computed", isComputed_},
-                 {"typeAnnotation", AstDumper::Optional(typeAnnotation_)},
+                 {"computed", IsComputed()},
+                 {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
                  {"definite", IsDefinite()},
-                 {"decorators", decorators_},
+                 {"decorators", Decorators()},
                  {"annotations", AstDumper::Optional(Annotations())}});
 }
 
@@ -179,8 +185,9 @@ void ClassProperty::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
     }
 
     auto typeStr = TsType()->ToString();
-    if (TsType()->IsTypeError() && dumper->IsIsolatedDeclgen() && typeAnnotation_ != nullptr) {
-        typeStr = typeAnnotation_->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name().Mutf8();
+    auto typeAnnotation = TypeAnnotation();
+    if (TsType()->IsTypeError() && dumper->IsIsolatedDeclgen() && typeAnnotation != nullptr) {
+        typeStr = typeAnnotation->AsETSTypeReference()->Part()->Name()->AsIdentifier()->Name().Mutf8();
     }
 
     dumper->Add(": ");
@@ -191,12 +198,13 @@ void ClassProperty::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
 
 bool ClassProperty::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
 {
-    ES2PANDA_ASSERT(key_);
+    ES2PANDA_ASSERT(Key() != nullptr);
+    auto key = Key();
     if (!dumper->IsDeclgen()) {
         return false;
     }
 
-    auto name = key_->AsIdentifier()->Name().Mutf8();
+    auto name = key->AsIdentifier()->Name().Mutf8();
     if (name.rfind('#', 0) == 0) {
         return true;
     }
@@ -209,7 +217,7 @@ bool ClassProperty::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
         return false;
     }
 
-    if (key_->Parent()->IsExported() || key_->Parent()->IsDefaultExported()) {
+    if (key->Parent()->IsExported() || key->Parent()->IsDefaultExported()) {
         return false;
     }
 
@@ -224,8 +232,9 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
     }
     DumpPrefix(dumper);
 
-    if (key_ != nullptr) {
-        key_->Dump(dumper);
+    auto key = Key();
+    if (key != nullptr) {
+        key->Dump(dumper);
     }
 
     if (IsOptionalDeclaration()) {
@@ -236,16 +245,18 @@ void ClassProperty::Dump(ir::SrcDumper *dumper) const
         dumper->Add("!");
     }
 
-    if (typeAnnotation_ != nullptr && !dumper->IsDeclgen()) {
+    auto typeAnnotation = TypeAnnotation();
+    if (typeAnnotation != nullptr && !dumper->IsDeclgen()) {
         dumper->Add(": ");
-        typeAnnotation_->Dump(dumper);
+        typeAnnotation->Dump(dumper);
     }
 
     DumpCheckerTypeForDeclGen(dumper);
 
-    if (value_ != nullptr && !dumper->IsDeclgen()) {
+    auto value = Value();
+    if (value != nullptr && !dumper->IsDeclgen()) {
         dumper->Add(" = ");
-        value_->Dump(dumper);
+        value->Dump(dumper);
     }
 
     dumper->Add(";");
@@ -274,11 +285,11 @@ checker::VerifiedType ClassProperty::Check(checker::ETSChecker *checker)
 
 ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const key = key_->Clone(allocator, nullptr)->AsExpression();
-    auto *const value = value_ != nullptr ? value_->Clone(allocator, nullptr)->AsExpression() : nullptr;
-    auto *const typeAnnotation = typeAnnotation_ != nullptr ? typeAnnotation_->Clone(allocator, nullptr) : nullptr;
+    auto *const key = Key()->Clone(allocator, nullptr)->AsExpression();
+    auto *const value = Value() != nullptr ? Value()->Clone(allocator, nullptr)->AsExpression() : nullptr;
+    auto *const typeAnnotation = TypeAnnotation() != nullptr ? TypeAnnotation()->Clone(allocator, nullptr) : nullptr;
 
-    auto *const clone = allocator->New<ClassProperty>(key, value, typeAnnotation, flags_, allocator, isComputed_);
+    auto *const clone = allocator->New<ClassProperty>(key, value, typeAnnotation, Modifiers(), allocator, IsComputed());
 
     if (parent != nullptr) {
         clone->SetParent(parent);
@@ -286,7 +297,7 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
 
     key->SetParent(clone);
     if (value != nullptr) {
-        value->SetTsType(value_->TsType());
+        value->SetTsType(Value()->TsType());
         value->SetParent(clone);
     }
     if (typeAnnotation != nullptr) {
@@ -294,7 +305,7 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
         typeAnnotation->SetParent(clone);
     }
 
-    for (auto *const decorator : decorators_) {
+    for (auto *const decorator : Decorators()) {
         clone->AddDecorator(decorator->Clone(allocator, clone));
     }
 
@@ -306,14 +317,14 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
         clone->SetAnnotations(std::move(annotationUsages));
     }
 
-    clone->SetRange(range_);
+    clone->SetRange(Range());
 
     return clone;
 }
 
 ClassProperty *ClassProperty::Construct(ArenaAllocator *allocator)
 {
-    return allocator->New<ClassProperty>(nullptr, nullptr, nullptr, ModifierFlags::NONE, allocator, false);
+    return allocator->New<ClassProperty>(nullptr, nullptr, nullptr, ModifierFlags::NONE, allocator, false, history_);
 }
 
 void ClassProperty::CopyTo(AstNode *other) const

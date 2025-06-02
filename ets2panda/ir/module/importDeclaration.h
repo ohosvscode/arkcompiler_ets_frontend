@@ -32,26 +32,40 @@ public:
           specifiers_(std::move(specifiers)),
           importKinds_(importKinds)
     {
+        EnableHistory();
+    }
+
+    explicit ImportDeclaration(StringLiteral *source, ArenaVector<AstNode *> &&specifiers, AstNodeHistory *history)
+        : Statement(AstNodeType::IMPORT_DECLARATION),
+          source_(source),
+          specifiers_(std::move(specifiers)),
+          importKinds_(ImportKinds::ALL)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     const StringLiteral *Source() const
     {
-        return source_;
+        return HISTORY_GET(source_);
     }
 
     StringLiteral *Source()
     {
-        return source_;
+        return HISTORY_GET(source_);
     }
 
     const ArenaVector<AstNode *> &Specifiers() const
     {
-        return specifiers_;
+        return HISTORY_GET(specifiers_);
     }
 
-    ArenaVector<AstNode *> &Specifiers()
+    ArenaVector<AstNode *> &SpecifiersMutable()
     {
-        return specifiers_;
+        return HISTORY_GET_OR_CREATE(specifiers_);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -70,7 +84,7 @@ public:
 
     bool IsTypeKind() const
     {
-        return importKinds_ == ImportKinds::TYPES;
+        return HISTORY_GET(importKinds_) == ImportKinds::TYPES;
     }
 
     ImportDeclaration *Construct(ArenaAllocator *allocator) override;
@@ -78,6 +92,11 @@ public:
 
 private:
     friend class SizeOfNodeTest;
+    void SetSource(StringLiteral *source)
+    {
+        HISTORY_SET(source_, source);
+    }
+
     StringLiteral *source_;
     ArenaVector<AstNode *> specifiers_;
     ImportKinds importKinds_;

@@ -34,7 +34,7 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
         }
 
         dumper->Add("namespace ");
-        ident_->Dump(dumper);
+        Ident()->Dump(dumper);
         dumper->Add(" {");
         dumper->IncrIndent();
     }
@@ -56,8 +56,7 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
 
 ETSModule *ETSModule::Construct(ArenaAllocator *allocator)
 {
-    ArenaVector<Statement *> statementList(allocator->Adapter());
-    return allocator->New<ETSModule>(allocator, std::move(statementList), nullptr, ModuleFlag::NONE, nullptr);
+    return allocator->New<ETSModule>(allocator, ArenaVector<Statement *> {allocator->Adapter()}, history_);
 }
 
 void ETSModule::CopyTo(AstNode *other) const

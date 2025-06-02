@@ -27,35 +27,41 @@
 namespace ark::es2panda::ir {
 void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    for (auto *&it : VectorIterationGuard(decorators_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsDecorator();
+    auto &decorators = Decorators();
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < decorators.size(); ix++) {
+        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+            decorators[ix]->SetTransformedNode(transformationName, transformedNode);
+            DecoratorsMutable()[ix] = transformedNode->AsDecorator();
         }
     }
 
-    if (auto *transformedNode = cb(key_); key_ != transformedNode) {
-        key_->SetTransformedNode(transformationName, transformedNode);
-        key_ = transformedNode->AsIdentifier();
+    auto const key = Key();
+    if (auto *transformedNode = cb(key); key != transformedNode) {
+        key->SetTransformedNode(transformationName, transformedNode);
+        SetKey(transformedNode->AsIdentifier());
     }
 
-    for (auto *&it : VectorIterationGuard(members_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode;
+    auto &members = Members();
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < members.size(); ix++) {
+        if (auto *transformedNode = cb(members[ix]); members[ix] != transformedNode) {
+            members[ix]->SetTransformedNode(transformationName, transformedNode);
+            MembersMutable()[ix] = transformedNode->AsDecorator();
         }
     }
 }
 
 void TSEnumDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : VectorIterationGuard(decorators_)) {
+    for (auto *it : VectorIterationGuard(Decorators())) {
         cb(it);
     }
 
-    cb(key_);
+    auto key = HISTORY_GET(key_);
+    cb(key);
 
-    for (auto *it : VectorIterationGuard(members_)) {
+    for (auto *it : VectorIterationGuard(Members())) {
         cb(it);
     }
 }
@@ -63,10 +69,10 @@ void TSEnumDeclaration::Iterate(const NodeTraverser &cb) const
 void TSEnumDeclaration::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", "TSEnumDeclaration"},
-                 {"decorators", AstDumper::Optional(decorators_)},
-                 {"id", key_},
-                 {"members", members_},
-                 {"const", isConst_},
+                 {"decorators", AstDumper::Optional(Decorators())},
+                 {"id", Key()},
+                 {"members", Members()},
+                 {"const", IsConst()},
                  {"declare", IsDeclare()}});
 }
 
@@ -80,39 +86,42 @@ bool TSEnumDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) cons
         return false;
     }
 
-    if (key_->Parent()->IsDefaultExported() || key_->Parent()->IsExported()) {
+    auto key = Key();
+    if (key->Parent()->IsDefaultExported() || key->Parent()->IsExported()) {
         return false;
     }
 
-    auto name = key_->AsIdentifier()->Name().Mutf8();
+    auto name = key->AsIdentifier()->Name().Mutf8();
     dumper->AddNode(name, this);
     return true;
 }
 
 void TSEnumDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    ES2PANDA_ASSERT(isConst_ == false);
-    ES2PANDA_ASSERT(key_ != nullptr);
+    ES2PANDA_ASSERT(IsConst() == false);
+    ES2PANDA_ASSERT(Key() != nullptr);
     if (RegisterUnexportedForDeclGen(dumper)) {
         return;
     }
-    if (key_->Parent()->IsExported() && dumper->IsDeclgen()) {
+    auto key = Key();
+    if (key->Parent()->IsExported() && dumper->IsDeclgen()) {
         dumper->Add("export ");
-    } else if (key_->Parent()->IsDefaultExported() && dumper->IsDeclgen()) {
+    } else if (key->Parent()->IsDefaultExported() && dumper->IsDeclgen()) {
         dumper->Add("export default ");
     }
     if (IsDeclare() || dumper->IsDeclgen()) {
         dumper->Add("declare ");
     }
     dumper->Add("enum ");
-    key_->Dump(dumper);
+    key->Dump(dumper);
     dumper->Add(" {");
-    if (!members_.empty()) {
+    auto &members = Members();
+    if (!members.empty()) {
         dumper->IncrIndent();
         dumper->Endl();
-        for (auto member : members_) {
+        for (auto member : members) {
             member->Dump(dumper);
-            if (member != members_.back()) {
+            if (member != members.back()) {
                 dumper->Add(",");
                 dumper->Endl();
             }
@@ -170,7 +179,7 @@ TSEnumDeclaration *TSEnumDeclaration::Construct(ArenaAllocator *allocator)
 {
     ArenaVector<AstNode *> members(allocator->Adapter());
     return allocator->New<TSEnumDeclaration>(allocator, nullptr, std::move(members),
-                                             ConstructorFlags {false, false, false});
+                                             ConstructorFlags {false, false, false}, history_);
 }
 
 void TSEnumDeclaration::CopyTo(AstNode *other) const

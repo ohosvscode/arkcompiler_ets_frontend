@@ -52,6 +52,28 @@ public:
         if (flags.isDeclare) {
             AddModifier(ModifierFlags::DECLARE);
         }
+        EnableHistory();
+    }
+
+    explicit TSEnumDeclaration(ArenaAllocator *allocator, Identifier *key, ArenaVector<AstNode *> &&members,
+                               ConstructorFlags &&flags, AstNodeHistory *history)
+        : TypedStatement(AstNodeType::TS_ENUM_DECLARATION),
+          decorators_(allocator->Adapter()),
+          key_(key),
+          members_(std::move(members)),
+          isConst_(flags.isConst)
+    {
+        if (flags.isStatic) {
+            AddModifier(ModifierFlags::STATIC);
+        }
+        if (flags.isDeclare) {
+            AddModifier(ModifierFlags::DECLARE);
+        }
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
@@ -61,63 +83,73 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return scope_;
+        return HISTORY_GET(scope_);
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
-        ES2PANDA_ASSERT(scope_ == nullptr);
-        scope_ = scope;
+        ES2PANDA_ASSERT(Scope() == nullptr);
+        HISTORY_SET(scope_, scope);
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        HISTORY_SET(scope_, nullptr);
     }
 
     const Identifier *Key() const
     {
-        return key_;
+        return HISTORY_GET(key_);
     }
 
     Identifier *Key()
     {
-        return key_;
+        return HISTORY_GET(key_);
     }
 
     const ArenaVector<AstNode *> &Members() const
     {
-        return members_;
+        return HISTORY_GET(members_);
+    }
+
+    [[nodiscard]] ArenaVector<AstNode *> &MembersMutable()
+    {
+        return HISTORY_GET_OR_CREATE(members_);
     }
 
     const util::StringView &InternalName() const
     {
-        return internalName_;
+        return HISTORY_GET(internalName_);
     }
 
     void SetInternalName(util::StringView internalName)
     {
-        internalName_ = internalName;
+        HISTORY_SET(internalName_, internalName);
     }
 
     ir::ClassDefinition *BoxedClass() const
     {
-        return boxedClass_;
+        return HISTORY_GET(boxedClass_);
     }
 
-    void SetBoxedClass(ir::ClassDefinition *const wrapperClass)
+    void SetBoxedClass(ir::ClassDefinition *wrapperClass)
     {
-        boxedClass_ = wrapperClass;
+        HISTORY_SET(boxedClass_, wrapperClass);
     }
 
     bool IsConst() const
     {
-        return isConst_;
+        return HISTORY_GET(isConst_);
     }
 
     const ArenaVector<Decorator *> &Decorators() const
     {
-        return decorators_;
+        return HISTORY_GET(decorators_);
+    }
+
+    [[nodiscard]] ArenaVector<Decorator *> &DecoratorsMutable()
+    {
+        return HISTORY_GET_OR_CREATE(decorators_);
     }
 
     const ArenaVector<Decorator *> *DecoratorsPtr() const override
@@ -127,7 +159,7 @@ public:
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        HISTORY_GET_OR_CREATE(decorators_) = std::move(decorators);
     }
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
@@ -155,8 +187,14 @@ public:
     void CopyTo(AstNode *other) const override;
 
 private:
-    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
     friend class SizeOfNodeTest;
+    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
+
+    void SetKey(Identifier *key)
+    {
+        HISTORY_SET(key_, key);
+    }
+
     varbinder::LocalScope *scope_ {nullptr};
     ArenaVector<ir::Decorator *> decorators_;
     Identifier *key_;

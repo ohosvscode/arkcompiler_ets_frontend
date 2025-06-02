@@ -28,11 +28,13 @@ namespace ark::es2panda::ir {
 void BlockStatement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     // This will survive pushing element to the back of statements_ in the process
+    auto &statements = Statements();
     // NOLINTNEXTLINE(modernize-loop-convert)
-    for (size_t ix = 0; ix < statements_.size(); ix++) {
-        if (auto *transformedNode = cb(statements_[ix]); statements_[ix] != transformedNode) {
-            statements_[ix]->SetTransformedNode(transformationName, transformedNode);
-            statements_[ix] = transformedNode->AsStatement();
+    for (size_t index = 0; index < statements.size(); index++) {
+        auto statement = statements[index];
+        if (auto *transformedNode = cb(statement); statement != transformedNode) {
+            statement->SetTransformedNode(transformationName, transformedNode);
+            StatementsMutable()[index] = transformedNode->AsStatement();
         }
     }
 }
@@ -41,7 +43,7 @@ AstNode *BlockStatement::Clone(ArenaAllocator *const allocator, AstNode *const p
 {
     ArenaVector<Statement *> statements(allocator->Adapter());
 
-    for (auto *statement : this->statements_) {
+    for (auto *statement : Statements()) {
         statements.push_back(statement->Clone(allocator, parent)->AsStatement());
     }
 
@@ -54,35 +56,37 @@ AstNode *BlockStatement::Clone(ArenaAllocator *const allocator, AstNode *const p
 void BlockStatement::Iterate(const NodeTraverser &cb) const
 {
     // This will survive pushing element to the back of statements_ in the process
+    auto &statements = Statements();
     // NOLINTNEXTLINE(modernize-loop-convert)
-    for (size_t ix = 0; ix < statements_.size(); ix++) {
-        cb(statements_[ix]);
+    for (size_t ix = 0; ix < statements.size(); ix++) {
+        cb(statements[ix]);
     }
 }
 
 void BlockStatement::Dump(ir::AstDumper *dumper) const
 {
-    dumper->Add({{"type", IsProgram() ? "Program" : "BlockStatement"}, {"statements", statements_}});
+    dumper->Add({{"type", IsProgram() ? "Program" : "BlockStatement"}, {"statements", Statements()}});
 }
 
 void BlockStatement::Dump(ir::SrcDumper *dumper) const
 {
+    auto &statements = Statements();
     // NOTE(nsizov): trailing blocks
     if (Parent() != nullptr && (Parent()->IsBlockStatement() || Parent()->IsCallExpression())) {
         dumper->Add("{");
-        if (!statements_.empty()) {
+        if (!statements.empty()) {
             dumper->IncrIndent();
             dumper->Endl();
         }
     }
-    for (auto statement : statements_) {
+    for (auto statement : statements) {
         statement->Dump(dumper);
-        if (statement != statements_.back()) {
+        if (statement != statements.back()) {
             dumper->Endl();
         }
     }
     if (Parent() != nullptr && (Parent()->IsBlockStatement() || Parent()->IsCallExpression())) {
-        if (!statements_.empty()) {
+        if (!statements.empty()) {
             dumper->DecrIndent();
             dumper->Endl();
         }
@@ -113,12 +117,12 @@ checker::VerifiedType BlockStatement::Check([[maybe_unused]] checker::ETSChecker
 BlockStatement *BlockStatement::Construct(ArenaAllocator *allocator)
 {
     ArenaVector<Statement *> statementList(allocator->Adapter());
-    return allocator->New<BlockStatement>(allocator, std::move(statementList));
+    return allocator->New<BlockStatement>(allocator, std::move(statementList), history_);
 }
 
 void BlockStatement::CopyTo(AstNode *other) const
 {
-    auto otherImpl = other->AsBlockStatement();
+    auto otherImpl = static_cast<BlockStatement *>(other);
 
     otherImpl->scope_ = scope_;
     otherImpl->statements_ = statements_;

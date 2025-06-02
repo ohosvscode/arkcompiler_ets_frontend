@@ -31,21 +31,33 @@ public:
     NO_COPY_OPERATOR(AnnotationAllowed);
     NO_MOVE_SEMANTIC(AnnotationAllowed);
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
+    void TransformAnnotations(const NodeTransformer &cb, std::string_view const transformationName)
     {
-        return annotations_;
+        auto &annotations = Annotations();
+        // NOLINTNEXTLINE(modernize-loop-convert)
+        for (size_t ix = 0; ix < annotations.size(); ix++) {
+            if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+                annotations[ix]->SetTransformedNode(transformationName, transformedNode);
+                AnnotationsMutable()[ix] = transformedNode->AsAnnotationUsage();
+            }
+        }
+    }
+
+    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &AnnotationsMutable() noexcept
+    {
+        return HISTORY_GET_OR_CREATE(annotations_);
     }
 
     [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept
     {
-        return annotations_;
+        return HISTORY_GET(annotations_);
     }
 
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotations)
     {
-        annotations_ = std::move(annotations);
-        for (ir::AnnotationUsage *anno : annotations_) {
-            anno->SetParent(this);
+        HISTORY_GET_OR_CREATE(annotations_) = std::move(annotations);
+        for (auto annotation : Annotations()) {
+            annotation->SetParent(this);
         }
     }
 
@@ -84,7 +96,7 @@ protected:
 
     void AddAnnotations(AnnotationUsage *const annotations)
     {
-        annotations_.emplace_back(annotations);
+        HISTORY_GET_OR_CREATE(annotations_).emplace_back(annotations);
     }
 
     AnnotationAllowed(AnnotationAllowed const &other)

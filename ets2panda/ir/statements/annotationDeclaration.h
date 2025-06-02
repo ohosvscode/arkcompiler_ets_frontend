@@ -42,42 +42,57 @@ public:
           expr_(expr),
           properties_(allocator->Adapter())
     {
+        EnableHistory();
     }
+
+    explicit AnnotationDeclaration(ArenaAllocator *allocator, AstNodeHistory *history)
+        : AnnotationAllowed<Statement>(AstNodeType::ANNOTATION_DECLARATION, allocator),
+          expr_(nullptr),
+          properties_(allocator->Adapter())
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
+    }
+
     explicit AnnotationDeclaration(Expression *expr, ArenaVector<AstNode *> &&properties, ArenaAllocator *allocator)
         : AnnotationAllowed<Statement>(AstNodeType::ANNOTATION_DECLARATION, allocator),
           expr_(expr),
           properties_(std::move(properties))
     {
+        EnableHistory();
     }
 
     const util::StringView &InternalName() const
     {
-        return internalName_;
+        return HISTORY_GET(internalName_);
     }
 
     void SetInternalName(util::StringView internalName)
     {
-        internalName_ = internalName;
+        HISTORY_SET(internalName_, internalName);
     }
 
     [[nodiscard]] const Expression *Expr() const noexcept
     {
-        return expr_;
+        return HISTORY_GET(expr_);
     }
 
     [[nodiscard]] Expression *Expr() noexcept
     {
-        return expr_;
+        return HISTORY_GET(expr_);
     }
 
-    [[nodiscard]] ArenaVector<AstNode *> &Properties() noexcept
+    [[nodiscard]] ArenaVector<AstNode *> &PropertiesMutable() noexcept
     {
-        return properties_;
+        return HISTORY_GET_OR_CREATE(properties_);
     }
 
     [[nodiscard]] const ArenaVector<AstNode *> &Properties() const noexcept
     {
-        return properties_;
+        return HISTORY_GET(properties_);
     }
 
     [[nodiscard]] const ArenaVector<AstNode *> *PropertiesPtr() const
@@ -87,37 +102,37 @@ public:
 
     void AddProperties(ArenaVector<AstNode *> &&properties)
     {
-        properties_ = std::move(properties);
+        HISTORY_GET_OR_CREATE(properties_) = std::move(properties);
     }
 
     [[nodiscard]] bool IsSourceRetention() const noexcept
     {
-        return (policy_ & RetentionPolicy::SOURCE) != 0;
+        return (Policy() & RetentionPolicy::SOURCE) != 0;
     }
 
     [[nodiscard]] bool IsBytecodeRetention() const noexcept
     {
-        return (policy_ & RetentionPolicy::BYTECODE) != 0;
+        return (Policy() & RetentionPolicy::BYTECODE) != 0;
     }
 
     [[nodiscard]] bool IsRuntimeRetention() const noexcept
     {
-        return (policy_ & RetentionPolicy::RUNTIME) != 0;
+        return (Policy() & RetentionPolicy::RUNTIME) != 0;
     }
 
     void SetSourceRetention() noexcept
     {
-        policy_ = RetentionPolicy::SOURCE;
+        HISTORY_SET(policy_, RetentionPolicy::SOURCE);
     }
 
     void SetBytecodeRetention() noexcept
     {
-        policy_ = RetentionPolicy::BYTECODE;
+        HISTORY_SET(policy_, RetentionPolicy::BYTECODE);
     }
 
     void SetRuntimeRetention() noexcept
     {
-        policy_ = RetentionPolicy::RUNTIME;
+        HISTORY_SET(policy_, RetentionPolicy::RUNTIME);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -141,18 +156,18 @@ public:
 
     [[nodiscard]] varbinder::LocalScope *Scope() const noexcept override
     {
-        return scope_;
+        return HISTORY_GET(scope_);
     }
 
     void SetScope(varbinder::LocalScope *scope)
     {
-        ES2PANDA_ASSERT(scope_ == nullptr);
-        scope_ = scope;
+        ES2PANDA_ASSERT(Scope() == nullptr);
+        HISTORY_SET(scope_, scope);
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        HISTORY_SET(scope_, nullptr);
     }
 
     Identifier *GetBaseName() const;
@@ -163,6 +178,16 @@ protected:
 
 private:
     friend class SizeOfNodeTest;
+    RetentionPolicy Policy() const
+    {
+        return HISTORY_GET(policy_);
+    }
+
+    void SetExpr(Expression *expr)
+    {
+        HISTORY_SET(expr_, expr);
+    }
+
     util::StringView internalName_ {};
     varbinder::LocalScope *scope_ {};
     Expression *expr_;

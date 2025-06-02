@@ -2414,7 +2414,7 @@ void ETSChecker::TransformProperties(ETSObjectType *classType)
     auto it = classDef->Body().begin();
     while (it != classDef->Body().end()) {
         if ((*it)->IsClassProperty() && ((*it)->Modifiers() & ir::ModifierFlags::GETTER_SETTER) != 0U) {
-            it = classDef->Body().erase(it);
+            it = classDef->BodyMutable().erase(it);
         } else {
             ++it;
         }

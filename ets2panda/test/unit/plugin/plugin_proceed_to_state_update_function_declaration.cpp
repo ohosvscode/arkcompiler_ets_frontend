@@ -38,7 +38,7 @@ void FindFunctionDeclaration(es2panda_AstNode *ast)
     if (g_impl->IsFunctionDeclaration(ast)) {
         auto scriptFunc = g_impl->FunctionDeclarationFunction(g_ctx, ast);
         size_t len = 0;
-        auto params = g_impl->ScriptFunctionParams(g_ctx, scriptFunc, &len);
+        auto params = g_impl->ScriptFunctionParamsConst(g_ctx, scriptFunc, &len);
         auto typeParams = g_impl->ScriptFunctionTypeParams(g_ctx, scriptFunc);
         auto returnType = g_impl->ScriptFunctionReturnTypeAnnotation(g_ctx, scriptFunc);
         auto signature = g_impl->CreateFunctionSignature(g_ctx, typeParams, params, len, returnType, false);
@@ -48,7 +48,7 @@ void FindFunctionDeclaration(es2panda_AstNode *ast)
         g_impl->ScriptFunctionSetIdent(g_ctx, newScriptFunc, name);
         auto funcDeclaration = g_impl->UpdateFunctionDeclaration(g_ctx, ast, newScriptFunc, nullptr, 0, false);
         auto parent = g_impl->AstNodeParent(g_ctx, ast);
-        auto statements = g_impl->BlockStatementStatements(g_ctx, parent, &len);
+        auto statements = g_impl->BlockStatementStatementsConst(g_ctx, parent, &len);
         const size_t position = 2;
         statements[position] = funcDeclaration;
         g_impl->AstNodeSetParent(g_ctx, scriptFunc, body);

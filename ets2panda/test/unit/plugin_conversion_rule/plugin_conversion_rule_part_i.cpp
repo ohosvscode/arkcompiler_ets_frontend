@@ -55,17 +55,18 @@ TEST_F(PluginConversionRuleUnitTest, ArenaVectorInputParameter)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept */
+/* [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &AnnotationsMutable() noexcept */
 /* ir::AnnotationAllowedPtrMethodCall */
 TEST_F(PluginConversionRuleUnitTest, ArenaVectorReturnValue)
 {
     std::string targetCAPI {R"(
-    extern "C" es2panda_AstNode **AnnotationAllowedAnnotations([[maybe_unused]] es2panda_Context *context,
+    extern "C" es2panda_AstNode **AnnotationAllowedAnnotationsMutable([[maybe_unused]] es2panda_Context *context,
 es2panda_AstNode *classInstance/*return_args:*/, size_t *returnTypeLen)
     {
  	    auto *ctx = reinterpret_cast<Context *>(context);
  	    auto *ctxAllocator = ctx->allocator;
- 	    auto resultVector = ((reinterpret_cast< ir::AnnotationAllowed<ir::AstNode> *>(classInstance))->Annotations());
+ 	    auto resultVector = ((reinterpret_cast< ir::AnnotationAllowed<ir::AstNode> *>(classInstance))
+            ->AnnotationsMutable());
  	    *returnTypeLen = resultVector.size();
  	    auto apiRes = ctxAllocator->New<es2panda_AstNode *[]>(*returnTypeLen);
  	    for (size_t i = 0; i < *returnTypeLen; ++i) {

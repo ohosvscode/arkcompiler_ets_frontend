@@ -167,7 +167,7 @@ static void ClearHelper(parser::Program *prog)
 {
     ResetGlobalClass(prog);
     // #24256 Should be removed when code refactoring on checker is done and no ast node allocated in checker.
-    auto &stmts = prog->Ast()->Statements();
+    auto &stmts = prog->Ast()->StatementsMutable();
     // clang-format off
     stmts.erase(std::remove_if(stmts.begin(), stmts.end(),
         [](ir::AstNode *ast) -> bool {

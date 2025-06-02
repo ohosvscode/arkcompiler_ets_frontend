@@ -44,13 +44,40 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
     if (auto *typeParams = irSignature_.TypeParams(); typeParams != nullptr) {
         typeParams->SetParent(this);
     }
+    EnableHistory();
+}
+
+ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data, AstNodeHistory *history)
+    : JsDocAllowed<AnnotationAllowed<AstNode>>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
+      irSignature_(std::move(data.signature)),
+      body_(data.body),
+      funcFlags_(data.funcFlags),
+      lang_(data.lang),
+      returnStatements_(allocator->Adapter())
+{
+    for (auto *param : irSignature_.Params()) {
+        param->SetParent(this);
+    }
+
+    if (auto *returnType = irSignature_.ReturnType(); returnType != nullptr) {
+        returnType->SetParent(this);
+    }
+
+    if (auto *typeParams = irSignature_.TypeParams(); typeParams != nullptr) {
+        typeParams->SetParent(this);
+    }
+    if (history != nullptr) {
+        history_ = history;
+    } else {
+        EnableHistory();
+    }
 }
 
 std::size_t ScriptFunction::FormalParamsLength() const noexcept
 {
     std::size_t length = 0U;
 
-    for (const auto *param : irSignature_.Params()) {
+    for (const auto *param : Params()) {
         if (param->IsRestElement() || param->IsAssignmentPattern()) {
             break;
         }
@@ -63,8 +90,8 @@ std::size_t ScriptFunction::FormalParamsLength() const noexcept
 
 void ScriptFunction::SetIdent(Identifier *id) noexcept
 {
-    id_ = id;
-    id_->SetParent(this);
+    HISTORY_SET(id_, id);
+    id->SetParent(this);
 }
 
 ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent)
@@ -80,7 +107,7 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     auto *res = util::NodeAllocator::ForceSetParent<ScriptFunction>(
         allocator, allocator,
         ScriptFunctionData {
-            body_ != nullptr ? body_->Clone(allocator, nullptr) : nullptr,
+            Body() != nullptr ? Body()->Clone(allocator, nullptr) : nullptr,
             FunctionSignature {
                 TypeParams() != nullptr ? TypeParams()->Clone(allocator, nullptr)->AsTSTypeParameterDeclaration()
                                         : nullptr,
@@ -88,7 +115,7 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
                 ReturnTypeAnnotation() != nullptr ? ReturnTypeAnnotation()->Clone(allocator, nullptr)->AsTypeNode()
                                                   : nullptr,
                 HasReceiver()},
-            funcFlags_, flags_, lang_});
+            Flags(), Modifiers(), Language()});
     res->SetParent(parent);
     res->SetAnnotations(std::move(annotationUsages));
     return res;
@@ -96,38 +123,38 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
 
 void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (id_ != nullptr) {
-        if (auto *transformedNode = cb(id_); id_ != transformedNode) {
-            id_->SetTransformedNode(transformationName, transformedNode);
-            id_ = transformedNode->AsIdentifier();
+    auto id = Id();
+    if (id != nullptr) {
+        if (auto *transformedNode = cb(id); id != transformedNode) {
+            id->SetTransformedNode(transformationName, transformedNode);
+            SetIdent(transformedNode->AsIdentifier());
         }
     }
 
-    irSignature_.TransformChildren(cb, transformationName);
+    HISTORY_GET(irSignature_).TransformChildren(cb, transformationName);
 
-    if (body_ != nullptr) {
-        if (auto *transformedNode = cb(body_); body_ != transformedNode) {
-            body_->SetTransformedNode(transformationName, transformedNode);
-            body_ = transformedNode;
+    auto body = Body();
+    if (body != nullptr) {
+        if (auto *transformedNode = cb(body); body != transformedNode) {
+            body->SetTransformedNode(transformationName, transformedNode);
+            SetBody(transformedNode);
         }
     }
 
-    for (auto *&it : VectorIterationGuard(Annotations())) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
-        }
-    }
+    TransformAnnotations(cb, transformationName);
 }
 
 void ScriptFunction::Iterate(const NodeTraverser &cb) const
 {
-    if (id_ != nullptr) {
-        cb(id_);
+    auto id = HISTORY_GET(id_);
+    if (id != nullptr) {
+        cb(id);
     }
-    irSignature_.Iterate(cb);
-    if (body_ != nullptr) {
-        cb(body_);
+    HISTORY_GET(irSignature_).Iterate(cb);
+
+    auto body = HISTORY_GET(body_);
+    if (body != nullptr) {
+        cb(body);
     }
     for (auto *it : VectorIterationGuard(Annotations())) {
         cb(it);
@@ -136,7 +163,7 @@ void ScriptFunction::Iterate(const NodeTraverser &cb) const
 
 void ScriptFunction::SetReturnTypeAnnotation(TypeNode *node) noexcept
 {
-    irSignature_.SetReturnType(node);
+    HISTORY_GET_OR_CREATE(irSignature_).SetReturnType(node);
     if (node != nullptr) {
         node->SetParent(this);
     }
@@ -151,15 +178,15 @@ void ScriptFunction::Dump(ir::AstDumper *dumper) const
         throwMarker = "rethrows";
     }
     dumper->Add({{"type", "ScriptFunction"},
-                 {"id", AstDumper::Nullish(id_)},
+                 {"id", AstDumper::Nullish(Id())},
                  {"generator", IsGenerator()},
                  {"async", IsAsyncFunc()},
-                 {"expression", ((funcFlags_ & ir::ScriptFunctionFlags::EXPRESSION) != 0)},
-                 {"params", irSignature_.Params()},
-                 {"returnType", AstDumper::Optional(irSignature_.ReturnType())},
-                 {"typeParameters", AstDumper::Optional(irSignature_.TypeParams())},
+                 {"expression", ((Flags() & ir::ScriptFunctionFlags::EXPRESSION) != 0)},
+                 {"params", Params()},
+                 {"returnType", AstDumper::Optional(ReturnTypeAnnotation())},
+                 {"typeParameters", AstDumper::Optional(TypeParams())},
                  {"declare", AstDumper::Optional(IsDeclare())},
-                 {"body", AstDumper::Optional(body_)},
+                 {"body", AstDumper::Optional(Body())},
                  {"annotations", AstDumper::Optional(Annotations())},
                  {"throwMarker", AstDumper::Optional(throwMarker)}});
 }
@@ -234,9 +261,9 @@ void ScriptFunction::DumpBody(ir::SrcDumper *dumper) const
         dumper->Add(" =>");
     }
 
-    if (body_->IsBlockStatement()) {
+    if (Body()->IsBlockStatement()) {
         dumper->Add(" {");
-        const auto &statements = body_->AsBlockStatement()->Statements();
+        auto &statements = Body()->AsBlockStatement()->Statements();
         if (!statements.empty()) {
             dumper->IncrIndent();
             dumper->Endl();
@@ -279,7 +306,8 @@ ScriptFunction *ScriptFunction::Construct(ArenaAllocator *allocator)
     auto adapter = allocator->Adapter();
     return allocator->New<ScriptFunction>(
         allocator,
-        ScriptFunctionData {nullptr, FunctionSignature(nullptr, ArenaVector<Expression *>(adapter), nullptr)});
+        ScriptFunctionData {nullptr, FunctionSignature(nullptr, ArenaVector<Expression *>(adapter), nullptr)},
+        history_);
 }
 
 void ScriptFunction::CopyTo(AstNode *other) const

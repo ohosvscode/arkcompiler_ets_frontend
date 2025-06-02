@@ -40,6 +40,7 @@ public:
           typeParams_(typeParams),
           typeParamTypes_(allocator->Adapter())
     {
+        EnableHistory();
     }
 
     explicit TSTypeAliasDeclaration(ArenaAllocator *allocator, Identifier *id)
@@ -50,26 +51,47 @@ public:
           typeParams_(nullptr),
           typeParamTypes_(allocator->Adapter())
     {
+        EnableHistory();
+    }
+
+    explicit TSTypeAliasDeclaration(ArenaAllocator *allocator, AstNodeHistory *history)
+        : JsDocAllowed<AnnotatedStatement>(allocator, AstNodeType::TS_TYPE_ALIAS_DECLARATION),
+          decorators_(allocator->Adapter()),
+          annotations_(allocator->Adapter()),
+          id_(nullptr),
+          typeParams_(nullptr),
+          typeParamTypes_(allocator->Adapter())
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     Identifier *Id()
     {
-        return id_;
+        return HISTORY_GET(id_);
     }
 
     const Identifier *Id() const
     {
-        return id_;
+        return HISTORY_GET(id_);
     }
 
     TSTypeParameterDeclaration *TypeParams() const
     {
-        return typeParams_;
+        return HISTORY_GET(typeParams_);
     }
 
     const ArenaVector<Decorator *> &Decorators() const
     {
-        return decorators_;
+        return HISTORY_GET(decorators_);
+    }
+
+    [[nodiscard]] ArenaVector<Decorator *> &DecoratorsMutable()
+    {
+        return HISTORY_GET_OR_CREATE(decorators_);
     }
 
     const ArenaVector<Decorator *> *DecoratorsPtr() const override
@@ -79,12 +101,12 @@ public:
 
     void SetTypeParameters(ir::TSTypeParameterDeclaration *typeParams)
     {
-        typeParams_ = typeParams;
+        HISTORY_SET(typeParams_, typeParams);
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        HISTORY_GET_OR_CREATE(decorators_) = std::move(decorators);
     }
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
@@ -94,29 +116,34 @@ public:
 
     void SetTypeParameterTypes(ArenaVector<checker::Type *> &&typeParamTypes)
     {
-        typeParamTypes_ = std::move(typeParamTypes);
+        HISTORY_GET_OR_CREATE(typeParamTypes_) = std::move(typeParamTypes);
     }
 
     ArenaVector<checker::Type *> const &TypeParameterTypes() const
     {
-        return typeParamTypes_;
+        return HISTORY_GET(typeParamTypes_);
     }
 
-    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &Annotations() noexcept
+    [[nodiscard]] ArenaVector<checker::Type *> &TypeParamterTypesMutable()
     {
-        return annotations_;
+        return HISTORY_GET_OR_CREATE(typeParamTypes_);
+    }
+
+    [[nodiscard]] ArenaVector<ir::AnnotationUsage *> &AnnotationsMutable()
+    {
+        return HISTORY_GET_OR_CREATE(annotations_);
     }
 
     [[nodiscard]] const ArenaVector<ir::AnnotationUsage *> &Annotations() const noexcept
     {
-        return annotations_;
+        return HISTORY_GET(annotations_);
     }
 
     void SetAnnotations(ArenaVector<ir::AnnotationUsage *> &&annotations)
     {
-        annotations_ = std::move(annotations);
-        for (AnnotationUsage *anno : annotations_) {
-            anno->SetParent(this);
+        HISTORY_GET_OR_CREATE(annotations_) = std::move(annotations);
+        for (auto annotation : Annotations()) {
+            annotation->SetParent(this);
         }
     }
 
@@ -137,15 +164,21 @@ public:
     void CleanUp() override
     {
         AstNode::CleanUp();
-        typeParamTypes_.clear();
+        TypeParamterTypesMutable().clear();
     }
 
     TSTypeAliasDeclaration *Construct(ArenaAllocator *allocator) override;
     void CopyTo(AstNode *other) const override;
 
 private:
-    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
     friend class SizeOfNodeTest;
+    bool RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const;
+
+    void SetId(Identifier *id)
+    {
+        HISTORY_SET(id_, id);
+    }
+
     ArenaVector<Decorator *> decorators_;
     ArenaVector<AnnotationUsage *> annotations_;
     Identifier *id_;

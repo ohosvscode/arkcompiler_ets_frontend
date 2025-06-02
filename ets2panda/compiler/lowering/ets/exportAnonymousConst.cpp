@@ -64,7 +64,7 @@ static void HandleAnonymousConst(public_lib::Context *const ctx, parser::Program
 
     auto *anonymousVariableDecl =
         CreateAnonymousVariableDecl(ctx, (*iterator)->AsExportNamedDeclaration())->AsStatement();
-    module->Statements().insert(iterator, anonymousVariableDecl);
+    module->StatementsMutable().insert(iterator, anonymousVariableDecl);
 }
 
 static void HandleExportDefaultInExportNamedDecl(public_lib::Context *const ctx, parser::Program *const program)
@@ -110,7 +110,7 @@ static void HandleExportDefaultInExportNamedDecl(public_lib::Context *const ctx,
         newSpecifiers.push_back(specifier);
     }
 
-    module->Statements().insert(iterator, exportDefaulNamedDeclarations.front());
+    module->StatementsMutable().insert(iterator, exportDefaulNamedDeclarations.front());
     exportNamedDeclaration->ReplaceSpecifiers(newSpecifiers);
     exportNamedDeclaration->ClearModifier(ir::ModifierFlags::DEFAULT_EXPORT);
 }

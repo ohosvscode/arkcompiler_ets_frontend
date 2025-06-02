@@ -29,29 +29,35 @@
 namespace ark::es2panda::ir {
 void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    for (auto *&it : VectorIterationGuard(decorators_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsDecorator();
+    auto &decorators = Decorators();
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < decorators.size(); ix++) {
+        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+            decorators[ix]->SetTransformedNode(transformationName, transformedNode);
+            DecoratorsMutable()[ix] = transformedNode->AsDecorator();
         }
     }
 
-    for (auto *&it : Annotations()) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
+    auto &annotations = Annotations();
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < annotations.size(); ix++) {
+        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+            annotations[ix]->SetTransformedNode(transformationName, transformedNode);
+            AnnotationsMutable()[ix] = transformedNode->AsAnnotationUsage();
         }
     }
 
-    if (auto *transformedNode = cb(id_); id_ != transformedNode) {
-        id_->SetTransformedNode(transformationName, transformedNode);
-        id_ = transformedNode->AsIdentifier();
+    auto id = Id();
+    if (auto *transformedNode = cb(id); id != transformedNode) {
+        id->SetTransformedNode(transformationName, transformedNode);
+        SetId(transformedNode->AsIdentifier());
     }
 
-    if (typeParams_ != nullptr) {
-        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
-            typeParams_->SetTransformedNode(transformationName, transformedNode);
-            typeParams_ = transformedNode->AsTSTypeParameterDeclaration();
+    auto typeParams = TypeParams();
+    if (typeParams != nullptr) {
+        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
+            typeParams->SetTransformedNode(transformationName, transformedNode);
+            SetTypeParameters(transformedNode->AsTSTypeParameterDeclaration());
         }
     }
 
@@ -65,7 +71,7 @@ void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb, std::s
 
 void TSTypeAliasDeclaration::Iterate(const NodeTraverser &cb) const
 {
-    for (auto *it : VectorIterationGuard(decorators_)) {
+    for (auto *it : VectorIterationGuard(Decorators())) {
         cb(it);
     }
 
@@ -73,25 +79,28 @@ void TSTypeAliasDeclaration::Iterate(const NodeTraverser &cb) const
         cb(it);
     }
 
-    cb(id_);
+    auto id = HISTORY_GET(id_);
+    cb(id);
 
-    if (typeParams_ != nullptr) {
-        cb(typeParams_);
+    auto typeParams = HISTORY_GET(typeParams_);
+    if (typeParams != nullptr) {
+        cb(typeParams);
     }
 
-    if (TypeAnnotation() != nullptr) {
-        cb(TypeAnnotation());
+    auto typeAnnotation = TypeAnnotation();
+    if (typeAnnotation != nullptr) {
+        cb(typeAnnotation);
     }
 }
 
 void TSTypeAliasDeclaration::Dump(ir::AstDumper *dumper) const
 {
     dumper->Add({{"type", "TSTypeAliasDeclaration"},
-                 {"decorators", AstDumper::Optional(decorators_)},
+                 {"decorators", AstDumper::Optional(Decorators())},
                  {"annotations", AstDumper::Optional(Annotations())},
-                 {"id", id_},
+                 {"id", Id()},
                  {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
-                 {"typeParameters", AstDumper::Optional(typeParams_)}});
+                 {"typeParameters", AstDumper::Optional(TypeParams())}});
 }
 
 bool TSTypeAliasDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
@@ -104,36 +113,39 @@ bool TSTypeAliasDeclaration::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper)
         return false;
     }
 
-    if (id_->Parent()->IsExported() || id_->Parent()->IsDefaultExported()) {
+    auto id = Id();
+    if (id->Parent()->IsExported() || id->Parent()->IsDefaultExported()) {
         return false;
     }
 
-    auto name = id_->Name().Mutf8();
+    auto name = id->Name().Mutf8();
     dumper->AddNode(name, this);
     return true;
 }
 
 void TSTypeAliasDeclaration::Dump(ir::SrcDumper *dumper) const
 {
-    ES2PANDA_ASSERT(id_);
+    ES2PANDA_ASSERT(Id() != nullptr);
     if (RegisterUnexportedForDeclGen(dumper)) {
         return;
     }
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);
     }
-    if (id_->Parent()->IsExported()) {
+    auto id = Id();
+    if (id->Parent()->IsExported()) {
         dumper->Add("export ");
     }
     dumper->Add("type ");
-    id_->Dump(dumper);
-    if (typeParams_ != nullptr) {
+    id->Dump(dumper);
+    auto typeParams = TypeParams();
+    if (typeParams != nullptr) {
         dumper->Add("<");
-        typeParams_->Dump(dumper);
+        typeParams->Dump(dumper);
         dumper->Add(">");
     }
     dumper->Add(" = ");
-    if (id_->IsAnnotatedExpression()) {
+    if (id->IsAnnotatedExpression()) {
         auto type = TypeAnnotation();
         ES2PANDA_ASSERT(type);
         type->Dump(dumper);
@@ -164,7 +176,7 @@ checker::VerifiedType TSTypeAliasDeclaration::Check([[maybe_unused]] checker::ET
 
 TSTypeAliasDeclaration *TSTypeAliasDeclaration::Construct(ArenaAllocator *allocator)
 {
-    return allocator->New<TSTypeAliasDeclaration>(allocator, nullptr, nullptr, nullptr);
+    return allocator->New<TSTypeAliasDeclaration>(allocator, history_);
 }
 
 void TSTypeAliasDeclaration::CopyTo(AstNode *other) const

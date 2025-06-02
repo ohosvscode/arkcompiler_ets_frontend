@@ -26,36 +26,65 @@ public:
                                   ir::ETSTypeReferencePart *prev, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::ETS_TYPE_REFERENCE_PART, allocator), name_(name), typeParams_(typeParams), prev_(prev)
     {
+        EnableHistory();
     }
 
     explicit ETSTypeReferencePart(ir::Expression *name, ArenaAllocator *const allocator)
         : TypeNode(AstNodeType::ETS_TYPE_REFERENCE_PART, allocator), name_(name)
     {
+        EnableHistory();
+    }
+
+    explicit ETSTypeReferencePart(ir::Expression *name, ArenaAllocator *const allocator, AstNodeHistory *history)
+        : TypeNode(AstNodeType::ETS_TYPE_REFERENCE_PART, allocator), name_(name)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
+    }
+
+    explicit ETSTypeReferencePart(ir::Expression *name, ir::TSTypeParameterInstantiation *typeParams,
+                                  ir::ETSTypeReferencePart *prev, ArenaAllocator *const allocator,
+                                  AstNodeHistory *history)
+        : TypeNode(AstNodeType::ETS_TYPE_REFERENCE_PART, allocator), name_(name), typeParams_(typeParams), prev_(prev)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     ir::ETSTypeReferencePart *Previous()
     {
-        return prev_;
+        return HISTORY_GET(prev_);
     }
 
     const ir::ETSTypeReferencePart *Previous() const
     {
-        return prev_;
+        return HISTORY_GET(prev_);
     }
 
     ir::Expression *Name()
     {
-        return name_;
+        return HISTORY_GET(name_);
     }
 
     ir::TSTypeParameterInstantiation *TypeParams()
     {
-        return typeParams_;
+        return HISTORY_GET(typeParams_);
+    }
+
+    const ir::TSTypeParameterInstantiation *TypeParams() const
+    {
+        return HISTORY_GET(typeParams_);
     }
 
     const ir::Expression *Name() const
     {
-        return name_;
+        return HISTORY_GET(name_);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -85,6 +114,21 @@ private:
     checker::Type *HandleFixedArrayType(checker::ETSChecker *const checker);
 
     friend class SizeOfNodeTest;
+    void SetName(ir::Expression *name)
+    {
+        HISTORY_SET(name_, name);
+    }
+
+    void SetTypeParams(ir::TSTypeParameterInstantiation *typeParams)
+    {
+        HISTORY_SET(typeParams_, typeParams);
+    }
+
+    void SetPrevious(ir::ETSTypeReferencePart *prev)
+    {
+        HISTORY_SET(prev_, prev);
+    }
+
     ir::Expression *name_;
     ir::TSTypeParameterInstantiation *typeParams_ {};
     ir::ETSTypeReferencePart *prev_ {};

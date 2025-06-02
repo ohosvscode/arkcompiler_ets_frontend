@@ -206,6 +206,7 @@ private:
     es2panda_Config *cfg_ {};
     es2panda_Context *ctx_ {};
     ark::ArenaAllocator *allocator_ {};
+    ark::es2panda::compiler::PhaseManager *phaseManager_ {};
 
     friend class ::LSPAPITests;
 };

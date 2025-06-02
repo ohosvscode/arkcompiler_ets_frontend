@@ -31,10 +31,21 @@ public:
           statements_(std::move(statementList)),
           trailingBlocks_(allocator->Adapter())
     {
+        EnableHistory();
     }
 
-    // NOTE (somas): this friend relationship can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    explicit BlockStatement(ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList,
+                            AstNodeHistory *history)
+        : Statement(AstNodeType::BLOCK_STATEMENT),
+          statements_(std::move(statementList)),
+          trailingBlocks_(allocator->Adapter())
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
+    }
 
     [[nodiscard]] bool IsScopeBearer() const noexcept override
     {
@@ -43,34 +54,34 @@ public:
 
     [[nodiscard]] varbinder::Scope *Scope() const noexcept override
     {
-        return scope_;
+        return HISTORY_GET(scope_);
     }
 
     void SetScope(varbinder::Scope *scope) noexcept
     {
-        scope_ = scope;
+        HISTORY_SET(scope_, scope);
     }
 
     void ClearScope() noexcept override
     {
-        scope_ = nullptr;
+        SetScope(nullptr);
     }
 
     const ArenaVector<Statement *> &Statements() const
     {
-        return statements_;
+        return HISTORY_GET(statements_);
     }
 
-    ArenaVector<Statement *> &Statements()
+    ArenaVector<Statement *> &StatementsMutable()
     {
-        return statements_;
+        return HISTORY_GET_OR_CREATE(statements_);
     }
 
     void SetStatements(ArenaVector<Statement *> &&statementList)
     {
-        statements_ = std::move(statementList);
+        HISTORY_GET_OR_CREATE(statements_) = std::move(statementList);
 
-        for (auto *statement : statements_) {
+        for (auto *statement : Statements()) {
             statement->SetParent(this);
         }
     }
@@ -78,20 +89,26 @@ public:
     void AddStatement(Statement *stmt)
     {
         stmt->SetParent(this);
-        statements_.emplace_back(stmt);
+        HISTORY_GET_OR_CREATE(statements_).emplace_back(stmt);
     }
 
-    void AddStatements(ArenaVector<Statement *> &stmts)
+    void AddStatements(const ArenaVector<Statement *> &stmts)
     {
         for (auto *stmt : stmts) {
             stmt->SetParent(this);
         }
-        statements_.insert(statements_.end(), stmts.begin(), stmts.end());
+        auto &statements = HISTORY_GET_OR_CREATE(statements_);
+        statements.insert(statements.end(), stmts.begin(), stmts.end());
+    }
+
+    const ArenaUnorderedMap<AstNode *, BlockStatement *> &TrailingBlocks() const
+    {
+        return HISTORY_GET(trailingBlocks_);
     }
 
     void AddTrailingBlock(AstNode *stmt, BlockStatement *trailingBlock)
     {
-        trailingBlocks_.emplace(stmt, trailingBlock);
+        HISTORY_GET_OR_CREATE(trailingBlocks_).emplace(stmt, trailingBlock);
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
