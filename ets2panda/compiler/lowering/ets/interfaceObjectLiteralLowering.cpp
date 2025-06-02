@@ -307,12 +307,30 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSI
     }
 
     auto classBodyBuilder = [ctx, checker, ifaceNode](ArenaVector<ir::AstNode *> *classBody) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         if (ifaceNode->TsType() == nullptr) {
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             ifaceNode->Check(checker);
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
         }
         ArenaVector<ReadonlyFieldHolder> readonlyFields(ctx->Allocator()->Adapter());
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         FillAnonClassBody(ctx, classBody, ifaceNode, readonlyFields);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         classBody->push_back(CreateAnonClassImplCtor(ctx, readonlyFields));
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
     };
 
     auto originalName = std::string {ifaceNode->InternalName()};
