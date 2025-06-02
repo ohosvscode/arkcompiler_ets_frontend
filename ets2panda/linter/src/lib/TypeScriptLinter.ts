@@ -103,7 +103,7 @@ import {
   customLayoutFunctionName
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
-import type { ForbidenAPICheckResult } from './utils/consts/InteropAPI';
+import type { IdentifierAndArguments, ForbidenAPICheckResult } from './utils/consts/InteropAPI';
 import {
   NONE,
   OBJECT_LITERAL,
@@ -1424,14 +1424,16 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
 
       return current;
-    }
+    };
 
     const firstObjNode = getFirstObjectNode(propertyAccessNode);
     const isFromJs = this.tsUtils.isJsImport(firstObjNode);
 
-    if(isFromJs) {
-      if (ts.isBinaryExpression(propertyAccessNode.parent) &&
-          propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+    if (isFromJs) {
+      if (
+        ts.isBinaryExpression(propertyAccessNode.parent) &&
+        propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
+      ) {
         const autofix = this.autofixer?.fixInteropBinaryExpression(propertyAccessNode.parent);
         this.incrementCounters(propertyAccessNode.parent, FaultID.InteropObjectProperty, autofix);
       } else {
@@ -2037,7 +2039,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const propertyAccess = ts.isParenthesizedExpression(expr) ? expr.expression : expr;
 
       if (ts.isPropertyAccessExpression(propertyAccess)) {
-        const exprSym = this.tsUtils.trueSymbolAtLocation(propertyAccess);
+        const exprSym = this.tsUtils.trueSymbolAtLocation(propertyAccess.expression);
         const declaration = exprSym?.declarations?.[0];
         this.checkAndProcessDeclaration(declaration, tsUnaryArithm);
       }
@@ -4556,9 +4558,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!this.options.arkts2 || !this.useStatic) {
       return;
     }
-
-    // Typeof expressions is handled by a different rule, early return if parent is a typeof expression
-    if (ts.isTypeOfExpression(tsCallExpr.parent)) {
+    if (ts.isAwaitExpression(tsCallExpr.parent) || ts.isTypeOfExpression(tsCallExpr.parent)) {
       return;
     }
 
@@ -7890,7 +7890,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   }
 
   private fixJsImportCallExpression(callExpr: ts.CallExpression): void {
-    if (!this.options.arkts2 || !this.useStatic) {
+    if (
+      !this.options.arkts2 ||
+      !this.useStatic ||
+      ts.isAwaitExpression(callExpr.parent) ||
+      ts.isTypeOfExpression(callExpr.parent)
+    ) {
       return;
     }
 
@@ -8872,23 +8877,77 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     return targetTypes.includes(storageType.getText());
   }
 
-  private handleAwaitExpression(node: ts.Node): void {
+  private getIdentifierForAwaitExpr(awaitExpr: ts.AwaitExpression): IdentifierAndArguments {
+    void this;
+
+    let ident: undefined | ts.Identifier;
+    let args: ts.NodeArray<ts.Expression> | undefined;
+
+    const expr = awaitExpr.expression;
+    if (ts.isCallExpression(expr)) {
+      if (ts.isIdentifier(expr.expression)) {
+        ident = expr.expression;
+      }
+
+      if (ts.isPropertyAccessExpression(expr.expression)) {
+        if (ts.isIdentifier(expr.expression.name)) {
+          ident = expr.expression.name;
+        }
+      }
+      args = expr.arguments;
+    } else if (ts.isIdentifier(expr)) {
+      ident = expr;
+    }
+
+    return { ident, args };
+  }
+
+  private handleAwaitExpression(awaitExpr: ts.AwaitExpression): void {
     if (!this.options.arkts2 || !this.useStatic) {
       return;
     }
-    const awaitExpr = node as ts.AwaitExpression;
-    const checkAndReportJsImportAwait = (targetNode: ts.Node): boolean => {
-      if (ts.isIdentifier(targetNode) && this.tsUtils.isJsImport(targetNode)) {
-        this.incrementCounters(node, FaultID.NoAwaitJsPromise);
-        return true;
-      }
-      return false;
-    };
-    const expr = awaitExpr.expression;
-    checkAndReportJsImportAwait(expr);
-    if (ts.isCallExpression(expr)) {
-      checkAndReportJsImportAwait(expr.expression);
+    const { ident, args } = this.getIdentifierForAwaitExpr(awaitExpr);
+    if (!ident) {
+      return;
     }
+
+    if (!this.tsUtils.isJsImport(ident)) {
+      return;
+    }
+
+    const declaration = this.tsUtils.getDeclarationNode(ident);
+    if (!declaration) {
+      return;
+    }
+
+    if (
+      ts.isFunctionDeclaration(declaration) &&
+      TsUtils.hasModifier(declaration.modifiers, ts.SyntaxKind.AsyncKeyword)
+    ) {
+      const autofix = this.autofixer?.fixAwaitJsCallExpression(ident, args);
+      this.incrementCounters(awaitExpr, FaultID.NoAwaitJsPromise, autofix);
+      return;
+    }
+
+    if (ts.isMethodDeclaration(declaration) && TsUtils.hasModifier(declaration.modifiers, ts.SyntaxKind.AsyncKeyword)) {
+      const autofix = this.autofixer?.fixAwaitJsMethodCallExpression(ident, args);
+      this.incrementCounters(awaitExpr, FaultID.NoAwaitJsPromise, autofix);
+      return;
+    }
+
+    if (!ts.isVariableDeclaration(declaration)) {
+      return;
+    }
+
+    const type = this.tsTypeChecker.getTypeAtLocation(declaration);
+    const typeString = this.tsTypeChecker.typeToString(type);
+
+    if (typeString.split('<')[0] !== 'Promise') {
+      return;
+    }
+
+    const autofix = this.autofixer?.fixAwaitJsPromise(ident);
+    this.incrementCounters(awaitExpr, FaultID.NoAwaitJsPromise, autofix);
   }
 
   private handleNotsLikeSmartType(classDecl: ts.ClassDeclaration): void {
@@ -8983,7 +9042,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return (type.flags & ts.TypeFlags.Number) !== 0 || (type.flags & ts.TypeFlags.NumberLiteral) !== 0;
     };
 
-    const isBigIntAndNumberOperand = isNumber(leftType) && isBigInt(rightType) || isBigInt(leftType) && isNumber(rightType);
+    const isBigIntAndNumberOperand =
+      isNumber(leftType) && isBigInt(rightType) || isBigInt(leftType) && isNumber(rightType);
     if (isBigIntAndNumberOperand) {
       this.incrementCounters(node, FaultID.NumericBigintCompare);
     }
