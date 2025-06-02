@@ -29,10 +29,8 @@ class Variable;
 namespace ark::es2panda::checker {
 class ObjectDescriptor;
 class GlobalTypesHolder;
-class ETSDynamicType;
 class ETSAsyncFuncReturnType;
 class ETSChecker;
-class ETSDynamicFunctionType;
 class ETSTypeParameter;
 class ETSEnumType;
 
@@ -143,23 +141,6 @@ public:
         return reinterpret_cast<const ETSResizableArrayType *>(this);
     }
 
-    bool IsETSDynamicType() const
-    {
-        return IsETSObjectType() && HasTypeFlag(TypeFlag::ETS_DYNAMIC_FLAG);
-    }
-
-    ETSDynamicType *AsETSDynamicType()
-    {
-        ES2PANDA_ASSERT(IsETSDynamicType());
-        return reinterpret_cast<ETSDynamicType *>(this);
-    }
-
-    const ETSDynamicType *AsETSDynamicType() const
-    {
-        ES2PANDA_ASSERT(IsETSDynamicType());
-        return reinterpret_cast<const ETSDynamicType *>(this);
-    }
-
     ETSAsyncFuncReturnType *AsETSAsyncFuncReturnType()
     {
         ES2PANDA_ASSERT(IsETSAsyncFuncReturnType());
@@ -172,21 +153,9 @@ public:
         return reinterpret_cast<const ETSAsyncFuncReturnType *>(this);
     }
 
-    bool IsETSDynamicFunctionType() const
+    bool IsConditionalExprType() const
     {
-        return TypeFlags() == TypeFlag::ETS_DYNAMIC_FUNCTION_TYPE;
-    }
-
-    ETSDynamicFunctionType *AsETSDynamicFunctionType()
-    {
-        ES2PANDA_ASSERT(IsETSDynamicFunctionType());
-        return reinterpret_cast<ETSDynamicFunctionType *>(this);
-    }
-
-    const ETSDynamicFunctionType *AsETSDynamicFunctionType() const
-    {
-        ES2PANDA_ASSERT(IsETSDynamicFunctionType());
-        return reinterpret_cast<const ETSDynamicFunctionType *>(this);
+        return HasTypeFlag(TypeFlag::CONDITION_EXPRESSION_TYPE);
     }
 
     bool IsConstantType() const
