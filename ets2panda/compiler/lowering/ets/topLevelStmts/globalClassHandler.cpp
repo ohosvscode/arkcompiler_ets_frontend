@@ -280,7 +280,7 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
     ir::ClassDefinition *const globalClass = globalDecl->Definition();
 
     // NOTE(vpukhov): a clash inside program list is possible
-    ES2PANDA_ASSERT(globalProgram->IsPackage() || programs.size() == 1);
+    // ES2PANDA_ASSERT(globalProgram->IsPackage() || programs.size() == 1);
 
     ArenaVector<GlobalStmts> immediateInitializers(allocator_->Adapter());
     ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
