@@ -127,57 +127,132 @@ static void FillClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode *> *
                           const ArenaVector<ir::AstNode *> &ifaceBody, ArenaVector<ReadonlyFieldHolder> &readonlyFields,
                           checker::ETSObjectType *currentType = nullptr)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     for (auto *it : ifaceBody) {
         ES2PANDA_ASSERT(it->IsMethodDefinition());
         auto *ifaceMethod = it->AsMethodDefinition();
 
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         if (!ifaceMethod->Function()->IsGetter()) {
             continue;
         }
 
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         auto iter = std::find_if(classBody->begin(), classBody->end(), [ifaceMethod](ir::AstNode *ast) -> bool {
             return ast->IsMethodDefinition() && ast->AsMethodDefinition()->Function()->IsGetter() &&
                    ast->AsMethodDefinition()->Id()->Name() == ifaceMethod->Id()->Name();
         });
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         if (iter != classBody->end()) {
             continue;
         }
 
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         auto copyIfaceMethod = ifaceMethod->Clone(ctx->Allocator(), nullptr);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         copyIfaceMethod->SetRange(ifaceMethod->Range());
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         copyIfaceMethod->Function()->SetSignature(ifaceMethod->Function()->Signature());
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
 
         if (currentType != nullptr) {
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             auto instanProp =
                 currentType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(ifaceMethod->Id()->Name());
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             auto funcType = (instanProp != nullptr) ? instanProp->TsType() : nullptr;
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             if (funcType != nullptr) {
+                if (ir::IsDebug()) {
+                    std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+                }
                 ES2PANDA_ASSERT(funcType->IsETSFunctionType() &&
                                 funcType->AsETSFunctionType()->FindGetter() != nullptr);
+                if (ir::IsDebug()) {
+                    std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+                }
                 copyIfaceMethod->Function()->SetSignature(funcType->AsETSFunctionType()->FindGetter());
+                if (ir::IsDebug()) {
+                    std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+                }
             }
         }
 
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         // Field identifier
         util::UString anonClassFieldName(
             std::string(compiler::Signatures::PROPERTY) + ifaceMethod->Id()->Name().Mutf8(), ctx->allocator);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         auto *field = CreateAnonClassField(ctx, copyIfaceMethod, anonClassFieldName);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         if (field->IsReadonly()) {
             readonlyFields.push_back(
                 std::make_tuple(anonClassFieldName, ifaceMethod->Id()->Name(), field->TypeAnnotation()->TsType()));
         }
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         classBody->push_back(field);
         SetSourceRangesRecursively(field, ifaceMethod->Range());
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
 
         auto *getter = CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, false, anonClassFieldName);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         classBody->push_back(getter);
         SetSourceRangesRecursively(getter, ifaceMethod->Range());
 
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         if (copyIfaceMethod->Overloads().size() == 1 && copyIfaceMethod->Overloads()[0]->Function()->IsSetter()) {
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             auto *setter = CreateAnonClassFieldGetterSetter(ctx, copyIfaceMethod, true, anonClassFieldName);
             classBody->push_back(setter);
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             SetSourceRangesRecursively(setter, ifaceMethod->Range());
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
         }
+    }
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
 }
 
@@ -186,10 +261,18 @@ static void FillAnonClassBody(public_lib::Context *ctx, ArenaVector<ir::AstNode 
                               ir::TSInterfaceDeclaration *ifaceNode, ArenaVector<ReadonlyFieldHolder> &readonlyFields,
                               checker::ETSObjectType *interfaceType = nullptr)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
+
     FillClassBody(ctx, classBody, ifaceNode->Body()->Body(), readonlyFields, interfaceType);
     for (auto *extendedIface : ifaceNode->TsType()->AsETSObjectType()->Interfaces()) {
         FillAnonClassBody(ctx, classBody, extendedIface->GetDeclNode()->AsTSInterfaceDeclaration(), readonlyFields,
                           extendedIface);
+    }
+
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
 }
 
@@ -235,6 +318,8 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSI
     auto originalName = std::string {ifaceNode->InternalName()};
     std::replace(originalName.begin(), originalName.end(), '.', '$');
     auto anonClassName = util::UString(originalName.append(OBJECT_LITERAL_SUFFIX), checker->ProgramAllocator());
+
+    ir::SetDebug(true);
     if (ir::IsDebug()) {
         std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
@@ -242,6 +327,8 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSI
     if (ir::IsDebug()) {
         std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
+    ir::SetDebug(false);
+
     RefineSourceRanges(classDecl);
     if (ir::IsDebug()) {
         std::cout << __FILE__ << ":" << __LINE__ << std::endl;
@@ -522,8 +609,6 @@ static void TransfromInterfaceLiteral(public_lib::Context *ctx, parser::Program 
 
 bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::Program *program)
 {
-    ir::SetDebug(true);
-
     if (ir::IsDebug()) {
         std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
@@ -568,7 +653,6 @@ bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::P
         std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
 
-    ir::SetDebug(false);
     return true;
 }
 
