@@ -52,14 +52,14 @@ void CompilerBugAction(const lexer::SourcePosition &pos);
 }  // namespace ark::es2panda
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define ASSERT_FAIL(expr) ark::es2panda::AssertionFail1(expr, __FILE__, __LINE__, __FUNCTION__)
+#define ASSERT_FAIL1(expr) ark::es2panda::AssertionFail1(expr, __FILE__, __LINE__, __FUNCTION__)
 
 // CC-OFFNXT(G.PRE.06) solid logic
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define ES2PANDA_ASSERT_POS(cond, position)         \
     if (UNLIKELY(!(cond))) {                        \
         ark::es2panda::CompilerBugAction(position); \
-        ASSERT_FAIL(#cond);                         \
+        ASSERT_FAIL1(#cond);                        \
     }
 
 // CC-OFFNXT(G.PRE.06) solid logic

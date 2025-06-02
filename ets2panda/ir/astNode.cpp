@@ -22,6 +22,18 @@
 
 namespace ark::es2panda::ir {
 
+bool DebugFlag = false;
+
+void SetDebug(bool debug)
+{
+    DebugFlag = debug;
+}
+
+bool IsDebug()
+{
+    return DebugFlag;
+}
+
 AstNode::AstNode(AstNode const &other)
 {
     auto otherHistoryNode = other.GetHistoryNode();

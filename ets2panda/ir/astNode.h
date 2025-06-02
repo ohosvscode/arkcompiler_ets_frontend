@@ -117,6 +117,9 @@ AST_NODE_MAPPING(DECLARE_CLASSES)
 AST_NODE_REINTERPRET_MAPPING(DECLARE_CLASSES)
 #undef DECLARE_CLASSES
 
+void SetDebug(bool debug);
+bool IsDebug();
+
 class AstNode {
 public:
     explicit AstNode(AstNodeType type) : type_(type) {};
