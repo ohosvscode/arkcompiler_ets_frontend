@@ -1424,14 +1424,16 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
 
       return current;
-    }
+    };
 
     const firstObjNode = getFirstObjectNode(propertyAccessNode);
     const isFromJs = this.tsUtils.isJsImport(firstObjNode);
 
-    if(isFromJs) {
-      if (ts.isBinaryExpression(propertyAccessNode.parent) &&
-          propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+    if (isFromJs) {
+      if (
+        ts.isBinaryExpression(propertyAccessNode.parent) &&
+        propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
+      ) {
         const autofix = this.autofixer?.fixInteropBinaryExpression(propertyAccessNode.parent);
         this.incrementCounters(propertyAccessNode.parent, FaultID.InteropObjectProperty, autofix);
       } else {
@@ -5230,7 +5232,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
-  private handleSharedArrayBuffer(node: ts.TypeReferenceNode | ts.NewExpression): void {
+  private handleSharedArrayBuffer(
+    node: ts.TypeReferenceNode | ts.NewExpression | ts.ExpressionWithTypeArguments
+  ): void {
     if (!this.options.arkts2) {
       return;
     }
@@ -5245,16 +5249,13 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const srcFileName = decl.getSourceFile().fileName;
       return srcFileName.endsWith(ESLIB_SHAREDMEMORY_FILENAME);
     });
+
     if (!isSharedMemoryEsLib || this.hasLocalSharedArrayBufferClass()) {
       return;
     }
-    if (ts.isNewExpression(node)) {
-      const autofix = this.autofixer?.fixSharedArrayBufferConstructor(node);
-      this.incrementCounters(node.expression, FaultID.SharedArrayBufferDeprecated, autofix);
-    } else {
-      const autofix = this.autofixer?.fixSharedArrayBufferTypeReference(node);
-      this.incrementCounters(node, FaultID.SharedArrayBufferDeprecated, autofix);
-    }
+
+    const autofix = this.autofixer?.replaceNode(typeNameIdentifier, 'ArrayBuffer');
+    this.incrementCounters(typeNameIdentifier, FaultID.SharedArrayBufferDeprecated, autofix);
   }
 
   private hasLocalSharedArrayBufferClass(): boolean {
@@ -7721,6 +7722,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
     if (node.token === ts.SyntaxKind.ExtendsKeyword || node.token === ts.SyntaxKind.ImplementsKeyword) {
       node.types.forEach((type) => {
+        this.handleSharedArrayBuffer(type);
         const expr = type.expression;
         if (ts.isIdentifier(expr)) {
           this.processApiNodeSdkDuplicateDeclName(expr.text, expr);
@@ -8983,7 +8985,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return (type.flags & ts.TypeFlags.Number) !== 0 || (type.flags & ts.TypeFlags.NumberLiteral) !== 0;
     };
 
-    const isBigIntAndNumberOperand = isNumber(leftType) && isBigInt(rightType) || isBigInt(leftType) && isNumber(rightType);
+    const isBigIntAndNumberOperand =
+      isNumber(leftType) && isBigInt(rightType) || isBigInt(leftType) && isNumber(rightType);
     if (isBigIntAndNumberOperand) {
       this.incrementCounters(node, FaultID.NumericBigintCompare);
     }
