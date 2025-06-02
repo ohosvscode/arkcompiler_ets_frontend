@@ -1,18 +1,19 @@
 {
     "compileFiles": [
-        "${absolute_path_to_build_system}/test/demo_hap/entry/b.ets",
-        "${absolute_path_to_build_system}/test/demo_hap/entry/c.ets",
-        "${absolute_path_to_build_system}/test/demo_hap/entry/d.ets",
-        "${absolute_path_to_build_system}/test/demo_hap/harA/index.ets",
-        "${absolute_path_to_build_system}/test/demo_hap/harB/indexB.ets"
+        "/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/entry/b.ets",
+        "/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/entry/c.ets",
+        "/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/entry/d.ets",
+        "/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/harA/index.ets",
+        "/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/harB/indexB.ets"
     ],
 
     "packageName": "entry",
     "moduleType": "shared",
+    "hasMainModule": true,
 
     "buildType": "build",
     "buildMode": "Debug",
-    "moduleRootPath": "${absolute_path_to_build_system}/test/demo_hap/entry/",
+    "moduleRootPath": "/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/entry/",
     "sourceRoots": ["./", "src/main1/ets"],
 
     "loaderOutPath": "./dist",
@@ -22,14 +23,14 @@
     "declgenV1OutPath": "./dist/declgen/decl_ets",
     "declgenBridgeCodePath": "./dist/declgen/ets",
 
-    "buildSdkPath": "${absolute_path_to_build_system}/test/mock_sdk/",
+    "buildSdkPath": "/mnt/data/huyunhui/openharmony-ArkTS1.2/out/sdk/ohos-sdk/linux/ets/ets1.2",
 
     "dependentModuleList": [
         {
             "packageName": "harA",
             "moduleName": "harA",
             "moduleType": "har",
-            "modulePath": "${absolute_path_to_build_system}/test/demo_hap/harA",
+            "modulePath": "/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/harA",
             "sourceRoots": ["./"],
             "entryFile": "index.ets",
             "language": "1.2"
@@ -38,7 +39,7 @@
             "packageName": "harB",
             "moduleName": "harB",
             "moduleType": "har",
-            "modulePath": "${absolute_path_to_build_system}/test/demo_hap/harB",
+            "modulePath": "/mnt/data/huyunhui/openharmony-ArkTS1.2/arkcompiler/ets_frontend/ets2panda/driver/build_system/test/demo_hap/harB",
             "sourceRoots": ["./"],
             "entryFile": "indexB.ets",
             "language": "1.2"
