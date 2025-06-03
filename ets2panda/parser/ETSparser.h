@@ -81,7 +81,7 @@ public:
 
     template <typename>
     static constexpr bool STATIC_FALSE = false;
-
+    static constexpr std::string_view DEFAULT_IMPORT_SOURCE_FILE = "<default_import>.ets";
     std::string_view FormattingFileName()
     {
         return GetContext().FormattingFileName();
@@ -174,6 +174,7 @@ private:
     void ParseProgram(ScriptKind kind) override;
     [[nodiscard]] std::unique_ptr<lexer::Lexer> InitLexer(const SourceFile &sourceFile) override;
     ir::ETSPackageDeclaration *ParsePackageDeclaration();
+    void ParseImplicitlyImportedStdLib();
     void AddPackageSourcesToParseList();
     ArenaVector<ir::Statement *> ParseTopLevelStatements();
     ir::AstNode *HandleAmbientDeclaration(ir::ModifierFlags &memberModifiers,

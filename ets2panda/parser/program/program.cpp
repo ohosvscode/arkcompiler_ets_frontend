@@ -179,6 +179,35 @@ bool Program::IsASTChecked()
            ((programFlags_ & ProgramFlags::AST_CHECK_PROCESSED) != 0U);
 }
 
+bool Program::IsImplicitImportOrCompiledProgramIsStdLib() const
+{
+    // NOTE (hurton) 1st cond: for stdlib sources being implicitly imported
+    //               2nd cond: to cover cases when the stdlib is being compiled
+    for (auto varbinder : varbinders_) {
+        if (isImportedFromStdLib_ ||
+            varbinder.second->Program()->FileNameWithExtension().Is(ETSParser::DEFAULT_IMPORT_SOURCE_FILE)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool Program::IsStdLib() const
+{
+    if (IsImplicitImportOrCompiledProgramIsStdLib() || ModuleName().Is("std/math/consts")) {
+        return true;
+    }
+
+    for (auto importDecls : VarBinder()->AsETSBinder()->GetDefaultImports()) {
+        if (AbsoluteName().StartsWith(importDecls->ImportMetadata().resolvedSource)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 Program::~Program()  // NOLINT(modernize-use-equals-default)
 {
 #ifndef NDEBUG

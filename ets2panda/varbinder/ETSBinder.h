@@ -200,6 +200,11 @@ public:
         defaultImports_ = std::move(defaultImports);
     }
 
+    ArenaVector<ir::ETSImportDeclaration *> GetDefaultImports() const noexcept
+    {
+        return defaultImports_;
+    }
+
     void AddDynamicImport(ir::ETSImportDeclaration *import);
 
     [[nodiscard]] const ArenaVector<ir::ETSImportDeclaration *> &DynamicImports() const noexcept

@@ -111,6 +111,7 @@ std::unique_ptr<lexer::Lexer> ETSParser::InitLexer(const SourceFile &sourceFile)
 
 void ETSParser::ParseProgram(ScriptKind kind)
 {
+    ParseImplicitlyImportedStdLib();
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
     Lexer()->NextToken();
     GetProgram()->SetKind(kind);
@@ -163,6 +164,16 @@ void ETSParser::ParseFileHeaderFlag(lexer::SourcePosition startLoc, ArenaVector<
     if (statements != nullptr) {
         statements->push_back(exprStatementNode);
     }
+}
+
+void ETSParser::ParseImplicitlyImportedStdLib()
+{
+    std::string importStdlibFile;
+    for (const auto &path : util::Helpers::StdLib()) {
+        importStdlibFile += "import * from \"" + path + "\";";
+    }
+    auto imports = ParseDefaultSources(DEFAULT_IMPORT_SOURCE_FILE, importStdlibFile);
+    GetProgram()->VarBinder()->AsETSBinder()->SetDefaultImports(std::move(imports));
 }
 
 ir::ETSModule *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> &statements)
@@ -239,7 +250,6 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::stri
 
     GetContext().Status() |= ParserStatus::IN_DEFAULT_IMPORTS;
     auto statements = ParseImportDeclarations();
-    GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
 
     std::vector<Program *> programs;
     auto *ctx = GetProgram()->VarBinder()->GetContext();
@@ -257,6 +267,7 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseDefaultSources(std::stri
             AddExternalSource(ParseSources());
         }
     }
+    GetContext().Status() &= ~ParserStatus::IN_DEFAULT_IMPORTS;
     return statements;
 }
 
@@ -284,6 +295,9 @@ void ETSParser::ParseParseListElement(const util::ImportPathManager::ParseInfo &
     auto src = importData.HasSpecifiedDeclPath() ? importData.declPath : importData.resolvedSource;
     SourceFile sf {src, extSrc->View().Utf8(), importData.resolvedSource, false, importData.HasSpecifiedDeclPath()};
     parser::Program *newProg = ParseSource(sf);
+    if ((GetContext().Status() & ParserStatus::IN_DEFAULT_IMPORTS) != 0) {
+        newProg->SetIsImportedFromStdLib(true);
+    }
     if (!importData.IsImplicitPackageImported() || newProg->IsPackage()) {
         AddDirectImportsToDirectExternalSources(directImportsFromMainSource, newProg);
         // don't insert the separate modules into the programs, when we collect implicit package imports
@@ -425,6 +439,9 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
         script = ParseETSGlobalScript(startLoc, statements);
     } else {
         script = ParseETSGlobalScript(startLoc, statements);
+    }
+    if ((GetContext().Status() & ParserStatus::IN_PACKAGE) != 0) {
+        GetContext().Status() &= ~ParserStatus::IN_PACKAGE;
     }
     program->SetAst(script);
     return program;
