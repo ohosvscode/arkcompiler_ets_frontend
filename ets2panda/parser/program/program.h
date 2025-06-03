@@ -27,6 +27,7 @@
 #include "util/enumbitops.h"
 
 #include <set>
+#include <unordered_set>
 
 namespace ark::es2panda::ir {
 class BlockStatement;
@@ -225,6 +226,13 @@ public:
         return directExternalSources_;
     }
 
+    DirectExternalSource &NonTrivalDirectExternalSources();
+
+    std::unordered_set<util::StringView> &DirectExternalSourcePaths()
+    {
+        return directExternalSourcePaths_;
+    }
+
     const lexer::SourcePosition &PackageStart() const
     {
         return packageStartPosition_;
@@ -378,6 +386,7 @@ private:
     util::StringView relativeFilePath_ {};
     ExternalSource externalSources_;
     DirectExternalSource directExternalSources_;
+    std::unordered_set<util::StringView> directExternalSourcePaths_;
     ScriptKind kind_ {};
     ScriptExtension extension_ {};
     ETSNolintsCollectionMap etsnolintCollection_;
