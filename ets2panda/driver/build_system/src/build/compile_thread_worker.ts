@@ -36,34 +36,33 @@ import { ErrorCode } from '../error_code';
 const { workerId } = workerData;
 
 function compileAbc(jobInfo: JobInfo): void {
-  let config = jobInfo.buildConfig as BuildConfig;
-  Logger.getInstance(config);
-  PluginDriver.getInstance().initPlugins(config);
-  const koalaWrapperPath = path.resolve(config.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
+  let buildConfig = jobInfo.buildConfig as BuildConfig;
+  Logger.getInstance(buildConfig);
+  PluginDriver.getInstance().initPlugins(buildConfig);
+  const koalaWrapperPath = path.resolve(buildConfig.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
   let { arkts, arktsGlobal } = require(koalaWrapperPath);
-  const isDebug = config.buildMode === BUILD_MODE.DEBUG;
+  const isDebug = buildConfig.buildMode === BUILD_MODE.DEBUG;
 
   let errorStatus = false;
+  let fileInfo = jobInfo.compileFileInfo;
+  ensurePathExists(fileInfo.abcFilePath);
+
+  const ets2pandaCmd = [
+    '_', '--extension', 'ets',
+    '--arktsconfig', fileInfo.arktsConfigFile,
+    '--output', fileInfo.abcFilePath,
+  ];
+
+  if (isDebug) {
+    ets2pandaCmd.push('--debug-info');
+  }
+  ets2pandaCmd.push(fileInfo.filePath);
+
+  let config = arkts.Config.create(ets2pandaCmd).peer;
+  arktsGlobal.config = config;
+
+  let context = arkts.Context.createCacheContextFromFile(config, fileInfo.filePath, jobInfo.globalContextPtr, false).peer;
   try {
-    let fileInfo = jobInfo.compileFileInfo;
-    ensurePathExists(fileInfo.abcFilePath);
-
-    const ets2pandaCmd = [
-      '_', '--extension', 'ets',
-      '--arktsconfig', fileInfo.arktsConfigFile,
-      '--output', fileInfo.abcFilePath,
-    ];
-
-    if (isDebug) {
-      ets2pandaCmd.push('--debug-info');
-    }
-    ets2pandaCmd.push(fileInfo.filePath);
-
-    let config = arkts.Config.create(ets2pandaCmd).peer;
-    arktsGlobal.config = config;
-
-    let context = arkts.Context.createCacheContextFromFile(config, fileInfo.filePath, jobInfo.globalContextPtr, false).peer;
-
     PluginDriver.getInstance().getPluginContext().setContextPtr(context);
 
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, context);
@@ -88,7 +87,7 @@ function compileAbc(jobInfo: JobInfo): void {
   } finally {
     if (!errorStatus) {
       // when error occur,wrapper will destroy context.
-      arktsGlobal.es2panda._DestroyContext(arktsGlobal.compilerContext.peer);
+      arktsGlobal.es2panda._DestroyContext(context);
     }
     PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
     arkts.destroyConfig(arktsGlobal.config);
@@ -96,28 +95,27 @@ function compileAbc(jobInfo: JobInfo): void {
 }
 
 function compileExternalProgram(jobInfo: JobInfo): void {
-  let config = jobInfo.buildConfig as BuildConfig;
-  Logger.getInstance(config);
-  PluginDriver.getInstance().initPlugins(config);
-  const koalaWrapperPath = path.resolve(config.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
+  let buildConfig = jobInfo.buildConfig as BuildConfig;
+  Logger.getInstance(buildConfig);
+  PluginDriver.getInstance().initPlugins(buildConfig);
+  const koalaWrapperPath = path.resolve(buildConfig.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
   let { arkts, arktsGlobal } = require(koalaWrapperPath);
-  const isDebug = config.buildMode === BUILD_MODE.DEBUG;
+  const isDebug = buildConfig.buildMode === BUILD_MODE.DEBUG;
 
   let errorStatus = false;
+  let fileInfo = jobInfo.compileFileInfo;
+  const ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', fileInfo.arktsConfigFile];
+
+  if (isDebug) {
+    ets2pandaCmd.push('--debug-info');
+  }
+  ets2pandaCmd.push(fileInfo.filePath);
+
+  let config = arkts.Config.create(ets2pandaCmd).peer;
+  arktsGlobal.config = config;
+
+  let context = arkts.Context.createCacheContextFromFile(config, fileInfo.filePath, jobInfo.globalContextPtr, true).peer;
   try {
-    let fileInfo = jobInfo.compileFileInfo;
-    const ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', fileInfo.arktsConfigFile];
-
-    if (isDebug) {
-      ets2pandaCmd.push('--debug-info');
-    }
-    ets2pandaCmd.push(fileInfo.filePath);
-
-    let config = arkts.Config.create(ets2pandaCmd).peer;
-    arktsGlobal.config = config;
-
-    let context = arkts.Context.createCacheContextFromFile(config, fileInfo.filePath, jobInfo.globalContextPtr, true).peer;
-
     PluginDriver.getInstance().getPluginContext().setContextPtr(context);
 
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, context);
@@ -142,7 +140,7 @@ function compileExternalProgram(jobInfo: JobInfo): void {
   } finally {
     if (!errorStatus) {
       // when error occur,wrapper will destroy context.
-      arktsGlobal.es2panda._DestroyContext(arktsGlobal.compilerContext.peer);
+      arktsGlobal.es2panda._DestroyContext(context);
     }
     PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
     arkts.destroyConfig(arktsGlobal.config);
