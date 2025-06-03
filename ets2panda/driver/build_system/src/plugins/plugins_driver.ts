@@ -112,7 +112,7 @@ class PluginContext {
     }
   }
 
-  public getFileManager(): FileManager | undefined{
+  public getFileManager(): FileManager | undefined {
     return this.fileManager;
   }
 
