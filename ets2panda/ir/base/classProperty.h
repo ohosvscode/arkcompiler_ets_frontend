@@ -43,26 +43,42 @@ public:
                                                         isComputed),
           typeAnnotation_(typeAnnotation)
     {
+        EnableHistory();
+    }
+
+    // CC-OFFNXT(G.FUN.01-CPP) solid logic
+    explicit ClassProperty(Expression *const key, Expression *const value, TypeNode *const typeAnnotation,
+                           ModifierFlags const modifiers, ArenaAllocator *const allocator, bool const isComputed,
+                           AstNodeHistory *history)
+        : JsDocAllowed<AnnotationAllowed<ClassElement>>(AstNodeType::CLASS_PROPERTY, key, value, modifiers, allocator,
+                                                        isComputed),
+          typeAnnotation_(typeAnnotation)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     [[nodiscard]] bool IsDefaultAccessModifier() const noexcept
     {
-        return isDefault_;
+        return HISTORY_GET(isDefault_);
     }
 
     void SetDefaultAccessModifier(bool isDefault)
     {
-        isDefault_ = isDefault;
+        HISTORY_SET(isDefault_, isDefault);
     }
 
     [[nodiscard]] TypeNode *TypeAnnotation() const noexcept
     {
-        return typeAnnotation_;
+        return HISTORY_GET(typeAnnotation_);
     }
 
     void SetTypeAnnotation(TypeNode *typeAnnotation) noexcept
     {
-        typeAnnotation_ = typeAnnotation;
+        HISTORY_SET(typeAnnotation_, typeAnnotation);
     }
 
     [[nodiscard]] PrivateFieldKind ToPrivateFieldKind(bool const isStatic) const override
@@ -89,12 +105,12 @@ public:
 
     [[nodiscard]] bool NeedInitInStaticBlock() const
     {
-        return needInitInStaticBlock_;
+        return HISTORY_GET(needInitInStaticBlock_);
     }
 
     void SetInitInStaticBlock(bool needInitInStaticBlock)
     {
-        needInitInStaticBlock_ = needInitInStaticBlock;
+        HISTORY_SET(needInitInStaticBlock_, needInitInStaticBlock);
     }
 
 protected:

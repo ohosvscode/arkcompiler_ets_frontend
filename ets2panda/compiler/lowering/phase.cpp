@@ -230,6 +230,12 @@ thread_local PhaseManager *g_phaseManager {nullptr};
 
 PhaseManager *GetPhaseManager()
 {
+    if (g_phaseManager == nullptr) {
+        std::cout << "g_phaseManager == nullptr" << std::endl;
+    }
+    if (g_phaseManager != nullptr && !g_phaseManager->IsInitialized()) {
+        std::cout << "g_phaseManager != nullptr && !g_phaseManager->IsInitialized()" << std::endl;
+    }
     ES2PANDA_ASSERT(g_phaseManager != nullptr && g_phaseManager->IsInitialized());
     return g_phaseManager;
 }
@@ -239,8 +245,20 @@ void SetPhaseManager(PhaseManager *phaseManager)
     g_phaseManager = phaseManager;
 }
 
+void PhaseManager::Restart()
+{
+    prev_ = {0, INVALID_PHASE_ID};
+    curr_ = {0, PARSER_PHASE_ID};
+    next_ = PARSER_PHASE_ID + 1;
+    ES2PANDA_ASSERT(next_ == 0);
+
+    SetPhaseManager(this);
+}
+
 bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 {
+    std::cout << "Phase::Apply: " << Name() << std::endl;
+
     SetPhaseManager(ctx->phaseManager);
     GetPhaseManager()->SetCurrentPhaseId(id_);
 

@@ -75,7 +75,7 @@ void AppendStatementToProgram(es2panda_Context *context, es2panda_AstNode *progr
 {
     auto impl = GetImpl();
     size_t sizeOfStatements = 0;
-    auto *statements = impl->BlockStatementStatements(context, program, &sizeOfStatements);
+    auto *statements = impl->BlockStatementStatementsConst(context, program, &sizeOfStatements);
     auto **newStatements =
         static_cast<es2panda_AstNode **>(impl->AllocMemory(context, sizeOfStatements + 1, sizeof(es2panda_AstNode *)));
     for (size_t i = 0; i < sizeOfStatements; i++) {
@@ -90,7 +90,7 @@ void PrependStatementToProgram(es2panda_Context *context, es2panda_AstNode *prog
 {
     auto impl = GetImpl();
     size_t sizeOfStatements = 0;
-    auto *statements = impl->BlockStatementStatements(context, program, &sizeOfStatements);
+    auto *statements = impl->BlockStatementStatementsConst(context, program, &sizeOfStatements);
     auto **newStatements =
         static_cast<es2panda_AstNode **>(impl->AllocMemory(context, sizeOfStatements + 1, sizeof(es2panda_AstNode *)));
     for (size_t i = 0; i < sizeOfStatements; i++) {

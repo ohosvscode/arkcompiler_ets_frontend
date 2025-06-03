@@ -170,7 +170,7 @@ void ComposeAsyncImplMethod(checker::ETSChecker *checker, ir::MethodDefinition *
         implMethod->Function()->Id()->SetVariable(baseOverloadImplMethod->Function()->Id()->Variable());
         baseOverloadImplMethod->AddOverload(implMethod);
     } else {
-        classDef->Body().push_back(implMethod);
+        classDef->BodyMutable().push_back(implMethod);
     }
 }
 

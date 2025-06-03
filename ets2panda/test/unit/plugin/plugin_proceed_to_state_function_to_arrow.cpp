@@ -101,7 +101,7 @@ static es2panda_AstNode *CreateFunctionBody(es2panda_AstNode *scriptFunc)
 
     if (impl->IsBlockStatement(body)) {
         size_t stmtCount = 0;
-        auto **stmts = impl->BlockStatementStatements(ctx, body, &stmtCount);
+        auto **stmts = impl->BlockStatementStatementsConst(ctx, body, &stmtCount);
         if (stmts && stmtCount > 0 && impl->IsReturnStatement(stmts[0])) {
             auto *returnArg = impl->ReturnStatementArgument(ctx, stmts[0]);
             impl->ReturnStatementSetArgument(ctx, returnStmt, returnArg);
@@ -119,7 +119,7 @@ static es2panda_AstNode *CreateFunctionBody(es2panda_AstNode *scriptFunc)
 static es2panda_FunctionSignature *CreateFunctionSignature(es2panda_AstNode *scriptFunc)
 {
     size_t paramCount = 0;
-    auto **params = impl->ScriptFunctionParams(ctx, scriptFunc, &paramCount);
+    auto **params = impl->ScriptFunctionParamsConst(ctx, scriptFunc, &paramCount);
     return impl->CreateFunctionSignature(ctx, nullptr, params, paramCount, nullptr, false);
 }
 
@@ -173,7 +173,7 @@ es2panda_AstNode *CreateFunctionDeclaration(const char *name)
     }
 
     size_t paramCount = 0;
-    auto **params = impl->ScriptFunctionParams(ctx, scriptFunc, &paramCount);
+    auto **params = impl->ScriptFunctionParamsConst(ctx, scriptFunc, &paramCount);
     SetParentRelations(funcDecl, funcId, blockStmt, params, paramCount);
 
     return funcDecl;
@@ -186,7 +186,7 @@ void ApplyArrowToFunctionTransformations(es2panda_AstNode *programNode)
     }
 
     size_t statementsCount = 0;
-    auto **statements = impl->BlockStatementStatements(ctx, programNode, &statementsCount);
+    auto **statements = impl->BlockStatementStatementsConst(ctx, programNode, &statementsCount);
 
     size_t newStatementsCount = statementsCount + arrowsToTransform.size();
 

@@ -354,6 +354,9 @@ ir::ClassStaticBlock *ETSChecker::CreateDynamicCallClassInitializer(Language lan
 
 ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassBuilder &builder)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *classId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
 
@@ -365,7 +368,13 @@ ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassB
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *classDecl = ProgramAllocNode<ir::ClassDeclaration>(classDef, ProgramAllocator());
 
-    VarBinder()->Program()->Ast()->Statements().push_back(classDecl);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
+    VarBinder()->Program()->Ast()->StatementsMutable().push_back(classDecl);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     classDecl->SetParent(VarBinder()->Program()->Ast());
 
     auto varBinder = VarBinder()->AsETSBinder();
@@ -376,12 +385,27 @@ ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassB
 
     ArenaVector<ir::AstNode *> classBody(ProgramAllocator()->Adapter());
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     builder(&classBody);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     classDef->AddProperties(std::move(classBody));
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ProcessScopesNode(this, classDecl);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ProcessCheckerNode(this, classDecl);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     return classDecl;
 }
 
@@ -597,7 +621,7 @@ void ETSChecker::EmitDynamicModuleClassInitCall()
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const node = ProgramAllocNode<ir::ExpressionStatement>(initCall);
     node->SetParent(cctorBody);
-    cctorBody->Statements().push_back(node);
+    cctorBody->StatementsMutable().push_back(node);
 
     ProcessScopesNode(this, node);
     ProcessCheckerNode(this, node);

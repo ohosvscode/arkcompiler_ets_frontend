@@ -2836,7 +2836,7 @@ ir::ClassProperty *GetImplementationClassProp(ETSChecker *checker, ir::ClassProp
         auto *const classProp = checker->ClassPropToImplementationProp(
             interfaceProp->Clone(checker->ProgramAllocator(), originalProp->Parent()), scope);
         classType->AddProperty<PropertyType::INSTANCE_FIELD>(classProp->Key()->Variable()->AsLocalVariable());
-        classDef->Body().push_back(classProp);
+        classDef->BodyMutable().push_back(classProp);
         return classProp;
     }
 
@@ -2903,7 +2903,7 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ir::MethodDefinition *getter = GenerateDefaultGetterSetter(interfaceProp, classProp, scope, false, this);
-    classDef->Body().push_back(getter);
+    classDef->BodyMutable().push_back(getter);
 
     const auto &name = getter->Key()->AsIdentifier()->Name();
 

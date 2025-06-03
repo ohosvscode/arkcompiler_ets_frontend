@@ -18,11 +18,9 @@
 
 #include "parser/program/program.h"
 #include "public/public.h"
+#include "phase_id.h"
 
 namespace ark::es2panda::compiler {
-
-constexpr int32_t INVALID_PHASE_ID = -2;
-constexpr int32_t PARSER_PHASE_ID = -1;
 
 class Phase {
 public:
@@ -92,18 +90,19 @@ class PhaseForBodies : public Phase {
 
 class PhaseManager {
 public:
-    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator) : allocator_ {allocator}, ext_ {ext}
+    PhaseManager(ScriptExtension ext, ArenaAllocator *allocator, bool historyEnabled = false)
+        : allocator_ {allocator}, ext_ {ext}, historyEnabled_ {historyEnabled}
     {
         InitializePhases();
         Restart();
     }
 
-    int32_t PreviousPhaseId() const
+    PhaseId PreviousPhaseId() const
     {
         return prev_;
     }
 
-    int32_t CurrentPhaseId() const
+    PhaseId CurrentPhaseId() const
     {
         return curr_;
     }
@@ -111,7 +110,11 @@ public:
     void SetCurrentPhaseId(int32_t phaseId)
     {
         prev_ = curr_;
-        curr_ = phaseId;
+
+        if (curr_.minor > phaseId) {
+            curr_.major++;
+        }
+        curr_.minor = phaseId;
     }
 
     ArenaAllocator *Allocator() const
@@ -119,18 +122,17 @@ public:
         return allocator_;
     }
 
+    bool HistoryEnabled() const
+    {
+        return historyEnabled_;
+    }
+
     bool IsInitialized() const
     {
         return allocator_ != nullptr && ext_ != ScriptExtension::INVALID;
     }
 
-    void Restart()
-    {
-        prev_ = INVALID_PHASE_ID;
-        curr_ = PARSER_PHASE_ID;
-        next_ = PARSER_PHASE_ID + 1;
-        ES2PANDA_ASSERT(next_ == 0);
-    }
+    void Restart();
 
     Phase *NextPhase()
     {
@@ -146,12 +148,13 @@ public:
 
 private:
     void InitializePhases();
-    int32_t prev_ {INVALID_PHASE_ID};
-    int32_t curr_ {INVALID_PHASE_ID};
+    PhaseId prev_ {0, INVALID_PHASE_ID};
+    PhaseId curr_ {0, INVALID_PHASE_ID};
     int32_t next_ {INVALID_PHASE_ID};
 
     ArenaAllocator *allocator_ {nullptr};
     ScriptExtension ext_ {ScriptExtension::INVALID};
+    bool historyEnabled_ {false};
     std::vector<Phase *> phases_;
 };
 

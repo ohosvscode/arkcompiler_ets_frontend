@@ -26,17 +26,19 @@ namespace ark::es2panda::ir {
 
 ScriptFunction *MethodDefinition::Function()
 {
-    return value_->IsFunctionExpression() ? value_->AsFunctionExpression()->Function() : nullptr;
+    auto value = Value();
+    return value->IsFunctionExpression() ? value->AsFunctionExpression()->Function() : nullptr;
 }
 
 const ScriptFunction *MethodDefinition::Function() const
 {
-    return value_->IsFunctionExpression() ? value_->AsFunctionExpression()->Function() : nullptr;
+    auto value = Value();
+    return value->IsFunctionExpression() ? value->AsFunctionExpression()->Function() : nullptr;
 }
 
 PrivateFieldKind MethodDefinition::ToPrivateFieldKind(bool const isStatic) const
 {
-    switch (kind_) {
+    switch (Kind()) {
         case MethodDefinitionKind::METHOD: {
             return isStatic ? PrivateFieldKind::STATIC_METHOD : PrivateFieldKind::METHOD;
         }
@@ -54,57 +56,69 @@ PrivateFieldKind MethodDefinition::ToPrivateFieldKind(bool const isStatic) const
 
 void MethodDefinition::ResolveReferences(const NodeTraverser &cb) const
 {
-    cb(key_);
-    cb(value_);
+    auto key = HISTORY_GET(key_);
+    cb(key);
 
-    for (auto *it : VectorIterationGuard(overloads_)) {
+    auto value = HISTORY_GET(value_);
+    cb(value);
+
+    for (auto *it : VectorIterationGuard(Overloads())) {
         cb(it);
     }
 
-    for (auto *it : VectorIterationGuard(decorators_)) {
+    for (auto *it : VectorIterationGuard(Decorators())) {
         cb(it);
     }
 }
 
 void MethodDefinition::Iterate(const NodeTraverser &cb) const
 {
-    cb(key_);
-    cb(value_);
+    auto key = HISTORY_GET(key_);
+    cb(key);
 
-    for (auto *it : overloads_) {
+    auto value = HISTORY_GET(value_);
+    cb(value);
+
+    for (auto *it : Overloads()) {
         if (it->Parent() == this) {
             cb(it);
         }
     }
 
-    for (auto *it : VectorIterationGuard(decorators_)) {
+    for (auto *it : VectorIterationGuard(Decorators())) {
         cb(it);
     }
 }
 
 void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(key_); key_ != transformedNode) {
-        key_->SetTransformedNode(transformationName, transformedNode);
-        key_ = transformedNode->AsExpression();
+    auto key = Key();
+    if (auto *transformedNode = cb(key); key != transformedNode) {
+        key->SetTransformedNode(transformationName, transformedNode);
+        SetKey(transformedNode->AsExpression());
     }
 
-    if (auto *transformedNode = cb(value_); value_ != transformedNode) {
-        value_->SetTransformedNode(transformationName, transformedNode);
-        value_ = transformedNode->AsExpression();
+    auto value = Value();
+    if (auto *transformedNode = cb(value); value != transformedNode) {
+        value->SetTransformedNode(transformationName, transformedNode);
+        SetValue(transformedNode->AsExpression());
     }
 
-    for (auto *&it : VectorIterationGuard(overloads_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsMethodDefinition();
+    auto &overloads = Overloads();
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < overloads.size(); ix++) {
+        if (auto *transformedNode = cb(overloads[ix]); overloads[ix] != transformedNode) {
+            overloads[ix]->SetTransformedNode(transformationName, transformedNode);
+            OverloadsMutable()[ix] = transformedNode->AsMethodDefinition();
         }
     }
 
-    for (auto *&it : VectorIterationGuard(decorators_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsDecorator();
+    auto &decorators = Decorators();
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t ix = 0; ix < decorators.size(); ix++) {
+        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+            decorators[ix]->SetTransformedNode(transformationName, transformedNode);
+            DecoratorsMutable()[ix] = transformedNode->AsDecorator();
         }
     }
 }
@@ -113,7 +127,7 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
 {
     const char *kind = nullptr;
 
-    switch (kind_) {
+    switch (Kind()) {
         case MethodDefinitionKind::CONSTRUCTOR: {
             kind = "constructor";
             break;
@@ -147,16 +161,17 @@ void MethodDefinition::Dump(ir::AstDumper *dumper) const
         }
     }
 
+    // CC-OFFNXT(WordsTool.5) sensitive word copnflict
     dumper->Add({{"type", "MethodDefinition"},
-                 {"key", key_},
+                 {"key", Key()},
                  {"kind", kind},
-                 {"accessibility", AstDumper::Optional(AstDumper::ModifierToString(flags_))},
+                 {"accessibility", AstDumper::Optional(AstDumper::ModifierToString(Modifiers()))},
                  {"static", IsStatic()},
                  {"optional", IsOptionalDeclaration()},
-                 {"computed", isComputed_},
-                 {"value", value_},
-                 {"overloads", overloads_},
-                 {"decorators", decorators_}});
+                 {"computed", IsComputed()},
+                 {"value", Value()},
+                 {"overloads", Overloads()},
+                 {"decorators", Decorators()}});
 }
 
 void MethodDefinition::DumpModifierPrefix(ir::SrcDumper *dumper) const
@@ -218,13 +233,14 @@ void MethodDefinition::DumpPrefixForDeclGen(ir::SrcDumper *dumper) const
         return;
     }
 
-    if (key_ == nullptr) {
+    auto key = Key();
+    if (key == nullptr) {
         return;
     }
 
-    if (key_->Parent()->IsExported()) {
+    if (key->Parent()->IsExported()) {
         dumper->Add("export declare function ");
-    } else if (key_->Parent()->IsDefaultExported()) {
+    } else if (key->Parent()->IsDefaultExported()) {
         dumper->Add("export default declare function ");
     }
 }
@@ -266,11 +282,12 @@ bool MethodDefinition::FilterForDeclGen(ir::SrcDumper *dumper) const
         return false;
     }
 
-    if (key_ == nullptr) {
+    auto key = Key();
+    if (key == nullptr) {
         return false;
     }
 
-    if (compiler::HasGlobalClassParent(this) && !key_->Parent()->IsExported() && !key_->Parent()->IsDefaultExported()) {
+    if (compiler::HasGlobalClassParent(this) && !key->Parent()->IsExported() && !key->Parent()->IsDefaultExported()) {
         return true;
     }
 
@@ -306,12 +323,13 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
         return;
     }
 
-    for (auto method : overloads_) {
+    for (auto method : Overloads()) {
         method->Dump(dumper);
         dumper->Endl();
     }
 
-    for (auto *anno : value_->AsFunctionExpression()->Function()->Annotations()) {
+    auto value = Value();
+    for (auto *anno : value->AsFunctionExpression()->Function()->Annotations()) {
         // NOTE(zhelyapov): workaround, see #26031
         if (anno->GetBaseName()->Name() != compiler::Signatures::DEFAULT_ANNO_FOR_FUNC) {
             anno->Dump(dumper);
@@ -319,12 +337,13 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
     }
     DumpPrefix(dumper);
 
-    if (key_ != nullptr) {
-        key_->Dump(dumper);
+    auto key = Key();
+    if (key != nullptr) {
+        key->Dump(dumper);
     }
 
-    if (value_ != nullptr) {
-        value_->Dump(dumper);
+    if (value != nullptr) {
+        value->Dump(dumper);
     }
 }
 
@@ -350,9 +369,9 @@ checker::VerifiedType MethodDefinition::Check(checker::ETSChecker *checker)
 
 MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const key = key_->Clone(allocator, nullptr)->AsExpression();
-    auto *const value = value_->Clone(allocator, nullptr)->AsExpression();
-    auto *const clone = allocator->New<MethodDefinition>(kind_, key, value, flags_, allocator, isComputed_);
+    auto *const key = Key()->Clone(allocator, nullptr)->AsExpression();
+    auto *const value = Value()->Clone(allocator, nullptr)->AsExpression();
+    auto *const clone = allocator->New<MethodDefinition>(Kind(), key, value, Modifiers(), allocator, IsComputed());
 
     if (parent != nullptr) {
         clone->SetParent(parent);
@@ -361,13 +380,13 @@ MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNo
     key->SetParent(clone);
     value->SetParent(clone);
 
-    for (auto *const decorator : decorators_) {
+    for (auto *const decorator : Decorators()) {
         clone->AddDecorator(decorator->Clone(allocator, clone));
     }
 
-    clone->baseOverloadMethod_ = baseOverloadMethod_;
+    clone->SetBaseOverloadMethod(BaseOverloadMethod());
 
-    for (auto *const overloads : overloads_) {
+    for (auto *const overloads : Overloads()) {
         clone->AddOverload(overloads->Clone(allocator, clone));
     }
 
@@ -378,19 +397,16 @@ void MethodDefinition::InitializeOverloadInfo()
 {
     ES2PANDA_ASSERT(this->Function() != nullptr);
 
-    overloadInfo_ = {this->Function()->Signature()->MinArgCount(),
-                     this->Function()->Signature()->ArgCount(),
-                     false,
-                     this->IsDeclare(),
-                     (this->Function()->Signature()->RestVar() != nullptr),
-                     this->Function()->Signature()->ReturnType()->IsETSVoidType()};
+    SetOverloadInfo({this->Function()->Signature()->MinArgCount(), this->Function()->Signature()->ArgCount(), false,
+                     this->IsDeclare(), (this->Function()->Signature()->RestVar() != nullptr),
+                     this->Function()->Signature()->ReturnType()->IsETSVoidType()});
 }
 
 void MethodDefinition::ResetOverloads()
 {
-    auto baseOverloadMethod = baseOverloadMethod_;
-    baseOverloadMethod_ = nullptr;
-    for (auto *overload : overloads_) {
+    auto baseOverloadMethod = BaseOverloadMethod();
+    SetBaseOverloadMethod(nullptr);
+    for (auto *overload : Overloads()) {
         overload->CleanUp();
     }
     ClearOverloads();
@@ -411,7 +427,7 @@ void MethodDefinition::ResetOverloads()
     auto parent = baseOverloadMethod->Parent();
     ES2PANDA_ASSERT(parent->IsClassDefinition() || parent->IsTSInterfaceBody());
     auto &body =
-        parent->IsClassDefinition() ? parent->AsClassDefinition()->Body() : parent->AsTSInterfaceBody()->Body();
+        parent->IsClassDefinition() ? parent->AsClassDefinition()->BodyMutable() : parent->AsTSInterfaceBody()->Body();
 
     for (auto *elem : body) {
         if (elem == this) {

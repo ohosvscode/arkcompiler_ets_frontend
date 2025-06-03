@@ -210,51 +210,132 @@ void ETSChecker::ValidateImplementedInterface(ETSObjectType *type, Type *interfa
 
 void ETSChecker::GetInterfacesOfClass(ETSObjectType *type)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (type->HasObjectFlag(ETSObjectFlags::RESOLVED_INTERFACES)) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         return;
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     const auto *declNode = type->GetDeclNode()->AsClassDefinition();
 
     std::unordered_set<Type *> extendsSet;
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     for (auto *it : declNode->Implements()) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         ValidateImplementedInterface(type, it->Expr()->AsTypeNode()->GetType(this), &extendsSet, it->Start());
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
+    }
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
     type->AddObjectFlag(ETSObjectFlags::RESOLVED_INTERFACES);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 }
 
 void ETSChecker::GetInterfacesOfInterface(ETSObjectType *type)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (type->HasObjectFlag(ETSObjectFlags::RESOLVED_INTERFACES)) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         return;
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *declNode = type->GetDeclNode()->AsTSInterfaceDeclaration();
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     TypeStackElement tse(this, type, {{diagnostic::CYCLIC_INHERITANCE, {type->Name()}}}, declNode->Id()->Start());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (tse.HasTypeError()) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         type->AddObjectFlag(ETSObjectFlags::RESOLVED_INTERFACES);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         declNode->SetTsType(GlobalTypeError());
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         return;
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     std::unordered_set<Type *> extendsSet;
     for (auto *it : declNode->Extends()) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         ValidateImplementedInterface(type, it->Expr()->AsTypeNode()->GetType(this), &extendsSet, it->Start());
     }
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     type->AddObjectFlag(ETSObjectFlags::RESOLVED_INTERFACES);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 }
 
 ArenaVector<ETSObjectType *> ETSChecker::GetInterfaces(ETSObjectType *type)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ES2PANDA_ASSERT(type->GetDeclNode()->IsClassDefinition() || type->GetDeclNode()->IsTSInterfaceDeclaration());
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (type->GetDeclNode()->IsClassDefinition()) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         GetInterfacesOfClass(type);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
     } else {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         GetInterfacesOfInterface(type);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     return type->Interfaces();
 }
 
@@ -407,56 +488,155 @@ ETSTypeParameter *ETSChecker::SetUpParameterType(ir::TSTypeParameter *const para
 
 void ETSChecker::CreateTypeForClassOrInterfaceTypeParameters(ETSObjectType *type)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (type->HasObjectFlag(ETSObjectFlags::RESOLVED_TYPE_PARAMS)) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         return;
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ir::TSTypeParameterDeclaration *typeParams = type->GetDeclNode()->IsClassDefinition()
                                                      ? type->GetDeclNode()->AsClassDefinition()->TypeParams()
                                                      : type->GetDeclNode()->AsTSInterfaceDeclaration()->TypeParams();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto [typeParamTypes, ok] = CreateUnconstrainedTypeParameters(typeParams);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     type->SetTypeArguments(std::move(typeParamTypes));
     if (ok) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         AssignTypeParameterConstraints(typeParams);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
+    }
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
     type->AddObjectFlag(ETSObjectFlags::RESOLVED_TYPE_PARAMS);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     type->AddObjectFlag(ETSObjectFlags::INCOMPLETE_INSTANTIATION);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 }
 
 Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *var = interfaceDecl->Id()->Variable();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (var == nullptr) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         ES2PANDA_ASSERT(IsAnyError());
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         return GlobalTypeError();
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     checker::ETSObjectType *interfaceType {};
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (var->TsType() == nullptr) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         interfaceType = CreateETSObjectTypeOrBuiltin(interfaceDecl, checker::ETSObjectFlags::INTERFACE);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         interfaceType->SetVariable(var);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         var->SetTsType(interfaceType);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
     } else {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         interfaceType = var->TsType()->AsETSObjectType();
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ConstraintCheckScope ctScope(this);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     if (interfaceDecl->TypeParams() != nullptr) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         interfaceType->AddTypeFlag(TypeFlag::GENERIC);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         CreateTypeForClassOrInterfaceTypeParameters(interfaceType);
+    }
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
 
     GetInterfaces(interfaceType);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     interfaceType->SetSuperType(GlobalETSObjectType());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ctScope.TryCheckConstraints();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     // Skip this check if the builtins are not initialized.
     // They will be initialized in different order,
     // and it is possible that the FunctionType interface is not yet created.
     if (HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         CheckInterfaceFunctions(interfaceType);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     return interfaceType;
 }
 
@@ -884,23 +1064,68 @@ static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *meth
 
 void ETSChecker::CheckInterfaceFunctions(ETSObjectType *classType)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ArenaVector<ETSObjectType *> interfaces(ProgramAllocator()->Adapter());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     ArenaVector<Signature *> similarSignatures(ProgramAllocator()->Adapter());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     interfaces.emplace_back(classType);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     GetInterfacesOfClass(classType, interfaces);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     for (auto *const &interface : interfaces) {
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         for (auto *const &prop : interface->Methods()) {
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             ir::MethodDefinition *node = prop->Declaration()->Node()->AsMethodDefinition();
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             if (prop->TsType()->IsTypeError()) {
                 continue;
             }
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             auto *funcType = prop->TsType()->AsETSFunctionType();
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             CallRedeclarationCheckForCorrectSignature(node, funcType, similarSignatures, classType, this);
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             for (auto *const &overload : node->Overloads()) {
+                if (ir::IsDebug()) {
+                    std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+                }
                 CallRedeclarationCheckForCorrectSignature(overload, funcType, similarSignatures, classType, this);
             }
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
         }
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
+    }
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
     }
 }
 
@@ -2414,7 +2639,7 @@ void ETSChecker::TransformProperties(ETSObjectType *classType)
     auto it = classDef->Body().begin();
     while (it != classDef->Body().end()) {
         if ((*it)->IsClassProperty() && ((*it)->Modifiers() & ir::ModifierFlags::GETTER_SETTER) != 0U) {
-            it = classDef->Body().erase(it);
+            it = classDef->BodyMutable().erase(it);
         } else {
             ++it;
         }

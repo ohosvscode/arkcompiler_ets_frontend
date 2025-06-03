@@ -16,8 +16,10 @@
 
 #include "ir/base/classDefinition.h"
 #include "ir/base/classProperty.h"
+#include "ir/base/classStaticBlock.h"
 #include "ir/base/methodDefinition.h"
 
+#include "ir/ets/etsFunctionType.h"
 #include "ir/ets/etsModule.h"
 #include "ir/ets/etsReExportDeclaration.h"
 #include "ir/ets/etsStructDeclaration.h"
@@ -69,6 +71,7 @@ size_t SizeOfNodeTest::SizeOf<AstNode>()
         sizeof(node->flags_) +
         sizeof(node->astNodeFlags_) +
         sizeof(node->boxingUnboxingFlags_) +
+        sizeof(node->history_) +
         sizeof(node->variable_) +
         sizeof(node->originalNode_) +
         sizeof(node->transformedNode_);
@@ -638,6 +641,26 @@ size_t SizeOfNodeTest::SizeOf<AnnotationDeclaration>()
     // clang-format on
 }
 
+template <>
+size_t SizeOfNodeTest::SizeOf<ETSFunctionType>()
+{
+    ETSFunctionType *node = nullptr;
+
+    // clang-format off
+    return SizeOf<TypeNode>() +
+        sizeof(node->scope_) +
+        Align(sizeof(node->signature_)) +
+        sizeof(node->functionalInterface_) +
+        Align(sizeof(node->funcFlags_));
+    // clang-format on
+}
+
+template <>
+size_t SizeOfNodeTest::SizeOf<ClassStaticBlock>()
+{
+    return SizeOf<ClassElement>();
+}
+
 // NOLINTEND(bugprone-sizeof-container)
 
 TEST_F(SizeOfNodeTest, DeclNodesBase)
@@ -717,5 +740,7 @@ TEST_F(SizeOfNodeTest, DeclNodesDerived)
     ASSERT_EQ(sizeof(ETSReExportDeclaration), SizeOf<ETSReExportDeclaration>());
     ASSERT_EQ(sizeof(ETSStructDeclaration), SizeOf<ETSStructDeclaration>());
     ASSERT_EQ(sizeof(AnnotationDeclaration), SizeOf<AnnotationDeclaration>());
+    ASSERT_EQ(sizeof(ETSFunctionType), SizeOf<ETSFunctionType>());
+    ASSERT_EQ(sizeof(ClassStaticBlock), SizeOf<ClassStaticBlock>());
 }
 }  // namespace ark::es2panda::ir

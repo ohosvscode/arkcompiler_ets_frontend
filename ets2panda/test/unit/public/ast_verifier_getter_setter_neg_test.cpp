@@ -87,7 +87,7 @@ TEST_F(ASTVerifierTest, ValidateGetterHasReturnStatement)
             auto *const method = child->AsMethodDefinition();
             if (method->IsGetter() && method->Value()->IsFunctionExpression()) {
                 auto *const function = method->Value()->AsFunctionExpression()->Function();
-                auto &returns = function->ReturnStatements();
+                auto &returns = function->ReturnStatementsMutable();
                 returns.clear();
             }
         }
@@ -166,7 +166,7 @@ TEST_F(ASTVerifierTest, ValidateGetterArguments)
             auto *const method = child->AsMethodDefinition();
             if (method->IsGetter() && method->Value()->IsFunctionExpression()) {
                 auto *const function = method->Value()->AsFunctionExpression()->Function();
-                auto &params = function->Params();
+                auto &params = function->ParamsMutable();
                 ASSERT_EQ(params.size(), 0);
                 params.push_back(param);
             }
@@ -245,7 +245,7 @@ TEST_F(ASTVerifierTest, ValidateSetterArguments)
             auto *const method = child->AsMethodDefinition();
             if (method->IsSetter() && method->Value()->IsFunctionExpression()) {
                 auto *const function = method->Value()->AsFunctionExpression()->Function();
-                auto &params = function->Params();
+                auto &params = function->ParamsMutable();
                 ASSERT_EQ(params.size(), 1);
                 params.clear();
             }

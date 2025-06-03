@@ -62,7 +62,7 @@ int main(int argc, char **argv)
     std::cout << impl->IsETSModule(programNode) << std::endl;
 
     std::size_t n = 0;
-    es2panda_AstNode **statements = impl->BlockStatementStatements(context, programNode, &n);
+    es2panda_AstNode **statements = impl->BlockStatementStatementsConst(context, programNode, &n);
 
     auto *expression = impl->ExpressionStatementGetExpression(context, statements[1]);
 

@@ -66,113 +66,135 @@ public:
           baseOverloadMethod_(nullptr),
           asyncPairMethod_(nullptr)
     {
+        EnableHistory();
     }
 
-    // NOTE (csabahurton): these friend relationships can be removed once there are getters for private fields
-    friend class checker::ETSAnalyzer;
+    // CC-OFFNXT(G.FUN.01-CPP) solid logic
+    explicit MethodDefinition(MethodDefinitionKind const kind, Expression *const key, Expression *const value,
+                              ModifierFlags const modifiers, ArenaAllocator *const allocator, bool const isComputed,
+                              AstNodeHistory *history)
+        : ClassElement(AstNodeType::METHOD_DEFINITION, key, value, modifiers, allocator, isComputed),
+          kind_(kind),
+          overloads_(allocator->Adapter()),
+          baseOverloadMethod_(nullptr),
+          asyncPairMethod_(nullptr)
+    {
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
+    }
 
     MethodDefinitionKind Kind() const
     {
-        return kind_;
+        return HISTORY_GET(kind_);
     }
 
     [[nodiscard]] bool IsConstructor() const noexcept
     {
-        return kind_ == MethodDefinitionKind::CONSTRUCTOR;
+        return Kind() == MethodDefinitionKind::CONSTRUCTOR;
     }
 
     [[nodiscard]] bool IsMethod() const noexcept
     {
-        return kind_ == MethodDefinitionKind::METHOD;
+        return Kind() == MethodDefinitionKind::METHOD;
     }
 
     [[nodiscard]] bool IsExtensionMethod() const noexcept
     {
-        return (kind_ == MethodDefinitionKind::EXTENSION_METHOD) || (kind_ == MethodDefinitionKind::EXTENSION_GET) ||
-               (kind_ == MethodDefinitionKind::EXTENSION_SET);
+        auto kind = Kind();
+        return (kind == MethodDefinitionKind::EXTENSION_METHOD) || (kind == MethodDefinitionKind::EXTENSION_GET) ||
+               (kind == MethodDefinitionKind::EXTENSION_SET);
     }
 
     [[nodiscard]] bool IsGetter() const noexcept
     {
-        return kind_ == MethodDefinitionKind::GET;
+        return Kind() == MethodDefinitionKind::GET;
     }
 
     [[nodiscard]] bool IsSetter() const noexcept
     {
-        return kind_ == MethodDefinitionKind::SET;
+        return Kind() == MethodDefinitionKind::SET;
     }
 
     [[nodiscard]] bool IsDefaultAccessModifier() const noexcept
     {
-        return isDefault_;
+        return HISTORY_GET(isDefault_);
     }
 
     void SetDefaultAccessModifier(bool isDefault)
     {
-        isDefault_ = isDefault;
+        HISTORY_SET(isDefault_, isDefault);
     }
 
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
     {
-        return overloads_;
+        return HISTORY_GET(overloads_);
+    }
+
+    [[nodiscard]] ArenaVector<MethodDefinition *> &OverloadsMutable() noexcept
+    {
+        return HISTORY_GET_OR_CREATE(overloads_);
     }
 
     [[nodiscard]] const MethodDefinition *BaseOverloadMethod() const noexcept
     {
-        return baseOverloadMethod_;
+        return HISTORY_GET(baseOverloadMethod_);
     }
 
     [[nodiscard]] MethodDefinition *BaseOverloadMethod() noexcept
     {
-        return baseOverloadMethod_;
+        return HISTORY_GET(baseOverloadMethod_);
     }
 
     [[nodiscard]] const MethodDefinition *AsyncPairMethod() const noexcept
     {
-        return asyncPairMethod_;
+        return HISTORY_GET(asyncPairMethod_);
     }
 
     [[nodiscard]] MethodDefinition *AsyncPairMethod() noexcept
     {
-        return asyncPairMethod_;
+        return HISTORY_GET(asyncPairMethod_);
     }
 
     [[nodiscard]] OverloadInfo &GetOverloadInfo() noexcept
     {
-        return overloadInfo_;
+        return HISTORY_GET_OR_CREATE(overloadInfo_);
     }
 
     void SetOverloads(OverloadsT &&overloads)
     {
-        overloads_ = std::move(overloads);
+        HISTORY_GET_OR_CREATE(overloads_) = std::move(overloads);
     }
 
     void ClearOverloads()
     {
-        overloads_.clear();
+        OverloadsMutable().clear();
     }
 
     void AddOverload(MethodDefinition *const overload)
     {
         ES2PANDA_ASSERT(overload != nullptr);
-        overloads_.emplace_back(overload);
+        HISTORY_GET_OR_CREATE(overloads_).emplace_back(overload);
         overload->Function()->AddFlag((ir::ScriptFunctionFlags::OVERLOAD));
         overload->SetBaseOverloadMethod(this);
     }
 
     void SetBaseOverloadMethod(MethodDefinition *const baseOverloadMethod)
     {
-        baseOverloadMethod_ = baseOverloadMethod;
+        HISTORY_SET(baseOverloadMethod_, baseOverloadMethod);
     }
 
     void SetAsyncPairMethod(MethodDefinition *const method)
     {
-        asyncPairMethod_ = method;
+        HISTORY_SET(asyncPairMethod_, method);
     }
 
     [[nodiscard]] bool HasOverload(MethodDefinition *overload) noexcept
     {
-        return std::find(overloads_.begin(), overloads_.end(), overload) != overloads_.end();
+        auto &overloads = Overloads();
+        return std::find(overloads.begin(), overloads.end(), overload) != overloads.end();
     }
 
     ScriptFunction *Function();
@@ -212,6 +234,11 @@ private:
     bool DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const;
     void DumpPrefixForDeclGen(ir::SrcDumper *dumper) const;
     bool FilterForDeclGen(ir::SrcDumper *dumper) const;
+
+    void SetOverloadInfo(const OverloadInfo &overloadInfo)
+    {
+        HISTORY_GET_OR_CREATE(overloadInfo_) = overloadInfo;
+    }
 
     friend class SizeOfNodeTest;
     bool isDefault_ = false;

@@ -89,7 +89,7 @@ static es2panda_AstNode *FindBarMethod()
 {
     es2panda_AstNode *classDef = impl->ClassDeclarationDefinition(context, classDecl);
     size_t bodySize = 0;
-    es2panda_AstNode **body = impl->ClassDefinitionBody(context, classDef, &bodySize);
+    es2panda_AstNode **body = impl->ClassDefinitionBodyConst(context, classDef, &bodySize);
     for (size_t i = 0; i < bodySize; i++) {
         es2panda_AstNode *methodDef = body[i];
         es2panda_AstNode *key = impl->ClassElementKey(context, methodDef);

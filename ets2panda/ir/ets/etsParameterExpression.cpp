@@ -24,6 +24,12 @@ namespace ark::es2panda::ir {
 
 ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, bool isOptional,
                                                ArenaAllocator *const allocator)
+    : ETSParameterExpression(identOrSpread, isOptional, allocator, nullptr)
+{
+}
+
+ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, bool isOptional,
+                                               ArenaAllocator *const allocator, AstNodeHistory *history)
     : AnnotationAllowed<Expression>(AstNodeType::ETS_PARAMETER_EXPRESSION, allocator)
 {
     SetOptional(isOptional);
@@ -43,125 +49,139 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
     } else {
         ES2PANDA_UNREACHABLE();
     }
+
+    if (history != nullptr) {
+        history_ = history;
+    } else {
+        EnableHistory();
+    }
 }
 
 ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, ir::Expression *initializer,
                                                ArenaAllocator *const allocator)
+    : ETSParameterExpression(identOrSpread, initializer, allocator, nullptr)
+{
+}
+
+ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, ir::Expression *initializer,
+                                               ArenaAllocator *const allocator, AstNodeHistory *history)
     : ETSParameterExpression(identOrSpread, true, allocator)
 {
     SetInitializer(initializer);
+
+    if (history != nullptr) {
+        history_ = history;
+    } else {
+        EnableHistory();
+    }
 }
 
 const util::StringView &ETSParameterExpression::Name() const noexcept
 {
-    return ident_->Name();
+    return Ident()->Name();
 }
 
 const Identifier *ETSParameterExpression::Ident() const noexcept
 {
-    return ident_;
+    return HISTORY_GET(ident_);
 }
 
 Identifier *ETSParameterExpression::Ident() noexcept
 {
-    return ident_;
+    return HISTORY_GET(ident_);
 }
 
 const SpreadElement *ETSParameterExpression::RestParameter() const noexcept
 {
-    return spread_;
+    return HISTORY_GET(spread_);
 }
 
 SpreadElement *ETSParameterExpression::RestParameter() noexcept
 {
-    return spread_;
+    return HISTORY_GET(spread_);
 }
 
 const Expression *ETSParameterExpression::Initializer() const noexcept
 {
-    return initializer_;
+    return HISTORY_GET(initializer_);
 }
 
 Expression *ETSParameterExpression::Initializer() noexcept
 {
-    return initializer_;
+    return HISTORY_GET(initializer_);
 }
 
 varbinder::Variable *ETSParameterExpression::Variable() const noexcept
 {
-    return ident_->Variable();
+    return Ident()->Variable();
 }
 
 TypeNode const *ETSParameterExpression::TypeAnnotation() const noexcept
 {
-    return !IsRestParameter() ? ident_->TypeAnnotation() : spread_->TypeAnnotation();
+    return !IsRestParameter() ? Ident()->TypeAnnotation() : Spread()->TypeAnnotation();
 }
 
 TypeNode *ETSParameterExpression::TypeAnnotation() noexcept
 {
-    return !IsRestParameter() ? ident_->TypeAnnotation() : spread_->TypeAnnotation();
+    return !IsRestParameter() ? Ident()->TypeAnnotation() : Spread()->TypeAnnotation();
 }
 
 void ETSParameterExpression::SetTypeAnnotation(TypeNode *typeNode) noexcept
 {
-    !IsRestParameter() ? ident_->SetTsTypeAnnotation(typeNode) : spread_->SetTsTypeAnnotation(typeNode);
+    !IsRestParameter() ? Ident()->SetTsTypeAnnotation(typeNode) : Spread()->SetTsTypeAnnotation(typeNode);
 }
 
 void ETSParameterExpression::SetVariable(varbinder::Variable *const variable) noexcept
 {
-    ident_->SetVariable(variable);
-}
-
-void ETSParameterExpression::SetLexerSaved(util::StringView s) noexcept
-{
-    savedLexer_ = s;
+    Ident()->SetVariable(variable);
 }
 
 util::StringView ETSParameterExpression::LexerSaved() const noexcept
 {
-    return savedLexer_;
+    return HISTORY_GET(savedLexer_);
 }
 
 void ETSParameterExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     if (IsRestParameter()) {
-        if (auto *transformedNode = cb(spread_); spread_ != transformedNode) {
-            spread_->SetTransformedNode(transformationName, transformedNode);
-            spread_ = transformedNode->AsRestElement();
+        auto spread = Spread();
+        if (auto *transformedNode = cb(spread); spread != transformedNode) {
+            spread->SetTransformedNode(transformationName, transformedNode);
+            SetSpread(transformedNode->AsRestElement());
         }
-        ident_ = spread_->Argument()->AsIdentifier();
+        HISTORY_GET_OR_CREATE(ident_) = Spread()->Argument()->AsIdentifier();
     } else {
-        if (auto *transformedNode = cb(ident_); ident_ != transformedNode) {
-            ident_->SetTransformedNode(transformationName, transformedNode);
-            ident_ = transformedNode->AsIdentifier();
+        auto ident = Ident();
+        if (auto *transformedNode = cb(ident); ident != transformedNode) {
+            ident->SetTransformedNode(transformationName, transformedNode);
+            SetIdent(transformedNode->AsIdentifier());
         }
     }
 
-    if (initializer_ != nullptr) {
-        if (auto *transformedNode = cb(initializer_); initializer_ != transformedNode) {
-            initializer_->SetTransformedNode(transformationName, transformedNode);
-            initializer_ = transformedNode->AsExpression();
+    auto initializer = Initializer();
+    if (initializer != nullptr) {
+        if (auto *transformedNode = cb(initializer); initializer != transformedNode) {
+            initializer->SetTransformedNode(transformationName, transformedNode);
+            SetInitializer(transformedNode->AsExpression());
         }
     }
 
-    for (auto *&it : Annotations()) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
-            it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsAnnotationUsage();
-        }
-    }
+    TransformAnnotations(cb, transformationName);
 }
 
 void ETSParameterExpression::Iterate(const NodeTraverser &cb) const
 {
     if (IsRestParameter()) {
-        cb(spread_);
+        auto spread = HISTORY_GET(spread_);
+        cb(spread);
     } else {
-        cb(ident_);
+        auto ident = HISTORY_GET(ident_);
+        cb(ident);
     }
 
-    if (initializer_ != nullptr) {
-        cb(initializer_);
+    auto initializer = HISTORY_GET(initializer_);
+    if (initializer != nullptr) {
+        cb(initializer);
     }
 
     for (auto *it : Annotations()) {
@@ -173,12 +193,12 @@ void ETSParameterExpression::Dump(ir::AstDumper *const dumper) const
 {
     if (!IsRestParameter()) {
         dumper->Add({{"type", "ETSParameterExpression"},
-                     {"name", ident_},
-                     {"initializer", AstDumper::Optional(initializer_)},
+                     {"name", Ident()},
+                     {"initializer", AstDumper::Optional(Initializer())},
                      {"annotations", AstDumper::Optional(Annotations())}});
     } else {
         dumper->Add({{"type", "ETSParameterExpression"},
-                     {"rest parameter", spread_},
+                     {"rest parameter", Spread()},
                      {"annotations", AstDumper::Optional(Annotations())}});
     }
 }
@@ -190,23 +210,25 @@ void ETSParameterExpression::Dump(ir::SrcDumper *const dumper) const
     }
 
     if (IsRestParameter()) {
-        spread_->Dump(dumper);
+        Spread()->Dump(dumper);
     } else {
-        if (ident_ != nullptr) {
-            ES2PANDA_ASSERT(ident_->IsAnnotatedExpression());
-            ident_->Dump(dumper);
-            if (isOptional_ && initializer_ == nullptr) {
+        auto ident = Ident();
+        auto initializer = Initializer();
+        if (ident != nullptr) {
+            ES2PANDA_ASSERT(ident->IsAnnotatedExpression());
+            ident->Dump(dumper);
+            if (IsOptional() && initializer == nullptr) {
                 dumper->Add("?");
             }
-            auto typeAnnotation = ident_->AsAnnotatedExpression()->TypeAnnotation();
+            auto typeAnnotation = ident->AsAnnotatedExpression()->TypeAnnotation();
             if (typeAnnotation != nullptr) {
                 dumper->Add(": ");
                 typeAnnotation->Dump(dumper);
             }
         }
-        if (initializer_ != nullptr) {
+        if (initializer != nullptr) {
             dumper->Add(" = ");
-            initializer_->Dump(dumper);
+            initializer->Dump(dumper);
         }
     }
 }
@@ -233,12 +255,12 @@ checker::VerifiedType ETSParameterExpression::Check(checker::ETSChecker *const c
 
 ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const identOrSpread = spread_ != nullptr ? spread_->Clone(allocator, nullptr)->AsAnnotatedExpression()
-                                                   : ident_->Clone(allocator, nullptr)->AsAnnotatedExpression();
+    auto *const identOrSpread = Spread() != nullptr ? Spread()->Clone(allocator, nullptr)->AsAnnotatedExpression()
+                                                    : Ident()->Clone(allocator, nullptr)->AsAnnotatedExpression();
     auto *const initializer =
-        initializer_ != nullptr ? initializer_->Clone(allocator, nullptr)->AsExpression() : nullptr;
+        Initializer() != nullptr ? Initializer()->Clone(allocator, nullptr)->AsExpression() : nullptr;
 
-    auto *const clone = initializer_ != nullptr
+    auto *const clone = Initializer() != nullptr
                             ? allocator->New<ETSParameterExpression>(identOrSpread, initializer, allocator)
                             : allocator->New<ETSParameterExpression>(identOrSpread, isOptional_, allocator);
     identOrSpread->SetParent(clone);
@@ -251,7 +273,7 @@ ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allo
         clone->SetParent(parent);
     }
 
-    clone->SetRequiredParams(extraValue_);
+    clone->SetRequiredParams(GetRequiredParams());
 
     if (!Annotations().empty()) {
         ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
@@ -266,7 +288,7 @@ ETSParameterExpression *ETSParameterExpression::Clone(ArenaAllocator *const allo
 
 ETSParameterExpression *ETSParameterExpression::Construct(ArenaAllocator *allocator)
 {
-    return allocator->New<ETSParameterExpression>(nullptr, false, allocator);
+    return allocator->New<ETSParameterExpression>(nullptr, false, allocator, history_);
 }
 
 void ETSParameterExpression::CopyTo(AstNode *other) const

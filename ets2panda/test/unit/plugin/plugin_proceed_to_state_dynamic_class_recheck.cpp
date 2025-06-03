@@ -90,7 +90,7 @@ int main(int argc, char **argv)
         return NULLPTR_CONTEXT_ERROR_CODE;
     }
     size_t len;
-    auto **stmts = impl->BlockStatementStatements(context, ast, &len);
+    auto **stmts = impl->BlockStatementStatementsConst(context, ast, &len);
     auto *newStmts = static_cast<es2panda_AstNode **>(impl->AllocMemory(context, len + 1, sizeof(es2panda_AstNode *)));
     for (size_t idx = 0; idx < len; ++idx) {
         if (stmts[idx] != targetAfterCheck) {

@@ -36,7 +36,10 @@ public:
           func_(func),
           isAnonymous_(isAnonymous)
     {
-        flags_ = func->Modifiers();
+        if (func != nullptr) {
+            flags_ = func->Modifiers();
+        }
+        EnableHistory();
     }
 
     explicit FunctionDeclaration(ArenaAllocator *allocator, ScriptFunction *func, bool isAnonymous = false)
@@ -45,27 +48,47 @@ public:
           func_(func),
           isAnonymous_(isAnonymous)
     {
-        flags_ = func->Modifiers();
+        if (func != nullptr) {
+            flags_ = func->Modifiers();
+        }
+        EnableHistory();
+    }
+
+    explicit FunctionDeclaration(ArenaAllocator *allocator, ScriptFunction *func, bool isAnonymous,
+                                 AstNodeHistory *history)
+        : JsDocAllowed<AnnotationAllowed<Statement>>(AstNodeType::FUNCTION_DECLARATION, allocator),
+          decorators_(allocator->Adapter()),
+          func_(func),
+          isAnonymous_(isAnonymous)
+    {
+        if (func != nullptr) {
+            flags_ = func->Modifiers();
+        }
+        if (history != nullptr) {
+            history_ = history;
+        } else {
+            EnableHistory();
+        }
     }
 
     ScriptFunction *Function()
     {
-        return func_;
+        return HISTORY_GET(func_);
     }
 
     bool IsAnonymous() const
     {
-        return isAnonymous_;
+        return HISTORY_GET(isAnonymous_);
     }
 
     const ScriptFunction *Function() const
     {
-        return func_;
+        return HISTORY_GET(func_);
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override
     {
-        decorators_ = std::move(decorators);
+        HISTORY_GET_OR_CREATE(decorators_) = std::move(decorators);
     }
 
     bool CanHaveDecorator([[maybe_unused]] bool inTs) const override
@@ -92,6 +115,21 @@ public:
 
 private:
     friend class SizeOfNodeTest;
+    void SetFunction(ScriptFunction *func)
+    {
+        HISTORY_SET(func_, func);
+    }
+
+    [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const
+    {
+        return HISTORY_GET(decorators_);
+    }
+
+    [[nodiscard]] ArenaVector<Decorator *> &DecoratorsMutable()
+    {
+        return HISTORY_GET_OR_CREATE(decorators_);
+    }
+
     ArenaVector<Decorator *> decorators_;
     ScriptFunction *func_;
     bool isAnonymous_;

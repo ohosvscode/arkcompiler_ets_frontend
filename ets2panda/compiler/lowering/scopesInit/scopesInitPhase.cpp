@@ -1251,7 +1251,7 @@ void InitScopesPhaseETS::VisitClassDefinition(ir::ClassDefinition *classDef)
     auto classCtx = LexicalScopeCreateOrEnter<varbinder::ClassScope>(VarBinder(), classDef);
 
     IterateNoTParams(classDef);
-    FilterOverloads(classDef->Body());
+    FilterOverloads(classDef->BodyMutable());
     auto *classScope = classCtx.GetScope();
     BindScopeNode(classScope, classDef);
 }
@@ -1378,7 +1378,7 @@ void InitScopesPhaseETS::ParseGlobalClass(ir::ClassDefinition *global)
         CallNode(decl);
     }
     CallNode(global->Annotations());
-    FilterOverloads(global->Body());
+    FilterOverloads(global->BodyMutable());
 }
 
 void InitScopesPhaseETS::AddGlobalDeclaration(ir::AstNode *node)

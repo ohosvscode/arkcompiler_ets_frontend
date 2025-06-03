@@ -185,7 +185,7 @@ static void CreateFunctionOverload(ir::MethodDefinition *method, ArenaVector<ir:
     overloadMethod->SetRange(funcExpression->Range());
 
     if (!method->IsDeclare() && method->Parent()->IsTSInterfaceBody()) {
-        overloadMethod->Function()->Body()->AsBlockStatement()->Statements().clear();
+        overloadMethod->Function()->Body()->AsBlockStatement()->StatementsMutable().clear();
     }
 
     method->AddOverload(overloadMethod);
@@ -214,7 +214,7 @@ static void ClearOptionalParameters(public_lib::Context *ctx, ir::ScriptFunction
 {
     auto allocator = ctx->allocator;
 
-    for (auto *&param : function->Params()) {
+    for (auto *&param : function->ParamsMutable()) {
         auto oldParam = param->AsETSParameterExpression();
         if (oldParam->IsOptional()) {
             param = util::NodeAllocator::ForceSetParent<ir::ETSParameterExpression>(allocator, oldParam->Ident(), false,

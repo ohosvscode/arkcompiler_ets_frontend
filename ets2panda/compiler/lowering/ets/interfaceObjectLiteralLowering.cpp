@@ -204,41 +204,96 @@ static void AnnotateGeneratedAnonClass(checker::ETSChecker *checker, ir::ClassDe
     annoUsage->AddModifier(ir::ModifierFlags::ANNOTATION_USAGE);
     annoUsage->SetParent(classDef);
     annoId->SetParent(annoUsage);
-    classDef->Annotations().emplace_back(annoUsage);
+    classDef->AnnotationsMutable().emplace_back(annoUsage);
     RefineSourceRanges(annoUsage);
     CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, annoUsage);
 }
 
 static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSInterfaceDeclaration *ifaceNode)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *checker = ctx->checker->AsETSChecker();
 
     if (ifaceNode->GetAnonClass() != nullptr) {
         return;
     }
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     auto classBodyBuilder = [ctx, checker, ifaceNode](ArenaVector<ir::AstNode *> *classBody) {
+        ir::SetDebug(true);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         if (ifaceNode->TsType() == nullptr) {
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
             ifaceNode->Check(checker);
+            if (ir::IsDebug()) {
+                std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+            }
         }
         ArenaVector<ReadonlyFieldHolder> readonlyFields(ctx->Allocator()->Adapter());
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         FillAnonClassBody(ctx, classBody, ifaceNode, readonlyFields);
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
         classBody->push_back(CreateAnonClassImplCtor(ctx, readonlyFields));
+        if (ir::IsDebug()) {
+            std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+        }
+        ir::SetDebug(false);
     };
 
     auto originalName = std::string {ifaceNode->InternalName()};
     std::replace(originalName.begin(), originalName.end(), '.', '$');
     auto anonClassName = util::UString(originalName.append(OBJECT_LITERAL_SUFFIX), checker->ProgramAllocator());
+
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *classDecl = checker->BuildClass(anonClassName.View(), classBodyBuilder);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
+
     RefineSourceRanges(classDecl);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *classDef = classDecl->Definition();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *classType = classDef->TsType()->AsETSObjectType();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     classDef->SetAnonymousModifier();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     classDecl->SetRange(ifaceNode->Range());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     classDef->SetRange(ifaceNode->Range());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     AnnotateGeneratedAnonClass(checker, classDef);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     // Class type params
     if (ifaceNode->TypeParams() != nullptr) {
@@ -251,25 +306,52 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSI
         classType->SetTypeArguments(std::move(typeArgs));
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     // Class implements
     auto *classImplements = ctx->AllocNode<ir::TSClassImplements>(
         ctx->AllocNode<ir::OpaqueTypeNode>(ifaceNode->TsType(), ctx->Allocator()));
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     classImplements->SetParent(classDef);
-    classDef->Implements().emplace_back(classImplements);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
+    classDef->ImplementsMutable().emplace_back(classImplements);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     classType->RemoveObjectFlag(checker::ETSObjectFlags::RESOLVED_INTERFACES);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     checker->GetInterfacesOfClass(classType);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     ifaceNode->SetAnonClass(classDecl);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 }
 
 static void GenerateAnonClassTypeFromAbstractClass(public_lib::Context *ctx, ir::ClassDefinition *abstractClassNode)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *checker = ctx->checker->AsETSChecker();
 
     if (abstractClassNode->GetAnonClass() != nullptr) {
         return;
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto classBodyBuilder = [checker](ArenaVector<ir::AstNode *> *classBody) {
         checker::ETSChecker::ClassInitializerBuilder initBuilder =
             [checker]([[maybe_unused]] ArenaVector<ir::Statement *> *statements,
@@ -284,14 +366,38 @@ static void GenerateAnonClassTypeFromAbstractClass(public_lib::Context *ctx, ir:
     auto originalName = std::string {abstractClassNode->InternalName()};
     std::replace(originalName.begin(), originalName.end(), '.', '$');
     auto anonClassName = util::UString(originalName.append(OBJECT_LITERAL_SUFFIX), checker->ProgramAllocator());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *classDecl = checker->BuildClass(anonClassName.View(), classBodyBuilder);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     RefineSourceRanges(classDecl);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *classDef = classDecl->Definition();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto *classType = classDef->TsType()->AsETSObjectType();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     classDecl->SetRange(abstractClassNode->Range());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     classDef->SetAnonymousModifier();
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     classDef->SetRange(abstractClassNode->Range());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     // Class type params
     if (abstractClassNode->TypeParams() != nullptr) {
@@ -304,8 +410,17 @@ static void GenerateAnonClassTypeFromAbstractClass(public_lib::Context *ctx, ir:
         classType->SetTypeArguments(std::move(typeArgs));
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     abstractClassNode->SetAnonClass(classDecl);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     classType->SetSuperType(abstractClassNode->TsType()->AsETSObjectType());
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 }
 
 static checker::Type *ProcessDeclNode(checker::ETSChecker *checker, checker::ETSObjectType *targetType,
@@ -429,6 +544,10 @@ static void TransfromInterfaceLiteral(public_lib::Context *ctx, parser::Program 
 
 bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::Program *program)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
+
     auto *varbinder = program->VarBinder()->AsETSBinder();
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
@@ -446,7 +565,13 @@ bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::P
         }
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     TransfromInterfaceDecl(ctx, program);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
@@ -455,7 +580,13 @@ bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::P
         }
     }
 
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     TransfromInterfaceLiteral(ctx, program);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
 
     return true;
 }

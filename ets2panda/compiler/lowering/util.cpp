@@ -63,6 +63,9 @@ void SetSourceRangesRecursively(ir::AstNode *node, const lexer::SourceRange &ran
 
 ir::AstNode *RefineSourceRanges(ir::AstNode *node)
 {
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     auto const isDummyLoc = [](lexer::SourceRange const &range, ir::AstNode *ast) {
         return (range.start.index == 0 && range.start.line == 0) || (range.end.index < range.start.index) ||
                (range.start.index < ast->Parent()->Start().index) || (range.end.index > ast->Parent()->End().index);
@@ -75,7 +78,13 @@ ir::AstNode *RefineSourceRanges(ir::AstNode *node)
     };
 
     refine(node);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     node->IterateRecursively(refine);
+    if (ir::IsDebug()) {
+        std::cout << __FILE__ << ":" << __LINE__ << std::endl;
+    }
     return node;
 }
 
@@ -167,7 +176,7 @@ static void ClearHelper(parser::Program *prog)
 {
     ResetGlobalClass(prog);
     // #24256 Should be removed when code refactoring on checker is done and no ast node allocated in checker.
-    auto &stmts = prog->Ast()->Statements();
+    auto &stmts = prog->Ast()->StatementsMutable();
     // clang-format off
     stmts.erase(std::remove_if(stmts.begin(), stmts.end(),
         [](ir::AstNode *ast) -> bool {
