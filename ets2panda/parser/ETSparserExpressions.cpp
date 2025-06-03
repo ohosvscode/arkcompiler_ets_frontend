@@ -273,6 +273,10 @@ ir::Expression *ETSParser::ParseDefaultPrimaryExpression(ExpressionParseFlags fl
             return ParseArrowFunctionExpression();
         }
         return ParsePrimaryExpressionIdent(flags);
+    } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
+        if (IsArrowFunctionExpressionStart()) {
+            return ParseArrowFunctionExpression();
+        }
     }
 
     const auto tokenNow = Lexer()->GetToken();
@@ -439,10 +443,37 @@ bool TypedParser::EatArrowFunctionParams(lexer::Lexer *lexer)
     return true;
 }
 
+static bool EatArrowFunctionTypeParameters(lexer::Lexer *lexer)
+{
+    ES2PANDA_ASSERT(lexer->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN);
+    lexer->NextToken();
+    auto tokenType = lexer->GetToken().Type();
+
+    size_t openBrackets = 1;
+    while (tokenType != lexer::TokenType::EOS && openBrackets > 0) {
+        if (tokenType == lexer::TokenType::PUNCTUATOR_GREATER_THAN) {
+            --openBrackets;
+        } else if (tokenType == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
+            ++openBrackets;
+        }
+        lexer->NextToken(lexer::NextTokenFlags::NONE);
+        tokenType = lexer->GetToken().Type();
+    }
+    return openBrackets == 0;
+}
+
 bool ETSParser::IsArrowFunctionExpressionStart()
 {
     auto finalizer = [this, savedPos = Lexer()->Save()]([[maybe_unused]] void *ptr) { Lexer()->Rewind(savedPos); };
     std::unique_ptr<void, decltype(finalizer)> defer(&finalizer, finalizer);
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
+        if (!EatArrowFunctionTypeParameters(Lexer())) {
+            return false;
+        }
+    }
+    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
+        return false;
+    }
     if (!EatArrowFunctionParams(Lexer())) {
         return false;
     }

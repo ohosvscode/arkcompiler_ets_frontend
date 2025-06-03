@@ -69,6 +69,7 @@ public:
         return requiredParams_;
     }
 
+    [[nodiscard]] TSTypeParameterDeclaration *Clone(ArenaAllocator *allocator, AstNode *parent) override;
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
