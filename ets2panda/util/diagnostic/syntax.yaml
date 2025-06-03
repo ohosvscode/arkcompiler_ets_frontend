@@ -1231,3 +1231,7 @@ syntax:
 - name: DEEP_NESTING
   id: 305
   message: "Maximum allowed nesting level exceeded."
+
+- name: AS_CONST_USAGE
+  id: 306
+  message: "'as const' assertion is not supported."
