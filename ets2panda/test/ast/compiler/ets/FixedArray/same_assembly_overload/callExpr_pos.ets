@@ -24,6 +24,7 @@ foo(b)
 foo(1,2)
 foo(1.1)
 
-
-/* @@? 17:1 Warning Warning: Function foo with this assembly signature already declared. */
+/* @@? 17:1 Warning Warning: Declaration method signature removed:'foo(a: A<Double>): void' */
+/* @@? 18:1 Warning Warning: Declaration method signature removed:'foo(a: A<String>): double' */
+/* @@? 18:1 Warning Warning: Duplicated declare method signatures were merged: 'foo(_: A<String>|A<Double>): void' */
 /* @@? 23:5 Error TypeError: Variable 'b' is used before being assigned. */

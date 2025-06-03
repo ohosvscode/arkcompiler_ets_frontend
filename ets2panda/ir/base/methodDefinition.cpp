@@ -373,19 +373,6 @@ MethodDefinition *MethodDefinition::Clone(ArenaAllocator *const allocator, AstNo
 
     return clone;
 }
-
-void MethodDefinition::InitializeOverloadInfo()
-{
-    ES2PANDA_ASSERT(this->Function() != nullptr);
-
-    overloadInfo_ = {this->Function()->Signature()->MinArgCount(),
-                     this->Function()->Signature()->ArgCount(),
-                     false,
-                     this->IsDeclare(),
-                     (this->Function()->Signature()->RestVar() != nullptr),
-                     this->Function()->Signature()->ReturnType()->IsETSVoidType()};
-}
-
 void MethodDefinition::ResetOverloads()
 {
     auto baseOverloadMethod = baseOverloadMethod_;
@@ -443,7 +430,6 @@ void MethodDefinition::CopyTo(AstNode *other) const
     otherImpl->overloads_ = overloads_;
     otherImpl->baseOverloadMethod_ = baseOverloadMethod_;
     otherImpl->asyncPairMethod_ = asyncPairMethod_;
-    otherImpl->overloadInfo_ = overloadInfo_;
 
     ClassElement::CopyTo(other);
 }

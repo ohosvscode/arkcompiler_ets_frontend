@@ -170,7 +170,6 @@ std::vector<Phase *> GetETSPhaseList()
         &g_convertPrimitiveCastMethodCall,
         &g_dynamicImportLowering,
         &g_asyncMethodLowering,
-        &g_declareOverloadLowering,
         &g_enumPostCheckLoweringPhase,
         &g_spreadConstructionPhase,
         &g_restArgsLowering,
@@ -194,6 +193,7 @@ std::vector<Phase *> GetETSPhaseList()
         &g_stringConstructorLowering,
         &g_stringComparisonLowering,
         &g_optionalArgumentsLowering, // #22952 could be moved to earlier phase
+        &g_declareOverloadLowering,
         &g_genericBridgesLowering,
         &g_typeFromLowering,
         &g_pluginsAfterLowerings,  // pluginsAfterLowerings has to come at the very end, nothing should go after it

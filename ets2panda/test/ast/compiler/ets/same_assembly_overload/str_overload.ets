@@ -17,4 +17,6 @@
 declare function foo(a:"str1"):void 
 declare function foo(a:"str2"):void
 
-/* @@? 17:1 Warning Warning: Function foo with this assembly signature already declared.  */
+/* @@? 17:1 Warning Warning: Declaration method signature removed:'foo(a: "str1"): void' */
+/* @@? 18:1 Warning Warning: Declaration method signature removed:'foo(a: "str2"): void' */
+/* @@? 18:1 Warning Warning: Duplicated declare method signatures were merged: 'foo(_: "str2"|"str1"): void' */
