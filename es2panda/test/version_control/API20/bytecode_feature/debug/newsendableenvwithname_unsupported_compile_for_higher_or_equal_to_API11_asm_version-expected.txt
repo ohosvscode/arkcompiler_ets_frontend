@@ -1,0 +1,77 @@
+slotNum = 0x0
+.language ECMAScript
+.function any .SendableClass(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	return
+}
+
+slotNum = 0xa
+.language ECMAScript
+.function any .func_main_0(any a0, any a1, any a2) {
+	newlexenvwithname 0x1, _3
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	definefunc 0x0, .test, 0x0
+	sta v3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x1, .SendableClass, _2, 0x0, v7
+	sta v5
+	sta v6
+	definemethod 0x2, .static_initializer, 0x0
+	sta v8
+	mov v9, v5
+	lda v8
+	callthis0 0x3, v9
+	lda v5
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x0
+	tryldglobalbyname 0x5, print
+	sta v5
+	lda v3
+	sta v6
+	lda v6
+	callarg0 0x6
+	sta v6
+	lda v5
+	callarg1 0x8, v6
+	ldundefined
+	returnundefined
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .static_initializer(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda v2
+	sta v4
+	lda.str A
+	definefieldbyname 0x0, probA, v4
+	ldundefined
+	returnundefined
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .test(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	ldlexvar 0x0, 0x0
+	throw.undefinedifholewithname SendableClass
+	sta v5
+	newobjrange 0x0, 0x1, v5
+	sta v3
+	lda.str test
+	return
+}
+
+

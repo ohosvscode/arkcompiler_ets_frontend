@@ -1398,7 +1398,7 @@ class BcVersionTest(Test):
         # To avoid problems when api version is upgraded abruptly,
         # the corresponding bytecode version of the api version not written in isa.yaml is alaways the newest version.
         self.bc_version_expect = {
-            8: "13.0.1.0",
+            8: "14.0.0.0",
             9: "9.0.0.0",
             10: "9.0.0.0",
             11: "11.0.2.0",
@@ -1413,7 +1413,7 @@ class BcVersionTest(Test):
             17: "12.0.6.0",
             18: "13.0.1.0",
             19: "13.0.1.0",
-            20: "13.0.1.0",
+            20: "14.0.0.0",
         }
         self.es2abc_script_expect = {
             8: "0.0.0.2",
@@ -1431,7 +1431,7 @@ class BcVersionTest(Test):
             17: "12.0.6.0",
             18: "13.0.1.0",
             19: "13.0.1.0",
-            20: "13.0.1.0",
+            20: "14.0.0.0",
         }
 
     def run(self):
@@ -2383,7 +2383,7 @@ class TestVersionControl(Test):
         self.version_with_sub_version_list = ["12"]
         self.target_api_version_list = ["9", "10", "11", "12", "18", "20"]
         self.target_api_sub_version_list = ["beta1", "beta2", "beta3"]
-        self.specific_api_version_list = ["API18", "API12beta3", "API11"]
+        self.specific_api_version_list = ["API18", "API12beta3", "API12beta1", "API11"]
         self.output = None
         self.process = None
         self.test_version = test_version
@@ -2629,6 +2629,8 @@ class TestVersionControl(Test):
                         self.passed = expected == self.output
                 except Exception:
                     self.passed = False
+                if (cur_runtime_api_version == "API20" and expected == "TypeError: is not callable"):
+                    self.passed = self.output == "TypeError: undefined is not callable"
                 if not self.passed:
                     return stderr
         return stderr
@@ -2809,6 +2811,13 @@ def add_directory_for_version_control(runners, args):
         "version_control/API20/bytecode_feature",
         "ts",
         ["--module", "--enable-annotations"],
+        "API20",
+        "bytecode_feature",
+    )
+    runner.add_directory(
+        "version_control/API20/bytecode_feature/debug",
+        "ts",
+        ["--module", "--debug-info"],
         "API20",
         "bytecode_feature",
     )

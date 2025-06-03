@@ -1,0 +1,7711 @@
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass1(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass10(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass100(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass101(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass102(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass103(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass104(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass105(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass106(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass107(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass108(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass109(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass11(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass110(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass111(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass112(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass113(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass114(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass115(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass116(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass117(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass118(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass119(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass12(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass120(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass121(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass122(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass123(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass124(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass125(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass126(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass127(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass128(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass129(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass13(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass130(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass131(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass132(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass133(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass134(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass135(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass136(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass137(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass138(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass139(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass14(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass140(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass141(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass142(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass143(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass144(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass145(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass146(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass147(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass148(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass149(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass15(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass150(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass151(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass152(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass153(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass154(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass155(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass156(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass157(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass158(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass159(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass16(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass160(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass161(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass162(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass163(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass164(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass165(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass166(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass167(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass168(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass169(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass17(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass170(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass171(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass172(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass173(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass174(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass175(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass176(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass177(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass178(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass179(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass18(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass180(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass181(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass182(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass183(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass184(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass185(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass186(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass187(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass188(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass189(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass19(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass190(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass191(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass192(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass193(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass194(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass195(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass196(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass197(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass198(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass199(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass2(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass20(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass200(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass201(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass202(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass203(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass204(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass205(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass206(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass207(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass208(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass209(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass21(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass210(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass211(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass212(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass213(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass214(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass215(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass216(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass217(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass218(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass219(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass22(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass220(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass221(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass222(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass223(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass224(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass225(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass226(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass227(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass228(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass229(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass23(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass230(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass231(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass232(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass233(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass234(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass235(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass236(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass237(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass238(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass239(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass24(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass240(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass241(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass242(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass243(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass244(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass245(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass246(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass247(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass248(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass249(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass25(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass250(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass251(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass252(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass253(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass254(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass255(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass26(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass27(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass28(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass29(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass3(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass30(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass31(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass32(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass33(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass34(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass35(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass36(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass37(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass38(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass39(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass4(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass40(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass41(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass42(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass43(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass44(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass45(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass46(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass47(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass48(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass49(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass5(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass50(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass51(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass52(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass53(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass54(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass55(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass56(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass57(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass58(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass59(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass6(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass60(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass61(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass62(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass63(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass64(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass65(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass66(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass67(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass68(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass69(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass7(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass70(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass71(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass72(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass73(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass74(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass75(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass76(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass77(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass78(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass79(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass8(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass80(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass81(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass82(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass83(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass84(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass85(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass86(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass87(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass88(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass89(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass9(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass90(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass91(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass92(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass93(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass94(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass95(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass96(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass97(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass98(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .SendableClass99(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldai 0x1
+	stobjbyname 0x0, o, v4
+	lda v2
+	return
+}
+
+slotNum = 0x400
+.language ECMAScript
+.function any .SendableTestClass(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x0
+	throw.undefinedifholewithname SendableClass1
+	sta v5
+	newobjrange 0x0, 0x1, v5
+	stobjbyname 0x2, a1, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x1
+	throw.undefinedifholewithname SendableClass2
+	sta v5
+	newobjrange 0x4, 0x1, v5
+	stobjbyname 0x6, a2, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x2
+	throw.undefinedifholewithname SendableClass3
+	sta v5
+	newobjrange 0x8, 0x1, v5
+	stobjbyname 0xa, a3, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x3
+	throw.undefinedifholewithname SendableClass4
+	sta v5
+	newobjrange 0xc, 0x1, v5
+	stobjbyname 0xe, a4, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x4
+	throw.undefinedifholewithname SendableClass5
+	sta v5
+	newobjrange 0x10, 0x1, v5
+	stobjbyname 0x12, a5, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x5
+	throw.undefinedifholewithname SendableClass6
+	sta v5
+	newobjrange 0x14, 0x1, v5
+	stobjbyname 0x16, a6, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x6
+	throw.undefinedifholewithname SendableClass7
+	sta v5
+	newobjrange 0x18, 0x1, v5
+	stobjbyname 0x1a, a7, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x7
+	throw.undefinedifholewithname SendableClass8
+	sta v5
+	newobjrange 0x1c, 0x1, v5
+	stobjbyname 0x1e, a8, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x8
+	throw.undefinedifholewithname SendableClass9
+	sta v5
+	newobjrange 0x20, 0x1, v5
+	stobjbyname 0x22, a9, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x9
+	throw.undefinedifholewithname SendableClass10
+	sta v5
+	newobjrange 0x24, 0x1, v5
+	stobjbyname 0x26, a10, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0xa
+	throw.undefinedifholewithname SendableClass11
+	sta v5
+	newobjrange 0x28, 0x1, v5
+	stobjbyname 0x2a, a11, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0xb
+	throw.undefinedifholewithname SendableClass12
+	sta v5
+	newobjrange 0x2c, 0x1, v5
+	stobjbyname 0x2e, a12, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0xc
+	throw.undefinedifholewithname SendableClass13
+	sta v5
+	newobjrange 0x30, 0x1, v5
+	stobjbyname 0x32, a13, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0xd
+	throw.undefinedifholewithname SendableClass14
+	sta v5
+	newobjrange 0x34, 0x1, v5
+	stobjbyname 0x36, a14, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0xe
+	throw.undefinedifholewithname SendableClass15
+	sta v5
+	newobjrange 0x38, 0x1, v5
+	stobjbyname 0x3a, a15, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0xf
+	throw.undefinedifholewithname SendableClass16
+	sta v5
+	newobjrange 0x3c, 0x1, v5
+	stobjbyname 0x3e, a16, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x10
+	throw.undefinedifholewithname SendableClass17
+	sta v5
+	newobjrange 0x40, 0x1, v5
+	stobjbyname 0x42, a17, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x11
+	throw.undefinedifholewithname SendableClass18
+	sta v5
+	newobjrange 0x44, 0x1, v5
+	stobjbyname 0x46, a18, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x12
+	throw.undefinedifholewithname SendableClass19
+	sta v5
+	newobjrange 0x48, 0x1, v5
+	stobjbyname 0x4a, a19, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x13
+	throw.undefinedifholewithname SendableClass20
+	sta v5
+	newobjrange 0x4c, 0x1, v5
+	stobjbyname 0x4e, a20, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x14
+	throw.undefinedifholewithname SendableClass21
+	sta v5
+	newobjrange 0x50, 0x1, v5
+	stobjbyname 0x52, a21, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x15
+	throw.undefinedifholewithname SendableClass22
+	sta v5
+	newobjrange 0x54, 0x1, v5
+	stobjbyname 0x56, a22, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x16
+	throw.undefinedifholewithname SendableClass23
+	sta v5
+	newobjrange 0x58, 0x1, v5
+	stobjbyname 0x5a, a23, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x17
+	throw.undefinedifholewithname SendableClass24
+	sta v5
+	newobjrange 0x5c, 0x1, v5
+	stobjbyname 0x5e, a24, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x18
+	throw.undefinedifholewithname SendableClass25
+	sta v5
+	newobjrange 0x60, 0x1, v5
+	stobjbyname 0x62, a25, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x19
+	throw.undefinedifholewithname SendableClass26
+	sta v5
+	newobjrange 0x64, 0x1, v5
+	stobjbyname 0x66, a26, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x1a
+	throw.undefinedifholewithname SendableClass27
+	sta v5
+	newobjrange 0x68, 0x1, v5
+	stobjbyname 0x6a, a27, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x1b
+	throw.undefinedifholewithname SendableClass28
+	sta v5
+	newobjrange 0x6c, 0x1, v5
+	stobjbyname 0x6e, a28, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x1c
+	throw.undefinedifholewithname SendableClass29
+	sta v5
+	newobjrange 0x70, 0x1, v5
+	stobjbyname 0x72, a29, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x1d
+	throw.undefinedifholewithname SendableClass30
+	sta v5
+	newobjrange 0x74, 0x1, v5
+	stobjbyname 0x76, a30, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x1e
+	throw.undefinedifholewithname SendableClass31
+	sta v5
+	newobjrange 0x78, 0x1, v5
+	stobjbyname 0x7a, a31, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x1f
+	throw.undefinedifholewithname SendableClass32
+	sta v5
+	newobjrange 0x7c, 0x1, v5
+	stobjbyname 0x7e, a32, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x20
+	throw.undefinedifholewithname SendableClass33
+	sta v5
+	newobjrange 0x80, 0x1, v5
+	stobjbyname 0x82, a33, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x21
+	throw.undefinedifholewithname SendableClass34
+	sta v5
+	newobjrange 0x84, 0x1, v5
+	stobjbyname 0x86, a34, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x22
+	throw.undefinedifholewithname SendableClass35
+	sta v5
+	newobjrange 0x88, 0x1, v5
+	stobjbyname 0x8a, a35, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x23
+	throw.undefinedifholewithname SendableClass36
+	sta v5
+	newobjrange 0x8c, 0x1, v5
+	stobjbyname 0x8e, a36, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x24
+	throw.undefinedifholewithname SendableClass37
+	sta v5
+	newobjrange 0x90, 0x1, v5
+	stobjbyname 0x92, a37, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x25
+	throw.undefinedifholewithname SendableClass38
+	sta v5
+	newobjrange 0x94, 0x1, v5
+	stobjbyname 0x96, a38, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x26
+	throw.undefinedifholewithname SendableClass39
+	sta v5
+	newobjrange 0x98, 0x1, v5
+	stobjbyname 0x9a, a39, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x27
+	throw.undefinedifholewithname SendableClass40
+	sta v5
+	newobjrange 0x9c, 0x1, v5
+	stobjbyname 0x9e, a40, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x28
+	throw.undefinedifholewithname SendableClass41
+	sta v5
+	newobjrange 0xa0, 0x1, v5
+	stobjbyname 0xa2, a41, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x29
+	throw.undefinedifholewithname SendableClass42
+	sta v5
+	newobjrange 0xa4, 0x1, v5
+	stobjbyname 0xa6, a42, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x2a
+	throw.undefinedifholewithname SendableClass43
+	sta v5
+	newobjrange 0xa8, 0x1, v5
+	stobjbyname 0xaa, a43, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x2b
+	throw.undefinedifholewithname SendableClass44
+	sta v5
+	newobjrange 0xac, 0x1, v5
+	stobjbyname 0xae, a44, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x2c
+	throw.undefinedifholewithname SendableClass45
+	sta v5
+	newobjrange 0xb0, 0x1, v5
+	stobjbyname 0xb2, a45, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x2d
+	throw.undefinedifholewithname SendableClass46
+	sta v5
+	newobjrange 0xb4, 0x1, v5
+	stobjbyname 0xb6, a46, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x2e
+	throw.undefinedifholewithname SendableClass47
+	sta v5
+	newobjrange 0xb8, 0x1, v5
+	stobjbyname 0xba, a47, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x2f
+	throw.undefinedifholewithname SendableClass48
+	sta v5
+	newobjrange 0xbc, 0x1, v5
+	stobjbyname 0xbe, a48, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x30
+	throw.undefinedifholewithname SendableClass49
+	sta v5
+	newobjrange 0xc0, 0x1, v5
+	stobjbyname 0xc2, a49, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x31
+	throw.undefinedifholewithname SendableClass50
+	sta v5
+	newobjrange 0xc4, 0x1, v5
+	stobjbyname 0xc6, a50, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x32
+	throw.undefinedifholewithname SendableClass51
+	sta v5
+	newobjrange 0xc8, 0x1, v5
+	stobjbyname 0xca, a51, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x33
+	throw.undefinedifholewithname SendableClass52
+	sta v5
+	newobjrange 0xcc, 0x1, v5
+	stobjbyname 0xce, a52, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x34
+	throw.undefinedifholewithname SendableClass53
+	sta v5
+	newobjrange 0xd0, 0x1, v5
+	stobjbyname 0xd2, a53, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x35
+	throw.undefinedifholewithname SendableClass54
+	sta v5
+	newobjrange 0xd4, 0x1, v5
+	stobjbyname 0xd6, a54, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x36
+	throw.undefinedifholewithname SendableClass55
+	sta v5
+	newobjrange 0xd8, 0x1, v5
+	stobjbyname 0xda, a55, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x37
+	throw.undefinedifholewithname SendableClass56
+	sta v5
+	newobjrange 0xdc, 0x1, v5
+	stobjbyname 0xde, a56, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x38
+	throw.undefinedifholewithname SendableClass57
+	sta v5
+	newobjrange 0xe0, 0x1, v5
+	stobjbyname 0xe2, a57, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x39
+	throw.undefinedifholewithname SendableClass58
+	sta v5
+	newobjrange 0xe4, 0x1, v5
+	stobjbyname 0xe6, a58, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x3a
+	throw.undefinedifholewithname SendableClass59
+	sta v5
+	newobjrange 0xe8, 0x1, v5
+	stobjbyname 0xea, a59, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x3b
+	throw.undefinedifholewithname SendableClass60
+	sta v5
+	newobjrange 0xec, 0x1, v5
+	stobjbyname 0xee, a60, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x3c
+	throw.undefinedifholewithname SendableClass61
+	sta v5
+	newobjrange 0xf0, 0x1, v5
+	stobjbyname 0xf2, a61, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x3d
+	throw.undefinedifholewithname SendableClass62
+	sta v5
+	newobjrange 0xf4, 0x1, v5
+	stobjbyname 0xf6, a62, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x3e
+	throw.undefinedifholewithname SendableClass63
+	sta v5
+	newobjrange 0xf8, 0x1, v5
+	stobjbyname 0xfa, a63, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x3f
+	throw.undefinedifholewithname SendableClass64
+	sta v5
+	newobjrange 0xfc, 0x1, v5
+	stobjbyname 0x100, a64, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x40
+	throw.undefinedifholewithname SendableClass65
+	sta v5
+	newobjrange 0x102, 0x1, v5
+	stobjbyname 0x104, a65, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x41
+	throw.undefinedifholewithname SendableClass66
+	sta v5
+	newobjrange 0x106, 0x1, v5
+	stobjbyname 0x108, a66, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x42
+	throw.undefinedifholewithname SendableClass67
+	sta v5
+	newobjrange 0x10a, 0x1, v5
+	stobjbyname 0x10c, a67, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x43
+	throw.undefinedifholewithname SendableClass68
+	sta v5
+	newobjrange 0x10e, 0x1, v5
+	stobjbyname 0x110, a68, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x44
+	throw.undefinedifholewithname SendableClass69
+	sta v5
+	newobjrange 0x112, 0x1, v5
+	stobjbyname 0x114, a69, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x45
+	throw.undefinedifholewithname SendableClass70
+	sta v5
+	newobjrange 0x116, 0x1, v5
+	stobjbyname 0x118, a70, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x46
+	throw.undefinedifholewithname SendableClass71
+	sta v5
+	newobjrange 0x11a, 0x1, v5
+	stobjbyname 0x11c, a71, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x47
+	throw.undefinedifholewithname SendableClass72
+	sta v5
+	newobjrange 0x11e, 0x1, v5
+	stobjbyname 0x120, a72, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x48
+	throw.undefinedifholewithname SendableClass73
+	sta v5
+	newobjrange 0x122, 0x1, v5
+	stobjbyname 0x124, a73, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x49
+	throw.undefinedifholewithname SendableClass74
+	sta v5
+	newobjrange 0x126, 0x1, v5
+	stobjbyname 0x128, a74, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x4a
+	throw.undefinedifholewithname SendableClass75
+	sta v5
+	newobjrange 0x12a, 0x1, v5
+	stobjbyname 0x12c, a75, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x4b
+	throw.undefinedifholewithname SendableClass76
+	sta v5
+	newobjrange 0x12e, 0x1, v5
+	stobjbyname 0x130, a76, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x4c
+	throw.undefinedifholewithname SendableClass77
+	sta v5
+	newobjrange 0x132, 0x1, v5
+	stobjbyname 0x134, a77, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x4d
+	throw.undefinedifholewithname SendableClass78
+	sta v5
+	newobjrange 0x136, 0x1, v5
+	stobjbyname 0x138, a78, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x4e
+	throw.undefinedifholewithname SendableClass79
+	sta v5
+	newobjrange 0x13a, 0x1, v5
+	stobjbyname 0x13c, a79, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x4f
+	throw.undefinedifholewithname SendableClass80
+	sta v5
+	newobjrange 0x13e, 0x1, v5
+	stobjbyname 0x140, a80, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x50
+	throw.undefinedifholewithname SendableClass81
+	sta v5
+	newobjrange 0x142, 0x1, v5
+	stobjbyname 0x144, a81, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x51
+	throw.undefinedifholewithname SendableClass82
+	sta v5
+	newobjrange 0x146, 0x1, v5
+	stobjbyname 0x148, a82, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x52
+	throw.undefinedifholewithname SendableClass83
+	sta v5
+	newobjrange 0x14a, 0x1, v5
+	stobjbyname 0x14c, a83, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x53
+	throw.undefinedifholewithname SendableClass84
+	sta v5
+	newobjrange 0x14e, 0x1, v5
+	stobjbyname 0x150, a84, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x54
+	throw.undefinedifholewithname SendableClass85
+	sta v5
+	newobjrange 0x152, 0x1, v5
+	stobjbyname 0x154, a85, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x55
+	throw.undefinedifholewithname SendableClass86
+	sta v5
+	newobjrange 0x156, 0x1, v5
+	stobjbyname 0x158, a86, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x56
+	throw.undefinedifholewithname SendableClass87
+	sta v5
+	newobjrange 0x15a, 0x1, v5
+	stobjbyname 0x15c, a87, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x57
+	throw.undefinedifholewithname SendableClass88
+	sta v5
+	newobjrange 0x15e, 0x1, v5
+	stobjbyname 0x160, a88, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x58
+	throw.undefinedifholewithname SendableClass89
+	sta v5
+	newobjrange 0x162, 0x1, v5
+	stobjbyname 0x164, a89, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x59
+	throw.undefinedifholewithname SendableClass90
+	sta v5
+	newobjrange 0x166, 0x1, v5
+	stobjbyname 0x168, a90, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x5a
+	throw.undefinedifholewithname SendableClass91
+	sta v5
+	newobjrange 0x16a, 0x1, v5
+	stobjbyname 0x16c, a91, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x5b
+	throw.undefinedifholewithname SendableClass92
+	sta v5
+	newobjrange 0x16e, 0x1, v5
+	stobjbyname 0x170, a92, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x5c
+	throw.undefinedifholewithname SendableClass93
+	sta v5
+	newobjrange 0x172, 0x1, v5
+	stobjbyname 0x174, a93, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x5d
+	throw.undefinedifholewithname SendableClass94
+	sta v5
+	newobjrange 0x176, 0x1, v5
+	stobjbyname 0x178, a94, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x5e
+	throw.undefinedifholewithname SendableClass95
+	sta v5
+	newobjrange 0x17a, 0x1, v5
+	stobjbyname 0x17c, a95, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x5f
+	throw.undefinedifholewithname SendableClass96
+	sta v5
+	newobjrange 0x17e, 0x1, v5
+	stobjbyname 0x180, a96, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x60
+	throw.undefinedifholewithname SendableClass97
+	sta v5
+	newobjrange 0x182, 0x1, v5
+	stobjbyname 0x184, a97, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x61
+	throw.undefinedifholewithname SendableClass98
+	sta v5
+	newobjrange 0x186, 0x1, v5
+	stobjbyname 0x188, a98, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x62
+	throw.undefinedifholewithname SendableClass99
+	sta v5
+	newobjrange 0x18a, 0x1, v5
+	stobjbyname 0x18c, a99, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x63
+	throw.undefinedifholewithname SendableClass100
+	sta v5
+	newobjrange 0x18e, 0x1, v5
+	stobjbyname 0x190, a100, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x64
+	throw.undefinedifholewithname SendableClass101
+	sta v5
+	newobjrange 0x192, 0x1, v5
+	stobjbyname 0x194, a101, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x65
+	throw.undefinedifholewithname SendableClass102
+	sta v5
+	newobjrange 0x196, 0x1, v5
+	stobjbyname 0x198, a102, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x66
+	throw.undefinedifholewithname SendableClass103
+	sta v5
+	newobjrange 0x19a, 0x1, v5
+	stobjbyname 0x19c, a103, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x67
+	throw.undefinedifholewithname SendableClass104
+	sta v5
+	newobjrange 0x19e, 0x1, v5
+	stobjbyname 0x1a0, a104, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x68
+	throw.undefinedifholewithname SendableClass105
+	sta v5
+	newobjrange 0x1a2, 0x1, v5
+	stobjbyname 0x1a4, a105, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x69
+	throw.undefinedifholewithname SendableClass106
+	sta v5
+	newobjrange 0x1a6, 0x1, v5
+	stobjbyname 0x1a8, a106, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x6a
+	throw.undefinedifholewithname SendableClass107
+	sta v5
+	newobjrange 0x1aa, 0x1, v5
+	stobjbyname 0x1ac, a107, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x6b
+	throw.undefinedifholewithname SendableClass108
+	sta v5
+	newobjrange 0x1ae, 0x1, v5
+	stobjbyname 0x1b0, a108, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x6c
+	throw.undefinedifholewithname SendableClass109
+	sta v5
+	newobjrange 0x1b2, 0x1, v5
+	stobjbyname 0x1b4, a109, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x6d
+	throw.undefinedifholewithname SendableClass110
+	sta v5
+	newobjrange 0x1b6, 0x1, v5
+	stobjbyname 0x1b8, a110, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x6e
+	throw.undefinedifholewithname SendableClass111
+	sta v5
+	newobjrange 0x1ba, 0x1, v5
+	stobjbyname 0x1bc, a111, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x6f
+	throw.undefinedifholewithname SendableClass112
+	sta v5
+	newobjrange 0x1be, 0x1, v5
+	stobjbyname 0x1c0, a112, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x70
+	throw.undefinedifholewithname SendableClass113
+	sta v5
+	newobjrange 0x1c2, 0x1, v5
+	stobjbyname 0x1c4, a113, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x71
+	throw.undefinedifholewithname SendableClass114
+	sta v5
+	newobjrange 0x1c6, 0x1, v5
+	stobjbyname 0x1c8, a114, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x72
+	throw.undefinedifholewithname SendableClass115
+	sta v5
+	newobjrange 0x1ca, 0x1, v5
+	stobjbyname 0x1cc, a115, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x73
+	throw.undefinedifholewithname SendableClass116
+	sta v5
+	newobjrange 0x1ce, 0x1, v5
+	stobjbyname 0x1d0, a116, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x74
+	throw.undefinedifholewithname SendableClass117
+	sta v5
+	newobjrange 0x1d2, 0x1, v5
+	stobjbyname 0x1d4, a117, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x75
+	throw.undefinedifholewithname SendableClass118
+	sta v5
+	newobjrange 0x1d6, 0x1, v5
+	stobjbyname 0x1d8, a118, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x76
+	throw.undefinedifholewithname SendableClass119
+	sta v5
+	newobjrange 0x1da, 0x1, v5
+	stobjbyname 0x1dc, a119, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x77
+	throw.undefinedifholewithname SendableClass120
+	sta v5
+	newobjrange 0x1de, 0x1, v5
+	stobjbyname 0x1e0, a120, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x78
+	throw.undefinedifholewithname SendableClass121
+	sta v5
+	newobjrange 0x1e2, 0x1, v5
+	stobjbyname 0x1e4, a121, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x79
+	throw.undefinedifholewithname SendableClass122
+	sta v5
+	newobjrange 0x1e6, 0x1, v5
+	stobjbyname 0x1e8, a122, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x7a
+	throw.undefinedifholewithname SendableClass123
+	sta v5
+	newobjrange 0x1ea, 0x1, v5
+	stobjbyname 0x1ec, a123, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x7b
+	throw.undefinedifholewithname SendableClass124
+	sta v5
+	newobjrange 0x1ee, 0x1, v5
+	stobjbyname 0x1f0, a124, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x7c
+	throw.undefinedifholewithname SendableClass125
+	sta v5
+	newobjrange 0x1f2, 0x1, v5
+	stobjbyname 0x1f4, a125, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x7d
+	throw.undefinedifholewithname SendableClass126
+	sta v5
+	newobjrange 0x1f6, 0x1, v5
+	stobjbyname 0x1f8, a126, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x7e
+	throw.undefinedifholewithname SendableClass127
+	sta v5
+	newobjrange 0x1fa, 0x1, v5
+	stobjbyname 0x1fc, a127, v4
+	lda v2
+	sta v4
+	ldlexvar 0x0, 0x7f
+	throw.undefinedifholewithname SendableClass128
+	sta v5
+	newobjrange 0x1fe, 0x1, v5
+	stobjbyname 0x200, a128, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x80
+	throw.undefinedifholewithname SendableClass129
+	sta v5
+	newobjrange 0x202, 0x1, v5
+	stobjbyname 0x204, a129, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x81
+	throw.undefinedifholewithname SendableClass130
+	sta v5
+	newobjrange 0x206, 0x1, v5
+	stobjbyname 0x208, a130, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x82
+	throw.undefinedifholewithname SendableClass131
+	sta v5
+	newobjrange 0x20a, 0x1, v5
+	stobjbyname 0x20c, a131, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x83
+	throw.undefinedifholewithname SendableClass132
+	sta v5
+	newobjrange 0x20e, 0x1, v5
+	stobjbyname 0x210, a132, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x84
+	throw.undefinedifholewithname SendableClass133
+	sta v5
+	newobjrange 0x212, 0x1, v5
+	stobjbyname 0x214, a133, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x85
+	throw.undefinedifholewithname SendableClass134
+	sta v5
+	newobjrange 0x216, 0x1, v5
+	stobjbyname 0x218, a134, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x86
+	throw.undefinedifholewithname SendableClass135
+	sta v5
+	newobjrange 0x21a, 0x1, v5
+	stobjbyname 0x21c, a135, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x87
+	throw.undefinedifholewithname SendableClass136
+	sta v5
+	newobjrange 0x21e, 0x1, v5
+	stobjbyname 0x220, a136, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x88
+	throw.undefinedifholewithname SendableClass137
+	sta v5
+	newobjrange 0x222, 0x1, v5
+	stobjbyname 0x224, a137, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x89
+	throw.undefinedifholewithname SendableClass138
+	sta v5
+	newobjrange 0x226, 0x1, v5
+	stobjbyname 0x228, a138, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x8a
+	throw.undefinedifholewithname SendableClass139
+	sta v5
+	newobjrange 0x22a, 0x1, v5
+	stobjbyname 0x22c, a139, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x8b
+	throw.undefinedifholewithname SendableClass140
+	sta v5
+	newobjrange 0x22e, 0x1, v5
+	stobjbyname 0x230, a140, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x8c
+	throw.undefinedifholewithname SendableClass141
+	sta v5
+	newobjrange 0x232, 0x1, v5
+	stobjbyname 0x234, a141, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x8d
+	throw.undefinedifholewithname SendableClass142
+	sta v5
+	newobjrange 0x236, 0x1, v5
+	stobjbyname 0x238, a142, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x8e
+	throw.undefinedifholewithname SendableClass143
+	sta v5
+	newobjrange 0x23a, 0x1, v5
+	stobjbyname 0x23c, a143, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x8f
+	throw.undefinedifholewithname SendableClass144
+	sta v5
+	newobjrange 0x23e, 0x1, v5
+	stobjbyname 0x240, a144, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x90
+	throw.undefinedifholewithname SendableClass145
+	sta v5
+	newobjrange 0x242, 0x1, v5
+	stobjbyname 0x244, a145, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x91
+	throw.undefinedifholewithname SendableClass146
+	sta v5
+	newobjrange 0x246, 0x1, v5
+	stobjbyname 0x248, a146, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x92
+	throw.undefinedifholewithname SendableClass147
+	sta v5
+	newobjrange 0x24a, 0x1, v5
+	stobjbyname 0x24c, a147, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x93
+	throw.undefinedifholewithname SendableClass148
+	sta v5
+	newobjrange 0x24e, 0x1, v5
+	stobjbyname 0x250, a148, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x94
+	throw.undefinedifholewithname SendableClass149
+	sta v5
+	newobjrange 0x252, 0x1, v5
+	stobjbyname 0x254, a149, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x95
+	throw.undefinedifholewithname SendableClass150
+	sta v5
+	newobjrange 0x256, 0x1, v5
+	stobjbyname 0x258, a150, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x96
+	throw.undefinedifholewithname SendableClass151
+	sta v5
+	newobjrange 0x25a, 0x1, v5
+	stobjbyname 0x25c, a151, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x97
+	throw.undefinedifholewithname SendableClass152
+	sta v5
+	newobjrange 0x25e, 0x1, v5
+	stobjbyname 0x260, a152, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x98
+	throw.undefinedifholewithname SendableClass153
+	sta v5
+	newobjrange 0x262, 0x1, v5
+	stobjbyname 0x264, a153, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x99
+	throw.undefinedifholewithname SendableClass154
+	sta v5
+	newobjrange 0x266, 0x1, v5
+	stobjbyname 0x268, a154, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x9a
+	throw.undefinedifholewithname SendableClass155
+	sta v5
+	newobjrange 0x26a, 0x1, v5
+	stobjbyname 0x26c, a155, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x9b
+	throw.undefinedifholewithname SendableClass156
+	sta v5
+	newobjrange 0x26e, 0x1, v5
+	stobjbyname 0x270, a156, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x9c
+	throw.undefinedifholewithname SendableClass157
+	sta v5
+	newobjrange 0x272, 0x1, v5
+	stobjbyname 0x274, a157, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x9d
+	throw.undefinedifholewithname SendableClass158
+	sta v5
+	newobjrange 0x276, 0x1, v5
+	stobjbyname 0x278, a158, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x9e
+	throw.undefinedifholewithname SendableClass159
+	sta v5
+	newobjrange 0x27a, 0x1, v5
+	stobjbyname 0x27c, a159, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0x9f
+	throw.undefinedifholewithname SendableClass160
+	sta v5
+	newobjrange 0x27e, 0x1, v5
+	stobjbyname 0x280, a160, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa0
+	throw.undefinedifholewithname SendableClass161
+	sta v5
+	newobjrange 0x282, 0x1, v5
+	stobjbyname 0x284, a161, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa1
+	throw.undefinedifholewithname SendableClass162
+	sta v5
+	newobjrange 0x286, 0x1, v5
+	stobjbyname 0x288, a162, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa2
+	throw.undefinedifholewithname SendableClass163
+	sta v5
+	newobjrange 0x28a, 0x1, v5
+	stobjbyname 0x28c, a163, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa3
+	throw.undefinedifholewithname SendableClass164
+	sta v5
+	newobjrange 0x28e, 0x1, v5
+	stobjbyname 0x290, a164, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa4
+	throw.undefinedifholewithname SendableClass165
+	sta v5
+	newobjrange 0x292, 0x1, v5
+	stobjbyname 0x294, a165, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa5
+	throw.undefinedifholewithname SendableClass166
+	sta v5
+	newobjrange 0x296, 0x1, v5
+	stobjbyname 0x298, a166, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa6
+	throw.undefinedifholewithname SendableClass167
+	sta v5
+	newobjrange 0x29a, 0x1, v5
+	stobjbyname 0x29c, a167, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa7
+	throw.undefinedifholewithname SendableClass168
+	sta v5
+	newobjrange 0x29e, 0x1, v5
+	stobjbyname 0x2a0, a168, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa8
+	throw.undefinedifholewithname SendableClass169
+	sta v5
+	newobjrange 0x2a2, 0x1, v5
+	stobjbyname 0x2a4, a169, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xa9
+	throw.undefinedifholewithname SendableClass170
+	sta v5
+	newobjrange 0x2a6, 0x1, v5
+	stobjbyname 0x2a8, a170, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xaa
+	throw.undefinedifholewithname SendableClass171
+	sta v5
+	newobjrange 0x2aa, 0x1, v5
+	stobjbyname 0x2ac, a171, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xab
+	throw.undefinedifholewithname SendableClass172
+	sta v5
+	newobjrange 0x2ae, 0x1, v5
+	stobjbyname 0x2b0, a172, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xac
+	throw.undefinedifholewithname SendableClass173
+	sta v5
+	newobjrange 0x2b2, 0x1, v5
+	stobjbyname 0x2b4, a173, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xad
+	throw.undefinedifholewithname SendableClass174
+	sta v5
+	newobjrange 0x2b6, 0x1, v5
+	stobjbyname 0x2b8, a174, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xae
+	throw.undefinedifholewithname SendableClass175
+	sta v5
+	newobjrange 0x2ba, 0x1, v5
+	stobjbyname 0x2bc, a175, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xaf
+	throw.undefinedifholewithname SendableClass176
+	sta v5
+	newobjrange 0x2be, 0x1, v5
+	stobjbyname 0x2c0, a176, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb0
+	throw.undefinedifholewithname SendableClass177
+	sta v5
+	newobjrange 0x2c2, 0x1, v5
+	stobjbyname 0x2c4, a177, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb1
+	throw.undefinedifholewithname SendableClass178
+	sta v5
+	newobjrange 0x2c6, 0x1, v5
+	stobjbyname 0x2c8, a178, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb2
+	throw.undefinedifholewithname SendableClass179
+	sta v5
+	newobjrange 0x2ca, 0x1, v5
+	stobjbyname 0x2cc, a179, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb3
+	throw.undefinedifholewithname SendableClass180
+	sta v5
+	newobjrange 0x2ce, 0x1, v5
+	stobjbyname 0x2d0, a180, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb4
+	throw.undefinedifholewithname SendableClass181
+	sta v5
+	newobjrange 0x2d2, 0x1, v5
+	stobjbyname 0x2d4, a181, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb5
+	throw.undefinedifholewithname SendableClass182
+	sta v5
+	newobjrange 0x2d6, 0x1, v5
+	stobjbyname 0x2d8, a182, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb6
+	throw.undefinedifholewithname SendableClass183
+	sta v5
+	newobjrange 0x2da, 0x1, v5
+	stobjbyname 0x2dc, a183, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb7
+	throw.undefinedifholewithname SendableClass184
+	sta v5
+	newobjrange 0x2de, 0x1, v5
+	stobjbyname 0x2e0, a184, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb8
+	throw.undefinedifholewithname SendableClass185
+	sta v5
+	newobjrange 0x2e2, 0x1, v5
+	stobjbyname 0x2e4, a185, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xb9
+	throw.undefinedifholewithname SendableClass186
+	sta v5
+	newobjrange 0x2e6, 0x1, v5
+	stobjbyname 0x2e8, a186, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xba
+	throw.undefinedifholewithname SendableClass187
+	sta v5
+	newobjrange 0x2ea, 0x1, v5
+	stobjbyname 0x2ec, a187, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xbb
+	throw.undefinedifholewithname SendableClass188
+	sta v5
+	newobjrange 0x2ee, 0x1, v5
+	stobjbyname 0x2f0, a188, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xbc
+	throw.undefinedifholewithname SendableClass189
+	sta v5
+	newobjrange 0x2f2, 0x1, v5
+	stobjbyname 0x2f4, a189, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xbd
+	throw.undefinedifholewithname SendableClass190
+	sta v5
+	newobjrange 0x2f6, 0x1, v5
+	stobjbyname 0x2f8, a190, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xbe
+	throw.undefinedifholewithname SendableClass191
+	sta v5
+	newobjrange 0x2fa, 0x1, v5
+	stobjbyname 0x2fc, a191, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xbf
+	throw.undefinedifholewithname SendableClass192
+	sta v5
+	newobjrange 0x2fe, 0x1, v5
+	stobjbyname 0x300, a192, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc0
+	throw.undefinedifholewithname SendableClass193
+	sta v5
+	newobjrange 0x302, 0x1, v5
+	stobjbyname 0x304, a193, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc1
+	throw.undefinedifholewithname SendableClass194
+	sta v5
+	newobjrange 0x306, 0x1, v5
+	stobjbyname 0x308, a194, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc2
+	throw.undefinedifholewithname SendableClass195
+	sta v5
+	newobjrange 0x30a, 0x1, v5
+	stobjbyname 0x30c, a195, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc3
+	throw.undefinedifholewithname SendableClass196
+	sta v5
+	newobjrange 0x30e, 0x1, v5
+	stobjbyname 0x310, a196, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc4
+	throw.undefinedifholewithname SendableClass197
+	sta v5
+	newobjrange 0x312, 0x1, v5
+	stobjbyname 0x314, a197, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc5
+	throw.undefinedifholewithname SendableClass198
+	sta v5
+	newobjrange 0x316, 0x1, v5
+	stobjbyname 0x318, a198, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc6
+	throw.undefinedifholewithname SendableClass199
+	sta v5
+	newobjrange 0x31a, 0x1, v5
+	stobjbyname 0x31c, a199, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc7
+	throw.undefinedifholewithname SendableClass200
+	sta v5
+	newobjrange 0x31e, 0x1, v5
+	stobjbyname 0x320, a200, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc8
+	throw.undefinedifholewithname SendableClass201
+	sta v5
+	newobjrange 0x322, 0x1, v5
+	stobjbyname 0x324, a201, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xc9
+	throw.undefinedifholewithname SendableClass202
+	sta v5
+	newobjrange 0x326, 0x1, v5
+	stobjbyname 0x328, a202, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xca
+	throw.undefinedifholewithname SendableClass203
+	sta v5
+	newobjrange 0x32a, 0x1, v5
+	stobjbyname 0x32c, a203, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xcb
+	throw.undefinedifholewithname SendableClass204
+	sta v5
+	newobjrange 0x32e, 0x1, v5
+	stobjbyname 0x330, a204, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xcc
+	throw.undefinedifholewithname SendableClass205
+	sta v5
+	newobjrange 0x332, 0x1, v5
+	stobjbyname 0x334, a205, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xcd
+	throw.undefinedifholewithname SendableClass206
+	sta v5
+	newobjrange 0x336, 0x1, v5
+	stobjbyname 0x338, a206, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xce
+	throw.undefinedifholewithname SendableClass207
+	sta v5
+	newobjrange 0x33a, 0x1, v5
+	stobjbyname 0x33c, a207, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xcf
+	throw.undefinedifholewithname SendableClass208
+	sta v5
+	newobjrange 0x33e, 0x1, v5
+	stobjbyname 0x340, a208, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd0
+	throw.undefinedifholewithname SendableClass209
+	sta v5
+	newobjrange 0x342, 0x1, v5
+	stobjbyname 0x344, a209, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd1
+	throw.undefinedifholewithname SendableClass210
+	sta v5
+	newobjrange 0x346, 0x1, v5
+	stobjbyname 0x348, a210, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd2
+	throw.undefinedifholewithname SendableClass211
+	sta v5
+	newobjrange 0x34a, 0x1, v5
+	stobjbyname 0x34c, a211, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd3
+	throw.undefinedifholewithname SendableClass212
+	sta v5
+	newobjrange 0x34e, 0x1, v5
+	stobjbyname 0x350, a212, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd4
+	throw.undefinedifholewithname SendableClass213
+	sta v5
+	newobjrange 0x352, 0x1, v5
+	stobjbyname 0x354, a213, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd5
+	throw.undefinedifholewithname SendableClass214
+	sta v5
+	newobjrange 0x356, 0x1, v5
+	stobjbyname 0x358, a214, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd6
+	throw.undefinedifholewithname SendableClass215
+	sta v5
+	newobjrange 0x35a, 0x1, v5
+	stobjbyname 0x35c, a215, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd7
+	throw.undefinedifholewithname SendableClass216
+	sta v5
+	newobjrange 0x35e, 0x1, v5
+	stobjbyname 0x360, a216, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd8
+	throw.undefinedifholewithname SendableClass217
+	sta v5
+	newobjrange 0x362, 0x1, v5
+	stobjbyname 0x364, a217, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xd9
+	throw.undefinedifholewithname SendableClass218
+	sta v5
+	newobjrange 0x366, 0x1, v5
+	stobjbyname 0x368, a218, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xda
+	throw.undefinedifholewithname SendableClass219
+	sta v5
+	newobjrange 0x36a, 0x1, v5
+	stobjbyname 0x36c, a219, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xdb
+	throw.undefinedifholewithname SendableClass220
+	sta v5
+	newobjrange 0x36e, 0x1, v5
+	stobjbyname 0x370, a220, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xdc
+	throw.undefinedifholewithname SendableClass221
+	sta v5
+	newobjrange 0x372, 0x1, v5
+	stobjbyname 0x374, a221, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xdd
+	throw.undefinedifholewithname SendableClass222
+	sta v5
+	newobjrange 0x376, 0x1, v5
+	stobjbyname 0x378, a222, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xde
+	throw.undefinedifholewithname SendableClass223
+	sta v5
+	newobjrange 0x37a, 0x1, v5
+	stobjbyname 0x37c, a223, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xdf
+	throw.undefinedifholewithname SendableClass224
+	sta v5
+	newobjrange 0x37e, 0x1, v5
+	stobjbyname 0x380, a224, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe0
+	throw.undefinedifholewithname SendableClass225
+	sta v5
+	newobjrange 0x382, 0x1, v5
+	stobjbyname 0x384, a225, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe1
+	throw.undefinedifholewithname SendableClass226
+	sta v5
+	newobjrange 0x386, 0x1, v5
+	stobjbyname 0x388, a226, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe2
+	throw.undefinedifholewithname SendableClass227
+	sta v5
+	newobjrange 0x38a, 0x1, v5
+	stobjbyname 0x38c, a227, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe3
+	throw.undefinedifholewithname SendableClass228
+	sta v5
+	newobjrange 0x38e, 0x1, v5
+	stobjbyname 0x390, a228, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe4
+	throw.undefinedifholewithname SendableClass229
+	sta v5
+	newobjrange 0x392, 0x1, v5
+	stobjbyname 0x394, a229, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe5
+	throw.undefinedifholewithname SendableClass230
+	sta v5
+	newobjrange 0x396, 0x1, v5
+	stobjbyname 0x398, a230, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe6
+	throw.undefinedifholewithname SendableClass231
+	sta v5
+	newobjrange 0x39a, 0x1, v5
+	stobjbyname 0x39c, a231, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe7
+	throw.undefinedifholewithname SendableClass232
+	sta v5
+	newobjrange 0x39e, 0x1, v5
+	stobjbyname 0x3a0, a232, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe8
+	throw.undefinedifholewithname SendableClass233
+	sta v5
+	newobjrange 0x3a2, 0x1, v5
+	stobjbyname 0x3a4, a233, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xe9
+	throw.undefinedifholewithname SendableClass234
+	sta v5
+	newobjrange 0x3a6, 0x1, v5
+	stobjbyname 0x3a8, a234, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xea
+	throw.undefinedifholewithname SendableClass235
+	sta v5
+	newobjrange 0x3aa, 0x1, v5
+	stobjbyname 0x3ac, a235, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xeb
+	throw.undefinedifholewithname SendableClass236
+	sta v5
+	newobjrange 0x3ae, 0x1, v5
+	stobjbyname 0x3b0, a236, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xec
+	throw.undefinedifholewithname SendableClass237
+	sta v5
+	newobjrange 0x3b2, 0x1, v5
+	stobjbyname 0x3b4, a237, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xed
+	throw.undefinedifholewithname SendableClass238
+	sta v5
+	newobjrange 0x3b6, 0x1, v5
+	stobjbyname 0x3b8, a238, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xee
+	throw.undefinedifholewithname SendableClass239
+	sta v5
+	newobjrange 0x3ba, 0x1, v5
+	stobjbyname 0x3bc, a239, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xef
+	throw.undefinedifholewithname SendableClass240
+	sta v5
+	newobjrange 0x3be, 0x1, v5
+	stobjbyname 0x3c0, a240, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf0
+	throw.undefinedifholewithname SendableClass241
+	sta v5
+	newobjrange 0x3c2, 0x1, v5
+	stobjbyname 0x3c4, a241, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf1
+	throw.undefinedifholewithname SendableClass242
+	sta v5
+	newobjrange 0x3c6, 0x1, v5
+	stobjbyname 0x3c8, a242, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf2
+	throw.undefinedifholewithname SendableClass243
+	sta v5
+	newobjrange 0x3ca, 0x1, v5
+	stobjbyname 0x3cc, a243, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf3
+	throw.undefinedifholewithname SendableClass244
+	sta v5
+	newobjrange 0x3ce, 0x1, v5
+	stobjbyname 0x3d0, a244, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf4
+	throw.undefinedifholewithname SendableClass245
+	sta v5
+	newobjrange 0x3d2, 0x1, v5
+	stobjbyname 0x3d4, a245, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf5
+	throw.undefinedifholewithname SendableClass246
+	sta v5
+	newobjrange 0x3d6, 0x1, v5
+	stobjbyname 0x3d8, a246, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf6
+	throw.undefinedifholewithname SendableClass247
+	sta v5
+	newobjrange 0x3da, 0x1, v5
+	stobjbyname 0x3dc, a247, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf7
+	throw.undefinedifholewithname SendableClass248
+	sta v5
+	newobjrange 0x3de, 0x1, v5
+	stobjbyname 0x3e0, a248, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf8
+	throw.undefinedifholewithname SendableClass249
+	sta v5
+	newobjrange 0x3e2, 0x1, v5
+	stobjbyname 0x3e4, a249, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xf9
+	throw.undefinedifholewithname SendableClass250
+	sta v5
+	newobjrange 0x3e6, 0x1, v5
+	stobjbyname 0x3e8, a250, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xfa
+	throw.undefinedifholewithname SendableClass251
+	sta v5
+	newobjrange 0x3ea, 0x1, v5
+	stobjbyname 0x3ec, a251, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xfb
+	throw.undefinedifholewithname SendableClass252
+	sta v5
+	newobjrange 0x3ee, 0x1, v5
+	stobjbyname 0x3f0, a252, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xfc
+	throw.undefinedifholewithname SendableClass253
+	sta v5
+	newobjrange 0x3f2, 0x1, v5
+	stobjbyname 0x3f4, a253, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xfd
+	throw.undefinedifholewithname SendableClass254
+	sta v5
+	newobjrange 0x3f6, 0x1, v5
+	stobjbyname 0x3f8, a254, v4
+	lda v2
+	sta v4
+	wide.ldlexvar 0x0, 0xfe
+	throw.undefinedifholewithname SendableClass255
+	sta v5
+	newobjrange 0x3fa, 0x1, v5
+	stobjbyname 0x3fc, a255, v4
+	lda v2
+	sta v4
+	lda.str A
+	stobjbyname 0x3fe, probA, v4
+	lda v2
+	return
+}
+
+slotNum = 0x107
+.language ECMAScript
+.function any .func_main_0(any a0, any a1, any a2) {
+	wide.newlexenvwithname 0x100, _513
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	definefunc 0x4, .test, 0x0
+	sta v3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x5, .SendableClass1, _2, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x0
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x6, .SendableClass2, _4, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x1
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x7, .SendableClass3, _6, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x2
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x8, .SendableClass4, _8, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x9, .SendableClass5, _10, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x4
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa, .SendableClass6, _12, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x5
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb, .SendableClass7, _14, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x6
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc, .SendableClass8, _16, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x7
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd, .SendableClass9, _18, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x8
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe, .SendableClass10, _20, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x9
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf, .SendableClass11, _22, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0xa
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x10, .SendableClass12, _24, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0xb
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x11, .SendableClass13, _26, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0xc
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x12, .SendableClass14, _28, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0xd
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x13, .SendableClass15, _30, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0xe
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x14, .SendableClass16, _32, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0xf
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x15, .SendableClass17, _34, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x10
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x16, .SendableClass18, _36, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x11
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x17, .SendableClass19, _38, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x12
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x18, .SendableClass20, _40, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x13
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x19, .SendableClass21, _42, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x14
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x1a, .SendableClass22, _44, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x15
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x1b, .SendableClass23, _46, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x16
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x1c, .SendableClass24, _48, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x17
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x1d, .SendableClass25, _50, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x18
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x1e, .SendableClass26, _52, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x19
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x1f, .SendableClass27, _54, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x1a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x20, .SendableClass28, _56, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x1b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x21, .SendableClass29, _58, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x1c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x22, .SendableClass30, _60, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x1d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x23, .SendableClass31, _62, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x1e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x24, .SendableClass32, _64, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x1f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x25, .SendableClass33, _66, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x20
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x26, .SendableClass34, _68, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x21
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x27, .SendableClass35, _70, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x22
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x28, .SendableClass36, _72, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x23
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x29, .SendableClass37, _74, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x24
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x2a, .SendableClass38, _76, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x25
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x2b, .SendableClass39, _78, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x26
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x2c, .SendableClass40, _80, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x27
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x2d, .SendableClass41, _82, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x28
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x2e, .SendableClass42, _84, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x29
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x2f, .SendableClass43, _86, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x2a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x30, .SendableClass44, _88, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x2b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x31, .SendableClass45, _90, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x2c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x32, .SendableClass46, _92, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x2d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x33, .SendableClass47, _94, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x2e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x34, .SendableClass48, _96, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x2f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x35, .SendableClass49, _98, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x30
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x36, .SendableClass50, _100, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x31
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x37, .SendableClass51, _102, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x32
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x38, .SendableClass52, _104, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x33
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x39, .SendableClass53, _106, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x34
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x3a, .SendableClass54, _108, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x35
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x3b, .SendableClass55, _110, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x36
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x3c, .SendableClass56, _112, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x37
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x3d, .SendableClass57, _114, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x38
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x3e, .SendableClass58, _116, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x39
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x3f, .SendableClass59, _118, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x3a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x40, .SendableClass60, _120, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x3b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x41, .SendableClass61, _122, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x3c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x42, .SendableClass62, _124, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x3d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x43, .SendableClass63, _126, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x3e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x44, .SendableClass64, _128, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x3f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x45, .SendableClass65, _130, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x40
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x46, .SendableClass66, _132, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x41
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x47, .SendableClass67, _134, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x42
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x48, .SendableClass68, _136, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x43
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x49, .SendableClass69, _138, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x44
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x4a, .SendableClass70, _140, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x45
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x4b, .SendableClass71, _142, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x46
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x4c, .SendableClass72, _144, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x47
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x4d, .SendableClass73, _146, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x48
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x4e, .SendableClass74, _148, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x49
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x4f, .SendableClass75, _150, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x4a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x50, .SendableClass76, _152, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x4b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x51, .SendableClass77, _154, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x4c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x52, .SendableClass78, _156, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x4d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x53, .SendableClass79, _158, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x4e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x54, .SendableClass80, _160, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x4f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x55, .SendableClass81, _162, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x50
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x56, .SendableClass82, _164, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x51
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x57, .SendableClass83, _166, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x52
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x58, .SendableClass84, _168, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x53
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x59, .SendableClass85, _170, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x54
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x5a, .SendableClass86, _172, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x55
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x5b, .SendableClass87, _174, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x56
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x5c, .SendableClass88, _176, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x57
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x5d, .SendableClass89, _178, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x58
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x5e, .SendableClass90, _180, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x59
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x5f, .SendableClass91, _182, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x5a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x60, .SendableClass92, _184, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x5b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x61, .SendableClass93, _186, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x5c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x62, .SendableClass94, _188, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x5d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x63, .SendableClass95, _190, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x5e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x64, .SendableClass96, _192, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x5f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x65, .SendableClass97, _194, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x60
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x66, .SendableClass98, _196, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x61
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x67, .SendableClass99, _198, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x62
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x68, .SendableClass100, _200, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x63
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x69, .SendableClass101, _202, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x64
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x6a, .SendableClass102, _204, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x65
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x6b, .SendableClass103, _206, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x66
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x6c, .SendableClass104, _208, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x67
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x6d, .SendableClass105, _210, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x68
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x6e, .SendableClass106, _212, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x69
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x6f, .SendableClass107, _214, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x6a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x70, .SendableClass108, _216, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x6b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x71, .SendableClass109, _218, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x6c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x72, .SendableClass110, _220, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x6d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x73, .SendableClass111, _222, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x6e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x74, .SendableClass112, _224, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x6f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x75, .SendableClass113, _226, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x70
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x76, .SendableClass114, _228, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x71
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x77, .SendableClass115, _230, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x72
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x78, .SendableClass116, _232, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x73
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x79, .SendableClass117, _234, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x74
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x7a, .SendableClass118, _236, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x75
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x7b, .SendableClass119, _238, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x76
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x7c, .SendableClass120, _240, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x77
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x7d, .SendableClass121, _242, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x78
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x7e, .SendableClass122, _244, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x79
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x7f, .SendableClass123, _246, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x7a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x80, .SendableClass124, _248, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x7b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x81, .SendableClass125, _250, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x7c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x82, .SendableClass126, _252, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x7d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x83, .SendableClass127, _254, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x7e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x84, .SendableClass128, _256, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x7f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x85, .SendableClass129, _258, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x80
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x86, .SendableClass130, _260, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x81
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x87, .SendableClass131, _262, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x82
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x88, .SendableClass132, _264, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x83
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x89, .SendableClass133, _266, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x84
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x8a, .SendableClass134, _268, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x85
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x8b, .SendableClass135, _270, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x86
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x8c, .SendableClass136, _272, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x87
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x8d, .SendableClass137, _274, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x88
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x8e, .SendableClass138, _276, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x89
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x8f, .SendableClass139, _278, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x8a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x90, .SendableClass140, _280, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x8b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x91, .SendableClass141, _282, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x8c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x92, .SendableClass142, _284, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x8d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x93, .SendableClass143, _286, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x8e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x94, .SendableClass144, _288, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x8f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x95, .SendableClass145, _290, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x90
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x96, .SendableClass146, _292, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x91
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x97, .SendableClass147, _294, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x92
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x98, .SendableClass148, _296, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x93
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x99, .SendableClass149, _298, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x94
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x9a, .SendableClass150, _300, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x95
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x9b, .SendableClass151, _302, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x96
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x9c, .SendableClass152, _304, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x97
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x9d, .SendableClass153, _306, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x98
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x9e, .SendableClass154, _308, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x99
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x9f, .SendableClass155, _310, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x9a
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa0, .SendableClass156, _312, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x9b
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa1, .SendableClass157, _314, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x9c
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa2, .SendableClass158, _316, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x9d
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa3, .SendableClass159, _318, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x9e
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa4, .SendableClass160, _320, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0x9f
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa5, .SendableClass161, _322, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa0
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa6, .SendableClass162, _324, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa1
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa7, .SendableClass163, _326, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa2
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa8, .SendableClass164, _328, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xa9, .SendableClass165, _330, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa4
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xaa, .SendableClass166, _332, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa5
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xab, .SendableClass167, _334, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa6
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xac, .SendableClass168, _336, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa7
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xad, .SendableClass169, _338, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa8
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xae, .SendableClass170, _340, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xa9
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xaf, .SendableClass171, _342, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xaa
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb0, .SendableClass172, _344, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xab
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb1, .SendableClass173, _346, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xac
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb2, .SendableClass174, _348, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xad
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb3, .SendableClass175, _350, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xae
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb4, .SendableClass176, _352, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xaf
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb5, .SendableClass177, _354, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb0
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb6, .SendableClass178, _356, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb1
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb7, .SendableClass179, _358, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb2
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb8, .SendableClass180, _360, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xb9, .SendableClass181, _362, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb4
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xba, .SendableClass182, _364, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb5
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xbb, .SendableClass183, _366, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb6
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xbc, .SendableClass184, _368, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb7
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xbd, .SendableClass185, _370, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb8
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xbe, .SendableClass186, _372, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xb9
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xbf, .SendableClass187, _374, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xba
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc0, .SendableClass188, _376, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xbb
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc1, .SendableClass189, _378, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xbc
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc2, .SendableClass190, _380, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xbd
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc3, .SendableClass191, _382, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xbe
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc4, .SendableClass192, _384, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xbf
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc5, .SendableClass193, _386, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc0
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc6, .SendableClass194, _388, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc1
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc7, .SendableClass195, _390, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc2
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc8, .SendableClass196, _392, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xc9, .SendableClass197, _394, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc4
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xca, .SendableClass198, _396, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc5
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xcb, .SendableClass199, _398, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc6
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xcc, .SendableClass200, _400, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc7
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xcd, .SendableClass201, _402, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc8
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xce, .SendableClass202, _404, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xc9
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xcf, .SendableClass203, _406, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xca
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd0, .SendableClass204, _408, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xcb
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd1, .SendableClass205, _410, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xcc
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd2, .SendableClass206, _412, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xcd
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd3, .SendableClass207, _414, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xce
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd4, .SendableClass208, _416, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xcf
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd5, .SendableClass209, _418, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd0
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd6, .SendableClass210, _420, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd1
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd7, .SendableClass211, _422, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd2
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd8, .SendableClass212, _424, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xd9, .SendableClass213, _426, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd4
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xda, .SendableClass214, _428, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd5
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xdb, .SendableClass215, _430, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd6
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xdc, .SendableClass216, _432, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd7
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xdd, .SendableClass217, _434, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd8
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xde, .SendableClass218, _436, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xd9
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xdf, .SendableClass219, _438, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xda
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe0, .SendableClass220, _440, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xdb
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe1, .SendableClass221, _442, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xdc
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe2, .SendableClass222, _444, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xdd
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe3, .SendableClass223, _446, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xde
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe4, .SendableClass224, _448, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xdf
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe5, .SendableClass225, _450, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe0
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe6, .SendableClass226, _452, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe1
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe7, .SendableClass227, _454, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe2
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe8, .SendableClass228, _456, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xe9, .SendableClass229, _458, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe4
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xea, .SendableClass230, _460, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe5
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xeb, .SendableClass231, _462, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe6
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xec, .SendableClass232, _464, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe7
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xed, .SendableClass233, _466, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe8
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xee, .SendableClass234, _468, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xe9
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xef, .SendableClass235, _470, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xea
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf0, .SendableClass236, _472, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xeb
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf1, .SendableClass237, _474, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xec
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf2, .SendableClass238, _476, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xed
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf3, .SendableClass239, _478, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xee
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf4, .SendableClass240, _480, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xef
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf5, .SendableClass241, _482, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf0
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf6, .SendableClass242, _484, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf1
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf7, .SendableClass243, _486, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf2
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf8, .SendableClass244, _488, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf3
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xf9, .SendableClass245, _490, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf4
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xfa, .SendableClass246, _492, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf5
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xfb, .SendableClass247, _494, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf6
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xfc, .SendableClass248, _496, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf7
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xfd, .SendableClass249, _498, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf8
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0xfe, .SendableClass250, _500, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xf9
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x100, .SendableClass251, _502, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xfa
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x101, .SendableClass252, _504, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xfb
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x102, .SendableClass253, _506, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xfc
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x103, .SendableClass254, _508, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xfd
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x104, .SendableClass255, _510, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xfe
+	ldhole
+	sta v7
+	callruntime.definesendableclass 0x105, .SendableTestClass, _512, 0x0, v7
+	sta v5
+	sta v6
+	sta v5
+	lda v5
+	wide.stlexvar 0x0, 0xff
+	tryldglobalbyname 0x106, print
+	sta v5
+	lda v3
+	sta v6
+	lda v6
+	callarg0 0x0
+	sta v6
+	lda v5
+	callarg1 0x2, v6
+	ldundefined
+	returnundefined
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .test(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	wide.ldlexvar 0x0, 0xff
+	throw.undefinedifholewithname SendableTestClass
+	sta v5
+	newobjrange 0x0, 0x1, v5
+	sta v3
+	lda.str test
+	return
+}
+
+

@@ -1023,4 +1023,8 @@ bool Helpers::IsSupportAnnotationVersion(int apiVersion)
     return !(apiVersion < ANNOTATION_SUPPORTED_API_VERSION);
 }
 
+bool Helpers::IsSupportNewSendableEnvWithNameVersion(int apiVersion)
+{
+    return !(apiVersion < NEWSENDABLEEVNWITHNAME_SUPPORTED_API_VERSION);
+}
 }  // namespace panda::es2panda::util

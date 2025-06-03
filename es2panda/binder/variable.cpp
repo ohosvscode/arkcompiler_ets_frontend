@@ -66,6 +66,9 @@ void LocalVariable::SetLexical(Scope *scope, util::PatchFix *patchFixHelper)
             AddFlag(VariableFlags::IN_SENDABLE_ENV);
             slot = varScope->NextSendableSlot();
             BindLexEnvSlot(slot);
+            // gather sendable variables for debuginfo
+            varScope->AddSendableVarNameAndType(slot, name,
+                static_cast<typename std::underlying_type<binder::DeclType>::type>(Declaration()->Type()));
             return;
         } else {
             slot = varScope->NextSlot();
