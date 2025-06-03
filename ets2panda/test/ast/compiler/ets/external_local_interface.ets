@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,14 +13,6 @@
  * limitations under the License.
  */
 
-import A from "./infer_function_return_type_with_literal.ets";
+import {foo} from "./external_local_interface_decl"
 
-import B from "./infer_function_return_type_with_literal.ets";
 
-import C from "./infer_function_return_type_with_literal.ets";
-
-export declare let b: A;
-
-export default declare let d: int;
-
-export declare function foo(a: int, c: C): A | Array<Boolean> | Array<Number> | Array<String> | B | Number | String;

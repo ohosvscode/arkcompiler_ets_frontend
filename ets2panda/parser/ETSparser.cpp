@@ -139,11 +139,7 @@ void ETSParser::ParseProgram(ScriptKind kind)
     if ((GetContext().Status() & ParserStatus::IN_PACKAGE) != 0) {
         GetContext().Status() &= ~ParserStatus::IN_PACKAGE;
     }
-
-    if (!GetOptions().IsGenerateDeclEnableIsolated()) {
-        AddExternalSource(ParseSources(true));
-    }
-
+    AddExternalSource(ParseSources(true));
     GetProgram()->SetAst(script);
 }
 
