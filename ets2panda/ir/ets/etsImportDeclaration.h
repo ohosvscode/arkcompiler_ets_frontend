@@ -76,6 +76,11 @@ public:
         return IsValid() && DeclPath().empty() && Language().IsDynamic();
     }
 
+    bool IsDynamic() const
+    {
+        return Language().IsDynamic();
+    }
+
     util::StringView &AssemblerName()
     {
         return assemblerName_;
