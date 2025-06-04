@@ -642,6 +642,12 @@ ir::AstNode *ETSParser::ParseInnerRest(const ArenaVector<ir::AstNode *> &propert
         }
     }
 
+    if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_OVERLOAD)) {
+        auto *classOverload = ParseClassOverloadDefinition( memberModifiers);
+        classOverload->SetStart(startLoc);
+        return classOverload;
+    }
+
     auto *memberName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::NO_OPTS);  // don't report error
     if (memberName == nullptr) {                                                               // log error here
         LogUnexpectedToken(Lexer()->GetToken());

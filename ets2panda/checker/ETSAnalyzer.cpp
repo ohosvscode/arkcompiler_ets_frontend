@@ -302,6 +302,13 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
         node->SetTsType(checker->GlobalTypeError());
     }
 }
+// TODO check OverloadDefinition
+checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::OverloadDefinition *node) const
+{
+    ETSChecker *checker = GetETSChecker();
+    ES2PANDA_ASSERT(node);
+    return checker->GlobalTypeError();
+}
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::Property *expr) const
 {

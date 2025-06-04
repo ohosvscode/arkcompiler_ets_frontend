@@ -128,6 +128,11 @@ public:
 
     void SetDefaultAccessModifier(bool isDefault);
 
+    [[nodiscard]] bool IsTsOverload() const noexcept
+    {
+        return !overloads_.empty();
+    }
+
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
     {
         return GetHistoryNodeAs<MethodDefinition>()->overloads_;

@@ -233,6 +233,7 @@ private:
     ir::ModifierFlags ParseClassFieldModifiers(bool seenStatic);
     ir::ModifierFlags ParseClassMethodModifierFlag();
     ir::ModifierFlags ParseClassMethodModifiers(bool seenStatic);
+    ir::OverloadDefinition *ParseClassOverloadDefinition(ir::ModifierFlags modifiers);
     ir::MethodDefinition *ParseClassMethodDefinition(ir::Identifier *methodName, ir::ModifierFlags modifiers,
                                                      bool isDefault);
     ir::ScriptFunction *ParseFunction(ParserStatus newStatus);

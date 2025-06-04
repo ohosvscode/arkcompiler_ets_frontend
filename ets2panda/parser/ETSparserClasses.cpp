@@ -534,6 +534,39 @@ void ETSParser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::Modifie
     declarations->push_back(field);
 }
 
+ir::OverloadDefinition *ETSParser::ParseClassOverloadDefinition(ir::ModifierFlags modifiers)
+{
+    auto *overloadName = ExpectIdentifier(false, true, TypeAnnotationParsingOptions::NO_OPTS);
+    auto *overloadDef = AllocNode<ir::OverloadDefinition>(overloadName->Clone(Allocator(), nullptr)->AsExpression(),
+                                                          modifiers, Allocator());
+
+    auto startLoc = Lexer()->GetToken().Start();
+    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
+        // TODO add error message
+        LogError(diagnostic::TYPE_ALIAS_INVALID_NAME);
+    }
+    ArenaVector<ir::AstNode *> overloads(Allocator()->Adapter());
+    lexer::SourcePosition endLoc;
+    auto parseElement = [this, &overloads, overloadDef]() {
+        if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+            LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
+        }
+
+        auto *identifier = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+        identifier->SetParent(overloadDef);
+        identifier->SetRange(Lexer()->GetToken().Loc());
+        Lexer()->NextToken();
+
+        overloads.push_back(identifier);
+        return true;
+    };
+
+    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::NONE, parseElement, &endLoc, true);
+    overloadDef->SetOverloadIdentifiers(std::move(overloads));
+    overloadDef->SetRange({startLoc, endLoc});
+    return overloadDef;
+}
+
 ir::MethodDefinition *ETSParser::ParseClassMethodDefinition(ir::Identifier *methodName, ir::ModifierFlags modifiers,
                                                             bool isDefault)
 {

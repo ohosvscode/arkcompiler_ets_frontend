@@ -414,7 +414,20 @@ void ScopesInitPhase::IterateNoTParams(ir::ClassDefinition *classDef)
     CallNode(classDef->Annotations());
     CallNode(classDef->Implements());
     CallNode(classDef->Ctor());
-    CallNode(classDef->Body());
+    // CallNode(classDef->Body());
+    for (auto property : classDef->Body()) {
+        if (property->IsOverloadDefinition()) {
+            continue;
+        }
+        CallNode(property);
+    }
+    // After initializing the scope for all methods, set the overloads for the OverloadDefinition
+    for (auto property : classDef->Body()) {
+        if (property->IsOverloadDefinition()) {
+            CallNode(property);
+            ;
+        }
+    }
 }
 
 void ScopesInitPhase::LogDiagnostic(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params,
@@ -541,7 +554,7 @@ void ScopesInitPhase::Finalize()
         auto &body = ast->AsTSInterfaceBody()->Body();
         auto it = body.begin();
         while (it != body.end()) {
-            if ((*it)->IsMethodDefinition() &&
+            if ((*it)->IsMethodDefinition() && (*it)->AsMethodDefinition()->Function()->Body() == nullptr &&
                 ((*it)->AsMethodDefinition()->Function()->Flags() &
                  (ir::ScriptFunctionFlags::OVERLOAD | ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD)) != 0U) {
                 it = body.erase(it);
@@ -1012,6 +1025,7 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
             var->AddFlag(varbinder::VariableFlags::METHOD);
             methodName->SetVariable(var);
         }
+        //TODO constructor maybe other
         for (auto *overload : method->Overloads()) {
             ES2PANDA_ASSERT((overload->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) ||
                             (overload->Function()->Flags() & ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD));
@@ -1024,6 +1038,12 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
         }
         ES2PANDA_ASSERT((method->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) == 0U);
 
+        if (method->Function()->Body() != nullptr) {
+            auto foundMethod = found->Declaration()->Node()->AsMethodDefinition();
+            found->Declaration()->BindNode(method);
+            method = foundMethod;
+        }
+
         AddOverload(method, found);
         method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
 
@@ -1034,6 +1054,65 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
         }
         method->ClearOverloads();
     }
+}
+
+void InitScopesPhaseETS::DeclareClassOverload(ir::OverloadDefinition *overloadDef)
+{
+    ES2PANDA_ASSERT(VarBinder()->GetScope()->IsClassScope());
+
+    const auto overloadName = overloadDef->Id();
+    auto *const clsScope = VarBinder()->GetScope()->AsClassScope();
+    auto options =
+        overloadDef->IsStatic()
+            ? varbinder::ResolveBindingOptions::STATIC_VARIABLES | varbinder::ResolveBindingOptions::STATIC_DECLARATION
+            : varbinder::ResolveBindingOptions::VARIABLES | varbinder::ResolveBindingOptions::DECLARATION;
+    auto variable = clsScope->FindLocal(overloadName->Name(), options);
+    if (variable != nullptr) {
+        VarBinder()->ThrowRedeclaration(overloadName->Start(), overloadName->Name(), variable->Declaration()->Type());
+    }
+
+    varbinder::LocalScope *targetScope {};
+    if (overloadDef->IsStatic()) {
+        targetScope = clsScope->StaticMethodScope();
+    } else {
+        targetScope = clsScope->InstanceMethodScope();
+    }
+    for (auto *methodName : overloadDef->GetOverloadIdentifiers()) {
+        auto *found =
+            targetScope->FindLocal(methodName->AsIdentifier()->Name(), varbinder::ResolveBindingOptions::BINDINGS);
+        // TODO method not found;
+        if (found == nullptr) {
+            VarBinder()->ThrowRedeclaration(overloadName->Start(), overloadName->Name(),
+                                            variable->Declaration()->Type());
+            continue;
+        }
+        // TODO only binding method;
+        if (!found->Declaration()->Node()->IsMethodDefinition()) {
+            VarBinder()->ThrowRedeclaration(overloadName->Start(), overloadName->Name(),
+                                            variable->Declaration()->Type());
+            continue;
+        }
+        auto *method = found->Declaration()->Node()->AsMethodDefinition();
+        // TODO only binding our_style method;
+        if (method->IsTsOverload()) {
+            VarBinder()->ThrowRedeclaration(overloadName->Start(), overloadName->Name(),
+                                            variable->Declaration()->Type());
+            continue;
+        }
+        overloadDef->AddOverloads(method);
+        method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
+        methodName->SetVariable(found);
+    }
+
+    auto classCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(VarBinder(), targetScope);
+    auto var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(overloadName->Start(), Allocator(),
+                                                                            overloadName->Name(), overloadDef));
+    var->SetScope(clsScope);
+    if (targetScope->HasFlag(varbinder::ScopeFlags::STATIC)) {
+        var->AddFlag(varbinder::VariableFlags::STATIC);
+    }
+    var->AddFlag(varbinder::VariableFlags::METHOD);
+    overloadName->SetVariable(var);
 }
 
 void InitScopesPhaseETS::VisitETSReExportDeclaration(ir::ETSReExportDeclaration *reExport)
@@ -1094,8 +1173,35 @@ void InitScopesPhaseETS::VisitTSEnumMember(ir::TSEnumMember *enumMember)
     Iterate(enumMember);
 }
 
+void InitScopesPhaseETS::VisitOverloadDefinition(ir::OverloadDefinition *overload)
+{
+    if (overload->Key()->AsIdentifier()->Name() == "foo") {
+        std::cout << 123 << std::endl;
+    }
+
+    auto *curScope = VarBinder()->GetScope();
+    const auto overloadName = overload->Id();
+    auto res =
+        curScope->Find(overloadName->Name(), overload->IsStatic() ? varbinder::ResolveBindingOptions::ALL_STATIC
+                                                                  : varbinder::ResolveBindingOptions::ALL_NON_STATIC);
+    if (res.variable != nullptr) {
+        VarBinder()->ThrowRedeclaration(overloadName->Start(), res.name, varbinder::DeclType::METHOD);
+    }
+
+    auto result = curScope->FindLocal(overloadName->Name(), varbinder::ResolveBindingOptions::ALL_DECLARATION);
+    if (result != nullptr) {
+        VarBinder()->ThrowLocalRedeclaration(overloadName->Start(), result->Name());
+    }
+
+    Iterate(overload);
+    DeclareClassOverload(overload);
+}
+
 void InitScopesPhaseETS::VisitMethodDefinition(ir::MethodDefinition *method)
 {
+    if (method->Key()->AsIdentifier()->Name() == "foo111") {
+        std::cout<<123<<std::endl;
+    }
     if (method->Function()->Scope() != nullptr) {
         return;
     }
@@ -1291,7 +1397,7 @@ void InitScopesPhaseETS::FilterOverloads(ArenaVector<ir::AstNode *, false> &prop
     auto condition = [](ir::AstNode *prop) {
         if (prop->IsMethodDefinition()) {
             const auto func = prop->AsMethodDefinition()->Function();
-            return func->IsOverload();
+            return func->IsOverload() && func->Body() == nullptr;
         }
         return false;
     };

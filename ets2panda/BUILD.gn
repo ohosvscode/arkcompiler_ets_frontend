@@ -288,6 +288,7 @@ libes2panda_sources = [
   "ir/base/decorator.cpp",
   "ir/base/metaProperty.cpp",
   "ir/base/methodDefinition.cpp",
+  "ir/base/overloadDefinition.cpp"
   "ir/base/property.cpp",
   "ir/base/scriptFunction.cpp",
   "ir/base/scriptFunctionSignature.cpp",
@@ -720,6 +721,7 @@ HEADERS_TO_BE_PARSED = [
   "ir/ts/tsImportEqualsDeclaration.h",
   "ir/validationInfo.h",
   "ir/base/methodDefinition.h",
+  "ir/base/overloadDefinition.h",
   "ir/ts/tsIntersectionType.h",
   "checker/types/ts/nullType.h",
   "checker/types/ts/unknownType.h",
@@ -967,6 +969,7 @@ ES2PANDA_API_GENERATED = [
   "$LIBGEN_DIR/gen/headers/ir/expressions/directEvalExpression.yaml",
   "$LIBGEN_DIR/gen/headers/ir/ts/tsTypeParameterDeclaration.yaml",
   "$LIBGEN_DIR/gen/headers/ir/base/methodDefinition.yaml",
+  "$LIBGEN_DIR/gen/headers/ir/base/overloadDefinition.yaml",
   "$LIBGEN_DIR/gen/headers/ir/ts/tsNullKeyword.yaml",
   "$LIBGEN_DIR/gen/headers/ir/ts/tsInterfaceHeritage.yaml",
   "$LIBGEN_DIR/gen/headers/checker/types/ts/enumLiteralType.yaml",

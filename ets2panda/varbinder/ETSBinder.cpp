@@ -449,6 +449,11 @@ void ETSBinder::ResolveMethodDefinition(ir::MethodDefinition *methodDef)
     thisParam->Declaration()->BindNode(thisParam_);
 }
 
+void ETSBinder::BuildOverloadDefinition(ir::OverloadDefinition *overloadDef)
+{
+    overloadDef->ResolveReferences([this](auto *childNode) { ResolveReference(childNode); });
+}
+
 void ETSBinder::BuildMemberExpression(ir::MemberExpression *memberExpr)
 {
     ResolveReference(memberExpr->Object());
@@ -1087,6 +1092,9 @@ void ETSBinder::HandleCustomNodes(ir::AstNode *childNode)
         }
         case ir::AstNodeType::METHOD_DEFINITION: {
             return BuildMethodDefinition(childNode->AsMethodDefinition());
+        }
+        case ir::AstNodeType::OVERLOAD_DEFINITION: {
+            return BuildOverloadDefinition(childNode->AsOverloadDefinition());
         }
         case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION: {
             return BuildETSNewClassInstanceExpression(childNode->AsETSNewClassInstanceExpression());
