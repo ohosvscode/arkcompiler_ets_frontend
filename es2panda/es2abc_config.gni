@@ -33,7 +33,10 @@ if (host_toolchain == toolchain_mac) {
 } else {
   es2abc_out_root =
       get_label_info("$es2abc_root:es2panda($toolchain_linux)", "root_out_dir")
+      # toolchain_linux = host_toolchain = //build/toolchain/linux:clang_x64
   es2abc_build_deps = [ "$es2abc_root:es2panda($toolchain_linux)" ]
+  # ERROR at //arkcompiler/ets_frontend/es2panda/es2abc_config.gni:38:25: 
+  # Unable to load "/hudaxia/part_compile/binarys/arkcompiler/ets_frontend/innerapis/es2panda/clang_x64/BUILD.gn".
 }
 es2abc_build_path = es2abc_out_root + "/arkcompiler/ets_frontend"
 
