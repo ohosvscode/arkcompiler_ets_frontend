@@ -22,7 +22,7 @@ namespace ark::es2panda::compiler::ast_verifier {
 
 class ArithmeticOperationValid {
 public:
-    explicit ArithmeticOperationValid([[maybe_unused]] ArenaAllocator &allocator) {}
+    explicit ArithmeticOperationValid([[maybe_unused]] panda::ArenaAllocator &allocator) {}
     [[nodiscard]] CheckResult operator()(CheckContext &ctx, const ir::AstNode *ast);
 
 private:

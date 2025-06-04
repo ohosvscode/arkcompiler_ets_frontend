@@ -20,7 +20,7 @@
 #include "utils/json_builder.h"
 
 namespace ark::es2panda::compiler::ast_verifier {
-
+using namespace panda;
 enum class CheckDecision { CORRECT, INCORRECT };
 enum class CheckAction { CONTINUE, SKIP_SUBTREE };
 using CheckResult = std::tuple<CheckDecision, CheckAction>;
