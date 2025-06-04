@@ -127,7 +127,7 @@ static const Substitution *BuildImplicitSubstitutionForArguments(ETSChecker *che
 
     if (substitution->size() != sigParams.size()) {
         for (const auto typeParam : sigParams) {
-            auto newTypeParam = typeParam->AsETSTypeParameter();
+            auto newTypeParam = typeParam->MaybeBaseTypeOfGradualType()->AsETSTypeParameter();
             if (auto it = substitution->find(newTypeParam); it != substitution->cend()) {
                 continue;
             }
@@ -165,18 +165,21 @@ static const Substitution *BuildExplicitSubstitutionForArguments(ETSChecker *che
     for (size_t ix = 0; ix < params.size(); ++ix) {
         instArgs.push_back(MaybeBoxedType(checker, params[ix]->GetType(checker), params[ix]));
         if (ix < sigParams.size()) {
-            checker->EmplaceSubstituted(constraintsSubstitution, sigParams[ix]->AsETSTypeParameter(), instArgs[ix]);
+            checker->EmplaceSubstituted(constraintsSubstitution,
+                                        sigParams[ix]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter(),
+                                        instArgs[ix]);
         }
     }
     for (size_t ix = instArgs.size(); ix < sigParams.size(); ++ix) {
-        auto *dflt = sigParams[ix]->AsETSTypeParameter()->GetDefaultType();
+        auto typeParam = sigParams[ix]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter();
+        auto *dflt = typeParam->GetDefaultType();
         if (dflt == nullptr) {
             break;
         }
 
         dflt = dflt->Substitute(checker->Relation(), constraintsSubstitution);
         instArgs.push_back(dflt);
-        checker->EmplaceSubstituted(constraintsSubstitution, sigParams[ix]->AsETSTypeParameter(), instArgs[ix]);
+        checker->EmplaceSubstituted(constraintsSubstitution, typeParam, instArgs[ix]);
     }
     if (sigParams.size() != instArgs.size()) {
         if ((flags & TypeRelationFlag::NO_THROW) == static_cast<std::underlying_type_t<TypeRelationFlag>>(0U)) {
@@ -186,11 +189,11 @@ static const Substitution *BuildExplicitSubstitutionForArguments(ETSChecker *che
     }
 
     for (size_t ix = 0; ix < sigParams.size(); ix++) {
-        if (!checker->IsCompatibleTypeArgument(sigParams[ix]->AsETSTypeParameter(), instArgs[ix],
-                                               constraintsSubstitution)) {
+        auto typeParam = sigParams[ix]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter();
+        if (!checker->IsCompatibleTypeArgument(typeParam, instArgs[ix], constraintsSubstitution)) {
             return nullptr;
         }
-        checker->EmplaceSubstituted(substitution, sigParams[ix]->AsETSTypeParameter(), instArgs[ix]);
+        checker->EmplaceSubstituted(substitution, typeParam, instArgs[ix]);
     }
     return substitution;
 }

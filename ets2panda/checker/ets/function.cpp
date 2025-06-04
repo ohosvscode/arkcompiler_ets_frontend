@@ -23,6 +23,7 @@
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
 #include "checker/types/ets/etsObjectType.h"
+#include "checker/types/gradualType.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
@@ -82,54 +83,59 @@ bool ETSChecker::IsCompatibleTypeArgument(ETSTypeParameter *typeParam, Type *typ
 bool ETSChecker::EnhanceSubstitutionForReadonly(const ArenaVector<Type *> &typeParams, ETSReadonlyType *paramType,
                                                 Type *argumentType, Substitution *substitution)
 {
-    return EnhanceSubstitutionForType(typeParams, paramType->GetUnderlying(), GetReadonlyType(argumentType),
-                                      substitution);
+    return EnhanceSubstitutionForType(typeParams, paramType->GetUnderlying()->MaybeBaseTypeOfGradualType(),
+                                      GetReadonlyType(argumentType), substitution);
 }
 
 /* A very rough and imprecise partial type inference */
 bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParams, Type *paramType, Type *argumentType,
                                             Substitution *substitution)
 {
-    if (argumentType->IsETSPrimitiveType()) {
-        argumentType = MaybeBoxInRelation(argumentType);
+    auto ptype = paramType->MaybeBaseTypeOfGradualType();
+    auto argType = argumentType->MaybeBaseTypeOfGradualType();
+    if (argType->IsETSPrimitiveType()) {
+        argType = MaybeBoxInRelation(argType);
     }
-    if (paramType->IsETSTypeParameter()) {
-        auto *const tparam = paramType->AsETSTypeParameter();
+    if (ptype->IsETSTypeParameter()) {
+        auto *const tparam = ptype->AsETSTypeParameter();
         auto *const originalTparam = tparam->GetOriginal();
-        if (std::find(typeParams.begin(), typeParams.end(), originalTparam) != typeParams.end() &&
+        if (std::find_if(typeParams.begin(), typeParams.end(),
+                         [ptype](checker::Type *typeParam) {
+                             return typeParam->MaybeBaseTypeOfGradualType() == ptype;
+                         }) != typeParams.end() &&
             substitution->count(originalTparam) == 0) {
-            if (!IsReferenceType(argumentType)) {
-                LogError(diagnostic::INFERENCE_TYPE_INCOMPAT, {tparam, argumentType}, tparam->GetDeclNode()->Start());
+            if (!IsReferenceType(argType)) {
+                LogError(diagnostic::INFERENCE_TYPE_INCOMPAT, {tparam, argType}, tparam->GetDeclNode()->Start());
                 return false;
             }
 
             // #23068 substitution happens before the constraint check, should be restored
-            EmplaceSubstituted(substitution, originalTparam, argumentType);
-            return IsCompatibleTypeArgument(tparam, argumentType, substitution);
+            EmplaceSubstituted(substitution, originalTparam, argType);
+            return IsCompatibleTypeArgument(tparam, argType, substitution);
         }
     }
 
-    if (paramType->IsETSFunctionType()) {
-        return EnhanceSubstitutionForFunction(typeParams, paramType->AsETSFunctionType(), argumentType, substitution);
+    if (ptype->IsETSFunctionType()) {
+        return EnhanceSubstitutionForFunction(typeParams, ptype->AsETSFunctionType(), argType, substitution);
     }
-    if (paramType->IsETSReadonlyType()) {
-        return EnhanceSubstitutionForReadonly(typeParams, paramType->AsETSReadonlyType(), argumentType, substitution);
+    if (ptype->IsETSReadonlyType()) {
+        return EnhanceSubstitutionForReadonly(typeParams, ptype->AsETSReadonlyType(), argType, substitution);
     }
-    if (paramType->IsETSUnionType()) {
-        return EnhanceSubstitutionForUnion(typeParams, paramType->AsETSUnionType(), argumentType, substitution);
+    if (ptype->IsETSUnionType()) {
+        return EnhanceSubstitutionForUnion(typeParams, ptype->AsETSUnionType(), argType, substitution);
     }
-    if (paramType->IsETSResizableArrayType()) {
-        return EnhanceSubstitutionForResizableArray(typeParams, paramType->AsETSResizableArrayType(), argumentType,
+    if (ptype->IsETSResizableArrayType()) {
+        return EnhanceSubstitutionForResizableArray(typeParams, ptype->AsETSResizableArrayType(), argType,
                                                     substitution);
     }
-    if (paramType->IsETSObjectType()) {
-        return EnhanceSubstitutionForObject(typeParams, paramType->AsETSObjectType(), argumentType, substitution);
+    if (ptype->IsETSObjectType()) {
+        return EnhanceSubstitutionForObject(typeParams, ptype->AsETSObjectType(), argType, substitution);
     }
-    if (paramType->IsETSArrayType()) {
-        return EnhanceSubstitutionForArray(typeParams, paramType->AsETSArrayType(), argumentType, substitution);
+    if (ptype->IsETSArrayType()) {
+        return EnhanceSubstitutionForArray(typeParams, ptype->AsETSArrayType(), argType, substitution);
     }
-    if (paramType->IsETSFunctionType()) {
-        return EnhanceSubstitutionForFunction(typeParams, paramType->AsETSFunctionType(), argumentType, substitution);
+    if (ptype->IsETSFunctionType()) {
+        return EnhanceSubstitutionForFunction(typeParams, ptype->AsETSFunctionType(), argType, substitution);
     }
 
     return true;
@@ -152,7 +158,8 @@ bool ETSChecker::EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typePara
     if (!argumentType->IsETSUnionType()) {
         bool foundValid = false;
         for (Type *ctype : paramUn->ConstituentTypes()) {
-            foundValid |= ValidateTypeSubstitution(typeParams, ctype, argumentType, substitution);
+            foundValid |=
+                ValidateTypeSubstitution(typeParams, ctype->MaybeBaseTypeOfGradualType(), argumentType, substitution);
         }
         return foundValid;
     }
@@ -433,7 +440,8 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         auto &argument = arguments[index];
 
         // #22952: infer optional parameter heuristics
-        auto const paramType = GetNonNullishType(substitutedSig->Params()[index]->TsType());
+        auto const paramType =
+            GetNonNullishType(substitutedSig->Params()[index]->TsType())->MaybeBaseTypeOfGradualType();
         if (argument->IsObjectExpression()) {
             if (!paramType->IsETSObjectType()) {
                 return false;
@@ -955,8 +963,9 @@ Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> 
 
 static Type *GetParameterTypeOrRestAtIdx(checker::ETSChecker *checker, Signature *sig, const size_t idx)
 {
-    return idx < sig->ArgCount() ? sig->Params().at(idx)->TsType()
-                                 : checker->GetElementTypeOfArray(sig->RestVar()->TsType());
+    return idx < sig->ArgCount()
+               ? sig->Params().at(idx)->TsType()->MaybeBaseTypeOfGradualType()
+               : checker->GetElementTypeOfArray(sig->RestVar()->TsType())->MaybeBaseTypeOfGradualType();
 }
 
 static void InitMostSpecificType(TypeRelation *relation, const ArenaVector<Signature *> &signatures,
@@ -1095,8 +1104,9 @@ void ETSChecker::CollectSuitableSignaturesForTypeInference(
     }
 
     for (auto *sig : signatures) {
-        if (paramIdx >= sig->Params().size() || !sig->Params().at(paramIdx)->TsType()->IsETSObjectType() ||
-            !sig->Params().at(paramIdx)->TsType()->AsETSObjectType()->IsGlobalETSObjectType()) {
+        auto paramType = sig->Params().at(paramIdx)->TsType()->MaybeBaseTypeOfGradualType();
+        if (paramIdx >= sig->Params().size() || !paramType->IsETSObjectType() ||
+            !paramType->AsETSObjectType()->IsGlobalETSObjectType()) {
             bestSignaturesForParameter.insert({paramIdx, sig});
         }
     }
@@ -1817,10 +1827,11 @@ Signature *ETSChecker::AdjustForTypeParameters(Signature *source, Signature *tar
     }
     auto *substitution = NewSubstitution();
     for (size_t ix = 0; ix < sourceTypeParams.size(); ix++) {
-        if (!targetTypeParams[ix]->IsETSTypeParameter()) {
+        if (!targetTypeParams[ix]->MaybeBaseTypeOfGradualType()->IsETSTypeParameter()) {
             continue;
         }
-        EmplaceSubstituted(substitution, targetTypeParams[ix]->AsETSTypeParameter(), sourceTypeParams[ix]);
+        EmplaceSubstituted(substitution, targetTypeParams[ix]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter(),
+                           sourceTypeParams[ix]);
     }
     return target->Substitute(Relation(), substitution);
 }
@@ -1877,8 +1888,8 @@ bool CheckTypeParameterConstraints(ArenaVector<Type *> typeParamList1, ArenaVect
             return false;
         }
         for (size_t i = 0; i < typeParamList1.size(); i++) {
-            auto c1 = typeParamList1[i]->AsETSTypeParameter()->GetConstraintType();
-            auto c2 = typeParamList2[i]->AsETSTypeParameter()->GetConstraintType();
+            auto c1 = typeParamList1[i]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter()->GetConstraintType();
+            auto c2 = typeParamList2[i]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter()->GetConstraintType();
             if (!relation->IsSupertypeOf(c1, c2)) {  // contravariance check
                 return false;
             }

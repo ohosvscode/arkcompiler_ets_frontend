@@ -1143,6 +1143,9 @@ static bool IsFunctionOrMethodCall(checker::ETSChecker *checker, ir::CallExpress
 
 static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpression *call)
 {
+    if (call->IsDynamicCall()) {
+        return call;
+    }
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker()->AsETSChecker();
     auto *varBinder = checker->VarBinder()->AsETSBinder();
@@ -1235,14 +1238,16 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
         // We are running this lowering only for ETS files
         // so it is correct to pass ETS extension here to isReference()
         if (id->IsReference(ScriptExtension::ETS) && id->TsType() != nullptr && id->TsType()->IsETSFunctionType() &&
-            !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var)) {
+            !id->Variable()->HasFlag(varbinder::VariableFlags::DYNAMIC) && !IsInCalleePosition(id) &&
+            !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var)) {
             return ConvertFunctionReference(ctx, id);
         }
     }
     if (node->IsMemberExpression()) {
         auto *mexpr = node->AsMemberExpression();
         if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
-            mexpr->TsType()->IsETSFunctionType() && mexpr->Object()->TsType()->IsETSObjectType()) {
+            !mexpr->TsType()->IsGradualType() && mexpr->TsType()->IsETSFunctionType() &&
+            mexpr->Object()->TsType()->IsETSObjectType()) {
             ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
             auto *var = mexpr->Object()->TsType()->AsETSObjectType()->GetProperty(
                 mexpr->Property()->AsIdentifier()->Name(),

@@ -267,7 +267,7 @@ bool LocalClassConstructionPhase::PerformForModule(public_lib::Context *ctx, par
     program->Ast()->IterateRecursivelyPostorder([&](ir::AstNode *ast) {
         if (ast->IsETSNewClassInstanceExpression()) {
             auto *newExpr = ast->AsETSNewClassInstanceExpression();
-            checker::Type *calleeType = newExpr->GetTypeRef()->Check(checker);
+            checker::Type *calleeType = newExpr->GetTypeRef()->Check(checker)->MaybeBaseTypeOfGradualType();
 
             ES2PANDA_ASSERT(calleeType->IsETSObjectType());
             auto *calleeObj = calleeType->AsETSObjectType();

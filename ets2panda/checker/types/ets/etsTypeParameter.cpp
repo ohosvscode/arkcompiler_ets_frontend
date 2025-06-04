@@ -95,7 +95,8 @@ void ETSTypeParameter::CheckVarianceRecursively([[maybe_unused]] TypeRelation *r
     }
     auto classTypeParameters = relation->GetChecker()->Context().ContainingClass()->TypeArguments();
     if (std::all_of(classTypeParameters.begin(), classTypeParameters.end(), [this](Type *param) {
-            return this->GetDeclNode()->Name()->Name() != param->AsETSTypeParameter()->Name();
+            return this->GetDeclNode()->Name()->Name() !=
+                   param->MaybeBaseTypeOfGradualType()->AsETSTypeParameter()->Name();
         })) {
         return;
     }
@@ -159,7 +160,7 @@ void ETSTypeParameter::ToDebugInfoType(std::stringstream &ss) const
 
 ETSTypeParameter *ETSTypeParameter::GetOriginal() const noexcept
 {
-    return GetDeclNode()->Name()->Variable()->TsType()->AsETSTypeParameter();
+    return GetDeclNode()->Name()->Variable()->TsType()->MaybeBaseTypeOfGradualType()->AsETSTypeParameter();
 }
 
 util::StringView const &ETSTypeParameter::Name() const noexcept

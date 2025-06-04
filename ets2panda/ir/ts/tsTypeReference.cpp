@@ -91,14 +91,21 @@ ir::Identifier *TSTypeReference::BaseName() const
     if (typeName_->IsIdentifier()) {
         return typeName_->AsIdentifier();
     }
+    if (typeName_->IsTSQualifiedName()) {
+        ir::TSQualifiedName *iter = typeName_->AsTSQualifiedName();
 
-    ir::TSQualifiedName *iter = typeName_->AsTSQualifiedName();
+        while (iter->Left()->IsTSQualifiedName()) {
+            iter = iter->Left()->AsTSQualifiedName();
+        }
+        return iter->Left()->AsIdentifier();
+    } else {
+        ir::MemberExpression *iter = typeName_->AsMemberExpression();
 
-    while (iter->Left()->IsTSQualifiedName()) {
-        iter = iter->Left()->AsTSQualifiedName();
+        while (iter->Property()->IsMemberExpression()) {
+            iter = iter->Property()->AsMemberExpression();
+        }
+        return iter->Property()->AsIdentifier();
     }
-
-    return iter->Left()->AsIdentifier();
 }
 
 checker::Type *TSTypeReference::Check([[maybe_unused]] checker::TSChecker *checker)

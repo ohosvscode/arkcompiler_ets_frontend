@@ -235,7 +235,6 @@ varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(ut
     for (auto &s : signatureSet) {
         funcType->AddCallSignature(s.second);
     }
-
     res->SetTsType(funcType);
     funcType->SetVariable(res);
 
@@ -1088,7 +1087,9 @@ static Substitution *ComputeEffectiveSubstitution(TypeRelation *const relation,
     auto *effectiveSubstitution = checker->NewSubstitution();
 
     for (size_t ix = 0; ix < baseTypeParams.size(); ix++) {
-        checker->EmplaceSubstituted(effectiveSubstitution, baseTypeParams[ix]->AsETSTypeParameter(), newTypeArgs[ix]);
+        checker->EmplaceSubstituted(effectiveSubstitution,
+                                    baseTypeParams[ix]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter(),
+                                    newTypeArgs[ix]);
     }
 
     return effectiveSubstitution;
@@ -1285,7 +1286,8 @@ ETSObjectType *ETSObjectType::SubstituteArguments(TypeRelation *relation, ArenaV
     ES2PANDA_ASSERT(typeArguments_.size() == arguments.size());
 
     for (size_t ix = 0; ix < typeArguments_.size(); ix++) {
-        substitution->emplace(typeArguments_[ix]->AsETSTypeParameter(), checker->MaybeBoxType(arguments[ix]));
+        substitution->emplace(typeArguments_[ix]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter(),
+                              checker->MaybeBoxType(arguments[ix]->MaybeBaseTypeOfGradualType()));
     }
 
     return Substitute(relation, substitution);
