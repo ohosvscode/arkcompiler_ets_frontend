@@ -108,6 +108,16 @@ void GradualType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise)
     ss << ">";
 }
 
+Type *GradualType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)
+{
+    return baseType_->Instantiate(allocator, relation, globalTypes);
+}
+
+Type *GradualType::Substitute(TypeRelation *relation, const Substitution *substitution)
+{
+    return baseType_->Substitute(relation, substitution);
+}
+
 void GradualType::ToAssemblerType(std::stringstream &ss) const
 {
     baseType_->ToAssemblerType(ss);

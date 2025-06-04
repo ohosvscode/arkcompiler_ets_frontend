@@ -1147,6 +1147,8 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
         return {leftType, leftType};
     }
 
+    leftType = leftType->GetUnderlyingType();
+    rightType = rightType->GetUnderlyingType();
     CheckNeedToGenerateGetValueForBinaryExpression(expr);
 
     const bool isLogicalExtendedOperator = (operationType == lexer::TokenType::PUNCTUATOR_LOGICAL_AND) ||

@@ -25,6 +25,8 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/statements/blockStatement.h"
+#include "types/type.h"
+#include "utils/arena_containers.h"
 #include "varbinder/ETSBinder.h"
 #include "parser/program/program.h"
 #include "checker/ets/aliveAnalyzer.h"
@@ -299,6 +301,12 @@ void ETSChecker::InitializeBuiltins(varbinder::ETSBinder *varbinder)
 
 void ETSChecker::InitialGradualTypes()
 {
+    ArenaUnorderedMap<Type *, checker::GradualType *> etsMap {ProgramAllocator()->Adapter()};
+    gradualTypes_.insert({Language(Language::Id::ETS), etsMap});
+    ArenaUnorderedMap<Type *, checker::GradualType *> jsMap {ProgramAllocator()->Adapter()};
+    gradualTypes_.insert({Language(Language::Id::JS), jsMap});
+    ArenaUnorderedMap<Type *, checker::GradualType *> tsMap {ProgramAllocator()->Adapter()};
+    gradualTypes_.insert({Language(Language::Id::TS), tsMap});
     GetOrCreateGradualType(GlobalETSBooleanBuiltinType());
     GetOrCreateGradualType(GlobalByteBuiltinType());
     GetOrCreateGradualType(GlobalShortBuiltinType());
@@ -474,7 +482,7 @@ bool ETSChecker::IsClassStaticMethod(checker::ETSObjectType *objType, checker::S
     // Bugs: these types do not appear as a valid TypeKind, as the TypeKind has more then one bit set
     [[maybe_unused]] static constexpr auto NOT_A_TYPE_KIND = TypeFlag::ETS_DYNAMIC_FLAG;
 
-    auto res = static_cast<checker::TypeFlag>(type->TypeFlags() & ~(TO_CLEAR));
+    auto res = static_cast<checker::TypeFlag>(type->GetUnderlyingType()->TypeFlags() & ~(TO_CLEAR));
     ES2PANDA_ASSERT_POS(res == TypeFlag::NONE || helpers::math::IsPowerOfTwo(res & ~(NOT_A_TYPE_KIND)),
                         ark::es2panda::GetPositionForDiagnostic());
     return res;

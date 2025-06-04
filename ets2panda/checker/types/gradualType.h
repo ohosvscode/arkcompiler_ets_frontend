@@ -42,6 +42,8 @@ public:
     void ToAssemblerType(std::stringstream &ss) const override;
     void ToDebugInfoType(std::stringstream &ss) const override;
     void ToAssemblerTypeWithRank(std::stringstream &ss) const override;
+    Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
+    Type *Substitute(TypeRelation *relation, const Substitution *substitution) override;
 
     Type *BaseType()
     {
@@ -53,11 +55,13 @@ public:
         return baseType_;
     }
 
-    Type *GetUnderlyingType() const override
+    Type *GetUnderlyingType() override
     {
-        if (baseType_->IsETSObjectType()) {
-            return baseType_->GetUnderlyingType();
-        }
+        return baseType_->GetUnderlyingType();
+    }
+
+    const Type *GetUnderlyingType() const override
+    {
         return baseType_->GetUnderlyingType();
     }
 

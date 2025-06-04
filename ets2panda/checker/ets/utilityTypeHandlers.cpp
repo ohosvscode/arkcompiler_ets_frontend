@@ -134,7 +134,7 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
-                                  typeToBePartial->Variable()->Declaration()->Node());
+                                  typeToBePartial->AsETSObjectType()->Variable()->Declaration()->Node());
 }
 
 Type *ETSChecker::CreatePartialTypeParameter(ETSTypeParameter *typeToBePartial)

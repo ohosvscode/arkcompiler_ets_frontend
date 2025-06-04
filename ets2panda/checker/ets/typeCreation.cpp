@@ -151,28 +151,10 @@ ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isCachePoll
     return arrayType;
 }
 
-GradualType *ETSChecker::GetGlobalGradualType(Type *baseType) const
+static Language GetProgramLanguage(parser::Program *program)
 {
-    auto res = gradualTypes_.find(baseType);
-    if (res != gradualTypes_.end()) {
-        return res->second;
-    }
-    return gradualTypes_.find(GlobalTypeError())->second;
-}
-
-GradualType *ETSChecker::GetOrCreateGradualType(Type *baseType, bool recursive)
-{
-    if (!recursive && baseType->IsGradualType()) {
-        return baseType->AsGradualType();
-    }
-
-    auto res = gradualTypes_.find(baseType);
-    if (res != gradualTypes_.end()) {
-        return res->second;
-    }
-
     Language lang = es2panda::Language(Language::Id::ETS);
-    switch (Program()->Extension()) {
+    switch (program->Extension()) {
         case util::gen::extension::Enum::ETS:
             lang = es2panda::Language(Language::Id::ETS);
             break;
@@ -188,13 +170,40 @@ GradualType *ETSChecker::GetOrCreateGradualType(Type *baseType, bool recursive)
         default:
             UNREACHABLE();
     }
+    return lang;
+}
+
+GradualType *ETSChecker::GetGlobalGradualType(Type *baseType) const
+{
+    auto lang = GetProgramLanguage(Program());
+    auto gradualMap = gradualTypes_.find(lang)->second;
+    auto res = gradualMap.find(baseType);
+    if (res != gradualMap.end()) {
+        return res->second;
+    }
+    return gradualMap.find(GlobalTypeError())->second;
+}
+
+GradualType *ETSChecker::GetOrCreateGradualType(Type *baseType, bool recursive)
+{
+    if (!recursive && baseType->IsGradualType()) {
+        return baseType->AsGradualType();
+    }
+
+    auto lang = GetProgramLanguage(Program());
+    auto gradualMap = gradualTypes_.find(lang)->second;
+
+    auto res = gradualMap.find(baseType);
+    if (res != gradualMap.end()) {
+        return res->second;
+    }
 
     auto *gradualType = ProgramAllocator()->New<GradualType>(baseType, lang);
 
     std::stringstream ss;
     gradualType->ToAssemblerTypeWithRank(ss);
 
-    gradualTypes_.insert({baseType, gradualType});
+    gradualMap.insert({baseType, gradualType});
     return gradualType;
 }
 

@@ -59,7 +59,7 @@ bool TypeRelation::IsIdenticalTo(Type *source, Type *target)
         return Result(false);
     }
 
-    if (source == target) {
+    if (source->GetUnderlyingType() == target->GetUnderlyingType()) {
         return Result(true);
     }
 
@@ -117,7 +117,7 @@ bool TypeRelation::IsIdenticalTo(IndexInfo *source, IndexInfo *target)
 // NOTE: applyNarrowing -> flag
 bool TypeRelation::IsAssignableTo(Type *source, Type *target)
 {
-    if (source == target) {
+    if (source->GetUnderlyingType() == target->GetUnderlyingType()) {
         return Result(true);
     }
 
@@ -236,7 +236,7 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
 
 bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
 {
-    if (super == sub) {
+    if (super->GetUnderlyingType() == sub->GetUnderlyingType()) {
         return Result(true);
     }
 

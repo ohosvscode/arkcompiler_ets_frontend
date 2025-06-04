@@ -1101,7 +1101,7 @@ private:
                                      std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
 
     ArrayMap arrayTypes_;
-    ArenaUnorderedMap<Type *, GradualType *> gradualTypes_;
+    ArenaUnorderedMap<es2panda::Language, ArenaUnorderedMap<Type *, GradualType *>> gradualTypes_;
     ArenaVector<ConstraintCheckRecord> pendingConstraintCheckRecords_;
     ObjectInstantiationMap objectInstantiationMap_;
     FunctionSignatureMap invokeToArrowSignatures_;

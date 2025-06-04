@@ -63,9 +63,14 @@ public:
     virtual ~Type() = default;
     static std::mutex idLock_;
 
-    virtual Type *GetUnderlyingType() const
+    virtual const Type *GetUnderlyingType() const
     {
         return const_cast<Type *>(this);
+    }
+
+    virtual Type *GetUnderlyingType()
+    {
+        return this;
     }
 
     bool IsGradualType() const noexcept
@@ -219,22 +224,22 @@ public:
 
     TypeFlag TypeFlags() const
     {
-        return typeFlags_;
+        return GetUnderlyingType()->typeFlags_;
     }
 
     bool HasTypeFlag(TypeFlag typeFlag) const
     {
-        return (typeFlags_ & typeFlag) != 0;
+        return (GetUnderlyingType()->typeFlags_ & typeFlag) != 0;
     }
 
     void AddTypeFlag(TypeFlag typeFlag)
     {
-        typeFlags_ |= typeFlag;
+        GetUnderlyingType()->typeFlags_ |= typeFlag;
     }
 
     void RemoveTypeFlag(TypeFlag typeFlag)
     {
-        typeFlags_ &= ~typeFlag;
+        GetUnderlyingType()->typeFlags_ &= ~typeFlag;
     }
 
     uint64_t Id() const
@@ -244,16 +249,25 @@ public:
 
     void SetVariable(varbinder::Variable *variable)
     {
+        if (IsGradualType()) {
+            GetUnderlyingType()->SetVariable(variable);
+        }
         variable_ = variable;
     }
 
     varbinder::Variable *Variable()
     {
+        if (IsGradualType()) {
+            GetUnderlyingType()->Variable();
+        }
         return variable_;
     }
 
     const varbinder::Variable *Variable() const
     {
+        if (IsGradualType()) {
+            GetUnderlyingType()->Variable();
+        }
         return variable_;
     }
 
