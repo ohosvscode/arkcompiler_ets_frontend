@@ -174,8 +174,9 @@ static std::pair<VReg, VReg> LoadDynamicName(compiler::ETSGen *etsg, const ir::A
     return {qnameStart, qnameLen};
 }
 
-static void CreateDynamicObject(const ir::AstNode *node, compiler::ETSGen *etsg, const ir::Expression *typeRef,
-                                checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
+[[maybe_unused]] static void CreateDynamicObject(const ir::AstNode *node, compiler::ETSGen *etsg,
+                                                 const ir::Expression *typeRef, checker::Signature *signature,
+                                                 const ArenaVector<ir::Expression *> &arguments)
 {
     auto objReg = etsg->AllocReg();
 
@@ -289,14 +290,14 @@ static void GetSizeInForOf(compiler::ETSGen *etsg, checker::Type const *const ex
 void ETSCompiler::Compile(const ir::ETSNewClassInstanceExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
-    if (expr->TsType()->IsETSDynamicType()) {
-        compiler::RegScope rs(etsg);
-        auto *name = expr->GetTypeRef();
-        CreateDynamicObject(expr, etsg, name, expr->signature_, expr->GetArguments());
-    } else {
-        ConvertRestArguments(const_cast<checker::ETSChecker *>(etsg->Checker()->AsETSChecker()), expr);
-        etsg->InitObject(expr, expr->signature_, expr->GetArguments());
-    }
+    // if (expr->TsType()->IsETSDynamicType()) {
+    //     compiler::RegScope rs(etsg);
+    //     auto *name = expr->GetTypeRef();
+    //     CreateDynamicObject(expr, etsg, name, expr->signature_, expr->GetArguments());
+    // } else {
+    ConvertRestArguments(const_cast<checker::ETSChecker *>(etsg->Checker()->AsETSChecker()), expr);
+    etsg->InitObject(expr, expr->signature_, expr->GetArguments());
+    // }
 
     etsg->SetAccumulatorType(expr->TsType());
 }
@@ -534,15 +535,15 @@ static void CompileInstanceof(compiler::ETSGen *etsg, const ir::BinaryExpression
     expr->Left()->Compile(etsg);
     etsg->ApplyConversionAndStoreAccumulator(expr->Left(), lhs, expr->OperationType());
 
-    if (expr->Left()->TsType()->IsETSDynamicType() || expr->Right()->TsType()->IsETSDynamicType()) {
-        auto rhs = etsg->AllocReg();
-        expr->Right()->Compile(etsg);
-        etsg->StoreAccumulator(expr, rhs);
-        etsg->IsInstanceDynamic(expr, lhs, rhs);
-    } else {
-        auto target = expr->Right()->TsType();
-        etsg->IsInstance(expr, lhs, target);
-    }
+    // if (expr->Left()->TsType()->IsETSDynamicType() || expr->Right()->TsType()->IsETSDynamicType()) {
+    //     auto rhs = etsg->AllocReg();
+    //     expr->Right()->Compile(etsg);
+    //     etsg->StoreAccumulator(expr, rhs);
+    //     etsg->IsInstanceDynamic(expr, lhs, rhs);
+    // } else {
+    auto target = expr->Right()->TsType();
+    etsg->IsInstance(expr, lhs, target);
+    // }
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 
@@ -876,8 +877,8 @@ void ETSCompiler::Compile(const ir::Identifier *expr) const
     etsg->SetAccumulatorType(smartType);
 }
 
-static void LoadETSDynamicTypeFromMemberExpr(compiler::ETSGen *etsg, const ir::MemberExpression *expr,
-                                             compiler::VReg objReg)
+[[maybe_unused]] static void LoadETSDynamicTypeFromMemberExpr(compiler::ETSGen *etsg, const ir::MemberExpression *expr,
+                                                              compiler::VReg objReg)
 {
     if (etsg->Checker()->AsETSChecker()->Relation()->IsSupertypeOf(etsg->Checker()->GlobalBuiltinETSStringType(),
                                                                    expr->Property()->TsType())) {
@@ -922,8 +923,6 @@ bool ETSCompiler::CompileComputed(compiler::ETSGen *etsg, const ir::MemberExpres
         auto indexValue = *expr->GetTupleIndexValue();
         auto *tupleElementType = objectType->AsETSTupleType()->GetTypeAtIndex(indexValue);
         etsg->LoadTupleElement(expr, objReg, tupleElementType, indexValue);
-    } else if (objectType->IsETSDynamicType()) {
-        LoadETSDynamicTypeFromMemberExpr(etsg, expr, objReg);
     } else if (objectType->IsETSAnyType()) {
         LoadETSAnyTypeFromMemberExpr(etsg, expr, objReg);
     } else {
@@ -996,8 +995,8 @@ void ETSCompiler::Compile(const ir::MemberExpression *expr) const
         } else {
             etsg->CallVirtual(expr, variableType->AsETSFunctionType()->FindGetter(), objReg);
         }
-    } else if (objectType->IsETSDynamicType()) {
-        etsg->LoadPropertyDynamic(expr, expr->TsType(), objReg, propName);
+        // } else if (objectType->IsETSDynamicType()) {
+        //     etsg->LoadPropertyDynamic(expr, expr->TsType(), objReg, propName);
     } else if (objectType->IsETSUnionType()) {
         etsg->LoadPropertyByName(expr, objReg, checker::ETSChecker::FormNamedAccessMetadata(expr->PropVar()));
     } else {
@@ -1059,7 +1058,7 @@ void ETSCompiler::Compile(const ir::ObjectExpression *expr) const
     compiler::VReg objReg = etsg->AllocReg();
 
     // NOTE: object expressions of dynamic type are not handled in objectLiteralLowering phase
-    ES2PANDA_ASSERT(expr->TsType()->IsETSDynamicType());
+    // ES2PANDA_ASSERT(expr->TsType()->IsETSDynamicType());
 
     auto *signatureInfo = etsg->Allocator()->New<checker::SignatureInfo>(etsg->Allocator());
     auto *createObjSig = etsg->Allocator()->New<checker::Signature>(signatureInfo, nullptr, nullptr);
@@ -1088,11 +1087,11 @@ void ETSCompiler::Compile(const ir::ObjectExpression *expr) const
 
         value->Compile(etsg);
         etsg->ApplyConversion(value, key->TsType());
-        if (expr->TsType()->IsETSDynamicType()) {
-            etsg->StorePropertyDynamic(expr, value->TsType(), objReg, pname);
-        } else {
-            etsg->StoreProperty(expr, key->TsType(), objReg, pname);
-        }
+        // if (expr->TsType()->IsETSDynamicType()) {
+        //     etsg->StorePropertyDynamic(expr, value->TsType(), objReg, pname);
+        // } else {
+        etsg->StoreProperty(expr, key->TsType(), objReg, pname);
+        // }
     }
 
     etsg->LoadAccumulator(expr, objReg);

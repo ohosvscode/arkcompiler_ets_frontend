@@ -1377,9 +1377,9 @@ void ETSChecker::CheckBoxedSourceTypeAssignable(TypeRelation *relation, Type *so
     }
     ES2PANDA_ASSERT(target != nullptr);
     // Do not box primitive in case of cast to dynamic types
-    if (target->IsETSDynamicType()) {
-        return;
-    }
+    // if (target->IsETSDynamicType()) {
+    //     return;
+    // }
     relation->IsAssignableTo(boxedSourceType, target);
     if (relation->IsTrue()) {
         MaybeAddBoxingFlagInRelation(relation, boxedSourceType);

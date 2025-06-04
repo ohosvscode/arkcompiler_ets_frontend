@@ -184,7 +184,7 @@ ETSLReference::ETSLReference(CodeGen *cg, const ir::AstNode *node, ReferenceKind
     const auto *memberExpr = Node()->AsMemberExpression();
     staticObjRef_ = memberExpr->Object()->TsType();
     if (!memberExpr->IsComputed() && memberExpr->PropVar() != nullptr &&
-        etsg_->Checker()->IsVariableStatic(memberExpr->PropVar()) && !staticObjRef_->IsETSDynamicType()) {
+        etsg_->Checker()->IsVariableStatic(memberExpr->PropVar())) {
         return;
     }
 
@@ -282,10 +282,10 @@ void ETSLReference::SetValueComputed(const ir::MemberExpression *memberExpr) con
 {
     const auto *const objectType = memberExpr->Object()->TsType();
 
-    if (objectType->IsETSDynamicType()) {
-        etsg_->StoreElementDynamic(Node(), baseReg_, propReg_);
-        return;
-    }
+    // if (objectType->IsETSDynamicType()) {
+    //     etsg_->StoreElementDynamic(Node(), baseReg_, propReg_);
+    //     return;
+    // }
 
     if (objectType->IsETSAnyType()) {
         if (memberExpr->Property()->TsType()->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC)) {
@@ -362,19 +362,28 @@ void ETSLReference::SetValue() const
     if (memberExpr->PropVar()->HasFlag(varbinder::VariableFlags::STATIC)) {
         const util::StringView fullName = etsg_->FormClassPropReference(staticObjRef_->AsETSObjectType(), propName);
 
-        if (staticObjRef_->IsETSDynamicType()) {
-            etsg_->StorePropertyDynamic(Node(), memberExprTsType, baseReg_, propName);
-        } else {
-            etsg_->StoreStaticProperty(Node(), memberExprTsType, fullName);
-        }
+        // if (staticObjRef_->IsETSDynamicType()) {
+        //     etsg_->StorePropertyDynamic(Node(), memberExprTsType, baseReg_, propName);
+        // } else {
+        etsg_->StoreStaticProperty(Node(), memberExprTsType, fullName);
+        // }
 
         return;
     }
 
+<<<<<<< HEAD
     if (objectType->IsETSDynamicType()) {
         etsg_->StorePropertyDynamic(Node(), memberExprTsType, baseReg_, propName);
         return;
     }
+=======
+    auto const *objectType = memberExpr->Object()->TsType();
+
+    // if (objectType->IsETSDynamicType()) {
+    //     etsg_->StorePropertyDynamic(Node(), memberExprTsType, baseReg_, propName);
+    //     return;
+    // }
+>>>>>>> d1fb6d7b1 (Adjust gradula type3)
 
     if (objectType->IsETSUnionType()) {
         etsg_->StorePropertyByName(Node(), baseReg_,

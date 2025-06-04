@@ -348,7 +348,9 @@ bool ETSChecker::EnhanceSubstitutionForResizableArray(const ArenaVector<Type *> 
     auto *const elementType =
         argumentType->IsETSResizableArrayType() ? argumentType->AsETSResizableArrayType()->ElementType() : argumentType;
 
-    return EnhanceSubstitutionForType(typeParams, paramType->GetUnderlyingType()->AsETSResizableArrayType()->ElementType(), elementType, substitution);
+    return EnhanceSubstitutionForType(typeParams,
+                                      paramType->GetUnderlyingType()->AsETSResizableArrayType()->ElementType(),
+                                      elementType, substitution);
 }
 
 Signature *ETSChecker::ValidateParameterlessConstructor(Signature *signature, const lexer::SourcePosition &pos,
@@ -1581,12 +1583,12 @@ checker::ETSFunctionType *ETSChecker::BuildMethodType(ir::ScriptFunction *func)
     ES2PANDA_ASSERT(!func->IsArrow());
     auto *nameVar = func->Id()->Variable();
     ETSFunctionType *funcType;
-    if (func->IsDynamic()) {
-        funcType = CreateETSDynamicMethodType(nameVar->Name(), {{func->Signature()}, ProgramAllocator()->Adapter()},
-                                              func->Language());
-    } else {
-        funcType = CreateETSMethodType(nameVar->Name(), {{func->Signature()}, ProgramAllocator()->Adapter()});
-    }
+    // if (func->IsDynamic()) {
+    //     funcType = CreateETSDynamicMethodType(nameVar->Name(), {{func->Signature()}, ProgramAllocator()->Adapter()},
+    //                                           func->Language());
+    // } else {
+    funcType = CreateETSMethodType(nameVar->Name(), {{func->Signature()}, ProgramAllocator()->Adapter()});
+    // }
     funcType->SetVariable(nameVar);
     return funcType;
 }

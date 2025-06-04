@@ -542,9 +542,9 @@ bool ETSObjectType::AssignmentSource(TypeRelation *const relation, [[maybe_unuse
 
 bool ETSObjectType::IsBoxedPrimitive() const
 {
-    if (this->IsETSDynamicType()) {
-        return false;
-    }
+    // if (this->IsETSDynamicType()) {
+    //     return false;
+    // }
 
     return this->IsETSUnboxableObject();
 }

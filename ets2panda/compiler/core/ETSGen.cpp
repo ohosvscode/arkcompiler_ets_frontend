@@ -292,15 +292,15 @@ void ETSGen::LoadDynamicNamespaceVariable(const ir::AstNode *node, varbinder::Va
 
 void ETSGen::LoadVar(const ir::Identifier *node, varbinder::Variable const *const var)
 {
-    if (VarBinder()->IsDynamicModuleVariable(var)) {
-        LoadDynamicModuleVariable(node, var);
-        return;
-    }
-
-    if (VarBinder()->IsDynamicNamespaceVariable(var)) {
-        LoadDynamicNamespaceVariable(node, var);
-        return;
-    }
+    // if (VarBinder()->IsDynamicModuleVariable(var)) {
+    //     LoadDynamicModuleVariable(node, var);
+    //     return;
+    // }
+    //
+    // if (VarBinder()->IsDynamicNamespaceVariable(var)) {
+    //     LoadDynamicNamespaceVariable(node, var);
+    //     return;
+    // }
 
     auto *local = var->AsLocalVariable();
 

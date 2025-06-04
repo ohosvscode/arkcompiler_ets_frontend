@@ -628,14 +628,14 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorStrictEqual(ir::Expres
     }
 
     tsType = GlobalETSBooleanType();
-    if (rightType->IsETSDynamicType() && leftType->IsETSDynamicType()) {
-        return {tsType, GlobalBuiltinJSValueType()};
-    }
+    // if (rightType->IsETSDynamicType() && leftType->IsETSDynamicType()) {
+    //     return {tsType, GlobalBuiltinJSValueType()};
+    // }
 
     return {tsType, GlobalETSObjectType()};
 }
 
-static Type *CheckOperatorEqualDynamic(ETSChecker *checker, BinaryArithmOperands const &ops)
+[[maybe_unused]] static Type *CheckOperatorEqualDynamic(ETSChecker *checker, BinaryArithmOperands const &ops)
 {
     auto left = ops.expr->Left();
     auto right = ops.expr->Right();
@@ -704,9 +704,9 @@ static Type *CheckBinaryOperatorEqual(ETSChecker *checker, BinaryArithmOperands 
         return checker->GlobalTypeError();
     }
 
-    if (typeL->IsETSDynamicType() || typeR->IsETSDynamicType()) {
-        return CheckOperatorEqualDynamic(checker, ops);
-    }
+    // if (typeL->IsETSDynamicType() || typeR->IsETSDynamicType()) {
+    //     return CheckOperatorEqualDynamic(checker, ops);
+    // }
 
     if (reducedL->IsETSBooleanType() && reducedR->IsETSBooleanType()) {
         if (reducedL->IsConstantType() && reducedR->IsConstantType()) {
@@ -800,12 +800,13 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::Sour
         return {GlobalETSBooleanType(), leftType};
     }
 
-    if (rightType->IsETSDynamicType() && !rightType->AsETSDynamicType()->HasDecl()) {
-        LogError(diagnostic::INSTANCEOF_NOT_TYPE, {}, pos);
-        return {GlobalETSBooleanType(), leftType};
-    }
+    // if (rightType->IsETSDynamicType() && !rightType->AsETSDynamicType()->HasDecl()) {
+    //     LogError(diagnostic::INSTANCEOF_NOT_TYPE, {}, pos);
+    //     return {GlobalETSBooleanType(), leftType};
+    // }
 
-    checker::Type *opType = rightType->IsETSDynamicType() ? GlobalBuiltinJSValueType() : GlobalETSObjectType();
+    checker::Type *opType = GlobalETSObjectType();
+    // checker::Type *opType = rightType->IsETSDynamicType() ? GlobalBuiltinJSValueType() : GlobalETSObjectType();
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ComputeApparentType(rightType);
     RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);

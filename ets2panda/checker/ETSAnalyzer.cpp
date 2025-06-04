@@ -2277,9 +2277,9 @@ checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
         return expr->TsType();
     }
 
-    if (expr->PreferredType()->IsETSDynamicType() && !expr->PreferredType()->AsETSDynamicType()->HasDecl()) {
-        return CheckDynamic(expr);
-    }
+    // if (expr->PreferredType()->IsETSDynamicType() && !expr->PreferredType()->AsETSDynamicType()->HasDecl()) {
+    //     return CheckDynamic(expr);
+    // }
 
     checker::ETSObjectType *objType = ResolveObjectTypeFromPreferredType(checker, expr);
 
@@ -3509,12 +3509,12 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
         checker->Relation(), diagnostic::INVALID_CAST, {sourceType, targetType},
         checker::CastingContext::ConstructorData {expr->Expr(), sourceType, targetType, expr->Expr()->Start()});
 
-    if (sourceType->IsETSDynamicType() && targetType->IsLambdaObject()) {
-        // NOTE: itrubachev. change targetType to created lambdaobject type.
-        // Now targetType is not changed, only construct signature is added to it
-        checker->BuildLambdaObjectClass(targetType->AsETSObjectType(),
-                                        expr->TypeAnnotation()->AsETSFunctionType()->ReturnType());
-    }
+    // if (sourceType->IsETSDynamicType() && targetType->IsLambdaObject()) {
+    //     // NOTE: itrubachev. change targetType to created lambdaobject type.
+    //     // Now targetType is not changed, only construct signature is added to it
+    //     checker->BuildLambdaObjectClass(targetType->AsETSObjectType(),
+    //                                     expr->TypeAnnotation()->AsETSFunctionType()->ReturnType());
+    // }
     expr->isUncheckedCast_ = ctx.UncheckedCast();
 
     // Make sure the array type symbol gets created for the assembler to be able to emit checkcast.

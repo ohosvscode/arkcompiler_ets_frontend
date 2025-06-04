@@ -483,12 +483,12 @@ static void CastTupleElementFromClassMemberType(checker::ETSChecker *checker,
 
 checker::Type *MemberExpression::CheckComputed(checker::ETSChecker *checker, checker::Type *baseType)
 {
-    if (baseType->IsETSDynamicType()) {
-        if (!property_->Check(checker)->IsETSStringType()) {
-            checker->ValidateArrayIndex(property_);
-        }
-        return checker->GlobalBuiltinDynamicType(baseType->AsETSDynamicType()->Language());
-    }
+    // if (baseType->IsETSDynamicType()) {
+    //     if (!property_->Check(checker)->IsETSStringType()) {
+    //         checker->ValidateArrayIndex(property_);
+    //     }
+    //     return checker->GlobalBuiltinDynamicType(baseType->AsETSDynamicType()->Language());
+    // }
 
     if (baseType->IsETSAnyType()) {
         property_->Check(checker);
