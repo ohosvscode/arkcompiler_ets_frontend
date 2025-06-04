@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -48,6 +48,9 @@ if(PANDA_WITH_ETS)
       "    \"paths\": {\n"
       "      \"std\": [\"${STATIC_CORE}${DELIM}plugins${DELIM}ets${DELIM}stdlib${DELIM}std\"],\n"
       "      \"escompat\": [\"${STATIC_CORE}${DELIM}plugins${DELIM}ets${DELIM}stdlib${DELIM}escompat\"],\n"
+      "      \"api\": [\"${STATIC_CORE}${DELIM}plugins${DELIM}ets${DELIM}sdk${DELIM}api\"],\n"
+      "      \"util\": [\"${STATIC_CORE}${DELIM}plugins${DELIM}ets${DELIM}sdk${DELIM}util\"],\n"
+      "      \"arkts\": [\"${STATIC_CORE}${DELIM}plugins${DELIM}ets${DELIM}sdk${DELIM}arkts\"],\n"
       "      \"import_tests\": [\"${CMAKE_CURRENT_SOURCE_DIR}/test/parser/ets/import_tests\"],\n"
       "      \"dynamic_import_tests\": [\"${CMAKE_CURRENT_SOURCE_DIR}/test/parser/ets/dynamic_import_tests\"]\n"
       "    },\n"
@@ -61,6 +64,7 @@ if(PANDA_WITH_ETS)
   MESSAGE("Generated default arktsconfig to ${GENERATED_DIR}/arktsconfig.json")
   file(COPY "${GENERATED_DIR}/arktsconfig.json" DESTINATION "${DEFAULT_ARKTSCONFIG}/")
   file(COPY "${GENERATED_DIR}/arktsconfig.json" DESTINATION "${CMAKE_BINARY_DIR}/bin")
+  file(COPY "${GENERATED_DIR}/arktsconfig.json" DESTINATION "${CMAKE_BINARY_DIR}/bin-gtests")
 endif()
 
 # add check for PANDA_PRODUCT_BUILD after normal version tracking will be implemented
@@ -100,11 +104,47 @@ panda_isa_gen(
 )
 
 panda_gen(
-    DATA ${CMAKE_CURRENT_SOURCE_DIR}/lexer/scripts/keywords.yaml
-    TARGET_NAME es2panda_keywords
-    TEMPLATES keywords.h.erb
+    DATA ${CMAKE_CURRENT_SOURCE_DIR}/util/options.yaml
+    TARGET_NAME es2panda_options_gen
+    TEMPLATES options.h.erb
+    SOURCE ${PANDA_ROOT}/templates/options
+    DESTINATION ${GENERATED_DIR}
+    API ${PANDA_ROOT}/templates/common.rb
+)
+
+set(DIAGNOSTIC_DIR
+   ${CMAKE_CURRENT_SOURCE_DIR}/util/diagnostic/
+)
+
+panda_gen(
+    DATA
+        ${DIAGNOSTIC_DIR}/syntax.yaml
+        ${DIAGNOSTIC_DIR}/semantic.yaml
+        ${DIAGNOSTIC_DIR}/warning.yaml
+        ${DIAGNOSTIC_DIR}/fatal.yaml
+    TARGET_NAME es2panda_diagnostic_gen
+    TEMPLATES diagnostic.h.erb
+    SOURCE ${DIAGNOSTIC_DIR}
+    DESTINATION ${GENERATED_DIR}
     API
-       ${CMAKE_CURRENT_SOURCE_DIR}/lexer/scripts/keywords.rb
+        ${DIAGNOSTIC_DIR}/diagnostic.rb
+        ${DIAGNOSTIC_DIR}/diagnostic.rb
+        ${DIAGNOSTIC_DIR}/diagnostic.rb
+        ${DIAGNOSTIC_DIR}/diagnostic.rb
+)
+
+panda_gen(
+    TARGET_NAME es2panda_keywords
+    TEMPLATES
+        keywords.h.erb
+        token.inl.erb
+        tokenType.h.erb
+    DATA
+        ${CMAKE_CURRENT_SOURCE_DIR}/lexer/scripts/keywords.yaml
+        ${CMAKE_CURRENT_SOURCE_DIR}/lexer/scripts/tokens.yaml
+    API
+        ${CMAKE_CURRENT_SOURCE_DIR}/lexer/scripts/keywords.rb
+        ${CMAKE_CURRENT_SOURCE_DIR}/lexer/scripts/tokens.rb
     SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/lexer/templates
     DESTINATION ${GENERATED_DIR}
 )
@@ -124,9 +164,9 @@ set(ES2PANDA_LIB_SRC
   ast_verifier/arithmeticOperationValid.cpp
   ast_verifier/checkAbstractMethod.cpp
   ast_verifier/checkConstProperties.cpp
-  ast_verifier/checkContext.cpp
   ast_verifier/checkInfiniteLoop.cpp
   ast_verifier/checkScopeDeclaration.cpp
+  ast_verifier/checkStructDeclaration.cpp
   ast_verifier/everyChildHasValidParent.cpp
   ast_verifier/everyChildInParentRange.cpp
   ast_verifier/getterSetterValidation.cpp
@@ -206,9 +246,12 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/topLevelStmts/globalDeclTransformer.cpp
   compiler/lowering/ets/topLevelStmts/topLevelStmts.cpp
   compiler/lowering/ets/expressionLambdaLowering.cpp
+  compiler/lowering/ets/extensionAccessorLowering.cpp
   compiler/lowering/ets/genericBridgesLowering.cpp
+  compiler/lowering/ets/boxedTypeLowering.cpp
   compiler/lowering/ets/boxingForLocals.cpp
   compiler/lowering/ets/capturedVariables.cpp
+  compiler/lowering/ets/constantExpressionLowering.cpp
   compiler/lowering/ets/lambdaLowering.cpp
   compiler/lowering/ets/spreadLowering.cpp
   compiler/lowering/ets/localClassLowering.cpp
@@ -227,10 +270,10 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/packageImplicitImport.cpp
   compiler/lowering/ets/partialExportClassGen.cpp
   compiler/lowering/ets/promiseVoid.cpp
-  compiler/lowering/ets/structLowering.cpp
   compiler/lowering/ets/defaultParameterLowering.cpp
   compiler/lowering/ets/objectLiteralLowering.cpp
   compiler/lowering/ets/interfaceObjectLiteralLowering.cpp
+  compiler/lowering/ets/implicitThisLowering.cpp
   compiler/lowering/ets/stringComparison.cpp
   compiler/lowering/ets/stringConstantsLowering.cpp
   compiler/lowering/ets/stringConstructorLowering.cpp
@@ -242,6 +285,7 @@ set(ES2PANDA_LIB_SRC
   ir/irnode.cpp
   ir/typeNode.cpp
   ir/opaqueTypeNode.cpp
+  ir/brokenTypeNode.cpp
   ir/base/catchClause.cpp
   ir/base/classElement.cpp
   ir/base/classDefinition.cpp
@@ -250,7 +294,6 @@ set(ES2PANDA_LIB_SRC
   ir/base/decorator.cpp
   ir/base/metaProperty.cpp
   ir/base/methodDefinition.cpp
-  ir/base/namespaceDefinition.cpp
   ir/base/property.cpp
   ir/base/scriptFunction.cpp
   ir/base/scriptFunctionSignature.cpp
@@ -327,7 +370,6 @@ set(ES2PANDA_LIB_SRC
   ir/statements/ifStatement.cpp
   ir/statements/labelledStatement.cpp
   ir/statements/loopStatement.cpp
-  ir/statements/namespaceDeclaration.cpp
   ir/statements/returnStatement.cpp
   ir/statements/switchCaseStatement.cpp
   ir/statements/switchStatement.cpp
@@ -349,7 +391,7 @@ set(ES2PANDA_LIB_SRC
   ir/ets/etsPrimitiveType.cpp
   ir/ets/etsNullishTypes.cpp
   ir/ets/etsNeverType.cpp
-  ir/ets/etsScript.cpp
+  ir/ets/etsModule.cpp
   ir/ets/etsStringLiteralType.cpp
   ir/ets/etsTuple.cpp
   ir/ets/etsTypeReference.cpp
@@ -426,6 +468,7 @@ set(ES2PANDA_LIB_SRC
   parser/parserImpl.cpp
   parser/ETSFormattedParser.cpp
   parser/ETSparser.cpp
+  parser/ETSparserAnnotations.cpp
   parser/ETSparserClasses.cpp
   parser/ETSparserEnums.cpp
   parser/ETSparserExpressions.cpp
@@ -434,6 +477,7 @@ set(ES2PANDA_LIB_SRC
   parser/ETSparserTypes.cpp
   parser/ETSNolintParser.cpp
   parser/TSparser.cpp
+  parser/ThrowingTypedParser.cpp
   parser/TypedParser.cpp
   parser/program/entityNameVisitor.cpp
   parser/program/program.cpp
@@ -468,7 +512,6 @@ set(ES2PANDA_LIB_SRC
   checker/ets/narrowingConverter.cpp
   checker/ets/narrowingWideningConverter.cpp
   checker/ets/object.cpp
-  checker/ets/primitiveWrappers.cpp
   checker/ets/typeConverter.cpp
   checker/ets/typeCreation.cpp
   checker/ets/typeRelationContext.cpp
@@ -546,8 +589,9 @@ set(ES2PANDA_LIB_SRC
   checker/types/ts/voidType.cpp
   util/arktsconfig.cpp
   util/bitset.cpp
-  util/errorHandler.cpp
-  util/errorLogger.cpp
+  util/dtoa_helper.cpp
+  util/diagnostic.cpp
+  util/diagnosticEngine.cpp
   util/errorRecovery.cpp
   util/helpers.cpp
   util/importPathManager.cpp
@@ -571,7 +615,7 @@ set(ES2PANDA_LIB_SRC
 # libes2panda does not include bytecode optimizer, because it is used in
 # libarkruntime, and conflict with JIT setup ensues
 panda_add_library(es2panda-lib ${PANDA_DEFAULT_LIB_TYPE} ${ES2PANDA_LIB_SRC})
-add_dependencies(es2panda-lib isa_gen_es2panda es2panda_keywords es2panda_signatures)
+add_dependencies(es2panda-lib isa_gen_es2panda es2panda_options_gen es2panda_diagnostic_gen es2panda_keywords es2panda_signatures)
 
 set(ICU_INCLUDE_DIRS
     ${PANDA_THIRD_PARTY_SOURCES_DIR}/icu/icu4c/source/common
@@ -612,11 +656,27 @@ endif()
 panda_add_sanitizers(TARGET es2panda-lib SANITIZERS
   ${PANDA_SANITIZERS_LIST})
 
+# artifacts size with sanitizers and enabled precompiled headers is too big
+if(NOT PANDA_USE_PREBUILT_TARGETS AND NOT PANDA_SANITIZERS_LIST)
+  target_precompile_headers(es2panda-lib
+      PRIVATE
+          util/ustring.h
+          ir/astNode.h
+          compiler/core/pandagen.h
+          compiler/core/ETSGen.h
+          checker/TSchecker.h
+          public/public.h
+  )
+endif()
+
 SET(ES2PANDA_LIB_DIR public)
+SET(LSP_LIB "es2panda_lsp")
 add_subdirectory(${ES2PANDA_LIB_DIR})
 
 add_subdirectory(aot)
 add_subdirectory(declgen_ets2ts)
+add_subdirectory(lsp)
+add_subdirectory(driver/dependency_analyzer)
 
 if(PANDA_WITH_TESTS)
   add_subdirectory(test)

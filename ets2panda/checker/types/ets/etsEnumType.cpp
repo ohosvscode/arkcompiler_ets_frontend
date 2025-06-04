@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -83,7 +83,7 @@ void ETSEnumType::AssignmentTarget(TypeRelation *const relation, Type *const sou
     relation->Result(false);
     if (unboxedSource->IsETSEnumType()) {
         relation->Result(IsSameEnumType(unboxedSource->AsETSEnumType()));
-    } else if (unboxedSource->IsETSStringType()) {
+    } else if (unboxedSource->IsETSStringEnumType()) {
         relation->Result(IsSameEnumType(unboxedSource->AsETSStringEnumType()));
     }
 }
@@ -192,9 +192,9 @@ ETSEnumType *ETSEnumType::LookupConstant(ETSChecker *const checker, const ir::Ex
     if (!IsEnumTypeExpression(expression)) {
         if (expression->IsIdentifier() &&
             expression->AsIdentifier()->Variable()->HasFlag(varbinder::VariableFlags::TYPE_ALIAS)) {
-            checker->LogTypeError({"Cannot refer to enum members through type alias."}, prop->Start());
+            checker->LogTypeError("Cannot refer to enum members through type alias.", prop->Start());
         } else if (IsLiteralType()) {
-            checker->LogTypeError({"Cannot refer to enum members through variable."}, prop->Start());
+            checker->LogTypeError("Cannot refer to enum members through variable.", prop->Start());
         } else {
             checker->LogTypeError({"Enum constant does not have property '", prop->Name(), "'."}, prop->Start());
         }

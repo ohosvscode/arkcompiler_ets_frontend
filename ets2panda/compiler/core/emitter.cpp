@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -289,7 +289,7 @@ void FunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
 }
 
 static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebug, varbinder::Variable *var,
-                                 std::tuple<uint32_t, uint32_t, uint32_t> info, const ScriptExtension extension)
+                                 std::tuple<uint32_t, uint32_t, uint32_t> info, ScriptExtension extension)
 {
     const auto [start, varsLength, totalRegsNum] = info;
 
@@ -428,7 +428,8 @@ static void UpdateLiteralBufferId([[maybe_unused]] ark::pandasm::Ins *ins, [[may
         case pandasm::Opcode::ECMA_CREATEOBJECTWITHBUFFER:
         case pandasm::Opcode::ECMA_CREATEOBJECTHAVINGMETHOD:
         case pandasm::Opcode::ECMA_DEFINECLASSPRIVATEFIELDS: {
-            uint32_t storedOffset = std::stoi(ins->ids.back());
+            constexpr int BASE10 = 10;
+            uint32_t storedOffset = strtoul(ins->ids.back().data(), nullptr, BASE10);
             storedOffset += offset;
             ins->ids.back() = std::to_string(storedOffset);
             break;
@@ -459,7 +460,7 @@ void Emitter::AddProgramElement(ProgramElement *programElement)
     literalBufferIndex_ = newLiteralBufferIndex;
 
     auto *function = programElement->Function();
-    prog_->functionTable.emplace(function->name, std::move(*function));
+    prog_->AddToFunctionTable(std::move(*function));
 }
 
 static std::string CanonicalizeName(std::string name)
@@ -471,39 +472,51 @@ static std::string CanonicalizeName(std::string name)
     return name;
 }
 
+std::string Emitter::DumpAsmFunction(std::string name, const pandasm::Function &func)
+{
+    std::stringstream ss;
+
+    ss << ".function any " << CanonicalizeName(name) << '(';
+
+    for (uint32_t i = 0; i < func.GetParamsNum(); i++) {
+        ss << "any a" << std::to_string(i);
+
+        if (i != func.GetParamsNum() - 1) {
+            ss << ", ";
+        }
+    }
+
+    ss << ") {" << std::endl;
+
+    for (const auto &ins : func.ins) {
+        ss << (ins.setLabel ? "" : "\t") << ins.ToString("", true, func.GetTotalRegs()) << std::endl;
+    }
+
+    ss << "}" << std::endl << std::endl;
+
+    for (const auto &ct : func.catchBlocks) {
+        if (ct.exceptionRecord.empty()) {
+            ss << ".catchall ";
+        } else {
+            ss << ".catch " << ct.exceptionRecord << ", ";
+        }
+        ss << ct.tryBeginLabel << ", " << ct.tryEndLabel << ", " << ct.catchBeginLabel << std::endl << std::endl;
+    }
+    return ss.str();
+}
+
 void Emitter::DumpAsm(const pandasm::Program *prog)
 {
     auto &ss = std::cout;
 
     ss << ".language ECMAScript" << std::endl << std::endl;
 
-    for (auto &[name, func] : prog->functionTable) {
-        ss << ".function any " << CanonicalizeName(name) << '(';
+    for (const auto &[name, func] : prog->functionStaticTable) {
+        ss << DumpAsmFunction(name, func);
+    }
 
-        for (uint32_t i = 0; i < func.GetParamsNum(); i++) {
-            ss << "any a" << std::to_string(i);
-
-            if (i != func.GetParamsNum() - 1) {
-                ss << ", ";
-            }
-        }
-
-        ss << ") {" << std::endl;
-
-        for (const auto &ins : func.ins) {
-            ss << (ins.setLabel ? "" : "\t") << ins.ToString("", true, func.GetTotalRegs()) << std::endl;
-        }
-
-        ss << "}" << std::endl << std::endl;
-
-        for (const auto &ct : func.catchBlocks) {
-            if (ct.exceptionRecord.empty()) {
-                ss << ".catchall ";
-            } else {
-                ss << ".catch " << ct.exceptionRecord << ", ";
-            }
-            ss << ct.tryBeginLabel << ", " << ct.tryEndLabel << ", " << ct.catchBeginLabel << std::endl << std::endl;
-        }
+    for (const auto &[name, func] : prog->functionInstanceTable) {
+        ss << DumpAsmFunction(name, func);
     }
 
     ss << std::endl;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023 - 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,12 +24,18 @@ namespace ark::es2panda::compiler {
 
 class GlobalDeclTransformer : public ir::visitor::CustomAstVisitor {
     const std::unordered_set<ir::AstNodeType> typeDecl_ = {
-        ir::AstNodeType::CLASS_DECLARATION,         ir::AstNodeType::STRUCT_DECLARATION,
-        ir::AstNodeType::TS_ENUM_DECLARATION,       ir::AstNodeType::TS_INTERFACE_DECLARATION,
-        ir::AstNodeType::ETS_PACKAGE_DECLARATION,   ir::AstNodeType::ETS_IMPORT_DECLARATION,
-        ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION, ir::AstNodeType::EXPORT_ALL_DECLARATION,
-        ir::AstNodeType::EXPORT_NAMED_DECLARATION,  ir::AstNodeType::REEXPORT_STATEMENT,
-        ir::AstNodeType::NAMESPACE_DECLARATION,     ir::AstNodeType::ANNOTATION_DECLARATION,
+        ir::AstNodeType::CLASS_DECLARATION,
+        ir::AstNodeType::STRUCT_DECLARATION,
+        ir::AstNodeType::TS_ENUM_DECLARATION,
+        ir::AstNodeType::TS_INTERFACE_DECLARATION,
+        ir::AstNodeType::ETS_PACKAGE_DECLARATION,
+        ir::AstNodeType::ETS_IMPORT_DECLARATION,
+        ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION,
+        ir::AstNodeType::EXPORT_ALL_DECLARATION,
+        ir::AstNodeType::EXPORT_NAMED_DECLARATION,
+        ir::AstNodeType::REEXPORT_STATEMENT,
+        ir::AstNodeType::ETS_MODULE,
+        ir::AstNodeType::ANNOTATION_DECLARATION,
     };
 
     const std::unordered_set<ir::AstNodeType> propertiesDecl_ = {
@@ -62,7 +68,7 @@ public:
      * @param addInitializer $init$ should contain global variable initializers
      * @return pair (class properties, init statements)
      */
-    ResultT TransformStatements(const ArenaVector<ir::Statement *> &stmts, bool addInitializer);
+    ResultT TransformStatements(const ArenaVector<ir::Statement *> &stmts);
 
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
     void VisitVariableDeclaration(ir::VariableDeclaration *varDecl) override;
@@ -75,7 +81,6 @@ public:
 private:
     ArenaAllocator *allocator_;
     ResultT result_;
-    bool addInitializer_ = true;
 };
 
 }  // namespace ark::es2panda::compiler

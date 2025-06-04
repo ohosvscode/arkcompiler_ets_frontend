@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,18 +14,10 @@
  */
 
 #include "recordLowering.h"
-#include <algorithm>
-#include <sstream>
-#include <string_view>
 
 #include "checker/ETSchecker.h"
-#include "ir/astDump.h"
-#include "ir/srcDump.h"
-#include "macros.h"
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
-#include "utils/arena_containers.h"
-#include "varbinder/ETSBinder.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
@@ -70,17 +62,8 @@ RecordLowering::KeyType RecordLowering::TypeToKey(checker::Type *type) const
     return {};
 }
 
-bool RecordLowering::Perform(public_lib::Context *ctx, parser::Program *program)
+bool RecordLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    if (ctx->config->options->CompilerOptions().compilationMode == CompilationMode::GEN_STD_LIB) {
-        for (auto &[_, extPrograms] : program->ExternalSources()) {
-            (void)_;
-            for (auto *extProg : extPrograms) {
-                Perform(ctx, extProg);
-            }
-        }
-    }
-
     // Replace Record Object Expressions with Block Expressions
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
@@ -177,17 +160,13 @@ ir::Statement *RecordLowering::CreateStatement(const std::string &src, ir::Expre
 ir::Expression *RecordLowering::UpdateObjectExpression(ir::ObjectExpression *expr, public_lib::Context *ctx)
 {
     auto checker = ctx->checker->AsETSChecker();
-    if (expr->TsType() == nullptr) {
-        // Hasn't been through checker
-        checker->LogTypeError("Unexpected type error in Record object literal", expr->Start());
-        return expr;
-    }
 
     if (!expr->PreferredType()->IsETSObjectType()) {
         // Unexpected preferred type
         return expr;
     }
 
+    ASSERT(expr->TsType() != nullptr);
     std::stringstream ss;
     expr->TsType()->ToAssemblerType(ss);
     if (!(ss.str() == "escompat.Record" || ss.str() == "escompat.Map")) {

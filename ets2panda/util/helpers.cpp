@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -612,7 +612,7 @@ std::tuple<util::StringView, bool> Helpers::ParamName(ArenaAllocator *allocator,
             return ParamName(allocator, param->AsTSParameterProperty()->Parameter(), index);
         }
         case ir::AstNodeType::ETS_PARAMETER_EXPRESSION: {
-            return {param->AsETSParameterExpression()->Ident()->Name(), false};
+            return {param->AsETSParameterExpression()->Name(), false};
         }
         default:
             break;
@@ -699,29 +699,38 @@ std::pair<std::string_view, std::string_view> Helpers::SplitSignature(std::strin
     return {className, methodName};
 }
 
-std::vector<std::string> &Helpers::StdLib()
+std::vector<std::string> const &Helpers::StdLib()
 {
-    static std::vector<std::string> stdlib {"std/core",       "std/math",  "std/containers",        "std/time",
-                                            "std/interop/js", "std/debug", "std/debug/concurrency", "std/testing",
-                                            "escompat"};
+    static std::vector<std::string> stdlib {"std/core",       "std/math",        "std/containers",        "std/time",
+                                            "std/interop/js", "std/debug",       "std/debug/concurrency", "std/testing",
+                                            "escompat",       "std/concurrency", "std/annotations"};
     return stdlib;
 }
 
 bool Helpers::IsStdLib(const parser::Program *program)
 {
-    auto stdlib = StdLib();
-
-    // NOTE(rsipka): early check: if program is not a package module then it is not part of the stdlib either
-    if (!program->IsPackageModule()) {
+    // NOTE(rsipka): early check: if program is not in a package then it is not part of the stdlib either
+    if (!program->IsPackage()) {
         return false;
     }
-
-    stdlib.emplace_back("std/math/consts");
 
     auto fileFolder = program->ModuleName().Mutf8();
     std::replace(fileFolder.begin(), fileFolder.end(), *compiler::Signatures::METHOD_SEPARATOR.begin(),
                  *compiler::Signatures::NAMESPACE_SEPARATOR.begin());
+
+    if (fileFolder == "std/math/consts") {
+        return true;
+    }
+
+    auto const &stdlib = StdLib();
     return std::count(stdlib.begin(), stdlib.end(), fileFolder) != 0;
+}
+
+checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,
+                                               checker::Type *const type)
+{
+    ASSERT(type != nullptr || !node->IsExpression());
+    return type;
 }
 
 }  // namespace ark::es2panda::util

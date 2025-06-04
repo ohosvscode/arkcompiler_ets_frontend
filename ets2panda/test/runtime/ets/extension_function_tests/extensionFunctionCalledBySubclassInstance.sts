@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,12 +20,23 @@ class Banana extends Fruit {
 
 }
 
-function Fruit.name(): int {
+function name(this: Fruit): int {
     return 1;
 }
 
-function main() {
+function asFuncCall() {
+    let banana = new Banana();
+    let res: int = name(banana);
+    assertEQ( res, 1 )
+}
+
+function asMethodCall() {
     let banana = new Banana();
     let res: int = banana.name();
-    assert res == 1 : "expected: " + 1 + " actual: " + res;
+    assertEQ( res, 1 )
+}
+
+function main() {
+    asFuncCall();
+    asMethodCall();
 }

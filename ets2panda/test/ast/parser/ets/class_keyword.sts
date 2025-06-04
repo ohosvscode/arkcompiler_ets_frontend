@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,8 +13,13 @@
  * limitations under the License.
  */
 
-final kngkgj class B {
+final /* @@ label */kngkgj class /* @@ label1 */B /* @@ label2 */{
 
 }
 
-/* @@? 16:7 Error SyntaxError: Unexpected token: 'identification literal'.  */
+/* @@@ label Error SyntaxError: Unexpected token 'kngkgj'.  */
+/* @@@ label1 Error SyntaxError: Unexpected token 'B'. */
+/* @@@ label2 Error SyntaxError: Unexpected token '{'. */
+/* @@? 16:21 Error TypeError: Cannot find type 'kngkgj'. */
+/* @@? 16:21 Error TypeError: Class literal is not yet supported. */
+/* @@? 16:49 Error TypeError: Unresolved reference B */

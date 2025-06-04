@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -74,8 +74,9 @@ ParserImpl::NodeFormatType ETSParser::GetFormatPlaceholderType()
 ir::Expression *ETSParser::ParseExpressionFormatPlaceholder()
 {
     if (insertingNodes_.empty()) {
-        LogSyntaxError(INSERT_NODE_ABSENT, Lexer()->GetToken().Start());
-        UNREACHABLE();
+        LogUnexpectedToken(lexer::TokenType::PUNCTUATOR_FORMAT);
+        Lexer()->NextToken();
+        return AllocBrokenType();
     }
 
     ParserImpl::NodeFormatType nodeFormat = GetFormatPlaceholderType();
@@ -139,13 +140,13 @@ ir::Identifier *ETSParser::ParseIdentifierFormatPlaceholder(std::optional<Parser
     if (!nodeFormat.has_value()) {
         if (insertingNodes_.empty()) {
             LogSyntaxError(INSERT_NODE_ABSENT, Lexer()->GetToken().Start());
-            UNREACHABLE();
+            return nullptr;
         }
 
         nodeFormat = GetFormatPlaceholderType();
         if (std::get<0>(*nodeFormat) || std::get<1>(*nodeFormat) != IDENTIFIER_FORMAT_NODE) {
             LogSyntaxError(INVALID_FORMAT_NODE, Lexer()->GetToken().Start());
-            UNREACHABLE();
+            return nullptr;
         }
     }
 
@@ -407,9 +408,9 @@ ir::AstNode *ETSParser::CreateClassElement(std::string_view sourceCode, const Ar
     return ParseClassElement(properties, modifiers, ir::ModifierFlags::NONE);
 }
 
-ir::ClassDeclaration *ETSParser::CreateFormattedClassDeclaration(std::string_view sourceCode,
-                                                                 std::vector<ir::AstNode *> &insertingNodes,
-                                                                 bool const allowStatic)
+ir::Statement *ETSParser::CreateFormattedClassDeclaration(std::string_view sourceCode,
+                                                          std::vector<ir::AstNode *> &insertingNodes,
+                                                          bool const allowStatic)
 {
     insertingNodes_.swap(insertingNodes);
     auto *const classDeclaration = CreateClassDeclaration(sourceCode, allowStatic);
@@ -417,7 +418,7 @@ ir::ClassDeclaration *ETSParser::CreateFormattedClassDeclaration(std::string_vie
     return classDeclaration;
 }
 
-ir::ClassDeclaration *ETSParser::CreateClassDeclaration(std::string_view sourceCode, bool allowStatic)
+ir::Statement *ETSParser::CreateClassDeclaration(std::string_view sourceCode, bool allowStatic)
 {
     util::UString source {sourceCode, Allocator()};
     auto const isp = InnerSourceParser(this);
@@ -433,7 +434,7 @@ ir::ClassDeclaration *ETSParser::CreateClassDeclaration(std::string_view sourceC
     switch (auto tokenType = Lexer()->GetToken().Type(); tokenType) {
         case lexer::TokenType::KEYW_STATIC: {
             if (!allowStatic) {
-                ThrowUnexpectedToken(Lexer()->GetToken().Type());
+                LogUnexpectedToken(Lexer()->GetToken());
             }
             [[fallthrough]];
         }
@@ -445,7 +446,7 @@ ir::ClassDeclaration *ETSParser::CreateClassDeclaration(std::string_view sourceC
             }
 
             if (auto const tokType = Lexer()->GetToken().Type(); tokType != lexer::TokenType::KEYW_CLASS) {
-                ThrowUnexpectedToken(tokType);
+                LogUnexpectedToken(Lexer()->GetToken());
             }
             [[fallthrough]];
         }
@@ -453,7 +454,8 @@ ir::ClassDeclaration *ETSParser::CreateClassDeclaration(std::string_view sourceC
             return ParseClassDeclaration(modifiers);
         }
         default: {
-            ThrowUnexpectedToken(tokenType);
+            LogUnexpectedToken(Lexer()->GetToken());
+            return nullptr;
         }
     }
 }
@@ -477,7 +479,7 @@ ir::MethodDefinition *ETSParser::CreateConstructorDefinition(ir::ModifierFlags m
     }
 
     if ((modifiers & ir::ModifierFlags::ASYNC) != 0) {
-        LogSyntaxError({"Constructor should not be async."});
+        LogSyntaxError("Constructor should not be async.");
         UNREACHABLE();
     }
 

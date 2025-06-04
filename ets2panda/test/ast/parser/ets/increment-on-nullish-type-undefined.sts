@@ -17,5 +17,5 @@
   a!++;
  }
 
- /* @@? 17:3 Error TypeError: Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'. */
+ /* @@? 17:3 Warning Warning: Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'. */
  /* @@? 17:3 Error TypeError: Bad operand type, the type of the operand must be numeric type. */

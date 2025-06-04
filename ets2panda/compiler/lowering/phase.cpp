@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,6 +20,7 @@
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/checkerPhase.h"
 #include "compiler/lowering/ets/stringConstantsLowering.h"
+#include "compiler/lowering/ets/constantExpressionLowering.h"
 #include "compiler/lowering/ets/constStringToCharLowering.h"
 #include "compiler/lowering/ets/defaultParameterLowering.h"
 #include "compiler/lowering/ets/expandBrackets.h"
@@ -30,6 +31,7 @@
 #include "compiler/lowering/ets/capturedVariables.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
 #include "compiler/lowering/ets/spreadLowering.h"
+#include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/objectIterator.h"
@@ -42,7 +44,6 @@
 #include "compiler/lowering/ets/partialExportClassGen.h"
 #include "compiler/lowering/ets/promiseVoid.h"
 #include "compiler/lowering/ets/stringComparison.h"
-#include "compiler/lowering/ets/structLowering.h"
 #include "compiler/lowering/ets/tupleLowering.h"
 #include "compiler/lowering/ets/bigintLowering.h"
 #include "compiler/lowering/ets/unionLowering.h"
@@ -50,9 +51,12 @@
 #include "compiler/lowering/ets/enumLowering.h"
 #include "compiler/lowering/ets/enumPostCheckLowering.h"
 #include "compiler/lowering/ets/genericBridgesLowering.h"
+#include "compiler/lowering/ets/boxedTypeLowering.h"
+#include "compiler/lowering/ets/implicitThisLowering.h"
 #include "compiler/lowering/plugin_phase.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "public/es2panda_lib.h"
+#include "util/options.h"
 
 namespace ark::es2panda::compiler {
 
@@ -61,11 +65,13 @@ static ResolveIdentifiers g_resolveIdentifiers {};
 static AmbientLowering g_ambientLowering;
 static BigIntLowering g_bigintLowering;
 static StringConstructorLowering g_stringConstructorLowering;
+static ConstantExpressionLowering g_constantExpressionLowering;
 static ConstStringToCharLowering g_constStringToCharLowering;
 static InterfacePropertyDeclarationsPhase g_interfacePropDeclPhase;
 static EnumLoweringPhase g_enumLoweringPhase;
 static EnumPostCheckLoweringPhase g_enumPostCheckLoweringPhase;
 static SpreadConstructionPhase g_spreadConstructionPhase;
+static ExtensionAccessorPhase g_extensionAccessorPhase;
 static ExpressionLambdaConstructionPhase g_expressionLambdaConstructionPhase;
 static OpAssignmentLowering g_opAssignmentLowering;
 static BoxingForLocals g_boxingForLocals;
@@ -81,7 +87,6 @@ static OptionalLowering g_optionalLowering;
 static ExpandBracketsPhase g_expandBracketsPhase;
 static PromiseVoidInferencePhase g_promiseVoidInferencePhase;
 static RecordLowering g_recordLowering;
-static StructLowering g_structLowering;
 static DefaultParameterLowering g_defaultParameterLowering;
 static TopLevelStatements g_topLevelStatements;
 static LocalClassConstructionPhase g_localClassLowering;
@@ -90,7 +95,10 @@ static StringConstantsLowering g_stringConstantsLowering;
 static PartialExportClassGen g_partialExportClassGen;
 static PackageImplicitImport g_packageImplicitImport;
 static GenericBridgesPhase g_genericBridgesLowering;
+static BoxedTypeLowering g_boxedTypeLowering;
+static ImplicitThisLowering g_implicitThisLoweringPhase;
 static PluginPhase g_pluginsAfterParse {"plugins-after-parse", ES2PANDA_STATE_PARSED, &util::Plugin::AfterParse};
+static PluginPhase g_pluginsAfterBind {"plugins-after-bind", ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind};
 static PluginPhase g_pluginsAfterCheck {"plugins-after-check", ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck};
 static PluginPhase g_pluginsAfterLowerings {"plugins-after-lowering", ES2PANDA_STATE_LOWERED,
                                             &util::Plugin::AfterLowerings};
@@ -100,16 +108,6 @@ static InitScopesPhaseAS g_initScopesPhaseAs;
 static InitScopesPhaseTs g_initScopesPhaseTs;
 static InitScopesPhaseJs g_initScopesPhaseJs;
 // NOLINTEND(fuchsia-statically-constructed-objects)
-
-enum class ActionAfterCheckPhase {
-    NONE,
-    EXIT,
-};
-
-static ActionAfterCheckPhase CheckOptionsBeforePhase(const CompilerOptions &options, const parser::Program *program,
-                                                     const std::string &name);
-static ActionAfterCheckPhase CheckOptionsAfterPhase(const CompilerOptions &options, const parser::Program *program,
-                                                    const std::string &name);
 
 std::vector<Phase *> GetETSPhaseList()
 {
@@ -124,24 +122,28 @@ std::vector<Phase *> GetETSPhaseList()
         &g_initScopesPhaseEts,
         &g_optionalLowering,
         &g_promiseVoidInferencePhase,
-        &g_structLowering,
         &g_expressionLambdaConstructionPhase,
         &g_interfacePropDeclPhase,
+        &g_constantExpressionLowering,
         &g_enumLoweringPhase,
         &g_resolveIdentifiers,
+        &g_pluginsAfterBind,
         &g_capturedVariables,
         &g_checkerPhase,        // please DO NOT change order of these two phases: checkerPhase and pluginsAfterCheck
         &g_pluginsAfterCheck,   // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them
         &g_enumPostCheckLoweringPhase,
         &g_spreadConstructionPhase,
         &g_bigintLowering,
+        &g_implicitThisLoweringPhase,
         &g_opAssignmentLowering,
+        &g_extensionAccessorPhase,
         &g_constStringToCharLowering,
         &g_boxingForLocals,
         &g_recordLowering,
-        &g_lambdaConversionPhase,
+        &g_boxedTypeLowering,
         &g_objectIndexLowering,
         &g_objectIteratorLowering,
+        &g_lambdaConversionPhase,
         &g_tupleLowering,
         &g_unionLowering,
         &g_expandBracketsPhase,
@@ -184,7 +186,7 @@ std::vector<Phase *> GetJSPhaseList()
 std::vector<Phase *> GetPhaseList(ScriptExtension ext)
 {
     switch (ext) {
-        case ScriptExtension::ETS:
+        case ScriptExtension::STS:
             return GetETSPhaseList();
         case ScriptExtension::AS:
             return GetASPhaseList();
@@ -199,16 +201,6 @@ std::vector<Phase *> GetPhaseList(ScriptExtension ext)
 
 bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
 {
-    const auto &options = ctx->config->options->CompilerOptions();
-    const auto name = std::string {Name()};
-    if (options.skipPhases.count(name) > 0) {
-        return true;
-    }
-
-    if (CheckOptionsBeforePhase(options, program, name) == ActionAfterCheckPhase::EXIT) {
-        return false;
-    }
-
 #ifndef NDEBUG
     if (!Precondition(ctx, program)) {
         ctx->checker->LogTypeError({"Precondition check failed for ", util::StringView {Name()}},
@@ -221,10 +213,6 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
         return false;
     }
 
-    if (CheckOptionsAfterPhase(options, program, name) == ActionAfterCheckPhase::EXIT) {
-        return false;
-    }
-
 #ifndef NDEBUG
     if (!Postcondition(ctx, program)) {
         ctx->checker->LogTypeError({"Postcondition check failed for ", util::StringView {Name()}},
@@ -233,49 +221,111 @@ bool Phase::Apply(public_lib::Context *ctx, parser::Program *program)
     }
 #endif
 
-    return !ctx->checker->ErrorLogger()->IsAnyError() && !ctx->parser->ErrorLogger()->IsAnyError();
+    return true;
 }
 
-static ActionAfterCheckPhase CheckOptionsBeforePhase(const CompilerOptions &options, const parser::Program *program,
-                                                     const std::string &name)
+bool PhaseForDeclarations::Precondition(public_lib::Context *ctx, const parser::Program *program)
 {
-    if (options.dumpBeforePhases.count(name) > 0) {
-        std::cout << "Before phase " << name << ":" << std::endl;
-        std::cout << program->Dump() << std::endl;
+    for (auto &[_, extPrograms] : program->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            if (!Precondition(ctx, extProg)) {
+                return false;
+            }
+        }
     }
 
-    if (options.dumpEtsSrcBeforePhases.count(name) > 0) {
-        std::cout << "Before phase " << name << " ets source"
-                  << ":" << std::endl;
-        std::cout << program->Ast()->DumpEtsSrc() << std::endl;
-    }
-
-    if (options.exitBeforePhase == name) {
-        return ActionAfterCheckPhase::EXIT;
-    }
-
-    return ActionAfterCheckPhase::NONE;
+    return PreconditionForModule(ctx, program);
 }
 
-static ActionAfterCheckPhase CheckOptionsAfterPhase(const CompilerOptions &options, const parser::Program *program,
-                                                    const std::string &name)
+bool PhaseForDeclarations::Perform(public_lib::Context *ctx, parser::Program *program)
 {
-    if (options.dumpAfterPhases.count(name) > 0) {
-        std::cout << "After phase " << name << ":" << std::endl;
-        std::cout << program->Dump() << std::endl;
+    bool result = true;
+    for (auto &[_, extPrograms] : program->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            result &= Perform(ctx, extProg);
+        }
     }
 
-    if (options.dumpEtsSrcAfterPhases.count(name) > 0) {
-        std::cout << "After phase " << name << " ets source"
-                  << ":" << std::endl;
-        std::cout << program->Ast()->DumpEtsSrc() << std::endl;
+    result &= PerformForModule(ctx, program);
+    return result;
+}
+
+bool PhaseForDeclarations::Postcondition(public_lib::Context *ctx, const parser::Program *program)
+{
+    for (auto &[_, extPrograms] : program->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            if (!Postcondition(ctx, extProg)) {
+                return false;
+            }
+        }
     }
 
-    if (options.exitAfterPhase == name) {
-        return ActionAfterCheckPhase::EXIT;
+    return PostconditionForModule(ctx, program);
+}
+
+bool PhaseForBodies::Precondition(public_lib::Context *ctx, const parser::Program *program)
+{
+    auto checkExternalPrograms = [this, ctx](const ArenaVector<parser::Program *> &programs) {
+        for (auto *p : programs) {
+            if (!Precondition(ctx, p)) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    if (ctx->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
+        for (auto &[_, extPrograms] : program->ExternalSources()) {
+            (void)_;
+            if (!checkExternalPrograms(extPrograms)) {
+                return false;
+            };
+        }
     }
 
-    return ActionAfterCheckPhase::NONE;
+    return PreconditionForModule(ctx, program);
+}
+
+bool PhaseForBodies::Perform(public_lib::Context *ctx, parser::Program *program)
+{
+    bool result = true;
+    if (ctx->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
+        for (auto &[_, extPrograms] : program->ExternalSources()) {
+            (void)_;
+            for (auto *extProg : extPrograms) {
+                result &= Perform(ctx, extProg);
+            }
+        }
+    }
+
+    result &= PerformForModule(ctx, program);
+    return result;
+}
+
+bool PhaseForBodies::Postcondition(public_lib::Context *ctx, const parser::Program *program)
+{
+    auto checkExternalPrograms = [this, ctx](const ArenaVector<parser::Program *> &programs) {
+        for (auto *p : programs) {
+            if (!Postcondition(ctx, p)) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    if (ctx->config->options->GetCompilationMode() == CompilationMode::GEN_STD_LIB) {
+        for (auto &[_, extPrograms] : program->ExternalSources()) {
+            (void)_;
+            if (!checkExternalPrograms(extPrograms)) {
+                return false;
+            };
+        }
+    }
+
+    return PostconditionForModule(ctx, program);
 }
 
 }  // namespace ark::es2panda::compiler

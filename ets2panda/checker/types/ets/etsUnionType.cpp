@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -79,16 +79,17 @@ Type *ETSUnionType::ComputeAssemblerLUB(ETSChecker *checker, ETSUnionType *un)
         }
         // NOTE(vpukhov): #19701 void refactoring
         ASSERT(t->IsETSReferenceType() || t->IsETSVoidType());
-        if (t->IsETSNullType() || lub == t) {
-            continue;
-        }
-        // NOTE(vpukhov): #19701 void refactoring
-        if (t->IsETSUndefinedType() || t->IsETSVoidType()) {
-            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
-        }
-        if (lub == nullptr) {
+        t = t->IsETSVoidType() ? checker->GlobalETSUndefinedType() : t;
+
+        if (lub == nullptr || lub->IsETSUndefinedType()) {
             lub = t;
             continue;
+        }
+        if (lub == t || t->IsETSUndefinedType()) {
+            continue;
+        }
+        if (t->IsETSNullType()) {
+            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
         }
         if (t->IsETSObjectType() && lub->IsETSObjectType()) {
             lub = checker->GetClosestCommonAncestor(lub->AsETSObjectType(), t->AsETSObjectType());
@@ -119,7 +120,7 @@ static void AmbiguousUnionOperation(TypeRelation *relation)
 {
     auto checker = relation->GetChecker()->AsETSChecker();
     if (!relation->NoThrow()) {
-        checker->LogTypeError({"Ambiguous union type operation"}, relation->GetNode()->Start());
+        checker->LogTypeError("Ambiguous union type operation", relation->GetNode()->Start());
     }
     conversion::Forbidden(relation);
 }
@@ -175,25 +176,8 @@ bool ETSUnionType::AssignmentSource(TypeRelation *relation, Type *target)
             relation->GetChecker()->AsETSChecker()->GetUnboxingFlag(checker->MaybeUnboxType(target)));
     }
 
-    bool isAssignable = false;
-
-    if (!(target->IsETSObjectType() && target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::FUNCTIONAL))) {
-        isAssignable = std::all_of(constituentTypes_.begin(), constituentTypes_.end(),
-                                   [relation, target](auto *t) { return relation->IsAssignableTo(t, target); });
-    } else {
-        for (auto it : constituentTypes_) {
-            if (!it->IsETSObjectType() || !it->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::FUNCTIONAL)) {
-                isAssignable = false;
-                break;
-            }
-
-            if (relation->IsAssignableTo(it, target)) {
-                isAssignable = true;
-            }
-        }
-    }
-
-    return relation->Result(isAssignable);
+    return relation->Result(std::all_of(constituentTypes_.begin(), constituentTypes_.end(),
+                                        [relation, target](auto *t) { return relation->IsAssignableTo(t, target); }));
 }
 
 void ETSUnionType::AssignmentTarget(TypeRelation *relation, Type *source)
@@ -718,16 +702,6 @@ std::tuple<bool, bool> ETSUnionType::ResolveConditionExpr() const
     return {false, false};
 }
 
-bool ETSUnionType::HasUndefinedType() const
-{
-    for (const auto &type : constituentTypes_) {
-        if (type->IsETSUndefinedType()) {
-            return true;
-        }
-    }
-    return false;
-}
-
 bool ETSUnionType::HasType(Type *type) const
 {
     for (const auto &cType : constituentTypes_) {
@@ -736,11 +710,6 @@ bool ETSUnionType::HasType(Type *type) const
         }
     }
     return false;
-}
-
-bool ETSUnionType::HasNullishType(const ETSChecker *checker) const
-{
-    return HasType(checker->GlobalETSNullType()) || HasType(checker->GlobalETSUndefinedType());
 }
 
 bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type *type)

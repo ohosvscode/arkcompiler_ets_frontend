@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -63,7 +63,7 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSSignatureDeclaration *n
     UNREACHABLE();
 }
 // from ets folder
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSScript *node) const
+checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSModule *node) const
 {
     UNREACHABLE();
 }
@@ -179,9 +179,10 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::DebuggerStatement *st) co
     UNREACHABLE();
 }
 
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ForInStatement *st) const
+checker::Type *ETSAnalyzer::Check(ir::ForInStatement *st) const
 {
-    UNREACHABLE();
+    ASSERT(GetETSChecker()->IsAnyError());
+    return ReturnTypeForStatement(st);
 }
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::FunctionDeclaration *st) const
@@ -337,7 +338,8 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSStringKeyword *node) co
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSThisType *node) const
 {
-    UNREACHABLE();
+    ASSERT(GetETSChecker()->IsAnyError());
+    return GetChecker()->AsETSChecker()->InvalidateType(node);
 }
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSTupleType *node) const

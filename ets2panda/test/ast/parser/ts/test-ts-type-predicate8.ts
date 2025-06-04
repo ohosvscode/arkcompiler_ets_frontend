@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,7 +14,7 @@
  */
 
 
-var var1: (is: number | string) => (number | string) is number;
+var var1: (is: number | string) => (number | string) /* @@ label */is /* @@ label1 */number;
 
-/* @@? 17:54 Error SyntaxError: Unexpected token 'identification literal'.  */
-/* @@? 17:57 Error SyntaxError: Unexpected token 'identification literal'.  */
+/* @@@ label Error SyntaxError: Unexpected token 'is'.  */
+/* @@@ label1 Error SyntaxError: Unexpected token 'number'.  */

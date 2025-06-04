@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,15 +18,12 @@
 
 #include <gtest/gtest.h>
 
-using ark::es2panda::compiler::ast_verifier::ASTVerifier;
-using ark::es2panda::compiler::ast_verifier::InvariantNameSet;
+using ark::es2panda::compiler::ast_verifier::VariableHasScope;
 using ark::es2panda::ir::AstNode;
 
 namespace {
 TEST_F(ASTVerifierTest, ParametersInAsyncFunction)
 {
-    ASTVerifier verifier {Allocator()};
-
     char const *text = R"(
         async function bar(flag: boolean): Promise<double> {
             if (flag) {
@@ -37,15 +34,11 @@ TEST_F(ASTVerifierTest, ParametersInAsyncFunction)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.sts");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    InvariantNameSet checks;
-    checks.insert("VariableHasScopeForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = Verify<VariableHasScope>(ast);
     ASSERT_EQ(messages.size(), 0);
 
     impl_->DestroyContext(ctx);
@@ -53,8 +46,6 @@ TEST_F(ASTVerifierTest, ParametersInAsyncFunction)
 
 TEST_F(ASTVerifierTest, TestUnions)
 {
-    ASTVerifier verifier {Allocator()};
-
     char const *text = R"(
         function assert_ccexc(f: () => void) {
             try {
@@ -76,15 +67,11 @@ TEST_F(ASTVerifierTest, TestUnions)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.sts");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    InvariantNameSet checks;
-    checks.insert("VariableHasScopeForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = Verify<VariableHasScope>(ast);
     ASSERT_EQ(messages.size(), 0);
 
     impl_->DestroyContext(ctx);
@@ -92,8 +79,6 @@ TEST_F(ASTVerifierTest, TestUnions)
 
 TEST_F(ASTVerifierTest, LambdasHaveCorrectScope)
 {
-    ASTVerifier verifier {Allocator()};
-
     char const *text = R"(
         type BenchmarkFunc = () => void;
 
@@ -105,15 +90,11 @@ TEST_F(ASTVerifierTest, LambdasHaveCorrectScope)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.sts");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    InvariantNameSet checks;
-    checks.insert("VariableHasScopeForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = Verify<VariableHasScope>(ast);
     ASSERT_EQ(messages.size(), 0);
 
     impl_->DestroyContext(ctx);
@@ -121,8 +102,6 @@ TEST_F(ASTVerifierTest, LambdasHaveCorrectScope)
 
 TEST_F(ASTVerifierTest, AsyncLambda1)
 {
-    ASTVerifier verifier {Allocator()};
-
     char const *text = R"(
         let fs: ((p: int) => int)[]
         function foo(i: int): ((p: int) => int) {
@@ -142,15 +121,11 @@ TEST_F(ASTVerifierTest, AsyncLambda1)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.ets");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_CHECKED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_CHECKED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_CHECKED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    InvariantNameSet checks;
-    checks.insert("VariableHasScopeForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = Verify<VariableHasScope>(ast);
     ASSERT_EQ(messages.size(), 0);
 
     impl_->DestroyContext(ctx);
@@ -158,8 +133,6 @@ TEST_F(ASTVerifierTest, AsyncLambda1)
 
 TEST_F(ASTVerifierTest, AsyncLambda2)
 {
-    ASTVerifier verifier {Allocator()};
-
     char const *text = R"(
         let global: int;
         async function func(param: int): Promise<String | null> {
@@ -176,15 +149,11 @@ TEST_F(ASTVerifierTest, AsyncLambda2)
         }
     )";
 
-    es2panda_Context *ctx = impl_->CreateContextFromString(cfg_, text, "dummy.sts");
-    impl_->ProceedToState(ctx, ES2PANDA_STATE_LOWERED);
+    es2panda_Context *ctx = CreateContextAndProceedToState(impl_, cfg_, text, "dummy.sts", ES2PANDA_STATE_LOWERED);
     ASSERT_EQ(impl_->ContextState(ctx), ES2PANDA_STATE_LOWERED);
 
-    auto *ast = reinterpret_cast<AstNode *>(impl_->ProgramAst(impl_->ContextProgram(ctx)));
-
-    InvariantNameSet checks;
-    checks.insert("VariableHasScopeForAll");
-    const auto &messages = verifier.Verify(ast, checks);
+    auto ast = GetAstFromContext<AstNode>(impl_, ctx);
+    const auto &messages = Verify<VariableHasScope>(ast);
     ASSERT_EQ(messages.size(), 0);
 
     impl_->DestroyContext(ctx);

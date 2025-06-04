@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,12 +17,14 @@ class Fruit {
 
 }
 
-function Fruit.name(): int {
+function name(this:Fruit): int {
     return 2;
 }
 
 function main() {
     let fruit = new Fruit();
     let res: int = fruit.name();
-    assert res == 2 : "expected: " + 2 + " actual: " + res;
+    let res2: int = name(fruit);
+    assertEQ( res, 2 )
+    assertEQ( res2, 2 )
 }

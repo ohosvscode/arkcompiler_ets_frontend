@@ -13,7 +13,7 @@
  * limitations under the License.
 */
 
-// Annotation declaretion:
+// Annotation declaration:
 @interface ClassAuthor {
    authorName: string
    authorAge: number
@@ -21,7 +21,7 @@
 }
 
 // Annotation use:
-@ClassAuthor ({authorName: "Bob", authorAge: 35, testBool: false})
+@ClassAuthor({authorName: "Bob", authorAge: 35, testBool: false})
 class MyClass {}
 
 function main(): void {

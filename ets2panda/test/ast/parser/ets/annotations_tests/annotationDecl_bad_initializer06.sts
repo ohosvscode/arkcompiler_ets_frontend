@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,7 +16,8 @@
 class A{}
 
 @interface MyAnno {
-    testProperty1: string = (a:int)=>{}
+    testProperty1: string = /* @@ label */(a:int)=>{}
 }
 
-/* @@? 19:29 Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
+/* @@@ label Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
+/* @@? 19:43 Error TypeError: Type '(a: int) => void' cannot be assigned to type 'String' */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,7 +15,6 @@
 
 #include "genericBridgesLowering.h"
 
-#include "checker/ETSchecker.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 
@@ -54,20 +53,22 @@ std::string GenericBridgesPhase::CreateMethodDefinitionString(ir::ClassDefinitio
         auto const *const derivedParameter = derivedParameters[i];
         auto const &parameterName = derivedParameter->Name().Utf8();
         str1 += parameterName;
-        typeNodes.emplace_back(checker->AllocNode<ir::OpaqueTypeNode>(baseParameters[i]->TsType()));
+        typeNodes.emplace_back(
+            checker->AllocNode<ir::OpaqueTypeNode>(baseParameters[i]->TsType(), checker->Allocator()));
         str1 += ": @@T" + std::to_string(typeNodes.size());
 
         str2 += parameterName;
-        typeNodes.emplace_back(checker->AllocNode<ir::OpaqueTypeNode>(derivedParameter->TsType()));
+        typeNodes.emplace_back(
+            checker->AllocNode<ir::OpaqueTypeNode>(derivedParameter->TsType(), checker->Allocator()));
         str2 += " as @@T" + std::to_string(typeNodes.size());
     }
 
     typeNodes.emplace_back(checker->AllocNode<ir::OpaqueTypeNode>(
-        const_cast<checker::Type *>(derivedFunction->Signature()->ReturnType())));
+        const_cast<checker::Type *>(derivedFunction->Signature()->ReturnType()), checker->Allocator()));
     str1 += "): @@T" + std::to_string(typeNodes.size()) + ' ';
 
-    typeNodes.emplace_back(
-        checker->AllocNode<ir::OpaqueTypeNode>(const_cast<checker::Type *>(classDefinition->TsType())));
+    typeNodes.emplace_back(checker->AllocNode<ir::OpaqueTypeNode>(
+        const_cast<checker::Type *>(classDefinition->TsType()), checker->Allocator()));
     str2 = "{ return (this as @@T" + std::to_string(typeNodes.size()) + str2 + "); }";
 
     str1 += str2;
@@ -229,7 +230,8 @@ void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const 
 
 ir::ClassDefinition *GenericBridgesPhase::ProcessClassDefinition(ir::ClassDefinition *const classDefinition) const
 {
-    if (classDefinition->Super() == nullptr || classDefinition->Super()->TsType() == nullptr) {
+    if (classDefinition->Super() == nullptr || classDefinition->Super()->TsType() == nullptr ||
+        !classDefinition->Super()->TsType()->IsETSObjectType()) {
         return classDefinition;
     }
 
@@ -275,20 +277,9 @@ ir::ClassDefinition *GenericBridgesPhase::ProcessClassDefinition(ir::ClassDefini
     return classDefinition;
 }
 
-bool GenericBridgesPhase::Perform(public_lib::Context *ctx, parser::Program *program)
+bool GenericBridgesPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    if (context_ == nullptr) {
-        context_ = ctx;
-    }
-
-    if (ctx->config->options->CompilerOptions().compilationMode == CompilationMode::GEN_STD_LIB) {
-        for (auto &[_, ext_programs] : program->ExternalSources()) {
-            (void)_;
-            for (auto *extProg : ext_programs) {
-                Perform(ctx, extProg);
-            }
-        }
-    }
+    context_ = ctx;
 
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style

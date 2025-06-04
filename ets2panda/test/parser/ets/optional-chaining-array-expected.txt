@@ -286,6 +286,7 @@
                                 }
                               }
                             },
+                            "annotations": [],
                             "loc": {
                               "start": {
                                 "line": 16,
@@ -363,7 +364,7 @@
                                     "type": "VariableDeclarator",
                                     "id": {
                                       "type": "Identifier",
-                                      "name": "gensym%%_4",
+                                      "name": "gensym%%_1",
                                       "decorators": [],
                                       "loc": {
                                         "start": {
@@ -424,7 +425,7 @@
                                     "operator": "==",
                                     "left": {
                                       "type": "Identifier",
-                                      "name": "gensym%%_4",
+                                      "name": "gensym%%_1",
                                       "decorators": [],
                                       "loc": {
                                         "start": {
@@ -480,7 +481,7 @@
                                     "type": "MemberExpression",
                                     "object": {
                                       "type": "Identifier",
-                                      "name": "gensym%%_4",
+                                      "name": "gensym%%_1",
                                       "decorators": [],
                                       "loc": {
                                         "start": {
@@ -634,7 +635,7 @@
                                     "type": "VariableDeclarator",
                                     "id": {
                                       "type": "Identifier",
-                                      "name": "gensym%%_5",
+                                      "name": "gensym%%_2",
                                       "decorators": [],
                                       "loc": {
                                         "start": {
@@ -695,7 +696,7 @@
                                     "operator": "==",
                                     "left": {
                                       "type": "Identifier",
-                                      "name": "gensym%%_5",
+                                      "name": "gensym%%_2",
                                       "decorators": [],
                                       "loc": {
                                         "start": {
@@ -751,7 +752,7 @@
                                     "type": "MemberExpression",
                                     "object": {
                                       "type": "Identifier",
-                                      "name": "gensym%%_5",
+                                      "name": "gensym%%_2",
                                       "decorators": [],
                                       "loc": {
                                         "start": {
@@ -988,6 +989,7 @@
                       }
                     }
                   },
+                  "annotations": [],
                   "loc": {
                     "start": {
                       "line": 16,
@@ -1067,7 +1069,7 @@
                         "type": "VariableDeclarator",
                         "id": {
                           "type": "Identifier",
-                          "name": "gensym%%_6",
+                          "name": "gensym%%_3",
                           "decorators": [],
                           "loc": {
                             "start": {
@@ -1128,7 +1130,7 @@
                         "operator": "==",
                         "left": {
                           "type": "Identifier",
-                          "name": "gensym%%_6",
+                          "name": "gensym%%_3",
                           "decorators": [],
                           "loc": {
                             "start": {
@@ -1184,7 +1186,7 @@
                         "type": "MemberExpression",
                         "object": {
                           "type": "Identifier",
-                          "name": "gensym%%_6",
+                          "name": "gensym%%_3",
                           "decorators": [],
                           "loc": {
                             "start": {
@@ -1371,6 +1373,7 @@
                       }
                     }
                   },
+                  "annotations": [],
                   "loc": {
                     "start": {
                       "line": 19,
@@ -1450,7 +1453,7 @@
                         "type": "VariableDeclarator",
                         "id": {
                           "type": "Identifier",
-                          "name": "gensym%%_7",
+                          "name": "gensym%%_4",
                           "decorators": [],
                           "loc": {
                             "start": {
@@ -1511,7 +1514,7 @@
                         "operator": "==",
                         "left": {
                           "type": "Identifier",
-                          "name": "gensym%%_7",
+                          "name": "gensym%%_4",
                           "decorators": [],
                           "loc": {
                             "start": {
@@ -1567,7 +1570,7 @@
                         "type": "MemberExpression",
                         "object": {
                           "type": "Identifier",
-                          "name": "gensym%%_7",
+                          "name": "gensym%%_4",
                           "decorators": [],
                           "loc": {
                             "start": {
