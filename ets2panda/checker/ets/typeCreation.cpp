@@ -160,8 +160,12 @@ GradualType *ETSChecker::GetGlobalGradualType(Type *baseType) const
     return gradualTypes_.find(GlobalTypeError())->second;
 }
 
-GradualType *ETSChecker::GetOrCreateGradualType(Type *baseType)
+GradualType *ETSChecker::GetOrCreateGradualType(Type *baseType, bool recursive)
 {
+    if (!recursive && baseType->IsGradualType()) {
+        return baseType->AsGradualType();
+    }
+
     auto res = gradualTypes_.find(baseType);
     if (res != gradualTypes_.end()) {
         return res->second;

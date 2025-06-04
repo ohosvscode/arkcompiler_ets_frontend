@@ -394,10 +394,10 @@ void ETSChecker::WrapTypeNode(ir::AstNode *node)
 {
     std::function<void(ir::AstNode *)> doNode = ([&](ir::AstNode *node) {
         if (node->IsTyped() && node->AsTyped()->TsType() != nullptr) {
-            node->AsTyped()->SetTsType(GetOrCreateGradualType(node->AsTyped()->TsType()));
+            node->AsTyped()->SetTsType(GetOrCreateGradualType(node->AsTyped()->TsType(), false));
         }
         if (node->Variable() != nullptr && node->Variable()->TsType() != nullptr) {
-            node->Variable()->SetTsType(GetOrCreateGradualType(node->Variable()->TsType()));
+            node->Variable()->SetTsType(GetOrCreateGradualType(node->Variable()->TsType(), false));
         }
         node->Iterate([&](ir::AstNode *child) { doNode(child); });
     });

@@ -314,7 +314,7 @@ public:
     ETSResizableArrayType *CreateETSResizableArrayType(Type *element);
     ETSArrayType *CreateETSArrayType(Type *elementType, bool isCachePolluting = false);
     GradualType *GetGlobalGradualType(Type *baseType) const;
-    GradualType *GetOrCreateGradualType(Type *baseType);
+    GradualType *GetOrCreateGradualType(Type *baseType, bool recursive = true);
     Type *CreateETSUnionType(Span<Type *const> constituentTypes);
     template <size_t N>
     Type *CreateETSUnionType(Type *const (&arr)[N])  // NOLINT(modernize-avoid-c-arrays)
