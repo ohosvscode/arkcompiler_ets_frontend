@@ -26,7 +26,10 @@ namespace ark::es2panda::compiler {
 
 class ObjectIteratorLowering : public Phase {
 public:
-    std::string_view Name() const override;
+    std::string_view Name() const override
+    {
+        return "ObjectIteratorLowering";
+    }
     bool Perform(public_lib::Context *ctx, parser::Program *program) override;
 
 private:

@@ -276,6 +276,11 @@ public:
     [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
 
+    [[nodiscard]] virtual Type *Clone([[maybe_unused]] ArenaAllocator *const allocator)
+    {
+        UNREACHABLE();
+    }
+
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     TypeFlag typeFlags_;

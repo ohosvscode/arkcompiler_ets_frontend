@@ -91,4 +91,20 @@ checker::Type *AssertStatement::Check([[maybe_unused]] checker::ETSChecker *chec
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *AssertStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto test = test_ == nullptr ? nullptr : test_->Clone(allocator, parent)->AsExpression();
+    auto second = second_ == nullptr ? nullptr : second_->Clone(allocator, parent)->AsExpression();
+
+    if (auto clone = allocator->New<AssertStatement>(test, second); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

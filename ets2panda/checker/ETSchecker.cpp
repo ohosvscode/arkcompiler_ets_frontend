@@ -277,6 +277,10 @@ void ETSChecker::SetDebugInfoPlugin(evaluate::ScopedDebugInfoPlugin *debugInfo)
 
 void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
 {
+    if (program->IsCompiled()) {
+        return;
+    }
+
     auto *savedProgram = Program();
     SetProgram(program);
 

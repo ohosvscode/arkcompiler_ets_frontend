@@ -62,4 +62,21 @@ checker::Type *DummyNode::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *DummyNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto name = util::UString {name_, allocator}.View();
+    auto indexName = util::UString {indexName_, allocator}.View();
+    auto returnType = returnType_ == nullptr ? nullptr : returnType_->Clone(allocator, parent)->AsTypeNode();
+
+    if (auto clone = allocator->New<DummyNode>(name, indexName, returnType, flag_); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

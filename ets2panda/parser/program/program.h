@@ -145,6 +145,7 @@ public:
     void SetAst(ir::BlockStatement *ast)
     {
         ast_ = ast;
+        SetCompiled(false);
     }
 
     ir::ClassDefinition *GlobalClass()
@@ -267,6 +268,16 @@ public:
     void AddNodeToETSNolintCollection(const ir::AstNode *node, const std::set<ETSWarnings> &warningsCollection);
     bool NodeContainsETSNolint(const ir::AstNode *node, ETSWarnings warning);
 
+    void SetCompiled(bool compiled = true)
+    {
+        isCompiled_ = compiled;
+    }
+
+    bool IsCompiled() const
+    {
+        return isCompiled_;
+    }
+
 private:
     struct ModuleInfo {
         explicit ModuleInfo(util::StringView name = util::StringView(), bool isPackage = false, bool omitName = false)
@@ -298,6 +309,7 @@ private:
     ETSNolintsCollectionMap etsnolintCollection_;
     ModuleInfo moduleInfo_ {};
     bool isASTchecked_ {};
+    bool isCompiled_ {};
 };
 }  // namespace ark::es2panda::parser
 

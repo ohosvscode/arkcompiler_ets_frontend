@@ -151,4 +151,40 @@ checker::Type *TSInterfaceDeclaration::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSInterfaceDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<TSInterfaceHeritage *> extends(allocator->Adapter());
+    for (auto extend : this->extends_) {
+        extends.push_back(extend->Clone(allocator, parent)->AsTSInterfaceHeritage());
+    }
+
+    ConstructorData data {
+        id_ == nullptr ? nullptr : id_->Clone(allocator, parent)->AsIdentifier(),
+        typeParams_ == nullptr ? nullptr : typeParams_->Clone(allocator, parent)->AsTSTypeParameterDeclaration(),
+        body_ == nullptr ? nullptr : body_->Clone(allocator, parent)->AsTSInterfaceBody(),
+        isStatic_,
+        isExternal_,
+        lang_};
+
+    if (auto clone = allocator->New<TSInterfaceDeclaration>(allocator, std::move(extends), std::move(data));
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, parent)->AsDecorator());
+        }
+        clone->AddDecorators(std::move(decorators));
+
+        auto anonClass = anonClass_ == nullptr ? nullptr : anonClass_->Clone(allocator, parent)->AsClassDeclaration();
+        clone->anonClass_ = anonClass;
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

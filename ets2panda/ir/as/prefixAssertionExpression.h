@@ -50,6 +50,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     Expression *expr_;
     TypeNode *type_;

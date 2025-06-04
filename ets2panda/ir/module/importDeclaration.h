@@ -51,6 +51,16 @@ public:
         return specifiers_;
     }
 
+    ImportKinds ImportKind() const
+    {
+        return importKind_;
+    }
+
+    ImportKinds ImportKind()
+    {
+        return importKind_;
+    }
+
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
     void Iterate(const NodeTraverser &cb) const override;
     void Dump(ir::AstDumper *dumper) const override;
@@ -69,6 +79,8 @@ public:
     {
         return importKind_ == ImportKinds::TYPE;
     }
+
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
 
 private:
     StringLiteral *source_;

@@ -71,4 +71,20 @@ checker::Type *PrefixAssertionExpression::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *PrefixAssertionExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto expr = expr_ == nullptr ? nullptr : expr_->Clone(allocator, parent)->AsExpression();
+    auto type = type_ == nullptr ? nullptr : type_->Clone(allocator, parent)->AsTypeNode();
+
+    if (auto clone = allocator->New<PrefixAssertionExpression>(expr, type); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

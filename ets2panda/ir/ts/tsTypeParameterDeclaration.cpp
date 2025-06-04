@@ -73,4 +73,22 @@ checker::Type *TSTypeParameterDeclaration::Check([[maybe_unused]] checker::ETSCh
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSTypeParameterDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<TSTypeParameter *> params(allocator->Adapter());
+    for (auto param : this->params_) {
+        params.push_back(param->Clone(allocator, parent)->AsTSTypeParameter());
+    }
+
+    if (auto clone = allocator->New<TSTypeParameterDeclaration>(std::move(params), requiredParams_); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

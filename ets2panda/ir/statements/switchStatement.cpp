@@ -91,4 +91,23 @@ checker::Type *SwitchStatement::Check(checker::ETSChecker *const checker)
     return checker->GetAnalyzer()->Check(this);
 }
 
+AstNode *SwitchStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto discriminant = discriminant_ == nullptr ? nullptr : discriminant_->Clone(allocator, parent)->AsExpression();
+
+    ArenaVector<SwitchCaseStatement *> cases(allocator->Adapter());
+    for (auto kase : this->cases_) {
+        cases.push_back(kase->Clone(allocator, parent)->AsSwitchCaseStatement());
+    }
+
+    if (auto clone = allocator->New<SwitchStatement>(discriminant, std::move(cases)); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

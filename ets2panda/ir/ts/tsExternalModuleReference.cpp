@@ -64,4 +64,19 @@ checker::Type *TSExternalModuleReference::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSExternalModuleReference::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto expr = expr_ == nullptr ? nullptr : expr_->Clone(allocator, parent)->AsExpression();
+
+    if (auto clone = allocator->New<TSExternalModuleReference>(expr); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

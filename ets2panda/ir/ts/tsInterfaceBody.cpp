@@ -70,4 +70,22 @@ checker::Type *TSInterfaceBody::Check([[maybe_unused]] checker::ETSChecker *chec
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSInterfaceBody::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    ArenaVector<AstNode *> body(allocator->Adapter());
+    for (auto node : this->body_) {
+        body.push_back(node->Clone(allocator, parent));
+    }
+
+    if (auto clone = allocator->New<TSInterfaceBody>(std::move(body)); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

@@ -287,8 +287,20 @@ parser::Program *ETSParser::ParseSource(const SourceFile &sourceFile)
     if (decl != nullptr) {
         statements.emplace_back(decl);
     }
-    auto script = ParseETSGlobalScript(startLoc, statements);
-    program->SetAst(script);
+
+    auto script = LookupAst(sourceFile.filePath);
+    if (script == nullptr) {
+        if (!util::Helpers::IsStdLib(program)) {
+            GetContext().Status() |= ParserStatus::SKIP_FUNCTION_BODY;
+        }
+        script = ParseETSGlobalScript(startLoc, statements);
+        GetContext().Status() &= ~ParserStatus::SKIP_FUNCTION_BODY;
+        program->SetAst(script);
+    } else {
+        program->SetAst(script);
+        program->SetCompiled();
+    }
+
     GetProgram()->SetDeclarationModuleInfo();
     return program;
 }
@@ -339,6 +351,12 @@ ir::ScriptFunction *ETSParser::ParseFunction(ParserStatus newStatus, ir::TypeNod
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
         std::tie(std::ignore, body, endLoc, isOverload) =
             ParseFunctionBody(signature.Params(), newStatus, GetContext().Status());
+        body = GetContext().Status() & ParserStatus::SKIP_FUNCTION_BODY
+                   ? AllocNode<ir::BlockStatement>(Allocator(), ArenaVector<ir::Statement *> {Allocator()->Adapter()})
+                   : body;
+        // NOTE(mivanov): Implement skipping function body parsing in case we do not need it, instead of full parsing
+        // and replacing with empty block statement afterwards
+        // NOTE(mivanov): We still need to parse bodies of a function with no explicit return type annotated
     } else if (isArrow) {
         body = ParseExpression();
         if (body != nullptr) {  // Error processing.

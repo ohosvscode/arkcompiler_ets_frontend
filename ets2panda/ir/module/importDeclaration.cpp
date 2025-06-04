@@ -93,4 +93,24 @@ checker::Type *ImportDeclaration::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *ImportDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto source = source_ == nullptr ? nullptr : source_->Clone(allocator, parent)->AsStringLiteral();
+
+    ArenaVector<AstNode *> specifiers(allocator->Adapter());
+    for (auto node : this->specifiers_) {
+        specifiers.push_back(node->Clone(allocator, parent));
+    }
+
+    if (auto clone = allocator->New<ImportDeclaration>(source, specifiers, importKind_); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

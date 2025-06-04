@@ -122,4 +122,35 @@ checker::Type *TSTypeAliasDeclaration::Check([[maybe_unused]] checker::ETSChecke
     return checker->GetAnalyzer()->Check(this);
 }
 
+AstNode *TSTypeAliasDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto id = id_ == nullptr ? nullptr : id_->Clone(allocator, parent)->AsIdentifier();
+    auto typeParams =
+        typeParams_ == nullptr ? nullptr : typeParams_->Clone(allocator, parent)->AsTSTypeParameterDeclaration();
+    auto typeAnnotation =
+        TypeAnnotation() == nullptr ? nullptr : TypeAnnotation()->Clone(allocator, parent)->AsTypeNode();
+
+    if (auto clone = allocator->New<TSTypeAliasDeclaration>(allocator, id, typeParams, typeAnnotation);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, parent)->AsDecorator());
+        }
+        clone->AddDecorators(std::move(decorators));
+
+        ArenaVector<checker::Type *> typeParamTypes(allocator->Adapter());
+        for (auto type : this->typeParamTypes_) {
+            typeParamTypes.push_back(type->Clone(allocator));
+        }
+        clone->SetTypeParameterTypes(std::move(typeParamTypes));
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

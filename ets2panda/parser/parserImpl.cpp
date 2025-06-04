@@ -1390,4 +1390,27 @@ bool ParserImpl::CheckModuleAsModifier()
     return true;
 }
 
+std::map<util::StringView, ir::BlockStatement *> AstCache;
+
+void ParserImpl::CacheAst(util::StringView key, ir::BlockStatement *ast)
+{
+    static ArenaAllocator CacheAllocator {SpaceType::SPACE_TYPE_COMPILER};
+    AstCache[util::UString {key, &CacheAllocator}.View()] = ast->Clone(&CacheAllocator, nullptr)->AsBlockStatement();
+
+#if 0
+    std::cout << "AST cache size: " << AstCache.size() << std::endl;
+    for (auto &item : AstCache) {
+        auto &k = item.first;
+        auto a = item.second;
+        std::cout << "Key: " << k.Utf8() << " key bytes: " << (void *)k.Bytes() << " AST: " << a << std::endl;
+    }
+#endif
+}
+
+ir::BlockStatement *ParserImpl::LookupAst(util::StringView key)
+{
+    auto found = AstCache.find(key);
+    return found != AstCache.end() ? found->second : nullptr;
+}
+
 }  // namespace ark::es2panda::parser

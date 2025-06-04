@@ -72,4 +72,20 @@ checker::Type *TSParameterProperty::Check([[maybe_unused]] checker::ETSChecker *
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSParameterProperty::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto parameter = parameter_ == nullptr ? nullptr : parameter_->Clone(allocator, parent)->AsExpression();
+
+    if (auto clone = allocator->New<TSParameterProperty>(accessibility_, parameter, readonly_, static_, export_);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

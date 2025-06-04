@@ -68,4 +68,19 @@ checker::Type *TSInterfaceHeritage::Check([[maybe_unused]] checker::ETSChecker *
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSInterfaceHeritage::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto expr = expr_ == nullptr ? nullptr : expr_->Clone(allocator, parent)->AsTypeNode();
+
+    if (auto clone = allocator->New<TSInterfaceHeritage>(expr); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

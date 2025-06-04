@@ -136,4 +136,40 @@ checker::Type *TSEnumDeclaration::Check(checker::ETSChecker *const checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSEnumDeclaration::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto key = key_ == nullptr ? nullptr : key_->Clone(allocator, parent)->AsIdentifier();
+
+    ArenaVector<AstNode *> members(allocator->Adapter());
+    for (auto node : this->members_) {
+        members.push_back(node->Clone(allocator, parent));
+    }
+
+    ConstructorFlags flags {isConst_};
+
+    if (auto clone = allocator->New<TSEnumDeclaration>(allocator, key, std::move(members), std::move(flags));
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        ArenaVector<Decorator *> decorators(allocator->Adapter());
+        for (auto decorator : this->decorators_) {
+            decorators.push_back(decorator->Clone(allocator, parent)->AsDecorator());
+        }
+        clone->AddDecorators(std::move(decorators));
+
+        if (!internalName_.Empty()) {
+            clone->internalName_ = util::UString {internalName_, allocator}.View();
+        }
+
+        auto boxedClass = boxedClass_ == nullptr ? nullptr : boxedClass_->Clone(allocator, parent)->AsClassDefinition();
+        clone->boxedClass_ = boxedClass;
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

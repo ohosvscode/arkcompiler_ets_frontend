@@ -72,4 +72,21 @@ checker::Type *TSMethodSignature::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSMethodSignature::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto key = key_ == nullptr ? nullptr : key_->Clone(allocator, parent)->AsExpression();
+    auto signature = signature_.Clone(allocator);
+
+    if (auto clone = allocator->New<TSMethodSignature>(key, std::move(signature), computed_, optional_);
+        clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

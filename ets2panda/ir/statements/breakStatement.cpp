@@ -74,4 +74,23 @@ checker::Type *BreakStatement::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *BreakStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto ident = ident_ == nullptr ? nullptr : ident_->Clone(allocator, parent)->AsIdentifier();
+
+    if (auto clone = allocator->New<BreakStatement>(ident); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        // NOTE(mivanov): target_ not cloned
+        // auto target = target_ == nullptr ? nullptr : target_->Clone(allocator, parent);
+        // clone->SetTarget(target);
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

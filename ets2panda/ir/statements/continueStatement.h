@@ -72,6 +72,8 @@ public:
         v->Accept(this);
     }
 
+    AstNode *Clone(ArenaAllocator *const allocator, AstNode *const parent) override;
+
 private:
     Identifier *ident_ {};
     const ir::AstNode *target_ {};

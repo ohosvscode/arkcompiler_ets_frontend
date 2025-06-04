@@ -110,4 +110,21 @@ checker::Type *TSTypeParameter::Check([[maybe_unused]] checker::ETSChecker *chec
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *TSTypeParameter::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto name = name_ == nullptr ? nullptr : name_->Clone(allocator, parent)->AsIdentifier();
+    auto constraint = constraint_ == nullptr ? nullptr : constraint_->Clone(allocator, parent)->AsTypeNode();
+    auto defaultType = defaultType_ == nullptr ? nullptr : defaultType_->Clone(allocator, parent)->AsTypeNode();
+
+    if (auto clone = allocator->New<TSTypeParameter>(name, constraint, defaultType, flags_); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir

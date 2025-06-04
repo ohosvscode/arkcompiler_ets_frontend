@@ -45,6 +45,8 @@
 #include "checker/JSchecker.h"
 #include "public/public.h"
 
+#include "util/perf.h"
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -196,6 +198,7 @@ static bool RunVerifierAndPhases(CompilerImpl *compilerImpl, public_lib::Context
     const auto runAllChecks = context.config->options->CompilerOptions().verifierAllChecks;
 
     for (auto *phase : phases) {
+        util::PerfRecord _ {phase->Name()};
         if (!phase->Apply(&context, &program)) {
             compilerImpl->SetIsAnyError(context.checker->ErrorLogger()->IsAnyError() ||
                                         context.parser->ErrorLogger()->IsAnyError());
@@ -231,6 +234,7 @@ static bool RunPhases(CompilerImpl *compilerImpl, public_lib::Context &context, 
                       parser::Program &program)
 {
     for (auto *phase : phases) {
+        util::PerfRecord _ {phase->Name()};
         if (!phase->Apply(&context, &program)) {
             compilerImpl->SetIsAnyError(context.checker->ErrorLogger()->IsAnyError() ||
                                         context.parser->ErrorLogger()->IsAnyError());
@@ -308,9 +312,12 @@ static pandasm::Program *CreateCompiler(const CompilationUnit &unit, const Phase
 
     varbinder->SetContext(&context);
 
-    parser.ParseScript(unit.input, unit.options.CompilerOptions().compilationMode == CompilationMode::GEN_STD_LIB);
-    if (!ParserErrorChecker(parser.ErrorLogger()->IsAnyError(), &program, compilerImpl, unit)) {
-        return nullptr;
+    {
+        util::PerfRecord _ {"Parser"};
+        parser.ParseScript(unit.input, unit.options.CompilerOptions().compilationMode == CompilationMode::GEN_STD_LIB);
+        if (!ParserErrorChecker(parser.ErrorLogger()->IsAnyError(), &program, compilerImpl, unit)) {
+            return nullptr;
+        }
     }
 #ifndef NDEBUG
     if (unit.ext == ScriptExtension::ETS) {
@@ -326,8 +333,16 @@ static pandasm::Program *CreateCompiler(const CompilationUnit &unit, const Phase
     }
 #endif
 
-    emitter.GenAnnotation();
+    for (auto &[name, extPrograms] : program.ExternalSources()) {
+        for (auto extProgram : extPrograms) {
+            if (parser.LookupAst(extProgram->SourceFile().GetAbsolutePath()) == nullptr) {
+                parser.CacheAst(extProgram->SourceFile().GetAbsolutePath(), extProgram->Ast());
+            }
+        }
+    }
 
+    emitter.GenAnnotation();
+    util::PerfRecord _ {"Emit"};
     return compilerImpl->Emit(&context);
 }
 

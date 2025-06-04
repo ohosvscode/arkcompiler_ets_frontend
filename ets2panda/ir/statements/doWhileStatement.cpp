@@ -87,4 +87,20 @@ checker::Type *DoWhileStatement::Check(checker::ETSChecker *checker)
 {
     return checker->GetAnalyzer()->Check(this);
 }
+
+AstNode *DoWhileStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto body = body_ == nullptr ? nullptr : body_->Clone(allocator, parent)->AsStatement();
+    auto test = test_ == nullptr ? nullptr : test_->Clone(allocator, parent)->AsExpression();
+
+    if (auto clone = allocator->New<DoWhileStatement>(body, test); clone != nullptr) {
+        if (parent != nullptr) {
+            clone->SetParent(parent);
+        }
+
+        return clone;
+    }
+
+    throw Error(ErrorType::GENERIC, "", CLONE_ALLOCATION_ERROR);
+}
 }  // namespace ark::es2panda::ir
