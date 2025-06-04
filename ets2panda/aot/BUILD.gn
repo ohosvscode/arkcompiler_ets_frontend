@@ -11,8 +11,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//arkcompiler/runtime_core/static_core/ark_config.gni")
-
+# import("//arkcompiler/runtime_core/static_core/ark_config.gni")
+import("//arkcompiler/ets_frontend/ets_frontend_static_arkconfig.gni")
 if (ark_standalone_build) {
   import("$build_root/ark.gni")
 } else {
@@ -22,34 +22,27 @@ if (ark_standalone_build) {
 ohos_executable("ets2panda") {
   sources = [ "main.cpp" ]
 
-  include_dirs = [
+  if(!ohos_indep_compiler_enable) {
+    include_dirs = [
     "$target_gen_dir",
     "$target_gen_dir/include",
-  ]
+    ]
+    configs = [
+      "$ark_es2panda_root:libes2panda_public_config",
+    ]
+  }
 
-  configs = [
-    "$ark_root:ark_config",
-    "$ark_root/assembler:arkassembler_public_config",
-    "$ark_es2panda_root:libes2panda_public_config",
-    "$ark_root/libpandafile:arkfile_public_config",
-    "$ark_root/libpandabase:arkbase_public_config",
-    "$ark_root/bytecode_optimizer:bytecodeopt_public_config",
-    "$ark_root/compiler:arkcompiler_public_config",
-    "$ark_root/runtime:arkruntime_public_config",
-  ]
+
+  # configs = [
+  #   # "$ark_root:ark_config",
+  #   "$ark_es2panda_root:libes2panda_public_config",
+  #   # "$ark_root/runtime:arkruntime_public_config",
+  # ]
 
   deps = [
     "$ark_es2panda_root:libes2panda_frontend_static",
     "$ark_es2panda_root:libes2panda_public_frontend_static",
   ]
-
-  if (ark_standalone_build) {
-    deps += [
-      "$ark_root/bytecode_optimizer:libarktsbytecodeopt_package",
-      "$ark_root/libpandabase:libarktsbase_package",
-      "$ark_root/libpandafile:libarktsfile_package",
-    ]
-  }
 
   external_deps = [
     "runtime_core:libarktsassembler_package",
@@ -58,6 +51,7 @@ ohos_executable("ets2panda") {
     "runtime_core:libarktscompiler_package",
     "runtime_core:libarktsfile_package",
     sdk_libc_secshared_dep,
+    # "runtime_core:libarkruntime_public_static"
   ]
 
   libs = platform_libs
@@ -65,7 +59,16 @@ ohos_executable("ets2panda") {
   if (is_linux) {
     libs += [ "stdc++fs" ]
   }
+  defines = []
+  if (!is_mingw) {
+    defines += [ "PANDA_TARGET_UNIX" ]
+  } else {
+    defines += [ "PANDA_TARGET_WINDOWS" ]
+  }
 
+  if (!is_mingw && !is_mac && !(target_os == "ios")) {
+    defines += [ "PANDA_USE_FUTEX" ]
+  }
   output_name = "es2panda"
   install_enable = true
   part_name = "ets_frontend"

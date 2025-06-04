@@ -22,7 +22,7 @@
 #include <string_view>
 #include <tuple>
 
-#include "libpandabase/macros.h"
+#include "macros.h"
 
 namespace ark::es2panda {
 
