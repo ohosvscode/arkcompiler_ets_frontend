@@ -453,10 +453,10 @@ ETSObjectType *ETSChecker::CreateETSObjectType(ir::AstNode *declNode, ETSObjectF
                                                               std::make_tuple(declNode, flags, Relation()));
     }
 
-    if (auto [lang, hasDecl] = CheckForDynamicLang(declNode, internalName); lang.IsDynamic()) {
-        return ProgramAllocator()->New<ETSDynamicType>(ProgramAllocator(), std::make_tuple(name, internalName, lang),
-                                                       std::make_tuple(declNode, flags, Relation()), hasDecl);
-    }
+    // if (auto [lang, hasDecl] = CheckForDynamicLang(declNode, internalName); lang.IsDynamic()) {
+    //     return ProgramAllocator()->New<ETSDynamicType>(ProgramAllocator(), std::make_tuple(name, internalName, lang),
+    //                                                    std::make_tuple(declNode, flags, Relation()), hasDecl);
+    // }
 
     return ProgramAllocator()->New<ETSObjectType>(ProgramAllocator(), name, internalName,
                                                   std::make_tuple(declNode, flags, Relation()));

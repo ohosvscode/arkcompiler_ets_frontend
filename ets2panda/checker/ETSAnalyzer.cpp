@@ -509,32 +509,32 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
     auto *calleeObj = calleeType->AsETSObjectType();
     expr->SetTsType(calleeObj);
 
-    if (calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl()) {
-        auto lang = calleeType->AsETSDynamicType()->Language();
-        expr->SetSignature(checker->ResolveDynamicCallExpression(expr->GetTypeRef(), expr->GetArguments(), lang, true));
-    } else if (calleeType->IsETSAnyType()) {
+    // if (calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl()) {
+        // auto lang = calleeType->AsETSDynamicType()->Language();
+        // expr->SetSignature(checker->ResolveDynamicCallExpression(expr->GetTypeRef(), expr->GetArguments(), lang, true));
+    if (calleeType->IsETSAnyType()) {
         // TODO (daizihan)
         expr->SetSignature(checker->ResolveAnyCallExpression(expr->GetTypeRef(), expr->GetArguments()));
     } 
     else {
         auto *signature = checker->ResolveConstructExpression(calleeObj, expr->GetArguments(), expr->Start());
 
-        if (signature == nullptr) {
-            return checker->InvalidateType(expr);
-        }
+    if (signature == nullptr) {
+        return checker->InvalidateType(expr);
+    }
 
-        checker->CheckObjectLiteralArguments(signature, expr->GetArguments());
+    checker->CheckObjectLiteralArguments(signature, expr->GetArguments());
 
-        checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
+    checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
 
-        if (calleeType->IsETSDynamicType()) {
-            ES2PANDA_ASSERT(signature->Function()->IsDynamic());
-            auto lang = calleeType->AsETSDynamicType()->Language();
-            expr->SetSignature(
-                checker->ResolveDynamicCallExpression(expr->GetTypeRef(), signature->Params(), lang, true));
-        } else {
-            expr->SetSignature(signature);
-        }
+    // if (calleeType->IsETSDynamicType()) {
+    //     ES2PANDA_ASSERT(signature->Function()->IsDynamic());
+    //     auto lang = calleeType->AsETSDynamicType()->Language();
+    //     expr->SetSignature(
+    //         checker->ResolveDynamicCallExpression(expr->GetTypeRef(), signature->Params(), lang, true));
+    // } else {
+    expr->SetSignature(signature);
+    // }
     }
 
     return expr->TsType();
@@ -1423,13 +1423,13 @@ Type *ETSAnalyzer::GetReturnType(ir::CallExpression *expr, Type *calleeType) con
         checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
     }
 
-    if (calleeType->IsETSMethodType() && signature->Function()->IsDynamic()) {
-        ES2PANDA_ASSERT(signature->Function()->IsDynamic());
-        auto lang = signature->Function()->Language();
-        expr->SetSignature(checker->ResolveDynamicCallExpression(expr->Callee(), signature->Params(), lang, false));
-    } else {
-        expr->SetSignature(signature);
-    }
+    // if (calleeType->IsETSMethodType() && signature->Function()->IsDynamic()) {
+    //     ES2PANDA_ASSERT(signature->Function()->IsDynamic());
+    //     auto lang = signature->Function()->Language();
+    //     expr->SetSignature(checker->ResolveDynamicCallExpression(expr->Callee(), signature->Params(), lang, false));
+    // } else {
+    expr->SetSignature(signature);
+    // }
 
     // #22951: this type should not be encoded as a signature flag
     if (signature->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
@@ -1487,13 +1487,13 @@ checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr
 {
     ETSChecker *checker = GetETSChecker();
     checker::Type *returnType = nullptr;
-    if (UNLIKELY(calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl())) {
+    // if (UNLIKELY(calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl())) {
         // Trailing lambda for js function call is not supported, check the correctness of `foo() {}`
-        checker->EnsureValidCurlyBrace(expr);
-        auto lang = calleeType->AsETSDynamicType()->Language();
-        expr->SetSignature(checker->ResolveDynamicCallExpression(expr->Callee(), expr->Arguments(), lang, false));
-        returnType = expr->Signature()->ReturnType();
-    }  else if (calleeType->IsETSAnyType()) {
+        // checker->EnsureValidCurlyBrace(expr);
+        // auto lang = calleeType->AsETSDynamicType()->Language();
+        // expr->SetSignature(checker->ResolveDynamicCallExpression(expr->Callee(), expr->Arguments(), lang, false));
+        // returnType = expr->Signature()->ReturnType();
+    if (calleeType->IsETSAnyType()) {
         // Trailing lambda for any function call is not supported, check the correctness of `foo() {}`
         checker->EnsureValidCurlyBrace(expr);
         expr->SetSignature(checker->ResolveAnyCallExpression(expr, expr->Arguments()));
