@@ -512,7 +512,11 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
     if (calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl()) {
         auto lang = calleeType->AsETSDynamicType()->Language();
         expr->SetSignature(checker->ResolveDynamicCallExpression(expr->GetTypeRef(), expr->GetArguments(), lang, true));
-    } else {
+    } else if (calleeType->IsETSAnyType()) {
+        // TODO (daizihan)
+        expr->SetSignature(checker->ResolveAnyCallExpression(expr->GetTypeRef(), expr->GetArguments()));
+    } 
+    else {
         auto *signature = checker->ResolveConstructExpression(calleeObj, expr->GetArguments(), expr->Start());
 
         if (signature == nullptr) {
@@ -1489,7 +1493,12 @@ checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr
         auto lang = calleeType->AsETSDynamicType()->Language();
         expr->SetSignature(checker->ResolveDynamicCallExpression(expr->Callee(), expr->Arguments(), lang, false));
         returnType = expr->Signature()->ReturnType();
-    } else {
+    }  else if (calleeType->IsETSAnyType()) {
+        // Trailing lambda for any function call is not supported, check the correctness of `foo() {}`
+        checker->EnsureValidCurlyBrace(expr);
+        expr->SetSignature(checker->ResolveAnyCallExpression(expr, expr->Arguments()));
+        returnType = expr->Signature()->ReturnType();
+     } else {
         returnType = GetReturnType(expr, calleeType);
     }
 
@@ -1564,6 +1573,9 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     if (calleeType->IsETSArrowType()) {
         expr->SetUncheckedType(checker->GuaranteedTypeForUncheckedCast(
             checker->GlobalETSAnyType(), checker->MaybeBoxType(expr->Signature()->ReturnType())));
+    } else if (calleeType->IsETSAnyType()) {
+        // TODO (daizihan): Don't do anything now, since the return type is assumed to be Any.
+        // expr->SetUncheckedType()
     } else {
         expr->SetUncheckedType(checker->GuaranteedTypeForUncheckedCallReturn(expr->Signature()));
     }
@@ -1740,6 +1752,10 @@ checker::Type *ETSAnalyzer::ResolveMemberExpressionByBaseType(ETSChecker *checke
 {
     if (baseType->IsTypeError()) {
         return checker->InvalidateType(expr);
+    }
+
+    if (baseType->IsETSAnyType()) {
+        return expr->AdjustType(checker, checker->GlobalETSAnyType());
     }
 
     if (baseType->IsETSArrayType()) {

@@ -1187,6 +1187,21 @@ void ETSChecker::UpdateDeclarationFromSignature(ir::CallExpression *expr, checke
     callIdentifier->SetVariable(newVar);
 }
 
+Signature *ETSChecker::ResolveAnyCallExpression(const ir::Expression *expr, const ArenaVector<ir::Expression *> &arguments)
+{
+    for (auto arg : arguments) {
+        arg->Check(this);
+    }
+    auto *const signatureInfo = CreateSignatureInfo();
+    // TODO (daizihan): Replaced to gradual type if it was imported from 1.1.
+    auto *returnType = GlobalETSAnyType();
+    auto *signature = ProgramAllocator()->New<Signature>(signatureInfo, returnType);
+    if (expr->IsCallExpression() && expr->AsCallExpression()->Callee()->IsMemberExpression()) {
+        signature->SetInternalName(expr->AsCallExpression()->Callee()->AsMemberExpression()->Property()->AsIdentifier()->Name());
+    }
+    return signature;
+}
+
 Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signature *> &signatures,
                                                               ir::CallExpression *callExpr,
                                                               const lexer::SourcePosition &pos,

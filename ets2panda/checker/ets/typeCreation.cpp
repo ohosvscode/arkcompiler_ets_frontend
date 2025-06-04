@@ -261,7 +261,7 @@ SignatureInfo *ETSChecker::CreateSignatureInfo()
 {
     return ProgramAllocator()->New<SignatureInfo>(ProgramAllocator());
 }
-
+ 
 ETSTypeParameter *ETSChecker::CreateTypeParameter()
 {
     return ProgramAllocator()->New<ETSTypeParameter>();

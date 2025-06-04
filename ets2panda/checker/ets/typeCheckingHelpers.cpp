@@ -257,21 +257,21 @@ static bool MatchConstituentOrConstraint(const Type *type, Pred const &pred)
 bool Type::PossiblyETSNull() const
 {
     return MatchConstituentOrConstraint(
-        this, [](const Type *t) { return t->IsETSAnyType() || t->IsETSNullType(); },
+        this, [](const Type *t) { return t->IsETSNullType(); },
         [](const Type *t) { return !t->IsETSNonNullishType(); });
 }
 
 bool Type::PossiblyETSUndefined() const
 {
     return MatchConstituentOrConstraint(
-        this, [](const Type *t) { return t->IsETSAnyType() || t->IsETSUndefinedType(); },
+        this, [](const Type *t) { return t->IsETSUndefinedType(); },
         [](const Type *t) { return !t->IsETSNonNullishType(); });
 }
 
 bool Type::PossiblyETSNullish() const
 {
     return MatchConstituentOrConstraint(
-        this, [](const Type *t) { return t->IsETSAnyType() || t->IsETSNullType() || t->IsETSUndefinedType(); },
+        this, [](const Type *t) { return t->IsETSNullType() || t->IsETSUndefinedType(); },
         [](const Type *t) { return !t->IsETSNonNullishType(); });
 }
 

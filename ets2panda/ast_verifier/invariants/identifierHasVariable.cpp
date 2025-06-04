@@ -26,7 +26,7 @@ public:
     bool Match()
     {
         auto res = IsLengthProp() || IsEmptyName() || IsInObjectExpr() || IsInPackageDecl() || IsBuiltinType() ||
-                   IsUnionMemberAccess();
+                   IsUnionMemberAccess() || IsAnyTypeMemberAccess();
         return res;
     }
 
@@ -83,6 +83,12 @@ private:
         return ast_->Parent() != nullptr && ast_->Parent()->IsMemberExpression() &&
                ast_->Parent()->AsMemberExpression()->Object()->TsType()->IsETSUnionType() &&
                !inv_->UnionLoweringOccurred();
+    }
+
+    bool IsAnyTypeMemberAccess()
+    {
+        return ast_->Parent() != nullptr && ast_->Parent()->IsMemberExpression() &&
+               ast_->Parent()->AsMemberExpression()->Object()->TsType()->IsETSAnyType();
     }
 
 private:

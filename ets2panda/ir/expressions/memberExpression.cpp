@@ -490,6 +490,11 @@ checker::Type *MemberExpression::CheckComputed(checker::ETSChecker *checker, che
         return checker->GlobalBuiltinDynamicType(baseType->AsETSDynamicType()->Language());
     }
 
+    if (baseType->IsETSAnyType()) {
+        property_->Check(checker);
+        return checker->GlobalETSAnyType();
+    }
+
     if (baseType->IsETSArrayType()) {
         auto *dflt = baseType->AsETSArrayType()->ElementType();
         if (!checker->ValidateArrayIndex(property_)) {

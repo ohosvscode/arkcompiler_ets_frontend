@@ -70,7 +70,7 @@ bool OptionalArgumentsLowering::PerformForModule(public_lib::Context *ctx, parse
     program->Ast()->TransformChildrenRecursivelyPreorder(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *const node) -> ir::AstNode * {
-            if (node->IsCallExpression()) {
+            if (node->IsCallExpression() && !node->AsCallExpression()->Callee()->TsType()->IsETSAnyType()) {
                 auto callExpr = node->AsCallExpression();
                 callExpr->IsTrailingCall()
                     ? TransformArgumentsForTrailingLambda(ctx, callExpr->AsCallExpression(), callExpr->Signature())

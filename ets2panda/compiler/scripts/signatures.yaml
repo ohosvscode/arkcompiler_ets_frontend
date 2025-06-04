@@ -729,8 +729,8 @@ signatures:
 
   - callee: BUILTIN_STRING
     method_name: charAt
-    params: [PRIMITIVE_INT]
-    return_type: PRIMITIVE_CHAR
+    params: [PRIMITIVE_DOUBLE]
+    return_type: BUILTIN_STRING
     ref: BUILTIN_STRING_CHAR_AT
 
   - callee: BUILTIN_ARRAY

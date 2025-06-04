@@ -21,6 +21,7 @@
 #include "compiler/core/ETSGen-inl.h"
 #include "compiler/base/lreference.h"
 #include "compiler/core/switchBuilder.h"
+#include "compiler/core/targetTypeContext.h"
 #include "compiler/function/functionBuilder.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsDynamicFunctionType.h"
@@ -732,6 +733,25 @@ void ETSCompiler::CompileDynamic(const ir::CallExpression *expr, compiler::VReg 
     }
 }
 
+void ETSCompiler::CompileAny([[maybe_unused]]const ir::CallExpression *expr, const ir::Expression *callee, [[maybe_unused]]compiler::VReg &calleeReg) const
+{
+    ETSGen *etsg = GetETSGen();
+    checker::Signature *const signature = expr->Signature();
+    if (callee->IsMemberExpression()) {
+        // Emit any.callthis
+        callee->AsMemberExpression()->Object()->Compile(etsg);
+        etsg->CallAnyThis(expr, signature, expr->Arguments());
+    } else if (callee->IsIdentifier()) {
+        // Emit any.call
+        etsg->CallAny(expr, signature, expr->Arguments());
+    } else {
+        ES2PANDA_UNREACHABLE();
+    }
+
+    // TODO (daizihan) Emit any.callnew
+    // TODO (daizihan) Emit any.callsuper
+}
+
 void ETSCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calleeReg,
                            checker::Signature *signature) const
 {
@@ -778,6 +798,8 @@ void ETSCompiler::Compile(const ir::CallExpression *expr) const
 
     if (callee->TsType()->HasTypeFlag(checker::TypeFlag::ETS_DYNAMIC_FLAG)) {
         CompileDynamic(expr, calleeReg);
+    } else if (callee->TsType()->IsETSAnyType()) {
+        CompileAny(expr, callee, calleeReg);
     } else if (callee->IsIdentifier()) {
         if (!isStatic) {
             etsg->LoadThis(expr);
@@ -865,6 +887,16 @@ static void LoadETSDynamicTypeFromMemberExpr(compiler::ETSGen *etsg, const ir::M
     }
 }
 
+static void LoadETSAnyTypeFromMemberExpr(compiler::ETSGen *etsg, const ir::MemberExpression *expr,
+                                             compiler::VReg objReg)
+{
+    if (expr->Property()->TsType()->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC)) {
+        etsg->LoadByIndexAny(expr, objReg);
+    } else {
+        etsg->LoadByValueAny(expr, objReg);
+    }
+}
+
 bool ETSCompiler::CompileComputed(compiler::ETSGen *etsg, const ir::MemberExpression *expr)
 {
     if (!expr->IsComputed()) {
@@ -892,6 +924,8 @@ bool ETSCompiler::CompileComputed(compiler::ETSGen *etsg, const ir::MemberExpres
         etsg->LoadTupleElement(expr, objReg, tupleElementType, indexValue);
     } else if (objectType->IsETSDynamicType()) {
         LoadETSDynamicTypeFromMemberExpr(etsg, expr, objReg);
+    } else if (objectType->IsETSAnyType()) {
+        LoadETSAnyTypeFromMemberExpr(etsg, expr, objReg);
     } else {
         ES2PANDA_ASSERT(objectType->IsETSArrayType());
         etsg->LoadArrayElement(expr, objReg);
@@ -904,6 +938,23 @@ bool ETSCompiler::CompileComputed(compiler::ETSGen *etsg, const ir::MemberExpres
     return true;
 }
 
+bool ETSCompiler::CompileAny(compiler::ETSGen *etsg, const ir::MemberExpression *expr) const
+{
+    if (!expr->Object()->TsType()->IsETSAnyType()) {
+        return false;
+    }
+    auto ottctx = compiler::TargetTypeContext(etsg, expr->Object()->TsType());
+    etsg->CompileAndCheck(expr->Object());
+
+    compiler::VReg objReg = etsg->AllocReg();
+    etsg->StoreAccumulator(expr, objReg);
+
+    auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
+    etsg->LoadPropertyByNameAny(expr, objReg, expr->Property()->AsIdentifier()->Name());
+
+    return true;
+}
+
 void ETSCompiler::Compile(const ir::MemberExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
@@ -911,6 +962,10 @@ void ETSCompiler::Compile(const ir::MemberExpression *expr) const
     compiler::RegScope rs(etsg);
 
     if (CompileComputed(etsg, expr)) {
+        return;
+    }
+
+    if (CompileAny(etsg, expr)) {
         return;
     }
 

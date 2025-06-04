@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CORE_ETSGEN_H
 #define ES2PANDA_COMPILER_CORE_ETSGEN_H
 
+#include "generated/isa.h"
 #include "ir/astNode.h"
 #include "compiler/core/codeGen.h"
 #include "compiler/core/ETSfunction.h"
@@ -76,6 +77,15 @@ public:
 
     void StoreElementDynamic(const ir::AstNode *node, VReg objectReg, VReg index);
     void LoadElementDynamic(const ir::AstNode *node, VReg objectReg);
+
+    void StoreByIndexAny(const ir::MemberExpression *node, VReg objectReg, VReg index);
+    void LoadByIndexAny(const ir::MemberExpression *node, VReg objectReg);
+
+    void StoreByValueAny(const ir::MemberExpression *node, VReg objectReg, VReg value);
+    void LoadByValueAny(const ir::MemberExpression *node, VReg objectReg);
+
+    void StorePropertyByNameAny(const ir::AstNode *const node, const VReg objReg, const util::StringView &fullName);
+    void LoadPropertyByNameAny(const ir::AstNode *const node, const VReg objReg, const util::StringView &fullName);
 
     void StorePropertyByName(const ir::AstNode *node, VReg objReg,
                              checker::ETSChecker::NamedAccessMeta const &fieldMeta);
@@ -424,6 +434,18 @@ public:
         CallDynamicImpl<CallShort, Call, CallRange>(data, param3, signature, arguments);
     }
 
+    void CallAnyThis(const ir::AstNode *const node, const checker::Signature *signature,
+                 const ArenaVector<ir::Expression *> &arguments)
+    {
+        CallAnyImpl<AnyCallThisShort, AnyCallThisRange>(node, signature, arguments);
+    }
+
+    void CallAny(const ir::AstNode *const node, const checker::Signature *signature,
+                 const ArenaVector<ir::Expression *> &arguments)
+    {
+        CallAnyImpl<AnyCallShort, AnyCallRange>(node, signature, arguments);
+    }
+
     // until a lowering for implicit super is available
     void CallRangeFillUndefined(const ir::AstNode *const node, checker::Signature *const signature, const VReg thisReg);
 
@@ -749,6 +771,50 @@ private:
     }
 
 #undef COMPILE_ARG
+
+// NOLINTBEGIN(cppcoreguidelines-macro-usage, readability-container-size-empty)
+#define COMPILE_ANY_ARG(idx)                                                                                   \
+    ES2PANDA_ASSERT((idx) < arguments.size());                                                                 \
+    auto *param##idx = arguments[idx];                                                                         \
+    auto *paramType##idx = param##idx->TsType();                                                               \
+    auto ttctx##idx = TargetTypeContext(this, paramType##idx);                                                 \
+    arguments[idx]->Compile(this);                                                                             \
+    VReg arg##idx = AllocReg();                                                                                \
+    ApplyConversion(arguments[idx], nullptr);                                                                  \
+    ApplyConversionAndStoreAccumulator(arguments[idx], arg##idx, paramType##idx)
+
+    template <typename Short, typename Range>
+    void CallAnyImpl(const ir::AstNode *node, checker::Signature const *signature,
+                     const ArenaVector<ir::Expression *> &arguments)
+    {
+        ES2PANDA_ASSERT(signature != nullptr);
+        RegScope rs(this);
+
+        switch (arguments.size()) {
+            case 0U: {
+                Ra().Emit<Short, 0U>(node, signature->InternalName(), dummyReg_, 0);
+                break;
+            }
+            case 1U: {
+                COMPILE_ANY_ARG(0);
+                Ra().Emit<Short, 1U>(node, signature->InternalName(), arg0, 1);
+                break;
+            }
+            default: {
+                VReg argStart = NextReg();
+
+                for (size_t idx = 0; idx < arguments.size(); idx++) {
+                    COMPILE_ANY_ARG(idx);
+                }
+
+                Rra().Emit<Range>(node, argStart, arguments.size(), signature->InternalName(), argStart, dummyReg_,
+                                  arguments.size());
+                break;
+            }
+        }
+    }
+#undef COMPILE_ARG
+
     // NOLINTEND(cppcoreguidelines-macro-usage, readability-container-size-empty)
 
     void ToBinaryResult(const ir::AstNode *node, Label *ifFalse);

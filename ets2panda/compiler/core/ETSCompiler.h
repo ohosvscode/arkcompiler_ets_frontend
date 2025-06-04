@@ -35,6 +35,7 @@ public:
 
 private:
     void GetDynamicNameParts(const ir::CallExpression *expr, ArenaVector<util::StringView> &parts) const;
+    void CompileAny(const ir::CallExpression *expr, const ir::Expression *callee, compiler::VReg &calleeReg) const;
     void CompileDynamic(const ir::CallExpression *expr, compiler::VReg &calleeReg) const;
     void CompileCastUnboxable(const ir::TSAsExpression *expr) const;
     void CompileCastPrimitives(const ir::TSAsExpression *expr) const;
@@ -46,6 +47,7 @@ private:
     void CompileTupleCreation(const ir::ArrayExpression *tupleInitializer) const;
 
     static bool CompileComputed(compiler::ETSGen *etsg, const ir::MemberExpression *expr);
+    bool CompileAny(compiler::ETSGen *etsg, const ir::MemberExpression *expr) const;
 
     ETSGen *GetETSGen() const;
 };

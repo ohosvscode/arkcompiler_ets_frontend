@@ -1099,7 +1099,8 @@ static bool IsVariableOriginalAccessor(const varbinder::Variable *var)
 static bool IsFunctionOrMethodCall(checker::ETSChecker *checker, ir::CallExpression const *node)
 {
     auto const *callee = node->Callee();
-    if (callee->TsType() != nullptr && callee->TsType()->IsETSExtensionFuncHelperType()) {
+    if (callee->TsType() != nullptr &&
+        (callee->TsType()->IsETSExtensionFuncHelperType() || callee->TsType()->IsETSAnyType())) {
         return true;
     }
 
