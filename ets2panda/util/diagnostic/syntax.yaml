@@ -1235,3 +1235,11 @@ syntax:
 - name: OPTIONAL_VARIABLE
   id: 306
   message: "Optional variable is deprecated and no longer supported."
+
+- name: TYPEOF_IN_ANNOTATION
+  id: 307
+  message: "Result of 'typeof' operator is not supported to be used as type annotation."
+
+- name: WRONG_LEFT_OF_INSTANCEOF
+  id: 308
+  message: "The left operand of 'instanceof' operator cannot be a type."
