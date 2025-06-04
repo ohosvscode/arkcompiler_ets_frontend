@@ -17,6 +17,7 @@
 #define ES2PANDA_COMPILER_ENUM_POST_CHECK_LOWERING_H
 
 #include "compiler/lowering/phase.h"
+#include "ir/astNode.h"
 #include "ir/ts/tsAsExpression.h"
 
 namespace ark::es2panda::compiler {
@@ -49,6 +50,7 @@ private:
     ir::Expression *HandleEnumTypeCasting(checker::Type *type, ir::Expression *expr, ir::TSAsExpression *tsAsExpr);
     ir::Expression *HandleUnionTypeForCalls(checker::ETSUnionType *unionType, ir::Expression *expr,
                                             ir::TSAsExpression *tsAsExpr, EnumCastType castType);
+    ir::AstNode *TryBoxConstantToEnum(ir::AstNode *const node);
 
     public_lib::Context *context_ {nullptr};
     parser::ETSParser *parser_ {nullptr};

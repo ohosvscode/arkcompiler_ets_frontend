@@ -425,6 +425,75 @@ void ETSChecker::CreateTypeForClassOrInterfaceTypeParameters(ETSObjectType *type
     type->AddObjectFlag(ETSObjectFlags::INCOMPLETE_INSTANTIATION);
 }
 
+Type *ETSChecker::BuildBasicEnumProperties(ir::TSEnumDeclaration *enumDecl)
+{
+    auto *var = enumDecl->Key()->Variable();
+    if (var == nullptr) {
+        ES2PANDA_ASSERT(IsAnyError());
+        return GlobalTypeError();
+    }
+
+    checker::ETSObjectType *enumType {};
+    if (var->TsType() == nullptr) {
+        enumType = CreateETSObjectTypeOrBuiltin(enumDecl,
+            checker::ETSObjectFlags::ENUM | checker::ETSObjectFlags::VALUE_TYPED);
+        enumType->SetVariable(var);
+        var->SetTsType(enumType);
+    } else {
+        enumType = var->TsType()->AsETSObjectType();
+    }
+
+    enumDecl->SetTsType(enumType);
+    if (enumDecl->Members().empty()) {
+        return enumType;
+    }
+
+    int64_t currentValue = 0;
+    for (auto *member : enumDecl->Members()) {
+
+        // Ensure member has a variable
+        if (member->Variable() == nullptr) {
+            auto *memberVar = ProgramAllocator()->New<varbinder::LetDecl>(member->AsTSEnumMember()->Key()->AsIdentifier()->Name());
+            memberVar->BindNode(member);
+            auto *localVar = ProgramAllocator()->New<varbinder::LocalVariable>(memberVar, varbinder::VariableFlags::ENUM_LITERAL);
+            member->SetVariable(localVar);
+        }
+
+        Type *memberType = nullptr;
+        if (member->AsTSEnumMember()->Init() != nullptr) {
+            auto initType = member->AsTSEnumMember()->Init()->Check(this);
+            if (!initType->IsTypeError()) {
+                memberType = initType;
+                // Update currentValue based on the initialization
+                if (initType->HasTypeFlag(TypeFlag::CONSTANT)) {
+                    currentValue = ExtractNumericValue(initType).GetInt();
+                }
+            }
+        } else {
+            memberType = CreateIntType(currentValue);
+        }
+
+        if (memberType != nullptr) {
+            member->Variable()->SetTsType(memberType);
+            enumType->AddProperty<checker::PropertyType::STATIC_FIELD>(member->Variable()->AsLocalVariable());
+
+            // Set the enum type as a numeric type
+            enumType->AddTypeFlag(TypeFlag::ETS_INT_ENUM);
+            enumType->AddObjectFlag(ETSObjectFlags::ENUM_OBJECT);
+            enumType->AddTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC);
+
+            // Set the member type as numeric
+            memberType->AddTypeFlag(TypeFlag::ETS_NUMERIC);
+            memberType->AddTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC);
+
+        }
+
+        currentValue++;
+    }
+
+    return enumType;
+}
+
 Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *interfaceDecl)
 {
     auto *var = interfaceDecl->Id()->Variable();

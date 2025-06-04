@@ -513,26 +513,25 @@ Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             variableType = GetTypeFromVarLikeVariableDeclaration(this, var);
             break;
         }
-
         case varbinder::DeclType::FUNC:
             [[fallthrough]];
         case varbinder::DeclType::IMPORT:
             variableType = var->Declaration()->Node()->Check(this);
             break;
-
         case varbinder::DeclType::TYPE_ALIAS:
             variableType = GetTypeFromTypeAliasReference(var);
             break;
-
         case varbinder::DeclType::INTERFACE:
             variableType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
             break;
-
+        case varbinder::DeclType::ENUM_LITERAL: {
+            variableType = BuildBasicEnumProperties(var->Declaration()->Node()->AsTSEnumDeclaration());
+            break;
+        }
         case varbinder::DeclType::ANNOTATIONUSAGE:
             [[fallthrough]];
         case varbinder::DeclType::ANNOTATIONDECL:
             break;
-
         default:
             ES2PANDA_ASSERT(IsAnyError());
             break;

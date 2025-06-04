@@ -17,6 +17,14 @@
 
 #include "checker/ets/conversion.h"
 #include "checker/types/ets/etsUnionType.h"
+#include "checker/types/ets/types.h"
+#include "checker/ETSchecker.h"
+#include "ir/expressions/literals/numberLiteral.h"
+#include "ir/expressions/literals/stringLiteral.h"
+#include "ir/ts/tsEnumMember.h"
+#include "varbinder/declaration.h"
+#include "varbinder/variable.h"
+#include "util/helpers.h"
 
 namespace ark::es2panda::checker {
 
@@ -45,6 +53,21 @@ bool ETSStringEnumType::AssignmentSource(TypeRelation *relation, Type *target)
 
 void ETSStringEnumType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
+    // Supporting Constant to enumeration conversion
+    if (source->IsStringType()) {
+        relation->GetNode()->AddBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_ENUM);
+        // For later lowering purpose.
+        auto variable = relation->GetNode()->Variable();
+        if (variable) {
+            variable->SetTsType(this->Variable()->TsType());
+        } else {
+            variable = this->Variable();
+        }
+        relation->GetNode()->SetVariable(variable);
+        relation->Result(true);
+        return;
+    }
+
     relation->IsIdenticalTo(this, source) ? relation->Result(true) : relation->Result(false);
 }
 
@@ -70,12 +93,27 @@ void ETSStringEnumType::CastTarget(TypeRelation *relation, Type *source)
     conversion::Forbidden(relation);
 }
 
+ir::TSEnumMember *ETSStringEnumType::LookupConstant(Type *type)
+{
+    if (!type->IsETSStringType()) {
+        return nullptr;
+    }
+    const auto &members = EnumDecl()->Members();
+    auto memberIt = std::find_if(members.begin(), members.end(), [type](const ir::AstNode *const node) {
+        return node->AsTSEnumMember()->Init()->AsStringLiteral()->Str() == type->AsETSStringType()->GetValue();
+    });
+    if (memberIt != members.end()) {
+        return (*memberIt)->AsTSEnumMember();
+    }
+    return nullptr;
+}
+
 bool ETSIntEnumType::AssignmentSource(TypeRelation *relation, Type *target)
 {
     bool result = false;
     if (target->IsETSObjectType()) {
         if (target->AsETSObjectType()->IsGlobalETSObjectType() ||
-            target->AsETSObjectType()->Name() == compiler::Signatures::NUMERIC) {
+            target->HasTypeFlag(TypeFlag::ETS_NUMERIC)) {
             result = true;
         } else if (target->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC)) {
             result = true;
@@ -99,6 +137,49 @@ bool ETSIntEnumType::AssignmentSource(TypeRelation *relation, Type *target)
 
 void ETSIntEnumType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
+    // Supporting Constant to enumeration conversion
+    if (source->IsIntType()) {
+        relation->GetNode()->AddBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_ENUM);
+
+        // Lookup the enum member for this integer value
+        auto *member = LookupConstant(source);
+        if (member != nullptr) {
+
+            // Get the member's type
+            auto *memberVar = member->Variable();
+            if (memberVar == nullptr) {
+                // Create a new variable for the member if it doesn't exist
+                auto *newVar = relation->GetChecker()->ProgramAllocator()->New<varbinder::LocalVariable>(
+                    relation->GetChecker()->ProgramAllocator()->New<varbinder::LetDecl>(member->Key()->AsIdentifier()->Name()),
+                    varbinder::VariableFlags::ENUM_LITERAL);
+                newVar->SetTsType(this);
+                member->SetVariable(newVar);
+                memberVar = newVar;
+            }
+
+            // Set the variable type to the member's type
+            auto variable = relation->GetNode()->Variable();
+            if (variable) {
+                variable->SetTsType(this);
+                relation->GetNode()->SetVariable(memberVar);
+            }
+
+            // Add object flags instead of numeric flags
+            this->AddObjectFlag(ETSObjectFlags::ENUM_OBJECT);
+
+            // Set the type of the node to this enum type
+            relation->GetNode()->SetTsType(this);
+
+            // Set the type of the member variable to this enum type
+            memberVar->SetTsType(this);
+
+            // Set the type of the member's key to this enum type
+            if (member->Key() != nullptr) {
+                member->Key()->SetTsType(this);
+            }
+        }
+    }
+
     relation->IsIdenticalTo(this, source) ? relation->Result(true) : relation->Result(false);
 }
 
@@ -127,6 +208,21 @@ void ETSIntEnumType::CastTarget(TypeRelation *relation, Type *source)
         return;
     }
     conversion::Forbidden(relation);
+}
+
+ir::TSEnumMember *ETSIntEnumType::LookupConstant(Type *type)
+{
+    if (!type->IsIntType()) {
+        return nullptr;
+    }
+    const auto &members = EnumDecl()->Members();
+    auto memberIt = std::find_if(members.begin(), members.end(), [type](const ir::AstNode *const node) {
+        return node->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetInt() == type->AsIntType()->GetValue();
+    });
+    if (memberIt != members.end()) {
+        return (*memberIt)->AsTSEnumMember();
+    }
+    return nullptr;
 }
 
 }  // namespace ark::es2panda::checker

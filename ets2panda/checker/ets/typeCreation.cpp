@@ -281,6 +281,9 @@ static std::pair<util::StringView, util::StringView> GetObjectTypeDeclNames(ir::
     if (node->IsTSInterfaceDeclaration()) {
         return {node->AsTSInterfaceDeclaration()->Id()->Name(), node->AsTSInterfaceDeclaration()->InternalName()};
     }
+    if (node->IsTSEnumDeclaration()) {
+        return {node->AsTSEnumDeclaration()->Key()->Name(), node->AsTSEnumDeclaration()->InternalName()};
+    }
     return {node->AsAnnotationDeclaration()->GetBaseName()->Name(), node->AsAnnotationDeclaration()->InternalName()};
 }
 
