@@ -16,7 +16,7 @@
 #ifndef MERGE_ABC_ASSEMBLY_TYPE_H
 #define MERGE_ABC_ASSEMBLY_TYPE_H
 
-#include "arena_allocator.h"
+#include "mem/arena_allocator.h"
 #include "assemblyType.pb.h"
 #include "assembly-program.h"
 

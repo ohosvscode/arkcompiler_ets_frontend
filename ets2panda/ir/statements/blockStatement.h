@@ -23,6 +23,7 @@ class ETSAnalyzer;
 }  // namespace ark::es2panda::checker
 
 namespace ark::es2panda::ir {
+
 class BlockStatement : public Statement {
 public:
     explicit BlockStatement(ArenaAllocator *allocator, ArenaVector<Statement *> &&statementList)
