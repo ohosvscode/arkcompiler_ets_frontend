@@ -11,8 +11,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import("//arkcompiler/runtime_core/ark_config.gni")
-
 group("ets_frontend_build") {
   deps = [
     "./es2panda:es2panda_build",

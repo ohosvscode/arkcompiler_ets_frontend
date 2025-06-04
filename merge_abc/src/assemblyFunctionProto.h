@@ -16,7 +16,7 @@
 #ifndef MERGE_ABC_ASSEMBLY_FUNCTION_H
 #define MERGE_ABC_ASSEMBLY_FUNCTION_H
 
-#include "arena_allocator.h"
+#include "mem/arena_allocator.h"
 #include "assemblyDebugProto.h"
 #include "assemblyFileLocationProto.h"
 #include "assemblyFunction.pb.h"
