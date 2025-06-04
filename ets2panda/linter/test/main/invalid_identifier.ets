@@ -219,3 +219,7 @@ namespace quarantine {
       int: int
   }
 }
+
+enum CallableFunction{
+  IteratorYieldResult = 1
+}

@@ -78,7 +78,14 @@ let c:int = 1;
 let d:long = 1;
 
 let arr:number[] = [1,2,3]
+
+let array = [1, 2, 3];
+array[1.0];
+array[Number.MAX_SAFE_INTEGER];
+array[Number.MAX_VALUE + 1];
+array[1.3 - 1]
 arr[true?1.3:1.2]
+
 arr[a] = 1;
 arr[b] = 1;
 arr[c] = 1;

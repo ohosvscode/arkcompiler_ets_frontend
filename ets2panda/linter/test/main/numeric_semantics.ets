@@ -203,3 +203,5 @@ for (let i:number = 0; i < 100; i++) {
 let cancelIds:ArrayList<number> = arr.subArrayList(6, 86)
 let a: Array<number> = Array.from(cancelIds)
 let arr1: Array<number> = Array.from(new ArrayList<number>())
+
+const clockPanelWidth = (await panelImg.getImageInfo()).size.width;
