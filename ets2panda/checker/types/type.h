@@ -62,6 +62,11 @@ public:
     virtual ~Type() = default;
     static std::mutex idLock_;
 
+    virtual Type *GetBaseType()
+    {
+        return this;
+    }
+
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define TYPE_IS_CHECKS(typeFlag, typeName)                                                  \
     bool Is##typeName() const noexcept                                                      \

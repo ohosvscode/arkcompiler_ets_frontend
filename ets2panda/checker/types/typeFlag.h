@@ -69,7 +69,7 @@ enum class TypeFlag : uint64_t {
     ETS_ARRAY = 1ULL << 41ULL,           // ETS array type
     WILDCARD = 1ULL << 42ULL,            // new A<?>()
     ETS_TYPE_PARAMETER = 1ULL << 43ULL,  // ETS type parameter
-    ETS_TYPE_REFERENCE = 1ULL << 44ULL,  // ETS type reference
+    GRADUAL_TYPE = 1ULL << 44ULL,        // gradual Type
     GENERIC = 1ULL << 45ULL,             // ETS Generic
     ETS_INT_ENUM = 1ULL << 46ULL,        // ETS Enum
     ETS_STRING_ENUM = 1ULL << 47ULL,     // ETS string-type Enumeration
@@ -89,7 +89,7 @@ enum class TypeFlag : uint64_t {
     ETS_TYPE_ALIAS = 1ULL << 61ULL,               // ETS Type alias
     ETS_ANY = 1ULL << 22ULL,                      // ETS any, the value was *stolen* from the CONDITIONAL type kind
     ETS_NEVER = 1ULL << 62ULL,                    // ETS never
-    ETS_METHOD = 1ULL << 63ULL,                   // ETS method (or function in module) (possibly overloaded)
+    ETS_METHOD = 1ULL << 63ULL,                   // ETS method (or function in module) (possibly overloaded)    
     ETS_DYNAMIC_TYPE = ETS_OBJECT | ETS_DYNAMIC_FLAG,
     ETS_DYNAMIC_FUNCTION_TYPE = FUNCTION | ETS_DYNAMIC_FLAG,
     ETS_INTEGRAL_NUMERIC = BYTE | SHORT | INT | LONG,

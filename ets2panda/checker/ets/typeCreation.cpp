@@ -151,6 +151,22 @@ ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isCachePoll
     return arrayType;
 }
 
+GradualType *ETSChecker::CreatGradualType(Type *baseType)
+{
+    auto res = gradualTypes_.find(baseType);
+    if (res != gradualTypes_.end()) {
+        return res->second;
+    }
+
+    auto *gradualType = ProgramAllocator()->New<GradualType>(baseType);
+
+    std::stringstream ss;
+    gradualType->ToAssemblerTypeWithRank(ss);
+
+    gradualTypes_.insert({baseType, gradualType});
+    return gradualType;
+}
+
 Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
 {
     if (constituentTypes.empty()) {

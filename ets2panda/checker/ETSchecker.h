@@ -27,6 +27,7 @@
 #include "checker/resolveResult.h"
 #include "ir/visitor/AstVisitor.h"
 #include "util/helpers.h"
+#include "checker/types/gradualType.h"
 
 namespace ark::es2panda::varbinder {
 class VarBinder;
@@ -87,6 +88,7 @@ public:
         // NOLINTNEXTLINE(readability-redundant-member-init)
         : Checker(allocator, diagnosticEngine, programAllocator),
           arrayTypes_(Allocator()->Adapter()),
+          gradualTypes_(Allocator()->Adapter()),
           pendingConstraintCheckRecords_(Allocator()->Adapter()),
           objectInstantiationMap_(Allocator()->Adapter()),
           invokeToArrowSignatures_(Allocator()->Adapter()),
@@ -310,6 +312,7 @@ public:
     ETSResizableArrayType *CreateETSMultiDimResizableArrayType(Type *element, size_t dimSize);
     ETSResizableArrayType *CreateETSResizableArrayType(Type *element);
     ETSArrayType *CreateETSArrayType(Type *elementType, bool isCachePolluting = false);
+    GradualType *CreatGradualType(Type *baseType);
     Type *CreateETSUnionType(Span<Type *const> constituentTypes);
     template <size_t N>
     Type *CreateETSUnionType(Type *const (&arr)[N])  // NOLINT(modernize-avoid-c-arrays)
@@ -927,6 +930,7 @@ public:
     {
         Checker::CleanUp();
         arrayTypes_.clear();
+        gradualTypes_.clear();
         pendingConstraintCheckRecords_.clear();
         constraintCheckScopesCount_ = 0;
         globalArraySignatures_.clear();
@@ -1092,6 +1096,7 @@ private:
                                      std::unordered_set<const ir::TSTypeAliasDeclaration *> &typeAliases);
 
     ArrayMap arrayTypes_;
+    ArenaUnorderedMap<Type *, GradualType *> gradualTypes_;
     ArenaVector<ConstraintCheckRecord> pendingConstraintCheckRecords_;
     ObjectInstantiationMap objectInstantiationMap_;
     FunctionSignatureMap invokeToArrowSignatures_;

@@ -355,6 +355,9 @@ bool Type::IsETSMethodType() const
 
 bool Type::IsETSPrimitiveType() const
 {
+    if (IsGradualType()) {
+        return AsGradualType()->BaseType()->IsETSPrimitiveType();
+    }
     static constexpr TypeFlag ETS_PRIMITIVE = TypeFlag::ETS_NUMERIC | TypeFlag::CHAR | TypeFlag::ETS_BOOLEAN;
 
     // Do not modify
@@ -385,6 +388,10 @@ bool ETSChecker::IsConstantExpression(ir::Expression *expr, Type *type)
 
 Type *ETSChecker::GetNonConstantType(Type *type)
 {
+    if (type->HasTypeFlag(TypeFlag::GRADUAL_TYPE)) {
+        return GetNonConstantType(type->AsGradualType()->BaseType());
+    }
+
     if (type->IsETSStringType()) {
         return GlobalBuiltinETSStringType();
     }
@@ -1225,21 +1232,33 @@ Type *ETSChecker::MaybeBoxInRelation(Type *objectType)
 
 Type *ETSChecker::MaybeBoxType(Type *type) const
 {
+    if (type->IsGradualType()) {
+        return  MaybeBoxType(type->AsGradualType()->BaseType());
+    }
     return type->IsETSPrimitiveType() ? BoxingConverter::Convert(this, type) : type;
 }
 
 Type *ETSChecker::MaybeUnboxType(Type *type) const
 {
+    if (type->IsGradualType()) {
+        return  MaybeUnboxType(type->AsGradualType()->BaseType());
+    }
     return type->IsETSUnboxableObject() ? UnboxingConverter::Convert(this, type->AsETSObjectType()) : type;
 }
 
 Type const *ETSChecker::MaybeBoxType(Type const *type) const
 {
+    if (type->IsGradualType()) {
+        return  MaybeBoxType(type->AsGradualType()->BaseType());
+    }
     return MaybeBoxType(const_cast<Type *>(type));
 }
 
 Type const *ETSChecker::MaybeUnboxType(Type const *type) const
 {
+    if (type->IsGradualType()) {
+        return  MaybeUnboxType(type->AsGradualType()->BaseType());
+    }
     return MaybeUnboxType(const_cast<Type *>(type));
 }
 

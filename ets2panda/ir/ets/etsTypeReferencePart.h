@@ -110,6 +110,8 @@ public:
 
 private:
     checker::Type *HandleInternalTypes(checker::ETSChecker *checker);
+    checker::Type *HandleFixedArrayType(checker::ETSChecker *const checker);
+    checker::Type *HandleGradualType(checker::ETSChecker *const checker);
 
     friend class SizeOfNodeTest;
     void SetName(ir::Expression *name);

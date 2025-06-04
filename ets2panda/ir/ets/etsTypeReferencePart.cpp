@@ -201,11 +201,57 @@ checker::Type *ETSTypeReferencePart::HandleInternalTypes(checker::ETSChecker *co
         return res;
     }
 
+    if (ident->Name() == compiler::Signatures::GRADUAL_TYPE_NAME) {
+        return HandleGradualType(checker);
+    }
+
     if (ident->IsErrorPlaceHolder()) {
         return checker->GlobalTypeError();
     }
 
     return nullptr;
+}
+
+checker::Type *ETSTypeReferencePart::HandleGradualType(checker::ETSChecker *const checker)
+{
+    if (typeParams_ == nullptr || typeParams_->Params().size() != 1) {
+        checker->LogError(diagnostic::BUILTIN_TYPE_PARAM_ERROR, {compiler::Signatures::GRADUAL_TYPE_NAME}, Start());
+        return checker->GlobalTypeError();
+    }
+    checker::Type *type = checker->CreatGradualType(typeParams_->Params()[0]->GetType(checker));
+    SetTsType(type);
+    return type;
+}
+
+checker::Type *ETSTypeReferencePart::HandleFixedArrayType(checker::ETSChecker *const checker)
+{
+    auto const typeParams = TypeParams();
+    if (typeParams_ == nullptr || typeParams_->Params().size() != 1) {
+        checker->LogError(diagnostic::BUILTIN_TYPE_PARAM_ERROR, {compiler::Signatures::FIXED_ARRAY_TYPE_NAME}, Start());
+        return checker->GlobalTypeError();
+    }
+    checker::Type *type = checker->CreateETSArrayType(typeParams->Params()[0]->GetType(checker), IsReadonlyType());
+    SetTsType(type);
+    return type;
+}
+
+checker::Type *ETSTypeReferencePart::HandlePartialType(checker::ETSChecker *const checker,
+                                                       const Identifier *const ident)
+{
+    auto const typeParams = TypeParams();
+    auto *baseType = checker->HandleUtilityTypeParameterNode(typeParams, ident);
+    if (baseType != nullptr && baseType->IsETSObjectType() && !baseType->AsETSObjectType()->TypeArguments().empty()) {
+        // we treat Partial<A<T,D>> class as a different copy from A<T,D> now,
+        // but not a generic type param for Partial<>
+        if (typeParams != nullptr) {
+            for (auto &typeRef : typeParams->Params()) {
+                checker::InstantiationContext ctx(checker, baseType->AsETSObjectType(),
+                                                  typeRef->AsETSTypeReference()->Part()->TypeParams(), Start());
+                baseType = ctx.Result();
+            }
+        }
+    }
+    return baseType;
 }
 
 checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
