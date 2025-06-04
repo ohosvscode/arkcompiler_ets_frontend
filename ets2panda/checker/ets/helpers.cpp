@@ -1012,9 +1012,6 @@ checker::Type *ETSChecker::GetExtensionAccessorReturnType(ir::MemberExpression *
 
 checker::Type *ETSChecker::ResolveSmartType(checker::Type *sourceType, checker::Type *targetType)
 {
-    if (targetType->IsGradualType()) {
-        return ResolveSmartType(sourceType, targetType->AsGradualType()->BaseType());
-    }
     //  For left-hand variable of primitive type leave it as is.
     if (targetType->IsETSPrimitiveType()) {
         return targetType;

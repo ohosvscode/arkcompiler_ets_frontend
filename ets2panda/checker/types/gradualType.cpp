@@ -110,11 +110,16 @@ void GradualType::ToString(std::stringstream &ss, [[maybe_unused]] bool precise)
 
 void GradualType::ToAssemblerType(std::stringstream &ss) const
 {
-    ss << compiler::Signatures::ANY;
+    baseType_->ToAssemblerType(ss);
 }
 
 void GradualType::ToDebugInfoType(std::stringstream &ss) const
 {
-    ss << ETSObjectType::NameToDescriptor(compiler::Signatures::ANY);
+    baseType_->ToDebugInfoType(ss);
+}
+
+void GradualType::ToAssemblerTypeWithRank(std::stringstream &ss) const
+{
+    baseType_->ToAssemblerTypeWithRank(ss);
 }
 }  // namespace ark::es2panda::checker

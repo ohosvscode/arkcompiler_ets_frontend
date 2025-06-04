@@ -297,6 +297,27 @@ void ETSChecker::InitializeBuiltins(varbinder::ETSBinder *varbinder)
     AddStatus(CheckerStatus::BUILTINS_INITIALIZED);
 }
 
+void ETSChecker::InitialGradualTypes()
+{
+    GetOrCreateGradualType(GlobalETSBooleanBuiltinType());
+    GetOrCreateGradualType(GlobalByteBuiltinType());
+    GetOrCreateGradualType(GlobalShortBuiltinType());
+    GetOrCreateGradualType(GlobalCharBuiltinType());
+    GetOrCreateGradualType(GlobalIntBuiltinType());
+    GetOrCreateGradualType(GlobalLongBuiltinType());
+    GetOrCreateGradualType(GlobalFloatBuiltinType());
+    GetOrCreateGradualType(GlobalDoubleBuiltinType());
+    GetOrCreateGradualType(GlobalETSBooleanType());
+    GetOrCreateGradualType(GlobalByteType());
+    GetOrCreateGradualType(GlobalShortType());
+    GetOrCreateGradualType(GlobalCharType());
+    GetOrCreateGradualType(GlobalIntType());
+    GetOrCreateGradualType(GlobalLongType());
+    GetOrCreateGradualType(GlobalFloatType());
+    GetOrCreateGradualType(GlobalDoubleType());
+    GetOrCreateGradualType(GlobalTypeError());
+}
+
 void ETSChecker::InitializeBuiltin(varbinder::Variable *var, const util::StringView &name)
 {
     Type *type {nullptr};
@@ -317,6 +338,7 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
 
     auto *etsBinder = varbinder->AsETSBinder();
     InitializeBuiltins(etsBinder);
+    InitialGradualTypes();
 
     for (auto &entry : etsBinder->DynamicImportVars()) {
         auto &data = entry.second;
@@ -368,6 +390,21 @@ void ETSChecker::SetDebugInfoPlugin(evaluate::ScopedDebugInfoPlugin *debugInfo)
     debugInfoPlugin_ = debugInfo;
 }
 
+void ETSChecker::WrapTypeNode(ir::AstNode *node)
+{
+    std::function<void(ir::AstNode *)> doNode = ([&](ir::AstNode *node) {
+        if (node->IsTyped() && node->AsTyped()->TsType() != nullptr) {
+            node->AsTyped()->SetTsType(GetOrCreateGradualType(node->AsTyped()->TsType()));
+        }
+        if (node->Variable() != nullptr && node->Variable()->TsType() != nullptr) {
+            node->Variable()->SetTsType(GetOrCreateGradualType(node->Variable()->TsType()));
+        }
+        node->Iterate([&](ir::AstNode *child) { doNode(child); });
+    });
+
+    doNode(node);
+}
+
 void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
 {
     auto *savedProgram = Program();
@@ -393,6 +430,10 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
     if (runAnalysis && !IsAnyError()) {
         AliveAnalyzer aliveAnalyzer(Program()->Ast(), this);
         AssignAnalyzer(this).Analyze(Program()->Ast());
+    }
+
+    if (program->IsDeclForDynamicStaticInterop()) {
+        WrapTypeNode(program->Ast());
     }
 
     ES2PANDA_ASSERT(VarBinder()->AsETSBinder()->GetExternalRecordTable().find(program)->second);

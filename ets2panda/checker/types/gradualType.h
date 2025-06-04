@@ -40,7 +40,8 @@ public:
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;
     void ToString(std::stringstream &ss, bool precise) const override;
     void ToAssemblerType(std::stringstream &ss) const override;
-    void ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const override;
+    void ToDebugInfoType(std::stringstream &ss) const override;
+    void ToAssemblerTypeWithRank(std::stringstream &ss) const override;
 
     Type *BaseType()
     {
@@ -50,6 +51,14 @@ public:
     Type *BaseType() const
     {
         return baseType_;
+    }
+
+    Type *GetUnderlyingType() const override
+    {
+        if (baseType_->IsETSObjectType()) {
+            return baseType_->GetUnderlyingType();
+        }
+        return baseType_->GetUnderlyingType();
     }
 
     es2panda::Language Language() const

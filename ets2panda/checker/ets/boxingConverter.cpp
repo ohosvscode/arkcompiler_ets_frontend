@@ -25,7 +25,7 @@ checker::ETSObjectType *BoxingConverter::Convert(ETSChecker const *checker, Type
 {
     auto typeHolder = checker->GetGlobalTypesHolder();
 
-    switch (checker::ETSChecker::TypeKind(source)) {
+    switch (checker::ETSChecker::TypeKind(source->GetUnderlyingType())) {
         case checker::TypeFlag::ETS_BOOLEAN:
             return typeHolder->GlobalETSBooleanBuiltinType()->AsETSObjectType();
         case checker::TypeFlag::BYTE:

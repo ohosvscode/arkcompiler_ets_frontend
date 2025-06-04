@@ -35,6 +35,7 @@ class ETSChecker;
 class ETSDynamicFunctionType;
 class ETSTypeParameter;
 class ETSEnumType;
+class GradualType;
 
 // CC-OFFNXT(G.PRE.02) name part
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -62,9 +63,26 @@ public:
     virtual ~Type() = default;
     static std::mutex idLock_;
 
-    virtual Type *GetBaseType()
+    virtual Type *GetUnderlyingType() const
     {
-        return this;
+        return const_cast<Type *>(this);
+    }
+
+    bool IsGradualType() const noexcept
+    {
+        return HasTypeFlag(TypeFlag::GRADUAL_TYPE);
+    }
+
+    GradualType *AsGradualType()
+    {
+        ES2PANDA_ASSERT(IsGradualType());
+        return reinterpret_cast<GradualType *>(this);
+    }
+
+    const GradualType *AsGradualType() const
+    {
+        ES2PANDA_ASSERT(IsGradualType());
+        return reinterpret_cast<const GradualType *>(this);
     }
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -72,26 +90,26 @@ public:
     bool Is##typeName() const noexcept                                                      \
     {                                                                                       \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return HasTypeFlag(typeFlag);                                                       \
+        return GetUnderlyingType()->HasTypeFlag(typeFlag);                                  \
     }
     TYPE_MAPPING(TYPE_IS_CHECKS)
 #undef DECLARE_IS_CHECKS
 
 /* CC-OFFNXT(G.PRE.06,G.PRE.02) solid logic, name part */
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define TYPE_AS_CASTS(typeFlag, typeName)                                                   \
-    /* CC-OFFNXT(G.PRE.02) name part*/                                                      \
-    typeName *As##typeName()                                                                \
-    {                                                                                       \
-        ES2PANDA_ASSERT(Is##typeName());                                                    \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return reinterpret_cast<typeName *>(this); /* CC-OFF(G.PRE.02) name part*/          \
-    }                                                                                       \
-    const typeName *As##typeName() const                                                    \
-    {                                                                                       \
-        ES2PANDA_ASSERT(Is##typeName());                                                    \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return reinterpret_cast<const typeName *>(this);                                    \
+#define TYPE_AS_CASTS(typeFlag, typeName)                                                         \
+    /* CC-OFFNXT(G.PRE.02) name part*/                                                            \
+    typeName *As##typeName()                                                                      \
+    {                                                                                             \
+        ES2PANDA_ASSERT(Is##typeName());                                                          \
+        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/       \
+        return reinterpret_cast<typeName *>(GetUnderlyingType()); /* CC-OFF(G.PRE.02) name part*/ \
+    }                                                                                             \
+    const typeName *As##typeName() const                                                          \
+    {                                                                                             \
+        ES2PANDA_ASSERT(Is##typeName());                                                          \
+        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/       \
+        return reinterpret_cast<const typeName *>(GetUnderlyingType());                           \
     }
     TYPE_MAPPING(TYPE_AS_CASTS)
 #undef TYPE_AS_CASTS

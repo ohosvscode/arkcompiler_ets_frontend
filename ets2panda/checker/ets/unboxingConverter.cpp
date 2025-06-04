@@ -22,7 +22,7 @@ namespace ark::es2panda::checker {
 
 checker::Type *UnboxingConverter::Convert(checker::ETSChecker const *checker, ETSObjectType *type)
 {
-    switch (type->UnboxableKind()) {
+    switch (type->GetUnderlyingType()->AsETSObjectType()->UnboxableKind()) {
         case ETSObjectFlags::BUILTIN_BOOLEAN:
             return checker->GlobalETSBooleanType();
         case ETSObjectFlags::BUILTIN_BYTE:

@@ -151,14 +151,41 @@ ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isCachePoll
     return arrayType;
 }
 
-GradualType *ETSChecker::CreatGradualType(Type *baseType)
+GradualType *ETSChecker::GetGlobalGradualType(Type *baseType) const
+{
+    auto res = gradualTypes_.find(baseType);
+    if (res != gradualTypes_.end()) {
+        return res->second;
+    }
+    return gradualTypes_.find(GlobalTypeError())->second;
+}
+
+GradualType *ETSChecker::GetOrCreateGradualType(Type *baseType)
 {
     auto res = gradualTypes_.find(baseType);
     if (res != gradualTypes_.end()) {
         return res->second;
     }
 
-    auto *gradualType = ProgramAllocator()->New<GradualType>(baseType);
+    Language lang = es2panda::Language(Language::Id::ETS);
+    switch (Program()->Extension()) {
+        case util::gen::extension::Enum::ETS:
+            lang = es2panda::Language(Language::Id::ETS);
+            break;
+        case util::gen::extension::Enum::AS:
+            lang = es2panda::Language(Language::Id::AS);
+            break;
+        case util::gen::extension::Enum::JS:
+            lang = es2panda::Language(Language::Id::JS);
+            break;
+        case util::gen::extension::Enum::TS:
+            lang = es2panda::Language(Language::Id::TS);
+            break;
+        default:
+            UNREACHABLE();
+    }
+
+    auto *gradualType = ProgramAllocator()->New<GradualType>(baseType, lang);
 
     std::stringstream ss;
     gradualType->ToAssemblerTypeWithRank(ss);

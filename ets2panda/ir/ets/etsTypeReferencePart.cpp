@@ -218,7 +218,7 @@ checker::Type *ETSTypeReferencePart::HandleGradualType(checker::ETSChecker *cons
         checker->LogError(diagnostic::BUILTIN_TYPE_PARAM_ERROR, {compiler::Signatures::GRADUAL_TYPE_NAME}, Start());
         return checker->GlobalTypeError();
     }
-    checker::Type *type = checker->CreatGradualType(typeParams_->Params()[0]->GetType(checker));
+    checker::Type *type = checker->GetOrCreateGradualType(typeParams_->Params()[0]->GetType(checker));
     SetTsType(type);
     return type;
 }
