@@ -150,6 +150,11 @@ void ImportExportDecls::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDe
     fieldMap_.emplace(funcDecl->Function()->Id()->Name(), funcDecl->Function());
 }
 
+void ImportExportDecls::VisitOverloadDefinition(ir::OverloadDefinition *overloadDefinition)
+{
+    fieldMap_.emplace(overloadDefinition->Id()->Name(), overloadDefinition);
+}
+
 void ImportExportDecls::VisitVariableDeclaration(ir::VariableDeclaration *varDecl)
 {
     for (const auto &decl : varDecl->Declarators()) {

@@ -19,25 +19,46 @@ class C{}
 class TempAny{}
 
 class Test1 {
-    foo111(a: A): A {
+    async foo111(a: A): A {
         return a;
     }
-    foo112(a: B): B {
+    async foo112(a: B): B {
         return a;
     }
 
-    foo113(a: C): C {
+    async foo113(a: C): C {
         console.log(a)
         return a;
     }
-    overload foo{foo111,foo112,foo113}
+    async overload foo{foo111,foo112,foo113}
 }
 
 class Test2 {
-    foo111(a: A): A; 
-    foo111(a: B): B; 
-    foo111(a: C): C;
-    foo111(...args:TempAny[]):TempAny{
-        return args[0];
+    static foo111(a: A): A {
+        return a;
     }
+    static foo112(a: B): B {
+        return a;
+    }
+
+    static foo113(a: C): C {
+        console.log(a)
+        return a;
+    }
+    static overload foo{foo111,foo112,foo113}
+}
+
+class Test3 {
+    private foo111(a: A): A {
+        return a;
+    }
+    private foo112(a: B): B {
+        return a;
+    }
+
+    private foo113(a: C): C {
+        console.log(a)
+        return a;
+    }
+    private overload foo{foo111,foo112,foo113}
 }
