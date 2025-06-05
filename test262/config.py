@@ -98,7 +98,7 @@ with open(os.path.join("test262", "dynamicImport_tests.txt")) as d_file:
     DYNAMIC_IMPORT_LIST = d_file.read().splitlines()
 
 SENDABLE_GIT_HASH = "a0fa6f3636ffd11120d5465193b9d38455dcd102"
-TEST262_GIT_HASH = "6f4601d095a3899d6102f2c320b671495cbe8757"
+TEST262_GIT_HASH = "d1b5fb881e3a037007105068f2cc85995bb00541"
 HARNESS_GIT_HASH = "9c499f028eb24e67781435c0bb442e00343eb39d"
 ESHOST_GIT_HASH = "fa2d4d27d9d6152002bdef36ee2d17e98b886268"
 ESNEXT_GIT_HASH = "281eb10b2844929a7c0ac04527f5b42ce56509fd"
@@ -108,8 +108,8 @@ TEST262_GIT_URL = "https://gitee.com/hufeng20/test262.git"
 ESHOST_GIT_URL = "https://gitee.com/hufeng20/eshost.git"
 HARNESS_GIT_URL = "https://gitee.com/hufeng20/test262-harness.git"
 
-TEST262_JIT_GIT_URL = "https://gitee.com/lxy0115/test262.git"
-TEST262_JIT_GIT_HASH = "1c923f96779aabbd4bed35a00e7078054c465334"
+TEST262_JIT_GIT_URL = "https://gitee.com/tangjie020115/test262_3.git"
+TEST262_JIT_GIT_HASH = "cdff16ce6366087fa6a39c0865fe696b4a62787c"
 TEST262_JIT_LABEL = os.path.join("test262", "data", "preheated.txt")
 
 SKIP_LIST_FILE = os.path.join("test262", "skip_tests.json")
