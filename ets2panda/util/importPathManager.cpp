@@ -68,7 +68,7 @@ ImportPathManager::ImportMetadata ImportPathManager::GatherImportMetadata(parser
     // instead of 'AbsoluteName'.
     isDynamic_ = program->ModuleInfo().isDeclForDynamicStaticInterop;
     auto curModulePath = isDynamic_ ? program->ModuleInfo().moduleName : program->AbsoluteName();
-    auto [resolvedImportPath, resolvedIsDynamic] = ResolvePath(curModulePath.Utf8(), importPath);
+    auto [resolvedImportPath, resolvedIsDynamic] = ResolvePath(curModulePath.Utf8(), importPath, program);
     if (resolvedImportPath.empty()) {
         ES2PANDA_ASSERT(diagnosticEngine_.IsAnyError());
         return ImportMetadata {util::ImportFlags::NONE, Language::Id::COUNT, ERROR_LITERAL};
@@ -120,29 +120,45 @@ util::StringView ImportPathManager::ResolvePathAPI(StringView curModulePath, ir:
 }
 
 ImportPathManager::ResolvedPathRes ImportPathManager::ResolvePath(std::string_view curModulePath,
-                                                                  ir::StringLiteral *importPath) const
+                                                                  ir::StringLiteral *importPath,
+                                                                  parser::Program *program) const
 {
     if (importPath->Str().Empty()) {
         diagnosticEngine_.LogDiagnostic(diagnostic::EMPTY_IMPORT_PATH, util::DiagnosticMessageParams {});
         return {*importPath};
     }
+
     const auto &entriesMap = arktsConfig_->Entries();
     if (auto it = entriesMap.find(importPath->Str().Mutf8()); it != entriesMap.cend()) {
         return {UString(it->second, allocator_).View().Utf8()};
     }
-    if (IsRelativePath(*importPath)) {
-        const size_t pos = curModulePath.find_last_of("/\\");
-        ES2PANDA_ASSERT(pos != std::string::npos);
+    if (!IsRelativePath(*importPath)) {
+        return ResolveAbsolutePath(*importPath);
+    }
+    const size_t pos = curModulePath.find_last_of("/\\");
+    ES2PANDA_ASSERT(pos != std::string::npos);
+    auto currentDirectory = curModulePath.substr(0, pos);
+    auto resolvedPath = UString(currentDirectory, allocator_);
+    resolvedPath.Append(pathDelimiter_);
+    resolvedPath.Append(*importPath);
 
-        auto currentDirectory = curModulePath.substr(0, pos);
-        auto resolvedPath = UString(currentDirectory, allocator_);
-        resolvedPath.Append(pathDelimiter_);
-        resolvedPath.Append(*importPath);
-        // NOTE(dkofanov): Suspicious shortcut: shouldn't it fallthrough into `ResolveAbsolutePath`?
-        return AppendExtensionOrIndexFileIfOmitted(resolvedPath.View());
+    // try to find dynamicPath with relative path
+    auto queryDynamicResult = TryFindDynamicPathFromAbsolutePath(resolvedPath.View());
+    if (!queryDynamicResult.resolvedPath.empty()) {
+        return queryDynamicResult;
     }
 
-    return ResolveAbsolutePath(*importPath);
+    auto result = AppendExtensionOrIndexFileIfOmitted(resolvedPath.View());
+    if (!result.resolvedPath.empty()) {
+        return result;
+    }
+
+    // Convert dynamic moduleName to real path under baseUrl to access actual 1.2 source file
+    auto staticResult = ResolvePathFromDynamicModule(program->ModuleInfo().moduleName, importPath);
+    if (!staticResult.resolvedPath.empty()) {
+        return staticResult;
+    }
+    return {""};
 }
 
 ImportPathManager::ResolvedPathRes ImportPathManager::ResolveAbsolutePath(const ir::StringLiteral &importPathNode) const
@@ -335,7 +351,8 @@ std::string_view ImportPathManager::DirOrDirWithIndexFile(StringView dir) const
 }
 // NOTE(dkofanov): Be cautious: potentially no-op and may retrun the input string view. Make sure 'basePath' won't go
 // out of scope.
-ImportPathManager::ResolvedPathRes ImportPathManager::AppendExtensionOrIndexFileIfOmitted(StringView basePath) const
+ImportPathManager::ResolvedPathRes ImportPathManager::AppendExtensionOrIndexFileIfOmitted(StringView basePath,
+                                                                                          bool suppressError) const
 {
     auto fixedPath = basePath.Mutf8();
     char delim = pathDelimiter_.at(0);
@@ -365,8 +382,10 @@ ImportPathManager::ResolvedPathRes ImportPathManager::AppendExtensionOrIndexFile
         }
     }
 
-    diagnosticEngine_.LogDiagnostic(diagnostic::UNSUPPORTED_PATH,
-                                    util::DiagnosticMessageParams {util::StringView(path.Mutf8())}, *srcPos_);
+    if (!suppressError) {
+        diagnosticEngine_.LogDiagnostic(diagnostic::UNSUPPORTED_PATH,
+                                        util::DiagnosticMessageParams {util::StringView(path.Mutf8())}, *srcPos_);
+    }
     return {""};
 }
 
@@ -404,7 +423,7 @@ static std::string FormRelativeModuleName(std::string relPath)
     return relPath;
 }
 
-util::StringView ImportPathManager::FormModuleNameSolelyByAbsolutePath(const util::Path &path)
+util::StringView ImportPathManager::FormModuleNameSolelyByAbsolutePath(const util::Path &path) const
 {
     std::string filePath(path.GetAbsolutePath());
     if (filePath.rfind(absoluteEtsPath_, 0) != 0) {
@@ -438,7 +457,8 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path, const
     return FormModuleName(path);
 }
 
-util::StringView ImportPathManager::FormModuleName(const util::Path &path)
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
+util::StringView ImportPathManager::FormModuleName(const util::Path &path, bool suppressError) const
 {
     if (!absoluteEtsPath_.empty()) {
         return FormModuleNameSolelyByAbsolutePath(path);
@@ -491,8 +511,15 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path)
         return util::UString(res.value(), allocator_).View();
     }
 
-    diagnosticEngine_.LogDiagnostic(diagnostic::UNRESOLVED_MODULE,
-                                    util::DiagnosticMessageParams {util::StringView(filePath)}, *srcPos_);
+    for (auto const &[unitName, unitPath] : arktsConfig_->ModuleInfos()) {
+        if (auto res = tryFormModuleName(unitName, unitPath); res) {
+            return util::UString(res.value(), allocator_).View();
+        }
+    }
+    if (!suppressError) {
+        diagnosticEngine_.LogDiagnostic(diagnostic::UNRESOLVED_MODULE,
+                                        util::DiagnosticMessageParams {util::StringView(filePath)}, *srcPos_);
+    }
     return "";
 }
 
@@ -545,6 +572,78 @@ util::StringView ImportPathManager::FormRelativePath(const util::Path &path)
     }
 
     return path.GetFileNameWithExtension();
+}
+
+UString ImportPathManager::BuildPath(std::initializer_list<StringView> parts) const
+{
+    std::string tempPath;
+    {
+        std::string firstPart = parts.begin()->Mutf8();
+        size_t lastDotPos = firstPart.rfind('.');
+        if (lastDotPos != std::string::npos) {
+            std::string dirPart = firstPart.substr(0, lastDotPos);
+
+            size_t pos = 0;
+            while ((pos = dirPart.find('.', pos)) != std::string::npos) {
+                dirPart.replace(pos, 1, pathDelimiter_.data(), pathDelimiter_.size());
+                pos += pathDelimiter_.size();
+            }
+            tempPath += dirPart;
+        } else {
+            tempPath += firstPart;
+        }
+    }
+
+    for (auto it = parts.begin() + 1; it != parts.end(); ++it) {
+        tempPath.append(pathDelimiter_.data(), pathDelimiter_.size());
+        tempPath += it->Mutf8();
+    }
+
+    return UString(tempPath, allocator_);
+}
+
+ImportPathManager::ResolvedPathRes ImportPathManager::TryFindDynamicPathFromAbsolutePath(StringView filePath) const
+{
+    if (isDynamic_) {
+        return {""};
+    }
+
+    std::string normalizedPath = ark::os::NormalizePath(filePath.Mutf8());
+    std::array<std::string, SUPPORTED_EXTENSIONS_SIZE> supportedExtensions = {".ets",   ".d.ets", ".sts",
+                                                                              ".d.sts", ".ts",    ".d.ts"};
+    for (const auto &extension : supportedExtensions) {
+        auto fileName = normalizedPath + extension;
+        if (!ark::os::file::File::IsRegularFile(fileName)) {
+            continue;
+        }
+        util::Path dynamicFilePath(fileName, allocator_);
+        auto moduleName = FormModuleName(dynamicFilePath, true);
+        std::string dynamicModulePath(moduleName.Utf8());
+        for (size_t idx = 0; (idx = dynamicModulePath.find('.', idx)) != std::string::npos;
+             idx += pathDelimiter_.length()) {
+            dynamicModulePath.replace(idx, 1, pathDelimiter_);
+        }
+        if (auto matched = TryMatchDynamicPath(dynamicModulePath); !matched.empty()) {
+            return {UString(matched, allocator_).View().Utf8(), true};
+        }
+    }
+    return {""};
+}
+
+ImportPathManager::ResolvedPathRes ImportPathManager::ResolvePathFromDynamicModule(StringView moduleName,
+                                                                                   ir::StringLiteral *importPath) const
+{
+    if (!isDynamic_) {
+        return {""};
+    }
+
+    std::string_view baseUrl = arktsConfig_->BaseUrl();
+    size_t lastSlash = baseUrl.find_last_of("/\\");
+    std::string_view parentDir = (lastSlash != std::string_view::npos) ? baseUrl.substr(0, lastSlash) : baseUrl;
+
+    auto dynPath = BuildPath({parentDir, moduleName, importPath->Str()});
+    std::string normDynPath = ark::os::NormalizePath(std::string(dynPath.View()));
+    return AppendExtensionOrIndexFileIfOmitted(UString(normDynPath, allocator_).View());
 }
 
 }  // namespace ark::es2panda::util
