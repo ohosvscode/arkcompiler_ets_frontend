@@ -8811,10 +8811,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
-    if (!ts.isIdentifier(node.expression) || !ts.isNumericLiteral(node.argumentExpression)) {
-      return;
-    }
-
     const symbol = this.tsUtils.trueSymbolAtLocation(node.expression);
     if (!symbol?.declarations) {
       return;
