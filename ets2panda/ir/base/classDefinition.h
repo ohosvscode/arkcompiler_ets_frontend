@@ -59,6 +59,7 @@ enum class ClassDefinitionModifiers : uint32_t {
     INT_ENUM_TRANSFORMED = 1U << 15U,
     FROM_STRUCT = 1U << 16U,
     FUNCTIONAL_REFERENCE = 1U << 17U,
+    LAZY_IMPORT_OBJECT = 1U << 18U,
     DECLARATION_ID_REQUIRED = DECLARATION | ID_REQUIRED,
     ETS_MODULE = NAMESPACE_TRANSFORMED | GLOBAL
 };
@@ -277,6 +278,11 @@ public:
         return (Modifiers() & ClassDefinitionModifiers::FROM_STRUCT) != 0;
     }
 
+    [[nodiscard]] bool IsLazyImportObjectClass() const noexcept
+    {
+        return (Modifiers() & ClassDefinitionModifiers::LAZY_IMPORT_OBJECT) != 0;
+    }
+
     [[nodiscard]] bool IsModule() const noexcept
     {
         return IsGlobal() || IsNamespaceTransformed();
@@ -315,6 +321,11 @@ public:
     void SetFromStructModifier() noexcept
     {
         AddClassModifiers(ClassDefinitionModifiers::FROM_STRUCT);
+    }
+
+    void SetLazyImportObjectClass() noexcept
+    {
+        AddClassModifiers(ClassDefinitionModifiers::LAZY_IMPORT_OBJECT);
     }
 
     [[nodiscard]] ClassDefinitionModifiers Modifiers() const noexcept

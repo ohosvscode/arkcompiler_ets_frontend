@@ -39,7 +39,8 @@ CheckResult ModifierAccessValid::HandleMethodExpression(const ir::AstNode *ast)
     }
     const auto *propVar = ast->AsMemberExpression()->PropVar();
     if (propVar != nullptr && propVar->HasFlag(varbinder::VariableFlags::PROPERTY) &&
-        !ValidateVariableAccess(propVar, ast->AsMemberExpression())) {
+        !ValidateVariableAccess(propVar, ast->AsMemberExpression()) &&
+        !ast->AsMemberExpression()->ObjType()->HasObjectFlag(checker::ETSObjectFlags::DECL_MODULE)) {
         AddCheckMessage("PROPERTY_NOT_VISIBLE_HERE", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }

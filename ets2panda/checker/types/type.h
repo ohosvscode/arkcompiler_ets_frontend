@@ -75,7 +75,7 @@ public:
 
     bool IsGradualType() const noexcept
     {
-        return HasTypeFlag(TypeFlag::GRADUAL_TYPE);
+        return (typeFlags_ & TypeFlag::GRADUAL_TYPE) != 0;
     }
 
     GradualType *AsGradualType()

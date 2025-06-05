@@ -276,7 +276,11 @@ checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
             ES2PANDA_ASSERT(baseType != nullptr);
             if (baseType->IsETSObjectType()) {
                 checker::InstantiationContext ctx(checker, baseType->AsETSObjectType(), TypeParams(), Start());
-                SetTsType(ctx.Result());
+                if (baseType->IsGradualType()) {
+                    SetTsType(checker->GetOrCreateGradualType(ctx.Result()));
+                } else {
+                    SetTsType(ctx.Result());
+                }
             } else {
                 SetTsType(baseType);
             }

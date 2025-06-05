@@ -576,6 +576,7 @@ public:
                                          const util::StringView &importPath);
     util::StringView FindPropNameForNamespaceImport(const util::StringView &originalName,
                                                     const util::StringView &importPath);
+    parser::Program *SelectEntryOrExternalProgram(varbinder::ETSBinder *etsBinder, const util::StringView &importPath);
     void SetPropertiesForModuleObject(checker::ETSObjectType *moduleObjType, const util::StringView &importPath,
                                       ir::ETSImportDeclaration *importDecl = nullptr);
     void SetrModuleObjectTsType(ir::Identifier *local, checker::ETSObjectType *moduleObjType);

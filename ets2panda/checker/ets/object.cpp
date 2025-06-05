@@ -1994,6 +1994,12 @@ PropertySearchFlags ETSChecker::GetSearchFlags(const ir::MemberExpression *const
         return searchFlag;
     }
 
+    if (targetRef != nullptr && targetRef->TsType()->IsETSObjectType() &&
+        targetRef->TsType()->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::DECL_MODULE)) {
+        searchFlag |= PropertySearchFlags::SEARCH_STATIC;
+        return searchFlag;
+    }
+
     if (targetRef != nullptr &&
         (targetRef->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE_OR_ENUM) ||
          //  NOTE (DZ):  need to investigate when and why `targetRef->TsType()->Variable()` can be `nullptr`
