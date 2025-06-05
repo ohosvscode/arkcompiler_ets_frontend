@@ -21,8 +21,9 @@ function foo(a: boolean | undefined) : int {
             return 1;
         }
     } else {
-    //a is undefined
-        if (/* @@ label */a == false) {
+    //a is undefined, 
+    //according to spec 7.25.9, any entity can be compared to null and undefined
+        if (a == false) {
             return 0;
         } else {
             return 1;
@@ -35,5 +36,3 @@ function main() {
     foo(false);
     foo(undefined);
 }
-
-/* @@@ label Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type.  */

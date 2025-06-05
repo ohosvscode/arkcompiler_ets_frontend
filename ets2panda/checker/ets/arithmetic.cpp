@@ -657,11 +657,18 @@ static Type *CheckOperatorEqualDynamic(ETSChecker *checker, BinaryArithmOperands
     return checker->GlobalETSNullishObjectType();
 }
 
+static bool BinaryEqualityWithNullish(Type const *typeL, checker::Type const *typeR)
+{
+    return (typeR->IsETSNullType() && typeL->IsETSPrimitiveType()) ||
+           (typeL->IsETSNullType() && typeR->IsETSPrimitiveType()) ||
+           (typeR->IsETSUndefinedType() && typeL->IsETSPrimitiveType()) ||
+           (typeL->IsETSUndefinedType() && typeR->IsETSPrimitiveType());
+}
+
 static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOperands const &ops)
 {
     [[maybe_unused]] auto const [expr, typeL, typeR, reducedL, reducedR] = ops;
-    if ((typeR->IsETSNullType() && typeL->IsETSPrimitiveType()) ||
-        (typeL->IsETSNullType() && typeR->IsETSPrimitiveType())) {
+    if (BinaryEqualityWithNullish(typeL, typeR)) {
         return checker->CreateETSUnionType({typeL, typeR});
     }
 
