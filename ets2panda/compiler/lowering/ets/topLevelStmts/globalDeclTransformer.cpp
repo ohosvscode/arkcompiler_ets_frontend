@@ -36,8 +36,22 @@ GlobalDeclTransformer::ResultT GlobalDeclTransformer::TransformStatements(const 
     return std::move(result_);
 }
 
+void GlobalDeclTransformer::VisitOverloadDefinition(ir::OverloadDefinition *overloadDefinition)
+{
+    if (overloadDefinition->Key()->AsIdentifier()->Name() == "foo" ||
+        overloadDefinition->Key()->AsIdentifier()->Name() == "foo111") {
+        std::cout << 123 << std::endl;
+    }
+    // TODO Maybe export flag
+
+    result_.classProperties.emplace_back(overloadDefinition);
+}
+
 void GlobalDeclTransformer::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl)
 {
+    if (funcDecl->Function()->Id()->Name() == "foo111") {
+        std::cout<<123<<std::endl;
+    }
     auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator_, funcDecl->Function());
     funcDecl->Function()->SetStart(funcDecl->Function()->Id()->Start());
     funcExpr->SetRange(funcDecl->Function()->Range());

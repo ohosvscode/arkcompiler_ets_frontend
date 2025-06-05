@@ -542,6 +542,14 @@ void ScopesInitPhase::Prepare(ScopesInitPhase::PhaseContext *ctx, parser::Progra
     program_ = program;
 }
 
+static bool IsTsOverloadSignatrue(ir::AstNode *ast)
+{
+    return ast->IsMethodDefinition() &&
+           (ast->AsMethodDefinition()->Function()->Flags() &
+            (ir::ScriptFunctionFlags::OVERLOAD | ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD)) != 0U &&
+           ast->AsMethodDefinition()->BaseOverloadMethod() != nullptr;
+}
+
 void ScopesInitPhase::Finalize()
 {
     ES2PANDA_ASSERT(program_->Ast() != nullptr);
@@ -554,9 +562,7 @@ void ScopesInitPhase::Finalize()
         auto &body = ast->AsTSInterfaceBody()->Body();
         auto it = body.begin();
         while (it != body.end()) {
-            if ((*it)->IsMethodDefinition() && (*it)->AsMethodDefinition()->Function()->Body() == nullptr &&
-                ((*it)->AsMethodDefinition()->Function()->Flags() &
-                 (ir::ScriptFunctionFlags::OVERLOAD | ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD)) != 0U) {
+            if (IsTsOverloadSignatrue((*it))) {
                 it = body.erase(it);
             } else {
                 ++it;
@@ -1008,10 +1014,10 @@ void InitScopesPhaseETS::DeclareClassMethod(ir::MethodDefinition *method)
 }
 
 void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Identifier *methodName,
-                                          varbinder::Variable *found, varbinder::ClassScope *clsScope,
+                                          varbinder::Variable *overloadMethodVariable, varbinder::ClassScope *clsScope,
                                           varbinder::LocalScope *targetScope)
 {
-    if (found == nullptr) {
+    if (overloadMethodVariable == nullptr) {
         auto classCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(VarBinder(), targetScope);
 
         auto *var = methodName->Variable();
@@ -1025,7 +1031,7 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
             var->AddFlag(varbinder::VariableFlags::METHOD);
             methodName->SetVariable(var);
         }
-        //TODO constructor maybe other
+        // TODO constructor maybe other
         for (auto *overload : method->Overloads()) {
             ES2PANDA_ASSERT((overload->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) ||
                             (overload->Function()->Flags() & ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD));
@@ -1038,21 +1044,19 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
         }
         ES2PANDA_ASSERT((method->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) == 0U);
 
-        if (method->Function()->Body() != nullptr) {
-            auto foundMethod = found->Declaration()->Node()->AsMethodDefinition();
-            found->Declaration()->BindNode(method);
-            method = foundMethod;
-        }
-
-        AddOverload(method, found);
-        method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
+        auto *foundMethod = overloadMethodVariable->Declaration()->Node()->AsMethodDefinition();
+        overloadMethodVariable->Declaration()->BindNode(method);
 
         // default params overloads
-        for (auto *overload : method->Overloads()) {
+        for (auto *overload : foundMethod->Overloads()) {
             ES2PANDA_ASSERT((overload->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) != 0U);
-            AddOverload(overload, found);
+            AddOverload(overload, overloadMethodVariable);
         }
-        method->ClearOverloads();
+
+        AddOverload(foundMethod, overloadMethodVariable);
+        foundMethod->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
+
+        foundMethod->ClearOverloads();
     }
 }
 
@@ -1111,7 +1115,7 @@ void InitScopesPhaseETS::DeclareClassOverload(ir::OverloadDefinition *overloadDe
     if (targetScope->HasFlag(varbinder::ScopeFlags::STATIC)) {
         var->AddFlag(varbinder::VariableFlags::STATIC);
     }
-    var->AddFlag(varbinder::VariableFlags::METHOD);
+    var->AddFlag(varbinder::VariableFlags::OVERLOAD);
     overloadName->SetVariable(var);
 }
 
@@ -1175,7 +1179,7 @@ void InitScopesPhaseETS::VisitTSEnumMember(ir::TSEnumMember *enumMember)
 
 void InitScopesPhaseETS::VisitOverloadDefinition(ir::OverloadDefinition *overload)
 {
-    if (overload->Key()->AsIdentifier()->Name() == "foo") {
+    if (overload->Key()->AsIdentifier()->Name() == "foo" || overload->Key()->AsIdentifier()->Name() == "foo111") {
         std::cout << 123 << std::endl;
     }
 
