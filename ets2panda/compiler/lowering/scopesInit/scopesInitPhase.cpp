@@ -1031,7 +1031,7 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
             var->AddFlag(varbinder::VariableFlags::METHOD);
             methodName->SetVariable(var);
         }
-        // TODO constructor maybe other
+        // TODO constructor crete overload for optinal parameter, maybe other,
         for (auto *overload : method->Overloads()) {
             ES2PANDA_ASSERT((overload->Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) ||
                             (overload->Function()->Flags() & ir::ScriptFunctionFlags::EXTERNAL_OVERLOAD));
@@ -1046,6 +1046,13 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
 
         auto *foundMethod = overloadMethodVariable->Declaration()->Node()->AsMethodDefinition();
         overloadMethodVariable->Declaration()->BindNode(method);
+        method->Id()->SetVariable(overloadMethodVariable);
+
+        // Before scopeinitphase, some overloads have been created for the optional constructor
+        for (auto *overload : method->Overloads()) {
+            overload->Id()->SetVariable(overloadMethodVariable);
+            overload->SetParent(overloadMethodVariable->Declaration()->Node());
+        }
 
         // default params overloads
         for (auto *overload : foundMethod->Overloads()) {
