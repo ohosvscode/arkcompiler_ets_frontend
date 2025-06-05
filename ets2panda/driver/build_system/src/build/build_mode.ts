@@ -15,6 +15,7 @@
 
 import { BaseMode } from './base_mode';
 import { BuildConfig } from '../types';
+import { LANGUAGE_VERSION } from '../pre_define';
 
 export class BuildMode extends BaseMode {
   constructor(buildConfig: BuildConfig) {
@@ -26,6 +27,17 @@ export class BuildMode extends BaseMode {
   }
 
   public async run(): Promise<void> {
-    await super.run();
+    let isHybrid = false;
+    this.dependentModuleList.forEach(module => {
+      if (module.language === LANGUAGE_VERSION.ARKTS_1_1 || module.language === LANGUAGE_VERSION.ARKTS_HYBRID) {
+        isHybrid = true;
+        return;
+      }
+    });
+    if (!isHybrid) {
+      await super.runConcunrent();
+    } else {
+      await super.runParallell();
+    }
   }
 }
