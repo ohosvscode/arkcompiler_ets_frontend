@@ -233,6 +233,10 @@ bool CheckNextTokenOfTypeof(const lexer::Token &token)
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *ETSParser::ParseDefaultPrimaryExpression(ExpressionParseFlags flags)
 {
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
+        return ParseArrowFunctionExpression();
+    }
+
     auto startLoc = Lexer()->GetToken().Start();
     auto savedPos = Lexer()->Save();
     TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::POTENTIAL_CLASS_LITERAL |
