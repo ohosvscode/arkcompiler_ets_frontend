@@ -140,6 +140,7 @@ import { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
 import type { ArrayAccess, UncheckedIdentifier, CheckedIdentifier } from './utils/consts/RuntimeCheckAPI';
 import { CheckResult } from './utils/consts/RuntimeCheckAPI';
 import { NUMBER_LITERAL } from './utils/consts/RuntimeCheckAPI';
+import { arkuiDeprecatedInterfaces, interfaceFileName } from './utils/consts/ArkuiDeprecatedInterfaces';
 
 interface InterfaceSymbolTypeResult {
   propNames: string[];
@@ -3752,6 +3753,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
     this.handleInterfaceImport(node);
+    this.handleDeprecatedInterface(node);
     this.checkAsonSymbol(node);
     const tsIdentifier = node;
     this.handleTsInterop(tsIdentifier, () => {
@@ -9355,5 +9357,29 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const autofix = this.autofixer?.fixNumericLiteralIntToNumber(node);
       this.incrementCounters(node, FaultID.NumericSemantics, autofix);
     }
+  }
+
+  private handleDeprecatedInterface(node: ts.Identifier): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const interfaceName = node.getText();
+    if (!arkuiDeprecatedInterfaces.has(interfaceName)) {
+      return;
+    }
+
+    const type = this.tsTypeChecker.getTypeAtLocation(node);
+    const symbol = type.getSymbol();
+    const decl = TsUtils.getDeclaration(symbol);
+    const file = decl?.getSourceFile();
+    const fileName = path.basename(file ? file.fileName : "undefined");
+    console.log(`node: ${node.getText()}, fileName: ${fileName}`);
+
+    if (!interfaceFileName.has(fileName)) {
+      return;
+    }
+
+    this.incrementCounters(node, FaultID.UIInterfaceDeprecated);
   }
 }
