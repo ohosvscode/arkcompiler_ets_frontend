@@ -82,6 +82,11 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
         field->SetInitInStaticBlock(needInitializeInStaticBlock);
         field->SetRange(declarator->Range());
 
+        if (modifiers & ir::ModifierFlags::STATIC && modifiers & ir::ModifierFlags::PUBLIC &&
+            && field->Value() && field->Value()->IsNumberLiteral()) {
+            field->AddModifier(ir::ModifierFlags::TOPLEVEL_VARIABLE);
+        }
+
         if (!varDecl->Annotations().empty()) {
             ArenaVector<ir::AnnotationUsage *> propAnnotations(allocator_->Adapter());
             for (auto *annotationUsage : varDecl->Annotations()) {
@@ -153,7 +158,7 @@ ir::Identifier *GlobalDeclTransformer::RefIdent(const util::StringView &name)
 ir::ExpressionStatement *GlobalDeclTransformer::InitTopLevelProperty(ir::ClassProperty *classProperty)
 {
     const auto initializer = classProperty->Value();
-    if (classProperty->IsConst() || initializer == nullptr) {
+    if (classProperty->IsConst() || classProperty->IsTopLevelVariable() || initializer == nullptr) {
         classProperty->SetStart(classProperty->Id()->Start());
         return nullptr;
     }

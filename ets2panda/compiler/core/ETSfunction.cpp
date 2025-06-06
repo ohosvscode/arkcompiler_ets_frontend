@@ -132,7 +132,8 @@ void ETSFunction::CompileAsStaticBlock(ETSGen *etsg)
         // Don't compile variable initializers if they present in '_$init$_" method
         auto *const item = prop->AsClassProperty();
         if (item->Value() != nullptr &&
-            (compileInitializer || item->IsConst() || item->Value()->IsArrowFunctionExpression())) {
+            (compileInitializer || item->IsConst() || item->IsTopLevelVariable() ||
+            item->Value()->IsArrowFunctionExpression())) {
             item->Compile(etsg);
         }
     }

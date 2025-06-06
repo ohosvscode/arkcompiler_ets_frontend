@@ -403,6 +403,11 @@ public:
         return (Modifiers() & ModifierFlags::CONST) != 0;
     }
 
+    [[nodiscard]] bool IsTopLevelVariable() const noexcept
+    {
+        return (flags_ & ModifierFlags::TOPLEVEL_VARIABLE) != 0;
+    }
+
     [[nodiscard]] bool IsStatic() const noexcept
     {
         return (Modifiers() & ModifierFlags::STATIC) != 0;
