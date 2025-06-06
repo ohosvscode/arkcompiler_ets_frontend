@@ -50,10 +50,12 @@ public:
         overloadIdentifiers_ = std::move(overloadIdentifiers);
     }
 
-    void SetOverloads(ArenaVector<MethodDefinition *> overloads)
-    {
-        overloads_ = std::move(overloads);
-    }
+    // TODO please don't use it first, consider deleting `overloads_` later.
+    // void SetOverloads(ArenaVector<MethodDefinition *> overloads)
+    // {
+    //     ES2PANDA_UNREACHABLE(); // please don't use it first
+    //     // overloads_ = std::move(overloads);
+    // }
 
     void AddOverloads(MethodDefinition *overload)
     {
@@ -76,6 +78,7 @@ public:
     }
 
 private:
+    // TODO please don't use `overloads_` first, consider deleting `overloads_` later.
     ArenaVector<MethodDefinition *> overloads_;
     ArenaVector<AstNode *> overloadIdentifiers_;
 };
