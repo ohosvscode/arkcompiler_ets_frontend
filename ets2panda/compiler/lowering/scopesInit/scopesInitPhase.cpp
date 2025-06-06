@@ -1110,7 +1110,7 @@ void InitScopesPhaseETS::DeclareClassOverload(ir::OverloadDefinition *overloadDe
                                             variable->Declaration()->Type());
             continue;
         }
-        overloadDef->AddOverloads(method);
+        // overloadDef->AddOverloads(method);
         method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
         methodName->SetVariable(found);
     }

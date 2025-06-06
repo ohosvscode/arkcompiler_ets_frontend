@@ -56,7 +56,7 @@ void OverloadDefinition::Dump(ir::AstDumper *dumper) const
                  {"key", key_},
                  {"accessibility", AstDumper::Optional(AstDumper::ModifierToString(flags_))},
                  {"static", IsStatic()},
-                 {"overloads", overloads_},
+                 // {"overloads", overloads_},
                  {"overloadidentifiers", overloadIdentifiers_}});
 }
 // TODO SrcDumper for OverloadDefinition
