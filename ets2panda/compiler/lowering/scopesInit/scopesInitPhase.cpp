@@ -1083,11 +1083,19 @@ void InitScopesPhaseETS::DeclareClassOverload(ir::OverloadDefinition *overloadDe
     }
 
     varbinder::LocalScope *targetScope {};
-    if (overloadDef->IsStatic()) {
+    if (overloadDef->IsConstructorOverloadDefinition()) {
         targetScope = clsScope->StaticMethodScope();
+
+        auto *found = targetScope->FindLocal(Signatures::CONSTRUCTOR_NAME, varbinder::ResolveBindingOptions::BINDINGS);
+        if (found != nullptr) {
+            ir::Identifier *anonyConstructor =
+                Allocator()->New<ir::Identifier>(Signatures::CONSTRUCTOR_NAME, Allocator());
+            overloadDef->PushFront(anonyConstructor);
+        }
     } else {
-        targetScope = clsScope->InstanceMethodScope();
+        targetScope = overloadDef->IsStatic() ? clsScope->StaticMethodScope() : clsScope->InstanceMethodScope();
     }
+
     for (auto *methodName : overloadDef->GetOverloadIdentifiers()) {
         auto *found =
             targetScope->FindLocal(methodName->AsIdentifier()->Name(), varbinder::ResolveBindingOptions::BINDINGS);

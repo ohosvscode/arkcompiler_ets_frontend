@@ -35,7 +35,7 @@ public:
     {
     }
 
-    [[nodiscard]] ArenaVector<AstNode *> &GetOverloadIdentifiers() noexcept
+    [[nodiscard]] ArenaVector<Identifier *> &GetOverloadIdentifiers() noexcept
     {
         return overloadIdentifiers_;
     }
@@ -46,9 +46,18 @@ public:
     //     return overloads_;
     // }
 
-    void SetOverloadIdentifiers(ArenaVector<AstNode *> overloadIdentifiers)
+    void PushFront(Identifier *overloadIdentifier)
+    {
+        overloadIdentifiers_.insert(overloadIdentifiers_.begin(), overloadIdentifier);
+    }
+
+    void SetOverloadIdentifiers(ArenaVector<Identifier *> overloadIdentifiers)
     {
         overloadIdentifiers_ = std::move(overloadIdentifiers);
+    }
+
+    [[nodiscard]] bool IsConstructorOverloadDefinition(){
+        return (flags_ & ModifierFlags::CONSTRUCTOR) != 0;
     }
 
     // TODO please don't use it first, consider deleting `overloads_` later.
@@ -82,7 +91,7 @@ public:
 private:
     // TODO please don't use `overloads_` first, consider deleting `overloads_` later.
     // ArenaVector<MethodDefinition *> overloads_;
-    ArenaVector<AstNode *> overloadIdentifiers_;
+    ArenaVector<Identifier *> overloadIdentifiers_;
 };
 }  // namespace ark::es2panda::ir
 

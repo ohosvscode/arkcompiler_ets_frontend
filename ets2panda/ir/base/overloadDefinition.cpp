@@ -37,7 +37,7 @@ void OverloadDefinition::TransformChildren(const NodeTransformer &cb, std::strin
     for (auto *&it : VectorIterationGuard(overloadIdentifiers_)) {
         if (auto *transformedNode = cb(it); it != transformedNode) {
             it->SetTransformedNode(transformationName, transformedNode);
-            it = transformedNode->AsMethodDefinition();
+            it = transformedNode->AsIdentifier();
         }
     }
 }

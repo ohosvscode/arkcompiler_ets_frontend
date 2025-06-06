@@ -580,9 +580,15 @@ ir::AstNode *ETSParser::ParseInnerConstructorDeclaration(ir::ModifierFlags membe
         0) {
         LogError(diagnostic::INVALID_DECORATOR_CONSTRUCTOR);
     }
-    auto *memberName = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+
+    lexer::Token constructorToken = Lexer()->GetToken();
+    Lexer()->TryEatTokenType(lexer::TokenType::KEYW_CONSTRUCTOR);
     memberModifiers |= ir::ModifierFlags::CONSTRUCTOR;
-    Lexer()->NextToken();
+
+    ir::Identifier *memberName = Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT
+                                     ? ExpectIdentifier(false, true)
+                                     : AllocNode<ir::Identifier>(constructorToken.Ident(), Allocator());
+
     auto *classMethod = ParseClassMethodDefinition(memberName, memberModifiers, isDefault);
     classMethod->SetStart(startLoc);
 
@@ -2112,7 +2118,7 @@ ir::OverloadDefinition *ETSParser::ParseOverloadDefinition(ir::ModifierFlags mod
         // TODO add error message
         LogError(diagnostic::TYPE_ALIAS_INVALID_NAME);
     }
-    ArenaVector<ir::AstNode *> overloads(Allocator()->Adapter());
+    ArenaVector<ir::Identifier *> overloads(Allocator()->Adapter());
     lexer::SourcePosition endLoc;
     auto parseElement = [this, &overloads, overloadDef]() {
         if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {

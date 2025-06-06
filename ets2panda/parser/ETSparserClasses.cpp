@@ -536,7 +536,16 @@ void ETSParser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::Modifie
 
 ir::OverloadDefinition *ETSParser::ParseClassOverloadDefinition(ir::ModifierFlags modifiers)
 {
-    auto *overloadName = ExpectIdentifier(false, true, TypeAnnotationParsingOptions::NO_OPTS);
+    ir::Identifier *overloadName = nullptr;
+    //TODO NOTICE:overload constructor name is "constructorOverloadDefinition"
+    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CONSTRUCTOR) {
+        overloadName = AllocNode<ir::Identifier>(compiler::Signatures::CONSTRUCTOR_OVERLOAD_DEFINITION_NAME, Allocator());
+        modifiers |= ir::ModifierFlags::CONSTRUCTOR;
+        Lexer()->NextToken();
+    } else {
+        overloadName = ExpectIdentifier(false, true, TypeAnnotationParsingOptions::NO_OPTS);
+    }
+
     auto *overloadDef = AllocNode<ir::OverloadDefinition>(overloadName->Clone(Allocator(), nullptr)->AsExpression(),
                                                           modifiers, Allocator());
 
@@ -545,7 +554,7 @@ ir::OverloadDefinition *ETSParser::ParseClassOverloadDefinition(ir::ModifierFlag
         // TODO add error message
         LogError(diagnostic::TYPE_ALIAS_INVALID_NAME);
     }
-    ArenaVector<ir::AstNode *> overloads(Allocator()->Adapter());
+    ArenaVector<ir::Identifier *> overloads(Allocator()->Adapter());
     lexer::SourcePosition endLoc;
     auto parseElement = [this, &overloads, overloadDef]() {
         if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
@@ -1118,7 +1127,7 @@ ir::OverloadDefinition *ETSParser::ParseInterfaceOverload(ir::ModifierFlags modi
         // TODO add error message
         LogError(diagnostic::TYPE_ALIAS_INVALID_NAME);
     }
-    ArenaVector<ir::AstNode *> overloads(Allocator()->Adapter());
+    ArenaVector<ir::Identifier *> overloads(Allocator()->Adapter());
     lexer::SourcePosition endLoc;
     auto parseElement = [this, &overloads, overloadDef]() {
         if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
