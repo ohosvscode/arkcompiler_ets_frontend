@@ -35,6 +35,14 @@
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
 
+#if __has_include(<filesystem>)
+#include <filesystem>
+namespace fs = std::filesystem;
+#elif __has_include(<experimental/filesystem>)
+#include <experimental/filesystem>
+namespace fs = std::experimental::filesystem;
+#endif
+
 #define DEBUG_PRINT 0
 
 namespace ark::es2panda::declgen_ets2ts {
@@ -53,7 +61,6 @@ bool TSDeclGen::Generate()
     }
     CollectIndirectExportDependencies();
     GenDeclarations();
-    GenOtherDeclarations();
     return true;
 }
 
@@ -269,17 +276,14 @@ void TSDeclGen::GenDeclarations()
     }
 }
 
-void TSDeclGen::GenOtherDeclarations()
+void TSDeclGen::GenOtherDeclarations(const std::string &outputDeclEts, const std::string &recordFilePath)
 {
     const std::string recordKey = "Record";
-    const std::string recordStr = R"(
-// generated for static Record
-type Record<K extends keyof any, T> = {
-    [P in K]: T;
-};
-)";
     if (indirectDependencyObjects_.find(recordKey) != indirectDependencyObjects_.end()) {
-        OutDts(recordStr);
+        fs::path fromPath(outputDeclEts);
+        fs::path toPath(recordFilePath);
+        fs::path relativePath = fs::relative(toPath, fromPath.parent_path());
+        OutDts("import type { ", recordKey, " } from \"", relativePath, "\";");
     }
 }
 
@@ -965,6 +969,7 @@ void TSDeclGen::GenAnnotations(const T *node)
             if (!state_.inGlobalClass && (state_.inClass || state_.inInterface)) {
                 ProcessIndent();
             }
+            importSet_.insert(anno->GetBaseName()->Name().Mutf8());
             OutDts("@", anno->GetBaseName()->Name());
             GenAnnotationProperties(anno);
             OutEndlDts();
@@ -1107,6 +1112,9 @@ std::vector<ir::AstNode *> TSDeclGen::FilterValidImportSpecifiers(const ArenaVec
     std::vector<ir::AstNode *> importSpecifiers;
     for (auto specifier : specifiers) {
         const auto local = specifier->AsImportSpecifier()->Local()->Name().Mutf8();
+        if (specifier->AsImportSpecifier()->IsRemovable()) {
+            continue;
+        }
         if (importSet_.find(local) != importSet_.end()) {
             importSpecifiers.push_back(specifier);
         }
@@ -2086,6 +2094,22 @@ bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::p
     declBuilder.ResetTsOutput();
     declBuilder.ResetDtsOutput();
 
+    if (!declBuilder.GetDeclgenOptions().recordFilePath.empty()) {
+        if (!ark::os::IsFileExists(declBuilder.GetDeclgenOptions().recordFilePath)) {
+            const std::string recordStr = R"(
+                // generated for static Record
+                type Record<K extends keyof any, T> = {
+                    [P in K]: T;
+                };
+                )";
+            if (!WriteToFile(declBuilder.GetDeclgenOptions().recordFilePath, recordStr, checker)) {
+                return false;
+            }
+        }
+
+        declBuilder.GenOtherDeclarations(declBuilder.GetDeclgenOptions().outputDeclEts,
+                                         declBuilder.GetDeclgenOptions().recordFilePath);
+    }
     declBuilder.GenImportDeclarations();
 
     std::string importOutputEts = declBuilder.GetTsOutput();
