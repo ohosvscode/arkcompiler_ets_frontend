@@ -64,6 +64,14 @@ process.on('message', (message: {
         '--arktsconfig', fileInfo.arktsConfigFile,
         '--output', fileInfo.abcFilePath,
       ];
+      if (PluginDriver.isNativePluginPresent) {
+        ets2pandaCmd.push("--plugins=[");
+        PluginDriver.nativePlugins.forEach((plugin: RawPlugins) => {
+          ets2pandaCmd.push(plugin.name)
+          ets2pandaCmd.push(", ")
+        });
+        ets2pandaCmd.push("--plugins=]");
+      }
       if (isDebug) {
         ets2pandaCmd.push('--debug-info');
       }
