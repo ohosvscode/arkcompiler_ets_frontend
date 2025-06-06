@@ -507,17 +507,17 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
         return checker->InvalidateType(expr);
     }
     auto *calleeObj = calleeType->AsETSObjectType();
-    expr->SetTsType(calleeObj);
+    if (calleeType->IsGradualType()) {
+        expr->SetTsType(calleeType);
+    } else {
+        expr->SetTsType(calleeObj);
+    }
 
     // if (calleeType->IsETSDynamicType() && !calleeType->AsETSDynamicType()->HasDecl()) {
         // auto lang = calleeType->AsETSDynamicType()->Language();
         // expr->SetSignature(checker->ResolveDynamicCallExpression(expr->GetTypeRef(), expr->GetArguments(), lang, true));
-    if (calleeType->IsETSAnyType()) {
-        // TODO (daizihan)
-        expr->SetSignature(checker->ResolveAnyCallExpression(expr->GetTypeRef(), expr->GetArguments()));
-    } 
-    else {
-        auto *signature = checker->ResolveConstructExpression(calleeObj, expr->GetArguments(), expr->Start());
+
+    auto *signature = checker->ResolveConstructExpression(calleeObj, expr->GetArguments(), expr->Start());
 
     if (signature == nullptr) {
         return checker->InvalidateType(expr);
@@ -535,7 +535,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
     // } else {
     expr->SetSignature(signature);
     // }
-    }
+
 
     return expr->TsType();
 }

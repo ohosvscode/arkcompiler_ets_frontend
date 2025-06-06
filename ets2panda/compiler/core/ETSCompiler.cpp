@@ -174,6 +174,13 @@ static std::pair<VReg, VReg> LoadDynamicName(compiler::ETSGen *etsg, const ir::A
     return {qnameStart, qnameLen};
 }
 
+// [[maybe_unused]] static void CreateAnyObject(const ir::AstNode *node, compiler::ETSGen *etsg,
+//                                                  const ir::Expression *typeRef, checker::Signature *signature,
+//                                                  const ArenaVector<ir::Expression *> &arguments)
+// {
+
+// }
+
 [[maybe_unused]] static void CreateDynamicObject(const ir::AstNode *node, compiler::ETSGen *etsg,
                                                  const ir::Expression *typeRef, checker::Signature *signature,
                                                  const ArenaVector<ir::Expression *> &arguments)
@@ -290,10 +297,14 @@ static void GetSizeInForOf(compiler::ETSGen *etsg, checker::Type const *const ex
 void ETSCompiler::Compile(const ir::ETSNewClassInstanceExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
-    // if (expr->TsType()->IsETSDynamicType()) {
-    //     compiler::RegScope rs(etsg);
-    //     auto *name = expr->GetTypeRef();
-    //     CreateDynamicObject(expr, etsg, name, expr->signature_, expr->GetArguments());
+        // if (expr->TsType()->IsETSDynamicType()) {
+        //     compiler::RegScope rs(etsg);
+        //     auto *name = expr->GetTypeRef();
+        //     CreateDynamicObject(expr, etsg, name, expr->signature_, expr->GetArguments());
+        // } else {
+    // if (expr->TsType()->IsETSAnyType()) {
+        // compiler::RegScope rs(etsg);
+        // auto *name = expr->GetTypeRef();
     // } else {
     ConvertRestArguments(const_cast<checker::ETSChecker *>(etsg->Checker()->AsETSChecker()), expr);
     etsg->InitObject(expr, expr->signature_, expr->GetArguments());

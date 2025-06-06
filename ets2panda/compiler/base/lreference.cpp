@@ -371,19 +371,10 @@ void ETSLReference::SetValue() const
         return;
     }
 
-<<<<<<< HEAD
-    if (objectType->IsETSDynamicType()) {
-        etsg_->StorePropertyDynamic(Node(), memberExprTsType, baseReg_, propName);
-        return;
-    }
-=======
-    auto const *objectType = memberExpr->Object()->TsType();
-
     // if (objectType->IsETSDynamicType()) {
     //     etsg_->StorePropertyDynamic(Node(), memberExprTsType, baseReg_, propName);
     //     return;
     // }
->>>>>>> d1fb6d7b1 (Adjust gradula type3)
 
     if (objectType->IsETSUnionType()) {
         etsg_->StorePropertyByName(Node(), baseReg_,

@@ -121,7 +121,8 @@ static checker::Type *HandleFixedArrayType(checker::ETSChecker *const checker, E
 {
     auto typeParams = ref->TypeParams();
     if (typeParams == nullptr || typeParams->Params().size() != 1) {
-        checker->LogError(diagnostic::FIXED_ARRAY_PARAM_ERROR, {}, ref->Start());
+        checker->LogError(diagnostic::BUILTIN_TYPE_PARAM_ERROR, {compiler::Signatures::FIXED_ARRAY_TYPE_NAME},
+                          ref->Start());
         return checker->GlobalTypeError();
     }
     return checker->CreateETSArrayType(typeParams->Params()[0]->GetType(checker), ref->IsReadonlyType());
@@ -233,25 +234,6 @@ checker::Type *ETSTypeReferencePart::HandleFixedArrayType(checker::ETSChecker *c
     checker::Type *type = checker->CreateETSArrayType(typeParams->Params()[0]->GetType(checker), IsReadonlyType());
     SetTsType(type);
     return type;
-}
-
-checker::Type *ETSTypeReferencePart::HandlePartialType(checker::ETSChecker *const checker,
-                                                       const Identifier *const ident)
-{
-    auto const typeParams = TypeParams();
-    auto *baseType = checker->HandleUtilityTypeParameterNode(typeParams, ident);
-    if (baseType != nullptr && baseType->IsETSObjectType() && !baseType->AsETSObjectType()->TypeArguments().empty()) {
-        // we treat Partial<A<T,D>> class as a different copy from A<T,D> now,
-        // but not a generic type param for Partial<>
-        if (typeParams != nullptr) {
-            for (auto &typeRef : typeParams->Params()) {
-                checker::InstantiationContext ctx(checker, baseType->AsETSObjectType(),
-                                                  typeRef->AsETSTypeReference()->Part()->TypeParams(), Start());
-                baseType = ctx.Result();
-            }
-        }
-    }
-    return baseType;
 }
 
 checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
