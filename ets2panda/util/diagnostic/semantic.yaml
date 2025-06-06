@@ -799,10 +799,6 @@ semantic:
   id: 200
   message: "Only integer type allowed for element access on tuples."
 
-- name: CTOR_CLASS_NOT_FIRST
-  id: 201
-  message: "Call to '{}' must be first statement in constructor"
-
 - name: CTOR_REF_IN_STATIC_CTX
   id: 202
   message: "'{}' cannot be referenced from a static context"
@@ -1474,3 +1470,15 @@ semantic:
 - name: SUPER_NOT_ACCESSIBLE
   id: 372
   message: "Class field '{}' defined by the parent class is not accessible in the child class via super."
+
+- name: SUPER_MUST_BE_IN_CONSTRUCTOR
+  id: 373
+  message: "'{}()' calls are not permitted outside constructors."
+
+- name: SUPER_ONLY_ONCE
+  id: 374
+  message: "Super constructor may only be called once."
+
+- name: SUPER_BEFORE_THIS
+  id: 375
+  message: "'super()' must be called before accessing 'this' in the constructor of a derived class."

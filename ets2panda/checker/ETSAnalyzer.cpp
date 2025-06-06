@@ -2387,7 +2387,8 @@ checker::Type *ETSAnalyzer::Check(ir::SuperExpression *expr) const
         return expr->TsType();
     }
 
-    expr->SetTsType(checker->CheckThisOrSuperAccess(expr, checker->Context().ContainingClass()->SuperType(), "super"));
+    expr->SetTsType(checker->CheckThisOrSuperAccess(expr, checker->Context().ContainingClass()->SuperType(),
+                                                    compiler::Signatures::SUPER));
     return expr->TsType();
 }
 
@@ -2449,9 +2450,18 @@ checker::Type *ETSAnalyzer::Check(ir::ThisExpression *expr) const
         ES2PANDA_ASSERT(variable != nullptr);
         expr->SetTsType(variable->TsType());
     } else {
-        expr->SetTsType(checker->CheckThisOrSuperAccess(expr, checker->Context().ContainingClass(), "this"));
+        expr->SetTsType(
+            checker->CheckThisOrSuperAccess(expr, checker->Context().ContainingClass(), compiler::Signatures::THIS));
     }
 
+    if (expr->Parent()->IsMemberExpression()) {
+        auto sign = checker->Context().ContainingSignature();
+        if (sign != nullptr && sign->Function()->IsConstructor() && !sign->Function()->IsNative() &&
+            !(sign->Function()->IsImplicitSuperCallNeeded() ||
+              checker->HasStatus(CheckerStatus::CONSTRUCTOR_RECORDED))) {
+            checker->LogError(diagnostic::SUPER_BEFORE_THIS, {}, expr->Start());
+        }
+    }
     return expr->TsType();
 }
 
@@ -2749,11 +2759,60 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::AssertStatement *st) cons
     ES2PANDA_UNREACHABLE();
 }
 
+static void AddImplicitSuperCallNeededFlag(ETSChecker *checker, ir::BlockStatement *st)
+{
+    if (st->Parent() == nullptr || !st->Parent()->IsScriptFunction()) {
+        return;
+    }
+    auto func = st->Parent()->AsScriptFunction();
+    if (func->IsNative() || !func->IsConstructor() || func->Body() == nullptr) {
+        return;
+    }
+    auto *variable = checker->Scope()->Find(varbinder::VarBinder::MANDATORY_PARAM_THIS).variable;
+    if (variable == nullptr) {
+        return;
+    }
+    auto classType = variable->TsType()->AsETSObjectType();
+    if (classType->SuperType() == nullptr || classType == checker->GlobalETSObjectType()) {
+        return;
+    }
+    auto decl = classType->GetDeclNode();
+    if (decl->IsDeclare() || (decl->IsClassDefinition() && decl->AsClassDefinition()->IsGlobal())) {
+        return;
+    }
+
+    auto &stmts = func->Body()->AsBlockStatement()->Statements();
+    const auto thisCall = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
+        return stmt->IsExpressionStatement() && stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
+               stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsThisExpression();
+    });
+    // There is an alternate constructor invocation, no need for super constructor invocation
+    if (thisCall != stmts.end()) {
+        return;
+    }
+    const auto superExpr = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
+        return stmt->IsExpressionStatement() && stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
+               stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsSuperExpression();
+    });
+    // There is no super expression
+    if (superExpr == stmts.end()) {
+        const auto superTypeCtorSigs = classType->SuperType()->ConstructSignatures();
+        const auto superTypeCtorSig = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
+                                                   [](const Signature *sig) { return sig->MinArgCount() == 0; });
+        // Super type has no parameterless ctor
+        if (superTypeCtorSig == superTypeCtorSigs.end()) {
+            checker->LogError(diagnostic::CTOR_MISSING_SUPER_CALL, {}, func->Start());
+        }
+        func->AddFlag(ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED);
+    }
+}
+
 checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
 {
     ETSChecker *checker = GetETSChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
+    AddImplicitSuperCallNeededFlag(checker, st);
     // Iterator type checking of statements is modified to index type, to allow modifying the statement list during
     // checking without invalidating the iterator
     //---- Don't modify this to iterator, as it may break things during checking
