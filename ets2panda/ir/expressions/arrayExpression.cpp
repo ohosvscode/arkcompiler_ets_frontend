@@ -411,18 +411,24 @@ checker::VerifiedType ArrayExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-std::optional<checker::Type *> ArrayExpression::ExtractPossiblePreferredType(checker::Type *type)
+std::optional<checker::Type *> ArrayExpression::ExtractPossiblePreferredType(checker::ETSChecker *checker,
+                                                                             checker::Type *type)
 {
     if (type->IsETSArrayType() || type->IsETSTupleType() || type->IsETSResizableArrayType()) {
         return std::make_optional(type);
     }
 
     if (type->IsETSUnionType()) {
+        ArenaVector<checker::Type *> availableTypes(checker->Allocator()->Adapter());
         for (checker::Type *const typeOfUnion : type->AsETSUnionType()->ConstituentTypes()) {
-            auto possiblePreferredType = ExtractPossiblePreferredType(typeOfUnion);
+            auto possiblePreferredType = ExtractPossiblePreferredType(checker, typeOfUnion);
             if (possiblePreferredType.has_value()) {
-                return std::make_optional(possiblePreferredType.value());
+                availableTypes.push_back(possiblePreferredType.value());
             }
+        }
+        if (!availableTypes.empty()) {
+            auto unionType = checker->CreateETSUnionType(std::move(availableTypes)); 
+            return std::make_optional(unionType);
         }
     }
 
@@ -437,13 +443,13 @@ void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *chec
         return;
     }
 
-    auto possiblePreferredType = ExtractPossiblePreferredType(param);
+    auto possiblePreferredType = ExtractPossiblePreferredType(checker, param);
     if (!possiblePreferredType.has_value()) {
         return;
     }
 
     param = possiblePreferredType.value();
-    if (param->IsETSTupleType()) {
+    if (param->IsETSTupleType() || param->IsETSUnionType()) {
         preferredType_ = param;
         return;
     }
