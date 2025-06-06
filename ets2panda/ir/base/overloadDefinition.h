@@ -30,7 +30,7 @@ public:
 
     explicit OverloadDefinition(Expression *const key, ModifierFlags const modifiers, ArenaAllocator *const allocator)
         : ClassElement(AstNodeType::OVERLOAD_DEFINITION, key, nullptr, modifiers, allocator, false),
-          overloads_(allocator->Adapter()),
+          // overloads_(allocator->Adapter()),
           overloadIdentifiers_(allocator->Adapter())
     {
     }
