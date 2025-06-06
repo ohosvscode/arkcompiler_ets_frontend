@@ -14,8 +14,10 @@
  */
 
 import type {
+  AnnotationDeclaration,
   ClassDeclaration,
   CommentRange,
+  CompilerOptions,
   Decorator,
   ElementAccessExpression,
   EnumDeclaration,
@@ -40,6 +42,7 @@ import {
   ClassElement,
   forEachChild,
   getLeadingCommentRangesOfNode,
+  isAnnotationDeclaration,
   isBinaryExpression,
   isClassDeclaration,
   isClassExpression,
@@ -110,7 +113,7 @@ import {
   FileWhiteList, KeepInfo,
   projectWhiteListManager
 } from '../utils/ProjectCollections';
-import { AtKeepCollections, BytecodeObfuscationCollections } from '../utils/CommonCollections';
+import { AtKeepCollections, BytecodeObfuscationCollections, PropCollections } from '../utils/CommonCollections';
 import { hasExportModifier } from '../utils/NodeUtils';
 
 export namespace ApiExtractor {
@@ -145,7 +148,8 @@ export namespace ApiExtractor {
   | FunctionDeclaration
   | ModuleDeclaration
   | VariableDeclaration
-  | TypeAliasDeclaration;
+  | TypeAliasDeclaration
+  | AnnotationDeclaration;
 
   const KEEP_SYMBOL = '//@KeepSymbol';
   const KEEP_AS_CONSUMER = '//@KeepAsConsumer';
@@ -700,7 +704,9 @@ export namespace ApiExtractor {
 
     projectWhiteListManager?.setCurrentCollector(fileName);
 
-    const sourceFile: SourceFile = createSourceFile(fileName, fs.readFileSync(fileName).toString(), ScriptTarget.ES2015, true);
+    let sourceFile: SourceFile = createSourceFile(fileName, fs.readFileSync(fileName).toString(), ScriptTarget.ES2015, true, undefined, {
+      etsAnnotationsEnable: true
+    }, true);
     mCurrentExportedPropertySet.clear();
 
     collectWhiteListByApiType(sourceFile, apiType, fileName);
@@ -1196,6 +1202,9 @@ export namespace ApiExtractor {
       case SyntaxKind.ModuleDeclaration:
         collectModuleDeclaration(node as ModuleDeclaration, sourceFile);
         break;
+      case SyntaxKind.AnnotationDeclaration:
+        collectAnnotationDeclaration(node as AnnotationDeclaration, sourceFile);
+        break;
     }
     forEachChild(node, child => collectNamesWithAtKeep(child, sourceFile));
   }
@@ -1430,6 +1439,13 @@ export namespace ApiExtractor {
         });
         break;
     }
+  }
+
+  function collectAnnotationDeclaration(node: AnnotationDeclaration, sourceFile: SourceFile): void {
+    const atKeepType: AtKeepType = getAtKeepType(node, sourceFile);
+    const isToplevel: boolean = isSourceFile(node.parent);
+    const isExported: boolean = hasExportModifier(node);
+    collectToplevelOrExportedNames(node, isToplevel, isExported, atKeepType);
   }
 
   function getAtKeepType(node: Node, sourceFile: SourceFile): AtKeepType {
