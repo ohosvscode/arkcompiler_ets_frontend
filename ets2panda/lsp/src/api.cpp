@@ -437,6 +437,11 @@ TextSpan *GetNameOrDottedNameSpan(es2panda_Context *context, int startPos)
     return result;
 }
 
+SymbolReferenceMaps GetSymbolRefMapForDeclAndSrc(es2panda_Context *declarationContext, es2panda_Context *sourceContext)
+{
+    return GetSymbolRefMapForDeclAndSrcImpl(declarationContext, sourceContext);
+}
+
 LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetApplicableRefactors,
                     GetImplementationAtPosition,
@@ -476,7 +481,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetSignatureHelpItems,
                     GetCodeFixesAtPosition,
                     GetCombinedCodeFix,
-                    GetNameOrDottedNameSpan};
+                    GetNameOrDottedNameSpan,
+                    GetSymbolRefMapForDeclAndSrc};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()

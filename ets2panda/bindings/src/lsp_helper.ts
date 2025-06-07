@@ -50,7 +50,7 @@ import {
 } from './lspNode';
 import { passStringArray, unpackString } from './private';
 import { Es2pandaContextState } from './generated/Es2pandaEnums';
-import { BuildConfig, Config, FileDepsInfo, Job, JobInfo, WorkerInfo } from './types';
+import { BuildConfig, Config, FileDepsInfo, Job, JobInfo, WorkerInfo, AstInfo, ModuleInfo } from './types';
 import { PluginDriver, PluginHook } from './ui_plugins_driver';
 import { ModuleDescriptor } from './buildConfigGenerate';
 import { generateArkTsConfigByModules } from './arktsConfigGenerate';
@@ -66,6 +66,18 @@ import * as child_process from 'child_process';
 import { DECL_ETS_SUFFIX } from './preDefine';
 import * as crypto from 'crypto';
 import * as os from 'os';
+import {
+  changeDeclgenFileExtension,
+  setSymbolRelationMaps,
+  getModuleNameAndPath,
+  getRelationAstInfo,
+} from './build/utils';
+import {
+  TS_SUFFIX,
+} from './build/pre_define';
+import {
+  BuildMode
+} from './build/buildMode';
 
 const ets2pandaCmdPrefix = ['-', '--extension', 'ets', '--arktsconfig'];
 
@@ -99,12 +111,17 @@ export class Lsp {
   private entryArkTsConfig: string;
   private fileDependencies: string;
 
-  constructor(projectPath: string, getContentCallback?: (filePath: string) => string) {
+  private relationInfoMap: Map<string, Map<number, AstInfo>>; // Map<declgenFilePath, Map<declOffset, AstInfo>>
+  private declOutPath: string = '';
+
+  constructor(projectPath: string, getContentCallback?: (filePath: string) => string, outPath?: string) {
     initBuildEnv();
     this.cacheDir = path.join(projectPath, '.idea', '.deveco');
     let compileFileInfoPath = path.join(this.cacheDir, 'lsp_compileFileInfos.json');
     this.fileDependencies = path.join(this.cacheDir, 'file_dependencies.json');
     this.entryArkTsConfig = path.join(this.cacheDir, 'entry', 'arktsconfig.json');
+    this.relationInfoMap = new Map<string, Map<number, AstInfo>>();
+    this.pandaLibPath = path.resolve(__dirname, '../../ets2panda/lib');
     this.projectPath = projectPath;
     this.pandaLibPath = process.env.PANDA_LIB_PATH
       ? process.env.PANDA_LIB_PATH
@@ -117,6 +134,10 @@ export class Lsp {
     this.moduleToBuildConfig = JSON.parse(fs.readFileSync(buildConfigPath, 'utf-8'));
     this.filesMap = new Map<string, string>();
     this.getFileContent = getContentCallback || ((path: string): string => fs.readFileSync(path, 'utf8'));
+    if (outPath !== null && outPath !== undefined && outPath !== '') {
+      this.declOutPath = outPath;
+      this.generateDeclFileAndRelationMap(outPath);
+    }
   }
 
   modifyFilesMap(fileName: string, fileContent: TextDocumentChangeInfo): void {
@@ -125,6 +146,126 @@ export class Lsp {
 
   deleteFromFilesMap(fileName: string): void {
     this.filesMap.delete(fileName);
+  }
+
+  generateDeclFileAndRelationMap(outPath: string): void {
+    let lspDriverHelper = new LspDriverHelper();
+    for (let key in this.moduleToBuildConfig) {
+      const moduleConfig = this.moduleToBuildConfig[key];
+      let buildMode = new BuildMode(moduleConfig);
+      buildMode.generateModuleInfos();
+      let moduleInfos: [string, ModuleInfo][] = Array.from(buildMode.moduleInfos.entries());
+      for (let moduleIndex = 0; moduleIndex < moduleInfos.length; moduleIndex++) {
+        const [key, moduleInfo] = moduleInfos[moduleIndex];
+        for (let index = 0; index < moduleInfo.compileFileInfos.length; index++) {
+          // source file
+          const fileInfo = moduleInfo.compileFileInfos[index];
+          let sourceFilePath = path.resolve(fileInfo.filePath);
+          let arktsconfig = this.fileNameToArktsconfig[fileInfo.filePath];
+          let ets2pandaCmd = ets2pandaCmdPrefix.concat(arktsconfig);
+          let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, sourceFilePath, this.pandaLibPath);
+          const source = this.getFileSource(fileInfo.filePath);
+          let localCtx = lspDriverHelper.createCtx(source, fileInfo.filePath, localCfg);
+          PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+          lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+          PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+          lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+          // declgen file
+          let filePathFromModuleRoot: string = path.relative(moduleInfo.moduleRootPath, fileInfo.filePath);
+          let declEtsOutputPath: string = changeDeclgenFileExtension(
+            path.join(outPath, moduleInfo.declgenV1OutPath ?? '', moduleInfo.packageName, filePathFromModuleRoot),
+            DECL_ETS_SUFFIX
+          );
+          let etsOutputPath: string = changeDeclgenFileExtension(
+            path.join(outPath, moduleInfo.declgenBridgeCodePath ?? '', moduleInfo.packageName, filePathFromModuleRoot),
+            TS_SUFFIX
+          );
+          ensurePathExists(declEtsOutputPath);
+          ensurePathExists(etsOutputPath);
+          global.es2pandaPublic._GenerateTsDeclarationsFromContext(
+            localCtx,
+            declEtsOutputPath,
+            etsOutputPath,
+            1,
+            1
+          );
+          let filePath = path.resolve(declEtsOutputPath);
+          let declgEts2pandaCmd = ets2pandaCmdPrefix.concat(arktsconfig);
+          let declgLocalCfg = lspDriverHelper.createCfg(declgEts2pandaCmd, filePath, this.pandaLibPath);
+          const declgSource = this.getFileSource(filePath);
+          let declgLocalCtx = lspDriverHelper.createCtx(declgSource, filePath, declgLocalCfg);
+          PluginDriver.getInstance().getPluginContext().setContextPtr(declgLocalCtx);
+          lspDriverHelper.proceedToState(declgLocalCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+          PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+          lspDriverHelper.proceedToState(declgLocalCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+          // Get the Map mapping according to the Ctx of the declaration file and the source file
+          this.relationInfoMap = setSymbolRelationMaps(declgLocalCtx, localCtx, 
+            fileInfo.filePath, filePath, this.relationInfoMap);
+
+          // clean and destroy
+          PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+          lspDriverHelper.destroyContext(localCtx);
+          lspDriverHelper.destroyContext(declgLocalCtx);
+        }
+      }
+    }
+  }
+
+  modifyDeclFileAndRelationMap(modifyFilePath: string): void {
+    if (!this.declOutPath) {
+      return;
+    }
+    // source file
+    let lspDriverHelper = new LspDriverHelper();
+    let sourceFilePath = path.resolve(modifyFilePath.valueOf());
+    let arktsconfig = this.fileNameToArktsconfig[sourceFilePath];
+    let ets2pandaCmd = ets2pandaCmdPrefix.concat(arktsconfig);
+    let localCfg = lspDriverHelper.createCfg(ets2pandaCmd, sourceFilePath, this.pandaLibPath);
+    const source = this.getFileSource(sourceFilePath);
+    let localCtx = lspDriverHelper.createCtx(source, sourceFilePath, localCfg);
+
+    const [moduleName, moduleRootPath] = getModuleNameAndPath(modifyFilePath, this.projectPath);
+    PluginDriver.getInstance().getPluginContext().setContextPtr(localCtx);
+    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+    lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+    // declgen file
+    let filePathFromModuleRoot: string = path.relative(moduleRootPath, modifyFilePath);
+    let declEtsOutputPath: string = changeDeclgenFileExtension(
+      path.join(this.declOutPath, moduleName, filePathFromModuleRoot),
+      DECL_ETS_SUFFIX
+    );
+    let etsOutputPath: string = changeDeclgenFileExtension(
+      path.join(this.declOutPath, moduleName, filePathFromModuleRoot),
+      TS_SUFFIX
+    );
+    ensurePathExists(declEtsOutputPath);
+    ensurePathExists(etsOutputPath);
+    global.es2pandaPublic._GenerateTsDeclarationsFromContext(
+      localCtx,
+      declEtsOutputPath,
+      etsOutputPath,
+      1,
+      1
+    );
+    let filePath = path.resolve(declEtsOutputPath);
+    let declgLocalCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+    const declgSource = this.getFileSource(filePath);
+    let declgLocalCtx = lspDriverHelper.createCtx(declgSource, filePath, declgLocalCfg);
+    PluginDriver.getInstance().getPluginContext().setContextPtr(declgLocalCtx);
+    lspDriverHelper.proceedToState(declgLocalCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+    lspDriverHelper.proceedToState(declgLocalCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+    // Before the update, clear all the mapping relationships corresponding to the modified files in the Map.
+    if (filePath !== null && filePath !== undefined && filePath !== '' && this.relationInfoMap.has(filePath)) {
+      this.relationInfoMap.set(filePath, new Map<number, AstInfo>());
+    }
+    // Get the astMap mapping according to the Ctx of the declaration file and the source file
+    this.relationInfoMap = setSymbolRelationMaps(declgLocalCtx, localCtx, 
+      modifyFilePath, filePath, this.relationInfoMap);
+    lspDriverHelper.destroyContext(declgLocalCtx);
+    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+    lspDriverHelper.destroyContext(localCtx);
   }
 
   updateConfig(buildSdkPath: string, modules?: ModuleDescriptor[]): void {
@@ -153,7 +294,12 @@ export class Lsp {
     return parts[0] || '';
   }
 
-  getDefinitionAtPosition(filename: String, offset: number): LspDefinitionData {
+  getDefinitionAtPosition(filename: String, offset: number, lspPositionData?: LspDefinitionData): LspDefinitionData {
+    // Mixed scenarios
+    if (lspPositionData) {
+      const astInfo: AstInfo = getRelationAstInfo(lspPositionData, this.relationInfoMap);
+      return new LspDefinitionData(1, String(astInfo.filePath), astInfo.offset, astInfo.length);
+    }
     let lspDriverHelper = new LspDriverHelper();
     let filePath = path.resolve(filename.valueOf());
     let arktsconfig = this.fileNameToArktsconfig[filePath];
@@ -210,7 +356,12 @@ export class Lsp {
     return unpackString(ptr);
   }
 
-  getImplementationAtPosition(filename: String, offset: number): LspDefinitionData {
+  getImplementationAtPosition(filename: String, offset: number, lspPositionData?: LspDefinitionData): LspDefinitionData {
+    // Mixed scenarios
+    if (lspPositionData) {
+      const astInfo: AstInfo = getRelationAstInfo(lspPositionData, this.relationInfoMap);
+      return new LspDefinitionData(1, String(astInfo.filePath), astInfo.offset, astInfo.length);
+    }
     let lspDriverHelper = new LspDriverHelper();
     let filePath = path.resolve(filename.valueOf());
     let arktsconfig = this.fileNameToArktsconfig[filePath];
@@ -273,7 +424,15 @@ export class Lsp {
     return result;
   }
 
-  getReferencesAtPosition(filename: String, offset: number): LspReferenceData[] {
+  getReferencesAtPosition(filename: String, offset: number, lspReferenceData?: LspReferenceData[]): LspReferenceData[] {
+    let result: LspReferenceData[] = [];
+    if (lspReferenceData && lspReferenceData.length > 0) {
+      lspReferenceData.forEach((referenceData: LspReferenceData) => {
+        const astInfo = getRelationAstInfo(referenceData, this.relationInfoMap);
+        result.push(new LspReferenceData(1, String(astInfo.filePath), astInfo.offset, astInfo.length));
+      });
+      return result;
+    }
     let lspDriverHelper = new LspDriverHelper();
     let searchFilePath = path.resolve(filename.valueOf());
     let arktsconfig = this.fileNameToArktsconfig[searchFilePath];
@@ -289,7 +448,6 @@ export class Lsp {
     PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
     lspDriverHelper.destroyContext(localCtx);
     lspDriverHelper.destroyConfig(localCfg);
-    let result: LspReferenceData[] = [];
     let moduleName = path.basename(path.dirname(arktsconfig));
     let buildConfig: BuildConfig = this.moduleToBuildConfig[moduleName];
     for (let i = 0; i < buildConfig.compileFiles.length; i++) {

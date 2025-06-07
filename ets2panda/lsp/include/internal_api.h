@@ -135,6 +135,8 @@ std::vector<CodeFixActionInfo> GetCodeFixesAtPositionImpl(es2panda_Context *cont
 CombinedCodeActionsInfo GetCombinedCodeFixImpl(es2panda_Context *context, const std::string &fixId,
                                                CodeFixOptions &codeFixOptions);
 ir::Identifier *GetIdentFromNewClassExprPart(const ir::Expression *value);
+SymbolReferenceMaps GetSymbolRefMapForDeclAndSrcImpl(es2panda_Context *declarationContext,
+                                                     es2panda_Context *sourceContext);
 }  // namespace ark::es2panda::lsp
 
 #endif

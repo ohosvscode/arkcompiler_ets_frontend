@@ -245,3 +245,18 @@ export interface WorkerInfo {
   worker: ThreadWorker;
   isIdle: boolean;
 }
+
+export interface FileInfo {
+  filePath: string;
+  dependentFiles: string[];
+  abcFilePath: string;
+  arktsConfigFile: string;
+  packageName: string;
+  moduleRootPath?: string;
+}
+
+export interface AstInfo {
+  offset: number;
+  length: number;
+  filePath?: string;
+}

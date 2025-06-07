@@ -170,6 +170,67 @@ References GetFileReferencesImpl(es2panda_Context *referenceFileContext, char co
     return result;
 }
 
+using IdentifierVector = std::vector<ark::es2panda::ir::Identifier *>;
+std::unique_ptr<IdentifierVector> GetIndentifierNode(const ir::AstNode *astNode)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto result = std::make_unique<IdentifierVector>();
+    astNode->FindChild([&result](ark::es2panda::ir::AstNode *child) {
+        if (!child->IsIdentifier()) {
+            return false;
+        }
+        auto identifier = child->AsIdentifier();
+        auto isDuplicate =
+            std::any_of(result->begin(), result->end(), [&identifier](ark::es2panda::ir::Identifier *existing) {
+                return identifier->Range().start.index == existing->Range().start.index &&
+                       identifier->Range().end.index == existing->Range().end.index;
+            });
+        if (!isDuplicate) {
+            result->emplace_back(identifier);
+        }
+        return false;
+    });
+    return result;
+}
+
+SymbolReferenceMaps GetSymbolRefMapForDeclAndSrcImpl(es2panda_Context *declarationContext,
+                                                     es2panda_Context *sourceContext)
+{
+    SymbolReferenceMaps referenceMaps;
+    auto sourceLibCtx = reinterpret_cast<public_lib::Context *>(sourceContext);
+    if (sourceLibCtx->parserProgram == nullptr || sourceLibCtx->parserProgram->Ast() == nullptr) {
+        return referenceMaps;
+    }
+    auto decLibCtx = reinterpret_cast<public_lib::Context *>(declarationContext);
+    if (decLibCtx->parserProgram == nullptr || decLibCtx->parserProgram->Ast() == nullptr) {
+        return referenceMaps;
+    }
+    auto sourceNodes = GetIndentifierNode(reinterpret_cast<ir::AstNode *>(sourceLibCtx->parserProgram->Ast()));
+    if (!sourceNodes) {
+        return referenceMaps;
+    }
+    auto declarationNodes = GetIndentifierNode(reinterpret_cast<ir::AstNode *>(decLibCtx->parserProgram->Ast()));
+    if (!declarationNodes) {
+        return referenceMaps;
+    }
+
+    for (auto declarationNode : *declarationNodes) {
+        auto it = std::find_if(sourceNodes->begin(), sourceNodes->end(),
+                               [&declarationNode](ark::es2panda::ir::Identifier *source) {
+                                   return source->Name() == declarationNode->Name();
+                               });
+        if (it != sourceNodes->end()) {
+            SymbolReference decRef(declarationNode->Start().index,
+                                   declarationNode->End().index - declarationNode->Start().index);
+            SymbolReference sourceRef((*it)->Start().index, (*it)->End().index - (*it)->Start().index);
+            referenceMaps.referenceMaps.emplace_back(decRef, sourceRef);
+        }
+    }
+    return referenceMaps;
+}
+
 bool IsToken(const ir::AstNode *node)
 {
     /**
