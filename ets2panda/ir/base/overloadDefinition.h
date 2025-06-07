@@ -35,7 +35,7 @@ public:
     {
     }
 
-    [[nodiscard]] ArenaVector<Identifier *> &GetOverloadIdentifiers() noexcept
+    [[nodiscard]] ArenaVector<ir::Identifier *> &OverloadIdentifiers() noexcept
     {
         return overloadIdentifiers_;
     }

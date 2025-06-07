@@ -549,49 +549,65 @@ static void ResolveDeclaredMethodsOfObject(ETSChecker *checker, const ETSObjectT
 {
     for (auto &[_, it] : scope->InstanceMethodScope()->Bindings()) {
         (void)_;
-        auto *method = it->Declaration()->Node()->AsMethodDefinition();
-        auto *function = method->Function();
-        if (function->IsProxy()) {
-            continue;
-        }
+        if (it->Declaration()->Node()->IsMethodDefinition()) {
+            auto *method = it->Declaration()->Node()->AsMethodDefinition();
+            auto *function = method->Function();
 
-        it->AddFlag(checker->GetAccessFlagFromNode(method));
-        auto *funcType = checker->BuildMethodSignature(method);
-        if (!funcType->IsTypeError()) {
-            funcType->SetVariable(it);
+            if (function->IsProxy()) {
+                continue;
+            }
+
+            it->AddFlag(checker->GetAccessFlagFromNode(method));
+            auto *funcType = checker->BuildMethodSignature(method);
+            if (!funcType->IsTypeError()) {
+                funcType->SetVariable(it);
+            }
+            it->SetTsType(funcType);
+            method->SetTsType(funcType);
+            type->AddProperty<PropertyType::INSTANCE_METHOD>(it->AsLocalVariable());
+        } else if (it->Declaration()->Node()->IsOverloadDefinition()) {
+            auto *method = it->Declaration()->Node()->AsOverloadDefinition();
+            auto *overloadDef = it->Declaration()->Node()->AsOverloadDefinition();
+            Type *funcType = overloadDef->Check(checker);
+            if (!funcType->IsTypeError()) {
+                funcType->SetVariable(it);
+            }
+            it->SetTsType(funcType);
+            method->SetTsType(funcType);
+            type->AddProperty<PropertyType::INSTANCE_METHOD>(it->AsLocalVariable());
+        } else {
+            ES2PANDA_UNREACHABLE();
         }
-        it->SetTsType(funcType);
-        method->SetTsType(funcType);
-        type->AddProperty<PropertyType::INSTANCE_METHOD>(it->AsLocalVariable());
     }
 
     for (auto &[_, it] : scope->StaticMethodScope()->Bindings()) {
         (void)_;
-        if (!it->Declaration()->Node()->IsMethodDefinition()) {
-            continue;
+        if (it->Declaration()->Node()->IsMethodDefinition()) {
+            auto *method = it->Declaration()->Node()->AsMethodDefinition();
+            auto *function = method->Function();
+
+            if (function->IsProxy()) {
+                continue;
+            }
+
+            it->AddFlag(checker->GetAccessFlagFromNode(method));
+            auto *funcType = checker->BuildMethodSignature(method);
+            if (!funcType->IsTypeError()) {
+                funcType->SetVariable(it);
+            }
+            it->SetTsType(funcType);
+            method->SetTsType(funcType);
+
+            if (method->IsConstructor() && funcType->IsETSFunctionType()) {
+                type->AddConstructSignature(funcType->AsETSFunctionType()->CallSignatures());
+                continue;
+            }
+
+            type->AddProperty<PropertyType::STATIC_METHOD>(it->AsLocalVariable());
+        } else if (it->Declaration()->Node()->IsOverloadDefinition()) {
+            // TODO static
         }
 
-        auto *method = it->Declaration()->Node()->AsMethodDefinition();
-        auto *function = method->Function();
-
-        if (function->IsProxy()) {
-            continue;
-        }
-
-        it->AddFlag(checker->GetAccessFlagFromNode(method));
-        auto *funcType = checker->BuildMethodSignature(method);
-        if (!funcType->IsTypeError()) {
-            funcType->SetVariable(it);
-        }
-        it->SetTsType(funcType);
-        method->SetTsType(funcType);
-
-        if (method->IsConstructor() && funcType->IsETSFunctionType()) {
-            type->AddConstructSignature(funcType->AsETSFunctionType()->CallSignatures());
-            continue;
-        }
-
-        type->AddProperty<PropertyType::STATIC_METHOD>(it->AsLocalVariable());
     }
 }
 
@@ -893,6 +909,10 @@ void ETSChecker::CheckInterfaceFunctions(ETSObjectType *classType)
 
     for (auto *const &interface : interfaces) {
         for (auto *const &prop : interface->Methods()) {
+            // TODO recheck whether it should be passed.
+            if (prop->Declaration()->Node()->IsOverloadDefinition()) {
+                continue;
+            }
             ir::MethodDefinition *node = prop->Declaration()->Node()->AsMethodDefinition();
             if (prop->TsType()->IsTypeError()) {
                 continue;

@@ -302,12 +302,69 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
         node->SetTsType(checker->GlobalTypeError());
     }
 }
+
+static void CheckDuplicationInOverloadDeclaration(ETSChecker *const checker, ir::OverloadDefinition *const node)
+{
+    auto set = ArenaSet<util::StringView>(checker->ProgramAllocator()->Adapter());
+    for (ir::Identifier *const id : node->OverloadIdentifiers()) {
+        if (set.find(id->Name()) != set.end()) {
+            checker->LogError(diagnostic::METHOD_ONLY_ONCE_IN_OVERLOAD, {id->Name()}, id->Start());
+        } else {
+            set.insert(id->Name());
+        }
+    }
+}
+
+static bool CheckAccessModifierForOverloadDeclaration(const ir::ModifierFlags &overLoadAliasFlags, const ir::ModifierFlags &identFlags)
+{
+    static ir::ModifierFlags checkedModifiers = ir::ModifierFlags::PROTECTED | ir::ModifierFlags::PRIVATE | ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC;
+    return (overLoadAliasFlags ^ identFlags) & checkedModifiers;
+}
+
+
+
 // TODO check OverloadDefinition
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::OverloadDefinition *node) const
+checker::Type *ETSAnalyzer::Check(ir::OverloadDefinition *node) const
 {
     ETSChecker *checker = GetETSChecker();
-    ES2PANDA_ASSERT(node);
-    return checker->GlobalTypeError();
+    ES2PANDA_ASSERT(node != nullptr);
+    ES2PANDA_ASSERT(node->Key());
+
+    auto *funcType = checker->CreateETSMethodType(node->Key()->AsIdentifier()->Name(), {{}, checker->ProgramAllocator()->Adapter()});
+
+    if (!node->Key()->IsIdentifier()) {
+        checker->LogError(diagnostic::OVERLOAD_NAME_MUST_BE_IDENTIFIER, {}, node->Key()->Start());
+        return checker->GlobalTypeError();
+    }
+
+    CheckDuplicationInOverloadDeclaration(checker, node);
+
+    for (auto *ident : node->OverloadIdentifiers()) {
+        Type* identType = checker->ResolveIdentifier(ident);
+        identType->AddTypeFlag(TypeFlag::ETS_METHOD);
+        ident->SetTsType(identType);
+
+        auto *identDeclNode = ident->Variable()->Declaration()->Node();
+        if(!identDeclNode->IsMethodDefinition()) {
+            checker->LogError(diagnostic::OVERLOAD_QUALIFIED_NAME_MUST_FUNCTION, {}, ident->Start());
+            continue;
+        }
+
+        Type *type = identDeclNode->AsMethodDefinition()->TsType();
+        ES2PANDA_ASSERT(type->IsETSFunctionType());
+        for (auto s: type->AsETSFunctionType()->CallSignatures()) {
+            funcType->AddCallSignature(s);
+        }
+
+        if (CheckAccessModifierForOverloadDeclaration(node->Modifiers(), identDeclNode->Modifiers())) {
+            checker->LogError(diagnostic::OVERLOAD_SAME_ACCESS_MODIFIERS, {}, ident->Start());
+        }
+
+    }
+
+    node->SetTsType(funcType);
+
+    return funcType;
 }
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::Property *expr) const

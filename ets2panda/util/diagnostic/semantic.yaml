@@ -1474,3 +1474,19 @@ semantic:
 - name: SUPER_NOT_ACCESSIBLE
   id: 372
   message: "Class field '{}' defined by the parent class is not accessible in the child class via super."
+
+- name: OVERLOAD_NAME_MUST_BE_IDENTIFIER
+  id: 373
+  message: "The name of overload declaration should be an identifier."
+
+- name: OVERLOAD_QUALIFIED_NAME_MUST_FUNCTION
+  id: 374
+  message: "Qualified name '{}' must refer to an accessible function."
+
+- name: METHOD_ONLY_ONCE_IN_OVERLOAD
+  id: 375
+  message: "Method '{}' can appear at most once in method declaration"
+
+- name: OVERLOAD_SAME_ACCESS_MODIFIERS
+  id: 376
+  message: "Overload alias and overload method must have exactly the same modifiers (public, private, protected, and static)"

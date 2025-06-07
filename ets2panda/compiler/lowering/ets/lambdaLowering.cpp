@@ -1212,6 +1212,18 @@ static bool IsEnumFunctionCall(const ir::Identifier *const id)
     return false;
 }
 
+static bool IsOverLoadDefineBody(ir::Identifier *const id)
+{
+    if (id->Parent() != nullptr && id->Parent()->IsOverloadDefinition()) {
+        for (ir::Identifier *const ident : id->Parent()->AsOverloadDefinition()->OverloadIdentifiers()) {
+            if (ident == id) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 static bool IsValidFunctionDeclVar(const varbinder::Variable *const var)
 {
     // Note: If a function is accessor, then no need to build lambda class.
@@ -1231,7 +1243,8 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
         // We are running this lowering only for ETS files
         // so it is correct to pass ETS extension here to isReference()
         if (id->IsReference(ScriptExtension::ETS) && id->TsType() != nullptr && id->TsType()->IsETSFunctionType() &&
-            !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var)) {
+            !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && !IsOverLoadDefineBody(id) &&
+            IsValidFunctionDeclVar(var)) {
             return ConvertFunctionReference(ctx, id);
         }
     }

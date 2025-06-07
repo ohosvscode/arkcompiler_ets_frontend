@@ -1095,8 +1095,7 @@ void InitScopesPhaseETS::DeclareClassOverload(ir::OverloadDefinition *overloadDe
     } else {
         targetScope = overloadDef->IsStatic() ? clsScope->StaticMethodScope() : clsScope->InstanceMethodScope();
     }
-
-    for (auto *methodName : overloadDef->GetOverloadIdentifiers()) {
+    for (auto *methodName : overloadDef->OverloadIdentifiers()) {
         auto *found =
             targetScope->FindLocal(methodName->AsIdentifier()->Name(), varbinder::ResolveBindingOptions::BINDINGS);
         // TODO method not found;
@@ -1120,6 +1119,7 @@ void InitScopesPhaseETS::DeclareClassOverload(ir::OverloadDefinition *overloadDe
         }
         // overloadDef->AddOverloads(method);
         method->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
+
         methodName->SetVariable(found);
     }
 
