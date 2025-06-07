@@ -121,10 +121,22 @@ static checker::Type *HandleFixedArrayType(checker::ETSChecker *const checker, E
 {
     auto typeParams = ref->TypeParams();
     if (typeParams == nullptr || typeParams->Params().size() != 1) {
-        checker->LogError(diagnostic::FIXED_ARRAY_PARAM_ERROR, {}, ref->Start());
+        checker->LogError(diagnostic::BUILTIN_TYPE_PARAM_ERROR, {compiler::Signatures::FIXED_ARRAY_TYPE_NAME},
+                          ref->Start());
         return checker->GlobalTypeError();
     }
     return checker->CreateETSArrayType(typeParams->Params()[0]->GetType(checker), ref->IsReadonlyType());
+}
+
+static checker::Type *HandleGradualType(checker::ETSChecker *const checker, ETSTypeReferencePart *ref)
+{
+    auto typeParams = ref->TypeParams();
+    if (typeParams == nullptr || typeParams->Params().size() != 1) {
+        checker->LogError(diagnostic::BUILTIN_TYPE_PARAM_ERROR, {compiler::Signatures::GRADUAL_TYPE_NAME},
+                          ref->Start());
+        return checker->GlobalTypeError();
+    }
+    return checker->GetOrCreateGradualType(typeParams->Params()[0]->GetType(checker));
 }
 
 static checker::Type *HandlePartialType(checker::ETSChecker *const checker, ETSTypeReferencePart *ref)
@@ -169,6 +181,9 @@ static checker::Type *CheckPredefinedBuiltinTypes(checker::ETSChecker *const che
     }
     if (ident->Name() == compiler::Signatures::FIXED_ARRAY_TYPE_NAME) {
         return HandleFixedArrayType(checker, ref);
+    }
+    if (ident->Name() == compiler::Signatures::GRADUAL_TYPE_NAME) {
+        return HandleGradualType(checker, ref);
     }
     return nullptr;
 }
@@ -230,7 +245,11 @@ checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
             ES2PANDA_ASSERT(baseType != nullptr);
             if (baseType->IsETSObjectType()) {
                 checker::InstantiationContext ctx(checker, baseType->AsETSObjectType(), TypeParams(), Start());
-                SetTsType(ctx.Result());
+                if (baseType->IsGradualType()) {
+                    SetTsType(checker->GetOrCreateGradualType(ctx.Result()));
+                } else {
+                    SetTsType(ctx.Result());
+                }
             } else {
                 SetTsType(baseType);
             }

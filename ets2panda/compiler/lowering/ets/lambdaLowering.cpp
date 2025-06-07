@@ -1146,6 +1146,9 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
 
     auto *oldCallee = call->Callee();
     auto *oldType = checker->GetApparentType(oldCallee->TsType());
+    if (oldType->IsGradualType()) {
+        return call;
+    }
     size_t arity = call->Arguments().size();
     auto *ifaceType = oldType->IsETSObjectType()
                           ? oldType->AsETSObjectType()
@@ -1228,7 +1231,8 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
         // We are running this lowering only for ETS files
         // so it is correct to pass ETS extension here to isReference()
         if (id->IsReference(ScriptExtension::ETS) && id->TsType() != nullptr && id->TsType()->IsETSFunctionType() &&
-            !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var)) {
+            !id->TsType()->IsGradualType() && !IsInCalleePosition(id) && !IsEnumFunctionCall(id) &&
+            IsValidFunctionDeclVar(var)) {
             return ConvertFunctionReference(ctx, id);
         }
     }

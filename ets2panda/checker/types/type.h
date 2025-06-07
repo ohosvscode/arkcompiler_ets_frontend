@@ -33,6 +33,7 @@ class ETSAsyncFuncReturnType;
 class ETSChecker;
 class ETSTypeParameter;
 class ETSEnumType;
+class GradualType;
 
 // CC-OFFNXT(G.PRE.02) name part
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
@@ -60,31 +61,41 @@ public:
     virtual ~Type() = default;
     static std::mutex idLock_;
 
+    virtual const Type *GetUnderlyingType() const
+    {
+        return const_cast<Type *>(this);
+    }
+
+    virtual Type *GetUnderlyingType()
+    {
+        return this;
+    }
+
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define TYPE_IS_CHECKS(typeFlag, typeName)                                                  \
     bool Is##typeName() const noexcept                                                      \
     {                                                                                       \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return HasTypeFlag(typeFlag);                                                       \
+        return GetUnderlyingType()->HasTypeFlag(typeFlag);                                  \
     }
     TYPE_MAPPING(TYPE_IS_CHECKS)
 #undef DECLARE_IS_CHECKS
 
 /* CC-OFFNXT(G.PRE.06,G.PRE.02) solid logic, name part */
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define TYPE_AS_CASTS(typeFlag, typeName)                                                   \
-    /* CC-OFFNXT(G.PRE.02) name part*/                                                      \
-    typeName *As##typeName()                                                                \
-    {                                                                                       \
-        ES2PANDA_ASSERT(Is##typeName());                                                    \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return reinterpret_cast<typeName *>(this); /* CC-OFF(G.PRE.02) name part*/          \
-    }                                                                                       \
-    const typeName *As##typeName() const                                                    \
-    {                                                                                       \
-        ES2PANDA_ASSERT(Is##typeName());                                                    \
-        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
-        return reinterpret_cast<const typeName *>(this);                                    \
+#define TYPE_AS_CASTS(typeFlag, typeName)                                                               \
+    /* CC-OFFNXT(G.PRE.02) name part*/                                                                  \
+    typeName *As##typeName()                                                                            \
+    {                                                                                                   \
+        ES2PANDA_ASSERT(Is##typeName());                                                                \
+        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/             \
+        return reinterpret_cast<typeName *>(this->GetUnderlyingType()); /* CC-OFF(G.PRE.02) name part*/ \
+    }                                                                                                   \
+    const typeName *As##typeName() const                                                                \
+    {                                                                                                   \
+        ES2PANDA_ASSERT(Is##typeName());                                                                \
+        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/             \
+        return reinterpret_cast<const typeName *>(this->GetUnderlyingType());                           \
     }
     TYPE_MAPPING(TYPE_AS_CASTS)
 #undef TYPE_AS_CASTS
@@ -110,6 +121,23 @@ public:
     bool PossiblyETSString() const;
     bool PossiblyETSValueTyped() const;
     bool PossiblyETSValueTypedExceptNullish() const;
+
+    bool IsGradualType() const noexcept
+    {
+        return (typeFlags_ & TypeFlag::GRADUAL_TYPE) != 0;
+    }
+
+    GradualType *AsGradualType()
+    {
+        ES2PANDA_ASSERT(IsGradualType());
+        return reinterpret_cast<GradualType *>(this);
+    }
+
+    const GradualType *AsGradualType() const
+    {
+        ES2PANDA_ASSERT(IsGradualType());
+        return reinterpret_cast<const GradualType *>(this);
+    }
 
     ETSStringType *AsETSStringType()
     {
@@ -144,43 +172,38 @@ public:
     ETSAsyncFuncReturnType *AsETSAsyncFuncReturnType()
     {
         ES2PANDA_ASSERT(IsETSAsyncFuncReturnType());
-        return reinterpret_cast<ETSAsyncFuncReturnType *>(this);
+        return reinterpret_cast<ETSAsyncFuncReturnType *>(this->GetUnderlyingType());
     }
 
     const ETSAsyncFuncReturnType *AsETSAsyncFuncReturnType() const
     {
         ES2PANDA_ASSERT(IsETSAsyncFuncReturnType());
-        return reinterpret_cast<const ETSAsyncFuncReturnType *>(this);
-    }
-
-    bool IsConditionalExprType() const
-    {
-        return HasTypeFlag(TypeFlag::CONDITION_EXPRESSION_TYPE);
+        return reinterpret_cast<const ETSAsyncFuncReturnType *>(this->GetUnderlyingType());
     }
 
     bool IsConstantType() const
     {
-        return HasTypeFlag(checker::TypeFlag::CONSTANT);
+        return GetUnderlyingType()->HasTypeFlag(checker::TypeFlag::CONSTANT);
     }
 
     TypeFlag TypeFlags() const
     {
-        return typeFlags_;
+        return GetUnderlyingType()->typeFlags_;
     }
 
     bool HasTypeFlag(TypeFlag typeFlag) const
     {
-        return (typeFlags_ & typeFlag) != 0;
+        return (GetUnderlyingType()->typeFlags_ & typeFlag) != 0;
     }
 
     void AddTypeFlag(TypeFlag typeFlag)
     {
-        typeFlags_ |= typeFlag;
+        GetUnderlyingType()->typeFlags_ |= typeFlag;
     }
 
     void RemoveTypeFlag(TypeFlag typeFlag)
     {
-        typeFlags_ &= ~typeFlag;
+        GetUnderlyingType()->typeFlags_ &= ~typeFlag;
     }
 
     uint64_t Id() const
@@ -190,16 +213,25 @@ public:
 
     void SetVariable(varbinder::Variable *variable)
     {
+        if (IsGradualType()) {
+            GetUnderlyingType()->SetVariable(variable);
+        }
         variable_ = variable;
     }
 
     varbinder::Variable *Variable()
     {
+        if (IsGradualType()) {
+            GetUnderlyingType()->Variable();
+        }
         return variable_;
     }
 
     const varbinder::Variable *Variable() const
     {
+        if (IsGradualType()) {
+            GetUnderlyingType()->Variable();
+        }
         return variable_;
     }
 

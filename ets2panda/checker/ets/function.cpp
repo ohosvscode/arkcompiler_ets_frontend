@@ -1567,6 +1567,9 @@ checker::ETSFunctionType *ETSChecker::BuildMethodType(ir::ScriptFunction *func)
     auto *nameVar = func->Id()->Variable();
     ETSFunctionType *funcType =
         CreateETSMethodType(nameVar->Name(), {{func->Signature()}, ProgramAllocator()->Adapter()});
+    if (Program()->IsDeclForDynamicStaticInterop()) {
+        funcType->AddTypeFlag(TypeFlag::GRADUAL_MARK);
+    }
     funcType->SetVariable(nameVar);
     return funcType;
 }

@@ -276,6 +276,21 @@ public:
         return moduleInfo_.kind == util::ModuleKind::PACKAGE;
     }
 
+    bool IsDeclForDynamicStaticInterop() const
+    {
+        return moduleInfo_.isDeclForDynamicStaticInterop;
+    }
+
+    Language GetModuleLang() const
+    {
+        return moduleInfo_.lang;
+    }
+
+    void setModuleLang(Language lang)
+    {
+        moduleInfo_.lang = lang;
+    }
+
     void SetFlag(ProgramFlags flag);
     bool GetFlag(ProgramFlags flag) const;
     void SetASTChecked();

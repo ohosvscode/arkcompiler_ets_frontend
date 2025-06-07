@@ -25,6 +25,8 @@
 #include "ir/expressions/callExpression.h"
 #include "ir/ts/tsInterfaceDeclaration.h"
 #include "ir/statements/blockStatement.h"
+#include "types/type.h"
+#include "utils/arena_containers.h"
 #include "varbinder/ETSBinder.h"
 #include "parser/program/program.h"
 #include "checker/ets/aliveAnalyzer.h"
@@ -34,6 +36,7 @@
 #include "ir/base/scriptFunction.h"
 #include "util/helpers.h"
 #include "evaluate/scopedDebugInfoPlugin.h"
+#include "checker/types/ets/etsTupleType.h"
 
 namespace ark::es2panda::checker {
 
@@ -309,6 +312,16 @@ void ETSChecker::InitializeBuiltin(varbinder::Variable *var, const util::StringV
     GetGlobalTypesHolder()->InitializeBuiltin(name, type);
 }
 
+void ETSChecker::InitialGradualTypes()
+{
+    ArenaUnorderedMap<Type *, checker::GradualType *> etsMap {ProgramAllocator()->Adapter()};
+    gradualTypes_.insert({Language(Language::Id::ETS), etsMap});
+    ArenaUnorderedMap<Type *, checker::GradualType *> jsMap {ProgramAllocator()->Adapter()};
+    gradualTypes_.insert({Language(Language::Id::JS), jsMap});
+    ArenaUnorderedMap<Type *, checker::GradualType *> tsMap {ProgramAllocator()->Adapter()};
+    gradualTypes_.insert({Language(Language::Id::TS), tsMap});
+}
+
 bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Options &options)
 {
     if (options.IsParseOnly()) {
@@ -317,6 +330,7 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
 
     auto *etsBinder = varbinder->AsETSBinder();
     InitializeBuiltins(etsBinder);
+    InitialGradualTypes();
 
     bool isEvalMode = (debugInfoPlugin_ != nullptr);
     if (UNLIKELY(isEvalMode)) {
@@ -361,6 +375,68 @@ void ETSChecker::SetDebugInfoPlugin(evaluate::ScopedDebugInfoPlugin *debugInfo)
     debugInfoPlugin_ = debugInfo;
 }
 
+Type *ETSChecker::WrapType(Type *type)
+{
+    if (type->IsETSFunctionType()) {
+        auto funcType = type->AsETSFunctionType();
+        for (auto sig : funcType->CallSignaturesOfMethodOrArrow()) {
+            sig->SetReturnType(WrapType(sig->ReturnType()));
+            for (auto var : sig->Params()) {
+                var->SetTsType(WrapType(var->TsType()));
+            }
+
+            if (sig->RestVar() != nullptr) {
+                sig->RestVar()->SetTsType(WrapType(sig->RestVar()->TsType()));
+            }
+        }
+    }
+
+    if (type->IsETSUnionType()) {
+        auto unionType = type->AsETSUnionType();
+        ArenaVector<Type *> types {ProgramAllocator()->Adapter()};
+        for (auto ctype : unionType->ConstituentTypes()) {
+            types.push_back(WrapType(ctype));
+        }
+        type = CreateETSUnionType(std::move(types));
+    }
+
+    if (type->IsETSArrayType()) {
+        auto arrayType = type->AsETSArrayType();
+        arrayType->SetElementType(WrapType(arrayType->ElementType()));
+    }
+
+    if (type->IsETSResizableArrayType()) {
+        auto arrayType = type->AsETSResizableArrayType();
+        arrayType->SetElementType(WrapType(arrayType->ElementType()));
+    }
+
+    if (type->IsETSTupleType()) {
+        auto tupleType = type->AsETSTupleType();
+        ArenaVector<Type *> types {ProgramAllocator()->Adapter()};
+        for (auto ctype : tupleType->GetTupleTypesList()) {
+            types.push_back(WrapType(ctype));
+        }
+        type = ProgramAllocator()->New<ETSTupleType>(this, std::move(types));
+    }
+
+    return GetOrCreateGradualType(type, false);
+}
+
+void ETSChecker::WrapTypeNode(ir::AstNode *node)
+{
+    std::function<void(ir::AstNode *)> doNode = ([&](ir::AstNode *node) {
+        if (node->IsTyped() && node->AsTyped()->TsType() != nullptr) {
+            node->AsTyped()->SetTsType(WrapType(node->AsTyped()->TsType()));
+        }
+        if (node->Variable() != nullptr && node->Variable()->TsType() != nullptr) {
+            node->Variable()->SetTsType(WrapType(node->Variable()->TsType()));
+        }
+        node->Iterate([&](ir::AstNode *child) { doNode(child); });
+    });
+
+    doNode(node);
+}
+
 void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
 {
     auto *savedProgram = Program();
@@ -382,6 +458,10 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
     Program()->Ast()->Check(this);
+
+    if (program->IsDeclForDynamicStaticInterop()) {
+        WrapTypeNode(program->Ast());
+    }
 
     if (runAnalysis && !IsAnyError()) {
         AliveAnalyzer aliveAnalyzer(Program()->Ast(), this);
@@ -418,16 +498,14 @@ bool ETSChecker::IsClassStaticMethod(checker::ETSObjectType *objType, checker::S
 
 [[nodiscard]] TypeFlag ETSChecker::TypeKind(const Type *const type) noexcept
 {
-    // These types were not present in the ETS_TYPE list. Some of them are omited intentionally, other are just bugs
+    // These types were not present in the ETS_TYPE list. Some of them are omitted intentionally, other are just bugs
     static constexpr auto TO_CLEAR = TypeFlag::CONSTANT | TypeFlag::GENERIC | TypeFlag::ETS_INT_ENUM |
                                      TypeFlag::ETS_STRING_ENUM | TypeFlag::READONLY | TypeFlag::BIGINT_LITERAL |
-                                     TypeFlag::ETS_TYPE_ALIAS | TypeFlag::TYPE_ERROR;
+                                     TypeFlag::ETS_TYPE_ALIAS | TypeFlag::TYPE_ERROR | TypeFlag::GRADUAL_MARK;
 
-    // Bugs: these types do not appear as a valid TypeKind, as the TypeKind has more then one bit set
-    [[maybe_unused]] static constexpr auto NOT_A_TYPE_KIND = TypeFlag::ETS_DYNAMIC_FLAG;
-
-    auto res = static_cast<checker::TypeFlag>(type->TypeFlags() & ~(TO_CLEAR));
-    ES2PANDA_ASSERT_POS(res == TypeFlag::NONE || helpers::math::IsPowerOfTwo(res & ~(NOT_A_TYPE_KIND)),
+    auto res = static_cast<checker::TypeFlag>(type->GetUnderlyingType()->TypeFlags() & ~(TO_CLEAR));
+    using UnderlyingType = std::underlying_type_t<TypeFlag>;
+    ES2PANDA_ASSERT_POS(res == TypeFlag::NONE || helpers::math::IsPowerOfTwo(static_cast<UnderlyingType>(res)),
                         ark::es2panda::GetPositionForDiagnostic());
     return res;
 }

@@ -192,7 +192,6 @@ varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(co
     for (auto &s : signatures) {
         funcType->AddCallSignature(s);
     }
-
     res->SetTsType(funcType);
     funcType->SetVariable(res);
 

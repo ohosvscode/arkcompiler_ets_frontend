@@ -19,6 +19,7 @@
 #include "checker/types/ets/etsEnumType.h"
 #include "checker/types/ets/etsResizableArrayType.h"
 #include "checker/types/globalTypesHolder.h"
+#include "checker/types/gradualType.h"
 #include "checker/types/type.h"
 #include "ir/statements/annotationDeclaration.h"
 
@@ -150,6 +151,46 @@ ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isCachePoll
     return arrayType;
 }
 
+GradualType *ETSChecker::GetGlobalGradualType(Type *baseType) const
+{
+    auto lang = Program()->GetModuleLang();
+    auto gradualMap = gradualTypes_.find(lang)->second;
+    auto res = gradualMap.find(baseType);
+    if (res != gradualMap.end()) {
+        return res->second;
+    }
+    return gradualMap.find(GlobalTypeError())->second;
+}
+
+Type *ETSChecker::GetOrCreateGradualType(Type *baseType, bool recursive)
+{
+    // For built-in 1.2 types and pure static 1.2 types, gradual<T> will be simplified to T.
+    if (!baseType->HasTypeFlag(TypeFlag::GRADUAL_MARK)) {
+        return baseType;
+    }
+
+    ES2PANDA_ASSERT(baseType->IsETSObjectType() || baseType->IsETSFunctionType());
+    if (!recursive && baseType->IsGradualType()) {
+        return baseType->AsGradualType();
+    }
+
+    auto lang = Program()->GetModuleLang();
+    auto &gradualMap = gradualTypes_.find(lang)->second;
+
+    auto res = gradualMap.find(baseType);
+    if (res != gradualMap.end()) {
+        return res->second;
+    }
+
+    auto *gradualType = ProgramAllocator()->New<GradualType>(baseType, lang);
+
+    std::stringstream ss;
+    gradualType->ToAssemblerTypeWithRank(ss);
+
+    gradualMap.insert({baseType, gradualType});
+    return gradualType;
+}
+
 Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
 {
     if (constituentTypes.empty()) {
@@ -175,7 +216,11 @@ ETSTypeAliasType *ETSChecker::CreateETSTypeAliasType(util::StringView name, cons
 
 ETSFunctionType *ETSChecker::CreateETSArrowType(Signature *signature)
 {
-    return ProgramAllocator()->New<ETSFunctionType>(this, signature);
+    auto arrowType = ProgramAllocator()->New<ETSFunctionType>(this, signature);
+    if (Program()->IsDeclForDynamicStaticInterop()) {
+        arrowType->AddTypeFlag(TypeFlag::GRADUAL_MARK);
+    }
+    return arrowType;
 }
 
 ETSFunctionType *ETSChecker::CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)
@@ -358,22 +403,28 @@ ETSObjectType *ETSChecker::CreateETSObjectTypeOrBuiltin(ir::AstNode *declNode, E
 ETSObjectType *ETSChecker::CreateETSObjectType(ir::AstNode *declNode, ETSObjectFlags flags)
 {
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
-
+    ETSObjectType *objectType;
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
         if (declNode->AsClassDefinition()->IsIntEnumTransformed()) {
-            return ProgramAllocator()->New<ETSIntEnumType>(ProgramAllocator(), name, internalName, declNode,
-                                                           Relation());
+            objectType =
+                ProgramAllocator()->New<ETSIntEnumType>(ProgramAllocator(), name, internalName, declNode, Relation());
+        } else {
+            ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
+            objectType = ProgramAllocator()->New<ETSStringEnumType>(ProgramAllocator(), name, internalName, declNode,
+                                                                    Relation());
         }
-        ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-        return ProgramAllocator()->New<ETSStringEnumType>(ProgramAllocator(), name, internalName, declNode, Relation());
+    } else if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
+        objectType = ProgramAllocator()->New<ETSResizableArrayType>(ProgramAllocator(), name,
+                                                                    std::make_tuple(declNode, flags, Relation()));
+    } else {
+        objectType = ProgramAllocator()->New<ETSObjectType>(ProgramAllocator(), name, internalName,
+                                                            std::make_tuple(declNode, flags, Relation()));
     }
 
-    if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
-        return ProgramAllocator()->New<ETSResizableArrayType>(ProgramAllocator(), name,
-                                                              std::make_tuple(declNode, flags, Relation()));
+    if (Program()->IsDeclForDynamicStaticInterop()) {
+        objectType->AddTypeFlag(TypeFlag::GRADUAL_MARK);
     }
-    return ProgramAllocator()->New<ETSObjectType>(ProgramAllocator(), name, internalName,
-                                                  std::make_tuple(declNode, flags, Relation()));
+    return objectType;
 }
 
 std::tuple<util::StringView, SignatureInfo *> ETSChecker::CreateBuiltinArraySignatureInfo(const ETSArrayType *arrayType,

@@ -22,5 +22,5 @@ import { foo } from "dynamic_import_tests/modules/module"
 function main(): void {
     /* @@ label */foo(/* @@ label1 */"abc")
 }
-/* @@@ label1 Error TypeError: Type '"abc"' is not compatible with type 'A' at index 1  */
+/* @@@ label1 Error TypeError: Type '"abc"' is not compatible with type 'gradual<A>' at index 1  */
 /* @@@ label Error TypeError: No matching call signature for foo("abc")  */

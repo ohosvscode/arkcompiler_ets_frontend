@@ -1091,9 +1091,9 @@ semantic:
   id: 276
   message: "The `keyof` keyword can only be used for class or interface type."
 
-- name: FIXED_ARRAY_PARAM_ERROR
+- name: BUILTIN_TYPE_PARAM_ERROR
   id: 277
-  message: "FixedArray<T> must have only one type parameter."
+  message: "{} must have only one type parameter."
 
 - name: LOCAL_CLASS_NATIVE_METHOD
   id: 278
