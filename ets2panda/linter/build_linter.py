@@ -36,6 +36,9 @@ def copy_files(source_path, dest_path, is_file=False):
 
 
 def run_cmd(cmd, execution_path=None):
+    if (cmd and cmd[0].strip().endswith('npm')):
+        cmd.append('--registry')
+        cmd.append('https://repo.huaweicloud.com/repository/npm/')
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
                            stdin=subprocess.PIPE,
                            stderr=subprocess.PIPE,
@@ -103,9 +106,6 @@ def copy_output(options):
     copy_files(os.path.join(options.output_path, 'package'), options.output_path)
     run_cmd(['rm', '-rf', os.path.join(options.output_path, 'package')])
     run_cmd(['rm', '-rf', dest])
-    src = os.path.join(options.source_path, 'tsconfig.json')
-    dest = os.path.join(options.output_path, 'tsconfig.json')
-    copy_files(src, dest, True)
 
 
 def install_typescript(options):
