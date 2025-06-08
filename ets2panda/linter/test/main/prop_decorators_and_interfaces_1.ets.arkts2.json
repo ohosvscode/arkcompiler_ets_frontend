@@ -75,16 +75,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 24,
-            "column": 4,
-            "endLine": 24,
-            "endColumn": 8,
-            "problem": "UIInterfaceImport",
-            "suggest": "",
-            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
-            "severity": "ERROR"
-        },
-        {
             "line": 25,
             "column": 4,
             "endLine": 25,
@@ -109,26 +99,6 @@
             "column": 2,
             "endLine": 32,
             "endColumn": 11,
-            "problem": "UIInterfaceImport",
-            "suggest": "",
-            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 34,
-            "column": 4,
-            "endLine": 34,
-            "endColumn": 15,
-            "problem": "UIInterfaceImport",
-            "suggest": "",
-            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 35,
-            "column": 4,
-            "endLine": 35,
-            "endColumn": 20,
             "problem": "UIInterfaceImport",
             "suggest": "",
             "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
