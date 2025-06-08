@@ -1494,6 +1494,9 @@ bool ETSBinder::IsDynamicNamespaceVariable(const Variable *var) const noexcept
 void ETSBinder::ThrowError(const lexer::SourcePosition &pos, const diagnostic::DiagnosticKind &kind,
                            const util::DiagnosticMessageParams &params) const
 {
+    if (pos.Program()->IsStdLib()) {
+        return;
+    }
     GetContext()->diagnosticEngine->LogDiagnostic(kind, params, pos);
 }
 
