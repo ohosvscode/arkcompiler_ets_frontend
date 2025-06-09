@@ -284,7 +284,7 @@ export class ArkTSConfigGenerator {
     fs.writeFileSync(moduleInfo.arktsConfigFile, JSON.stringify(arktsConfig, null, 2), 'utf-8');
   }
 
-  private processAlias(moduleInfo: ModuleInfo, dynamicPathSection: Record<string, DynamicPathItem>): string {
+  private processAlias(moduleInfo: ModuleInfo, dynamicPathSection: Record<string, DynamicPathItem>): void {
     const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig.get(moduleInfo.packageName);
     aliasForPkg?.forEach((aliasConfig, aliasName) => {
       // treat kit as 1.2,then do kit transform in plugin and reparse
