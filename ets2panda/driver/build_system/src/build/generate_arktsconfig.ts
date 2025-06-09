@@ -39,6 +39,7 @@ import {
 import {
   LANGUAGE_VERSION,
   SYSTEM_SDK_PATH_FROM_SDK,
+  sdkConfigPrefix,
 } from '../pre_define';
 
 interface DynamicPathItem {
@@ -285,7 +286,40 @@ export class ArkTSConfigGenerator {
   }
 
   private processAlias(moduleInfo: ModuleInfo, dynamicPathSection: Record<string, DynamicPathItem>): void {
-    const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig.get(moduleInfo.packageName);
+    function traverse(currentDir: string, relativePath: string = '', isExcludedDir: boolean = false, allowedExtensions: string[] = ['.d.ets']): void {
+      const items = fs.readdirSync(currentDir);
+      for (const item of items) {
+        const itemPath = path.join(currentDir, item);
+        const stat = fs.statSync(itemPath);
+        const isAllowedFile = allowedExtensions.some(ext => item.endsWith(ext));
+        if (stat.isFile() && !isAllowedFile) {
+          continue;
+        }
+        if (stat.isFile()) {
+          const fileName = path.basename(item);
+          const pattern = new RegExp(`^@(${sdkConfigPrefix})\\..+\.d\.ets$`, 'i');
+          if (!pattern.test(fileName)) {
+            return;
+          }
+
+          new RegExp(`^@(${sdkConfigPrefix})\\.`, 'i').test
+          const basename = path.basename(item, '.d.ets');
+          const key = 'default'+isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
+          dynamicPathSection[key] = {
+            language: 'js',
+            declPath: item,
+            ohmUrl: getOhmurlByApi(fileName)
+          }
+        }
+        if (stat.isDirectory()) {
+          const isCurrentDirExcluded = path.basename(currentDir) === 'arkui' && item === 'runtime-api';
+          const newRelativePath = isCurrentDirExcluded ? '' : (relativePath ? `${relativePath}.${item}` : item);
+          traverse(path.resolve(currentDir, item), newRelativePath, isCurrentDirExcluded || isExcludedDir);
+        }
+      }
+    }
+
+    const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig?.get(moduleInfo.packageName);
     aliasForPkg?.forEach((aliasConfig, aliasName) => {
       // treat kit as 1.2,then do kit transform in plugin and reparse
       if (aliasConfig.isStatic || aliasName.startsWith('@kit')) {
@@ -293,6 +327,10 @@ export class ArkTSConfigGenerator {
       } else {
         this.processDynamicAlias(aliasName, aliasConfig, dynamicPathSection);
       }
+    })
+
+    this.dynamicSDKPaths.forEach(basePath=>{
+      fs.existsSync(basePath) ? traverse(basePath) : this.logger.printWarn(`sdk path ${basePath} not exist.`);
     })
   }
 

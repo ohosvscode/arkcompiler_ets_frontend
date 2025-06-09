@@ -147,10 +147,14 @@ function initKoalaWrapper(buildConfig: BuildConfig): void {
 }
 
 function initAliasConfig(buildConfig: BuildConfig): void {
-  if (!buildConfig.aliasPaths) {
+  buildConfig.aliasConfig = new Map();
+  buildConfig.aliasPaths = buildConfig.aliasPaths instanceof Map
+    ? buildConfig.aliasPaths
+    : new Map(Object.entries(buildConfig.aliasPaths || {}));
+
+  if (buildConfig.aliasPaths.size === 0) {
     return;
   }
-  buildConfig.aliasConfig = new Map();
   for (const [pkgName, filePath] of buildConfig.aliasPaths) {
     try {
       const rawContent = fs.readFileSync(filePath, 'utf-8');
