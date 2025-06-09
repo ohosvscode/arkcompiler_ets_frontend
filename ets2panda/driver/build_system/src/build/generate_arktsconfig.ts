@@ -151,7 +151,7 @@ export class ArkTSConfigGenerator {
 
   private getPathSection(moduleInfo: ModuleInfo): Record<string, string[]> {
     if (Object.keys(this.pathSection).length !== 0) {
-        return this.pathSection;
+      return this.pathSection;
     }
 
     this.pathSection.std = [this.stdlibStdPath];
@@ -168,15 +168,6 @@ export class ArkTSConfigGenerator {
       }
       this.handleEntryFile(moduleInfo);
     });
-    const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig.get(moduleInfo.packageName);
-    aliasForPkg?.forEach((aliasConfig, aliasName) => {
-      if (!aliasConfig.isStatic) {
-        return;
-      }
-      if(aliasConfig.originalAPIName in this.pathSection) {
-        this.pathSection[aliasName]=this.pathSection[aliasConfig.originalAPIName];
-      }
-    })
     return this.pathSection;
   }
 
@@ -226,7 +217,7 @@ export class ArkTSConfigGenerator {
         return;
       }
       let declFilesObject = JSON.parse(fs.readFileSync(depModuleInfo.declFilesPath, 'utf-8'));
-      Object.keys(declFilesObject.files).forEach((file: string)=> {
+      Object.keys(declFilesObject.files).forEach((file: string) => {
         let ohmurl: string = this.getOhmurl(file, depModuleInfo);
         dynamicPathSection[ohmurl] = {
           language: 'js',
@@ -246,7 +237,7 @@ export class ArkTSConfigGenerator {
         if (aliasConfig.isStatic) {
           return;
         }
-        if(aliasName.startsWith('@kit')){
+        if(!aliasName.startsWith('@kit')){
           return;
         }
         if(aliasConfig.originalAPIName in this.pathSection) {
@@ -283,7 +274,7 @@ export class ArkTSConfigGenerator {
     if (!enableDeclgenEts2Ts) {
       this.getDynamicPathSection(moduleInfo, dynamicPathSection);
     }
-    this.processAlias(moduleInfo,dynamicPathSection);
+    this.processAlias(moduleInfo, dynamicPathSection);
     let baseUrl: string = path.resolve(moduleInfo.moduleRootPath, moduleInfo.sourceRoots[0]);
     let arktsConfig: ArkTSConfigObject = {
       compilerOptions: {

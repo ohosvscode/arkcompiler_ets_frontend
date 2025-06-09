@@ -17,7 +17,7 @@ import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { DECL_ETS_SUFFIX } from './pre_define';
+import { ARKTS_MODULE_NAME, DECL_ETS_SUFFIX, NATIVE_MODULE, sdkConfigPrefix } from './pre_define';
 import {
   Logger,
   LogData,
@@ -120,14 +120,10 @@ export function getInteropFilePathByApi(apiName:string,interopSDKPath:Set<string
 //todo read config from exterl instead of prodcue
 export function getOhmurlByApi(api: string): string {
   const REG_SYSTEM_MODULE: RegExp = new RegExp(`@(${sdkConfigPrefix})\\.(\\S+)`);
-  const REG_LIB_SO: RegExp = /lib(\S+)\.so/;
 
   if (REG_SYSTEM_MODULE.test(api.trim())) {
     return api.replace(REG_SYSTEM_MODULE, (_, moduleType, systemKey) => {
       let moduleRequestStr = '';
-      if (extendSdkConfigs) {
-        moduleRequestStr = moduleRequestCallback(moduleRequest, _, moduleType, systemKey);
-      }
       if (moduleRequestStr !== '') {
         return moduleRequestStr;
       }
@@ -142,24 +138,5 @@ export function getOhmurlByApi(api: string): string {
       };
     });
   }
-  if (REG_LIB_SO.test(moduleRequest.trim())) {
-    if (useNormalizedOHMUrl) {
-      const pkgInfo = config.pkgContextInfo[moduleRequest];
-      if (pkgInfo === undefined) {
-        const errInfo: LogData = LogDataFactory.newInstance(
-          ErrorCode.ETS2BUNDLE_INTERNAL_UNABLE_TO_GET_PKG_CONTENT_INFO,
-          ArkTSInternalErrorDescription,
-          `Can not get pkgContextInfo of package '${moduleRequest}' ` +
-          `which being imported by '${importerFile}'`
-        );
-        logger?.printError(errInfo);
-      }
-      const isSo = pkgInfo.isSO ? 'Y' : 'N';
-      return `@normalized:${isSo}&${pkgInfo.moduleName}&${pkgInfo.bundleName}&${moduleRequest}&${pkgInfo.version}`;
-    }
-    return moduleRequest.replace(REG_LIB_SO, (_, libsoKey) => {
-      return `@app:${projectConfig.bundleName}/${projectConfig.moduleName}/${libsoKey}`;
-    });
-  }
-  return undefined;
+  return '';
 }
