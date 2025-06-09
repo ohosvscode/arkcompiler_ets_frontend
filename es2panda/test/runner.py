@@ -671,6 +671,8 @@ class CompilerTest(Test):
             except Exception:
                 self.passed = False
             if not self.passed:
+                with open(pa_expected_path, 'w') as fp:
+                    fp.write(self.output)
                 self.error = err.decode("utf-8", errors="ignore")
                 if os.path.exists(test_abc_path):
                     os.remove(test_abc_path)
@@ -2764,6 +2766,8 @@ def add_directory_for_compiler(runners, args):
     compiler_test_infos.append(CompilerTestInfo("compiler/annotations", "ts", ["--module", "--enable-annotations"]))
     compiler_test_infos.append(CompilerTestInfo("compiler/generateCache-projects", "ts",
                                                 ["--merge-abc", "--file-threads=0", "--cache-file"]))
+    compiler_test_infos.append(CompilerTestInfo("compiler/interop/etsInterface", "ts",
+                                                ["--dump-assembly", "--dump-literal-buffer", "--module", "--enable-ets-implements"]))
     # Following directories of test cases are for dump-assembly comparison only, and is not executed.
     # Check CompilerProjectTest for more details.
     compiler_test_infos.append(CompilerTestInfo("optimizer/ts/branch-elimination/projects", "ts",
