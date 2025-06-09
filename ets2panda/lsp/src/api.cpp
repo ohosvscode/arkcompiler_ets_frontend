@@ -187,7 +187,17 @@ DiagnosticReferences GetSyntacticDiagnostics(es2panda_Context *context)
     DiagnosticReferences result {};
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
     const auto &diagnostics = ctx->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::SYNTAX);
+    const auto &diagnosticsPluginError =
+        ctx->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::PLUGIN_ERROR);
+    const auto &diagnosticsPluginWarning =
+        ctx->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::PLUGIN_WARNING);
     for (const auto &diagnostic : diagnostics) {
+        result.diagnostic.push_back(CreateDiagnosticForError(context, *diagnostic));
+    }
+    for (const auto &diagnostic : diagnosticsPluginError) {
+        result.diagnostic.push_back(CreateDiagnosticForError(context, *diagnostic));
+    }
+    for (const auto &diagnostic : diagnosticsPluginWarning) {
         result.diagnostic.push_back(CreateDiagnosticForError(context, *diagnostic));
     }
     return result;

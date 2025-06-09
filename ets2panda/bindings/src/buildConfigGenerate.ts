@@ -188,6 +188,7 @@ export function generateBuildConfigs(
 
     allBuildConfigs[module.name] = {
       plugins: {
+        'ui-syntax-plugins': path.join(buildSdkPath, 'build-tools', 'ui-plugins', 'lib', 'ui-syntax-plugins', 'index'),
         'ui-plugins': path.join(buildSdkPath, 'build-tools', 'ui-plugins', 'lib', 'ui-plugins', 'index'),
         'memo-plugin': path.join(buildSdkPath, 'build-tools', 'ui-plugins', 'lib', 'memo-plugins', 'index')
       },
