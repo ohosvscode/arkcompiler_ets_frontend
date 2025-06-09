@@ -24,3 +24,4 @@ class Derived extends Base {}
 /* @@? 18:11 Error TypeError: Type 'Base<T>' is generic but type argument were not provided.  */
 /* @@? 22:23 Error TypeError: Type 'Base<T>' is generic but type argument were not provided. */
 /* @@? 22:23 Error TypeError: The super type of 'Derived' class is not extensible. */
+/* @@? 19:2 Error TypeError: Function foo is already declared. */

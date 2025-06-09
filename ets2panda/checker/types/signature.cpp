@@ -18,6 +18,8 @@
 #include "checker/ETSchecker.h"
 #include "ets/etsObjectType.h"
 #include "compiler/lowering/util.h"
+#include "ets/etsTypeParameter.h"
+#include "ets/etsUnionType.h"
 
 namespace ark::es2panda::checker {
 
@@ -201,6 +203,172 @@ std::string Signature::ToString() const
     return ss.str();
 }
 
+bool Signature::HasSameTypeParam(TypeRelation *relation, ETSTypeParameter const *typeParam, Type const *type)
+{
+    auto checkType = [relation, typeParam](Type const *paramType) {
+        if (paramType->IsETSTypeParameter()) {
+            return relation->IsIdenticalTo(typeParam, paramType);
+        }
+        if (Signature::HasSameTypeParam(relation, typeParam, paramType)) {
+            return true;
+        }
+        if (relation->IsSupertypeOf(typeParam->GetConstraintType(), paramType)) {
+            return true;
+        }
+        return false;
+    };
+
+    if (type->IsETSObjectType() && type->AsETSObjectType()->IsGeneric()) {
+        for (auto argument : type->AsETSObjectType()->TypeArguments()) {
+            return checkType(argument);
+        }
+    }
+    if (type->IsETSArrayType()) {
+        auto elementType = type->AsETSArrayType()->ElementType();
+        return checkType(elementType);
+    }
+    return false;
+}
+
+static bool CompatibleTypeParamConstraints(TypeRelation *relation, ETSTypeParameter const *typeParam,
+                                           Type const *otherParam)
+{
+    auto *constraint1 = typeParam->GetConstraintType();
+    if (otherParam->IsETSTypeParameter()) {
+        auto *constraint2 = otherParam->AsETSTypeParameter()->GetConstraintType();
+        if (relation->IsSupertypeOf(constraint1, constraint2) || relation->IsSupertypeOf(constraint2, constraint1)) {
+            return true;
+        }
+    }
+    if (Signature::HasSameTypeParam(relation, typeParam->AsETSTypeParameter(), otherParam)) {
+        return false;
+    }
+    if (otherParam->IsETSUnionType()) {
+        for (auto constituent : otherParam->AsETSUnionType()->ConstituentTypes()) {
+            if (CompatibleTypeParamConstraints(relation, typeParam, constituent)) {
+                return true;
+            }
+        }
+    }
+
+    return relation->IsSupertypeOf(constraint1, otherParam);
+}
+
+static bool ContainsGenericWithTypeParam(Type const *type)
+{
+    if (type->IsETSObjectType() && type->AsETSObjectType()->IsGeneric()) {
+        for (auto argument : type->AsETSObjectType()->TypeArguments()) {
+            if (argument->IsETSTypeParameter()) {
+                return true;
+            }
+            if (argument->IsETSObjectType()) {
+                return ContainsGenericWithTypeParam(argument);
+            }
+        }
+    }
+    return false;
+}
+
+static bool ContainsArrayWithTypeParam(Type const *type)
+{
+    if (type->IsETSArrayType()) {
+        auto elementType = type->AsETSArrayType()->ElementType();
+        if (elementType->IsETSTypeParameter()) {
+            return true;
+        }
+        if (elementType->IsETSObjectType()) {
+            return ContainsGenericWithTypeParam(type->AsETSArrayType()->ElementType());
+        }
+        if (elementType->IsETSArrayType()) {
+            return ContainsArrayWithTypeParam(type->AsETSArrayType()->ElementType());
+        }
+    }
+    return false;
+}
+
+static bool HasSameBasedGenericParam(TypeRelation *relation, ETSObjectType const *genericParam, Type const *otherParam)
+{
+    if (otherParam->IsETSUnionType()) {
+        for (auto constituent : otherParam->AsETSUnionType()->ConstituentTypes()) {
+            if (HasSameBasedGenericParam(relation, genericParam, constituent)) {
+                return true;
+            }
+        }
+    }
+    if (genericParam->IsSameBasedGeneric(relation, otherParam)) {
+        for (size_t idx = 0; idx < genericParam->TypeArguments().size(); idx++) {
+            auto argument1 = genericParam->TypeArguments()[idx];
+            auto argument2 = otherParam->AsETSObjectType()->TypeArguments()[idx];
+            if (!Signature::OverloadEquivalentForParameter(relation, argument1, argument2)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+static bool HasSameArrayParam(TypeRelation *relation, ETSArrayType const *arrayParam, Type const *otherParam)
+{
+    if (otherParam->IsETSUnionType()) {
+        for (auto constituent : otherParam->AsETSUnionType()->ConstituentTypes()) {
+            if (HasSameArrayParam(relation, arrayParam, constituent)) {
+                return true;
+            }
+        }
+    }
+    if (otherParam->IsETSArrayType()) {
+        auto element1 = arrayParam->ElementType();
+        auto element2 = otherParam->AsETSArrayType()->ElementType();
+        return Signature::OverloadEquivalentForParameter(relation, element1, element2);
+    }
+    return false;
+}
+
+bool Signature::OverloadEquivalentForParameter(TypeRelation *relation, Type const *p1, Type const *p2)
+{
+    if (relation->IsIdenticalTo(p1, p2)) {
+        return true;
+    }
+    if (p1->IsETSTypeParameter() || p2->IsETSTypeParameter()) {
+        auto typeParam = p1->IsETSTypeParameter() ? p1 : p2;
+        auto otherParam = typeParam == p1 ? p2 : p1;
+        if (CompatibleTypeParamConstraints(relation, typeParam->AsETSTypeParameter(), otherParam)) {
+            return true;
+        }
+    } else if (ContainsGenericWithTypeParam(p1) || ContainsGenericWithTypeParam(p2)) {
+        auto genericParam = p1;
+        auto otherParam = p2;
+        if (!ContainsGenericWithTypeParam(p1)) {
+            genericParam = p2;
+            otherParam = p1;
+        }
+        return HasSameBasedGenericParam(relation, genericParam->AsETSObjectType(), otherParam);
+    } else if (ContainsArrayWithTypeParam(p1) || ContainsArrayWithTypeParam(p2)) {
+        auto arrayParam = p1;
+        auto otherParam = p2;
+        if (!ContainsArrayWithTypeParam(p1)) {
+            arrayParam = p2;
+            otherParam = p1;
+        }
+        return HasSameArrayParam(relation, arrayParam->AsETSArrayType(), otherParam);
+    }
+    if (p1->IsETSUnionType() && p2->IsETSUnionType()) {
+        for (auto constituent : p1->AsETSUnionType()->ConstituentTypes()) {
+            if (OverloadEquivalentForParameter(relation, constituent, p2)) {
+                return true;
+            }
+        }
+
+        for (auto constituent : p2->AsETSUnionType()->ConstituentTypes()) {
+            if (OverloadEquivalentForParameter(relation, constituent, p1)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // this function intentionally ignores relation->Result
 static bool MethodSignaturesAreCompatible(TypeRelation *relation, bool checkIdentical, Signature *const super,
                                           Signature *const sub)
@@ -217,7 +385,8 @@ static bool MethodSignaturesAreCompatible(TypeRelation *relation, bool checkIden
     }
 
     auto const areCompatible = [relation, checkIdentical](Type *superT, Type *subT) {
-        return checkIdentical ? relation->IsIdenticalTo(superT, subT) : relation->IsSupertypeOf(superT, subT);
+        return checkIdentical ? Signature::OverloadEquivalentForParameter(relation, superT, subT)
+                              : relation->IsSupertypeOf(superT, subT);
     };
     if (!relation->NoReturnTypeCheck() && !areCompatible(super->ReturnType(), sub->ReturnType())) {
         return false;
@@ -227,7 +396,7 @@ static bool MethodSignaturesAreCompatible(TypeRelation *relation, bool checkIden
             return false;
         }
     }
-    return !sub->HasRestParameter() || relation->IsIdenticalTo(sub->RestVar()->TsType(), super->RestVar()->TsType());
+    return !sub->HasRestParameter() || areCompatible(sub->RestVar()->TsType(), super->RestVar()->TsType());
 }
 
 void Signature::IsSubtypeOf(TypeRelation *relation, Signature *super)

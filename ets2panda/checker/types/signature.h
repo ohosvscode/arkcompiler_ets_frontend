@@ -295,6 +295,8 @@ public:
     void AssignmentTarget(TypeRelation *relation, Signature *source);
     [[nodiscard]] Signature *ToArrowSignature(ETSChecker *checker);
     friend class ETSExtensionFuncHelperType;
+    static bool OverloadEquivalentForParameter(TypeRelation *relation, Type const *p1, Type const *p2);
+    static bool HasSameTypeParam(TypeRelation *relation, ETSTypeParameter const *typeParam, Type const *type);
 
 private:
     Signature *CreateSignatureForSubstitute(ArenaAllocator *allocator, SignatureInfo *sigInfo, Type *returnType);
