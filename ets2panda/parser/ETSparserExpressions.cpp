@@ -99,7 +99,7 @@ ir::Expression *ETSParser::ResolveArgumentUnaryExpr(ExpressionParseFlags flags)
         case lexer::TokenType::PUNCTUATOR_PLUS_PLUS:
         case lexer::TokenType::PUNCTUATOR_MINUS_MINUS:
         case lexer::TokenType::KEYW_TYPEOF: {
-            return ParseUnaryOrPrefixUpdateExpression();
+            return ParseUnaryOrPrefixUpdateExpression(flags);
         }
         default: {
             return ParseLeftHandSideExpression(flags);
@@ -107,17 +107,16 @@ ir::Expression *ETSParser::ResolveArgumentUnaryExpr(ExpressionParseFlags flags)
     }
 }
 
-ir::Expression *ETSParser::CreateUnaryExpressionFromArgument(ir::Expression *argument, lexer::TokenType operatorType,
-                                                             char32_t beginningChar)
+ir::Expression *ETSParser::CreateUnaryExpressionFromArgument(ir::Expression *argument, lexer::TokenType operatorType)
 {
     ir::Expression *returnExpr = nullptr;
     if (lexer::Token::IsUpdateToken(operatorType)) {
         returnExpr = AllocNode<ir::UpdateExpression>(argument, operatorType, true);
     } else if (operatorType == lexer::TokenType::KEYW_TYPEOF) {
         returnExpr = AllocNode<ir::TypeofExpression>(argument);
-    } else if (operatorType == lexer::TokenType::PUNCTUATOR_MINUS && argument->IsNumberLiteral()) {
-        bool argBeginWithDigitOrDot = (beginningChar >= '0' && beginningChar <= '9') || (beginningChar == '.');
-        returnExpr = argBeginWithDigitOrDot ? argument : AllocNode<ir::UnaryExpression>(argument, operatorType);
+    } else if (operatorType == lexer::TokenType::PUNCTUATOR_MINUS && argument->IsNumberLiteral() &&
+               !argument->IsGrouped()) {
+        returnExpr = argument;
     } else {
         returnExpr = AllocNode<ir::UnaryExpression>(argument, operatorType);
     }
@@ -137,7 +136,10 @@ ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFla
 
     switch (operatorType) {
         case lexer::TokenType::PUNCTUATOR_MINUS:
-            tokenFlags = lexer::NextTokenFlags::UNARY_MINUS;
+            if ((flags & ExpressionParseFlags::UNARY_MINUS) == 0) {
+                tokenFlags = lexer::NextTokenFlags::UNARY_MINUS;
+            }
+            flags ^= ExpressionParseFlags::UNARY_MINUS;
             [[fallthrough]];
         case lexer::TokenType::PUNCTUATOR_PLUS_PLUS:
         case lexer::TokenType::PUNCTUATOR_MINUS_MINUS:
@@ -153,7 +155,6 @@ ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFla
         }
     }
 
-    char32_t beginningChar = Lexer()->Lookahead();
     auto start = Lexer()->GetToken().Start();
     Lexer()->NextToken(tokenFlags);
 
@@ -168,13 +169,11 @@ ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFla
         return nullptr;
     }
 
-    if (lexer::Token::IsUpdateToken(operatorType)) {
-        if (!argument->IsIdentifier() && !argument->IsMemberExpression()) {
-            LogError(diagnostic::INVALID_LEFT_IN_PREFIX);
-        }
+    if (lexer::Token::IsUpdateToken(operatorType) && !argument->IsIdentifier() && !argument->IsMemberExpression()) {
+        LogError(diagnostic::INVALID_LEFT_IN_PREFIX);
     }
 
-    ir::Expression *returnExpr = CreateUnaryExpressionFromArgument(argument, operatorType, beginningChar);
+    ir::Expression *returnExpr = CreateUnaryExpressionFromArgument(argument, operatorType);
     returnExpr->SetRange({start, argument->End()});
     return returnExpr;
 }
