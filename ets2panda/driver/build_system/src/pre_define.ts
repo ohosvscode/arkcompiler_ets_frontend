@@ -40,3 +40,5 @@ export const DEFAULT_WOKER_NUMS: number = 4;
 
 export const ETS_1_1 = 'ets1.1';
 export const ETS_1_1_INTEROP = 'ets1.1interop';
+
+export const sdkConfigPrefix = 'ohos|system|kit|arkts';

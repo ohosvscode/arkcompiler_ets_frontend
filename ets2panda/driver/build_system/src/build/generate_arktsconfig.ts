@@ -246,7 +246,7 @@ export class ArkTSConfigGenerator {
         if (aliasConfig.isStatic) {
           return;
         }
-        if(!aliasName.startsWith('@kit')){
+        if(aliasName.startsWith('@kit')){
           return;
         }
         if(aliasConfig.originalAPIName in this.pathSection) {
@@ -283,7 +283,7 @@ export class ArkTSConfigGenerator {
     if (!enableDeclgenEts2Ts) {
       this.getDynamicPathSection(moduleInfo, dynamicPathSection);
     }
-
+    this.processAlias(moduleInfo,dynamicPathSection);
     let baseUrl: string = path.resolve(moduleInfo.moduleRootPath, moduleInfo.sourceRoots[0]);
     let arktsConfig: ArkTSConfigObject = {
       compilerOptions: {
@@ -314,5 +314,39 @@ export class ArkTSConfigGenerator {
 
     ensurePathExists(moduleInfo.arktsConfigFile);
     fs.writeFileSync(moduleInfo.arktsConfigFile, JSON.stringify(arktsConfig, null, 2), 'utf-8');
+  }
+
+  private processAlias(moduleInfo: ModuleInfo, dynamicPathSection: Record<string, DynamicPathItem>): string {
+    const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig.get(moduleInfo.packageName);
+    aliasForPkg?.forEach((aliasConfig, aliasName) => {
+      // treat kit as 1.2,then do kit transform in plugin and reparse
+      if (aliasConfig.isStatic || aliasName.startsWith('@kit')) {
+        this.processStaticAlias(aliasName, aliasConfig);
+      } else {
+        this.processDynamicAlias(aliasName, aliasConfig, dynamicPathSection);
+      }
+    })
+  }
+
+  private processStaticAlias(aliasName: string, aliasConfig: AliasConfig) {
+    if (aliasConfig.originalAPIName in this.pathSection) {
+      this.pathSection[aliasName] = this.pathSection[aliasConfig.originalAPIName];
+    }
+  }
+
+  private processDynamicAlias(aliasName: string, aliasConfig: AliasConfig, dynamicPathSection: Record<string, DynamicPathItem>) {
+    const declPath = getInteropFilePathByApi(aliasConfig.originalAPIName, this.dynamicSDKPaths);
+    if (!fs.existsSync(declPath)) {
+      const logData: LogData = LogDataFactory.newInstance(
+        ErrorCode.BUILDSYSTEM_PLUGIN_INTEROP_SDK_NOT_FIND,
+        `Interop SDK File Not Exist: ${declPath}`
+      );
+      this.logger.printError(logData);
+    }
+    dynamicPathSection[aliasName] = {
+      language: 'js',
+      declPath: declPath,
+      ohmUrl: getOhmurlByApi(key)
+    }
   }
 }
