@@ -201,7 +201,7 @@ void CompileFileJob::OptimizeAndCacheProgram(panda::pandasm::Program *prog)
     if (src_->isSourceMode && options_->transformLib.empty()) {
         if (options_->requireGlobalOptimization) {
             panda::Timer::timerStart(panda::EVENT_OPTIMIZE_PROGRAM, src_->fileName);
-            util::Helpers::AnalysisProgram(prog, src_->fileName);
+            util::Helpers::AnalyzeProgram(prog, src_->fileName);
             requireOptimizationAfterAnalysis = true;
         } else if (options_->optLevel != 0) {
             panda::Timer::timerStart(panda::EVENT_OPTIMIZE_PROGRAM, src_->fileName);
