@@ -1350,6 +1350,10 @@ void ETSGen::CastToBoolean([[maybe_unused]] const ir::AstNode *node)
             ES2PANDA_ASSERT(GetAccumulatorType() == Checker()->GlobalETSBooleanType());
             break;
         }
+        case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
+        case checker::TypeFlag::ETS_OBJECT:
+            break;
         default: {
             ES2PANDA_UNREACHABLE();
         }
@@ -1395,6 +1399,8 @@ void ETSGen::CastToByte([[maybe_unused]] const ir::AstNode *node)
             Sa().Emit<I32toi8>(node);
             break;
         }
+        case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
         case checker::TypeFlag::ETS_OBJECT: {
             break;
         }
@@ -1419,6 +1425,9 @@ void ETSGen::CastToChar([[maybe_unused]] const ir::AstNode *node)
             }
             return;
         }
+        case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
+        case checker::TypeFlag::ETS_OBJECT:
         case checker::TypeFlag::ETS_BOOLEAN: {
             break;
         }
@@ -1446,9 +1455,6 @@ void ETSGen::CastToChar([[maybe_unused]] const ir::AstNode *node)
         case checker::TypeFlag::DOUBLE: {
             Sa().Emit<F64toi32>(node);
             Sa().Emit<I32tou16>(node);
-            break;
-        }
-        case checker::TypeFlag::ETS_OBJECT: {
             break;
         }
         default: {
@@ -1498,6 +1504,8 @@ void ETSGen::CastToShort([[maybe_unused]] const ir::AstNode *node)
             Sa().Emit<I32toi16>(node);
             break;
         }
+        case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
         case checker::TypeFlag::ETS_OBJECT: {
             break;
         }
@@ -1536,6 +1544,7 @@ void ETSGen::CastToDouble(const ir::AstNode *node)
             break;
         }
         case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
         case checker::TypeFlag::ETS_OBJECT: {
             break;
         }
@@ -1583,6 +1592,8 @@ void ETSGen::CastToFloat(const ir::AstNode *node)
             Sa().Emit<F64tof32>(node);
             break;
         }
+        case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
         case checker::TypeFlag::ETS_OBJECT: {
             break;
         }
@@ -1625,6 +1636,8 @@ void ETSGen::CastToLong(const ir::AstNode *node)
             Sa().Emit<F64toi64>(node);
             break;
         }
+        case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
         case checker::TypeFlag::ETS_ARRAY:
         case checker::TypeFlag::ETS_OBJECT: {
             break;
@@ -1667,6 +1680,8 @@ void ETSGen::CastToInt(const ir::AstNode *node)
             Sa().Emit<F64toi32>(node);
             break;
         }
+        case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
         case checker::TypeFlag::ETS_OBJECT: {
             break;
         }
@@ -1785,6 +1800,10 @@ void ETSGen::CastToDynamic(const ir::AstNode *node, const checker::ETSDynamicTyp
     std::string_view methodName {};
     auto typeKind = checker::ETSChecker::TypeKind(GetAccumulatorType());
     switch (typeKind) {
+        case checker::TypeFlag::ETS_NEVER:
+        case checker::TypeFlag::ETS_UNDEFINED:
+            methodName = compiler::Signatures::Dynamic::GetUndefinedBuiltin(type->Language());
+            break;
         case checker::TypeFlag::ETS_BOOLEAN:
             methodName = compiler::Signatures::Dynamic::NewBooleanBuiltin(type->Language());
             break;
