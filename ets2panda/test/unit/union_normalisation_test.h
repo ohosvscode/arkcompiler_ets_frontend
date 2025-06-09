@@ -131,14 +131,14 @@ public:
 
     static checker::Type *FindClassType(varbinder::ETSBinder *varbinder, std::string_view className)
     {
-        auto classDefs = varbinder->AsETSBinder()->GetRecordTable()->ClassDefinitions();
-        auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ir::ClassDefinition *cdef) {
-            return cdef->Ident()->Name().Is(className);
-        });
-        if (baseClass == classDefs.end()) {
-            return nullptr;
-        }
-        return (*baseClass)->TsType();
+        ark::es2panda::ir::ClassDefinition *baseClass = nullptr;
+        auto classDeclHandler = [&baseClass, className](const ark::es2panda::ir::ClassDefinition *classDecl) {
+            if (baseClass == nullptr && classDecl->Ident()->Name().Is(className)) {
+                baseClass = const_cast<ark::es2panda::ir::ClassDefinition *>(classDecl);
+            }
+        };
+        varbinder->AsETSBinder()->GetRecordTable()->Visit(classDeclHandler);
+        return baseClass == nullptr ? nullptr : baseClass->TsType();
     }
 
     static checker::Type *FindTypeAlias(checker::ETSChecker *checker, std::string_view aliasName)

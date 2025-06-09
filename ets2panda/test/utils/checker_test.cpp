@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2024-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,14 +20,14 @@ namespace test::utils {
 
 checker_alias::Type *CheckerTest::FindClassType(varbinder_alias::ETSBinder *varbinder, std::string_view className)
 {
-    auto classDefs = varbinder->AsETSBinder()->GetRecordTable()->ClassDefinitions();
-    auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ir_alias::ClassDefinition *cdef) {
-        return cdef->Ident()->Name().Is(className);
-    });
-    if (baseClass == classDefs.end()) {
-        return nullptr;
-    }
-    return (*baseClass)->TsType();
+    ark::es2panda::ir::ClassDefinition *baseClass = nullptr;
+    auto classDeclHandler = [&baseClass, className](const ark::es2panda::ir::ClassDefinition *classDecl) {
+        if (baseClass == nullptr && classDecl->Ident()->Name().Is(className)) {
+            baseClass = const_cast<ark::es2panda::ir::ClassDefinition *>(classDecl);
+        }
+    };
+    varbinder->AsETSBinder()->GetRecordTable()->Visit(classDeclHandler);
+    return baseClass == nullptr ? nullptr : baseClass->TsType();
 }
 
 checker_alias::Type *CheckerTest::FindTypeAlias(checker_alias::ETSChecker *checker, std::string_view aliasName)

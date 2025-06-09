@@ -268,21 +268,24 @@ void ETSEmitter::GenAnnotation()
     const auto *varbinder = static_cast<varbinder::ETSBinder *>(Context()->parserProgram->VarBinder());
 
     auto *globalRecordTable = varbinder->GetGlobalRecordTable();
+    auto classDeclHandler = [this](const ir::ClassDefinition *classDecl) {
+        GenClassRecord(classDecl, classDecl->IsDeclare());
+    };
+    globalRecordTable->Visit(classDeclHandler);
+
+    auto interfaceDeclHandler = [this](const ir::TSInterfaceDeclaration *interfaceDecl) {
+        GenInterfaceRecord(interfaceDecl, interfaceDecl->IsDeclare());
+    };
+    globalRecordTable->Visit(interfaceDeclHandler);
+
     auto baseName = varbinder->GetRecordTable()->RecordName().Mutf8();
-    for (auto *annoDecl : globalRecordTable->AnnotationDeclarations()) {
+    auto annoDeclHandler = [this, &baseName](const ir::AnnotationDeclaration *annoDecl) {
         auto newBaseName = GenerateMangledName(baseName, annoDecl->GetBaseName()->Name().Mutf8());
         GenCustomAnnotationRecord(annoDecl, newBaseName, annoDecl->IsDeclare());
-    }
+    };
+    globalRecordTable->Visit(annoDeclHandler);
 
-    for (auto *classDecl : globalRecordTable->ClassDefinitions()) {
-        GenClassRecord(classDecl, classDecl->IsDeclare());
-    }
-
-    for (auto *interfaceDecl : globalRecordTable->InterfaceDeclarations()) {
-        GenInterfaceRecord(interfaceDecl, interfaceDecl->IsDeclare());
-    }
-
-    for (auto *signature : globalRecordTable->Signatures()) {
+    auto signatureHandler = [this](const varbinder::FunctionScope *signature) {
         auto *scriptFunc = signature->Node()->AsScriptFunction();
         auto func = GenScriptFunction(scriptFunc, this);
         if (scriptFunc->IsDeclare()) {
@@ -290,11 +293,12 @@ void ETSEmitter::GenAnnotation()
         }
         if (scriptFunc->IsAsyncFunc()) {
             std::vector<pandasm::AnnotationData> annotations;
-            annotations.push_back(GenAnnotationAsync(scriptFunc));
+            annotations.push_back(GenAnnotationAsync(const_cast<ir::ScriptFunction *>(scriptFunc)));
             func.metadata->AddAnnotations(annotations);
         }
         Program()->AddToFunctionTable(std::move(func));
-    }
+    };
+    globalRecordTable->Visit(signatureHandler);
 
     for (auto [extProg, recordTable] : varbinder->GetExternalRecordTable()) {
         if (recordTable == varbinder->GetRecordTable()) {
@@ -326,21 +330,24 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
 {
     bool isGenStdLib = recordTable->Program()->VarBinder()->IsGenStdLib();
     const auto *varbinder = static_cast<const varbinder::ETSBinder *>(Context()->parserProgram->VarBinder());
+    auto classDeclHandler = [this, &isGenStdLib](const ir::ClassDefinition *classDecl) {
+        GenClassRecord(classDecl, !isGenStdLib);
+    };
+    recordTable->Visit(classDeclHandler);
+
+    auto interfaceDeclHandler = [this, &isGenStdLib](const ir::TSInterfaceDeclaration *interfaceDecl) {
+        GenInterfaceRecord(interfaceDecl, !isGenStdLib);
+    };
+    recordTable->Visit(interfaceDeclHandler);
+
     auto baseName = varbinder->GetRecordTable()->RecordName().Mutf8();
-    for (auto *annoDecl : recordTable->AnnotationDeclarations()) {
+    auto annoDeclHandler = [this, &baseName, &isGenStdLib](const ir::AnnotationDeclaration *annoDecl) {
         auto newBaseName = GenerateMangledName(baseName, annoDecl->GetBaseName()->Name().Mutf8());
         GenCustomAnnotationRecord(annoDecl, newBaseName, !isGenStdLib);
-    }
+    };
+    recordTable->Visit(annoDeclHandler);
 
-    for (auto *classDecl : recordTable->ClassDefinitions()) {
-        GenClassRecord(classDecl, !isGenStdLib);
-    }
-
-    for (auto *interfaceDecl : recordTable->InterfaceDeclarations()) {
-        GenInterfaceRecord(interfaceDecl, !isGenStdLib);
-    }
-
-    for (auto const *signature : recordTable->Signatures()) {
+    auto signatureHandler = [this, &isGenStdLib, &extProg](const varbinder::FunctionScope *signature) {
         auto func = GenScriptFunction(signature->Node()->AsScriptFunction(), this);
 
         if (!isGenStdLib) {
@@ -348,13 +355,14 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
         }
 
         if (func.metadata->IsForeign() && IsFromSelfHeadFile(func.name, Context()->parserProgram, extProg)) {
-            continue;
+            return;
         }
 
         if (Program()->functionStaticTable.find(func.name) == Program()->functionStaticTable.cend()) {
             Program()->AddToFunctionTable(std::move(func));
         }
-    }
+    };
+    recordTable->Visit(signatureHandler);
 }
 
 // Helper function to reduce EmitDefaultFieldValue size and pass code check
