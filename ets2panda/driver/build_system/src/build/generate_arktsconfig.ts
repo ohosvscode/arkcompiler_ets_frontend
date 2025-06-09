@@ -27,6 +27,8 @@ import {
 import {
   changeFileExtension,
   ensurePathExists,
+  getInteropFilePathByApi,
+  getOhmurlByApi,
   safeRealpath
 } from '../utils';
 import {
@@ -69,6 +71,7 @@ export class ArkTSConfigGenerator {
 
   private logger: Logger;
   private aliasConfig: Map<string, Map<string, AliasConfig>>;
+  private dynamicSDKPaths: Set<string>;
 
   private constructor(buildConfig: BuildConfig, moduleInfos: Map<string, ModuleInfo>) {
     this.logger = Logger.getInstance();
@@ -83,6 +86,7 @@ export class ArkTSConfigGenerator {
     this.moduleInfos = moduleInfos;
     this.pathSection = {};
     this.aliasConfig = buildConfig.aliasConfig;
+    this.dynamicSDKPaths = buildConfig.interopSDKPaths;
   }
 
   public static getInstance(buildConfig?: BuildConfig, moduleInfos?: Map<string, ModuleInfo>): ArkTSConfigGenerator {
@@ -234,6 +238,30 @@ export class ArkTSConfigGenerator {
         let entryFileWithoutExtension: string = changeFileExtension(depModuleInfo.entryFile, '');
         if (absFilePath === entryFileWithoutExtension) {
           dynamicPathSection[depModuleInfo.packageName] = dynamicPathSection[ohmurl];
+        }
+      });
+
+      const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig.get(moduleInfo.packageName);
+      aliasForPkg?.forEach((aliasConfig, aliasName) => {
+        if (aliasConfig.isStatic) {
+          return;
+        }
+        if(!aliasName.startsWith('@kit')){
+          return;
+        }
+        if(aliasConfig.originalAPIName in this.pathSection) {
+          dynamicPathSection[aliasName] = {
+            language: 'js',
+            declPath: getInteropFilePathByApi(aliasConfig.originalAPIName,this.dynamicSDKPaths),
+            ohmUrl: getOhmurlByApi(aliasConfig.originalAPIName)
+          }
+        }
+      })
+      Object.keys(this.pathSection).forEach((key) => {
+        dynamicPathSection[key] = {
+          language: 'js',
+          declPath: getInteropFilePathByApi(key, this.dynamicSDKPaths),
+          ohmUrl: getOhmurlByApi(key)
         }
       });
     });

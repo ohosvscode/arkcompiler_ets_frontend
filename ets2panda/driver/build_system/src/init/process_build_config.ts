@@ -57,6 +57,7 @@ export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
   initKoalaWrapper(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
   initAliasConfig(buildConfig);
+  initInteropSDKInfo(buildConfig);
   return buildConfig;
 }
 
@@ -145,7 +146,7 @@ function initKoalaWrapper(buildConfig: BuildConfig): void {
   buildConfig.arktsGlobal.es2panda._SetUpSoPath(buildConfig.pandaSdkPath);
 }
 
-function initAliasConfig(buildConfig: BuildConfig) {
+function initAliasConfig(buildConfig: BuildConfig): void {
   if (!buildConfig.aliasPaths) {
     return;
   }
@@ -175,5 +176,24 @@ function initAliasConfig(buildConfig: BuildConfig) {
       console.error(`Failed to init alias config for ${pkgName}:`, error);
       throw new Error(`Failed to init alias config for ${pkgName}: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+}
+
+function initInteropSDKInfo(buildConfig: BuildConfig): void {
+  buildConfig.interopSDKPaths = new Set();
+
+  const dynamicInteroSDKBasePath =
+    process.env.dynamicInteroSDKBasePath ||
+    buildConfig.dynamicInteroSDKBasePath ||
+    path.resolve(buildConfig.buildSdkPath as string, "../ets1.1/build-tools/interop");
+
+  const arktsPath = path.resolve(dynamicInteroSDKBasePath, './arkts');
+  const apiPath = path.resolve(dynamicInteroSDKBasePath, './api');
+
+  if (fs.existsSync(arktsPath)) {
+    buildConfig.interopSDKPaths.add(arktsPath);
+  }
+  if (fs.existsSync(apiPath)) {
+    buildConfig.interopSDKPaths.add(apiPath);
   }
 }

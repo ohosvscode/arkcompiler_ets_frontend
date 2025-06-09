@@ -103,3 +103,20 @@ export function safeRealpath(path: string, logger: Logger): string {
     throw logData;
   }
 }
+
+export function getInteropFilePathByApi(apiName:string,interopSDKPath:Set<string>):string{
+  const exts = ['.d.ts', '.d.ets'];
+  for (const sdkPath of interopSDKPath) {
+    for(const ext of exts){
+      const moduleDir = path.resolve(sdkPath, apiName + ext);
+      if (fs.existsSync(moduleDir)) {
+        return moduleDir;
+      }
+    }
+  }
+  return '';
+}
+
+export function getOhmurlByApi(api: string): string {
+  return api.trim().replace(/^@(\w+)\.(.+)/, '@$1:$2');
+}

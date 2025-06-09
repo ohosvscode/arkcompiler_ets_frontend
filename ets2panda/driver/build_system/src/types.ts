@@ -161,6 +161,8 @@ export interface PathConfig {
   dependencyAnalyzerPath?: string;
   sdkAliasConfigPaths?: string[];
   aliasPaths: Map<string, string>;
+  interopSDKPaths: Set<string>;
+  dynamicInteroSDKBasePath:string;
 }
 
 /**
