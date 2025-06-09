@@ -47,7 +47,7 @@ function bar<T, U, K>(a: A<T, K, T>, b : U) {
 function main() {
     let a = new A<int, String, int>(10, "Test", 40);
     let b: number = 20;
-    let c = foo(a, b, "Test", 20, a);
+    let c = foo(a, b as int, "Test", 20, a);
     assertEQ(typeof c.a, "number")
     assertEQ(typeof c.b, "number")
     assertEQ(typeof c.c, "string")

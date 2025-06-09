@@ -468,6 +468,9 @@ public:
         std::tuple<Signature *, const ir::TSTypeParameterInstantiation *, TypeRelationFlag> info,
         const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
         const std::vector<bool> &argTypeInferenceRequired, const bool unique);
+    bool ValidateBaseSignatureAndArgumentsMatching(Signature *baseSignature,
+                                                   const ir::TSTypeParameterInstantiation *typeArguments,
+                                                   const ArenaVector<ir::Expression *> &arguments);
     bool ValidateSignatureRequiredParams(Signature *substitutedSig, const ArenaVector<ir::Expression *> &arguments,
                                          TypeRelationFlag flags, const std::vector<bool> &argTypeInferenceRequired,
                                          bool reportError);
