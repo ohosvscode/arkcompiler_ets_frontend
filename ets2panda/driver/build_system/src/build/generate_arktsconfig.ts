@@ -164,8 +164,8 @@ export class ArkTSConfigGenerator {
       }
       this.handleEntryFile(moduleInfo);
     });
-    const aliasForPkg: Map<string, AliasConfig> = this.aliasConfig.get(moduleInfo.packageName);
-    aliasForPkg?.forEach((aliasConfig,aliasName)=>{
+    const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig.get(moduleInfo.packageName);
+    aliasForPkg?.forEach((aliasConfig, aliasName) => {
       if (!aliasConfig.isStatic) {
         return;
       }
