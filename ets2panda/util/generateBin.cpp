@@ -20,6 +20,8 @@
 #include "compiler/compiler_options.h"
 #include "util/options.h"
 
+#include "sys/resource.h"
+
 namespace ark::es2panda::util {
 
 [[maybe_unused]] static void InitializeLogging(const util::Options &options)
@@ -101,6 +103,39 @@ static int GenerateProgramImpl(ark::pandasm::Program *prog, const util::Options 
     return 0;
 }
 
+struct ScopedTimer {
+    ScopedTimer(std::string name_)
+    {
+        name = name_;
+        start = std::chrono::system_clock::now();
+        srss = getrss();
+    }
+
+    static long getrss()
+    {
+        struct rusage ru;
+        if (getrusage(RUSAGE_SELF, &ru) != 0) {
+            abort();
+        }
+        return ru.ru_maxrss;
+    }
+
+    ~ScopedTimer()
+    {
+        auto end = std::chrono::system_clock::now();
+        auto timeMs = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+        if (timeMs == 0) {
+            return;
+        }
+        [[maybe_unused]] auto rss = (getrss() - srss);
+        // printf("@%-40s: %5zums %6ldkb\n", name.c_str(), timeMs, rss);
+    }
+
+    std::string name;
+    std::chrono::time_point<std::chrono::system_clock> start;
+    long srss;
+};
+
 int GenerateProgram(ark::pandasm::Program *prog, const util::Options &options, const ReporterFun &reporter)
 {
     std::map<std::string, size_t> stat;
@@ -109,10 +144,15 @@ int GenerateProgram(ark::pandasm::Program *prog, const util::Options &options, c
     ark::pandasm::AsmEmitter::PandaFileToPandaAsmMaps *mapsp = options.GetOptLevel() != 0 ? &maps : nullptr;
 
 #ifdef PANDA_WITH_BYTECODE_OPTIMIZER
-    if (OptimizeBytecode(prog, options, reporter, statp, mapsp) != 0) {
-        return 1;
+    {
+        ScopedTimer timerBco("optimize bytecode");
+        if (OptimizeBytecode(prog, options, reporter, statp, mapsp) != 0) {
+            return 1;
+        }
     }
 #endif
+
+    ScopedTimer timer("generate program ");
     if (GenerateProgramImpl(prog, options, reporter, statp, mapsp) != 0) {
         return 1;
     }

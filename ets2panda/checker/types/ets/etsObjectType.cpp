@@ -67,35 +67,46 @@ varbinder::LocalVariable *ETSObjectType::SearchFieldsDecls(util::StringView name
 
 varbinder::LocalVariable *ETSObjectType::GetProperty(util::StringView name, PropertySearchFlags flags) const
 {
-    varbinder::LocalVariable *res = SearchFieldsDecls(name, flags);
-    if (res == nullptr && (flags & PropertySearchFlags::SEARCH_METHOD) != 0) {
+    if (auto res = SearchFieldsDecls(name, flags); res != nullptr) {
+        return res;
+    }
+
+    if ((flags & PropertySearchFlags::SEARCH_METHOD) != 0) {
         if ((flags & PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION) != 0) {
             if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
-                res = GetOwnProperty<PropertyType::INSTANCE_METHOD>(name);
+                auto res = GetOwnProperty<PropertyType::INSTANCE_METHOD>(name);
+                if (res != nullptr) {
+                    return res;
+                }
             }
-
-            if (res == nullptr && ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0)) {
-                res = GetOwnProperty<PropertyType::STATIC_METHOD>(name);
+            if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
+                auto res = GetOwnProperty<PropertyType::STATIC_METHOD>(name);
+                if (res != nullptr) {
+                    return res;
+                }
             }
         } else {
-            res = CreateSyntheticVarFromEverySignature(name, flags);
+            if (auto res = CreateSyntheticVarFromEverySignature(name, flags)) {
+                return res;
+            }
         }
     }
 
-    if (res == nullptr && (flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
+    if (((flags & PropertySearchFlags::SEARCH_INSTANCE) != 0 || (flags & PropertySearchFlags::SEARCH_STATIC) == 0) &&
+        (flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
         for (auto *interface : interfaces_) {
-            res = interface->GetProperty(name, flags);
+            auto res = interface->GetProperty(name, flags);
             if (res != nullptr) {
                 return res;
             }
         }
     }
 
-    if (res == nullptr && superType_ != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0)) {
-        res = superType_->GetProperty(name, flags);
+    if ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0 && superType_ != nullptr) {
+        return superType_->GetProperty(name, flags);
     }
 
-    return res;
+    return nullptr;
 }
 
 bool ETSObjectType::IsPropertyInherited(const varbinder::Variable *var)
@@ -266,13 +277,26 @@ static void CollectSignaturesForSyntheticType(ETSObjectType const *owner,
         }
     }
 
+    if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) == 0) {
+        return;
+    }
+
     if (owner->SuperType() != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0)) {
         CollectSignaturesForSyntheticType(owner->SuperType(), signatureSet, name, flags);
     }
 
-    if ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
-        for (auto *interface : owner->Interfaces()) {
-            CollectSignaturesForSyntheticType(interface, signatureSet, name, flags);
+    if ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) == 0 || owner->IsPartial()) {  // NOTE: issue 24548
+        return;
+    }
+
+    for (auto *interface : owner->Interfaces()) {
+        if (interface == nullptr) {
+            continue;
+        }
+        if (auto *found = interface->GetProperty(name, flags | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
+            found != nullptr && !found->TsType()->IsTypeError()) {
+            ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
+            AddSignatureToSignatureSet(signatureSet, found, owner->GetRelation(), flags);
         }
     }
 }
@@ -1268,7 +1292,7 @@ ETSObjectType *ETSObjectType::SubstituteArguments(TypeRelation *relation, ArenaV
     return Substitute(relation, substitution);
 }
 
-ETSChecker *ETSObjectType::GetETSChecker()
+ETSChecker *ETSObjectType::GetETSChecker() const
 {
     return relation_->GetChecker()->AsETSChecker();
 }

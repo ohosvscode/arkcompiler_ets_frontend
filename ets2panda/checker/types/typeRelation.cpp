@@ -254,9 +254,46 @@ bool TypeRelation::IsLegalBoxedPrimitiveConversion(Type *target, Type *source)
     return res;
 }
 
+static struct {
+    std::array<size_t, 64> byflag {};
+    size_t sameptr {};
+    size_t diffkind {};
+    size_t cached {};
+    size_t missed {};
+    size_t identical {};
+    size_t missfalse {};
+
+    void tk(TypeFlag tf)
+    {
+        auto idx = Ffs(helpers::ToUnderlying(tf)) - 1;
+        (byflag[idx])++;
+    }
+
+    void dumpstats()
+    {
+        std::cerr << "STYPE STATS\n";
+        std::cerr << "sameptr " << sameptr << "\n";
+        std::cerr << "diffkind " << diffkind << "\n";
+        std::cerr << "cached " << cached << "\n";
+        std::cerr << "missed " << missed << "\n";
+        std::cerr << "identical " << identical << "\n";
+        std::cerr << "missfalse " << missfalse << "\n";
+
+        for (size_t s = 0; s < byflag.size(); ++s) {
+            std::cerr << "id: " << s << " " << byflag[s] << "\n";
+        }
+    }
+} g_stats;
+
+__attribute__((destructor)) void dumpstats()
+{
+    // g_stats.dumpstats();
+}
+
 bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
 {
     if (super == sub) {
+        g_stats.sameptr++;
         return Result(true);
     }
 
@@ -264,9 +301,19 @@ bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
         return false;
     }
 
+    if (super->IsETSPrimitiveType() != sub->IsETSPrimitiveType()) {
+        g_stats.diffkind++;
+        return false;
+    }
+
+    g_stats.tk(ETSChecker::TypeKind(super));
+    g_stats.tk(ETSChecker::TypeKind(sub));
+
     result_ = CacheLookup(super, sub, checker_->SupertypeResults(), RelationType::SUPERTYPE);
     if (result_ == RelationResult::CACHE_MISS) {
+        g_stats.missed++;
         if (IsIdenticalTo(super, sub)) {
+            g_stats.identical++;
             return true;
         }
 
@@ -274,10 +321,15 @@ bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
         if (super->IsSupertypeOf(this, sub), !IsTrue()) {
             sub->IsSubtypeOf(this, super);
         }
+        if (result_ == RelationResult::FALSE) {
+            g_stats.missfalse++;
+        }
 
         if (flags_ == TypeRelationFlag::NONE) {
             checker_->SupertypeResults().cached.insert({{super->Id(), sub->Id()}, {result_, RelationType::SUPERTYPE}});
         }
+    } else {
+        g_stats.cached++;
     }
 
     return result_ == RelationResult::TRUE;
