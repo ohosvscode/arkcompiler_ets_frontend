@@ -13,23 +13,23 @@
  * limitations under the License.
  */
 
-#ifndef ES2PANDA_COMPILER_LOWERING_DYNAMIC_IMPORT_LOWERING_H
-#define ES2PANDA_COMPILER_LOWERING_DYNAMIC_IMPORT_LOWERING_H
+#ifndef ES2PANDA_COMPILER_LOWERING_LAZY_IMPORT_OBJECT_H
+#define ES2PANDA_COMPILER_LOWERING_LAZY_IMPORT_OBJECT_H
 
 #include "compiler/lowering/phase.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::compiler {
 
-class DynamicImportLowering : public PhaseForBodies {
+class LazyImportObject : public PhaseForBodies {
 public:
     std::string_view Name() const override
     {
-        return "DynamicImportLowering";
+        return "LazyImportObject";
     }
 
-    bool PerformForModule(public_lib::Context *ctx, [[maybe_unused]] parser::Program *program) override;
+    bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
 };
-
 }  // namespace ark::es2panda::compiler
 
-#endif  // ES2PANDA_COMPILER_LOWERING_DYNAMIC_IMPORT_LOWERING_H
+#endif  // ES2PANDA_COMPILER_LOWERING_TYPE_FOR_LOWERING_H

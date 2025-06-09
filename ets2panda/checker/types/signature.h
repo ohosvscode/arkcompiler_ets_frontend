@@ -223,6 +223,11 @@ public:
         return signatureInfo_->restVar;
     }
 
+    [[nodiscard]] varbinder::LocalVariable *RestVar() noexcept
+    {
+        return signatureInfo_->restVar;
+    }
+
     [[nodiscard]] uint8_t ProtectionFlag() const noexcept
     {
         if ((flags_ & SignatureFlags::PRIVATE) != 0) {

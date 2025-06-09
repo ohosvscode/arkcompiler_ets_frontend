@@ -1146,6 +1146,9 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
 
     auto *oldCallee = call->Callee();
     auto *oldType = checker->GetApparentType(oldCallee->TsType());
+    if (oldType->IsGradualType()) {
+        return call;
+    }
     size_t arity = call->Arguments().size();
     auto *ifaceType = oldType->IsETSObjectType()
                           ? oldType->AsETSObjectType()
@@ -1153,9 +1156,6 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     bool hasRestParam =
         (oldType->IsETSFunctionType() && oldType->AsETSFunctionType()->ArrowSignature()->HasRestParameter()) ||
         call->Signature()->HasRestParameter();
-    if (ifaceType->IsETSDynamicType()) {
-        return call;
-    }
     util::StringView invokeMethodName =
         util::UString {checker::FunctionalInterfaceInvokeName(arity, hasRestParam), allocator}.View();
 
@@ -1231,7 +1231,8 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
         // We are running this lowering only for ETS files
         // so it is correct to pass ETS extension here to isReference()
         if (id->IsReference(ScriptExtension::ETS) && id->TsType() != nullptr && id->TsType()->IsETSFunctionType() &&
-            !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var)) {
+            !id->TsType()->IsGradualType() && !IsInCalleePosition(id) && !IsEnumFunctionCall(id) &&
+            IsValidFunctionDeclVar(var)) {
             return ConvertFunctionReference(ctx, id);
         }
     }

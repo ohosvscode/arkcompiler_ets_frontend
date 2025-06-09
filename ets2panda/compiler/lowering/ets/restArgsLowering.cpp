@@ -193,7 +193,8 @@ ir::CallExpression *RestArgsLowering::TransformCallExpressionWithRestArgs(ir::Ca
                                                                           public_lib::Context *context)
 {
     checker::Type *calleeType = callExpr->Callee()->TsType();
-    if (calleeType == nullptr || calleeType->IsETSDynamicType() || calleeType->IsETSArrowType()) {
+    if (calleeType == nullptr || calleeType->IsETSArrowType() ||
+        calleeType->HasTypeFlag(checker::TypeFlag::GRADUAL_MARK)) {
         return callExpr;
     }
 

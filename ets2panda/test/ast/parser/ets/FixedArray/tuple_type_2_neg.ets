@@ -16,7 +16,7 @@
 
 let a: [number, FixedArray<...number>, number] = [1, 2, 3];
 
-/* @@? 17:17 Error TypeError: FixedArray<T> must have only one type parameter. */
+/* @@? 17:17 Error TypeError: FixedArray must have only one type parameter. */
 /* @@? 17:28 Error SyntaxError: Invalid Type. */
 /* @@? 17:28 Error SyntaxError: Unexpected token, expected '>'. */
 /* @@? 17:28 Error SyntaxError: Unexpected token, expected ',' or ']'. */

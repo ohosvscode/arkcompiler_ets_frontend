@@ -39,6 +39,7 @@ CheckResult ModifierAccessValid::HandleMethodExpression(const ir::AstNode *ast)
     }
     const auto *propVar = ast->AsMemberExpression()->PropVar();
     if (propVar != nullptr && propVar->HasFlag(varbinder::VariableFlags::PROPERTY) &&
+        !ast->AsMemberExpression()->ObjType()->HasTypeFlag(checker::TypeFlag::GRADUAL_MARK) &&
         !ValidateVariableAccess(propVar, ast->AsMemberExpression())) {
         AddCheckMessage("PROPERTY_NOT_VISIBLE_HERE", *ast);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
@@ -57,6 +58,8 @@ CheckResult ModifierAccessValid::HandleCallExpression(const ir::AstNode *ast)
         const auto *calleeMember = callee->AsMemberExpression();
         const auto *propVarCallee = calleeMember->PropVar();
         if (propVarCallee != nullptr && propVarCallee->HasFlag(varbinder::VariableFlags::METHOD) &&
+            propVarCallee->TsType() != nullptr &&
+            !propVarCallee->TsType()->HasTypeFlag(checker::TypeFlag::GRADUAL_MARK) &&
             !ValidateMethodAccess(calleeMember, ast->AsCallExpression())) {
             AddCheckMessage("PROPERTY_NOT_VISIBLE_HERE", *callee);
             return {CheckDecision::INCORRECT, CheckAction::CONTINUE};

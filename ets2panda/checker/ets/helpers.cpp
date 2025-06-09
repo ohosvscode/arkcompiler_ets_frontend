@@ -654,7 +654,7 @@ bool SetPreferredTypeForExpression(ETSChecker *checker, ir::Identifier *ident, i
         checker->SetArrayPreferredTypeForNestedMemberExpressions(init->AsMemberExpression(), annotationType);
     }
 
-    if (init->IsArrayExpression() && (annotationType != nullptr) && !annotationType->IsETSDynamicType()) {
+    if (init->IsArrayExpression() && (annotationType != nullptr)) {
         if (annotationType->IsETSTupleType() &&
             !checker->IsArrayExprSizeValidForTuple(init->AsArrayExpression(), annotationType->AsETSTupleType())) {
             return false;
@@ -1699,8 +1699,8 @@ util::StringView ETSChecker::FindPropNameForNamespaceImport(const util::StringVi
 }
 
 // Helps to prevent searching for the imported file among external sources if it is the entry program
-static parser::Program *SelectEntryOrExternalProgram(varbinder::ETSBinder *etsBinder,
-                                                     const util::StringView &importPath)
+parser::Program *ETSChecker::SelectEntryOrExternalProgram(varbinder::ETSBinder *etsBinder,
+                                                          const util::StringView &importPath)
 {
     if (importPath.Is(etsBinder->GetGlobalRecordTable()->Program()->AbsoluteName().Mutf8())) {
         return etsBinder->GetGlobalRecordTable()->Program();
@@ -1767,11 +1767,6 @@ Type *ETSChecker::GetReferencedTypeBase(ir::Expression *name)
 
     if (var->TsType() != nullptr && var->TsType()->IsTypeError()) {
         return name->SetTsType(GlobalTypeError());
-    }
-
-    auto *importData = VarBinder()->AsETSBinder()->DynamicImportDataForVar(var);
-    if (importData != nullptr && importData->import->IsPureDynamic()) {
-        return name->SetTsType(GlobalBuiltinDynamicType(importData->import->Language()));
     }
 
     return name->SetTsType(ResolveReferencedType(var->AsLocalVariable(), name));
@@ -3040,7 +3035,11 @@ Type *ETSChecker::GetImportSpecifierObjectType(ir::ETSImportDeclaration *importD
     parser::Program *program =
         SelectEntryOrExternalProgram(static_cast<varbinder::ETSBinder *>(VarBinder()), importPath);
     if (program == nullptr) {
-        return GlobalTypeError();
+        importPath = importDecl->DeclPath();
+        program = SelectEntryOrExternalProgram(static_cast<varbinder::ETSBinder *>(VarBinder()), importPath);
+        if (program == nullptr) {
+            return GlobalTypeError();
+        }
     }
 
     auto const moduleName = program->ModuleName();

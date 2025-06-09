@@ -31,7 +31,6 @@
 #include "compiler/lowering/ets/cfgBuilderPhase.h"
 #include "compiler/lowering/ets/defaultParametersInConstructorLowering.h"
 #include "compiler/lowering/ets/defaultParametersLowering.h"
-#include "compiler/lowering/ets/dynamicImportLowering.h"
 #include "compiler/lowering/ets/enumLowering.h"
 #include "compiler/lowering/ets/enumPostCheckLowering.h"
 #include "compiler/lowering/ets/restTupleLowering.h"
@@ -44,6 +43,7 @@
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
+#include "compiler/lowering/ets/lazyImportObject.h"
 #include "compiler/lowering/ets/localClassLowering.h"
 #include "compiler/lowering/ets/objectIndexAccess.h"
 #include "compiler/lowering/ets/objectIterator.h"
@@ -83,7 +83,6 @@ static InitScopesPhaseAS g_initScopesPhaseAs;
 static InitScopesPhaseTs g_initScopesPhaseTs;
 static InitScopesPhaseJs g_initScopesPhaseJs;
 // NOLINTEND(fuchsia-statically-constructed-objects)
-// static DynamicImportLowering g_dynamicImportLowering;
 const static inline char *g_pluginsAfterParse = "plugins-after-parse";
 const static inline char *g_pluginsAfterBind = "plugins-after-bind";
 const static inline char *g_pluginsAfterCheck = "plugins-after-check";
@@ -123,9 +122,9 @@ std::vector<Phase *> GetETSPhaseList()
         new CheckerPhase,
         // pluginsAfterCheck has to go right after checkerPhase, nothing should be between them
         new PluginPhase {g_pluginsAfterCheck, ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
+        new LazyImportObject,
         new ConvertPrimitiveCastMethodCall,
         new AnnotationCopyPostLowering,
-        new DynamicImportLowering,
         new AsyncMethodLowering,
         new DeclareOverloadLowering,
         new EnumPostCheckLoweringPhase,

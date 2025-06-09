@@ -38,7 +38,7 @@ class Class2 {
 let var6: [a0: , a1: ];
 
 /* @@? 18:23 Error SyntaxError: Type annotation isn't allowed for constructor. */
-/* @@? 24:12 Error TypeError: FixedArray<T> must have only one type parameter. */
+/* @@? 24:12 Error TypeError: FixedArray must have only one type parameter. */
 /* @@? 24:23 Error SyntaxError: Invalid Type. */
 /* @@? 24:23 Error SyntaxError: Unexpected token, expected '>'. */
 /* @@? 24:23 Error SyntaxError: Unexpected token, expected ',' or ']'. */
@@ -53,7 +53,7 @@ let var6: [a0: , a1: ];
 /* @@? 24:49 Error SyntaxError: Unexpected token 'string'. */
 /* @@? 24:49 Error TypeError: Type name 'string' used in the wrong context */
 /* @@? 24:56 Error SyntaxError: Unexpected token ']'. */
-/* @@? 26:12 Error TypeError: FixedArray<T> must have only one type parameter. */
+/* @@? 26:12 Error TypeError: FixedArray must have only one type parameter. */
 /* @@? 26:23 Error SyntaxError: Invalid Type. */
 /* @@? 26:23 Error SyntaxError: Unexpected token, expected '>'. */
 /* @@? 26:23 Error SyntaxError: Unexpected token, expected ',' or ']'. */

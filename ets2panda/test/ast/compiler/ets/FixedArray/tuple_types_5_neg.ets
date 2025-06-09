@@ -18,7 +18,7 @@ function main(): void {
     let a: [number, FixedArray<...number>] = [1];
 }
 
-/* @@? 18:21 Error TypeError: FixedArray<T> must have only one type parameter. */
+/* @@? 18:21 Error TypeError: FixedArray must have only one type parameter. */
 /* @@? 18:32 Error SyntaxError: Invalid Type. */
 /* @@? 18:32 Error SyntaxError: Unexpected token, expected '>'. */
 /* @@? 18:32 Error SyntaxError: Unexpected token, expected ',' or ']'. */

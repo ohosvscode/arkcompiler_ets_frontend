@@ -60,6 +60,7 @@ enum class ETSObjectFlags : std::uint64_t {
     EXTENSION_FUNCTION = 1ULL << 34U,
 
     FUNCTIONAL_REFERENCE = 1ULL << 35U,
+    LAZY_IMPORT_OBJECT = 1ULL << 36U,
 
     BUILTIN_NUMERIC = BUILTIN_BYTE | BUILTIN_SHORT | BUILTIN_INT | BUILTIN_LONG | BUILTIN_FLOAT | BUILTIN_DOUBLE,
     // Complete set includes null|undefined|Object
