@@ -49,9 +49,13 @@ public:
     checker::Type *SetTsType(checker::Type *tsType) noexcept
     {
         auto nowNode = AstNode::GetHistoryNodeAs<Typed<T>>();
-        if (nowNode->tsType_ != tsType) {
-            AstNode::GetOrCreateHistoryNodeAs<Typed<T>>()->tsType_ = tsType;
+        if (nowNode->tsType_ == tsType) {
+            return tsType;
         }
+        if (nowNode->tsType_ != nullptr) {
+            nowNode = AstNode::GetOrCreateHistoryNodeAs<Typed<T>>();
+        }
+        nowNode->tsType_ = tsType;
         return tsType;
     }
 
