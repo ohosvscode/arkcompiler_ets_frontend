@@ -50,6 +50,10 @@ void ETSAsyncFuncReturnType::AssignmentTarget(TypeRelation *relation, Type *sour
     if (relation->IsTrue() && !source->IsETSObjectType() && relation->ApplyBoxing()) {
         relation->GetChecker()->AsETSChecker()->MaybeAddBoxingFlagInRelation(relation, source);
     }
+
+    if (!relation->IsTrue() && relation->ApplyBoxing() && !source->IsETSObjectType()) {
+        relation->GetChecker()->AsETSChecker()->CheckBoxedSourceTypeAssignable(relation, source, GetPromiseTypeArg());
+    }
 }
 
 void ETSAsyncFuncReturnType::CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag)

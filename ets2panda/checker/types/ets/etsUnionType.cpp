@@ -144,6 +144,7 @@ void ETSUnionType::RelationTarget(TypeRelation *relation, Type *source, RelFN co
             // Some nodes can have both boxing and unboxing flags set. When applying them, first the unboxing happens
             // (then a possible primitive conversion), and boxing at last.
             // NOTE (smartin): when boxing/unboxing is moved to a lowering, review this part of the code
+            relation->GetNode()->RemoveBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOXING_FLAG);
             const auto mergedBoxingFlags =
                 relation->GetNode()->GetBoxingUnboxingFlags() | checker->GetBoxingFlag(refsource);
             relation->GetNode()->SetBoxingUnboxingFlags(mergedBoxingFlags);
