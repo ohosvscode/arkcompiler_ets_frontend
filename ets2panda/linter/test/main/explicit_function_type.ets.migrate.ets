@@ -12,6 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+import { PixelMap } from '@kit.ArkUI';
+
 let f1: Function = () => {}; //  NOT OK
 let g1: Function = () => { }; //  NOT OK
 let h1: Function = new Function('return 42'); //  NOT OK
@@ -173,3 +176,18 @@ ab3.fn3.unSafeCall();
 
 const fn29: Function[] = [];
 fn29[1].unSafeCall();
+
+export const doFaceBeautyWithEdit: (inputPixelMap: image.PixelMap, outPixelMap: image.PixelMap, editData: string,
+  fd: number, resultCb: (resultPixelMap: image.PixelMap) => void) => string;
+
+export const doFaceBeautyWithoutEdit: (inputPixelMap: image.PixelMap, outPixelMap: image.PixelMap,
+  resultCb: (resultPixelMap: image.PixelMap) => void) => string;
+
+export const cancelFaceBeauty: (inputPixelMap: image.PixelMap, outPixelMap: image.PixelMap, editData: string,
+  fd: number, resultCb: (resultPixelMap: image.PixelMap) => void) => string;
+
+export const isSupportBeauty: () => boolean;
+
+export const updateEditData: (data: string) => string;
+
+export const hasWatermarkEffect: (editData: string) => boolean;

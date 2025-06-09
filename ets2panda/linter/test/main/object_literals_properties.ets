@@ -256,3 +256,10 @@ class C {
 
 let map1:Map<string,string> = new Map<string,string>();
 let c:C = {map1};
+
+MeasureText.measureText({ "textContent": "asyncTask" });
+
+let worker01 = new worker.ThreadWorker("./workers/cvWorker02", {
+    "name": "cvWorker01",
+    "priority": ThreadWorkerPriority.HIGH
+});

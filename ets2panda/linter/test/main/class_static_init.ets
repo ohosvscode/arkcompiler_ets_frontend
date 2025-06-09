@@ -171,7 +171,16 @@ class SpecialTypes {
   static uninitializedAny: any;
 }
 
-
 class Test1 {
   static count: string | undefined;
+}
+
+class A2 {
+  static count: string | undefined;
+  static count: boolean;
+  static count: null;
+  static count: undefined;
+  static count: "string literal";
+  static count: number;
+  static count?: string;
 }

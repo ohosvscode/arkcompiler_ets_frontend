@@ -1623,6 +1623,46 @@
             "suggest": "",
             "rule": "Construct signatures are not supported in interfaces.(sdk-ctor-signatures-iface)",
             "severity": "ERROR"
+        },
+        {
+            "line": 709,
+            "column": 45,
+            "endLine": 709,
+            "endColumn": 46,
+            "problem": "NumericSemantics",
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 711,
+            "column": 46,
+            "endLine": 711,
+            "endColumn": 48,
+            "problem": "NumericSemantics",
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 713,
+            "column": 34,
+            "endLine": 713,
+            "endColumn": 47,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 714,
+            "column": 3,
+            "endLine": 714,
+            "endColumn": 53,
+            "problem": "SetTransferListDeprecated",
+            "suggest": "",
+            "rule": "The taskpool setTransferList interface is deleted from ArkTS1.2 (arkts-limited-stdlib-no-setTransferList)",
+            "severity": "ERROR"
         }
     ]
 }

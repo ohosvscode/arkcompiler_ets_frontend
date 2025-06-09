@@ -1636,6 +1636,142 @@
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
+        },
+        {
+            "line": 87,
+            "column": 31,
+            "endLine": 87,
+            "endColumn": 32,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1950,
+                    "end": 1951,
+                    "replacementText": "1.0",
+                    "line": 87,
+                    "column": 31,
+                    "endLine": 87,
+                    "endColumn": 32
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 88,
+            "column": 24,
+            "endLine": 88,
+            "endColumn": 25,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1978,
+                    "end": 1979,
+                    "replacementText": "1.0",
+                    "line": 88,
+                    "column": 24,
+                    "endLine": 88,
+                    "endColumn": 25
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 88,
+            "column": 26,
+            "endLine": 88,
+            "endColumn": 27,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1980,
+                    "end": 1981,
+                    "replacementText": "2.0",
+                    "line": 88,
+                    "column": 26,
+                    "endLine": 88,
+                    "endColumn": 27
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 88,
+            "column": 28,
+            "endLine": 88,
+            "endColumn": 29,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1982,
+                    "end": 1983,
+                    "replacementText": "3.0",
+                    "line": 88,
+                    "column": 28,
+                    "endLine": 88,
+                    "endColumn": 29
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 89,
+            "column": 3,
+            "endLine": 89,
+            "endColumn": 14,
+            "problem": "RuntimeArrayCheck",
+            "suggest": "",
+            "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 89,
+            "column": 9,
+            "endLine": 89,
+            "endColumn": 13,
+            "problem": "ArrayIndexExprType",
+            "autofix": [
+                {
+                    "start": 1994,
+                    "end": 1998,
+                    "replacementText": "par1 as int",
+                    "line": 89,
+                    "column": 9,
+                    "endLine": 89,
+                    "endColumn": 13
+                }
+            ],
+            "suggest": "",
+            "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 89,
+            "column": 17,
+            "endLine": 89,
+            "endColumn": 18,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 2002,
+                    "end": 2003,
+                    "replacementText": "1.0",
+                    "line": 89,
+                    "column": 17,
+                    "endLine": 89,
+                    "endColumn": 18
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
         }
     ]
 }

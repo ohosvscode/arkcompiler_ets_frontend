@@ -70,3 +70,7 @@ function foo() {
 
   void class localClass{};
 }
+
+let fn = () => void 0;
+
+let t1 = void 1;

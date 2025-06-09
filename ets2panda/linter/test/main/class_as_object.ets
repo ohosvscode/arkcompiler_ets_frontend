@@ -204,3 +204,6 @@ function parse(type: "number" | "boolean", value: string): number | boolean {
 function format(input: string | number): string[] | number[] {
   return typeof input === "string" ? input.split("") : input.toString().split("").map(Number);
 }
+
+console.log("welink_index:\t" + String(end - start) + "\tms");
+throw Error('Key not found: ' + key);

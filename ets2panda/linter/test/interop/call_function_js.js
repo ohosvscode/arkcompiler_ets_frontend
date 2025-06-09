@@ -15,3 +15,6 @@
 
 export function foo(){}
 export function bar(a){}
+export function foo1() {
+    throw 123
+}

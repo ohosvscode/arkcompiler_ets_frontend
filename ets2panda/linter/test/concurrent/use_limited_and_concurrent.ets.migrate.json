@@ -13,5 +13,76 @@
         "See the License for the specific language governing permissions and",
         "limitations under the License."
     ],
-    "result": []
+    "result": [
+        {
+            "line": 105,
+            "column": 5,
+            "endLine": 105,
+            "endColumn": 13,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 105,
+            "column": 14,
+            "endLine": 105,
+            "endColumn": 24,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 5,
+            "endLine": 119,
+            "endColumn": 15,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 16,
+            "endLine": 119,
+            "endColumn": 26,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 29,
+            "endLine": 119,
+            "endColumn": 32,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 33,
+            "endLine": 119,
+            "endColumn": 43,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 131,
+            "column": 3,
+            "endLine": 134,
+            "endColumn": 4,
+            "problem": "NoStaticOnClass",
+            "suggest": "",
+            "rule": "Class cannot have static codeblocks. (arkts-class-lazy-import)",
+            "severity": "ERROR"
+        }
+    ]
 }

@@ -53,3 +53,14 @@ enum ExprInits {
   H = '123'.length,
   I = 1 && 2,
 }
+
+enum Numbers5{
+  One = 1.7976931348623157e+308,
+  Two = 5e-324
+  Three = 2.220446049250313e-16
+}
+
+enum Numbers2 {
+  One = Infinity,
+  Two = -Infinity
+}

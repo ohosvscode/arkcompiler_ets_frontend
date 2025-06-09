@@ -24,3 +24,24 @@ console.log(k);
 
 k = Math.pow(-1, Infinity);
 console.log(k);
+
+export function pow2(num: number): number {
+  return Math.pow(num, 2)
+}
+
+const num = 1;
+switch (num) {
+    case 2 ** 5:
+        console.log('First match');
+    case 2 ** 5:
+        console.log('Second match');
+        break;
+    default:
+        console.log('No match');
+}
+
+class A2 {
+    constructor(readonly a: number = 0) {
+        let b = 2 ** 5;
+    }
+}

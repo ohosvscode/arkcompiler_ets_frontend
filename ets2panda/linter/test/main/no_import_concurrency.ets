@@ -24,3 +24,10 @@ import fooke from '@ohos.process'; //legal
 import { process as ps } from '@ohos.process';
 import process from '@ohos.process';
 import ArkTSUtils, { taskpool as tsk, process as prs } from '@kit.ArkTS';
+
+class Taskpool{
+  isConcurrent(){
+  }
+}
+let taskpool = new Taskpool();
+taskpool.isConcurrent();

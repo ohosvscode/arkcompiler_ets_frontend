@@ -39,3 +39,104 @@ switch (variable2) {
     case 'use shared':
         break;
 }
+
+function fun11(){
+  
+}
+
+async function fun12(){
+  
+  return 10.0
+}
+
+const fun14 = (par:number):[number| string,boolean]=>{
+  
+  return [10.0, true];
+}
+
+let fun15 = () => {
+  
+};
+
+function createMa1p<K, V>(keys: K[], values: V[]): Map<K, V> {
+  
+  const map = new Map<K, V>();
+  keys.forEach((key, index) => {
+    map.set(key, values[index as int]);
+  });
+  return map;
+}
+
+function fun16(){
+  
+}
+
+function fun10(){
+  ()=>{
+    
+  }
+}
+const fun17 = (par:number):[number| string,boolean]=>{
+  ()=>{
+    
+  }
+  return [10.0, true];
+}
+
+let fun18 = () => {
+  ()=>{
+    
+  }
+};
+
+{
+  ()=>{
+    
+  }
+}
+
+namespace Sendable1{
+  function fun16(){
+    
+  }
+}
+let c1 = "use concurrent"
+let c2 = 'use concurrent'
+let c3 = use concurrent
+
+let e = "use concurrent";
+function foo11(e:string) {
+  switch (e){
+    case "":
+      console.log('E.RED');
+      break;
+    case "use concurrent":
+      console.log('use concurrent');
+      break;
+  }
+}
+
+let poem = use concurrent   use concurrent;
+console.log(poem);
+
+class test1 {
+  str1 = "use concurrent"
+ constructor() {
+   
+ }
+  func1() {
+    
+    return "use concurrent"
+  }
+  static{
+    
+    console.log('use concurrent');
+  }
+
+static func2(pa: string) {
+    
+    console.log('use concurrent');
+    return "use concurrent"
+  }
+}
+test1.func2("use concurrent")

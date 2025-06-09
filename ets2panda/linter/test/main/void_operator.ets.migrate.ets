@@ -147,3 +147,13 @@ function foo() {
     return undefined;
 })();
 }
+
+let fn = (): undefined => (() => {
+    0.0;
+    return undefined;
+})();
+
+let t1 = (() => {
+    1.0;
+    return undefined;
+})();

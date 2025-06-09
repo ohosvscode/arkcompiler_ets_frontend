@@ -132,3 +132,21 @@ const rec4: Object = Object.assign(rec, new C2());                      // NOT O
 const rec5 = Object.assign(rec, new C2());                              // NOT OK, return type is intersection type 'Record<K,V> & C2'
 const rec6: Record<string, Object> = Object.assign(new C2(), new C3()); // NOT OK, target type is 'C2'
 Object.assign(rec, new C2());                                           // NOT OK, no return (context) type
+
+@Sendable
+type funtType1 = () => void
+
+@Sendable
+function test4(param1: funtType1) {
+return param1
+}
+
+@Sendable
+type funtType2 = () => string | number
+
+@Sendable
+function test5(param1: funtType2) {
+return param1
+}
+@Sendable
+function test6(){}

@@ -20,3 +20,7 @@ class X {
 interface Y {
   throw?(): void
 }
+
+interface InterfaceA2 {
+  aboutToDisappear?: ()=> void
+}

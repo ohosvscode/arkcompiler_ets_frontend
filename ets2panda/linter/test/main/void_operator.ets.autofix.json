@@ -1091,6 +1091,90 @@
             "suggest": "",
             "rule": "Class literals are not supported (arkts-no-class-literals)",
             "severity": "ERROR"
+        },
+        {
+            "line": 74,
+            "column": 16,
+            "endLine": 74,
+            "endColumn": 20,
+            "problem": "VoidOperator",
+            "autofix": [
+                {
+                    "start": 1356,
+                    "end": 1362,
+                    "replacementText": "(() => {\n    0;\n    return undefined;\n})()",
+                    "line": 74,
+                    "column": 16,
+                    "endLine": 74,
+                    "endColumn": 20
+                }
+            ],
+            "suggest": "",
+            "rule": "\"void\" operator is not supported (arkts-no-void-operator)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 74,
+            "column": 21,
+            "endLine": 74,
+            "endColumn": 22,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1361,
+                    "end": 1362,
+                    "replacementText": "0.0",
+                    "line": 74,
+                    "column": 21,
+                    "endLine": 74,
+                    "endColumn": 22
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 76,
+            "column": 10,
+            "endLine": 76,
+            "endColumn": 14,
+            "problem": "VoidOperator",
+            "autofix": [
+                {
+                    "start": 1374,
+                    "end": 1380,
+                    "replacementText": "(() => {\n    1;\n    return undefined;\n})()",
+                    "line": 76,
+                    "column": 10,
+                    "endLine": 76,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "\"void\" operator is not supported (arkts-no-void-operator)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 76,
+            "column": 15,
+            "endLine": 76,
+            "endColumn": 16,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1379,
+                    "end": 1380,
+                    "replacementText": "1.0",
+                    "line": 76,
+                    "column": 15,
+                    "endLine": 76,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
         }
     ]
 }

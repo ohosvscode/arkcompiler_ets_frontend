@@ -12,7 +12,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {foo,bar} from "./call_function_js"
+import {foo,bar,foo1} from "./call_function_js"
 
 foo()
 bar(123)
+
+try{
+    foo1()
+}catch(e){
+    console.log(e as number) //123
+}
+
+test_helper.test(() => {
+return person.simple_function() === 0x55aa;
+}, "person.simple_function() === 0x55aa");

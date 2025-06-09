@@ -23,3 +23,11 @@ import doo, { too } from '@kit.ArkTS';
 import fooke from '@ohos.process'; //legal
 
 
+
+
+class Taskpool{
+  isConcurrent(){
+  }
+}
+let taskpool = new Taskpool();
+taskpool.isConcurrent();

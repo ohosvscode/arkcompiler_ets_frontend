@@ -704,3 +704,12 @@ interface goodPerson extends IPerson {
 function foo2(rule:Record<string,string|Object>){
   let b:Array<string> = rule['123'] as Array<string>
 }
+
+function test6(){
+  let buffer: ArrayBuffer = new ArrayBuffer(8);
+  let view: Uint8Array = new Uint8Array(buffer);
+  let buffer1: ArrayBuffer = new ArrayBuffer(16);
+  let view1: Uint8Array = new Uint8Array(buffer1);
+  let task1: taskpool.Task = new taskpool.Task(task_1, test5, view, view1)
+  task1.setTransferList([view.buffer, view1.buffer])
+}

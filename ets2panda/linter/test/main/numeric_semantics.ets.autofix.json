@@ -2171,6 +2171,174 @@
             "severity": "ERROR"
         },
         {
+            "line": 207,
+            "column": 5,
+            "endLine": 207,
+            "endColumn": 13,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 5114,
+                    "end": 5122,
+                    "replacementText": "t2: number = (1)",
+                    "line": 207,
+                    "column": 5,
+                    "endLine": 207,
+                    "endColumn": 13
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 207,
+            "column": 11,
+            "endLine": 207,
+            "endColumn": 12,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 5120,
+                    "end": 5121,
+                    "replacementText": "1.0",
+                    "line": 207,
+                    "column": 11,
+                    "endLine": 207,
+                    "endColumn": 12
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 209,
+            "column": 5,
+            "endLine": 209,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 5131,
+                    "end": 5140,
+                    "replacementText": "t0: number = +123",
+                    "line": 209,
+                    "column": 5,
+                    "endLine": 209,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 209,
+            "column": 11,
+            "endLine": 209,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 5137,
+                    "end": 5140,
+                    "replacementText": "123.0",
+                    "line": 209,
+                    "column": 11,
+                    "endLine": 209,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 210,
+            "column": 5,
+            "endLine": 210,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 5147,
+                    "end": 5156,
+                    "replacementText": "t3: number = -234",
+                    "line": 210,
+                    "column": 5,
+                    "endLine": 210,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 210,
+            "column": 11,
+            "endLine": 210,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 5153,
+                    "end": 5156,
+                    "replacementText": "234.0",
+                    "line": 210,
+                    "column": 11,
+                    "endLine": 210,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 219,
+            "column": 38,
+            "endLine": 219,
+            "endColumn": 41,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 5312,
+                    "end": 5315,
+                    "replacementText": "123.0",
+                    "line": 219,
+                    "column": 38,
+                    "endLine": 219,
+                    "endColumn": 41
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 220,
+            "column": 44,
+            "endLine": 220,
+            "endColumn": 47,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 5361,
+                    "end": 5364,
+                    "replacementText": "123.0",
+                    "line": 220,
+                    "column": 44,
+                    "endLine": 220,
+                    "endColumn": 47
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
             "line": 117,
             "column": 2,
             "endLine": 117,
@@ -2181,10 +2349,10 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",
@@ -2202,10 +2370,10 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",
@@ -2223,10 +2391,10 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",
@@ -2244,10 +2412,10 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",
@@ -2265,10 +2433,10 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",
@@ -2286,10 +2454,10 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",
@@ -2307,10 +2475,10 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",
@@ -2328,10 +2496,10 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",
@@ -2349,10 +2517,31 @@
                     "start": 738,
                     "end": 738,
                     "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
-                    "line": 155,
-                    "column": 34,
-                    "endLine": 155,
-                    "endColumn": 44
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
+                }
+            ],
+            "suggest": "",
+            "rule": "ArkUI interface should be imported before using (arkui-modular-interface)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 220,
+            "column": 19,
+            "endLine": 220,
+            "endColumn": 29,
+            "problem": "UIInterfaceImport",
+            "autofix": [
+                {
+                    "start": 738,
+                    "end": 738,
+                    "replacementText": "\r\n\r\nimport { Entry, Component, State, RelativeContainer, Text, AppStorage } from '@kit.ArkUI';\r\n",
+                    "line": 220,
+                    "column": 19,
+                    "endLine": 220,
+                    "endColumn": 29
                 }
             ],
             "suggest": "",

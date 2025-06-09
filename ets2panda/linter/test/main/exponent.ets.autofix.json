@@ -243,6 +243,359 @@
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 10,
+            "endLine": 29,
+            "endColumn": 26,
+            "problem": "MathPow",
+            "suggest": "",
+            "rule": "function \"Math.pow()\" behavior for ArkTS differs from Typescript version (arkts-math-pow-standard-diff)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 24,
+            "endLine": 29,
+            "endColumn": 25,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 819,
+                    "end": 820,
+                    "replacementText": "2.0",
+                    "line": 29,
+                    "column": 24,
+                    "endLine": 29,
+                    "endColumn": 25
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 7,
+            "endLine": 32,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 831,
+                    "end": 838,
+                    "replacementText": "num: number = 1",
+                    "line": 32,
+                    "column": 7,
+                    "endLine": 32,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 13,
+            "endLine": 32,
+            "endColumn": 14,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 837,
+                    "end": 838,
+                    "replacementText": "1.0",
+                    "line": 32,
+                    "column": 13,
+                    "endLine": 32,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 10,
+            "endLine": 36,
+            "endColumn": 16,
+            "problem": "CaseExpression",
+            "suggest": "",
+            "rule": "No two case constant expressions have identical values.(arkts-case-expr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 10,
+            "endLine": 34,
+            "endColumn": 11,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 864,
+                    "end": 865,
+                    "replacementText": "2.0",
+                    "line": 34,
+                    "column": 10,
+                    "endLine": 34,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 12,
+            "endLine": 34,
+            "endColumn": 14,
+            "problem": "ExponentOp",
+            "autofix": [
+                {
+                    "replacementText": "Math.pow(2, 5)",
+                    "start": 864,
+                    "end": 870,
+                    "line": 34,
+                    "column": 12,
+                    "endLine": 34,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "exponent opartions \"**\" and \"**=\" are disabled (arkts-no-exponent-op)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 15,
+            "endLine": 34,
+            "endColumn": 16,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 869,
+                    "end": 870,
+                    "replacementText": "5.0",
+                    "line": 34,
+                    "column": 15,
+                    "endLine": 34,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 10,
+            "endLine": 36,
+            "endColumn": 11,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 917,
+                    "end": 918,
+                    "replacementText": "2.0",
+                    "line": 36,
+                    "column": 10,
+                    "endLine": 36,
+                    "endColumn": 11
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 12,
+            "endLine": 36,
+            "endColumn": 14,
+            "problem": "ExponentOp",
+            "autofix": [
+                {
+                    "replacementText": "Math.pow(2, 5)",
+                    "start": 917,
+                    "end": 923,
+                    "line": 36,
+                    "column": 12,
+                    "endLine": 36,
+                    "endColumn": 14
+                }
+            ],
+            "suggest": "",
+            "rule": "exponent opartions \"**\" and \"**=\" are disabled (arkts-no-exponent-op)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 15,
+            "endLine": 36,
+            "endColumn": 16,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 922,
+                    "end": 923,
+                    "replacementText": "5.0",
+                    "line": 36,
+                    "column": 15,
+                    "endLine": 36,
+                    "endColumn": 16
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 44,
+            "column": 17,
+            "endLine": 44,
+            "endColumn": 39,
+            "problem": "ParameterProperties",
+            "autofix": [
+                {
+                    "start": 1041,
+                    "end": 1041,
+                    "replacementText": "readonly a: number;\n",
+                    "line": 44,
+                    "column": 17,
+                    "endLine": 44,
+                    "endColumn": 39
+                },
+                {
+                    "start": 1053,
+                    "end": 1075,
+                    "replacementText": "a: number = 0",
+                    "line": 44,
+                    "column": 17,
+                    "endLine": 44,
+                    "endColumn": 39
+                },
+                {
+                    "start": 1077,
+                    "end": 1108,
+                    "replacementText": "{\n    this.a = a;\n    let b = 2 ** 5;\n}",
+                    "line": 44,
+                    "column": 17,
+                    "endLine": 44,
+                    "endColumn": 39
+                }
+            ],
+            "suggest": "",
+            "rule": "Declaring fields in \"constructor\" is not supported (arkts-no-ctor-prop-decls)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 44,
+            "column": 38,
+            "endLine": 44,
+            "endColumn": 39,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1074,
+                    "end": 1075,
+                    "replacementText": "0.0",
+                    "line": 44,
+                    "column": 38,
+                    "endLine": 44,
+                    "endColumn": 39
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 13,
+            "endLine": 45,
+            "endColumn": 23,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1091,
+                    "end": 1101,
+                    "replacementText": "b: number = 2 ** 5",
+                    "line": 45,
+                    "column": 13,
+                    "endLine": 45,
+                    "endColumn": 23
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 17,
+            "endLine": 45,
+            "endColumn": 18,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1095,
+                    "end": 1096,
+                    "replacementText": "2.0",
+                    "line": 45,
+                    "column": 17,
+                    "endLine": 45,
+                    "endColumn": 18
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 19,
+            "endLine": 45,
+            "endColumn": 21,
+            "problem": "ExponentOp",
+            "autofix": [
+                {
+                    "replacementText": "Math.pow(2, 5)",
+                    "start": 1095,
+                    "end": 1101,
+                    "line": 45,
+                    "column": 19,
+                    "endLine": 45,
+                    "endColumn": 21
+                }
+            ],
+            "suggest": "",
+            "rule": "exponent opartions \"**\" and \"**=\" are disabled (arkts-no-exponent-op)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 45,
+            "column": 22,
+            "endLine": 45,
+            "endColumn": 23,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 1100,
+                    "end": 1101,
+                    "replacementText": "5.0",
+                    "line": 45,
+                    "column": 22,
+                    "endLine": 45,
+                    "endColumn": 23
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
         }
     ]
 }
