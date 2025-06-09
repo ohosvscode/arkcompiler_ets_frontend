@@ -373,6 +373,9 @@ ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassB
     auto recordTable = isExternal ? varBinder->GetExternalRecordTable().at(varBinder->Program())
                                   : VarBinder()->AsETSBinder()->GetGlobalRecordTable();
     varbinder::BoundContext boundCtx(recordTable, classDef);
+    if (!VarBinder()->Program()->IsExternal()) {
+        varbinder::BoundContext boundCtx(varBinder->GetUsedRecordTable(), classDef);
+    }
 
     ArenaVector<ir::AstNode *> classBody(ProgramAllocator()->Adapter());
 

@@ -177,7 +177,9 @@ Type *ETSChecker::CreatePartialTypeClass(ETSObjectType *typeToBePartial, ir::Ast
     }
 
     const varbinder::BoundContext boundCtx(recordTable, partialClassDef);
-
+    if (!VarBinder()->Program()->IsExternal()) {
+        varbinder::BoundContext boundCtx(VarBinder()->GetUsedRecordTable(), classDef);
+    }
     NamedTypeStackElement ntse(this, partialClassDef->TsType());
 
     // If class is external, put partial of it in global scope for the varbinder

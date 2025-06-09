@@ -301,6 +301,9 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     }
 
     varbinder::BoundContext bctx {varBinder->GetRecordTable(), calleeClass->Definition(), true};
+    if (!varBinder->Program()->IsExternal()) {
+        varbinder::BoundContext bctx {varBinder->GetUsedRecordTable(), calleeClass->Definition(), true};
+    }
     varBinder->ResolveReferencesForScopeWithContext(func, funcScope);
 
     auto checkerCtx = checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,

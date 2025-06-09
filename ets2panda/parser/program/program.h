@@ -298,6 +298,14 @@ public:
                (FileName().Is("etsstdlib"));
     }
 
+    void SetExternal(bool flag) {
+        isExternal_ = true;
+    }
+
+    bool IsExternal() {
+        return isExternal_;
+    }
+
     varbinder::ClassScope *GlobalClassScope();
     const varbinder::ClassScope *GlobalClassScope() const;
 
@@ -391,6 +399,7 @@ private:
     std::vector<std::pair<std::string, ir::AstNode *>> declGenExportNodes_;
     ArenaVector<varbinder::FunctionScope *> functionScopes_;
     std::unordered_map<std::string, std::unordered_set<std::string>> fileDependencies_;
+    bool isExternal_ {false};
 
 private:
     ArenaMap<int32_t, varbinder::VarBinder *> varbinders_;

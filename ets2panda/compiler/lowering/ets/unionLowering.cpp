@@ -120,6 +120,9 @@ static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedA
         auto clsCtx =
             varbinder::LexicalScope<varbinder::ClassScope>::Enter(varbinder, accessClass->Scope()->AsClassScope());
         auto boundCtx = varbinder::BoundContext(varbinder->AsETSBinder()->GetRecordTable(), accessClass, true);
+        if (!varbinder->Program()->IsExternal()) {
+            auto boundCtx = varbinder::BoundContext(varbinder->AsETSBinder()->GetRecordTable(), accessClass, true);
+        }
         CheckLoweredNode(varbinder->AsETSBinder(), checker, method);
     }
 

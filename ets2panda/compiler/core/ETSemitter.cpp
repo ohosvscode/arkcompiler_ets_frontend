@@ -327,32 +327,44 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
     bool isGenStdLib = recordTable->Program()->VarBinder()->IsGenStdLib();
     const auto *varbinder = static_cast<const varbinder::ETSBinder *>(Context()->parserProgram->VarBinder());
     auto baseName = varbinder->GetRecordTable()->RecordName().Mutf8();
+    auto usedAnnoDecl = varbinder->GetUsedRecordTable()->AnnotationDeclarations();
     for (auto *annoDecl : recordTable->AnnotationDeclarations()) {
-        auto newBaseName = GenerateMangledName(baseName, annoDecl->GetBaseName()->Name().Mutf8());
-        GenCustomAnnotationRecord(annoDecl, newBaseName, !isGenStdLib);
+        if (usedAnnoDecl.find(annoDecl) != usedAnnoDecl.end()) {
+            auto newBaseName = GenerateMangledName(baseName, annoDecl->GetBaseName()->Name().Mutf8());
+            GenCustomAnnotationRecord(annoDecl, newBaseName, !isGenStdLib);
+        }
     }
 
+    auto usedClassDecl = varbinder->GetUsedRecordTable()->ClassDefinitions();
     for (auto *classDecl : recordTable->ClassDefinitions()) {
-        GenClassRecord(classDecl, !isGenStdLib);
+        if (usedClassDecl.find(classDecl) != usedClassDecl.end()) {
+            GenClassRecord(classDecl, !isGenStdLib);
+        }
     }
 
+    auto usedInterfaceDecl = varbinder->GetUsedRecordTable()->InterfaceDeclarations();
     for (auto *interfaceDecl : recordTable->InterfaceDeclarations()) {
-        GenInterfaceRecord(interfaceDecl, !isGenStdLib);
+        if (usedInterfaceDecl.find(interfaceDecl) != usedInterfaceDecl.end()) {
+            GenInterfaceRecord(interfaceDecl, !isGenStdLib);
+        }
     }
 
+    auto usedSignature = varbinder->GetUsedRecordTable()->Signatures();
     for (auto const *signature : recordTable->Signatures()) {
-        auto func = GenScriptFunction(signature->Node()->AsScriptFunction(), this);
+        if (usedSignature.find(signature) != usedSignature.end()) {
+            auto func = GenScriptFunction(signature->Node()->AsScriptFunction(), this);
 
-        if (!isGenStdLib) {
-            func.metadata->SetAttribute(Signatures::EXTERNAL);
-        }
+            if (!isGenStdLib) {
+                func.metadata->SetAttribute(Signatures::EXTERNAL);
+            }
 
-        if (func.metadata->IsForeign() && IsFromSelfHeadFile(func.name, Context()->parserProgram, extProg)) {
-            continue;
-        }
+            if (func.metadata->IsForeign() && IsFromSelfHeadFile(func.name, Context()->parserProgram, extProg)) {
+                continue;
+            }
 
-        if (Program()->functionStaticTable.find(func.name) == Program()->functionStaticTable.cend()) {
-            Program()->AddToFunctionTable(std::move(func));
+            if (Program()->functionStaticTable.find(func.name) == Program()->functionStaticTable.cend()) {
+                Program()->AddToFunctionTable(std::move(func));
+            }
         }
     }
 }

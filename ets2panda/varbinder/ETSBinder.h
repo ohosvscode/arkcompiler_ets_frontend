@@ -60,6 +60,7 @@ public:
         : TypedBinder(allocator),
           globalRecordTable_(allocator, Program(), RecordTableFlags::NONE),
           recordTable_(&globalRecordTable_),
+          usedRecordTable_(allocator, Program(), RecordTableFlags::NONE),
           externalRecordTable_(Allocator()->Adapter()),
           defaultImports_(Allocator()->Adapter()),
           dynamicImports_(Allocator()->Adapter()),
@@ -109,6 +110,16 @@ public:
     [[nodiscard]] const RecordTable *GetGlobalRecordTable() const noexcept
     {
         return &globalRecordTable_;
+    }
+
+    [[nodiscard]] RecordTable *GetUsedRecordTable() noexcept
+    {
+        return &usedRecordTable_;
+    }
+
+    [[nodiscard]] const RecordTable *GetUsedRecordTable() const noexcept
+    {
+        return &usedRecordTable_;
     }
 
     [[nodiscard]] ArenaMap<parser::Program *, RecordTable *> &GetExternalRecordTable() noexcept
@@ -276,6 +287,7 @@ public:
         dynamicImportVars_.clear();
         defaultExport_ = nullptr;
         globalRecordTable_.CleanUp();
+        usedRecordTable_.Clean();
     }
 
     void CopyTo(VarBinder *target) override
@@ -309,6 +321,7 @@ private:
 
     RecordTable globalRecordTable_;
     RecordTable *recordTable_;
+    usedRecordTable_;
     ArenaMap<parser::Program *, RecordTable *> externalRecordTable_;
     ArenaVector<ir::ETSImportDeclaration *> defaultImports_;  // 1
     ArenaVector<ir::ETSImportDeclaration *> dynamicImports_;

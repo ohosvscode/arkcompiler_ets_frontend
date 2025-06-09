@@ -223,6 +223,7 @@ void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
             }
         }
         if (!found) {
+            newProg->SetExternal(true);
             extSources.at(name).emplace_back(newProg);
         }
     }
