@@ -30,6 +30,7 @@ import {
   safeRealpath
 } from '../utils';
 import {
+  AliasConfig,
   BuildConfig,
   ModuleInfo
 } from '../types';
@@ -67,6 +68,7 @@ export class ArkTSConfigGenerator {
   private pathSection: Record<string, string[]>;
 
   private logger: Logger;
+  private aliasConfig: Map<string, Map<string, AliasConfig>>;
 
   private constructor(buildConfig: BuildConfig, moduleInfos: Map<string, ModuleInfo>) {
     this.logger = Logger.getInstance();
@@ -80,6 +82,7 @@ export class ArkTSConfigGenerator {
 
     this.moduleInfos = moduleInfos;
     this.pathSection = {};
+    this.aliasConfig = buildConfig.aliasConfig;
   }
 
   public static getInstance(buildConfig?: BuildConfig, moduleInfos?: Map<string, ModuleInfo>): ArkTSConfigGenerator {
@@ -142,7 +145,7 @@ export class ArkTSConfigGenerator {
     }
   }
 
-  private getPathSection(): Record<string, string[]> {
+  private getPathSection(moduleInfo: ModuleInfo): Record<string, string[]> {
     if (Object.keys(this.pathSection).length !== 0) {
         return this.pathSection;
     }
@@ -161,6 +164,15 @@ export class ArkTSConfigGenerator {
       }
       this.handleEntryFile(moduleInfo);
     });
+    const aliasForPkg: Map<string, AliasConfig> = this.aliasConfig.get(moduleInfo.packageName);
+    aliasForPkg?.forEach((aliasConfig,aliasName)=>{
+      if (!aliasConfig.isStatic) {
+        return;
+      }
+      if(aliasConfig.originalAPIName in this.pathSection) {
+        this.pathSection[aliasName]=this.pathSection[aliasConfig.originalAPIName];
+      }
+    })
     return this.pathSection;
   }
 
@@ -235,7 +247,7 @@ export class ArkTSConfigGenerator {
       );
       this.logger.printErrorAndExit(logData);
     }
-    let pathSection = this.getPathSection();
+    let pathSection = this.getPathSection(moduleInfo);
     let dependenciesSection: string[] = [];
     this.getDependenciesSection(moduleInfo, dependenciesSection);
     let dynamicPathSection: Record<string, DynamicPathItem> = {};
