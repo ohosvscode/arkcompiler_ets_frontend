@@ -301,13 +301,11 @@ export class ArkTSConfigGenerator {
           if (!pattern.test(fileName)) {
             return;
           }
-
-          new RegExp(`^@(${sdkConfigPrefix})\\.`, 'i').test
           const basename = path.basename(item, '.d.ets');
-          const key = 'default'+isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
+          const key = isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
           dynamicPathSection[key] = {
             language: 'js',
-            declPath: item,
+            declPath: itemPath,
             ohmUrl: getOhmurlByApi(fileName)
           }
         }
@@ -322,7 +320,7 @@ export class ArkTSConfigGenerator {
     const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig?.get(moduleInfo.packageName);
     aliasForPkg?.forEach((aliasConfig, aliasName) => {
       // treat kit as 1.2,then do kit transform in plugin and reparse
-      if (aliasConfig.isStatic || aliasName.startsWith('@kit')) {
+      if (aliasConfig.isStatic || aliasConfig.originalAPIName.startsWith('@kit')) {
         this.processStaticAlias(aliasName, aliasConfig);
       } else {
         this.processDynamicAlias(aliasName, aliasConfig, dynamicPathSection);
