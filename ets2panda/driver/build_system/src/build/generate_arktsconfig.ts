@@ -152,6 +152,7 @@ export class ArkTSConfigGenerator {
   private getPathSection(moduleInfo: ModuleInfo): Record<string, string[]> {
     if (Object.keys(this.pathSection).length !== 0) {
       return this.pathSection;
+      return this.pathSection;
     }
 
     this.pathSection.std = [this.stdlibStdPath];
@@ -231,30 +232,6 @@ export class ArkTSConfigGenerator {
           dynamicPathSection[depModuleInfo.packageName] = dynamicPathSection[ohmurl];
         }
       });
-
-      const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig.get(moduleInfo.packageName);
-      aliasForPkg?.forEach((aliasConfig, aliasName) => {
-        if (aliasConfig.isStatic) {
-          return;
-        }
-        if(!aliasName.startsWith('@kit')){
-          return;
-        }
-        if(aliasConfig.originalAPIName in this.pathSection) {
-          dynamicPathSection[aliasName] = {
-            language: 'js',
-            declPath: getInteropFilePathByApi(aliasConfig.originalAPIName,this.dynamicSDKPaths),
-            ohmUrl: getOhmurlByApi(aliasConfig.originalAPIName)
-          }
-        }
-      })
-      Object.keys(this.pathSection).forEach((key) => {
-        dynamicPathSection[key] = {
-          language: 'js',
-          declPath: getInteropFilePathByApi(key, this.dynamicSDKPaths),
-          ohmUrl: getOhmurlByApi(key)
-        }
-      });
     });
   }
 
@@ -324,9 +301,12 @@ export class ArkTSConfigGenerator {
       this.pathSection[aliasName] = this.pathSection[aliasConfig.originalAPIName];
     }
   }
-
+  
   private processDynamicAlias(aliasName: string, aliasConfig: AliasConfig, dynamicPathSection: Record<string, DynamicPathItem>) {
     const declPath = getInteropFilePathByApi(aliasConfig.originalAPIName, this.dynamicSDKPaths);
+    if (declPath === '') {
+      return;
+    }
     if (!fs.existsSync(declPath)) {
       const logData: LogData = LogDataFactory.newInstance(
         ErrorCode.BUILDSYSTEM_PLUGIN_INTEROP_SDK_NOT_FIND,
@@ -337,7 +317,7 @@ export class ArkTSConfigGenerator {
     dynamicPathSection[aliasName] = {
       language: 'js',
       declPath: declPath,
-      ohmUrl: getOhmurlByApi(key)
+      ohmUrl: getOhmurlByApi(aliasConfig.originalAPIName)
     }
   }
 }
