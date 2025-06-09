@@ -15,7 +15,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { ArkTS } from '../types';
+import { AliasConfig, ArkTS } from '../types';
 import {
     Logger,
     LogData,
@@ -28,14 +28,14 @@ export class KitImportTransformer {
 
     private arkts: ArkTS;
     private extraImports: ArkTS["ETSImportDeclaration"][] = [];
-    private sdkAliasConfigPaths?: string[];
+    private sdkAliasConfig: Map<string, Map<string, AliasConfig>>;
     private buildSdkPath: string;
     private logger: Logger;
 
-    constructor(arkts: ArkTS, buildSdkPath: string, sdkAliasConfigPaths?: string[]) {
+    constructor(arkts: ArkTS, buildSdkPath: string, aliasMap: Map<string, Map<string, AliasConfig>>) {
         this.arkts = arkts;
         this.buildSdkPath = buildSdkPath;
-        this.sdkAliasConfigPaths = sdkAliasConfigPaths;
+        this.sdkAliasConfig = aliasMap;
         this.logger = Logger.getInstance();
     }
 
@@ -150,38 +150,18 @@ export class KitImportTransformer {
     private getDynamicAliasNames(): Set<string> {
         const dynamicAliasNames = new Set<string>();
     
-        if (!this.sdkAliasConfigPaths || this.sdkAliasConfigPaths.length === 0) {
+        if (this.sdkAliasConfig.size === 0) {
             return dynamicAliasNames;
         }
     
-        for (const configPath of this.sdkAliasConfigPaths) {
-            this.collectDynamicAliasesFromPath(configPath, dynamicAliasNames);
+        for (const innerMap of this.sdkAliasConfig.values()) {
+            for (const [aliasName, aliasConfig] of innerMap.entries()) {
+                if (!aliasConfig.isStatic) {
+                    dynamicAliasNames.add(aliasName);
+                }
+            }
         }
     
         return dynamicAliasNames;
-    }
-    
-    private collectDynamicAliasesFromPath(configPath: string, aliasSet: Set<string>): void {
-        try {
-            const json = this.readJsonFile(configPath);
-            for (const aliasName in json) {
-                if (json[aliasName]?.isStatic === false) {
-                    aliasSet.add(aliasName);
-                }
-            }
-        } catch (error) {
-            const logData: LogData = LogDataFactory.newInstance(
-                ErrorCode.BUILDSYSTEM_PLUGIN_ALIAL_CONFIG_PARSING_FAIL,
-                'Failed to parse SDK alias config file.',
-                error instanceof Error ? error.message : String(error)
-            );
-            this.logger.printError(logData);
-        }
-    }
-    
-    private readJsonFile(filePath: string): any {
-        const absolutePath = path.resolve(filePath);
-        const content = fs.readFileSync(absolutePath, 'utf-8');
-        return JSON.parse(content);
     }
 }

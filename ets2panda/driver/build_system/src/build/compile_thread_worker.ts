@@ -74,7 +74,7 @@ function compileAbc(jobInfo: JobInfo): void {
 
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, context);
     let ast = arkts.EtsScript.fromContext();
-    let transformAst = new KitImportTransformer(arkts, config.buildSdkPath, config.sdkAliasConfigPaths).transform(ast);
+    let transformAst = new KitImportTransformer(arkts, config.buildSdkPath, config.aliasConfig).transform(ast);
     PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 

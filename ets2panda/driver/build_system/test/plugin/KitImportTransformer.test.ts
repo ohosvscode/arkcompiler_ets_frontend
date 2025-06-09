@@ -14,7 +14,7 @@
  */
 
 import * as path from 'path';
-import { ArkTS } from '../../src/types';
+import { AliasConfig, ArkTS } from '../../src/types';
 jest.mock('../../src/logger', () => ({
     Logger: {
       getInstance: jest.fn(() => ({
@@ -56,14 +56,19 @@ export const arktsMock: Partial<ArkTS> = {
       IMPORT_FLAGS_NONE: 0,
     }
   };
+
+  const mockAliasConfig: Map<string, Map<string, AliasConfig>> = new Map([
+    ['har', new Map<string, AliasConfig>([
+      ['@kit.abilityKit', { isStatic: false, originalAPIName: '@ohos.test' }],
+    ])],
+  ]);
+  
   
 
 describe('KitImportTransformer', () => {
 
   it('should transform kit import to default@ohos.* imports', () => {
-    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', [
-      path.resolve(__dirname, './mock-alias-config.json'),
-    ]);
+    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', mockAliasConfig);
 
     const astInput = {
       statements: [
@@ -93,9 +98,7 @@ describe('KitImportTransformer', () => {
   });
 
   it('should not transform non-kit imports', () => {
-    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', [
-      path.resolve(__dirname, './mock-alias-config.json'),
-    ]);
+    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', mockAliasConfig);
 
     const astInput = {
       statements: [
@@ -111,9 +114,7 @@ describe('KitImportTransformer', () => {
   });
 
   it('should skip unknown kit imports', () => {
-    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', [
-      path.resolve(__dirname, './mock-alias-config.json'),
-    ]);
+    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', mockAliasConfig);
 
     const astInput = {
       statements: [
