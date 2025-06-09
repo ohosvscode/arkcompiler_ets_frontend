@@ -71,6 +71,18 @@ static ir::AstNode *LowerExpression(public_lib::Context *ctx, ir::CallExpression
 {
     ES2PANDA_ASSERT(expr->IsOptional());
     expr->ClearOptional();
+
+    // Only when x exists, super.x?.() is a legal syntax. There is no need to perform lowering.
+    if (expr->AsCallExpression()->Callee()->IsMemberExpression() &&
+        expr->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsSuperExpression()) {
+        ir::AstNode *node = expr;
+        while (node->Parent() != chain) {
+            node = node->Parent();
+        }
+        node->SetParent(chain->Parent());
+        return node;
+    }
+
     return LowerOptionalExpr<ir::CallExpression>([](auto *e) { return e->Callee(); },
                                                  [](auto *e, auto *callee) { e->SetCallee(callee); }, ctx, expr, chain);
 }
