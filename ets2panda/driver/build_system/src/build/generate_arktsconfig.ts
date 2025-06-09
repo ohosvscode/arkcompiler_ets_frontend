@@ -302,7 +302,7 @@ export class ArkTSConfigGenerator {
             return;
           }
           const basename = path.basename(item, '.d.ets');
-          const key = isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename);
+          const key = 'default.' + (isExcludedDir ? basename : (relativePath ? `${relativePath}.${basename}` : basename));
           dynamicPathSection[key] = {
             language: 'js',
             declPath: itemPath,
@@ -327,7 +327,7 @@ export class ArkTSConfigGenerator {
       }
     })
 
-    this.dynamicSDKPaths.forEach(basePath=>{
+    this.dynamicSDKPaths.forEach(basePath => {
       fs.existsSync(basePath) ? traverse(basePath) : this.logger.printWarn(`sdk path ${basePath} not exist.`);
     })
   }
@@ -337,7 +337,7 @@ export class ArkTSConfigGenerator {
       this.pathSection[aliasName] = this.pathSection[aliasConfig.originalAPIName];
     }
   }
-  
+
   private processDynamicAlias(aliasName: string, aliasConfig: AliasConfig, dynamicPathSection: Record<string, DynamicPathItem>) {
     const declPath = getInteropFilePathByApi(aliasConfig.originalAPIName, this.dynamicSDKPaths);
     if (declPath === '') {
