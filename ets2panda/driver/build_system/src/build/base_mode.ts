@@ -252,6 +252,13 @@ export abstract class BaseMode {
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');
 
+      console.log("Kee ES2PANDA_STATE_BOUND start")
+      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BOUND, arktsGlobal.compilerContext.peer);
+      ast = arkts.EtsScript.fromContext();
+      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      PluginDriver.getInstance().runPluginHook(PluginHook.BOUND);
+      console.log("Kee ES2PANDA_STATE_BOUND end")
+
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer);
       this.logger.printInfo('es2panda proceedToState checked');
       
