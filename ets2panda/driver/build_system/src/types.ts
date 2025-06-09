@@ -160,6 +160,7 @@ export interface PathConfig {
   abcLinkerPath?: string;
   dependencyAnalyzerPath?: string;
   sdkAliasConfigPaths?: string[];
+  aliasPaths: Map<string, string>;
 }
 
 /**
@@ -216,6 +217,7 @@ export interface BuildConfig extends BuildBaseConfig, DeclgenConfig, LoggerConfi
   compileFiles: string[];
   entryFiles?: string[];
   dependentModuleList: DependentModuleConfig[];
+  aliasConfig: Map<string, Map<string, AliasConfig>>;
 }
 // ProjectConfig ends
 
@@ -274,3 +276,8 @@ export interface JobInfo {
 }
 
 export type KPointer = number | bigint;
+
+export interface AliasConfig {
+  originalAPIName: string;
+  isStatic: boolean;
+}

@@ -35,7 +35,8 @@ import {
 import { ErrorCode } from '../error_code';
 import {
   BuildConfig,
-  BUILD_MODE
+  BUILD_MODE,
+  AliasConfig
 } from '../types';
 
 export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
@@ -55,7 +56,7 @@ export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
   initBuildEnv(buildConfig);
   initKoalaWrapper(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
-
+  initAliasConfig(buildConfig);
   return buildConfig;
 }
 
@@ -142,4 +143,37 @@ function initKoalaWrapper(buildConfig: BuildConfig): void {
   buildConfig.arkts = arkts;
   buildConfig.arktsGlobal = arktsGlobal;
   buildConfig.arktsGlobal.es2panda._SetUpSoPath(buildConfig.pandaSdkPath);
+}
+
+function initAliasConfig(buildConfig: BuildConfig) {
+  if (!buildConfig.aliasPaths) {
+    return;
+  }
+  buildConfig.aliasConfig = new Map();
+  for (const [pkgName, filePath] of buildConfig.aliasPaths) {
+    try {
+      const rawContent = fs.readFileSync(filePath, 'utf-8');
+      const jsonData = JSON.parse(rawContent);
+      const pkgAliasMap = new Map<string, AliasConfig>();
+
+      for (const [aliasKey, config] of Object.entries(jsonData)) {
+        if (typeof config !== 'object' || config === null ||
+          !('originalAPIName' in config) || !('isStatic' in config)) {
+          throw new Error(`Invalid AliasConfig format in ${pkgName} -> ${aliasKey}`);
+        }
+
+        const aliasConfig = config as AliasConfig;
+        pkgAliasMap.set(aliasKey, {
+          originalAPIName: aliasConfig.originalAPIName,
+          isStatic: aliasConfig.isStatic
+        });
+      }
+
+      buildConfig.aliasConfig.set(pkgName, pkgAliasMap);
+    } catch (error) {
+      //todo error code
+      console.error(`Failed to init alias config for ${pkgName}:`, error);
+      throw new Error(`Failed to init alias config for ${pkgName}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
 }
