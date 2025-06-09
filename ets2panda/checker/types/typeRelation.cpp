@@ -138,6 +138,9 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
             return false;
         }
 
+        if (source->IsETSArrayType() && target->IsETSArrayType()) {
+            std::cout << "IsAssignableTo: source is ETSArrayType, target: " << std::endl;
+        }
         result_ = RelationResult::FALSE;
         if (!source->AssignmentSource(this, target)) {
             target->AssignmentTarget(this, source);
