@@ -707,7 +707,7 @@ CompletionEntry InitEntry(const ir::AstNode *decl)
             return child->IsAssignmentExpression() && child->AsAssignmentExpression()->Left()->IsIdentifier() &&
                    child->AsAssignmentExpression()->Left()->AsIdentifier()->ToString() == name;
         });
-        if (found != nullptr) {
+        if (found != nullptr && !decl->AsClassProperty()->IsConst()) {
             // let variable in global definition need to be assigned in _$init$_ method
             kind = CompletionEntryKind::VARIABLE;
         } else {

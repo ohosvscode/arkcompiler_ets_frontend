@@ -123,6 +123,9 @@ void ETSFunction::CompileAsStaticBlock(ETSGen *etsg)
 
     // Check if it is the Global class static constructor and the special '_$init$_" method exists
     bool const compileInitializer = classDef->IsGlobal() ? checkInitializer(classDef->Body()) : true;
+    if (!compileInitializer) {
+        return;
+    }
 
     for (const auto *prop : classDef->Body()) {
         if (!prop->IsClassProperty() || !prop->IsStatic()) {
@@ -131,10 +134,12 @@ void ETSFunction::CompileAsStaticBlock(ETSGen *etsg)
 
         // Don't compile variable initializers if they present in '_$init$_" method
         auto *const item = prop->AsClassProperty();
-        if (item->Value() != nullptr &&
-            (compileInitializer || item->IsConst() || item->Value()->IsArrowFunctionExpression())) {
-            item->Compile(etsg);
+
+        if (item->Value() == nullptr) {
+            continue;
         }
+
+        item->Compile(etsg);
     }
 }
 

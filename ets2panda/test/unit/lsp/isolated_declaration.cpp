@@ -137,7 +137,7 @@ export const foo = () => {
         return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == "foo";
     });
     auto textChange = ark::es2panda::lsp::ProcessIdentifier(id->AsIdentifier(), checker, ctx->parserProgram);
-    const size_t expectedStart = 70;
+    const size_t expectedStart = 67;
     ASSERT_EQ(textChange.has_value(), true);
     ASSERT_EQ(textChange.value().newText, ": number | string");
     ASSERT_EQ(textChange.value().span.start, expectedStart);

@@ -139,6 +139,70 @@
                           "program": "assign.ets"
                         }
                       }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "b",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "assign.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 8,
+                              "program": "assign.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 1,
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 11,
+                              "program": "assign.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 12,
+                              "program": "assign.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 7,
+                            "program": "assign.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 12,
+                            "program": "assign.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 7,
+                          "program": "assign.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 12,
+                          "program": "assign.ets"
+                        }
+                      }
                     }
                   ],
                   "loc": {

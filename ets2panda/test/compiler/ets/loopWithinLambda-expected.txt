@@ -519,7 +519,956 @@
                 "params": [],
                 "body": {
                   "type": "BlockStatement",
-                  "statements": [],
+                  "statements": [
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "F1",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 7,
+                              "program": "loopWithinLambda.ets"
+                            },
+                            "end": {
+                              "line": 20,
+                              "column": 9,
+                              "program": "loopWithinLambda.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "ArrowFunctionExpression",
+                          "function": {
+                            "type": "ScriptFunction",
+                            "id": null,
+                            "generator": false,
+                            "async": false,
+                            "expression": false,
+                            "params": [
+                              {
+                                "type": "ETSParameterExpression",
+                                "name": {
+                                  "type": "Identifier",
+                                  "name": "counter",
+                                  "typeAnnotation": {
+                                    "type": "ETSPrimitiveType",
+                                    "loc": {
+                                      "start": {
+                                        "line": 20,
+                                        "column": 27,
+                                        "program": "loopWithinLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 20,
+                                        "column": 30,
+                                        "program": "loopWithinLambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "decorators": [],
+                                  "loc": {
+                                    "start": {
+                                      "line": 20,
+                                      "column": 18,
+                                      "program": "loopWithinLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 20,
+                                      "column": 30,
+                                      "program": "loopWithinLambda.ets"
+                                    }
+                                  }
+                                },
+                                "loc": {
+                                  "start": {
+                                    "line": 20,
+                                    "column": 18,
+                                    "program": "loopWithinLambda.ets"
+                                  },
+                                  "end": {
+                                    "line": 20,
+                                    "column": 30,
+                                    "program": "loopWithinLambda.ets"
+                                  }
+                                }
+                              }
+                            ],
+                            "body": {
+                              "type": "BlockStatement",
+                              "statements": [
+                                {
+                                  "type": "VariableDeclaration",
+                                  "declarations": [
+                                    {
+                                      "type": "VariableDeclarator",
+                                      "id": {
+                                        "type": "Identifier",
+                                        "name": "funcWithLambda",
+                                        "typeAnnotation": {
+                                          "type": "ETSTypeReference",
+                                          "part": {
+                                            "type": "ETSTypeReferencePart",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "T1",
+                                              "decorators": [],
+                                              "loc": {
+                                                "start": {
+                                                  "line": 21,
+                                                  "column": 25,
+                                                  "program": "loopWithinLambda.ets"
+                                                },
+                                                "end": {
+                                                  "line": 21,
+                                                  "column": 27,
+                                                  "program": "loopWithinLambda.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 21,
+                                                "column": 25,
+                                                "program": "loopWithinLambda.ets"
+                                              },
+                                              "end": {
+                                                "line": 21,
+                                                "column": 29,
+                                                "program": "loopWithinLambda.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 21,
+                                              "column": 25,
+                                              "program": "loopWithinLambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 21,
+                                              "column": 29,
+                                              "program": "loopWithinLambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "decorators": [],
+                                        "loc": {
+                                          "start": {
+                                            "line": 21,
+                                            "column": 9,
+                                            "program": "loopWithinLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 21,
+                                            "column": 23,
+                                            "program": "loopWithinLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "init": {
+                                        "type": "ArrowFunctionExpression",
+                                        "function": {
+                                          "type": "ScriptFunction",
+                                          "id": null,
+                                          "generator": false,
+                                          "async": false,
+                                          "expression": false,
+                                          "params": [
+                                            {
+                                              "type": "ETSParameterExpression",
+                                              "name": {
+                                                "type": "Identifier",
+                                                "name": "lambda",
+                                                "typeAnnotation": {
+                                                  "type": "ETSFunctionType",
+                                                  "params": [
+                                                    {
+                                                      "type": "ETSParameterExpression",
+                                                      "name": {
+                                                        "type": "Identifier",
+                                                        "name": "arg",
+                                                        "typeAnnotation": {
+                                                          "type": "ETSPrimitiveType",
+                                                          "loc": {
+                                                            "start": {
+                                                              "line": 21,
+                                                              "column": 45,
+                                                              "program": "loopWithinLambda.ets"
+                                                            },
+                                                            "end": {
+                                                              "line": 21,
+                                                              "column": 48,
+                                                              "program": "loopWithinLambda.ets"
+                                                            }
+                                                          }
+                                                        },
+                                                        "decorators": [],
+                                                        "loc": {
+                                                          "start": {
+                                                            "line": 21,
+                                                            "column": 40,
+                                                            "program": "loopWithinLambda.ets"
+                                                          },
+                                                          "end": {
+                                                            "line": 21,
+                                                            "column": 48,
+                                                            "program": "loopWithinLambda.ets"
+                                                          }
+                                                        }
+                                                      },
+                                                      "loc": {
+                                                        "start": {
+                                                          "line": 21,
+                                                          "column": 40,
+                                                          "program": "loopWithinLambda.ets"
+                                                        },
+                                                        "end": {
+                                                          "line": 21,
+                                                          "column": 48,
+                                                          "program": "loopWithinLambda.ets"
+                                                        }
+                                                      }
+                                                    }
+                                                  ],
+                                                  "returnType": {
+                                                    "type": "ETSPrimitiveType",
+                                                    "loc": {
+                                                      "start": {
+                                                        "line": 21,
+                                                        "column": 53,
+                                                        "program": "loopWithinLambda.ets"
+                                                      },
+                                                      "end": {
+                                                        "line": 21,
+                                                        "column": 56,
+                                                        "program": "loopWithinLambda.ets"
+                                                      }
+                                                    }
+                                                  },
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 21,
+                                                      "column": 39,
+                                                      "program": "loopWithinLambda.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 21,
+                                                      "column": 56,
+                                                      "program": "loopWithinLambda.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "decorators": [],
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 21,
+                                                    "column": 31,
+                                                    "program": "loopWithinLambda.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 21,
+                                                    "column": 56,
+                                                    "program": "loopWithinLambda.ets"
+                                                  }
+                                                }
+                                              },
+                                              "loc": {
+                                                "start": {
+                                                  "line": 21,
+                                                  "column": 31,
+                                                  "program": "loopWithinLambda.ets"
+                                                },
+                                                "end": {
+                                                  "line": 21,
+                                                  "column": 56,
+                                                  "program": "loopWithinLambda.ets"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "type": "ETSParameterExpression",
+                                              "name": {
+                                                "type": "Identifier",
+                                                "name": "arg",
+                                                "typeAnnotation": {
+                                                  "type": "ETSPrimitiveType",
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 21,
+                                                      "column": 63,
+                                                      "program": "loopWithinLambda.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 21,
+                                                      "column": 66,
+                                                      "program": "loopWithinLambda.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "decorators": [],
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 21,
+                                                    "column": 58,
+                                                    "program": "loopWithinLambda.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 21,
+                                                    "column": 66,
+                                                    "program": "loopWithinLambda.ets"
+                                                  }
+                                                }
+                                              },
+                                              "loc": {
+                                                "start": {
+                                                  "line": 21,
+                                                  "column": 58,
+                                                  "program": "loopWithinLambda.ets"
+                                                },
+                                                "end": {
+                                                  "line": 21,
+                                                  "column": 66,
+                                                  "program": "loopWithinLambda.ets"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "body": {
+                                            "type": "BlockStatement",
+                                            "statements": [
+                                              {
+                                                "type": "ReturnStatement",
+                                                "argument": {
+                                                  "type": "CallExpression",
+                                                  "callee": {
+                                                    "type": "Identifier",
+                                                    "name": "lambda",
+                                                    "decorators": [],
+                                                    "loc": {
+                                                      "start": {
+                                                        "line": 21,
+                                                        "column": 80,
+                                                        "program": "loopWithinLambda.ets"
+                                                      },
+                                                      "end": {
+                                                        "line": 21,
+                                                        "column": 86,
+                                                        "program": "loopWithinLambda.ets"
+                                                      }
+                                                    }
+                                                  },
+                                                  "arguments": [
+                                                    {
+                                                      "type": "Identifier",
+                                                      "name": "arg",
+                                                      "decorators": [],
+                                                      "loc": {
+                                                        "start": {
+                                                          "line": 21,
+                                                          "column": 87,
+                                                          "program": "loopWithinLambda.ets"
+                                                        },
+                                                        "end": {
+                                                          "line": 21,
+                                                          "column": 90,
+                                                          "program": "loopWithinLambda.ets"
+                                                        }
+                                                      }
+                                                    }
+                                                  ],
+                                                  "optional": false,
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 21,
+                                                      "column": 80,
+                                                      "program": "loopWithinLambda.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 21,
+                                                      "column": 91,
+                                                      "program": "loopWithinLambda.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 21,
+                                                    "column": 73,
+                                                    "program": "loopWithinLambda.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 21,
+                                                    "column": 91,
+                                                    "program": "loopWithinLambda.ets"
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "loc": {
+                                              "start": {
+                                                "line": 21,
+                                                "column": 71,
+                                                "program": "loopWithinLambda.ets"
+                                              },
+                                              "end": {
+                                                "line": 21,
+                                                "column": 93,
+                                                "program": "loopWithinLambda.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 21,
+                                              "column": 30,
+                                              "program": "loopWithinLambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 21,
+                                              "column": 93,
+                                              "program": "loopWithinLambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 21,
+                                            "column": 30,
+                                            "program": "loopWithinLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 21,
+                                            "column": 93,
+                                            "program": "loopWithinLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 21,
+                                          "column": 9,
+                                          "program": "loopWithinLambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 21,
+                                          "column": 93,
+                                          "program": "loopWithinLambda.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "kind": "let",
+                                  "loc": {
+                                    "start": {
+                                      "line": 21,
+                                      "column": 5,
+                                      "program": "loopWithinLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 21,
+                                      "column": 93,
+                                      "program": "loopWithinLambda.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "VariableDeclaration",
+                                  "declarations": [
+                                    {
+                                      "type": "VariableDeclarator",
+                                      "id": {
+                                        "type": "Identifier",
+                                        "name": "it",
+                                        "typeAnnotation": {
+                                          "type": "ETSTypeReference",
+                                          "part": {
+                                            "type": "ETSTypeReferencePart",
+                                            "name": {
+                                              "type": "Identifier",
+                                              "name": "T2",
+                                              "decorators": [],
+                                              "loc": {
+                                                "start": {
+                                                  "line": 22,
+                                                  "column": 13,
+                                                  "program": "loopWithinLambda.ets"
+                                                },
+                                                "end": {
+                                                  "line": 22,
+                                                  "column": 15,
+                                                  "program": "loopWithinLambda.ets"
+                                                }
+                                              }
+                                            },
+                                            "loc": {
+                                              "start": {
+                                                "line": 22,
+                                                "column": 13,
+                                                "program": "loopWithinLambda.ets"
+                                              },
+                                              "end": {
+                                                "line": 22,
+                                                "column": 17,
+                                                "program": "loopWithinLambda.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 13,
+                                              "program": "loopWithinLambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 22,
+                                              "column": 17,
+                                              "program": "loopWithinLambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "decorators": [],
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 9,
+                                            "program": "loopWithinLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 22,
+                                            "column": 11,
+                                            "program": "loopWithinLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "init": {
+                                        "type": "ArrowFunctionExpression",
+                                        "function": {
+                                          "type": "ScriptFunction",
+                                          "id": null,
+                                          "generator": false,
+                                          "async": false,
+                                          "expression": false,
+                                          "params": [
+                                            {
+                                              "type": "ETSParameterExpression",
+                                              "name": {
+                                                "type": "Identifier",
+                                                "name": "c",
+                                                "typeAnnotation": {
+                                                  "type": "ETSPrimitiveType",
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 22,
+                                                      "column": 22,
+                                                      "program": "loopWithinLambda.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 22,
+                                                      "column": 25,
+                                                      "program": "loopWithinLambda.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "decorators": [],
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 22,
+                                                    "column": 19,
+                                                    "program": "loopWithinLambda.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 22,
+                                                    "column": 25,
+                                                    "program": "loopWithinLambda.ets"
+                                                  }
+                                                }
+                                              },
+                                              "loc": {
+                                                "start": {
+                                                  "line": 22,
+                                                  "column": 19,
+                                                  "program": "loopWithinLambda.ets"
+                                                },
+                                                "end": {
+                                                  "line": 22,
+                                                  "column": 25,
+                                                  "program": "loopWithinLambda.ets"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "returnType": {
+                                            "type": "ETSPrimitiveType",
+                                            "loc": {
+                                              "start": {
+                                                "line": 22,
+                                                "column": 28,
+                                                "program": "loopWithinLambda.ets"
+                                              },
+                                              "end": {
+                                                "line": 22,
+                                                "column": 31,
+                                                "program": "loopWithinLambda.ets"
+                                              }
+                                            }
+                                          },
+                                          "body": {
+                                            "type": "BlockStatement",
+                                            "statements": [
+                                              {
+                                                "type": "ReturnStatement",
+                                                "argument": {
+                                                  "type": "Identifier",
+                                                  "name": "c",
+                                                  "decorators": [],
+                                                  "loc": {
+                                                    "start": {
+                                                      "line": 22,
+                                                      "column": 43,
+                                                      "program": "loopWithinLambda.ets"
+                                                    },
+                                                    "end": {
+                                                      "line": 22,
+                                                      "column": 44,
+                                                      "program": "loopWithinLambda.ets"
+                                                    }
+                                                  }
+                                                },
+                                                "loc": {
+                                                  "start": {
+                                                    "line": 22,
+                                                    "column": 36,
+                                                    "program": "loopWithinLambda.ets"
+                                                  },
+                                                  "end": {
+                                                    "line": 22,
+                                                    "column": 44,
+                                                    "program": "loopWithinLambda.ets"
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "loc": {
+                                              "start": {
+                                                "line": 22,
+                                                "column": 35,
+                                                "program": "loopWithinLambda.ets"
+                                              },
+                                              "end": {
+                                                "line": 22,
+                                                "column": 45,
+                                                "program": "loopWithinLambda.ets"
+                                              }
+                                            }
+                                          },
+                                          "loc": {
+                                            "start": {
+                                              "line": 22,
+                                              "column": 18,
+                                              "program": "loopWithinLambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 22,
+                                              "column": 45,
+                                              "program": "loopWithinLambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "loc": {
+                                          "start": {
+                                            "line": 22,
+                                            "column": 18,
+                                            "program": "loopWithinLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 22,
+                                            "column": 45,
+                                            "program": "loopWithinLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 22,
+                                          "column": 9,
+                                          "program": "loopWithinLambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 22,
+                                          "column": 45,
+                                          "program": "loopWithinLambda.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "kind": "let",
+                                  "loc": {
+                                    "start": {
+                                      "line": 22,
+                                      "column": 5,
+                                      "program": "loopWithinLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 22,
+                                      "column": 45,
+                                      "program": "loopWithinLambda.ets"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "WhileStatement",
+                                  "test": {
+                                    "type": "BinaryExpression",
+                                    "operator": ">",
+                                    "left": {
+                                      "type": "Identifier",
+                                      "name": "counter",
+                                      "decorators": [],
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 12,
+                                          "program": "loopWithinLambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 19,
+                                          "program": "loopWithinLambda.ets"
+                                        }
+                                      }
+                                    },
+                                    "right": {
+                                      "type": "NumberLiteral",
+                                      "value": 0,
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 22,
+                                          "program": "loopWithinLambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 23,
+                                          "program": "loopWithinLambda.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 12,
+                                        "program": "loopWithinLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 23,
+                                        "program": "loopWithinLambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "body": {
+                                    "type": "ExpressionStatement",
+                                    "expression": {
+                                      "type": "AssignmentExpression",
+                                      "operator": "=",
+                                      "left": {
+                                        "type": "Identifier",
+                                        "name": "counter",
+                                        "decorators": [],
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 25,
+                                            "program": "loopWithinLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 32,
+                                            "program": "loopWithinLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "right": {
+                                        "type": "CallExpression",
+                                        "callee": {
+                                          "type": "Identifier",
+                                          "name": "funcWithLambda",
+                                          "decorators": [],
+                                          "loc": {
+                                            "start": {
+                                              "line": 24,
+                                              "column": 35,
+                                              "program": "loopWithinLambda.ets"
+                                            },
+                                            "end": {
+                                              "line": 24,
+                                              "column": 49,
+                                              "program": "loopWithinLambda.ets"
+                                            }
+                                          }
+                                        },
+                                        "arguments": [
+                                          {
+                                            "type": "Identifier",
+                                            "name": "it",
+                                            "decorators": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 24,
+                                                "column": 50,
+                                                "program": "loopWithinLambda.ets"
+                                              },
+                                              "end": {
+                                                "line": 24,
+                                                "column": 52,
+                                                "program": "loopWithinLambda.ets"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "type": "Identifier",
+                                            "name": "counter",
+                                            "decorators": [],
+                                            "loc": {
+                                              "start": {
+                                                "line": 24,
+                                                "column": 54,
+                                                "program": "loopWithinLambda.ets"
+                                              },
+                                              "end": {
+                                                "line": 24,
+                                                "column": 61,
+                                                "program": "loopWithinLambda.ets"
+                                              }
+                                            }
+                                          }
+                                        ],
+                                        "optional": false,
+                                        "loc": {
+                                          "start": {
+                                            "line": 24,
+                                            "column": 35,
+                                            "program": "loopWithinLambda.ets"
+                                          },
+                                          "end": {
+                                            "line": 24,
+                                            "column": 62,
+                                            "program": "loopWithinLambda.ets"
+                                          }
+                                        }
+                                      },
+                                      "loc": {
+                                        "start": {
+                                          "line": 24,
+                                          "column": 25,
+                                          "program": "loopWithinLambda.ets"
+                                        },
+                                        "end": {
+                                          "line": 24,
+                                          "column": 62,
+                                          "program": "loopWithinLambda.ets"
+                                        }
+                                      }
+                                    },
+                                    "loc": {
+                                      "start": {
+                                        "line": 24,
+                                        "column": 25,
+                                        "program": "loopWithinLambda.ets"
+                                      },
+                                      "end": {
+                                        "line": 24,
+                                        "column": 62,
+                                        "program": "loopWithinLambda.ets"
+                                      }
+                                    }
+                                  },
+                                  "loc": {
+                                    "start": {
+                                      "line": 24,
+                                      "column": 5,
+                                      "program": "loopWithinLambda.ets"
+                                    },
+                                    "end": {
+                                      "line": 24,
+                                      "column": 62,
+                                      "program": "loopWithinLambda.ets"
+                                    }
+                                  }
+                                }
+                              ],
+                              "loc": {
+                                "start": {
+                                  "line": 20,
+                                  "column": 35,
+                                  "program": "loopWithinLambda.ets"
+                                },
+                                "end": {
+                                  "line": 25,
+                                  "column": 2,
+                                  "program": "loopWithinLambda.ets"
+                                }
+                              }
+                            },
+                            "loc": {
+                              "start": {
+                                "line": 20,
+                                "column": 17,
+                                "program": "loopWithinLambda.ets"
+                              },
+                              "end": {
+                                "line": 25,
+                                "column": 2,
+                                "program": "loopWithinLambda.ets"
+                              }
+                            }
+                          },
+                          "loc": {
+                            "start": {
+                              "line": 20,
+                              "column": 17,
+                              "program": "loopWithinLambda.ets"
+                            },
+                            "end": {
+                              "line": 25,
+                              "column": 2,
+                              "program": "loopWithinLambda.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 20,
+                            "column": 7,
+                            "program": "loopWithinLambda.ets"
+                          },
+                          "end": {
+                            "line": 25,
+                            "column": 2,
+                            "program": "loopWithinLambda.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 20,
+                          "column": 7,
+                          "program": "loopWithinLambda.ets"
+                        },
+                        "end": {
+                          "line": 25,
+                          "column": 2,
+                          "program": "loopWithinLambda.ets"
+                        }
+                      }
+                    }
+                  ],
                   "loc": {
                     "start": {
                       "line": 1,
@@ -672,12 +1621,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 21,
-                                      "column": 25,
+                                      "column": 9,
                                       "program": "loopWithinLambda.ets"
                                     },
                                     "end": {
                                       "line": 21,
-                                      "column": 27,
+                                      "column": 23,
                                       "program": "loopWithinLambda.ets"
                                     }
                                   }
@@ -685,12 +1634,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 21,
-                                    "column": 25,
+                                    "column": 9,
                                     "program": "loopWithinLambda.ets"
                                   },
                                   "end": {
                                     "line": 21,
-                                    "column": 29,
+                                    "column": 23,
                                     "program": "loopWithinLambda.ets"
                                   }
                                 }
@@ -698,12 +1647,12 @@
                               "loc": {
                                 "start": {
                                   "line": 21,
-                                  "column": 25,
+                                  "column": 9,
                                   "program": "loopWithinLambda.ets"
                                 },
                                 "end": {
                                   "line": 21,
-                                  "column": 29,
+                                  "column": 23,
                                   "program": "loopWithinLambda.ets"
                                 }
                               }
@@ -805,7 +1754,7 @@
                                       "loc": {
                                         "start": {
                                           "line": 21,
-                                          "column": 39,
+                                          "column": 31,
                                           "program": "loopWithinLambda.ets"
                                         },
                                         "end": {
@@ -964,7 +1913,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 21,
-                                    "column": 71,
+                                    "column": 30,
                                     "program": "loopWithinLambda.ets"
                                   },
                                   "end": {
@@ -1047,12 +1996,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 22,
-                                      "column": 13,
+                                      "column": 9,
                                       "program": "loopWithinLambda.ets"
                                     },
                                     "end": {
                                       "line": 22,
-                                      "column": 15,
+                                      "column": 11,
                                       "program": "loopWithinLambda.ets"
                                     }
                                   }
@@ -1060,12 +2009,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 22,
-                                    "column": 13,
+                                    "column": 9,
                                     "program": "loopWithinLambda.ets"
                                   },
                                   "end": {
                                     "line": 22,
-                                    "column": 17,
+                                    "column": 11,
                                     "program": "loopWithinLambda.ets"
                                   }
                                 }
@@ -1073,12 +2022,12 @@
                               "loc": {
                                 "start": {
                                   "line": 22,
-                                  "column": 13,
+                                  "column": 9,
                                   "program": "loopWithinLambda.ets"
                                 },
                                 "end": {
                                   "line": 22,
-                                  "column": 17,
+                                  "column": 11,
                                   "program": "loopWithinLambda.ets"
                                 }
                               }
@@ -1208,7 +2157,7 @@
                                 "loc": {
                                   "start": {
                                     "line": 22,
-                                    "column": 35,
+                                    "column": 18,
                                     "program": "loopWithinLambda.ets"
                                   },
                                   "end": {
@@ -1457,7 +2406,7 @@
                   "loc": {
                     "start": {
                       "line": 20,
-                      "column": 35,
+                      "column": 17,
                       "program": "loopWithinLambda.ets"
                     },
                     "end": {

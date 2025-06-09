@@ -808,6 +808,70 @@
                         "operator": "=",
                         "left": {
                           "type": "Identifier",
+                          "name": "i",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 7,
+                              "program": "unary_op.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 8,
+                              "program": "unary_op.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "BooleanLiteral",
+                          "value": true,
+                          "loc": {
+                            "start": {
+                              "line": 24,
+                              "column": 11,
+                              "program": "unary_op.ets"
+                            },
+                            "end": {
+                              "line": 24,
+                              "column": 15,
+                              "program": "unary_op.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 24,
+                            "column": 7,
+                            "program": "unary_op.ets"
+                          },
+                          "end": {
+                            "line": 24,
+                            "column": 15,
+                            "program": "unary_op.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 24,
+                          "column": 7,
+                          "program": "unary_op.ets"
+                        },
+                        "end": {
+                          "line": 24,
+                          "column": 15,
+                          "program": "unary_op.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
                           "name": "j",
                           "decorators": [],
                           "loc": {

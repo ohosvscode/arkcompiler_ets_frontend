@@ -18,4 +18,5 @@ namespace MySpace {
 
 let a = 1 as MySpace
 
+/* @@? 19:9 Error TypeError: Namespace 'MySpace' cannot be used as a type. */
 /* @@? 19:14 Error TypeError: Namespace 'MySpace' cannot be used as a type. */

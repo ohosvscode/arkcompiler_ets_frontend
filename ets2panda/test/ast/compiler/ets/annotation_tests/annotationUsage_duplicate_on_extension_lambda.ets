@@ -18,7 +18,8 @@
 class A { name = "Bob" }
 let a = new A();
 
-let show = @Anno()@/* @@ label */Anno(this: A): string => {
+let show = @Anno()@/* @@ label */Anno/*@@ label2 */(this: A): string => {
     return "Hello," + this.name;
 }
 /* @@@ label Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */
+/* @@@ label2 Error TypeError: Duplicate annotations are not allowed. The annotation 'Anno' has already been applied to this element.  */

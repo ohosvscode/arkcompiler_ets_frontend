@@ -554,6 +554,70 @@
                         "operator": "=",
                         "left": {
                           "type": "Identifier",
+                          "name": "dbl",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 14,
+                              "program": "imported_module_1.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 17,
+                              "program": "imported_module_1.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 1.23457,
+                          "loc": {
+                            "start": {
+                              "line": 16,
+                              "column": 28,
+                              "program": "imported_module_1.ets"
+                            },
+                            "end": {
+                              "line": 16,
+                              "column": 38,
+                              "program": "imported_module_1.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 16,
+                            "column": 14,
+                            "program": "imported_module_1.ets"
+                          },
+                          "end": {
+                            "line": 16,
+                            "column": 38,
+                            "program": "imported_module_1.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 16,
+                          "column": 14,
+                          "program": "imported_module_1.ets"
+                        },
+                        "end": {
+                          "line": 16,
+                          "column": 38,
+                          "program": "imported_module_1.ets"
+                        }
+                      }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
                           "name": "b",
                           "decorators": [],
                           "loc": {

@@ -496,6 +496,70 @@
                           "program": "exports.ets"
                         }
                       }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "b",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 14,
+                              "program": "exports.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 15,
+                              "program": "exports.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "NumberLiteral",
+                          "value": 12,
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 18,
+                              "program": "exports.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 20,
+                              "program": "exports.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 14,
+                            "program": "exports.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 20,
+                            "program": "exports.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 14,
+                          "program": "exports.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 20,
+                          "program": "exports.ets"
+                        }
+                      }
                     }
                   ],
                   "loc": {

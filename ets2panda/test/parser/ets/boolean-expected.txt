@@ -245,6 +245,70 @@
                           "program": "boolean.ets"
                         }
                       }
+                    },
+                    {
+                      "type": "ExpressionStatement",
+                      "expression": {
+                        "type": "AssignmentExpression",
+                        "operator": "=",
+                        "left": {
+                          "type": "Identifier",
+                          "name": "f",
+                          "decorators": [],
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 7,
+                              "program": "boolean.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 8,
+                              "program": "boolean.ets"
+                            }
+                          }
+                        },
+                        "right": {
+                          "type": "BooleanLiteral",
+                          "value": false,
+                          "loc": {
+                            "start": {
+                              "line": 17,
+                              "column": 11,
+                              "program": "boolean.ets"
+                            },
+                            "end": {
+                              "line": 17,
+                              "column": 16,
+                              "program": "boolean.ets"
+                            }
+                          }
+                        },
+                        "loc": {
+                          "start": {
+                            "line": 17,
+                            "column": 7,
+                            "program": "boolean.ets"
+                          },
+                          "end": {
+                            "line": 17,
+                            "column": 16,
+                            "program": "boolean.ets"
+                          }
+                        }
+                      },
+                      "loc": {
+                        "start": {
+                          "line": 17,
+                          "column": 7,
+                          "program": "boolean.ets"
+                        },
+                        "end": {
+                          "line": 17,
+                          "column": 16,
+                          "program": "boolean.ets"
+                        }
+                      }
                     }
                   ],
                   "loc": {

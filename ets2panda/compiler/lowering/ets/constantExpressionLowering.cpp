@@ -847,7 +847,8 @@ ir::AstNode *ConstantExpressionLowering::UnfoldConstIdentifier(ir::AstNode *node
 {
     ir::AstNode *resNode = nullptr;
     if (node->IsClassProperty()) {
-        auto prop = node->AsClassElement();
+        auto prop = node->AsClassProperty();
+        ES2PANDA_ASSERT(prop->Value() != nullptr);
         resNode = prop->Value()->Clone(context_->allocator, originNode->Parent());
         resNode->SetRange(originNode->Range());
     }
