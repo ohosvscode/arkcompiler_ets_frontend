@@ -44,11 +44,18 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
         }
     }
 
+<<<<<<< Updated upstream
     auto *value = Value();
     if (value != nullptr) {
         if (auto *transformedNode = cb(value); value != transformedNode) {
             value->SetTransformedNode(transformationName, transformedNode);
             SetValue(transformedNode->AsExpression());
+=======
+    if (value_ != nullptr) {
+        if (auto *transformedNode = cb(value_); transformedNode && value_ != transformedNode) {
+            value_->SetTransformedNode(transformationName, transformedNode);
+            value_ = transformedNode->AsExpression();
+>>>>>>> Stashed changes
         }
     }
 

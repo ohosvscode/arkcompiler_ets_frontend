@@ -362,6 +362,73 @@ ir::SwitchStatement *EnumPostCheckLoweringPhase::GenerateGetOrdinalCallForSwitch
     return node;
 }
 
+ir::AstNode *EnumPostCheckLoweringPhase::TryBoxConstantToEnum(ir::AstNode *const node)
+{
+
+    node->RemoveBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_ENUM);
+
+    // Check if node has a variable
+    if (node->Variable() == nullptr) {
+        return node;
+    }
+
+    // Check if variable has a type
+    if (node->Variable()->TsType() == nullptr) {
+        return node;
+    }
+
+
+    // Check if type is an enum type
+    if (!node->Variable()->TsType()->IsETSEnumType()) {
+        return node;
+    }
+
+    checker::ETSEnumType *enumType = node->Variable()->TsType()->AsETSEnumType();
+
+    // Check if node is an expression and has a type
+    if (!node->IsExpression() || node->AsExpression()->TsType() == nullptr) {
+        return node;
+    }
+
+
+    ir::TSEnumMember *member = enumType->LookupConstant(node->AsExpression()->TsType());
+
+    if (member == nullptr) {
+        return node;
+    }
+
+    // Check if member has a parent and key
+    if (member->Parent() == nullptr || member->Key() == nullptr) {
+        return node;
+    }
+
+    auto *enumIdent = member->Parent()->AsTSEnumDeclaration()->Key()->Clone(checker_->Allocator(), nullptr);
+    auto *memberIdent = member->Key()->AsIdentifier()->Clone(checker_->Allocator(), nullptr);
+
+    // Set parent for enumIdent and memberIdent
+    enumIdent->SetParent(node->Parent());
+    memberIdent->SetParent(node->Parent());
+
+    auto *loweringResult = checker_->AllocNode<ir::MemberExpression>(
+        enumIdent, memberIdent, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+
+    // Set parent and range for loweringResult
+    loweringResult->SetParent(node->Parent());
+    loweringResult->SetRange(node->Range());
+
+    // Set original node and transformed node
+    loweringResult->SetOriginalNode(node);
+    node->SetTransformedNode("enum_boxing", loweringResult);
+
+    // Set variable and type for loweringResult
+    loweringResult->SetVariable(node->Variable());
+    loweringResult->SetTsType(node->Variable()->TsType());
+
+    CheckLoweredNode(varbinder_, checker_, loweringResult);
+
+    return loweringResult;
+}
+
 bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     if (program->Extension() != ScriptExtension::ETS) {
@@ -391,6 +458,9 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
                     !node->AsExpression()->TsType()->IsETSIntEnumType()) {
                     node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
                 }
+            }
+            if (node->HasBoxingUnboxingFlags(ir::BoxingUnboxingFlags::BOX_TO_ENUM)) {
+                return TryBoxConstantToEnum(node);
             }
             if (node->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
                 return GenerateValueOfCall(node);

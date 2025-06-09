@@ -40,6 +40,7 @@ public:
     using InstantiationMap = ArenaUnorderedMap<util::StringView, ETSObjectType *>;
     using PropertyTraverser = std::function<void(const varbinder::LocalVariable *)>;
     using PropertyHolder = std::array<PropertyMap, static_cast<size_t>(PropertyType::COUNT)>;
+    using EnumValueMap = ArenaUnorderedMap<int64_t, varbinder::LocalVariable *>;
 
     explicit ETSObjectType(ThreadSafeArenaAllocator *allocator, util::StringView name, util::StringView internalName,
                            ir::AstNode *declNode, ETSObjectFlags flags)
@@ -271,6 +272,11 @@ public:
         return (flags_ & flag) != 0;
     }
 
+    void AddTypeFlag(TypeFlag flag)
+    {
+        Type::AddTypeFlag(flag);
+    }
+
     ETSFunctionType *GetFunctionalInterfaceInvokeType() const;
 
     ETSObjectFlags BuiltInKind() const
@@ -405,10 +411,42 @@ public:
         return propertiesInstantiated_;
     }
 
+    void SetEnumValueMap(EnumValueMap &&map)
+    {
+        enumValueMap_ = std::move(map);
+    }
+
+    const EnumValueMap &GetEnumValueMap() const
+    {
+        return enumValueMap_;
+    }
+
 protected:
     virtual ETSFunctionType *CreateMethodTypeForProp(const util::StringView &name) const;
 
 private:
+    ArenaAllocator *const allocator_;
+    util::StringView const name_;
+    util::StringView const internalName_;
+    ir::AstNode *const declNode_;
+    ArenaVector<ETSObjectType *> interfaces_;
+    ArenaVector<ETSObjectType *> reExports_;
+    ArenaMap<util::StringView, util::StringView> reExportAlias_;
+    ETSObjectFlags flags_;
+    InstantiationMap instantiationMap_;
+    ArenaVector<Type *> typeArguments_;
+    ETSObjectType *superType_ {};
+    ETSObjectType *enclosingType_ {};
+    ETSObjectType *baseType_ {};
+
+    // for lazy properties instantiation
+    TypeRelation *relation_ = nullptr;
+    const Substitution *effectiveSubstitution_ = nullptr;
+    mutable bool propertiesInstantiated_ = false;
+    mutable ArenaVector<Signature *> constructSignatures_;
+    mutable PropertyHolder properties_;
+    mutable EnumValueMap enumValueMap_;
+
     template <size_t... IS>
     explicit ETSObjectType(ThreadSafeArenaAllocator *allocator, util::StringView name, util::StringView assemblerName,
                            std::tuple<ir::AstNode *, ETSObjectFlags, TypeRelation *> info,
@@ -425,7 +463,8 @@ private:
           typeArguments_(allocator->Adapter()),
           relation_(std::get<TypeRelation *>(info)),
           constructSignatures_(allocator->Adapter()),
-          properties_ {(void(IS), PropertyMap {allocator->Adapter()})...}
+          properties_ {(void(IS), PropertyMap {allocator->Adapter()})...},
+          enumValueMap_(allocator->Adapter())
     {
     }
 
@@ -458,6 +497,7 @@ private:
     bool TryCastUnboxable(TypeRelation *const relation, Type *const target);
 
     ir::TSTypeParameterDeclaration *GetTypeParams() const;
+<<<<<<< Updated upstream
 
     ThreadSafeArenaAllocator *const allocator_;
     util::StringView const name_;
@@ -478,6 +518,8 @@ private:
     mutable bool propertiesInstantiated_ = false;
     mutable ArenaVector<Signature *> constructSignatures_;
     mutable PropertyHolder properties_;
+=======
+>>>>>>> Stashed changes
 };
 }  // namespace ark::es2panda::checker
 
