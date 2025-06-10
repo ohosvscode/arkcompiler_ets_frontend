@@ -215,7 +215,7 @@ varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBi
     auto *scope = NearestScope(node->Parent());
     auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
 
-    ClearTypesVariablesAndScopes(node);
+    node->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
     InitScopesPhaseETS::RunExternalNode(node, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 

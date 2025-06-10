@@ -1022,6 +1022,18 @@ extern "C" void AstNodeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
     return;
 }
 
+extern "C" void AstNodeSubtreeRecheck(es2panda_Context *ctx, es2panda_AstNode *node)
+{
+    auto E2pNode = reinterpret_cast<ir::AstNode *>(node);
+    auto context = reinterpret_cast<Context *>(ctx);
+    auto varbinder = context->parserProgram->VarBinder()->AsETSBinder();
+    auto checker = context->GetChecker()->AsETSChecker();
+    auto phaseManager = context->phaseManager;
+    compiler::Recheck(phaseManager, varbinder, checker, E2pNode);
+    context->state = !context->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_CHECKED : ES2PANDA_STATE_ERROR;
+    return;
+}
+
 #include "generated/es2panda_lib/es2panda_lib_impl.inc"
 
 extern "C" Es2pandaEnum Es2pandaEnumFromString([[maybe_unused]] es2panda_Context *ctx, const char *str)
