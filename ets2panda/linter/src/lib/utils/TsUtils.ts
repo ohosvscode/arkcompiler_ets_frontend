@@ -3805,4 +3805,15 @@ export class TsUtils {
     forEachNodeInSubtree(targetNode, callback, stopCondition);
     return found;
   }
+
+  static findContainingFunction(node: ts.Node): ts.FunctionLikeDeclaration | undefined {
+    let parent = node.parent;
+    while (parent) {
+      if (ts.isFunctionDeclaration(parent) || ts.isFunctionExpression(parent) || ts.isMethodDeclaration(parent)) {
+        return parent;
+      }
+      parent = parent.parent;
+    }
+    return undefined;
+  }
 }

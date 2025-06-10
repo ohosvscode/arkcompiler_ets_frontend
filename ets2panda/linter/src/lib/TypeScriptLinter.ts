@@ -946,7 +946,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
     if (!loopCondition) {
-      this.incrementCounters(arrayAccessInfo.arrayIdent.parent, FaultID.RuntimeArrayCheck);
       return;
     }
     const arraySymbol = this.tsUtils.trueSymbolAtLocation(arrayAccessInfo.arrayIdent);
@@ -956,7 +955,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     const arrayCheckedAgainst = this.checkConditionForArrayAccess(loopCondition, arraySymbol);
     if (!arrayCheckedAgainst) {
-      this.incrementCounters(arrayAccessInfo.arrayIdent.parent, FaultID.RuntimeArrayCheck);
       return;
     }
 
@@ -966,16 +964,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   private checkIfAccessAndCheckVariablesMatch(accessInfo: ArrayAccess, checkedAgainst: CheckedIdentifier): void {
     const { arrayIdent, accessingIdentifier } = accessInfo;
 
-    if (accessingIdentifier === NUMBER_LITERAL) {
-      if (checkedAgainst === NUMBER_LITERAL) {
-        return;
-      }
-      this.incrementCounters(arrayIdent.parent, FaultID.RuntimeArrayCheck);
-      return;
-    }
-
-    if (checkedAgainst === NUMBER_LITERAL) {
-      this.incrementCounters(arrayIdent.parent, FaultID.RuntimeArrayCheck);
+    if (accessingIdentifier === NUMBER_LITERAL || checkedAgainst === NUMBER_LITERAL) {
       return;
     }
 
@@ -987,7 +976,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     const accessingIdentSym = this.tsUtils.trueSymbolAtLocation(accessingIdentifier);
 
     if (checkedAgainstSym !== accessingIdentSym) {
-      this.incrementCounters(arrayIdent.parent, FaultID.RuntimeArrayCheck);
       return;
     }
 
@@ -1074,8 +1062,19 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!arraySym) {
       return;
     }
+
+    const indexExpr = accessExpr.argumentExpression;
+    const indexVarName = ts.isIdentifier(indexExpr) ? indexExpr.text : null;
     const sourceFile = arrayIdent.getSourceFile();
     let boundChecked = true;
+    let hasSafeLengthCheck = false;
+    if (indexVarName) {
+      hasSafeLengthCheck = TypeScriptLinter.checkForSafeLengthCheck(accessExpr, arrayIdent, indexVarName);
+    }
+
+    if (hasSafeLengthCheck) {
+      return;
+    }
 
     for (const statement of sourceFile.statements) {
       const checkResult = this.checkStatementForArrayAccess(statement, arrayAccessInfo, arraySym);
@@ -1097,6 +1096,119 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!boundChecked) {
       this.incrementCounters(arrayIdent.parent, FaultID.RuntimeArrayCheck);
     }
+  }
+
+  static checkForSafeLengthCheck(
+    accessExpr: ts.ElementAccessExpression,
+    arrayIdent: ts.Identifier,
+    indexVarName: string
+  ): boolean {
+    const containingFunction = TsUtils.findContainingFunction(accessExpr);
+    if (!containingFunction) {
+      return false;
+    }
+
+    const statements =
+      containingFunction.body && ts.isBlock(containingFunction.body) ? containingFunction.body.statements : [];
+    const accessPos = accessExpr.getStart();
+    let hasLengthCheck = false;
+    let indexModifiedAfterCheck = false;
+
+    for (const statement of statements) {
+      if (statement.getStart() >= accessPos) {
+        continue;
+      }
+
+      if (TypeScriptLinter.checkForIndexModification(statement, indexVarName)) {
+        if (hasLengthCheck) {
+          indexModifiedAfterCheck = true;
+        }
+        continue;
+      }
+
+      if (ts.isIfStatement(statement)) {
+        if (TypeScriptLinter.containsLengthCheck(statement.expression, arrayIdent.text, indexVarName)) {
+          hasLengthCheck = true;
+        }
+      }
+
+      if (ts.isReturnStatement(statement) && statement.expression) {
+        if (TypeScriptLinter.containsLengthCheck(statement.expression, arrayIdent.text, indexVarName)) {
+          hasLengthCheck = true;
+        }
+      }
+    }
+
+    return hasLengthCheck && !indexModifiedAfterCheck;
+  }
+
+  static isArrayLengthPropertyAccess(node: ts.Node, arrayName: string): boolean {
+    return (
+      ts.isPropertyAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === arrayName &&
+      node.name.text === 'length'
+    );
+  }
+
+  static containsLengthCheck(expr: ts.Expression, arrayName: string, indexVarName: string): boolean {
+    let found = false;
+
+    const visit = (node: ts.Node): void => {
+      if (found) {
+        return;
+      }
+
+      if (ts.isBinaryExpression(node)) {
+        const leftHasLength = TypeScriptLinter.isArrayLengthPropertyAccess(node.left, arrayName);
+        const rightHasIndex = ts.isIdentifier(node.right) && node.right.text === indexVarName;
+
+        const rightHasLength = TypeScriptLinter.isArrayLengthPropertyAccess(node.right, arrayName);
+        const leftHasIndex = ts.isIdentifier(node.left) && node.left.text === indexVarName;
+
+        if (leftHasLength && rightHasIndex || rightHasLength && leftHasIndex) {
+          found = true;
+        }
+      }
+
+      ts.forEachChild(node, visit);
+    };
+
+    visit(expr);
+    return found;
+  }
+
+  static checkForIndexModification(statement: ts.Statement, indexVarName: string): boolean {
+    let isModified = false;
+
+    const visit = (node: ts.Node): void => {
+      if (isModified) {
+        return;
+      }
+
+      if (
+        ts.isBinaryExpression(node) &&
+        node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        ts.isIdentifier(node.left) &&
+        node.left.text === indexVarName
+      ) {
+        isModified = true;
+      }
+
+      if (
+        (ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) &&
+        (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken) &&
+        ts.isIdentifier(node.operand) &&
+        node.operand.text === indexVarName
+      ) {
+        isModified = true;
+      }
+
+      ts.forEachChild(node, visit);
+    };
+
+    visit(statement);
+    return isModified;
   }
 
   private checkStatementForArrayAccess(
