@@ -30,12 +30,14 @@ export class KitImportTransformer {
     private extraImports: ArkTS["ETSImportDeclaration"][] = [];
     private sdkAliasConfig: Map<string, Map<string, AliasConfig>>;
     private buildSdkPath: string;
+    private program: object;
     private logger: Logger;
 
-    constructor(arkts: ArkTS, buildSdkPath: string, aliasMap: Map<string, Map<string, AliasConfig>>) {
+    constructor(arkts: ArkTS, program: object, buildSdkPath: string, aliasMap: Map<string, Map<string, AliasConfig>>) {
         this.arkts = arkts;
         this.buildSdkPath = buildSdkPath;
         this.sdkAliasConfig = aliasMap;
+        this.program = program;
         this.logger = Logger.getInstance();
     }
 
@@ -50,7 +52,7 @@ export class KitImportTransformer {
             return astNode;
         }
         for (const stmt of astNode.statements) {
-            if (this.arkts.isETSImportDeclaration(stmt) && dynamicAliasNames.has(stmt.source?.str)) { 
+            if (this.arkts.isETSImportDeclaration(stmt) && dynamicAliasNames.has(stmt.source?.str)) {
                 this.splitKitImport(stmt);
                 continue;
             }
@@ -74,7 +76,15 @@ export class KitImportTransformer {
     }
     
     private loadKitSymbolsJson(kitName: string): any | null {
-        const configPath = path.resolve(this.buildSdkPath, KIT_CONFIGS_PATH_FROM_SDK, `${kitName}.json`);
+        let jsonFileName: string = this.getOriginalNameByAlias(kitName);
+        if (jsonFileName === '') {
+            this.logger.printError(LogDataFactory.newInstance(
+                ErrorCode.BUILDSYSTEM_PLUGIN_ALIAL_CONFIG_PARSING_FAIL,
+                `json file: '${jsonFileName}' not found in kit config contents`
+            ));
+            return null;
+        }
+        const configPath = path.resolve(this.buildSdkPath, KIT_CONFIGS_PATH_FROM_SDK, `${jsonFileName}.json`);
     
         if (!fs.existsSync(configPath)) {
             this.logger.printError(LogDataFactory.newInstance(
@@ -131,18 +141,17 @@ export class KitImportTransformer {
             const specifiers = names.map(name =>
                 this.arkts.factory.createImportSpecifier(
                     this.arkts.factory.createIdentifier(name),
-                    undefined
+                    this.arkts.factory.createIdentifier(name)
                 )
             );
     
-            const importDecl = this.arkts.factory.createETSImportDeclaration(
+            const importDecl = this.arkts.factory.createImportDeclaration(
                 this.arkts.factory.createStringLiteral(source),
                 specifiers,
                 this.arkts.Es2pandaImportKinds.IMPORT_KINDS_VALUE,
-                this.arkts.Program!,
+                this.program,
                 this.arkts.Es2pandaImportFlags.IMPORT_FLAGS_NONE
             );
-    
             this.extraImports.push(importDecl);
         }
     }
@@ -156,12 +165,23 @@ export class KitImportTransformer {
     
         for (const innerMap of this.sdkAliasConfig.values()) {
             for (const [aliasName, aliasConfig] of innerMap.entries()) {
+                if (!aliasConfig.originalAPIName.startsWith('@kit')) {
+                    continue;
+                }
                 if (!aliasConfig.isStatic) {
                     dynamicAliasNames.add(aliasName);
                 }
             }
         }
-    
         return dynamicAliasNames;
+    }
+
+    private getOriginalNameByAlias(aliasName: string): string {
+        for (const innerMap of this.sdkAliasConfig.values()) {
+            if (innerMap.has(aliasName)) {
+                return innerMap.get(aliasName)!.originalAPIName;
+            }
+        }
+        return '';
     }
 }

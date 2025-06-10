@@ -37,7 +37,7 @@ export const arktsMock: Partial<ArkTS> = {
       createImportSpecifier: jest.fn((id) => ({ imported: id })),
       createIdentifier: jest.fn((name) => ({ name })),
       createLiteral: jest.fn((str) => ({ str })),
-      createETSImportDeclaration: jest.fn((source, specifiers) => ({
+      createImportDeclaration: jest.fn((source, specifiers) => ({
         kind: 'ImportDeclaration',
         source,
         specifiers,
@@ -57,23 +57,23 @@ export const arktsMock: Partial<ArkTS> = {
     }
   };
 
-  const mockAliasConfig: Map<string, Map<string, AliasConfig>> = new Map([
-    ['har', new Map<string, AliasConfig>([
-      ['@kit.abilityKit', { isStatic: false, originalAPIName: '@ohos.test' }],
-    ])],
-  ]);
+const mockAliasConfig: Map<string, Map<string, AliasConfig>> = new Map([
+  ['har', new Map<string, AliasConfig>([
+    ['dynamic@kit.abilityKit', { isStatic: false, originalAPIName: '@kit.abilityKit' }],
+  ])],
+]);
   
-  
+const mockProgram = {};
 
 describe('KitImportTransformer', () => {
 
   it('should transform kit import to default@ohos.* imports', () => {
-    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', mockAliasConfig);
+    const transformer = new KitImportTransformer(arktsMock as ArkTS, mockProgram,'./test', mockAliasConfig);
 
     const astInput = {
       statements: [
         {
-          source: { str: '@kit.abilityKit' },
+          source: { str: 'dynamic@kit.abilityKit' },
           specifiers: [
             { imported: { name: 'foo' } },
             { imported: { name: 'bar' } }
@@ -98,7 +98,7 @@ describe('KitImportTransformer', () => {
   });
 
   it('should not transform non-kit imports', () => {
-    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', mockAliasConfig);
+    const transformer = new KitImportTransformer(arktsMock as ArkTS, mockProgram, './test', mockAliasConfig);
 
     const astInput = {
       statements: [
@@ -114,7 +114,7 @@ describe('KitImportTransformer', () => {
   });
 
   it('should skip unknown kit imports', () => {
-    const transformer = new KitImportTransformer(arktsMock as ArkTS, './test', mockAliasConfig);
+    const transformer = new KitImportTransformer(arktsMock as ArkTS, mockProgram, './test', mockAliasConfig);
 
     const astInput = {
       statements: [

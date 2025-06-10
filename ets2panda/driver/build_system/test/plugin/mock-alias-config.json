@@ -1,6 +1,7 @@
 {
-    "@kit.abilityKit": {
-      "isStatic": false
+    "dynamic@kit.abilityKit": {
+      "isStatic": false,
+      "originalAPIName": "@kit.abilityKit"
     }
   }
   

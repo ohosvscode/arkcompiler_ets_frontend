@@ -249,7 +249,7 @@ export abstract class BaseMode {
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
       this.logger.printInfo('es2panda proceedToState parsed');
       let ast = arkts.EtsScript.fromContext();
-      let transformAst = new KitImportTransformer(arkts, this.buildConfig.buildSdkPath, this.buildConfig.aliasConfig).transform(ast);
+      let transformAst = new KitImportTransformer(arkts, arktsGlobal.compilerContext.program, this.buildConfig.buildSdkPath, this.buildConfig.aliasConfig).transform(ast);
       PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');

@@ -78,7 +78,7 @@ process.on('message', (message: {
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
       let ast = arkts.EtsScript.fromContext();
-      let transformAst = new KitImportTransformer(arkts, buildConfig.buildSdkPath, buildConfig.aliasConfig).transform(ast);
+      let transformAst = new KitImportTransformer(arkts, arktsGlobal.compilerContext.program, buildConfig.buildSdkPath, buildConfig.aliasConfig).transform(ast);
       PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 

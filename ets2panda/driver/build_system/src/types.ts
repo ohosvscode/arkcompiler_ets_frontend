@@ -119,7 +119,7 @@ export interface ArkTS {
   isETSImportDeclaration: Function;
   factory: {
     createEtsScript: Function;
-    createETSImportDeclaration: Function;
+    createImportDeclaration: Function;
     createImportSpecifier: Function;
     createLiteral: Function;
     createIdentifier: Function;
@@ -128,7 +128,6 @@ export interface ArkTS {
   };
   Es2pandaImportKinds: typeof Es2pandaImportKinds;
   Es2pandaImportFlags: typeof Es2pandaImportFlags;
-  Program: object;
 }
 
 export enum Es2pandaContextState {
