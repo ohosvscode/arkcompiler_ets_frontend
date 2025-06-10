@@ -77,4 +77,9 @@ checker::VerifiedType OpaqueTypeNode::Check([[maybe_unused]] checker::ETSChecker
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+void OpaqueTypeNode::CleanCheckInformation()
+{
+    return;
+}
 }  // namespace ark::es2panda::ir

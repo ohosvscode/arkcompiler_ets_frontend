@@ -345,8 +345,13 @@ void MethodDefinition::Dump(ir::SrcDumper *dumper) const
     }
     DumpPrefix(dumper);
 
+    if (IsConstructor()) {
+        dumper->Add(std::string(compiler::Signatures::CONSTRUCTOR_NAME) + " ");
+    }
+
     auto key = Key();
-    if (key != nullptr) {
+    if (key != nullptr &&
+        !(Key()->IsIdentifier() && Key()->AsIdentifier()->Name().Is(compiler::Signatures::CONSTRUCTOR_NAME))) {
         key->Dump(dumper);
     }
 

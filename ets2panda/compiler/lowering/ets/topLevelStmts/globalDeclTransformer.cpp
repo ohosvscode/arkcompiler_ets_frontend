@@ -36,6 +36,11 @@ GlobalDeclTransformer::ResultT GlobalDeclTransformer::TransformStatements(const 
     return std::move(result_);
 }
 
+void GlobalDeclTransformer::VisitOverloadDeclaration(ir::OverloadDeclaration *overloadDeclaration)
+{
+    result_.classProperties.emplace_back(overloadDeclaration);
+}
+
 void GlobalDeclTransformer::VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl)
 {
     auto *funcExpr = util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator_, funcDecl->Function());
