@@ -534,6 +534,48 @@ void ETSParser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::Modifie
     declarations->push_back(field);
 }
 
+ir::OverloadDefinition *ETSParser::ParseClassOverloadDefinition(ir::ModifierFlags modifiers)
+{
+    ir::Identifier *overloadName = nullptr;
+    //TODO NOTICE:overload constructor name is "constructorOverloadDefinition"
+    if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CONSTRUCTOR) {
+        overloadName = AllocNode<ir::Identifier>(compiler::Signatures::CONSTRUCTOR_OVERLOAD_DEFINITION_NAME, Allocator());
+        modifiers |= ir::ModifierFlags::CONSTRUCTOR;
+        Lexer()->NextToken();
+    } else {
+        overloadName = ExpectIdentifier(false, true, TypeAnnotationParsingOptions::NO_OPTS);
+    }
+
+    auto *overloadDef = AllocNode<ir::OverloadDefinition>(overloadName->Clone(Allocator(), nullptr)->AsExpression(),
+                                                          modifiers, Allocator());
+
+    auto startLoc = Lexer()->GetToken().Start();
+    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
+        // TODO add error message
+        LogError(diagnostic::TYPE_ALIAS_INVALID_NAME);
+    }
+    ArenaVector<ir::Identifier *> overloads(Allocator()->Adapter());
+    lexer::SourcePosition endLoc;
+    auto parseElement = [this, &overloads, overloadDef]() {
+        if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+            LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
+        }
+
+        auto *identifier = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+        identifier->SetParent(overloadDef);
+        identifier->SetRange(Lexer()->GetToken().Loc());
+        Lexer()->NextToken();
+
+        overloads.push_back(identifier);
+        return true;
+    };
+
+    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::NONE, parseElement, &endLoc, true);
+    overloadDef->SetOverloadIdentifiers(std::move(overloads));
+    overloadDef->SetRange({startLoc, endLoc});
+    return overloadDef;
+}
+
 ir::MethodDefinition *ETSParser::ParseClassMethodDefinition(ir::Identifier *methodName, ir::ModifierFlags modifiers,
                                                             bool isDefault)
 {
@@ -1074,6 +1116,39 @@ static lexer::SourcePosition GetEndLoc(ir::BlockStatement *body, ir::ScriptFunct
     return lexer->GetToken().End();
 }
 
+ir::OverloadDefinition *ETSParser::ParseInterfaceOverload(ir::ModifierFlags modifiers)
+{
+    auto *overloadName = ExpectIdentifier(false, true, TypeAnnotationParsingOptions::NO_OPTS);
+    auto *overloadDef = AllocNode<ir::OverloadDefinition>(overloadName->Clone(Allocator(), nullptr)->AsExpression(),
+                                                          modifiers, Allocator());
+
+    auto startLoc = Lexer()->GetToken().Start();
+    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_LEFT_BRACE)) {
+        // TODO add error message
+        LogError(diagnostic::TYPE_ALIAS_INVALID_NAME);
+    }
+    ArenaVector<ir::Identifier *> overloads(Allocator()->Adapter());
+    lexer::SourcePosition endLoc;
+    auto parseElement = [this, &overloads, overloadDef]() {
+        if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+            LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
+        }
+
+        auto *identifier = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+        identifier->SetParent(overloadDef);
+        identifier->SetRange(Lexer()->GetToken().Loc());
+        Lexer()->NextToken();
+
+        overloads.push_back(identifier);
+        return true;
+    };
+
+    ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::NONE, parseElement, &endLoc, true);
+    overloadDef->SetOverloadIdentifiers(std::move(overloads));
+    overloadDef->SetRange({startLoc, endLoc});
+    return overloadDef;
+}
+
 ir::MethodDefinition *ETSParser::ParseInterfaceMethod(ir::ModifierFlags flags, ir::MethodDefinitionKind methodKind)
 {
     ir::Identifier *name = nullptr;
@@ -1197,6 +1272,12 @@ ir::AstNode *ETSParser::ParseTypeLiteralOrInterfaceMember()
     auto startLoc = Lexer()->GetToken().Start();
     auto readonlyTok = Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_READONLY);
     bool isReadonly = readonlyTok.has_value();
+
+    if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_OVERLOAD)) {
+        auto *overloadDefinition = ParseInterfaceOverload(modifiers);
+        overloadDefinition->SetStart(startLoc);
+        return overloadDefinition;
+    }
 
     if (nextCp == lexer::LEX_CHAR_LEFT_PAREN || nextCp == lexer::LEX_CHAR_LESS_THAN) {
         if (isReadonly) {
@@ -1361,7 +1442,8 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> ETSParser::ParseMemberModifi
         }
         Lexer()->NextToken();
 
-        if (Lexer()->GetToken().Type() != lexer::TokenType::KEYW_FUNCTION) {
+        if (Lexer()->GetToken().Type() != lexer::TokenType::KEYW_FUNCTION &&
+            Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_OVERLOAD) {
             // async_function_bas.ets
             if (isAsync) {
                 LogError(diagnostic::ASYNC_FLAG_ONLY_FOR_TOP_FUN);

@@ -128,6 +128,16 @@ public:
 
     void SetDefaultAccessModifier(bool isDefault);
 
+    [[nodiscard]] bool IsTsOverload() const noexcept
+    {
+        return !overloads_.empty();
+    }
+
+    [[nodiscard]] bool IsTsOverloadSignatrue() const noexcept
+    {
+        return (Function()->Flags() & ir::ScriptFunctionFlags::OVERLOAD) != 0 && baseOverloadMethod_ != nullptr;
+    }
+
     [[nodiscard]] const OverloadsT &Overloads() const noexcept
     {
         return GetHistoryNodeAs<MethodDefinition>()->overloads_;

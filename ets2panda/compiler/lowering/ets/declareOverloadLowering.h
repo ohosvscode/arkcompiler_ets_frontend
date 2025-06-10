@@ -20,7 +20,8 @@
 
 namespace ark::es2panda::compiler {
 
-class DeclareOverloadLowering : public PhaseForDeclarations {
+// Currently, this phase limit to work on main program to help debug
+class DeclareOverloadLowering : public PhaseForBodies {
 public:
     std::string_view Name() const override
     {

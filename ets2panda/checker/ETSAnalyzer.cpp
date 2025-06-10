@@ -233,8 +233,9 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
     }
 
     // NOTE: aszilagyi. make it correctly check for open function not have body
-    if (!scriptFunc->HasBody() && !(node->IsAbstract() || node->IsNative() || node->IsDeclare() ||
-                                    checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
+    if (!scriptFunc->HasBody() &&
+        !(node->IsAbstract() || node->IsNative() || node->IsDeclare() || node->IsTsOverloadSignatrue() ||
+          checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::FUNCTION_WITHOUT_BODY, {}, scriptFunc->Start());
         return returnErrorType();
     }
@@ -281,7 +282,8 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
         return;
     }
 
-    if ((node->IsAbstract() || (!node->Function()->HasBody() && !node->IsNative() && !node->IsDeclare())) &&
+    if ((node->IsAbstract() ||
+         (!node->Function()->HasBody() && !node->IsNative() && !node->IsDeclare() && !node->IsTsOverloadSignatrue())) &&
         !(checker->HasStatus(checker::CheckerStatus::IN_ABSTRACT) ||
           checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::ABSTRACT_IN_CONCRETE, {}, node->Start());
@@ -301,6 +303,70 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
         checker->LogError(diagnostic::STATIC_METHOD_INVALID_MODIFIER, {}, node->Start());
         node->SetTsType(checker->GlobalTypeError());
     }
+}
+
+static void CheckDuplicationInOverloadDeclaration(ETSChecker *const checker, ir::OverloadDefinition *const node)
+{
+    auto set = ArenaSet<util::StringView>(checker->ProgramAllocator()->Adapter());
+    for (ir::Identifier *const id : node->OverloadIdentifiers()) {
+        if (set.find(id->Name()) != set.end()) {
+            checker->LogError(diagnostic::METHOD_ONLY_ONCE_IN_OVERLOAD, {id->Name()}, id->Start());
+        } else {
+            set.insert(id->Name());
+        }
+    }
+}
+
+static bool CheckAccessModifierForOverloadDeclaration(const ir::ModifierFlags &overLoadAliasFlags, const ir::ModifierFlags &identFlags)
+{
+    static ir::ModifierFlags checkedModifiers = ir::ModifierFlags::PROTECTED | ir::ModifierFlags::PRIVATE | ir::ModifierFlags::PUBLIC | ir::ModifierFlags::STATIC;
+    return (overLoadAliasFlags ^ identFlags) & checkedModifiers;
+}
+
+
+
+// TODO check OverloadDefinition
+checker::Type *ETSAnalyzer::Check(ir::OverloadDefinition *node) const
+{
+    ETSChecker *checker = GetETSChecker();
+    ES2PANDA_ASSERT(node != nullptr);
+    ES2PANDA_ASSERT(node->Key());
+
+    auto *funcType = checker->CreateETSMethodType(node->Key()->AsIdentifier()->Name(), {{}, checker->ProgramAllocator()->Adapter()});
+
+    if (!node->Key()->IsIdentifier()) {
+        checker->LogError(diagnostic::OVERLOAD_NAME_MUST_BE_IDENTIFIER, {}, node->Key()->Start());
+        return checker->GlobalTypeError();
+    }
+
+    CheckDuplicationInOverloadDeclaration(checker, node);
+
+    for (auto *ident : node->OverloadIdentifiers()) {
+        Type* identType = checker->ResolveIdentifier(ident);
+        identType->AddTypeFlag(TypeFlag::ETS_METHOD);
+        ident->SetTsType(identType);
+
+        auto *identDeclNode = ident->Variable()->Declaration()->Node();
+        if(!identDeclNode->IsMethodDefinition()) {
+            checker->LogError(diagnostic::OVERLOAD_QUALIFIED_NAME_MUST_FUNCTION, {}, ident->Start());
+            continue;
+        }
+
+        Type *type = identDeclNode->AsMethodDefinition()->TsType();
+        ES2PANDA_ASSERT(type->IsETSFunctionType());
+        for (auto s: type->AsETSFunctionType()->CallSignatures()) {
+            funcType->AddCallSignature(s);
+        }
+
+        if (CheckAccessModifierForOverloadDeclaration(node->Modifiers(), identDeclNode->Modifiers())) {
+            checker->LogError(diagnostic::OVERLOAD_SAME_ACCESS_MODIFIERS, {}, ident->Start());
+        }
+
+    }
+
+    node->SetTsType(funcType);
+
+    return funcType;
 }
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::Property *expr) const
@@ -1407,6 +1473,7 @@ Type *ETSAnalyzer::GetReturnType(ir::CallExpression *expr, Type *calleeType) con
         return checker->GlobalTypeError();
     }
 
+    // TODO 对TS，设置signature和tstype,还需要过滤implement signature，calleeType设置了overload flag, 对java，暂时不变，后续lowering
     Signature *const signature = ResolveSignature(checker, expr, calleeType);
     if (signature == nullptr) {
         return checker->GlobalTypeError();
@@ -1541,6 +1608,11 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
         return expr->TsType();
     }
     ES2PANDA_ASSERT(!expr->IsOptional());
+
+    if (expr->Callee()->IsMemberExpression() && expr->Callee()->AsMemberExpression()->Property()->IsIdentifier() &&
+        expr->Callee()->AsMemberExpression()->Property()->AsIdentifier()->Name() == "foo111") {
+        std::cout<<123<<std::endl;
+    }
 
     auto *oldCallee = expr->Callee();
     checker::Type *calleeType = checker->GetApparentType(expr->Callee()->Check(checker));

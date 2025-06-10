@@ -20,124 +20,182 @@
 #include "util/options.h"
 
 namespace ark::es2panda::compiler {
-
-void GenerateOverloadHelperParams(public_lib::Context *ctx, uint32_t minArg, size_t maxArg, bool hasRestVar,
-                                  ArenaVector<ir::Expression *> &params)
+static bool CheckFunctionSignature(ir::ScriptFunction *func)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *allocator = ctx->allocator;
-
-    if (!hasRestVar) {
-        for (size_t idx = 0; idx < maxArg; ++idx) {
-            auto *id = Gensym(allocator);
-            auto *typeAnnotation = ctx->AllocNode<ir::OpaqueTypeNode>(checker->GlobalETSAnyType(), allocator);
-            id->SetTsTypeAnnotation(typeAnnotation);
-            typeAnnotation->SetParent(id);
-            auto *param = ctx->AllocNode<ir::ETSParameterExpression>(id, false, allocator);
-            param->SetOptional(idx >= minArg);
-            params.push_back(param);
-        }
-        return;
+    auto *returnTypeAnnotation = func->ReturnTypeAnnotation();
+    if (returnTypeAnnotation == nullptr) {
+        return false;
+    }
+    if (returnTypeAnnotation->ToString() != "any") {
+        // If the function has a void return type, we do not need to build a signature implementation.
+        return false;
     }
 
-    auto *restIdent = Gensym(allocator);
-    auto *spread = ctx->AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, allocator, restIdent);
-    auto *arr = checker->CreateETSArrayType(checker->GlobalETSAnyType(), false);
-    auto *typeAnnotation = ctx->AllocNode<ir::OpaqueTypeNode>(arr, allocator);
+    auto &params = func->Params();
+    if (params.size() != 1 || !params.front()->IsSpreadElement()) {
+        // If the function has no type parameters, we do not need to build a signature implementation.
+        return false;
+    }
+    auto *param = params.front()->AsSpreadElement();
+    if (param->TypeAnnotation() == nullptr || !(param->TypeAnnotation()->ToString() != "Any[]")) {
+        // If the function has no type parameters, we do not need to build a signature implementation.
+        return false;
+    }
 
-    spread->SetTsTypeAnnotation(typeAnnotation);
-    spread->SetTsType(arr);
-    restIdent->SetTsType(arr);
-    auto *param = ctx->AllocNode<ir::ETSParameterExpression>(spread, nullptr, allocator);
-
-    restIdent->SetParent(spread);
-    typeAnnotation->SetParent(spread);
-    spread->SetParent(param);
-    params.push_back(param);
+    return true;
 }
 
-void BuildOverloadHelperFunction(public_lib::Context *ctx, ir::MethodDefinition *method)
+static ir::TSTypeParameterDeclaration *CreateParameterDeclaraion(ir::MethodDefinition *method, public_lib::Context *ctx)
 {
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *allocator = ctx->allocator;
-    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto const allocator = ctx->allocator;
+    if (method->Function()->TypeParams() == nullptr || method->Function()->TypeParams()->Params().empty()) {
+        return nullptr;
+    }
 
-    auto const &[minArg, maxArg, needHelperOverload, isDeclare, hasRestVar, returnVoid] = method->GetOverloadInfo();
-    ES2PANDA_ASSERT(needHelperOverload);
+    ArenaVector<ir::TSTypeParameter *> typeParams(allocator->Adapter());
 
-    auto params = ArenaVector<ir::Expression *>(allocator->Adapter());
-    GenerateOverloadHelperParams(ctx, minArg, maxArg, hasRestVar, params);
-
-    auto *returnType = returnVoid ? checker->GlobalVoidType() : checker->GlobalETSAnyType();
-    auto *returnAnno = ctx->AllocNode<ir::OpaqueTypeNode>(returnType, allocator);
-
-    ir::ScriptFunctionFlags functionFlag = method->Function()->Flags();
-    auto *func = ctx->AllocNode<ir::ScriptFunction>(
-        allocator,
-        ir::ScriptFunction::ScriptFunctionData {nullptr, ir::FunctionSignature(nullptr, std::move(params), returnAnno),
-                                                functionFlag, method->Function()->Modifiers()});
-    auto *methodId = ctx->AllocNode<ir::Identifier>(method->Id()->Name(), allocator);
-    func->SetIdent(methodId);
-    auto *funcExpr = ctx->AllocNode<ir::FunctionExpression>(func);
-    auto *methodIdClone = methodId->Clone(allocator, nullptr);
-    auto *helperOverload = ctx->AllocNode<ir::MethodDefinition>(method->Kind(), methodIdClone, funcExpr,
-                                                                method->Modifiers(), allocator, false);
-
-    method->AddOverload(helperOverload);
-    helperOverload->Function()->ClearFlag((ir::ScriptFunctionFlags::OVERLOAD));
-    helperOverload->SetParent(method);
-
-    checker::SavedCheckerContext scc(checker, checker->Context().Status(), method->Function()->Signature()->Owner());
-    Rebind(ctx->phaseManager, varBinder, helperOverload);
-    helperOverload->Function()->AddFlag((ir::ScriptFunctionFlags::OVERLOAD));
-    auto funcScope = helperOverload->Function()->Scope();
-    funcScope->BindName(method->Function()->Scope()->Name());
-
-    helperOverload->Function()->Id()->SetVariable(helperOverload->Id()->Variable());
-    checker->BuildFunctionSignature(helperOverload->Function(), method->IsConstructor());
-
-    auto *const overloadType = checker->BuildMethodType(helperOverload->Function());
-    helperOverload->SetTsType(overloadType);
-
-    ES2PANDA_ASSERT(method->TsType()->IsETSFunctionType());
-    method->TsType()->AsETSFunctionType()->SetHelperSignature(helperOverload->Function()->Signature());
+    auto parentParams = method->Function()->TypeParams()->Params();
+    std::for_each(parentParams.begin(), parentParams.end(), [&typeParams, allocator](ir::TSTypeParameter *par) {
+        ir::Identifier *ident = par->Name()->Clone(allocator, nullptr)->AsIdentifier();
+        auto *constraint =
+            par->Constraint() != nullptr ? par->Constraint()->Clone(allocator, nullptr)->AsTypeNode() : nullptr;
+        auto *defaultType =
+            par->DefaultType() != nullptr ? par->DefaultType()->Clone(allocator, nullptr)->AsTypeNode() : nullptr;
+        auto *typeParam = util::NodeAllocator::ForceSetParent<ir::TSTypeParameter>(allocator, ident, constraint,
+                                                                                   defaultType, allocator);
+        typeParams.push_back(typeParam);
+    });
+    return util::NodeAllocator::ForceSetParent<ir::TSTypeParameterDeclaration>(allocator, std::move(typeParams),
+                                                                               typeParams.size());
 }
 
-void UpdateCallSignature(public_lib::Context *ctx, ir::CallExpression *expr)
+static ir::FunctionSignature CreateFunctionSignature(ir::MethodDefinition *method,
+                                                     ArenaVector<ir::Expression *> funcParam, public_lib::Context *ctx)
 {
-    ES2PANDA_ASSERT(expr->Signature()->HasSignatureFlag(checker::SignatureFlags::DUPLICATE_ASM));
+    auto const allocator = ctx->allocator;
 
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    expr->SetTsType(nullptr);
-    expr->Check(checker);
+    ir::TSTypeParameterDeclaration *typeParamDecl = CreateParameterDeclaraion(method, ctx);
+    auto *returnTypeAnnotation =
+        method->Function()->ReturnTypeAnnotation() != nullptr
+            ? method->Function()->ReturnTypeAnnotation()->Clone(allocator, nullptr)->AsTypeNode()
+            : nullptr;
+
+    return ir::FunctionSignature(typeParamDecl, std::move(funcParam), returnTypeAnnotation);
+}
+
+static ir::FunctionExpression *CreateAnyFunctionExpression(ir::MethodDefinition *method, public_lib::Context *ctx)
+{
+    lexer::SourcePosition startLoc(method->Start());
+    lexer::SourcePosition endLoc = startLoc;
+    ArenaVector<ir::Expression *> args(ctx->allocator->Adapter());
+    // tofix: The function signature for overloads is always `xxx(...p: any[]) => any`
+    auto *const anySpread = util::NodeAllocator::ForceSetParent<ir::SpreadElement>(
+        ctx->allocator, ir::AstNodeType::REST_ELEMENT, ctx->allocator,
+        ctx->AllocNode<ir::Identifier>("p", ctx->allocator));
+    auto *const param = util::NodeAllocator::ForceSetParent<ir::ETSParameterExpression>(
+        ctx->allocator, anySpread, ctx->Allocator(), ctx->Allocator());
+    anySpread->SetParent(param);
+    auto *const anyType = ctx->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, ctx->allocator);
+    auto *const anyArrayType = ctx->AllocNode<ir::TSArrayType>(anyType, ctx->allocator);
+    anyType->SetParent(anyArrayType);
+    anyArrayType->SetParent(anySpread);
+    param->SetTypeAnnotation(anyArrayType);
+    args.push_back(param);
+    ir::FunctionSignature signature = CreateFunctionSignature(method, std::move(args), ctx);
+
+    auto const allocator = ctx->allocator;
+    ir::Identifier *id = nullptr;
+
+    auto *funcNode = util::NodeAllocator::ForceSetParent<ir::ScriptFunction>(
+        allocator, allocator,
+        ir::ScriptFunction::ScriptFunctionData {
+            nullptr, std::move(signature), method->Function()->Flags(), {}, method->Function()->Language()});
+    funcNode->AddModifier(method->Function()->Modifiers());
+    funcNode->SetRange({startLoc, endLoc});
+    auto *const returnAnyType = ctx->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::INT, ctx->allocator);
+    funcNode->SetReturnTypeAnnotation(returnAnyType);
+    returnAnyType->SetParent(funcNode);
+
+    id = method->Id()->Clone(allocator, nullptr)->AsIdentifier();
+    funcNode->SetIdent(id);
+    return util::NodeAllocator::ForceSetParent<ir::FunctionExpression>(allocator, funcNode);
+}
+
+static void UpdateMethodParent(public_lib::Context *ctx, ir::MethodDefinition *method, ir::MethodDefinition *overloadMethod)
+{
+    auto *parent = method->Parent();
+    ArenaVector<ir::AstNode *> origBody {ctx->allocator->Adapter()};
+    ES2PANDA_ASSERT(parent->IsClassDefinition() || parent->IsTSInterfaceBody());
+    if (parent->IsClassDefinition()) {
+        auto *classParent = method->Parent()->AsClassDefinition();
+        origBody = classParent->Body();
+    } else {
+        auto *interfaceParent = method->Parent()->AsTSInterfaceBody();
+        origBody = interfaceParent->Body();
+    }
+
+    ArenaVector<ir::AstNode *> body {ctx->allocator->Adapter()};
+    for (auto *child : origBody) {
+        if (child == method) {
+            body.push_back(overloadMethod);
+        } else {
+            body.push_back(child);
+        }
+    }
+    origBody.swap(body);
+}
+
+static void BuildBaseFunctionSignature(public_lib::Context *ctx, ir::MethodDefinition *method)
+{
+    ES2PANDA_ASSERT(method->IsTsOverload());
+    auto const allocator = ctx->allocator;
+    auto *funcExpression = CreateAnyFunctionExpression(method, ctx);
+    auto *ident = funcExpression->Function()->Id()->Clone(allocator, nullptr);
+    auto *const overloadMethod = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
+        allocator, method->Kind(), ident, funcExpression, method->Modifiers(), allocator, false);
+
+    overloadMethod->Function()->AddFlag(ir::ScriptFunctionFlags::OVERLOAD);
+    overloadMethod->SetRange(funcExpression->Range());
+    overloadMethod->SetParent(method->Parent());
+    for (auto *overload : method->Overloads()) {
+        overload->SetBaseOverloadMethod(overloadMethod);
+        overload->SetParent(overloadMethod);
+        overloadMethod->AddOverload(overload);
+    }
+    method->SetBaseOverloadMethod(overloadMethod);
+    method->ClearOverloads();
+    overloadMethod->AddOverload(method);
+
+    UpdateMethodParent(ctx, method, overloadMethod);
+    method->SetParent(overloadMethod);
+    auto *scope = NearestScope(method->Parent());
+    auto localCtx =
+        varbinder::LexicalScope<varbinder::Scope>::Enter(ctx->parserProgram->VarBinder()->AsETSBinder(), scope);
+    InitScopesPhaseETS::RunExternalNode(overloadMethod, ctx->parserProgram->VarBinder());
+    overloadMethod->SetStart(method->Start());
+}
+
+static void TryBuildSignatureImplementation(public_lib::Context *ctx, ir::MethodDefinition *method)
+{
+    ES2PANDA_ASSERT(method->IsTsOverload());
+    if (CheckFunctionSignature(method->Function())) {
+        return;
+    }
+    BuildBaseFunctionSignature(ctx, method);
 }
 
 bool DeclareOverloadLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    // Note: Generate helper overload method
     program->Ast()->TransformChildrenRecursively(
         [ctx](ir::AstNode *ast) {
-            if (ast->IsMethodDefinition() && ast->AsMethodDefinition()->GetOverloadInfo().needHelperOverload) {
-                BuildOverloadHelperFunction(ctx, ast->AsMethodDefinition());
+            if (ast->IsMethodDefinition() && ast->AsMethodDefinition()->IsTsOverload()) {
+                TryBuildSignatureImplementation(ctx, ast->AsMethodDefinition());
+                return ast->Parent();
             }
             return ast;
         },
         Name());
 
-    // Note: Update signature for call expression
-    program->Ast()->TransformChildrenRecursively(
-        [ctx](ir::AstNode *ast) {
-            if (!ast->IsCallExpression() || ast->AsCallExpression()->Signature() == nullptr) {
-                return ast;
-            }
-
-            if (ast->AsCallExpression()->Signature()->HasSignatureFlag(checker::SignatureFlags::DUPLICATE_ASM)) {
-                UpdateCallSignature(ctx, ast->AsCallExpression());
-            }
-
-            return ast;
-        },
-        Name());
     return true;
 }
 

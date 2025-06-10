@@ -25,7 +25,8 @@ ETSFunctionType::ETSFunctionType([[maybe_unused]] ETSChecker *checker, util::Str
       callSignatures_(std::move(signatures)),
       extensionFunctionSigs_(ArenaVector<Signature *>(checker->ProgramAllocator()->Adapter())),
       extensionAccessorSigs_(ArenaVector<Signature *>(checker->ProgramAllocator()->Adapter())),
-      name_(name)
+      name_(name),
+      functionOverloadType_(FunctionOverloadType::NONE)
 {
     auto flag = TypeFlag::NONE;
     for (auto *sig : callSignatures_) {
@@ -48,7 +49,8 @@ ETSFunctionType::ETSFunctionType(ETSChecker *checker, Signature *signature)
       name_(""),
       assemblerName_(checker->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter())
                          ->AsETSObjectType()
-                         ->AssemblerName())
+                         ->AssemblerName()),
+      functionOverloadType_(FunctionOverloadType::NONE)
 {
 }
 

@@ -449,6 +449,11 @@ void ETSBinder::ResolveMethodDefinition(ir::MethodDefinition *methodDef)
     thisParam->Declaration()->BindNode(thisParam_);
 }
 
+void ETSBinder::BuildOverloadDefinition(ir::OverloadDefinition *overloadDef)
+{
+    overloadDef->ResolveReferences([this](auto *childNode) { ResolveReference(childNode); });
+}
+
 void ETSBinder::BuildMemberExpression(ir::MemberExpression *memberExpr)
 {
     ResolveReference(memberExpr->Object());
@@ -1088,6 +1093,9 @@ void ETSBinder::HandleCustomNodes(ir::AstNode *childNode)
         case ir::AstNodeType::METHOD_DEFINITION: {
             return BuildMethodDefinition(childNode->AsMethodDefinition());
         }
+        case ir::AstNodeType::OVERLOAD_DEFINITION: {
+            return BuildOverloadDefinition(childNode->AsOverloadDefinition());
+        }
         case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION: {
             return BuildETSNewClassInstanceExpression(childNode->AsETSNewClassInstanceExpression());
         }
@@ -1486,6 +1494,9 @@ bool ETSBinder::IsDynamicNamespaceVariable(const Variable *var) const noexcept
 void ETSBinder::ThrowError(const lexer::SourcePosition &pos, const diagnostic::DiagnosticKind &kind,
                            const util::DiagnosticMessageParams &params) const
 {
+    if (pos.Program()->IsStdLib()) {
+        return;
+    }
     GetContext()->diagnosticEngine->LogDiagnostic(kind, params, pos);
 }
 

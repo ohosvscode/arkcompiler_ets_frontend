@@ -284,6 +284,10 @@ void ETSEmitter::GenAnnotation()
 
     for (auto *signature : globalRecordTable->Signatures()) {
         auto *scriptFunc = signature->Node()->AsScriptFunction();
+        const auto *methodDef = util::Helpers::GetContainingClassMethodDefinition(scriptFunc);
+        if (!methodDef->IsTsOverload() && methodDef->BaseOverloadMethod() != nullptr) {
+            continue;
+        }
         auto func = GenScriptFunction(scriptFunc, this);
         if (scriptFunc->IsDeclare()) {
             func.metadata->SetAttribute(Signatures::EXTERNAL);
@@ -415,6 +419,9 @@ void ETSEmitter::EmitDefaultFieldValue(pandasm::Field &classField, const ir::Exp
 
 void ETSEmitter::GenInterfaceMethodDefinition(const ir::MethodDefinition *methodDef, bool external)
 {
+    if (!methodDef->IsTsOverload() && methodDef->BaseOverloadMethod() != nullptr) {
+        return;
+    }
     auto *scriptFunc = methodDef->Function();
     auto func = GenScriptFunction(scriptFunc, this);
 

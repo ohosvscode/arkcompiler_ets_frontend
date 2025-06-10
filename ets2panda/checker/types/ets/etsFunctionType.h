@@ -22,6 +22,13 @@
 
 namespace ark::es2panda::checker {
 
+enum class FunctionOverloadType {
+    NONE,
+    SINGLE_FUNCTION,
+    OVERLOAD_DEFINITION,
+    OVERLOAD_SIGNATURE,
+};
+
 class ETSFunctionType : public Type {
 public:
     // create an "arrow" type
@@ -159,6 +166,36 @@ public:
         return helperSignature_ != nullptr;
     }
 
+    bool SetFunctionOverloadType(FunctionOverloadType functionOverloadType) noexcept
+    {
+        if (functionOverloadType_ != FunctionOverloadType::NONE && functionOverloadType_ != functionOverloadType) {
+            return false;
+        }
+
+        functionOverloadType_ = functionOverloadType;
+        return true;
+    }
+
+    FunctionOverloadType GetFunctionOverloadType() const
+    {
+        return functionOverloadType_;
+    }
+
+    bool IsSingleFunction()
+    {
+        return functionOverloadType_ == FunctionOverloadType::SINGLE_FUNCTION;
+    }
+
+    bool IsOverloadDefinition()
+    {
+        return functionOverloadType_ == FunctionOverloadType::OVERLOAD_DEFINITION;
+    }
+
+    bool IsOverloadSignatrue()
+    {
+        return functionOverloadType_ == FunctionOverloadType::OVERLOAD_SIGNATURE;
+    }
+
 private:
     ArenaVector<Signature *> callSignatures_;
     ArenaVector<Signature *> extensionFunctionSigs_;
@@ -166,6 +203,7 @@ private:
     util::StringView const name_;
     util::StringView const assemblerName_;
     Signature *helperSignature_ {};
+    FunctionOverloadType functionOverloadType_;
 };
 }  // namespace ark::es2panda::checker
 

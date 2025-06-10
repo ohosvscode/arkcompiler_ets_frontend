@@ -222,6 +222,10 @@ defines:
     comment: ETS annotation type
   - name: 'use static'
     ref: STATIC_PROGRAM_FLAG
+  - name: 'constructor'
+    ref: CONSTRUCTOR_NAME
+  - name: 'constructorOverloadDefinition'
+    ref: CONSTRUCTOR_OVERLOAD_DEFINITION_NAME
 
 packages:
   - name: 'std.core'

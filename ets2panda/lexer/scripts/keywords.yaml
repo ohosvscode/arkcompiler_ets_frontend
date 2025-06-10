@@ -416,6 +416,10 @@ keywords:
     token: KEYW_OUT
     keyword_like: [ets]
 
+  - name: 'overload'
+    token: KEYW_OVERLOAD
+    keyword_like: [ets]
+
   - name: 'override'
     token: KEYW_OVERRIDE
     keyword: [ets]

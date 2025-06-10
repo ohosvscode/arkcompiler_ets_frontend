@@ -51,6 +51,7 @@
 #include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/ets/optionalArgumentsLowering.h"
 #include "compiler/lowering/ets/optionalLowering.h"
+#include "compiler/lowering/ets/overloadMappingLoweing.h"
 #include "compiler/lowering/ets/packageImplicitImport.h"
 #include "compiler/lowering/ets/partialExportClassGen.h"
 #include "compiler/lowering/ets/promiseVoid.h"
@@ -113,6 +114,7 @@ std::vector<Phase *> GetETSPhaseList()
         new InterfacePropertyDeclarationsPhase,
         new ConstantExpressionLowering,
         new EnumLoweringPhase,
+        new DeclareOverloadLowering,
         new ResolveIdentifiers,
         new PluginPhase {g_pluginsAfterBind, ES2PANDA_STATE_BOUND, &util::Plugin::AfterBind},
         new CapturedVariables,
@@ -127,7 +129,7 @@ std::vector<Phase *> GetETSPhaseList()
         new AnnotationCopyPostLowering,
         new DynamicImportLowering,
         new AsyncMethodLowering,
-        new DeclareOverloadLowering,
+        new OverloadMappingLowering,
         new EnumPostCheckLoweringPhase,
         new SpreadConstructionPhase,
         new RestArgsLowering,

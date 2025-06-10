@@ -41,11 +41,17 @@ void Checker::Initialize(varbinder::VarBinder *varbinder)
 void Checker::LogError(const diagnostic::DiagnosticKind &diagnostic,
                        const util::DiagnosticMessageParams &diagnosticParams, const lexer::SourcePosition &pos)
 {
+    if (pos.Program()->IsStdLib()) {
+        return;
+    }
     diagnosticEngine_.LogDiagnostic(diagnostic, diagnosticParams, pos);
 }
 
 void Checker::LogError(const diagnostic::DiagnosticKind &diagnostic, const lexer::SourcePosition &pos)
 {
+    if (pos.Program()->IsStdLib()) {
+        return;
+    }
     LogError(diagnostic, {}, pos);
 }
 

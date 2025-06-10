@@ -212,6 +212,9 @@ ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags
             result = ParseTopLevelAnnotation(memberModifiers);
             break;
         case lexer::TokenType::LITERAL_IDENT: {
+            if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_OVERLOAD)) {
+                return ParseOverloadDefinition(memberModifiers);
+            }
             if (IsNamespaceDecl()) {
                 return ParseNamespaceStatement(memberModifiers);
             }

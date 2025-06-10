@@ -74,6 +74,7 @@ public:
     void PreMergeNamespaces(parser::Program *program);
 
 private:
+    void VisitOverloadDefinition(ir::OverloadDefinition *overloadDefinition) override;
     void VisitFunctionDeclaration(ir::FunctionDeclaration *funcDecl) override;
     void VisitVariableDeclaration(ir::VariableDeclaration *varDecl) override;
     void VisitExportNamedDeclaration(ir::ExportNamedDeclaration *exportDecl) override;
