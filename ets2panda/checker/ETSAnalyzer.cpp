@@ -233,8 +233,9 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
     }
 
     // NOTE: aszilagyi. make it correctly check for open function not have body
-    if (!scriptFunc->HasBody() && !(node->IsAbstract() || node->IsNative() || node->IsDeclare() ||
-                                    checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
+    if (!scriptFunc->HasBody() &&
+        !(node->IsAbstract() || node->IsNative() || node->IsDeclare() || node->IsTsOverloadSignatrue() ||
+          checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::FUNCTION_WITHOUT_BODY, {}, scriptFunc->Start());
         return returnErrorType();
     }
@@ -281,7 +282,8 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
         return;
     }
 
-    if ((node->IsAbstract() || (!node->Function()->HasBody() && !node->IsNative() && !node->IsDeclare())) &&
+    if ((node->IsAbstract() ||
+         (!node->Function()->HasBody() && !node->IsNative() && !node->IsDeclare() && !node->IsTsOverloadSignatrue())) &&
         !(checker->HasStatus(checker::CheckerStatus::IN_ABSTRACT) ||
           checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
         checker->LogError(diagnostic::ABSTRACT_IN_CONCRETE, {}, node->Start());
@@ -1471,6 +1473,7 @@ Type *ETSAnalyzer::GetReturnType(ir::CallExpression *expr, Type *calleeType) con
         return checker->GlobalTypeError();
     }
 
+    // TODO 对TS，设置signature和tstype,还需要过滤implement signature，calleeType设置了overload flag, 对java，暂时不变，后续lowering
     Signature *const signature = ResolveSignature(checker, expr, calleeType);
     if (signature == nullptr) {
         return checker->GlobalTypeError();
@@ -1605,6 +1608,11 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
         return expr->TsType();
     }
     ES2PANDA_ASSERT(!expr->IsOptional());
+
+    if (expr->Callee()->IsMemberExpression() && expr->Callee()->AsMemberExpression()->Property()->IsIdentifier() &&
+        expr->Callee()->AsMemberExpression()->Property()->AsIdentifier()->Name() == "foo111") {
+        std::cout<<123<<std::endl;
+    }
 
     auto *oldCallee = expr->Callee();
     checker::Type *calleeType = checker->GetApparentType(expr->Callee()->Check(checker));

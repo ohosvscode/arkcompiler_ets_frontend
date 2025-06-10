@@ -21,6 +21,6 @@ class TempAny{}
 function foo111(a: A): A;
 function foo111(a: B): B;
 function foo111(a: C): C;
-function foo111(...args: TempAny[]): TempAny {
+function foo111(...args: Any[]): Any {
     return args[0];
 }

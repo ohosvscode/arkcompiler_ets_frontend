@@ -38,12 +38,12 @@ class Test3 {
     constructor()
     constructor(a:A)
     constructor(a:B)
-    constructor(...args:any){}
+    constructor(...args:Any){}
 }
 
 class Test4 {
     constructor con()
     constructor con(a:A)
     constructor con(a:B)
-    constructor con(...args:any){}
+    constructor con(...args:Any){}
 }

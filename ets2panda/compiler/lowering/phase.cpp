@@ -51,6 +51,7 @@
 #include "compiler/lowering/ets/opAssignment.h"
 #include "compiler/lowering/ets/optionalArgumentsLowering.h"
 #include "compiler/lowering/ets/optionalLowering.h"
+#include "compiler/lowering/ets/overloadMappingLoweing.h"
 #include "compiler/lowering/ets/packageImplicitImport.h"
 #include "compiler/lowering/ets/partialExportClassGen.h"
 #include "compiler/lowering/ets/promiseVoid.h"
@@ -128,6 +129,7 @@ std::vector<Phase *> GetETSPhaseList()
         new AnnotationCopyPostLowering,
         new DynamicImportLowering,
         new AsyncMethodLowering,
+        new OverloadMappingLowering,
         new EnumPostCheckLoweringPhase,
         new SpreadConstructionPhase,
         new RestArgsLowering,

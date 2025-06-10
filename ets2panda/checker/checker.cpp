@@ -49,6 +49,9 @@ void Checker::LogError(const diagnostic::DiagnosticKind &diagnostic,
 
 void Checker::LogError(const diagnostic::DiagnosticKind &diagnostic, const lexer::SourcePosition &pos)
 {
+    if (pos.Program()->IsStdLib()) {
+        return;
+    }
     LogError(diagnostic, {}, pos);
 }
 

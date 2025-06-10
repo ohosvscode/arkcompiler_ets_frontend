@@ -354,8 +354,10 @@ public:
     varbinder::LocalVariable *CreateSyntheticVarFromEverySignature(const util::StringView &name,
                                                                    PropertySearchFlags flags) const;
     varbinder::LocalVariable *CollectSignaturesForSyntheticType(std::vector<Signature *> &signatures,
-                                                                const util::StringView &name,
-                                                                PropertySearchFlags flags) const;
+                                                                const util::StringView &name, PropertySearchFlags flags,
+                                                                ETSFunctionType *funcType) const;
+    void AddSignature(std::vector<Signature *> &signatures, PropertySearchFlags flags, ETSChecker *checker,
+                      varbinder::LocalVariable *found, ETSFunctionType *funcType) const;
     bool CheckIdenticalFlags(ETSObjectType *other) const;
     ETSObjectType *CreateETSObjectType(ir::AstNode *declNode, ETSObjectFlags flags);
     void Iterate(const PropertyTraverser &cb) const;

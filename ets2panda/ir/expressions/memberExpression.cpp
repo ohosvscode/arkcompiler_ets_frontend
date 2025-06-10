@@ -174,6 +174,7 @@ std::pair<checker::Type *, varbinder::LocalVariable *> MemberExpression::Resolve
             return {checker->GetTypeOfVariable(resolveRes[0]->Variable()), nullptr};
         }
         case 2U: {
+            // TODO: It will be abandoned later because the same name is not allowed
             auto classMethodType = checker->GetTypeOfVariable(resolveRes[1]->Variable());
             auto extensionMethodType = checker->GetTypeOfVariable(resolveRes[0]->Variable());
             auto *resolvedType = extensionMethodType;

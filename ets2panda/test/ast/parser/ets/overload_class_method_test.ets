@@ -37,7 +37,7 @@ class Test2 {
     foo111(a: A): A; 
     foo111(a: B): B; 
     foo111(a: C): C;
-    foo111(...args:TempAny[]):TempAny{
+    foo111(...args:Any[]):Any{
         return args[0];
     }
 }

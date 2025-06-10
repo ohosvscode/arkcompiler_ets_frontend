@@ -88,13 +88,13 @@ void AstNode::ClearScope() noexcept
 
 ir::ClassElement *AstNode::AsClassElement()
 {
-    ES2PANDA_ASSERT(IsMethodDefinition() || IsClassProperty() || IsClassStaticBlock());
+    ES2PANDA_ASSERT(IsMethodDefinition() || IsClassProperty() || IsClassStaticBlock() || IsOverloadDefinition());
     return reinterpret_cast<ir::ClassElement *>(this);
 }
 
 const ir::ClassElement *AstNode::AsClassElement() const
 {
-    ES2PANDA_ASSERT(IsMethodDefinition() || IsClassProperty() || IsClassStaticBlock());
+    ES2PANDA_ASSERT(IsMethodDefinition() || IsClassProperty() || IsClassStaticBlock() || IsOverloadDefinition());
     return reinterpret_cast<const ir::ClassElement *>(this);
 }
 

@@ -172,12 +172,14 @@ static void UpdateDeclarationForGetterSetter(varbinder::LocalVariable *res, cons
     }
     res->Reset(decl, var->Flags());
 }
-
+//TODO
 varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(const util::StringView &name,
                                                                               PropertySearchFlags flags) const
 {
     std::vector<Signature *> signatures;
-    varbinder::LocalVariable *functionalInterface = CollectSignaturesForSyntheticType(signatures, name, flags);
+    ETSFunctionType *funcType = CreateMethodTypeForProp(name);
+    varbinder::LocalVariable *functionalInterface =
+        CollectSignaturesForSyntheticType(signatures, name, flags, funcType);
     // #22952: the called function *always* returns nullptr
     ES2PANDA_ASSERT(functionalInterface == nullptr);
     (void)functionalInterface;
@@ -189,7 +191,6 @@ varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(co
     varbinder::LocalVariable *res = allocator_->New<varbinder::LocalVariable>(varbinder::VariableFlags::SYNTHETIC |
                                                                               varbinder::VariableFlags::METHOD);
 
-    ETSFunctionType *funcType = CreateMethodTypeForProp(name);
     for (auto &s : signatures) {
         funcType->AddCallSignature(s);
     }
@@ -208,8 +209,8 @@ ETSFunctionType *ETSObjectType::CreateMethodTypeForProp(const util::StringView &
     return GetRelation()->GetChecker()->AsETSChecker()->CreateETSMethodType(name, {{}, Allocator()->Adapter()});
 }
 
-static void AddSignature(std::vector<Signature *> &signatures, PropertySearchFlags flags, ETSChecker *checker,
-                         varbinder::LocalVariable *found)
+void ETSObjectType::AddSignature(std::vector<Signature *> &signatures, PropertySearchFlags flags, ETSChecker *checker,
+                                 varbinder::LocalVariable *found, ETSFunctionType *funcType)const
 {
     for (auto *it : found->TsType()->AsETSFunctionType()->CallSignatures()) {
         if (std::find(signatures.begin(), signatures.end(), it) != signatures.end()) {
@@ -230,11 +231,21 @@ static void AddSignature(std::vector<Signature *> &signatures, PropertySearchFla
         // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
         signatures.emplace_back(it);
     }
-}
 
+    FunctionOverloadType functionOverloadType =
+        found->Declaration()->Node()->IsOverloadDefinition()                 ? FunctionOverloadType::OVERLOAD_DEFINITION
+        : found->Declaration()->Node()->AsMethodDefinition()->IsTsOverload() ? FunctionOverloadType::OVERLOAD_SIGNATURE
+                                                                             : FunctionOverloadType::NONE;
+
+    if (!funcType->SetFunctionOverloadType(functionOverloadType)) {
+        checker->LogError(diagnostic::OVERLOAD_NAME_MUST_BE_IDENTIFIER, {}, found->Declaration()->Node()->Start());
+    }
+}
+// TODO
 varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::vector<Signature *> &signatures,
                                                                            const util::StringView &name,
-                                                                           PropertySearchFlags flags) const
+                                                                           PropertySearchFlags flags,
+                                                                           ETSFunctionType *funcType) const
 {
     auto *checker = GetRelation()->GetChecker()->AsETSChecker();
 
@@ -242,7 +253,7 @@ varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::
         if (auto *found = GetOwnProperty<PropertyType::STATIC_METHOD>(name);
             found != nullptr && !found->TsType()->IsTypeError()) {
             ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-            AddSignature(signatures, flags, checker, found);
+            AddSignature(signatures, flags, checker, found, funcType);
         }
     }
 
@@ -250,12 +261,12 @@ varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::
         if (auto *found = GetOwnProperty<PropertyType::INSTANCE_METHOD>(name);
             found != nullptr && !found->TsType()->IsTypeError()) {
             ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-            AddSignature(signatures, flags, checker, found);
+            AddSignature(signatures, flags, checker, found, funcType);
         }
     }
 
     if (superType_ != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0)) {
-        superType_->CollectSignaturesForSyntheticType(signatures, name, flags);
+        superType_->CollectSignaturesForSyntheticType(signatures, name, flags, funcType);
     }
 
     ArenaVector<ETSObjectType *> interfaces(Allocator()->Adapter());
@@ -268,7 +279,7 @@ varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::
                     interface->GetProperty(name, flags | PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
                 found != nullptr && !found->TsType()->IsTypeError()) {
                 ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-                AddSignature(signatures, flags, checker, found);
+                AddSignature(signatures, flags, checker, found, funcType);
             }
         }
     }
