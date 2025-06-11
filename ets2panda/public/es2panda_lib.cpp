@@ -463,7 +463,64 @@ extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromFile(es2pa
         ;
     }
 
-    return CreateContext(config, ss.str(), sourceFileName, nullptr, false, false);
+    auto context = reinterpret_cast<public_lib::Context*>(CreateContext(config, ss.str(), sourceFileName, nullptr, false, false));
+
+    //extra logic for compileM
+    auto options = context->config->options;
+    auto diagnosticEngine = context->diagnosticEngine;
+
+    context->tmpDataCompilationList = FindProjectSources(options->ArkTSConfig());
+    if (context->tmpDataCompilationList.empty()) {
+        diagnosticEngine->LogDiagnostic(diagnostic::NO_INPUT, util::DiagnosticMessageParams {});
+        delete diagnosticEngine;
+        UNREACHABLE();
+    }
+
+    auto &inputs = context->tmpDataCapiInputs;
+    for (auto &[src, dst] : context->tmpDataCompilationList) {
+        std::ifstream inputStream(src);
+        if (inputStream.fail()) {
+            diagnosticEngine->LogDiagnostic(diagnostic::OPEN_FAILED, util::DiagnosticMessageParams {src});
+            delete diagnosticEngine;
+            UNREACHABLE();
+        }
+        std::stringstream ss1;
+        ss1 << inputStream.rdbuf();
+        auto *parserInput = new std::string(ss1.str());
+        inputStream.close();
+        es2panda::SourceFile input(src, *parserInput, options->IsModule(), std::string_view(dst));
+        inputs.push_back(input);
+    }
+
+    context->compilingState = public_lib::CompilingState::MULTI_COMPILING;
+    context->tmpDataSourceFileName = "__project__.ets";
+    auto output = options->GetOutput();
+    if (output == ".abc") {
+        output = "";
+        context->compilingOuput = public_lib::CompilingOutput::MULTI_OUTPUT;
+    }
+
+    for (auto &input : inputs) {
+        if (context->compilingOuput == public_lib::CompilingOutput::MULTI_OUTPUT) {
+            const_cast<util::Options *>(options)->SetOutput(std::string(input.dest));
+        } else {
+            const_cast<util::Options *>(options)->SetOutput(output);
+        }
+        auto *compilationUnit = new compiler::CompilationUnit(input, *options, 0, ark::es2panda::util::gen::extension::ETS, *diagnosticEngine);
+        context->compilationUnits.push_back(compilationUnit);
+    }
+
+    // todo:EKKO memleak here, to fix
+    es2panda::SourceFile * input1 = new SourceFile(context->tmpDataSourceFileName, context->tmpDataParserInput, options->IsModule(), output);
+    context->sourceFile = input1;
+
+    return reinterpret_cast<es2panda_Context *>(context);
+}
+
+extern "C" __attribute__((unused)) es2panda_Context *CreateContextGenerateAbcForExternalSourceFiles(
+    es2panda_Config *config,[[maybe_unused]] int fileNamesCount, char const *const *fileNames)
+{
+    return CreateContextFromFile(config, fileNames[0]);
 }
 
 extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromString(es2panda_Config *config,
@@ -646,12 +703,39 @@ __attribute__((unused)) Context *GenerateBin(Context *ctx)
 
     ES2PANDA_ASSERT(ctx->state == ES2PANDA_STATE_ASM_GENERATED);
 
-    ES2PANDA_ASSERT(ctx->program != nullptr);
-    util::GenerateProgram(ctx->program, *ctx->config->options,
-                          [ctx](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
-                              ctx->diagnosticEngine->LogDiagnostic(kind, params);
-                          });
-    ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_BIN_GENERATED : ES2PANDA_STATE_ERROR;
+    if (reinterpret_cast<public_lib::Context *>(ctx)->compilingState == CompilingState::MULTI_COMPILING) {
+        std::cout<<"-------ES2PANDA-EKKO------ enter generate bin multicompiling"<<std::endl;
+        auto context = reinterpret_cast<public_lib::Context *>(ctx);
+        auto options = context->config->options;
+        auto diagnosticEngine = context->diagnosticEngine;
+
+        auto &result = context->projectPrograms;
+        for (size_t i = 0; i < result.size(); i++) {
+            auto *program = result[i];
+            if (program == nullptr) {
+                continue;
+            }
+            const_cast<util::Options *>(options)->SetOutput(std::string(context->tmpDataCapiInputs[i].dest));
+            util::GenerateProgram(
+                program, *options,
+                [&diagnosticEngine](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
+                    diagnosticEngine->LogDiagnostic(kind, params);
+                });
+        }
+        context->projectPrograms.clear();
+        for (auto *cu : context->compilationUnits) {
+            delete cu;
+        }
+        context->compilationUnits.clear();
+    }else {
+        ES2PANDA_ASSERT(ctx->program != nullptr);
+        util::GenerateProgram(ctx->program, *ctx->config->options,
+                              [ctx](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
+                                  ctx->diagnosticEngine->LogDiagnostic(kind, params);
+                              });
+        ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_BIN_GENERATED : ES2PANDA_STATE_ERROR;
+    }
+
     return ctx;
 }
 
@@ -1245,6 +1329,7 @@ es2panda_Impl g_impl = {
     CreateContextFromFile,
     CreateCacheContextFromFile,
     CreateContextFromString,
+    CreateContextGenerateAbcForExternalSourceFiles,
     ProceedToState,
     DestroyContext,
     CreateGlobalContext,

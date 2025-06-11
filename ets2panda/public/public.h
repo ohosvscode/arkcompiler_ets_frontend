@@ -148,6 +148,10 @@ struct Context {
     bool isExternal = false;
     bool compiledByCapi = false;
     checker::IsolatedDeclgenChecker *isolatedDeclgenChecker {nullptr};
+    std::vector<SourceFile> tmpDataCapiInputs {};
+    std::vector<std::pair<std::string, std::string>> tmpDataCompilationList{};
+    std::string tmpDataSourceFileName;
+    std::string_view tmpDataParserInput;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
