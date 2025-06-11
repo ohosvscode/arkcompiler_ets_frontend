@@ -54,8 +54,10 @@ public:
 
     void SetIdent(Identifier *ident) noexcept
     {
-        this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->ident_ = ident;
         ES2PANDA_ASSERT(ident);
+        if (Ident() != ident) {
+            this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->ident_ = ident;
+        }
         ident->SetParent(this);
     }
 
@@ -95,13 +97,17 @@ public:
 
     void SetOptional(bool value) noexcept
     {
-        this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->isOptional_ = value;
+        if (IsOptional() != value) {
+            this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->isOptional_ = value;
+        }
         ES2PANDA_ASSERT(IsOptional() || Initializer() == nullptr);
     }
 
     void SetInitializer(Expression *initExpr) noexcept
     {
-        this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->initializer_ = initExpr;
+        if (Initializer() != initExpr) {
+            this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->initializer_ = initExpr;
+        }
         ES2PANDA_ASSERT(IsOptional() || Initializer() == nullptr);
     }
 

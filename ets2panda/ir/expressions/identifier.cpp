@@ -60,7 +60,9 @@ Identifier::Identifier(util::StringView const name, TypeNode *const typeAnnotati
 void Identifier::SetName(const util::StringView &newName) noexcept
 {
     ES2PANDA_ASSERT(newName != ERROR_LITERAL);
-    GetOrCreateHistoryNodeAs<Identifier>()->name_ = newName;
+    if (Name() != newName) {
+        GetOrCreateHistoryNodeAs<Identifier>()->name_ = newName;
+    }
 }
 
 Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const parent)

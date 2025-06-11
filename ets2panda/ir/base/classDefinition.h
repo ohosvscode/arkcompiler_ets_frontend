@@ -205,10 +205,12 @@ public:
 
     void SetSuper(Expression *superClass)
     {
-        auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
-        newNode->superClass_ = superClass;
-        if (newNode->superClass_ != nullptr) {
-            newNode->superClass_->SetParent(this);
+        if (Super() != superClass) {
+            auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+            newNode->superClass_ = superClass;
+        }
+        if (superClass != nullptr) {
+            superClass->SetParent(this);
         }
     }
 

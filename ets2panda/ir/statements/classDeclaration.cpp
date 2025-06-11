@@ -26,7 +26,9 @@ namespace ark::es2panda::ir {
 
 void ClassDeclaration::SetDefinition(ClassDefinition *def)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDeclaration>()->def_ = def;
+    if (Definition() != def) {
+        this->GetOrCreateHistoryNodeAs<ClassDeclaration>()->def_ = def;
+    }
 }
 
 ClassDeclaration *ClassDeclaration::Construct(ArenaAllocator *allocator)

@@ -113,7 +113,9 @@ public:
     void SetScope(varbinder::LocalScope *scope)
     {
         ES2PANDA_ASSERT(Scope() == nullptr);
-        GetOrCreateHistoryNode()->AsTSEnumDeclaration()->scope_ = scope;
+        if (Scope() != scope) {
+            GetOrCreateHistoryNode()->AsTSEnumDeclaration()->scope_ = scope;
+        }
     }
 
     void ClearScope() noexcept override

@@ -24,12 +24,16 @@ namespace ark::es2panda::ir {
 
 void AnnotationDeclaration::SetInternalName(util::StringView internalName)
 {
-    this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->internalName_ = internalName;
+    if (InternalName() != internalName) {
+        this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->internalName_ = internalName;
+    }
 }
 
 void AnnotationDeclaration::SetExpr(Expression *expr)
 {
-    this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->expr_ = expr;
+    if (Expr() != expr) {
+        this->GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->expr_ = expr;
+    }
 }
 
 void AnnotationDeclaration::EmplaceProperties(AstNode *properties)
