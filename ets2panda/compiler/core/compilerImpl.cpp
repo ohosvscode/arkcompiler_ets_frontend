@@ -51,6 +51,7 @@
 #include "varbinder/ASBinder.h"
 #include "varbinder/TSBinder.h"
 #include "varbinder/ETSBinder.h"
+#include "util/resourceLogger.h"
 
 namespace ark::es2panda::compiler {
 
@@ -201,6 +202,7 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
         if (CheckIfPhaseToSkip(options, name)) {
             continue;
         }
+        util::ResourceLogger phaseResourcesLogger(phase->Name());
 
         if (options.IsGenerateDeclEnableIsolated() && name == "plugins-after-check") {
             return false;
@@ -419,12 +421,16 @@ static bool ExecuteParsingAndCompiling(const CompilationUnit &unit, public_lib::
         AddExternalPrograms(context, unit, program);
     }
 
-    context->parser->ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+    {
+        util::ResourceLogger parseResourcesLogger("parse stage");
+        context->parser->ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+    }
 
     //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
     //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')
     //  that were not reported to the log.
     if (unit.ext == ScriptExtension::ETS) {
+        util::ResourceLogger allPhasesResourcesLogger("all compilation phases", true);
         if (!RunVerifierAndPhases(*context, *program)) {
             return false;
         }
@@ -492,6 +498,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     }
 
     MarkAsLowered(program);
+    util::ResourceLogger emitResourcesLogger("emit stage");
     return EmitProgram(compilerImpl, context, unit);
 }
 

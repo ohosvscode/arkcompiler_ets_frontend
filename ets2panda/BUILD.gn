@@ -491,6 +491,7 @@ libes2panda_sources = [
   "util/es2pandaMacros.cpp",
   "util/helpers.cpp",
   "util/importPathManager.cpp",
+  "util/resourceLogger.cpp",
   "util/path.cpp",
   "util/plugin.cpp",
   "util/ustring.cpp",

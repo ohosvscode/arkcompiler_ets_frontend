@@ -24,6 +24,7 @@
 #include "util/generateBin.h"
 #include "util/options.h"
 #include "util/plugin.h"
+#include "util/resourceLogger.h"
 #include "libpandabase/os/stacktrace.h"
 #include "generated/diagnostic.h"
 
@@ -70,6 +71,7 @@ static int CompileFromSource(es2panda::Compiler &compiler, es2panda::SourceFile 
         return 1;
     }
 
+    util::ResourceLogger genResourcesLogger("gen stage");
     return util::GenerateProgram(
         program.get(), options,
         [&diagnosticEngine](const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params) {
@@ -172,6 +174,7 @@ static int Run(Span<const char *const> args)
     mask.set(ark::Logger::Component::ES2PANDA);
     ark::Logger::InitializeStdLogging(options->LogLevel(), mask);
     util::DiagnosticEngine::InitializeSignalHandlers();
+    util::ResourceLogger compilationResourcesLogger("full compilation", options->GetLogResourcesSpent(), true);
 
     auto pluginsOpt = InitializePlugins(options->GetPlugins(), diagnosticEngine);
     if (!pluginsOpt.has_value()) {

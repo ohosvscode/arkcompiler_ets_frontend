@@ -378,3 +378,8 @@ options:
   type: bool
   default: false
   description: Place AST trees in permanent arena
+
+- name: log-resources-spent
+  type: std::string
+  default: ""
+  description: Log resource usage into file
