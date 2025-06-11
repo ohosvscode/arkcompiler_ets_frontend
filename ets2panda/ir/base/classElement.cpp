@@ -22,12 +22,16 @@ namespace ark::es2panda::ir {
 
 void ClassElement::SetOrigEnumMember(TSEnumMember *enumMember)
 {
-    this->GetOrCreateHistoryNodeAs<ClassElement>()->enumMember_ = enumMember;
+    if (OriginEnumMember() != enumMember) {
+        this->GetOrCreateHistoryNodeAs<ClassElement>()->enumMember_ = enumMember;
+    }
 }
 
 void ClassElement::SetKey(Expression *key)
 {
-    this->GetOrCreateHistoryNodeAs<ClassElement>()->key_ = key;
+    if (Key() != key) {
+        this->GetOrCreateHistoryNodeAs<ClassElement>()->key_ = key;
+    }
 }
 
 void ClassElement::EmplaceDecorators(Decorator *decorators)

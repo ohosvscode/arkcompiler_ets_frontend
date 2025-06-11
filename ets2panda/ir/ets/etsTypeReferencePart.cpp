@@ -25,17 +25,23 @@ namespace ark::es2panda::ir {
 
 void ETSTypeReferencePart::SetName(Expression *name)
 {
-    this->GetOrCreateHistoryNodeAs<ETSTypeReferencePart>()->name_ = name;
+    if (Name() != name) {
+        this->GetOrCreateHistoryNodeAs<ETSTypeReferencePart>()->name_ = name;
+    }
 }
 
 void ETSTypeReferencePart::SetTypeParams(TSTypeParameterInstantiation *typeParams)
 {
-    this->GetOrCreateHistoryNodeAs<ETSTypeReferencePart>()->typeParams_ = typeParams;
+    if (TypeParams() != typeParams) {
+        this->GetOrCreateHistoryNodeAs<ETSTypeReferencePart>()->typeParams_ = typeParams;
+    }
 }
 
 void ETSTypeReferencePart::SetPrevious(ETSTypeReferencePart *prev)
 {
-    this->GetOrCreateHistoryNodeAs<ETSTypeReferencePart>()->prev_ = prev;
+    if (Previous() != prev) {
+        this->GetOrCreateHistoryNodeAs<ETSTypeReferencePart>()->prev_ = prev;
+    }
 }
 
 void ETSTypeReferencePart::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

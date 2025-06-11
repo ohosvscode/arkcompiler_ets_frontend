@@ -37,27 +37,37 @@ namespace ark::es2panda::ir {
 
 void TSInterfaceDeclaration::SetInternalName(util::StringView internalName)
 {
-    this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->internalName_ = internalName;
+    if (InternalName() != internalName) {
+        this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->internalName_ = internalName;
+    }
 }
 
 void TSInterfaceDeclaration::SetAnonClass(ClassDeclaration *anonClass)
 {
-    this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->anonClass_ = anonClass;
+    if (GetAnonClass() != anonClass) {
+        this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->anonClass_ = anonClass;
+    }
 }
 
 void TSInterfaceDeclaration::SetId(Identifier *id)
 {
-    this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->id_ = id;
+    if (Id() != id) {
+        this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->id_ = id;
+    }
 }
 
 void TSInterfaceDeclaration::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 {
-    this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->typeParams_ = typeParams;
+    if (TypeParams() != typeParams) {
+        this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->typeParams_ = typeParams;
+    }
 }
 
 void TSInterfaceDeclaration::SetBody(TSInterfaceBody *body)
 {
-    this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->body_ = body;
+    if (Body() != body) {
+        this->GetOrCreateHistoryNodeAs<TSInterfaceDeclaration>()->body_ = body;
+    }
 }
 
 void TSInterfaceDeclaration::EmplaceExtends(TSInterfaceHeritage *extends)

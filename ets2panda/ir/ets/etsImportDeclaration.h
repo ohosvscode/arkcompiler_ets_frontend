@@ -79,7 +79,9 @@ public:
 
     void SetAssemblerName(util::StringView assemblerName)
     {
-        GetOrCreateHistoryNode()->AsETSImportDeclaration()->assemblerName_ = assemblerName;
+        if (AssemblerName() != assemblerName) {
+            GetOrCreateHistoryNode()->AsETSImportDeclaration()->assemblerName_ = assemblerName;
+        }
     }
 
     const util::StringView &AssemblerName() const

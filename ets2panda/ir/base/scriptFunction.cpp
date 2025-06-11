@@ -27,22 +27,30 @@ namespace ark::es2panda::ir {
 
 void ScriptFunction::SetBody(AstNode *body)
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->body_ = body;
+    if (Body() != body) {
+        this->GetOrCreateHistoryNodeAs<ScriptFunction>()->body_ = body;
+    }
 }
 
 void ScriptFunction::SetSignature(checker::Signature *signature)
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->signature_ = signature;
+    if (Signature() != signature) {
+        this->GetOrCreateHistoryNodeAs<ScriptFunction>()->signature_ = signature;
+    }
 }
 
 void ScriptFunction::SetScope(varbinder::FunctionScope *scope)
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->scope_ = scope;
+    if (Scope() != scope) {
+        this->GetOrCreateHistoryNodeAs<ScriptFunction>()->scope_ = scope;
+    }
 }
 
 void ScriptFunction::SetPreferredReturnType(checker::Type *preferredReturnType)
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->preferredReturnType_ = preferredReturnType;
+    if (GetPreferredReturnType() != preferredReturnType) {
+        this->GetOrCreateHistoryNodeAs<ScriptFunction>()->preferredReturnType_ = preferredReturnType;
+    }
 }
 
 void ScriptFunction::EmplaceParams(Expression *params)
@@ -174,7 +182,9 @@ std::size_t ScriptFunction::FormalParamsLength() const noexcept
 
 void ScriptFunction::SetIdent(Identifier *id) noexcept
 {
-    this->GetOrCreateHistoryNodeAs<ScriptFunction>()->id_ = id;
+    if (Id() != id) {
+        this->GetOrCreateHistoryNodeAs<ScriptFunction>()->id_ = id;
+    }
     id->SetParent(this);
 }
 
@@ -215,7 +225,7 @@ void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_vi
         }
     }
 
-    GetOrCreateHistoryNode()->AsScriptFunction()->irSignature_.TransformChildren(cb, transformationName);
+    GetHistoryNode()->AsScriptFunction()->irSignature_.TransformChildren(cb, transformationName);
 
     auto const &body = Body();
     if (body != nullptr) {

@@ -28,17 +28,23 @@ namespace ark::es2panda::ir {
 
 void TSEnumDeclaration::SetInternalName(util::StringView internalName)
 {
-    this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->internalName_ = internalName;
+    if (InternalName() != internalName) {
+        this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->internalName_ = internalName;
+    }
 }
 
 void TSEnumDeclaration::SetBoxedClass(ClassDefinition *boxedClass)
 {
-    this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->boxedClass_ = boxedClass;
+    if (BoxedClass() != boxedClass) {
+        this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->boxedClass_ = boxedClass;
+    }
 }
 
 void TSEnumDeclaration::SetKey(Identifier *key)
 {
-    this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->key_ = key;
+    if (Key() != key) {
+        this->GetOrCreateHistoryNodeAs<TSEnumDeclaration>()->key_ = key;
+    }
 }
 
 void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)

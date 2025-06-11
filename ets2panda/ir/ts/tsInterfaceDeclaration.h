@@ -96,12 +96,16 @@ public:
     void SetScope(varbinder::LocalScope *scope)
     {
         ES2PANDA_ASSERT(Scope() == nullptr);
-        GetOrCreateHistoryNode()->AsTSInterfaceDeclaration()->scope_ = scope;
+        if (Scope() != scope) {
+            GetOrCreateHistoryNode()->AsTSInterfaceDeclaration()->scope_ = scope;
+        }
     }
 
     void ClearScope() noexcept override
     {
-        GetOrCreateHistoryNode()->AsTSInterfaceDeclaration()->scope_ = nullptr;
+        if (Scope() != nullptr) {
+            GetOrCreateHistoryNode()->AsTSInterfaceDeclaration()->scope_ = nullptr;
+        }
     }
 
     TSInterfaceBody *Body()

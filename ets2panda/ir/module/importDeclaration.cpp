@@ -26,7 +26,9 @@ namespace ark::es2panda::ir {
 
 void ImportDeclaration::SetSource(StringLiteral *source)
 {
-    this->GetOrCreateHistoryNodeAs<ImportDeclaration>()->source_ = source;
+    if (Source() != source) {
+        this->GetOrCreateHistoryNodeAs<ImportDeclaration>()->source_ = source;
+    }
 }
 
 void ImportDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)

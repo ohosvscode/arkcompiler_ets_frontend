@@ -26,12 +26,16 @@ namespace ark::es2panda::ir {
 
 void ClassProperty::SetTypeAnnotation(TypeNode *typeAnnotation)
 {
-    this->GetOrCreateHistoryNodeAs<ClassProperty>()->typeAnnotation_ = typeAnnotation;
+    if (TypeAnnotation() != typeAnnotation) {
+        this->GetOrCreateHistoryNodeAs<ClassProperty>()->typeAnnotation_ = typeAnnotation;
+    }
 }
 
 void ClassProperty::SetDefaultAccessModifier(bool isDefault)
 {
-    this->GetOrCreateHistoryNodeAs<ClassProperty>()->isDefault_ = isDefault;
+    if (IsDefaultAccessModifier() != isDefault) {
+        this->GetOrCreateHistoryNodeAs<ClassProperty>()->isDefault_ = isDefault;
+    }
 }
 
 void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

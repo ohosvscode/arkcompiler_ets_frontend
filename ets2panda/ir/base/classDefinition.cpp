@@ -31,47 +31,65 @@ namespace ark::es2panda::ir {
 
 void ClassDefinition::SetCtor(MethodDefinition *ctor)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->ctor_ = ctor;
+    if (Ctor() != ctor) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->ctor_ = ctor;
+    }
 }
 
 void ClassDefinition::SetTypeParams(TSTypeParameterDeclaration *typeParams)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->typeParams_ = typeParams;
+    if (TypeParams() != typeParams) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->typeParams_ = typeParams;
+    }
 }
 
 void ClassDefinition::SetOrigEnumDecl(TSEnumDeclaration *origEnumDecl)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->origEnumDecl_ = origEnumDecl;
+    if (OrigEnumDecl() != origEnumDecl) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->origEnumDecl_ = origEnumDecl;
+    }
 }
 
 void ClassDefinition::SetAnonClass(ClassDeclaration *anonClass)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->anonClass_ = anonClass;
+    if (GetAnonClass() != anonClass) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->anonClass_ = anonClass;
+    }
 }
 
 void ClassDefinition::SetSuperClass(Expression *superClass)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->superClass_ = superClass;
+    if (SuperClass() != superClass) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->superClass_ = superClass;
+    }
 }
 
 void ClassDefinition::SetSuperTypeParams(TSTypeParameterInstantiation *superTypeParams)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->superTypeParams_ = superTypeParams;
+    if (SuperTypeParams() != superTypeParams) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->superTypeParams_ = superTypeParams;
+    }
 }
 
 void ClassDefinition::SetScope(varbinder::LocalScope *scope)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->scope_ = scope;
+    if (Scope() != scope) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->scope_ = scope;
+    }
 }
 
 void ClassDefinition::SetModifiers(ClassDefinitionModifiers modifiers)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->modifiers_ = modifiers;
+    if (Modifiers() != modifiers) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->modifiers_ = modifiers;
+    }
 }
 
 void ClassDefinition::SetInternalName(util::StringView internalName)
 {
-    this->GetOrCreateHistoryNodeAs<ClassDefinition>()->internalName_ = internalName;
+    if (InternalName() != internalName) {
+        this->GetOrCreateHistoryNodeAs<ClassDefinition>()->internalName_ = internalName;
+    }
 }
 
 void ClassDefinition::EmplaceBody(AstNode *body)
@@ -292,8 +310,10 @@ void ClassDefinition::Iterate(const NodeTraverser &cb) const
 
 void ClassDefinition::SetIdent(ir::Identifier *ident) noexcept
 {
-    auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
-    newNode->ident_ = ident;
+    if (Ident() != ident) {
+        auto newNode = this->GetOrCreateHistoryNodeAs<ClassDefinition>();
+        newNode->ident_ = ident;
+    }
     if (ident != nullptr) {
         ident->SetParent(this);
     }

@@ -52,7 +52,9 @@ public:
 
     void SetScope(varbinder::Scope *scope)
     {
-        GetOrCreateHistoryNodeAs<ETSFunctionType>()->scope_ = scope;
+        if (Scope() != scope) {
+            GetOrCreateHistoryNodeAs<ETSFunctionType>()->scope_ = scope;
+        }
     }
 
     void ClearScope() noexcept override
@@ -97,7 +99,9 @@ public:
 
     void SetFunctionalInterface(ir::TSInterfaceDeclaration *functionalInterface)
     {
-        GetOrCreateHistoryNodeAs<ETSFunctionType>()->functionalInterface_ = functionalInterface;
+        if (FunctionalInterface() != functionalInterface) {
+            GetOrCreateHistoryNodeAs<ETSFunctionType>()->functionalInterface_ = functionalInterface;
+        }
     }
 
     ir::ScriptFunctionFlags Flags()

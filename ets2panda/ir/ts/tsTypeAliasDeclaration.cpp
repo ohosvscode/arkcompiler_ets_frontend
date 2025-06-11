@@ -30,12 +30,16 @@ namespace ark::es2panda::ir {
 
 void TSTypeAliasDeclaration::SetTypeParameters(TSTypeParameterDeclaration *typeParams)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>()->typeParams_ = typeParams;
+    if (TypeParams() != typeParams) {
+        this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>()->typeParams_ = typeParams;
+    }
 }
 
 void TSTypeAliasDeclaration::SetId(Identifier *id)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>()->id_ = id;
+    if (Id() != id) {
+        this->GetOrCreateHistoryNodeAs<TSTypeAliasDeclaration>()->id_ = id;
+    }
 }
 
 void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)

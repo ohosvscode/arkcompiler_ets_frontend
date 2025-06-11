@@ -105,17 +105,23 @@ public:
 
     void SetSourceRetention() noexcept
     {
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::SOURCE;
+        if (Policy() != RetentionPolicy::SOURCE) {
+            GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::SOURCE;
+        }
     }
 
     void SetBytecodeRetention() noexcept
     {
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::BYTECODE;
+        if (Policy() != RetentionPolicy::BYTECODE) {
+            GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::BYTECODE;
+        }
     }
 
     void SetRuntimeRetention() noexcept
     {
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::RUNTIME;
+        if (Policy() != RetentionPolicy::RUNTIME) {
+            GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->policy_ = RetentionPolicy::RUNTIME;
+        }
     }
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -145,12 +151,16 @@ public:
     void SetScope(varbinder::LocalScope *scope)
     {
         ES2PANDA_ASSERT(scope_ == nullptr);
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->scope_ = scope;
+        if (Scope() != scope) {
+            GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->scope_ = scope;
+        }
     }
 
     void ClearScope() noexcept override
     {
-        GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->scope_ = nullptr;
+        if (Scope() != nullptr) {
+            GetOrCreateHistoryNodeAs<AnnotationDeclaration>()->scope_ = nullptr;
+        }
     }
 
     Identifier *GetBaseName() const;

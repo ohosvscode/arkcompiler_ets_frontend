@@ -157,7 +157,9 @@ public:
 
     void ClearOptional() noexcept
     {
-        GetOrCreateHistoryNodeAs<MaybeOptionalExpression>()->optional_ = false;
+        if (IsOptional()) {
+            GetOrCreateHistoryNodeAs<MaybeOptionalExpression>()->optional_ = false;
+        }
     }
 
 protected:
