@@ -335,6 +335,46 @@
             "severity": "ERROR"
         },
         {
+            "line": 319,
+            "column": 5,
+            "endLine": 322,
+            "endColumn": 3,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 319,
+            "column": 20,
+            "endLine": 319,
+            "endColumn": 39,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 320,
+            "column": 5,
+            "endLine": 320,
+            "endColumn": 11,
+            "problem": "LiteralAsPropertyName",
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 321,
+            "column": 5,
+            "endLine": 321,
+            "endColumn": 15,
+            "problem": "LiteralAsPropertyName",
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
             "line": 240,
             "column": 3,
             "endLine": 240,

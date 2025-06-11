@@ -45,6 +45,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 20,
+            "column": 8,
+            "endLine": 20,
+            "endColumn": 16,
+            "problem": "DeclWithDuplicateName",
+            "suggest": "",
+            "rule": "Use unique names for types and namespaces. (arkts-unique-names)",
+            "severity": "ERROR"
+        },
+        {
             "line": 21,
             "column": 15,
             "endLine": 21,
@@ -102,6 +112,16 @@
             "problem": "LimitedStdLibNoImportConcurrency",
             "suggest": "",
             "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 5,
+            "endLine": 32,
+            "endColumn": 13,
+            "problem": "DeclWithDuplicateName",
+            "suggest": "",
+            "rule": "Use unique names for types and namespaces. (arkts-unique-names)",
             "severity": "ERROR"
         }
     ]

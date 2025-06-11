@@ -83,3 +83,8 @@ arr[a] = 1.0;
 arr[b] = 1.0;
 arr[c] = 1.0;
 arr[d] = 1.0;
+
+function foo23(par1: number = 1.0) {
+  let array:number[]= [1.0,2.0,3.0];
+  array[par1 as int] = 1.0;
+}

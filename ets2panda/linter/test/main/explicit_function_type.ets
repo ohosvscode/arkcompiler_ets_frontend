@@ -173,3 +173,18 @@ ab3.fn3();
 
 const fn29: Function[] = [];
 fn29[1]();
+
+export const doFaceBeautyWithEdit: (inputPixelMap: image.PixelMap, outPixelMap: image.PixelMap, editData: string,
+  fd: number, resultCb: (resultPixelMap: image.PixelMap) => void) => string;
+
+export const doFaceBeautyWithoutEdit: (inputPixelMap: image.PixelMap, outPixelMap: image.PixelMap,
+  resultCb: (resultPixelMap: image.PixelMap) => void) => string;
+
+export const cancelFaceBeauty: (inputPixelMap: image.PixelMap, outPixelMap: image.PixelMap, editData: string,
+  fd: number, resultCb: (resultPixelMap: image.PixelMap) => void) => string;
+
+export const isSupportBeauty: () => boolean;
+
+export const updateEditData: (data: string) => string;
+
+export const hasWatermarkEffect: (editData: string) => boolean;

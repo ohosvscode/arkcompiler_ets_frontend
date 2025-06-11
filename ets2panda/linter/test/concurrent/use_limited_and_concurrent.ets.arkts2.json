@@ -43,6 +43,276 @@
             "suggest": "",
             "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
             "severity": "ERROR"
+        },
+        {
+            "line": 44,
+            "column": 3,
+            "endLine": 44,
+            "endColumn": 19,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 48,
+            "column": 3,
+            "endLine": 48,
+            "endColumn": 19,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 49,
+            "column": 10,
+            "endLine": 49,
+            "endColumn": 12,
+            "problem": "NumericSemantics",
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 53,
+            "column": 3,
+            "endLine": 53,
+            "endColumn": 19,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 54,
+            "column": 11,
+            "endLine": 54,
+            "endColumn": 13,
+            "problem": "NumericSemantics",
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 58,
+            "column": 3,
+            "endLine": 58,
+            "endColumn": 19,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 62,
+            "column": 3,
+            "endLine": 62,
+            "endColumn": 19,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 18,
+            "endLine": 65,
+            "endColumn": 31,
+            "problem": "RuntimeArrayCheck",
+            "suggest": "",
+            "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 65,
+            "column": 25,
+            "endLine": 65,
+            "endColumn": 30,
+            "problem": "ArrayIndexExprType",
+            "suggest": "",
+            "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 71,
+            "column": 3,
+            "endLine": 71,
+            "endColumn": 19,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 76,
+            "column": 5,
+            "endLine": 76,
+            "endColumn": 21,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 81,
+            "column": 5,
+            "endLine": 81,
+            "endColumn": 21,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 83,
+            "column": 11,
+            "endLine": 83,
+            "endColumn": 13,
+            "problem": "NumericSemantics",
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 88,
+            "column": 5,
+            "endLine": 88,
+            "endColumn": 21,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 94,
+            "column": 5,
+            "endLine": 94,
+            "endColumn": 21,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 100,
+            "column": 5,
+            "endLine": 100,
+            "endColumn": 21,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 105,
+            "column": 5,
+            "endLine": 105,
+            "endColumn": 13,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 105,
+            "column": 14,
+            "endLine": 105,
+            "endColumn": 24,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 5,
+            "endLine": 119,
+            "endColumn": 15,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 16,
+            "endLine": 119,
+            "endColumn": 26,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 27,
+            "endLine": 119,
+            "endColumn": 43,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 119,
+            "column": 44,
+            "endLine": 119,
+            "endColumn": 60,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 131,
+            "column": 3,
+            "endLine": 134,
+            "endColumn": 4,
+            "problem": "NoStaticOnClass",
+            "suggest": "",
+            "rule": "Class cannot have static codeblocks. (arkts-class-lazy-import)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 125,
+            "column": 4,
+            "endLine": 125,
+            "endColumn": 20,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 128,
+            "column": 5,
+            "endLine": 128,
+            "endColumn": 21,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 132,
+            "column": 5,
+            "endLine": 132,
+            "endColumn": 21,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 137,
+            "column": 5,
+            "endLine": 137,
+            "endColumn": 21,
+            "problem": "UseConcurrentDeprecated",
+            "suggest": "",
+            "rule": "\"use concurrent\" is not supported (arkts-limited-stdlib-no-use-concurrent)",
+            "severity": "ERROR"
         }
     ]
 }

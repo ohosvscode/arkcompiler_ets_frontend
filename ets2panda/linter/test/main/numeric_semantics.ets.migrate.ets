@@ -209,3 +209,18 @@ for (let i:number = 0.0; i < 100.0; i++) {
 let cancelIds:ArrayList<number> = arr.subArrayList(6.0, 86.0)
 let a: Array<number> = Array.from(cancelIds)
 let arr1: Array<number> = Array.from(new ArrayList<number>())
+
+let t2: number = (1.0);
+
+let t0: number = +123.0;
+let t3: number = -234.0;
+
+class TMP1 {
+  static get(propName: string): T|undefined {
+    // let a:T = ;
+    return undefined;
+  }
+}
+
+const c: number = TMP1.get("123") ?? 123.0;
+const a: number = AppStorage.get("123") ?? 123.0;
