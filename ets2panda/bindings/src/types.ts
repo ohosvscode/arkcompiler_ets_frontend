@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-import { KNativePointer, KNativePointer as KPtr } from './InteropTypes';
+import { KBoolean, KNativePointer, KNativePointer as KPtr } from './InteropTypes';
 import { global } from './global';
 import { throwError } from './utils';
 import { passString, passStringArray, unpackString } from './private';
@@ -101,6 +101,16 @@ export class Context extends ArktsObject {
     }
     return new Context(
       global.es2panda._CreateContextFromString(global.config, passString(source), passString(global.filePath))
+    );
+  }
+
+  static createFromStringWithHistory(source: string, isEnableHistory: boolean): Context {
+    if (!global.configIsInitialized()) {
+      throwError(`Config not initialized`);
+    }
+    let isEnableHistory_: KBoolean = isEnableHistory ? 1 : 0;
+    return new Context(
+      global.es2panda._CreateContextFromStringWithHistory(global.config, passString(source), passString(global.filePath), isEnableHistory_)
     );
   }
 
