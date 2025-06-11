@@ -581,6 +581,16 @@ void AssignAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
 
     CheckPendingExits();
 
+    for (int initId = 0; initId < nextAdr_; initId++) {
+        const ir::AstNode *var = varDecls_[initId];
+        if (!inits_.IsMember(initId)) {
+            continue;
+        }
+        if (var->Parent() != nullptr && var->Parent()->IsClassDefinition() &&
+            var->Parent()->AsClassDefinition()->IsGlobal()) {
+            initsPrev.Incl(initId);
+        }
+    }
     inits_ = std::move(initsPrev);
     uninits_ = std::move(uninitsPrev);
 }

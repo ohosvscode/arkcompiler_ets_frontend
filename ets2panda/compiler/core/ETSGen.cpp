@@ -2168,7 +2168,15 @@ void ETSGen::UnaryTilde(const ir::AstNode *node)
         return;
     }
 
-    switch (checker::ETSChecker::ETSType(GetAccumulatorType())) {
+    auto origEtsType = checker::ETSChecker::ETSType(GetAccumulatorType());
+    if (origEtsType == checker::TypeFlag::FLOAT) {
+        CastToInt(node);
+    } else if (origEtsType == checker::TypeFlag::DOUBLE) {
+        CastToLong(node);
+    }
+
+    auto etsType = checker::ETSChecker::ETSType(GetAccumulatorType());
+    switch (etsType) {
         case checker::TypeFlag::LONG: {
             Sa().Emit<NotWide>(node);
             break;
