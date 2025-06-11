@@ -21,7 +21,7 @@
 #include "public/es2panda_lib.h"
 #include "public/public.h"
 #include "ir/astNodeFlags.h"
-#include "utils/arena_containers.h"
+#include "libarkbase/utils/arena_containers.h"
 #include "util/options.h"
 
 using ark::es2panda::ir::AstNode;
