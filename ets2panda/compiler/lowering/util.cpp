@@ -169,47 +169,110 @@ static bool IsGeneratedDynamicClass(ir::AstNode const *ast)
     return false;
 }
 
-static void ClearHelper(parser::Program *prog)
+static void ClearHelper(parser::Program *prog, bool is_recheck)
 {
     ResetGlobalClass(prog);
     // #24256 Should be removed when code refactoring on checker is done and no ast node allocated in checker.
-    auto &stmts = prog->Ast()->StatementsForUpdates();
-    // clang-format off
-    stmts.erase(std::remove_if(stmts.begin(), stmts.end(),
-        [](ir::AstNode *ast) -> bool {
-            return !ast->HasAstNodeFlags(ir::AstNodeFlags::NOCLEANUP) ||
-                IsGeneratedForUtilityType(ast) || IsGeneratedDynamicClass(ast);
-        }),
-        stmts.end());
-    // clang-format on
+    if (is_recheck) {
+        auto &stmts = prog->Ast()->StatementsForUpdates();
+        // clang-format off
+        stmts.erase(std::remove_if(stmts.begin(), stmts.end(),
+            [](ir::AstNode *ast) -> bool {
+                return !ast->HasAstNodeFlags(ir::AstNodeFlags::NOCLEANUP) ||
+                    IsGeneratedForUtilityType(ast) || IsGeneratedDynamicClass(ast);
+            }),
+            stmts.end());
+        // clang-format on
+    }
 
     prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
     prog->Ast()->ClearScope();
+}
+
+// auto ctx = varBinder->GetContext();
+// phaseManager->SetCurrentPhaseId(0);
+// auto program = node->AsETSModule()->Program();
+//
+// auto newVarbinder = ctx->allocator->New<varbinder::ETSBinder>(ctx->allocator);
+// newVarbinder->SetProgram(program);
+// newVarbinder->SetContext(ctx);
+// program->PushVarBinder(newVarbinder);
+// varBinder->CopyTo(newVarbinder);
+// HandleExternalProgram(newVarbinder, program);
+//
+// ClearHelper(program);
+//
+// auto newChecker =
+//     ctx->allocator->New<checker::ETSChecker>(ctx->allocator, *ctx->diagnosticEngine, ctx->allocator);
+// auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
+//
+// ctx->PushAnalyzer(analyzer);
+// newChecker->SetAnalyzer(analyzer);
+// newChecker->Initialize(newVarbinder);
+// ctx->PushChecker(newChecker);
+// for (auto [_, program_list] : program->ExternalSources()) {
+//     if (auto prog = program_list.front(); prog->IsASTLowered()) {
+//         newChecker->SetGlobalTypesHolder(prog->Checker()->GetGlobalTypesHolder());
+//         break;
+//     }
+// }
+
+
+void HandleExternalProgram(varbinder::ETSBinder *newVarbinder, parser::Program *program, bool is_recheck)
+{
+    for (auto [_, program_list] : program->ExternalSources()) {
+        for (auto prog : program_list) {
+            if (!prog->IsASTLowered()) {
+                ClearHelper(prog, is_recheck);
+                prog->PushVarBinder(newVarbinder);
+            }
+        }
+    }
+}
+
+void CleanFullTree(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, ir::AstNode *node, bool is_recheck)
+{
+    auto ctx = varBinder->GetContext();
+    phaseManager->SetCurrentPhaseId(0);
+    auto program = node->AsETSModule()->Program();
+
+    auto newVarbinder = ctx->allocator->New<varbinder::ETSBinder>(ctx->allocator);
+    newVarbinder->SetProgram(program);
+    newVarbinder->SetContext(ctx);
+    program->PushVarBinder(newVarbinder);
+    varBinder->CopyTo(newVarbinder);
+    HandleExternalProgram(newVarbinder, program, is_recheck);
+
+    ClearHelper(program, is_recheck);
+
+    auto newChecker =
+        ctx->allocator->New<checker::ETSChecker>(ctx->allocator, *ctx->diagnosticEngine, ctx->allocator);
+    auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
+
+    ctx->PushAnalyzer(analyzer);
+    newChecker->SetAnalyzer(analyzer);
+    newChecker->Initialize(newVarbinder);
+    ctx->PushChecker(newChecker);
+    for (auto [_, program_list] : program->ExternalSources()) {
+        if (auto prog = program_list.front(); prog->IsASTLowered()) {
+            newChecker->SetGlobalTypesHolder(prog->Checker()->GetGlobalTypesHolder());
+            break;
+        }
+    }
 }
 
 // Rerun varbinder on the node. (First clear typesVariables and scopes)
 varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, ir::AstNode *node)
 {
     if (node->IsProgram()) {
-        auto program = node->AsETSModule()->Program();
-        if (program->IsPackage()) {
-            return nullptr;
-        }
+        CleanFullTree(phaseManager, varBinder, node, false);
 
-        for (auto [_, program_list] : program->ExternalSources()) {
-            for (auto prog : program_list) {
-                ClearHelper(prog);
-            }
-        }
-
-        ClearHelper(program);
-
-        varBinder->CleanUp();
         for (auto *phase : phaseManager->RebindPhases()) {
-            phase->Apply(varBinder->GetContext(), program);
+            phase->Apply(varBinder->GetContext(), node->AsETSModule()->Program());
         }
 
-        return varBinder->TopScope();
+        phaseManager->SetCurrentPhaseIdToAfterBind();
+        return node->AsETSModule()->Program()->VarBinder()->TopScope();
     }
 
     auto *scope = NearestScope(node->Parent());
@@ -222,17 +285,6 @@ varbinder::Scope *Rebind(PhaseManager *phaseManager, varbinder::ETSBinder *varBi
     return scope;
 }
 
-void HandleExternalProgram(varbinder::ETSBinder *newVarbinder, parser::Program *program)
-{
-    for (auto [_, program_list] : program->ExternalSources()) {
-        for (auto prog : program_list) {
-            if (!prog->IsASTLowered()) {
-                ClearHelper(prog);
-                prog->PushVarBinder(newVarbinder);
-            }
-        }
-    }
-}
 
 // Rerun varbinder and checker on the node.
 void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checker::ETSChecker *checker,
@@ -240,36 +292,10 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
 {
     RefineSourceRanges(node);
     if (node->IsProgram()) {
-        auto ctx = varBinder->GetContext();
-        phaseManager->SetCurrentPhaseId(0);
-        auto program = node->AsETSModule()->Program();
-
-        auto newVarbinder = ctx->allocator->New<varbinder::ETSBinder>(ctx->allocator);
-        newVarbinder->SetProgram(program);
-        newVarbinder->SetContext(ctx);
-        program->PushVarBinder(newVarbinder);
-        varBinder->CopyTo(newVarbinder);
-        HandleExternalProgram(newVarbinder, program);
-
-        ClearHelper(program);
-
-        auto newChecker =
-            ctx->allocator->New<checker::ETSChecker>(ctx->allocator, *ctx->diagnosticEngine, ctx->allocator);
-        auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
-
-        ctx->PushAnalyzer(analyzer);
-        newChecker->SetAnalyzer(analyzer);
-        newChecker->Initialize(newVarbinder);
-        ctx->PushChecker(newChecker);
-        for (auto [_, program_list] : program->ExternalSources()) {
-            if (auto prog = program_list.front(); prog->IsASTLowered()) {
-                newChecker->SetGlobalTypesHolder(prog->Checker()->GetGlobalTypesHolder());
-                break;
-            }
-        }
+        CleanFullTree(phaseManager, varBinder, node, true);
 
         for (auto *phase : phaseManager->RecheckPhases()) {
-            phase->Apply(ctx, program);
+            phase->Apply(varBinder->GetContext(), node->AsETSModule()->Program());
         }
         phaseManager->SetCurrentPhaseIdToAfterCheck();
         return;
