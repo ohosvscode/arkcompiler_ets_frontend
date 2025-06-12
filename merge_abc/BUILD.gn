@@ -110,7 +110,7 @@ if (!ark_standalone_build) {
 }
 
 action("arkcompiler_generate_proto") {
-  deps = [ "$ark_third_party_root/protobuf:protoc($host_toolchain)" ]
+  deps = [ "protobuf:protoc" ]
   args = []
   sources = []
   outputs = proto_generated_header + proto_generated_source

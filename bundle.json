@@ -25,7 +25,7 @@
                 "protobuf",
                 "json",
                 "icu",
-
+                "openssl",
                 "napi",
                 "toolchain",
                 "vixl",
