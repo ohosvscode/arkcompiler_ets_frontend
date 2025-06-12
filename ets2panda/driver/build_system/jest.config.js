@@ -16,5 +16,14 @@
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  testMatch: ['<rootDir>/test/**/*.test.ts'],
+  verbose: true,
+  collectCoverage: true,
+  coverageDirectory: '<rootDir>/dist/coverage',
+  setupFilesAfterEnv: [
+    '<rootDir>/test/testHook/jest.memory-usage.js',
+    '<rootDir>/test/testHook/jest.time-usage.js',
+    '<rootDir>/test/testHook/jest.abc-size.js'
+  ],
+  testMatch: [],
+  testPathIgnorePatterns: [],
 };
