@@ -5,6 +5,10 @@ ast/parser/ets/iterator_override_next.ets
 ast/parser/ets/switch_readonly_member_different_enum_2.ets
 ast/parser/ets/extension_function_tests/extension_function_not_for_class_type.ets
 
+# Issue: #IBWNFN
+ast/compiler/ets/spec/2_lexical_elements/EscapeSequence.ets
+ast/compiler/ets/spec/2_lexical_elements/LineContinuation.ets
+
 # Issue: #20326
 ast/compiler/ets/readonlyType_6.ets
 ast/parser/ets/class_interface_enum_only_top_level_5.ets

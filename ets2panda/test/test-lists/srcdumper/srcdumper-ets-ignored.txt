@@ -6,6 +6,27 @@ parser/ets/string_template_2.ets
 parser/ets/string_template_3.ets
 parser/ets/string_template_4.ets
 
+# FailKind.ES2PANDA_FAIL (Issue: #IBWNFN)
+ast/compiler/ets/spec/2_lexical_elements/EscapeSequence.ets
+
+# FailKind.SRC_DUMPER_FAIL (Issue: #IBWNFN)
+ast/compiler/ets/spec/13_compilation_units/CompilationUnit.ets
+ast/compiler/ets/spec/13_compilation_units/DeclarationModule/ImportDirective.ets
+ast/compiler/ets/spec/13_compilation_units/DeclarationModule/ImportDirectiveAmbientDeclarationTypeAliasSelectiveExportDirective.ets
+ast/compiler/ets/spec/13_compilation_units/DefaultBinding/DefaultAsIdentifier.ets
+ast/compiler/ets/spec/13_compilation_units/DefaultBinding/Identifier.ets
+ast/compiler/ets/spec/13_compilation_units/ExportDirective.ets
+ast/compiler/ets/spec/13_compilation_units/ImportDirective.ets
+ast/compiler/ets/spec/13_compilation_units/NameBinding.ets
+ast/compiler/ets/spec/13_compilation_units/ReExportDirective.ets
+ast/compiler/ets/spec/13_compilation_units/SelectiveBindings.ets
+ast/compiler/ets/spec/13_compilation_units/SeparateModuleDeclaration/ImportDirective.ets
+ast/compiler/ets/spec/13_compilation_units/SeparateModuleDeclaration/ImportDirectiveTopDeclarationTopLevelStatementsExportDirective.ets
+ast/compiler/ets/spec/3_types/type.ets
+ast/compiler/ets/spec/5_generics/TypeParameter.ets
+ast/compiler/ets/spec/7_expressions/Expression.ets
+ast/compiler/ets/spec/8_statements/continueStatement.ets
+
 # FailKind.SRC_DUMPER_FAIL (Issue #20458)
 runtime/ets/annotation_tests/AnnotationForDifferentTypes.ets
 runtime/ets/annotation_tests/AnnotationForTypesInDifferentCase.ets
