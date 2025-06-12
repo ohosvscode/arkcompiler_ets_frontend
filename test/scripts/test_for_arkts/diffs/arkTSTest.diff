@@ -1,0 +1,383 @@
+diff --git a/tests/arkTSTest/ignorecase.json b/tests/arkTSTest/ignorecase.json
+index 3d9a50fab8..4688a95193 100644
+--- a/tests/arkTSTest/ignorecase.json
++++ b/tests/arkTSTest/ignorecase.json
+@@ -26,7 +26,21 @@
+                 "testcase/arkts-sendable-obj-init/@arkts.lang.d.ets",
+                 "testcase/arkts-no-structural-typing/@arkts.lang.d.ets",
+                 "testcase/common-lib/@arkts.lang.d.ets",
+-                "testcase/arkts-strict/oh_modules/ohos_lib.ts"],
++                "testcase/arkts-strict/oh_modules/ohos_lib.ts",
++                "testcase/test-ts-import-ets/ets/test1.ets",
++                "testcase/test-ts-import-ets/ets/test2.ets",
++                "testcase/test-ts-import-ets/ets/test3.ets",
++                "testcase/test-ts-import-ets/ets/test4.ets",
++                "testcase/test-ts-import-ets/ets/test5.ets",
++                "testcase/test-ts-import-ets/ets/test6.ets",
++                "testcase/test-ts-import-ets/ets/test7.ets",
++                "testcase/test-ts-import-ets/test1.ts",
++                "testcase/test-ts-import-ets/test2.ts",
++                "testcase/test-ts-import-ets/test3.ts",
++                "testcase/test-ts-import-ets/test4.ts",
++                "testcase/test-ts-import-ets/test5.ts",
++                "testcase/test-ts-import-ets/test6.ts",
++                "testcase/test-ts-import-ets/test7.ts"],
+     "beta2":["testcase/arkts-sendable-beta-compatible/arkts-sendable-beta-compatible-1-errorr.ets",
+             "testcase/arkts-sendable-beta-compatible/arkts-sendable-beta-compatible-2-ok.ets"],
+     "beta3":["testcase/arkts-sendable-closure-export/arkts-sendable-closure-export-1-error.ets",
+@@ -43,5 +57,12 @@
+             "testcase/arkts-sendable-function-property/arkts-sendable-function-property-1-error.ets",
+             "testcase/arkts-sendable-typealias-declaration/arkts-sendable-typealias-declaration-1-error.ets",
+             "testcase/arkts-sendable-typealias-decorator/arkts-sendable-typealias-decorator-1-error.ets",
+-            "testcase/arkts-shared-module-exports/shared-module.ets"]
++            "testcase/arkts-shared-module-exports/shared-module.ets"],
++            "tsImportETS":["testcase/test-ts-import-ets/test1.ts",
++                             "testcase/test-ts-import-ets/test2.ts",
++                             "testcase/test-ts-import-ets/test3.ts",
++                             "testcase/test-ts-import-ets/test4.ts",
++                             "testcase/test-ts-import-ets/test5.ts",
++                             "testcase/test-ts-import-ets/test6.ts",
++                             "testcase/test-ts-import-ets/test7.ts"]
+ }
+\ No newline at end of file
+diff --git a/tests/arkTSTest/run.js b/tests/arkTSTest/run.js
+index 146a5597f7..c70472a398 100644
+--- a/tests/arkTSTest/run.js
++++ b/tests/arkTSTest/run.js
+@@ -27,6 +27,7 @@ let failTestCaseList = [];
+ let genResultFile = false;
+ let arktsVersion = '1.1';
+ let enableBeta2 = false;
++let tsImportSendableEnable = false;
+ // Traverse the directory to find all test cases
+ function getAllETSFiles(filePath) {
+   let allFilePaths = [];
+@@ -171,6 +172,9 @@ function runLinter(rootName) {
+     beta2Param = { compatibleSdkVersionStage: 'beta2'};
+     Object.assign(options, beta2Param);
+   }
++  if (tsImportSendableEnable) {
++    Object.assign(options, { "tsImportSendableEnable": true })
++  }
+   builderProgram = ts.createIncrementalProgramForArkTs({
+       rootNames: [path.join(process.cwd(), rootName)],
+       options: options,
+@@ -332,6 +336,10 @@ function run(){
+     } else {
+       ignoreCaseConfigList.push(...JSON.parse(fs.readFileSync(ignoreCaseFilePath)).beta2);
+     }
++    if (tsImportSendableEnable) {
++      const tsImportETS = new Set(JSON.parse(fs.readFileSync(ignoreCaseFilePath)).tsImportETS);
++      ignoreCaseConfigList = ignoreCaseConfigList.filter(item => !tsImportETS.has(item));
++    }
+    }
+ 
+    ignoreList = ignoreList.concat(ignoreCaseConfigList).map(x => path.normalize(x));
+@@ -357,12 +365,12 @@ function run(){
+         console.log(testCase)
+       }
+     }
+-   if(ignoreList.length>0){
+-    console.log("Ignored test cases:")
+-    for(let ignoreCase of ignoreList){
+-      console.log(ignoreCase)
+-    }
+-   }
++  //  if(ignoreList.length>0){
++  //   console.log("Ignored test cases:")
++  //   for(let ignoreCase of ignoreList){
++  //     console.log(ignoreCase)
++  //   }
++  //  }
+    if(compReportDetail.failNum){
+     process.exit(1)
+    }
+@@ -394,6 +402,9 @@ function getParam(){
+     if (key === '-beta2') {
+       enableBeta2 = true;
+     }
++    if (key === '-tsImportSendableEnable') {
++      tsImportSendableEnable = true;
++    }
+   }
+   return pathArg
+ }
+diff --git a/tests/arkTSTest/testcase/test-ts-import-ets/ets/@arkts.lang.d.ets b/tests/arkTSTest/testcase/test-ts-import-ets/ets/@arkts.lang.d.ets
+new file mode 100644
+index 0000000000..403b037a19
+--- /dev/null
++++ b/tests/arkTSTest/testcase/test-ts-import-ets/ets/@arkts.lang.d.ets
+@@ -0,0 +1,20 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++declare namespace lang {
++  interface ISendable {}
++}
++
++export default lang;
+\ No newline at end of file
+diff --git a/tests/arkTSTest/testcase/test-ts-import-ets/ets/test1.ets b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test1.ets
+new file mode 100644
+index 0000000000..74995ee0d7
+--- /dev/null
++++ b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test1.ets
+@@ -0,0 +1,25 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++import lang from '@arkts.lang';
++
++export class A {};
++
++@Sendable
++export class B {}
++
++export interface I extends lang.ISendable {}
++
++export interface J {}
+diff --git a/tests/arkTSTest/testcase/test-ts-import-ets/ets/test2.ets b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test2.ets
+new file mode 100644
+index 0000000000..97c40416e6
+--- /dev/null
++++ b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test2.ets
+@@ -0,0 +1,17 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++export class A {};
++export default class B {}
+diff --git a/tests/arkTSTest/testcase/test-ts-import-ets/ets/test3.ets b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test3.ets
+new file mode 100644
+index 0000000000..0699dbe188
+--- /dev/null
++++ b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test3.ets
+@@ -0,0 +1,16 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++export class A {};
+diff --git a/tests/arkTSTest/testcase/test-ts-import-ets/ets/test4.ets b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test4.ets
+new file mode 100644
+index 0000000000..a0f1547a53
+--- /dev/null
++++ b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test4.ets
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++import lang from '@arkts.lang';
++
++@Sendable
++class A {}
++export { A, A as A1 }
++
++@Sendable
++class B {
++    public value: number = 0;
++}
++export { B, B as B1 }
++
++@Sendable
++class C implements lang.ISendable {
++    public value: number = 0;
++}
++export { C, C as C1}
++
++export interface I extends lang.ISendable {
++    v: number;
++}
++
++export interface J extends I {
++    u: number;
++}
+diff --git a/tests/arkTSTest/testcase/test-ts-import-ets/ets/test5.ets b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test5.ets
+new file mode 100644
+index 0000000000..16d1f6f355
+--- /dev/null
++++ b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test5.ets
+@@ -0,0 +1,32 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++import lang from '@arkts.lang';
++
++@Sendable
++class A<T> {}
++export { A, A as A1 }
++
++@Sendable
++class B<T, S> {
++    public value: number = 0;
++}
++export { B, B as B1 }
++
++@Sendable
++class C<T, S> implements lang.ISendable {
++    public value: number = 0;
++}
++export { C, C as C1}
+diff --git a/tests/arkTSTest/testcase/test-ts-import-ets/ets/test6.ets b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test6.ets
+new file mode 100644
+index 0000000000..cbb2ac765a
+--- /dev/null
++++ b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test6.ets
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++import lang from './@arkts.lang';
++
++@Sendable
++class A {}
++export { A, A as A1 }
++
++@Sendable
++class B {
++    public value: number = 0;
++}
++export { B, B as B1 }
++
++@Sendable
++class C implements lang.ISendable {
++    public value: number = 0;
++}
++export { C, C as C1}
++
++export interface I extends lang.ISendable {
++    v: number;
++}
++
++export interface J extends I {
++    u: number;
++}
+diff --git a/tests/arkTSTest/testcase/test-ts-import-ets/ets/test7.ets b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test7.ets
+new file mode 100644
+index 0000000000..cbb2ac765a
+--- /dev/null
++++ b/tests/arkTSTest/testcase/test-ts-import-ets/ets/test7.ets
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (c) 2024 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++import lang from './@arkts.lang';
++
++@Sendable
++class A {}
++export { A, A as A1 }
++
++@Sendable
++class B {
++    public value: number = 0;
++}
++export { B, B as B1 }
++
++@Sendable
++class C implements lang.ISendable {
++    public value: number = 0;
++}
++export { C, C as C1}
++
++export interface I extends lang.ISendable {
++    v: number;
++}
++
++export interface J extends I {
++    u: number;
++}
