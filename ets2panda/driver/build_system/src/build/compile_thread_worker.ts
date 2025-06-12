@@ -25,7 +25,11 @@ import {
   DECL_ETS_SUFFIX,
   KOALA_WRAPPER_PATH_FROM_SDK
 } from '../pre_define';
-import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
+import {
+  PluginDriver,
+  PluginHook,
+  CompileJobInfo
+} from '../plugins/plugins_driver';
 import {
   BuildConfig,
   BUILD_MODE,
@@ -37,6 +41,7 @@ import {
   Logger
 } from '../logger';
 import { ErrorCode } from '../error_code';
+import {COMPILE_TYPE} from '../pre_define'
 
 const { workerId } = workerData;
 
@@ -44,6 +49,9 @@ function compileAbc(jobInfo: JobInfo): void {
   let config = jobInfo.buildConfig as BuildConfig;
   Logger.getInstance(config);
   PluginDriver.getInstance().initPlugins(config);
+  const compileJobInfo = new CompileJobInfo(jobInfo.compileFileInfo.filePath, COMPILE_TYPE.COMPILE);
+  PluginDriver.getInstance().getPluginContext().setCompileJob(compileJobInfo);
+
   const koalaWrapperPath = path.resolve(config.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
   let { arkts, arktsGlobal } = require(koalaWrapperPath);
   const isDebug = config.buildMode === BUILD_MODE.DEBUG;
@@ -116,6 +124,10 @@ function compileExternalProgram(jobInfo: JobInfo): void {
   let config = jobInfo.buildConfig as BuildConfig;
   Logger.getInstance(config);
   PluginDriver.getInstance().initPlugins(config);
+  PluginDriver.getInstance().initPlugins(config);
+  const compileJobInfo = new CompileJobInfo(jobInfo.compileFileInfo.filePath, COMPILE_TYPE.EXTERNAL);
+  PluginDriver.getInstance().getPluginContext().setCompileJob(compileJobInfo);
+
   const koalaWrapperPath = path.resolve(config.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
   let { arkts, arktsGlobal } = require(koalaWrapperPath);
   const isDebug = config.buildMode === BUILD_MODE.DEBUG;

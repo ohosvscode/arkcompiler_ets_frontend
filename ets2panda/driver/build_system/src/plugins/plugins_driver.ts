@@ -72,6 +72,7 @@ class PluginContext {
   private projectConfig: object | undefined;
   private fileManager: FileManager | undefined;
   private contextPtr: number | undefined;
+  private compileJobInfo: CompileJobInfo | undefined;
 
   constructor() {
     this.ast = undefined;
@@ -79,6 +80,7 @@ class PluginContext {
     this.projectConfig = undefined;
     this.fileManager = undefined;
     this.contextPtr = undefined;
+    this.compileJobInfo = undefined;
   }
 
   public setArkTSAst(ast: object): void {
@@ -112,7 +114,7 @@ class PluginContext {
     }
   }
 
-  public getFileManager(): FileManager | undefined{
+  public getFileManager(): FileManager | undefined {
     return this.fileManager;
   }
 
@@ -121,7 +123,15 @@ class PluginContext {
   }
 
   public getContextPtr(): number | undefined {
-      return this.contextPtr;
+    return this.contextPtr;
+  }
+
+  public setCompileJob(compileJobInfo: CompileJobInfo): void {
+    this.compileJobInfo = compileJobInfo;
+  }
+
+  public getCompileJob(compileJobInfo: CompileJobInfo): CompileJobInfo | undefined {
+    return this.compileJobInfo;
   }
 }
 
@@ -191,7 +201,7 @@ export class PluginDriver {
     this.context.setFileManager(projectConfig);
   }
 
-  private getPlugins(hook: PluginHook) : PluginExecutor[] | undefined {
+  private getPlugins(hook: PluginHook): PluginExecutor[] | undefined {
     if (!this.sortedPlugins.has(hook)) {
       const sortedPlugins: PluginExecutor[] = this.getSortedPlugins(hook);
       if (sortedPlugins.length === 0) {
@@ -248,5 +258,15 @@ export class PluginDriver {
 
   public getPluginContext(): PluginContext {
     return this.context;
+  }
+}
+
+export class CompileJobInfo {
+  private filePath: string;
+  private compileType: string;
+
+  constructor(filePath:string,compileType: string) {
+    this.filePath = filePath;
+    this.compileType = compileType;
   }
 }
