@@ -295,7 +295,6 @@ export abstract class BaseMode {
   }
 
   public compileAll(filePaths: string[], moduleInfo: ModuleInfo): void {
-    const abcPath = path.join(this.cacheDir, moduleInfo.packageName + ".abc");
     let ets2pandaCmd: string[] = [
       '_',
       '--extension',
@@ -303,13 +302,13 @@ export abstract class BaseMode {
       '--arktsconfig',
       moduleInfo.arktsConfigFile,
       '--output',
-      abcPath,
+      path.resolve(this.outputDir, MERGED_ABC_FILE)
     ];
 
     if (this.isDebug) {
       ets2pandaCmd.push('--debug-info');
     }
-    ets2pandaCmd.push(filePaths[0]);
+    ets2pandaCmd.push(this.buildConfig.compileFiles[0]);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
 
     let arktsGlobal = this.buildConfig.arktsGlobal;
@@ -319,7 +318,7 @@ export abstract class BaseMode {
       // arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       //@ts-ignore
-      arktsGlobal.compilerContext = arkts.Context.createFromMutilFIle(filePaths);
+      arktsGlobal.compilerContext = arkts.Context.createContextGenerateAbcForExternalSourceFiles(this.buildConfig.compileFiles.length, this.buildConfig.compileFiles);;
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
@@ -777,53 +776,8 @@ export abstract class BaseMode {
       }
       moduleToFile.get(fileInfo.packageName)?.push(fileInfo.filePath);
     });
-    for (const [packageName, filePaths] of moduleToFile) {
-      if (filePaths.length === 0) {
-        continue;
-      }
-      //@ts-ignore
-      this.compileAll(filePaths, this.moduleInfos.get(packageName));
-    }
-
-
-    let linkerInputFile: string = path.join(this.cacheDir, LINKER_INPUT_FILE);
-    let linkerInputContent: string = '';
-
-    for (const [packageName, filePaths] of moduleToFile) {
-      if (filePaths.length === 0) {
-        continue;
-      }
-      const abcPath = path.join(this.cacheDir, packageName + ".abc");
-      linkerInputContent += abcPath+ os.EOL;
-    }
-
-    fs.writeFileSync(linkerInputFile, linkerInputContent);
-
-    this.abcLinkerCmd.push('--output');
-    this.abcLinkerCmd.push('"' + this.mergedAbcFile + '"');
-    this.abcLinkerCmd.push('--');
-    this.abcLinkerCmd.push('@' + '"' + linkerInputFile + '"');
-
-    let abcLinkerCmdStr: string = this.abcLinkerCmd.join(' ');
-    if (isMac()) {
-      const loadLibrary = 'DYLD_LIBRARY_PATH=' + '"' + process.env.DYLD_LIBRARY_PATH + '"';
-      abcLinkerCmdStr = loadLibrary + ' ' + abcLinkerCmdStr;
-    }
-    this.logger.printInfo(abcLinkerCmdStr);
-
-    ensurePathExists(this.mergedAbcFile);
-    try {
-      child_process.execSync(abcLinkerCmdStr).toString();
-    } catch (error) {
-      if (error instanceof Error) {
-        const logData: LogData = LogDataFactory.newInstance(
-          ErrorCode.BUILDSYSTEM_LINK_ABC_FAIL,
-          'Link abc files failed.',
-          error.message
-        );
-        this.logger.printError(logData);
-      }
-    }
+    //@ts-ignore
+    this.compileAll([], this.moduleInfos.get(this.packageName));
   }
 
   // -- runParallell code begins --
