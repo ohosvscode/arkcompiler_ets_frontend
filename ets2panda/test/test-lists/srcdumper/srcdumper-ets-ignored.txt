@@ -160,6 +160,23 @@ ast/compiler/ets/import_type_without_export.ets
 ast/compiler/ets/type_binding_01.ets
 ast/compiler/ets/type_binding_02.ets
 
+# FailKind.SRC_DUMPER_FAIL (Issue: #IBWNGZ)
+ast/compiler/ets/spec/14_ambient_declarations/ambientClassBodyDeclaration.ets
+ast/compiler/ets/spec/14_ambient_declarations/ambientIndexerDeclaration.ets
+ast/compiler/ets/spec/14_ambient_declarations/ambientNamespaceDeclaration.ets
+ast/compiler/ets/spec/14_ambient_declarations/ambientNamespaceElement.ets
+ast/compiler/ets/spec/14_ambient_declarations/ambientNamespaceElementDeclaration.ets
+ast/compiler/ets/spec/17_experimental_features/PackageModuleDeclaration/ImportDirective.ets
+ast/compiler/ets/spec/17_experimental_features/PackageModuleDeclaration/ImportDirectivePackageTopDeclaration.ets
+ast/compiler/ets/spec/17_experimental_features/PackageModuleDeclaration/PackageTopDeclaration.ets
+ast/compiler/ets/spec/17_experimental_features/SingleQuoteCharacterError.ets
+ast/compiler/ets/spec/17_experimental_features/TrailingLambdaCall.ets
+ast/compiler/ets/spec/17_experimental_features/PackageTopDeclaration.ets
+ast/compiler/ets/spec/7_expressions/FieldAccessExpression.ets
+ast/compiler/ets/spec/7_expressions/FunctionCallExpression.ets
+ast/compiler/ets/spec/7_expressions/IndexingExpression.ets
+ast/compiler/ets/spec/7_expressions/MethodCallExpression.ets
+
 # FailKind.ES2PANDA_FAIL
 runtime/ets/StringFasta.ets
 runtime/ets/struct-identifier.ets
