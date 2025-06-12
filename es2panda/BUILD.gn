@@ -395,20 +395,18 @@ ohos_static_library("es2panda_lib") {
   ]
 
   include_dirs = [
-    "${target_out_dir}",
-    "//third_party/icu/icu4c/source/common",
-    "//third_party/icu/icu4c/source/i18n",
-    "//third_party/icu/icu4c/source",
+    "${target_out_dir}"
   ]
 
   deps = [
     ":gen_isa_headers",
     ":gen_keywords_headers",
-    "$ark_third_party_root/icu/icu4c:static_icuuc",
     "../merge_abc:panda_assembly_proto_static",
   ]
 
-  external_deps = []
+  external_deps = [
+    "icu:static_icuuc"
+  ]
   if (!is_arkui_x) {
     external_deps += [
       "json:nlohmann_json_static",
