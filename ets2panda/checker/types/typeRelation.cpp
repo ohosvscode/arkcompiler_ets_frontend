@@ -29,10 +29,6 @@ ArenaAllocator *TypeRelation::Allocator()
 RelationResult TypeRelation::CacheLookup(const Type *source, const Type *target, const RelationHolder &holder,
                                          RelationType type) const
 {
-    if (result_ == RelationResult::CACHE_MISS) {
-        return result_;
-    }
-
     ES2PANDA_ASSERT(source != nullptr);
     ES2PANDA_ASSERT(target != nullptr);
 
