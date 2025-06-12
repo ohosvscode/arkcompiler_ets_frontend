@@ -227,6 +227,12 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSI
     };
 
     auto originalName = std::string {ifaceNode->InternalName()};
+    util::StringView modulePrefix =
+        ctx->parserProgram->VarBinder()->AsETSBinder()->GetRecordTable()->Program()->ModulePrefix();
+    int modulePrefixLen = modulePrefix.Length();
+    if (modulePrefixLen > 0 && util::StringView(originalName).StartsWith(modulePrefix.Utf8())) {
+        originalName = originalName.substr(modulePrefixLen);
+    }
     std::replace(originalName.begin(), originalName.end(), '.', '$');
     auto anonClassName = util::UString(originalName.append(OBJECT_LITERAL_SUFFIX), checker->ProgramAllocator());
     auto *classDecl = checker->BuildClass(anonClassName.View(), classBodyBuilder);
