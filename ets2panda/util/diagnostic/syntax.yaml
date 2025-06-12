@@ -1243,3 +1243,11 @@ syntax:
 - name: ERROR_ARKTS_NO_AMBIENT_DECLS
   id: 308
   message: "Ambient module declaration is not supported!"
+
+- name: ERROR_ARKTS_NO_REQUIRE
+  id: 309
+  message: "Importing by 'require' and 'import' assignment is not supported, use 'import * as ... from ...' form instead!"
+
+- name: ERROR_ARKTS_NO_IMPORT_ASSERTIONS
+  id: 310
+  message: "Import assertion is not supported, please use the ordinary import syntax instead!"
