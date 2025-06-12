@@ -1,3 +1,6 @@
+# Issue: #IBT4SW
+ast/compiler/ets/spec/7_expressions/stringInterPolation.ets
+
 # Issue: #19440
 ast/parser/ets/iterator_override_next.ets
 

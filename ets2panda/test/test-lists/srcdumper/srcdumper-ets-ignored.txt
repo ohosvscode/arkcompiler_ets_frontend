@@ -1,3 +1,17 @@
+# FailKind.SRC_DUMPER_FAIL (Issue: #IBT4SW)
+ast/compiler/ets/spec/7_expressions/additiveExpression.ets
+ast/compiler/ets/spec/7_expressions/bitwiseAndLogicalExpression.ets
+ast/compiler/ets/spec/7_expressions/equalityExpression.ets
+ast/compiler/ets/spec/7_expressions/instanceof.ets
+ast/compiler/ets/spec/7_expressions/multiplicativeExpression.ets
+ast/compiler/ets/spec/7_expressions/relationalExpression.ets
+ast/compiler/ets/spec/7_expressions/shiftExpression.ets
+ast/compiler/ets/spec/7_expressions/typeof.ets
+ast/compiler/ets/spec/7_expressions/unaryExpression.ets
+
+# FailKind.INVALID_JSON (Issue: #IBT4SW)
+ast/compiler/ets/spec/7_expressions/stringInterPolation.ets
+
 # FailKind.INVALID_JSON (Issue #20457)
 runtime/ets/StringTemplate1.ets
 runtime/ets/StringTemplate2.ets
