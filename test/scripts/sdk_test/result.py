@@ -36,6 +36,14 @@ full_compile_tests = ["full_compile",
                       "has_syntax_error_in_js",
                       "use_normalize_ohmurl",
                       "module_name_is_inconsistent",
+                      "tshar_full",
+                      "har_full_tshar",
+                      "tshar_full_hap"
+                      ]
+
+mock_compile_tests = ["mock_har",
+                      "mock_hsp",
+                      "mock_bytecodehar"
                       ]
 
 incremental_compile_tests = ["no_change",
@@ -141,6 +149,21 @@ def print_result(test_result, test_tasks):
                          inc_task.release_info.time,
                          inc_task.release_info.error_message)
 
+        #print mock compile result
+        logging.info("--mock ability compilation result:")
+        for mock_task in task.mock_compilation_info.values():
+            logging.info("incre test: %s", mock_task.name)
+            logging.info("debug: %s, abc_size(byte) %s, time(s) %s, error message: %s",
+                         mock_task.debug_info.result,
+                         mock_task.debug_info.abc_size,
+                         mock_task.debug_info.time,
+                         mock_task.debug_info.error_message)
+            logging.info("release: %s, abc_size(byte) %s, time(s) %s, error message: %s",
+                         mock_task.release_info.result,
+                         mock_task.release_info.abc_size,
+                         mock_task.release_info.time,
+                         mock_task.release_info.error_message)
+                         
         # print bytecode har compile result
         logging.info("--bytecode har compilation result:")
         for byte_task in task.bytecode_har_compilation_info.values():
@@ -214,6 +237,7 @@ def is_compilation_passed(task_info, compile_mode):
 def is_task_passed(task):
     passed = is_compilation_passed(task.full_compilation_info, 'full') and \
              is_compilation_passed(task.incre_compilation_info, 'incremental') and \
+             is_compilation_passed(task.mock_compilation_info,'mock') and \
              is_compilation_passed(task.bytecode_har_compilation_info, 'bytecode_har') and \
              is_compilation_passed(task.external_compilation_info, 'external')
 
@@ -285,6 +309,8 @@ def generate_detail_data(test_tasks):
                                                                                       task_time_size_data)
 
         get_incremental_build_test_result(task, task_result_data, task_time_size_data)
+
+        get_mock_build_test_result(task, task_result_data, task_time_size_data)
 
         get_bytecode_har_build_test_result(task, task_result_data, task_time_size_data)
 
@@ -364,6 +390,24 @@ def get_incremental_build_test_result(task, task_result_data, task_time_size_dat
                 '[Incremental Compilation]\n[Debug]\n[Compilation Time(s)]'] = debug_test_time
             task_time_size_data[
                 '[Incremental Compilation]\n[Release]\n[Compilation Time(s)]'] = release_test_time
+
+
+def get_mock_build_test_result(task, task_result_data, task_time_size_data):
+    for test in mock_compile_tests:
+        get_test_tesult(test, task_result_data, task.mock_compilation_info)
+
+        if test == 'mock_har':
+            debug_test_time = 0
+            release_test_time = 0
+            if test in task.mock_compilation_info.keys():
+                inc_task_info = task.mock_compilation_info[test]
+                debug_test_time = inc_task_info.debug_info.time
+                release_test_time = inc_task_info.release_info.time
+
+            task_time_size_data[
+                '[Mock ability Compilation]\n[Debug]\n[Compilation Time(s)]'] = debug_test_time
+            task_time_size_data[
+                '[Mock ability Compilation]\n[Release]\n[Compilation Time(s)]'] = release_test_time
 
 
 def get_bytecode_har_build_test_result(task, task_result_data, task_time_size_data):
@@ -471,6 +515,12 @@ def get_result_table_content(result_df_rotate):
                                                                         merged_data)
     content += incremental_compile_section
 
+    # Mock Ability Compilation section
+    mock_compile_section, start_index = generate_content_section("Mock Compilation",mock_compile_tests, start_index,
+                                                                 merged_data)
+
+    content += mock_compile_section
+    
     # Bytecode Har Compilation section
     bytecode_har_compile_section, start_index = generate_content_section("Bytecode Har Compilation",
                                                                           bytecode_har_compile_tests, start_index,

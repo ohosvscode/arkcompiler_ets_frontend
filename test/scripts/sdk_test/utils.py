@@ -292,6 +292,7 @@ def get_module_name(task, module=''):
         'Hap': task.hap_module,
         'Har': task.har_module,
         'BytecodeHar': task.har_module,
+        'TsHar': task.har_module,
         'Hsp': task.hsp_module,
         'Cpp': task.cpp_module
     }
@@ -304,6 +305,7 @@ def get_module_path(task, module=''):
         'Hap': task.hap_module_path,
         'Har': task.har_module_path,
         'BytecodeHar': task.har_module_path,
+        'TsHar': task.har_module_path,
         'Hsp': task.hsp_module_path,
         'Cpp': task.cpp_module_path
     }
@@ -333,6 +335,7 @@ def get_output_path_har(task, module=''):
     output_path_mapping = {
         "Har": task.har_output_path_har,
         "BytecodeHar": task.har_output_path_har,
+        "TsHar": task.har_output_path_har,
         "Hsp": task.hsp_output_path_har
     }
     return output_path_mapping.get(module, output_path_mapping['Har'])

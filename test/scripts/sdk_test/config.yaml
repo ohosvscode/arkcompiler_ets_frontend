@@ -54,7 +54,7 @@ pictures_dic: ./pictures
 # -cache_path: path to cache path, in form of list
 # -hap_output_path: path of output hap(unsigned), in form of list
 # -hap_output_signed: path of output hap(signed), in form of list
-# -har_output_path: path of output har(har package), in form of list
+# -har_output_path_har: path of output har(har package), in form of list
 # -hap_output_path: path of output hsp(unsigned), in form of list
 # -hap_output_signed: path of output hsp(signed), in form of list
 # -har_output_path: path of output hsp(har package), in form of list
@@ -110,10 +110,11 @@ haps:
     preview_cache_path: [ cache, default, default@PreviewArkTS, esmodule ]
     hap_output_path: [ outputs, default, entry-default-unsigned.hap ]
     hap_output_path_signed: [ outputs, default, entry-default-signed.hap ]
-    har_output_path: [outputs, default, har.har]
-    hsp_output_path: [ outputs, default, hsp-default-unsigned.hsp]
-    hsp_output_path_signed: [outputs, default, hsp-default-signed.hsp]
+    har_output_path_har: [ outputs, default, har.har ]
+    hsp_output_path: [ outputs, default, hsp-default-unsigned.hsp ]
+    hsp_output_path_signed: [ outputs, default, hsp-default-signed.hsp ]
     main_pages_json_path: [ entry, src, main, resources, base, profile, main_pages.json ]
+    local_unit_test: [ src, test, LocalUnitTest.ets.ts ]
     inc_modify_file: [ entry, src, main, ets, pages, Index.ets ]
     har_modify_file: [ har, Index.ets ]
     hsp_modify_file: [ hsp, Index.ets ]
@@ -139,10 +140,11 @@ haps:
     preview_cache_path: [ cache, default, default@PreviewArkTS, esmodule ]
     hap_output_path: [ outputs, default, entry-default-unsigned.hap ]
     hap_output_path_signed: [ outputs, default, entry-default-signed.hap ]
-    har_output_path: [outputs, default, har.har]
-    hsp_output_path: [ outputs, default, hsp-default-unsigned.hsp]
-    hsp_output_path_signed: [outputs, default, hsp-default-signed.hsp]
+    har_output_path_har: [ outputs, default, har.har ]
+    hsp_output_path: [ outputs, default, hsp-default-unsigned.hsp ]
+    hsp_output_path_signed: [ outputs, default, hsp-default-signed.hsp ]
     main_pages_json_path: [ entry, src, main, resources, base, profile, main_pages.json ]
+    local_unit_test: [ src, test, LocalUnitTest.ets.ts ]
     inc_modify_file: [ entry, src, main, ets, pages, Index.ets ]
     har_modify_file: [ har, Index.ets ]
     hsp_modify_file: [ hsp, Index.ets ]
@@ -168,10 +170,11 @@ haps:
     preview_cache_path: [ cache, default, default@PreviewArkTS, esmodule ]
     hap_output_path: [ outputs, default, entry-default-unsigned.hap ]
     hap_output_path_signed: [ outputs, default, entry-default-signed.hap ]
-    har_output_path: [outputs, default, har.har]
-    hsp_output_path: [ outputs, default, hsp-default-unsigned.hsp]
-    hsp_output_path_signed: [outputs, default, hsp-default-signed.hsp]
+    har_output_path_har: [ outputs, default, har.har ]
+    hsp_output_path: [ outputs, default, hsp-default-unsigned.hsp ]
+    hsp_output_path_signed: [ outputs, default, hsp-default-signed.hsp ]
     main_pages_json_path: [ entry, src, main, resources, base, profile, main_pages.json ]
+    local_unit_test: [ src, test, LocalUnitTest.ets.ts ]
     inc_modify_file: [ entry, src, main, ets, pages, Index.ets ]
     har_modify_file: [ har, Index.ets ]
     hsp_modify_file: [ hsp, Index.ets ]
@@ -197,10 +200,11 @@ haps:
     preview_cache_path: [ cache, default, default@PreviewArkTS, esmodule ]
     hap_output_path: [ outputs, default, entry-default-unsigned.hap ]
     hap_output_path_signed: [ outputs, default, entry-default-signed.hap ]
-    har_output_path: [outputs, default, har.har]
-    hsp_output_path: [ outputs, default, hsp-default-unsigned.hsp]
-    hsp_output_path_signed: [outputs, default, hsp-default-signed.hsp]
+    har_output_path_har: [ outputs, default, har.har ]
+    hsp_output_path: [ outputs, default, hsp-default-unsigned.hsp ]
+    hsp_output_path_signed: [ outputs, default, hsp-default-signed.hsp ]
     main_pages_json_path: [ entry, src, main, resources, base, profile, main_pages.json ]
+    local_unit_test: [ src, test, LocalUnitTest.ets.ts ]
     inc_modify_file: [ entry, src, main, ets, pages, Index.ets ]
     har_modify_file: [ har, Index.ets ]
     hsp_modify_file: [ hsp, Index.ets ]
@@ -235,6 +239,7 @@ external_haps:
     cpp_output_path: [ outputs, default, outCpp-default-unsigned.hap ]
     cpp_output_path_signed: [ outputs, default, outCpp-default-signed.hap ]
     main_pages_json_path: [ entry, src, main, resources, base, profile, main_pages.json ]
+    local_unit_test: [ src, test, LocalUnitTest.ets.ts ]
     inc_modify_file: [ entry, src, main, ets, pages, Index.ets ]
     har_modify_file: [ outHar, Index.ets ]
     hsp_modify_file: [ outHsp, Index.ets ]
@@ -243,6 +248,9 @@ external_haps:
 
 # modifications for incremental compilation and other tests
 patch_content:
+  patch_new_file_mock:
+    name: mock.ets
+    content: "export function a() {return 'mock test a()';}\n"
   patch_new_file_ets:
     # This new file will be added to the same directory as 'inc_modify_file' specified in haps
     name: test.ets
@@ -303,6 +311,22 @@ patch_content:
     error_component: "Texat('this is a wrong component')\n"
     expected_errors: [Cannot find name 'Texat'. Did you mean 'Text',
                       Objects with property names that are not identifiers are not supported, "';' expected"]
+  sendable_tshar:
+    name: har.har
+    head: "import {SendableClass} from 'staticlibrary';\n"
+    state: "@State sendableInstance: SendableClass = new SendableClass();\n"
+    using: "Text(this.sendableInstance.name.toString())\n"
+    contents: "import {SendableClass} from 'staticlibrary'\n\n@Entry\n@Component\nstruct Index {  \n@State sendableInstance: SendableClass = new SendableClass()\nbuild() {  
+              \nRelativeContainer() {  \nText(this.sendableInstance.name.toString())\n.id('HelloWorld')  \n.fontSize(50)\n.fontWeight(FontWeight.Bold)\n.alignRules({
+              \ncenter: { anchor: '__container__', align: VerticalAlign.Center },  \n middle: { anchor: '__container__', align: HorizontalAlign.Center }, \n})\n}  
+              \n.height('100%')  \n.width('100%') \n}\n}"
+  localunit_test:
+    name: LocalUnitTest.test.ets
+    head: "import { describe, beforeAll, beforeEach, afterEach, afterAll, it, expect } from '@ohos/hypium'\nimport {fileIo as fs,ReadOptions} from '@kit.CoreFileKit'\n 
+          import {common} from '@kit.AbilityKit'\nimport {buffer} from '@kit.ArkTS'\n"
+    body: "export default function localUnitTest() {\n describe('localUnitTest', () => {\n it('assertEqual',0,()=>{\n let harMock=a();\n"
+    tail: "if(harMock=='mock test a()')\n {let writeLen = fs.writeSync(file.fd, 'True');}\n else\n {let writeLen=fs.writeSync(file.fd,'False');}\nfs.closeSync(file);\n
+          })\n});\n}\n"                    
   ohpm_package_patch:
     ordinary_package:
       name: dayjs
