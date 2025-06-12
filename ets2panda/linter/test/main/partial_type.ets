@@ -17,14 +17,14 @@ interface Todo {
   title: string;
   description: string;
 }
-function updateTodo(todo: Todo, fieldsToUpdate: Partial<Todo>) { // OK
-  return { ...todo, ...fieldsToUpdate };
+function updateTodo(td: Todo, fieldsToUpdate: Partial<Todo>) { // OK
+  return { ...td, ...fieldsToUpdate };
 }
-const todo1 = {
+const td1 = {
   title: 'organize desk',
   description: 'clear clutter',
 };
-const todo2 = updateTodo(todo1, {
+const td2 = updateTodo(td1, {
   description: 'throw out trash',
 });
 
