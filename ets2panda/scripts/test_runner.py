@@ -44,6 +44,7 @@ def parse_options():
     parser.add_argument('-cts', '--cts', action='store_true', dest='cts', help='CTS tests')
     parser.add_argument('-f', '--func', action='store_true', dest='functional', help='Functional tests')
     parser.add_argument('-t', '--test262', action='store_true', dest='test262', help='Test262 tests')
+    parser.add_argument('-c', '--capi', action='store_true', dest='capi', help='CAPI Plugin tests')
     parser.add_argument('--all', action='store_true', dest='all', help='Run the listed benchmarks')
 
     return parser.parse_args()
@@ -71,7 +72,7 @@ def main():
     ]
 
     if options.all:
-        options.regression = options.runtime = options.cts = options.functional = options.test262 = True
+        options.regression = options.runtime = options.cts = options.functional = options.test262 = options.capi = True
 
     if options.regression:
         res = subprocess.call(general_cmd + ['--parser'])
@@ -83,6 +84,8 @@ def main():
         res = subprocess.call(general_cmd + ['--test262'])
     if options.cts:
         res = subprocess.call(general_cmd + ['--ets-cts'])
+    if options.capi:
+        res = subprocess.call(general_cmd + ['--capi'])
 
 
 if __name__ == '__main__':
