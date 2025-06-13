@@ -52,6 +52,8 @@
 #include "varbinder/TSBinder.h"
 #include "varbinder/ETSBinder.h"
 
+#include <compiler/lowering/util.h>
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -209,6 +211,10 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
         if (CheckOptionsBeforePhase(options, program, name) || !phase->Apply(&context, &program) ||
             CheckOptionsAfterPhase(options, program, name)) {
             return false;
+        }
+
+        if (phase->Name() == "ResolveIdentifiers") {
+            Rebind(context.phaseManager, context.GetChecker()->VarBinder()->AsETSBinder(),program.Ast());
         }
 
         if (!DoIsolatedDeclgenCheck(options, name, isolatedDeclgenChecker, context)) {
