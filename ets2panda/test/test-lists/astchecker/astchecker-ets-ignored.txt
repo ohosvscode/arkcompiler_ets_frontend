@@ -156,4 +156,6 @@ ast/parser/ets/multi_typeerror_function_implicit_return_value.ets
 ast/parser/ets/returntype_override_primitive.ets
 ast/parser/ets/switch_num_compare_char_duplicate.ets
 
+ast/compiler/ets/errors/type/postcond_failed.ets
+
 # No-primitives #24986 [end]
