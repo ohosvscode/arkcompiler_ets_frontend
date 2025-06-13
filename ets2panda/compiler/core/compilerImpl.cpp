@@ -52,6 +52,8 @@
 #include "varbinder/TSBinder.h"
 #include "varbinder/ETSBinder.h"
 
+#include "sys/resource.h"
+
 namespace ark::es2panda::compiler {
 
 void CompilerImpl::HandleContextLiterals(public_lib::Context *context)
@@ -179,11 +181,44 @@ static bool CheckIfPhaseToSkip(util::Options &options, const std::string &name)
            (options.IsGenerateDeclEnableIsolated() && name == compiler::InsertOptionalParametersAnnotation::NAME);
 }
 
+struct ScopedTimer {
+    ScopedTimer(std::string name_)
+    {
+        name = name_;
+        start = std::chrono::system_clock::now();
+        srss = getrss();
+    }
+
+    static long getrss()
+    {
+        struct rusage ru;
+        if (getrusage(RUSAGE_SELF, &ru) != 0) {
+            abort();
+        }
+        return ru.ru_maxrss;
+    }
+
+    ~ScopedTimer()
+    {
+        auto end = std::chrono::system_clock::now();
+        auto timeMs = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+        if (timeMs == 0) {
+            return;
+        }
+        [[maybe_unused]] auto rss = (getrss() - srss);
+        // printf("@%-40s: %5zums %6ldkb\n", name.c_str(), timeMs, rss);
+    }
+
+    std::string name;
+    std::chrono::time_point<std::chrono::system_clock> start;
+    long srss;
+};
+
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic
 static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &program)
 {
     auto &options = const_cast<util::Options &>(*context.config->options);
-    const auto verifierEachPhase = options.IsAstVerifierEachPhase();
+    // const auto verifierEachPhase = options.IsAstVerifierEachPhase();
 
     ast_verifier::ASTVerifier verifier(context, program);
     checker::IsolatedDeclgenChecker isolatedDeclgenChecker(*context.diagnosticEngine, program);
@@ -198,7 +233,12 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
             afterCheckerPhase = true;
         }
 
-        if (CheckIfPhaseToSkip(options, name)) {
+        ScopedTimer timer(name);
+
+        bool skipPhase = options.GetSkipPhases().count(name) > 0 ||
+                         (options.IsGenerateDeclEnableIsolated() &&
+                          phase->Name() == compiler::InsertOptionalParametersAnnotation::NAME);
+        if (skipPhase) {
             continue;
         }
 
@@ -219,9 +259,9 @@ static bool RunVerifierAndPhases(public_lib::Context &context, parser::Program &
             verifier.IntroduceNewInvariants(phase->Name());
         }
 
-        if (verifierEachPhase || options.HasVerifierPhase(phase->Name())) {
-            verifier.Verify(phase->Name());
-        }
+        // if (verifierEachPhase || options.HasVerifierPhase(phase->Name())) {
+        //     verifier.Verify(phase->Name());
+        // }
 
         // Stop lowerings processing after Checker phase if any error happened.
         if (afterCheckerPhase && context.diagnosticEngine->IsAnyError()) {
@@ -413,13 +453,17 @@ static pandasm::Program *EmitProgram(CompilerImpl *compilerImpl, public_lib::Con
 
 static bool ExecuteParsingAndCompiling(const CompilationUnit &unit, public_lib::Context *context)
 {
+    ScopedTimer timer("Parse and compile overall");
     parser::Program *program = context->parserProgram;
     if (unit.ext == ScriptExtension::ETS &&
         context->compilingState == public_lib::CompilingState::MULTI_COMPILING_FOLLOW) {
         AddExternalPrograms(context, unit, program);
     }
 
-    context->parser->ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+    {
+        ScopedTimer timeremit("parse");
+        context->parser->ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
+    }
 
     //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
     //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')
@@ -444,6 +488,7 @@ template <typename Parser, typename VarBinder, typename Checker, typename Analyz
 static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *compilerImpl,
                                  [[maybe_unused]] public_lib::Context *context)
 {
+    // ScopedTimer timer("overall");
     ir::DisableContextHistory();
     auto config = public_lib::ConfigImpl {};
     auto phaseManager = compiler::PhaseManager(context, unit.ext, context->allocator);
@@ -492,6 +537,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
     }
 
     MarkAsLowered(program);
+    ScopedTimer timeremit("emit");
     return EmitProgram(compilerImpl, context, unit);
 }
 

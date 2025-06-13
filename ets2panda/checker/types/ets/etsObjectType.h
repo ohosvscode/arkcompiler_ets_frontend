@@ -74,7 +74,7 @@ public:
         }
     }
 
-    ETSChecker *GetETSChecker();
+    ETSChecker *GetETSChecker() const;
 
     void SetSuperType(ETSObjectType *super)
     {
