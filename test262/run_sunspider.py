@@ -77,7 +77,7 @@ def parse_args():
     parser.add_argument('--ark-arch-root',
                         default=DEFAULT_ARK_ARCH,
                         required=False,
-                        help="the root path for qemu-aarch64 or qemu-arm")
+                        help="the root path for qemu-aarch64, qemu-arm or qemu-loongarch64")
     parser.add_argument('--opt-level',
                         default=DEFAULT_OPT_LEVEL,
                         required=False,
@@ -570,6 +570,12 @@ class ArkProgram():
                 qemu_arg2 = self.arch_root
                 cmd_args = [qemu_tool, qemu_arg1, qemu_arg2, self.ark_aot_tool,
                             icu_path, f'--compiler-target-triple=aarch64-unknown-linux-gnu']
+            elif self.arch == ARK_ARCH_LIST[3]:
+                qemu_tool = "qemu-loongarch64"
+                qemu_arg1 = "-L"
+                qemu_arg2 = self.arch_root
+                cmd_args = [qemu_tool, qemu_arg1, qemu_arg2, self.ark_aot_tool,
+                            icu_path, f'--compiler-target-triple=loongarch64-unknown-linux-gnu']
             elif self.arch == ARK_ARCH_LIST[2]:
                 cmd_args = [self.ark_aot_tool, icu_path, f'--compiler-target-triple=arm-unknown-linux-gnu']
             elif self.arch == ARK_ARCH_LIST[0]:
@@ -591,6 +597,11 @@ class ArkProgram():
             if self.arch == ARK_ARCH_LIST[1]:
                 cmd_args = [self.ark_aot_tool, icu_path,
                             f'--compiler-target-triple=aarch64-unknown-linux-gnu',
+                            f'--aot-file={file_name_pre}',
+                            self.abc_file]
+            elif self.arch == ARK_ARCH_LIST[3]:
+                cmd_args = [self.ark_aot_tool, icu_path,
+                            f'--compiler-target-triple=loongarch64-unknown-linux-gnu',
                             f'--aot-file={file_name_pre}',
                             self.abc_file]
             elif self.arch == ARK_ARCH_LIST[2]:
@@ -617,6 +628,14 @@ class ArkProgram():
         icu_path = f"--icu-data-path={self.icu_data_path}"
         if self.arch == ARK_ARCH_LIST[1]:
             qemu_tool = "qemu-aarch64"
+            qemu_arg1 = "-L"
+            qemu_arg2 = self.arch_root
+            cmd_args = [qemu_tool, qemu_arg1, qemu_arg2, self.ark_tool,
+                        icu_path,
+                        f'--aot-file={file_name_pre}',
+                        f'{file_name_pre}.abc']
+        elif self.arch == ARK_ARCH_LIST[3]:
+            qemu_tool = "qemu-loongarch64"
             qemu_arg1 = "-L"
             qemu_arg2 = self.arch_root
             cmd_args = [qemu_tool, qemu_arg1, qemu_arg2, self.ark_tool,
@@ -687,6 +706,17 @@ class ArkProgram():
                 cmd_args.insert(-1, f'--open-ark-tools=true')
             if self.run_baseline_jit:
                 cmd_args.insert(-1, f'--test-assert=true')
+        elif self.arch == ARK_ARCH_LIST[3]:
+            qemu_tool = "qemu-loongarch64"
+            qemu_arg1 = "-L"
+            qemu_arg2 = self.arch_root
+            cmd_args = [qemu_tool, qemu_arg1, qemu_arg2, self.ark_tool,
+                        icu_path,
+                        f'{file_name_pre}.abc']
+            if self.run_jit or self.run_baseline_jit:
+                cmd_args.insert(-1, f'--compiler-target-triple=loongarch64-unknown-linux-gnu')
+            if self.run_baseline_jit:
+                cmd_args.insert(-1, f'--test-assert=true')
         elif self.arch == ARK_ARCH_LIST[2]:
             qemu_tool = "qemu-arm"
             qemu_arg1 = "-L"
@@ -709,7 +739,8 @@ class ArkProgram():
         record_name = os.path.splitext(os.path.split(self.js_file)[1])[0]
         cmd_args.insert(-1, f'--entry-point={record_name}')
         if self.run_jit:
-            cmd_args.insert(-1, f'--compiler-enable-litecg=true')
+            if self.enable_litecg:
+                cmd_args.insert(-1, f'--compiler-enable-litecg=true')
             cmd_args.insert(-1, f'--compiler-enable-jit=true --log-debug=jit')
         if self.run_baseline_jit:
             cmd_args.insert(-1, f'--compiler-enable-baselinejit=true')
@@ -732,6 +763,18 @@ class ArkProgram():
         record_name = os.path.splitext(os.path.split(self.js_file)[1])[0]
         if self.arch == ARK_ARCH_LIST[1]:
             qemu_tool = "qemu-aarch64"
+            qemu_arg1 = "-L"
+            qemu_arg2 = self.arch_root
+            cmd_args = [qemu_tool, qemu_arg1, qemu_arg2, self.ark_tool,
+                        icu_path,
+                        "--log-level=error",
+                        "--enable-pgo-profiler=true",
+                        "--compiler-opt-inlining=true",
+                        f'--compiler-pgo-profiler-path={file_name_pre}.ap',
+                        "--asm-interpreter=true",
+                        f'--entry-point={record_name}']
+        elif self.arch == ARK_ARCH_LIST[3]:
+            qemu_tool = "qemu-loongarch64"
             qemu_arg1 = "-L"
             qemu_arg2 = self.arch_root
             cmd_args = [qemu_tool, qemu_arg1, qemu_arg2, self.ark_tool,

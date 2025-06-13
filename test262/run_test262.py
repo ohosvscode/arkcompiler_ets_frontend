@@ -126,7 +126,7 @@ def parse_args():
                         help="Choose one of them")
     parser.add_argument('--ark-arch-root',
                         default=DEFAULT_ARK_ARCH,
-                        help="the root path for qemu-aarch64 or qemu-arm")
+                        help="the root path for qemu-aarch64, qemu-arm or qemu-loongarch64")
     parser.add_argument('--opt-level',
                         default=DEFAULT_OPT_LEVEL,
                         help="the opt level for es2abc")
