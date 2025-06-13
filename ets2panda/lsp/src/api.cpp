@@ -107,9 +107,19 @@ std::vector<ClassHierarchyItemInfo> GetClassHierarchies(es2panda_Context *contex
     return GetClassHierarchiesImpl(context, std::string(fileName), pos);
 }
 
-bool GetSafeDeleteInfo(es2panda_Context *context, size_t position, const char *path)
+bool GetSafeDeleteInfo(es2panda_Context *context, DeclInfo *declInfo)
 {
-    return GetSafeDeleteInfoImpl(context, position, path);
+    return GetSafeDeleteInfoImpl(context, declInfo);
+}
+
+bool IsTouchingNodeLibraryDefinedOrTypeParam(es2panda_Context *context, size_t position, const char *path)
+{
+    return IsTouchingNodeLibraryDefinedOrTypeParamImpl(context, position, path);
+}
+
+bool NodeIsEligibleForSafeDelete(es2panda_Context *context, size_t position)
+{
+    return NodeIsEligibleForSafeDeleteImpl(context, position);
 }
 
 References GetReferencesAtPosition(es2panda_Context *context, DeclInfo *declInfo)
@@ -416,6 +426,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetDeclInfo,
                     GetClassHierarchies,
                     GetSafeDeleteInfo,
+                    IsTouchingNodeLibraryDefinedOrTypeParam,
+                    NodeIsEligibleForSafeDelete,
                     GetReferencesAtPosition,
                     GetPrecedingToken,
                     GetCurrentTokenValue,

@@ -672,11 +672,55 @@ export class Lsp {
     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
     lspDriverHelper.proceedToState(localCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
-    let result = global.es2panda._getSafeDeleteInfo(localCtx, position, path.resolve(__dirname, '../../..'));
-    PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
-    lspDriverHelper.destroyContext(localCtx);
-    lspDriverHelper.destroyConfig(localCfg);
-    return result;
+    let isLibraryDefinedOrTypeParam = global.es2panda._isTouchingNodeLibraryDefinedOrTypeParam(localCtx, position,
+      path.resolve(__dirname, '../../..')
+    );
+    if (isLibraryDefinedOrTypeParam === true) {
+      PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+      lspDriverHelper.destroyContext(localCtx);
+      lspDriverHelper.destroyConfig(localCfg);
+      return true;
+    } else {
+      let isNodeEligibleForSafeDelete = global.es2panda._nodeIsEligibleForSafeDelete(localCtx, position);
+      if (isNodeEligibleForSafeDelete === true) {
+        let declInfo = global.es2panda._getDeclInfo(localCtx, position);
+        let result = global.es2panda._getSafeDeleteInfo(localCtx, declInfo);
+        PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+        lspDriverHelper.destroyContext(localCtx);
+        lspDriverHelper.destroyConfig(localCfg);
+        if (result === true) {
+           return true;
+        } else {
+          let moduleName = path.basename(path.dirname(arktsconfig));
+          let buildConfig: BuildConfig = this.moduleToBuildConfig[moduleName];
+          for (let i = 0; i < buildConfig.compileFiles.length; i++) {
+            let filePath = path.resolve(buildConfig.compileFiles[i]);
+            let arktsconfig = this.fileNameToArktsconfig[filePath];
+            let ets2pandaCmd = ets2pandaCmdPrefix.concat(arktsconfig);
+            let searchCfg = lspDriverHelper.createCfg(ets2pandaCmd, filePath, this.pandaLibPath);
+            const source = this.getFileSource(filePath);
+            let searchCtx = lspDriverHelper.createCtx(source, filePath, searchCfg);
+            PluginDriver.getInstance().getPluginContext().setContextPtr(searchCtx);
+            lspDriverHelper.proceedToState(searchCtx, Es2pandaContextState.ES2PANDA_STATE_PARSED);
+            PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+            lspDriverHelper.proceedToState(searchCtx, Es2pandaContextState.ES2PANDA_STATE_CHECKED);
+            let refResult = global.es2panda._getSafeDeleteInfo(searchCtx, declInfo);
+            PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+            lspDriverHelper.destroyContext(searchCtx);
+            lspDriverHelper.destroyConfig(searchCfg);
+            if (refResult === true) {
+              return true;
+            }
+          }
+          return result;
+        }
+      } else {
+        PluginDriver.getInstance().runPluginHook(PluginHook.CLEAN);
+        lspDriverHelper.destroyContext(localCtx);
+        lspDriverHelper.destroyConfig(localCfg);
+        return false;
+      }
+    }
   }
 
   getSpanOfEnclosingComment(filename: String, offset: number, onlyMultiLine: boolean): LspTextSpan {
