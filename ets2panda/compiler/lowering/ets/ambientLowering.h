@@ -26,6 +26,10 @@ public:
 
 private:
     ir::AstNode *CreateIndexerMethodIfNeeded(ir::AstNode *ast, public_lib::Context *ctx);
+
+    void DeclaredIdentifierCheck(ir::Identifier *ident);
+    void DeclaredIdentifierCleanup();
+    std::map<ark::es2panda::util::StringView, std::tuple<ir::ClassElement*, size_t>> declared_fields_;
 };
 }  // namespace ark::es2panda::compiler
 
