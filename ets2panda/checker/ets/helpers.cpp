@@ -688,6 +688,9 @@ bool ETSChecker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, 
 {
     if (typeAnnotation == nullptr) {
         if (init->IsArrayExpression()) {
+            if (init->AsArrayExpression()->Elements().empty()) {
+                LogError(diagnostic::UNRESOLVABLE_ARRAY, {}, ident->Start());
+            }
             annotationType = CheckArrayElements(init->AsArrayExpression());
         } else if (init->IsETSNewArrayInstanceExpression()) {
             annotationType = init->AsETSNewArrayInstanceExpression()->TypeReference()->GetType(this);
