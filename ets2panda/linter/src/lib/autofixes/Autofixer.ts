@@ -2059,7 +2059,8 @@ export class Autofixer {
   private fixObjectLiteralAsClass(
     objectLiteralExpr: ts.ObjectLiteralExpression,
     typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined,
-    enclosingStmt: ts.Node
+    enclosingStmt: ts.Node,
+    typeNode?: ts.TypeReferenceNode
   ): Autofix[] | undefined {
     if (this.utils.nodeCapturesValueFromEnclosingLocalScope(objectLiteralExpr, enclosingStmt)) {
       return undefined;
@@ -2078,9 +2079,9 @@ export class Autofixer {
     const classDeclAndCtorInitProps = this.createClassDeclForObjectLiteral(
       objectLiteralExpr,
       enclosingStmt,
-      newClassName,
-      newInitInterfaceName,
-      typeDecl
+      { className: newClassName, initInterfaceName: newInitInterfaceName },
+      typeDecl,
+      typeNode
     );
     if (!classDeclAndCtorInitProps) {
       return undefined;
@@ -2109,10 +2110,11 @@ export class Autofixer {
   private createClassDeclForObjectLiteral(
     objectLiteralExpr: ts.ObjectLiteralExpression,
     enclosingStmt: ts.Node,
-    newClassName: string,
-    newInitInterfaceName: string,
-    typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined
+    names: { className: string; initInterfaceName: string },
+    typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined,
+    typeNode?: ts.TypeReferenceNode
   ): { classDecl: ts.ClassDeclaration; ctorInitProps: ts.PropertyAssignment[] } | undefined {
+    const { className, initInterfaceName } = names;
     const classFields: ts.PropertyDeclaration[] = [];
     const classMethods: (ts.MethodDeclaration | ts.AccessorDeclaration)[] = [];
     const ctorBodyStmts: ts.Statement[] = [];
@@ -2142,14 +2144,14 @@ export class Autofixer {
 
     const classElements: ts.ClassElement[] = [...classFields];
     if (ctorInitProps.length) {
-      classElements.push(Autofixer.createClassConstructorForObjectLiteral(newInitInterfaceName, ctorBodyStmts));
+      classElements.push(Autofixer.createClassConstructorForObjectLiteral(initInterfaceName, ctorBodyStmts));
     }
     classElements.push(...classMethods);
 
-    const heritageClauses = Autofixer.createHeritageClausesForObjectLiteralClass(typeDecl);
+    const heritageClauses = Autofixer.createHeritageClausesForObjectLiteralClass(typeDecl, typeNode);
 
     return {
-      classDecl: ts.factory.createClassDeclaration(undefined, newClassName, undefined, heritageClauses, classElements),
+      classDecl: ts.factory.createClassDeclaration(undefined, className, undefined, heritageClauses, classElements),
       ctorInitProps
     };
   }
@@ -2208,18 +2210,30 @@ export class Autofixer {
   }
 
   private static createHeritageClausesForObjectLiteralClass(
-    typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined
+    typeDecl: ts.ClassDeclaration | ts.InterfaceDeclaration | undefined,
+    typeNode?: ts.TypeReferenceNode
   ): ts.HeritageClause[] | undefined {
     if (!typeDecl?.name) {
       return undefined;
     }
 
+    const heritageTypeExpression = typeNode ?
+      Autofixer.entityNameToExpression(typeNode.typeName) :
+      ts.factory.createIdentifier(typeDecl.name.text);
+
     return [
       ts.factory.createHeritageClause(
         ts.isClassDeclaration(typeDecl) ? ts.SyntaxKind.ExtendsKeyword : ts.SyntaxKind.ImplementsKeyword,
-        [ts.factory.createExpressionWithTypeArguments(typeDecl.name, undefined)]
+        [ts.factory.createExpressionWithTypeArguments(heritageTypeExpression, undefined)]
       )
     ];
+  }
+
+  private static entityNameToExpression(name: ts.EntityName): ts.Expression {
+    if (ts.isQualifiedName(name)) {
+      return ts.factory.createPropertyAccessExpression(Autofixer.entityNameToExpression(name.left), name.right);
+    }
+    return ts.factory.createIdentifier(name.text);
   }
 
   private static createClassConstructorForObjectLiteral(
@@ -2271,7 +2285,7 @@ export class Autofixer {
     }
 
     const typeDecl = TsUtils.getDeclaration(objectLiteralType.getSymbol());
-    if (!typeDecl || (!ts.isClassDeclaration(typeDecl) && !ts.isInterfaceDeclaration(typeDecl)) || !typeDecl.name) {
+    if (!typeDecl || !ts.isClassDeclaration(typeDecl) && !ts.isInterfaceDeclaration(typeDecl) || !typeDecl.name) {
       return undefined;
     }
 
@@ -2288,7 +2302,8 @@ export class Autofixer {
       return undefined;
     }
 
-    return this.fixObjectLiteralAsClass(objectLiteralExpr, typeDecl, enclosingStmt);
+    const typeNode = (objectLiteralExpr.parent as ts.VariableDeclaration).type as ts.TypeReferenceNode | undefined;
+    return this.fixObjectLiteralAsClass(objectLiteralExpr, typeDecl, enclosingStmt, typeNode);
   }
 
   private hasMethodOverridingProperty(
