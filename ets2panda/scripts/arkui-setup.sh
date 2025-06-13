@@ -144,5 +144,3 @@ popd >/dev/null 2>&1 || exit 1
 pushd arkoala-arkts || exit 1
 npm install -d
 popd >/dev/null 2>&1 || exit 1
-
-return 0
