@@ -3049,13 +3049,30 @@ ir::CallExpression *ETSChecker::CreateExtensionAccessorCall(ETSChecker *checker,
     return callExpr->AsCallExpression();
 }
 
-void ETSChecker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
+void ETSChecker::CheckTypeParameterVariance(ir::AstNode *node)
 {
-    if (classDef->TypeParams() == nullptr) {
+    if (!node->IsClassDefinition() && !node->IsTSInterfaceDeclaration()) {
         return;
     }
 
-    Context().SetContainingClass(classDef->TsType()->AsETSObjectType());
+    ir::TSTypeParameterDeclaration *typeParams = nullptr;
+    ETSObjectType *objectType = nullptr;
+
+    if (node->IsClassDefinition()) {
+        auto *classDef = node->AsClassDefinition();
+        typeParams = classDef->TypeParams();
+        objectType = classDef->TsType()->AsETSObjectType();
+    } else if (node->IsTSInterfaceDeclaration()) {
+        auto *interfaceDecl = node->AsTSInterfaceDeclaration();
+        typeParams = interfaceDecl->TypeParams();
+        objectType = interfaceDecl->TsType()->AsETSObjectType();
+    }
+
+    if (typeParams == nullptr) {
+        return;
+    }
+
+    Context().SetContainingClass(objectType);
     auto checkVariance = [this](VarianceFlag varianceFlag, ir::Expression *expression, Type *type) {
         Relation()->Result(RelationResult::TRUE);
         Relation()->SetNode(expression);
@@ -3063,29 +3080,59 @@ void ETSChecker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
         Relation()->SetNode(nullptr);
     };
 
-    for (auto *it : classDef->Body()) {
-        if (!it->IsClassProperty() || it->AsClassProperty()->TypeAnnotation() == nullptr) {
-            continue;
+    if (node->IsClassDefinition()) {
+        auto *classDef = node->AsClassDefinition();
+        
+        // Check class properties
+        for (auto *it : classDef->Body()) {
+            if (!it->IsClassProperty() || it->AsClassProperty()->TypeAnnotation() == nullptr) {
+                continue;
+            }
+            // Readonly Fields may have out type parameters, otherwise fields should be invariant type parameters
+            checkVariance(it->AsClassProperty()->IsReadonly() ? VarianceFlag::COVARIANT : VarianceFlag::INVARIANT,
+                        it->AsClassProperty()->TypeAnnotation(), it->AsClassProperty()->TsType());
         }
-        // Readonly Fields may have out type parameters, otherwise fields should be invariant type parameters
-        checkVariance(it->AsClassProperty()->IsReadonly() ? VarianceFlag::COVARIANT : VarianceFlag::INVARIANT,
-                      it->AsClassProperty()->TypeAnnotation(), it->AsClassProperty()->TsType());
-    }
 
-    for (auto *it : classDef->Body()) {
-        if (!it->IsMethodDefinition() || it->AsMethodDefinition()->IsConstructor()) {
-            continue;
+        // Check methods
+        for (auto *it : classDef->Body()) {
+            if (!it->IsMethodDefinition() || it->AsMethodDefinition()->IsConstructor()) {
+                continue;
+            }
+            // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
+            checkVariance(VarianceFlag::COVARIANT, it->AsMethodDefinition()->Id(), it->Check(this));
         }
-        // Methods may have out type parameters as return types, and in type parameters as parameter types，(in)=>out
-        checkVariance(VarianceFlag::COVARIANT, it->AsMethodDefinition()->Id(), it->Check(this));
-    }
 
-    if (classDef->Super() != nullptr) {
-        checkVariance(VarianceFlag::COVARIANT, classDef->Super(), classDef->Super()->Check(this));
-    }
+        // Check super class
+        if (classDef->Super() != nullptr) {
+            checkVariance(VarianceFlag::COVARIANT, classDef->Super(), classDef->Super()->Check(this));
+        }
 
-    for (auto *implement : classDef->Implements()) {
-        checkVariance(VarianceFlag::COVARIANT, implement, implement->Expr()->AsTypeNode()->Check(this));
+        // Check implemented interfaces
+        for (auto *implement : classDef->Implements()) {
+            checkVariance(VarianceFlag::COVARIANT, implement, implement->Expr()->AsTypeNode()->Check(this));
+        }
+    } else if (node->IsTSInterfaceDeclaration()) {
+        auto *interfaceDecl = node->AsTSInterfaceDeclaration();
+        
+        // Check interface members
+        for (auto *it : interfaceDecl->Body()->Body()) {
+            if (it->IsMethodDefinition()) {
+                auto *method = it->AsMethodDefinition();
+                if (!method->IsConstructor()) {
+                    checkVariance(VarianceFlag::COVARIANT, method->Id(), it->Check(this));
+                }
+            } else if (it->IsClassProperty()) {
+                auto *prop = it->AsClassProperty();
+                if (prop->TypeAnnotation() != nullptr) {
+                    checkVariance(VarianceFlag::COVARIANT, prop->TypeAnnotation(), prop->TsType());
+                }
+            }
+        }
+        
+        // Check extended interfaces
+        for (auto *extend : interfaceDecl->Extends()) {
+            checkVariance(VarianceFlag::COVARIANT, extend, extend->Expr()->AsTypeNode()->Check(this));
+        }
     }
 }
 
