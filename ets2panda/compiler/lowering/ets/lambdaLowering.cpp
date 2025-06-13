@@ -396,6 +396,7 @@ static ir::MethodDefinition *CreateCallee(public_lib::Context *ctx, ir::ArrowFun
     cmInfo.body = body;
     cmInfo.forcedReturnType = forcedReturnType;
     auto *method = CreateCalleeMethod(ctx, lambda, info, &cmInfo);
+    method->SetRange(lambda->Range());
 
     if (lambda->Function()->IsAsyncFunc()) {
         CalleeMethodInfo cmInfoAsync;
@@ -900,6 +901,8 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
     }
     CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, compiler::Signatures::LAMBDA_OBJECT_INVOKE, false);
 
+    classDeclaration->SetRange(callee->Range());
+    RefineSourceRanges(classDeclaration);
     InitScopesPhaseETS::RunExternalNode(classDeclaration, varBinder);
     varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
     classDeclaration->Check(checker);
@@ -1170,6 +1173,7 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
         allocator, oldCallee, invoke0Id, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     newCallee->SetTsType(prop->TsType());
     newCallee->SetObjectType(ifaceType);
+    newCallee->SetRange(oldCallee->Range());
 
     /* Pull out substituted call signature */
     auto *funcIface =
