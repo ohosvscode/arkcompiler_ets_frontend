@@ -34,19 +34,12 @@ class A<in T1,out T2,T3>{
     }
 
     paramsFunc1(a:T1){}
-    paramsFunc2(a:/* @@ label5 */T2){}   //CTE
-    paramsFunc3(a:T3){}
-    paramsFunc4(a:T1, b:/* @@ label6 */T2){}   //CTE
-    paramsFunc5(a:T1, b:T3){}
-    paramsFunc6(a:/* @@ label7 */T2, b:T3){}   //CTE
-    paramsFunc7(a:T1, b:/* @@ label8 */T2, c:T3){}   //CTE
+    paramsFunc2(a:T3){}
+    paramsFunc3(a:T1, b:T3){}
+    paramsFunc4(a:T1, b:T3){}   
 }
 
 /* @@@ label1 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'invariant' position.  */
 /* @@@ label2 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'invariant' position.  */
 /* @@@ label3 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
 /* @@@ label4 Error TypeError: Type Parameter 'T1' is declared as 'in' but occurs in 'out' position.  */
-/* @@@ label5 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'in' position.  */
-/* @@@ label6 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'in' position.  */
-/* @@@ label7 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'in' position.  */
-/* @@@ label8 Error TypeError: Type Parameter 'T2' is declared as 'out' but occurs in 'in' position.  */

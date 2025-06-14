@@ -2830,6 +2830,33 @@ void ETSChecker::SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObje
         classType->AddProperty<checker::PropertyType::INSTANCE_METHOD>(method->Variable()->AsLocalVariable());
     }
 }
+bool ETSChecker::ShouldGenerateSetterForReadonly(const ir::ClassProperty *classProp, const ETSObjectType *classType,
+                                                 const ETSChecker *checker)
+{
+    if (!classProp->IsReadonly()) {
+        return true;
+    }
+
+    const auto *declNode = classType->GetDeclNode();
+    if (declNode == nullptr || !declNode->IsClassDefinition()) {
+        return false;
+    }
+
+    const auto *typeParams = declNode->AsClassDefinition()->TypeParams();
+    if (typeParams == nullptr) {
+        return false;
+    }
+
+    bool hasOutParam = std::any_of(typeParams->Params().begin(), typeParams->Params().end(),
+                                   [](const auto *tparam) { return tparam && tparam->IsOut(); });
+    if (!hasOutParam) {
+        return false;
+    }
+
+    auto *nonConstChecker = const_cast<ETSChecker *>(checker);
+    const auto *sig = nonConstChecker->Context().ContainingSignature();
+    return sig != nullptr && sig->Function() != nullptr && sig->Function()->IsConstructor();
+}
 
 void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalProp, ETSObjectType *classType)
 {
@@ -2855,11 +2882,15 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
 
     const auto &name = getter->Key()->AsIdentifier()->Name();
 
+    bool isFromInterface = originalProp->Parent()->IsTSInterfaceDeclaration();
+    bool isReadonly = classProp->IsReadonly();
+
+    bool allowSetter = !classProp->IsConst() && (!isReadonly || (isReadonly && !isFromInterface) ||
+                                                 ShouldGenerateSetterForReadonly(classProp, classType, this));
+
     ir::MethodDefinition *setter =
-        !classProp->IsConst()
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-            ? GenerateDefaultGetterSetter(interfaceProp, classProp, Scope()->AsClassScope(), true, this)
-            : nullptr;
+        allowSetter ? GenerateDefaultGetterSetter(interfaceProp, classProp, Scope()->AsClassScope(), true, this)
+                    : nullptr;
 
     auto *const methodScope = scope->InstanceMethodScope();
     auto *const decl = ProgramAllocator()->New<varbinder::FunctionDecl>(ProgramAllocator(), name, getter);
@@ -3067,6 +3098,8 @@ void ETSChecker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
         if (!it->IsClassProperty() || it->AsClassProperty()->TypeAnnotation() == nullptr) {
             continue;
         }
+        Relation()->SetReadonly(it->AsClassProperty()->IsReadonly());
+
         // Readonly Fields may have out type parameters, otherwise fields should be invariant type parameters
         checkVariance(it->AsClassProperty()->IsReadonly() ? VarianceFlag::COVARIANT : VarianceFlag::INVARIANT,
                       it->AsClassProperty()->TypeAnnotation(), it->AsClassProperty()->TsType());

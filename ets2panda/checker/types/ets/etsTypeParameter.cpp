@@ -114,7 +114,7 @@ void ETSTypeParameter::CheckVarianceRecursively([[maybe_unused]] TypeRelation *r
         relation->Result(false);
     }
 
-    if (varianceFlag == VarianceFlag::CONTRAVARIANT && !declNode_->IsIn()) {
+    if (varianceFlag == VarianceFlag::CONTRAVARIANT && !declNode_->IsIn() && !relation->IsReadonly()) {
         relation->GetChecker()->LogError(diagnostic::VARIANCE_TPARAM_OUT_IN, {declNode_->Name()->Name()},
                                          relation->GetNode()->Start());
         relation->Result(false);
