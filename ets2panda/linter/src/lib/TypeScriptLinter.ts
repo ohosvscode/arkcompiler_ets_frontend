@@ -4913,29 +4913,92 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
     const resolvedTypeArgs = signDecl.typeArguments;
-    const startTypeArg = callLikeExpr.typeArguments?.length ?? 0;
+    const providedTypeArgs = callLikeExpr.typeArguments;
+    const startTypeArg = providedTypeArgs?.length ?? 0;
+    let shouldReportError = startTypeArg !== resolvedTypeArgs.length;
     if (this.options.arkts2 && callLikeExpr.kind === ts.SyntaxKind.NewExpression) {
-      if (startTypeArg !== resolvedTypeArgs.length) {
+      shouldReportError = this.shouldReportGenericTypeArgsError(
+        callLikeExpr,
+        resolvedTypeArgs,
+        providedTypeArgs,
+        startTypeArg,
+        shouldReportError
+      );
+      if (shouldReportError) {
         const autofix = this.autofixer?.fixGenericCallNoTypeArgs(callLikeExpr);
         this.incrementCounters(callLikeExpr, FaultID.GenericCallNoTypeArgs, autofix);
       }
     } else {
-      for (let i = startTypeArg; i < resolvedTypeArgs.length; ++i) {
-        const typeNode = resolvedTypeArgs[i];
+      this.checkForUnknownTypeInNonArkTS2(callLikeExpr, resolvedTypeArgs, startTypeArg);
+    }
+  }
 
-        /*
-         * if compiler infers 'unknown' type there are 2 possible cases:
-         *   1. Compiler unable to infer type from arguments and use 'unknown'
-         *   2. Compiler infer 'unknown' from arguments
-         * We report error in both cases. It is ok because we cannot use 'unknown'
-         * in ArkTS and already have separate check for it.
-         */
-        if (typeNode.kind === ts.SyntaxKind.UnknownKeyword) {
-          this.incrementCounters(callLikeExpr, FaultID.GenericCallNoTypeArgs);
-          break;
-        }
+  private checkForUnknownTypeInNonArkTS2(
+    callLikeExpr: ts.CallExpression | ts.NewExpression,
+    resolvedTypeArgs: ts.NodeArray<ts.TypeNode>,
+    startTypeArg: number
+  ): void {
+    for (let i = startTypeArg; i < resolvedTypeArgs.length; ++i) {
+      const typeNode = resolvedTypeArgs[i];
+
+      /*
+       * if compiler infers 'unknown' type there are 2 possible cases:
+       *   1. Compiler unable to infer type from arguments and use 'unknown'
+       *   2. Compiler infer 'unknown' from arguments
+       * We report error in both cases. It is ok because we cannot use 'unknown'
+       * in ArkTS and already have separate check for it.
+       */
+      if (typeNode.kind === ts.SyntaxKind.UnknownKeyword) {
+        this.incrementCounters(callLikeExpr, FaultID.GenericCallNoTypeArgs);
+        break;
       }
     }
+  }
+
+  private shouldReportGenericTypeArgsError(
+    callLikeExpr: ts.CallExpression | ts.NewExpression,
+    resolvedTypeArgs: ts.NodeArray<ts.TypeNode>,
+    providedTypeArgs: ts.NodeArray<ts.TypeNode> | undefined,
+    startTypeArg: number,
+    initialErrorState: boolean
+  ): boolean {
+    const typeParameters = this.getOriginalTypeParameters(callLikeExpr);
+    if (!typeParameters || typeParameters.length === 0) {
+      return initialErrorState;
+    }
+    const optionalParamsCount = typeParameters.filter(
+      (param, index) => { return param.default && (!providedTypeArgs || index >= providedTypeArgs.length); }
+    ).length;
+    if (optionalParamsCount === 0) {
+      return initialErrorState;
+    }
+    return startTypeArg + optionalParamsCount !== resolvedTypeArgs.length;
+  }
+
+  private getOriginalTypeParameters(
+    callLikeExpr: ts.CallExpression | ts.NewExpression
+  ): ts.TypeParameterDeclaration[] | undefined {
+    const typeChecker = this.tsTypeChecker;
+    const expressionType = typeChecker.getTypeAtLocation(callLikeExpr.expression);
+    const declarations = expressionType.symbol?.declarations;
+    if (!declarations || declarations.length === 0) {
+      return undefined;
+    }
+    for (const decl of declarations) {
+      if (ts.isFunctionDeclaration(decl) && decl.typeParameters) {
+        return [...decl.typeParameters];
+      }
+      if (ts.isMethodDeclaration(decl) && decl.typeParameters) {
+        return [...decl.typeParameters];
+      }
+      if (ts.isClassDeclaration(decl) && decl.typeParameters) {
+        return [...decl.typeParameters];
+      }
+      if (ts.isInterfaceDeclaration(decl) && decl.typeParameters) {
+       return [...decl.typeParameters];
+      }
+    }
+    return undefined;
   }
 
   private isNonGenericClass(expression: ts.NewExpression): boolean {
