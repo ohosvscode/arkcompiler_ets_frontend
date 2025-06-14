@@ -304,7 +304,7 @@ export abstract class BaseMode {
       '--output',
       path.resolve(this.outputDir, MERGED_ABC_FILE)
     ];
-
+    ensurePathExists(path.resolve(this.outputDir, MERGED_ABC_FILE));
     if (this.isDebug) {
       ets2pandaCmd.push('--debug-info');
     }
