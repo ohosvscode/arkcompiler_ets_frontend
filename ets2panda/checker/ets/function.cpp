@@ -205,9 +205,9 @@ bool ETSChecker::ProcessUntypedParameter(ir::AstNode *declNode, size_t paramInde
     return true;
 }
 
-static void RemoveInvalidTypeMarkers(ir::AstNode *node) noexcept
+static void RemoveInvalidTypeMarkers(ir::ArrowFunctionExpression *arrowFunc) noexcept
 {
-    std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *nn) {
+    std::function<void(ir::AstNode *)> clearTypeErrorNode = [&](ir::AstNode *nn) {
         if (nn->IsTyped() && !(nn->IsExpression() && nn->AsExpression()->IsTypeNode()) &&
             nn->AsTyped()->TsType() != nullptr && nn->AsTyped()->TsType()->IsTypeError()) {
             nn->AsTyped()->SetTsType(nullptr);
@@ -217,11 +217,19 @@ static void RemoveInvalidTypeMarkers(ir::AstNode *node) noexcept
             nn->AsIdentifier()->SetVariable(nullptr);
         }
         if (!nn->IsETSTypeReference()) {
-            nn->Iterate([&](ir::AstNode *child) { doNode(child); });
+            nn->Iterate([&](ir::AstNode *child) { clearTypeErrorNode(child); });
+        }
+    };
+    auto clearReturnStmt = [](ir::ArrowFunctionExpression *node) {
+        for (auto stmt : node->Function()->Body()->AsBlockStatement()->Statements()) {
+            if (stmt->IsReturnStatement()) {
+                compiler::ClearTypesVariablesAndScopes(stmt);
+            }
         }
     };
 
-    doNode(node);
+    clearTypeErrorNode(arrowFunc);
+    clearReturnStmt(arrowFunc);
 }
 
 static void ResetInferredNode(ETSChecker *checker)
