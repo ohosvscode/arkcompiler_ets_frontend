@@ -8,6 +8,8 @@
     "test_ecma_bcopt": "*",
     "legacy_bin": "*",
     "merge_abc": "*",
+    "ets2panda/bindings/src": "*",
+    "ets2panda/driver/build_system/src": "*",
     "ets2panda/public/headers_parser": "*",
     "ets2panda/linter/arkanalyzer": "*",
     "ets2panda/linter/homecheck": "*",
