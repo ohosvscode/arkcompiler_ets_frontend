@@ -80,7 +80,7 @@ import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhi
 import { INVALID_IDENTIFIER_KEYWORDS } from './utils/consts/InValidIndentifierKeywords';
 import { WORKER_MODULES, WORKER_TEXT } from './utils/consts/WorkerAPI';
 import { COLLECTIONS_TEXT, COLLECTIONS_MODULES } from './utils/consts/CollectionsAPI';
-import { ASON_TEXT, ASON_MODULES, ARKTS_UTILS_TEXT } from './utils/consts/ArkTSUtilsAPI';
+import { ASON_TEXT, ASON_MODULES, ARKTS_UTILS_TEXT, JSON_TEXT, ASON_WHITE_SET } from './utils/consts/ArkTSUtilsAPI';
 import { interanlFunction } from './utils/consts/InternalFunction';
 import { ETS_PART, PATH_SEPARATOR } from './utils/consts/OhmUrl';
 import {
@@ -7065,8 +7065,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         if (parent.right.text !== node.text) {
           return;
         }
-        this.checkAsonUsage(parent.left);
-
+        if (ts.isQualifiedName(parent.parent) && ASON_WHITE_SET.has(parent.parent.right.text)) {
+          this.checkAsonUsage(parent.left, true);
+        } else {
+          this.checkAsonUsage(parent.left, false);
+        }
         break;
       case ts.SyntaxKind.PropertyAccessExpression:
         if (!ts.isPropertyAccessExpression(parent)) {
@@ -7075,20 +7078,27 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         if (parent.name.text !== node.text) {
           return;
         }
-        this.checkAsonUsage(parent.expression);
-
+        if (ts.isPropertyAccessExpression(parent.parent) && ASON_WHITE_SET.has(parent.parent.name.text)) {
+          this.checkAsonUsage(parent.expression, true);
+        } else {
+          this.checkAsonUsage(parent.expression, false);
+        }
         break;
       default:
     }
   }
 
-  private checkAsonUsage(nodeToCheck: ts.Node): void {
+  private checkAsonUsage(nodeToCheck: ts.Node, needAutofix: boolean): void {
     if (!ts.isIdentifier(nodeToCheck)) {
       return;
     }
+
     const declaration = this.tsUtils.getDeclarationNode(nodeToCheck);
     if (!declaration && nodeToCheck.text === ARKTS_UTILS_TEXT) {
-      this.incrementCounters(nodeToCheck, FaultID.LimitedStdLibNoASON);
+      const autofix = (needAutofix && this.autofixer) ?
+                      this.autofixer.replaceNode(nodeToCheck.parent, JSON_TEXT) :
+                      undefined;
+      this.incrementCounters(nodeToCheck, FaultID.LimitedStdLibNoASON, autofix);
       return;
     }
 
@@ -7104,7 +7114,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         return fileName.startsWith(moduleName);
       })
     ) {
-      this.incrementCounters(nodeToCheck, FaultID.LimitedStdLibNoASON);
+      const autofix = (needAutofix && this.autofixer) ?
+                      this.autofixer.replaceNode(nodeToCheck.parent, JSON_TEXT) :
+                      undefined;
+      this.incrementCounters(nodeToCheck, FaultID.LimitedStdLibNoASON, autofix);
     }
   }
 
