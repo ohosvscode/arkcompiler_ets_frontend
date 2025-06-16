@@ -26,8 +26,7 @@ function getFuncWithArgsZero(func: (() => void) | (() => Promise<void>)) {
 function getFunctionArgumentsCount(funcStr: string): number {
     const regex = new RegExp("^[0123456789]$", "g")
     let count = ""
-    for(let ch of funcStr) {
-        let str = new Char(ch).toString();
+    for(let str of funcStr) {
         if(regex.test(str)) {
             count = str
         }
