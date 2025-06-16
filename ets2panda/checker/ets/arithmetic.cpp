@@ -96,6 +96,15 @@ bool ETSChecker::CheckIfNumeric(Type *type)
     return (unboxed != nullptr) && unboxed->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC);
 }
 
+bool ETSChecker::CheckIfFloatingPoint(Type *type)
+{
+    if (type == nullptr) {
+        return false;
+    }
+    auto *unboxed = MaybeUnboxInRelation(type);
+    return (unboxed != nullptr) && (unboxed->IsFloatType() || unboxed->IsDoubleType());
+}
+
 static Type *EffectivePrimitiveTypeOfNumericOp(ETSChecker *checker, Type *left, Type *right)
 {
     if (left->IsDoubleType() || right->IsDoubleType()) {
@@ -202,11 +211,36 @@ bool ETSChecker::CheckBinaryOperatorForBigInt(Type *left, Type *right, lexer::To
         return false;
     }
 
-    if (!left->IsETSBigIntType()) {
-        return false;
+    // Allow operations between BigInt and numeric types - number will be converted to BigInt
+    bool leftIsBigInt = left->IsETSBigIntType();
+    bool rightIsBigInt = right->IsETSBigIntType();
+    // Allow if either operand is BigInt.
+    // The non-BigInt operand will be converted to BigInt during lowering.
+    if ((leftIsBigInt && CheckIfNumeric(right)) || (rightIsBigInt && CheckIfNumeric(left))) {
+        switch (op) {
+            case lexer::TokenType::PUNCTUATOR_GREATER_THAN:
+            case lexer::TokenType::PUNCTUATOR_LESS_THAN:
+            case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
+            case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+            case lexer::TokenType::PUNCTUATOR_EQUAL:
+            case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
+            case lexer::TokenType::PUNCTUATOR_PLUS:
+            case lexer::TokenType::PUNCTUATOR_MINUS:
+            case lexer::TokenType::PUNCTUATOR_MULTIPLY:
+            case lexer::TokenType::PUNCTUATOR_DIVIDE:
+            case lexer::TokenType::PUNCTUATOR_MOD:
+            case lexer::TokenType::PUNCTUATOR_BITWISE_OR:
+            case lexer::TokenType::PUNCTUATOR_BITWISE_AND:
+            case lexer::TokenType::PUNCTUATOR_BITWISE_XOR:
+            case lexer::TokenType::PUNCTUATOR_LEFT_SHIFT:
+            case lexer::TokenType::PUNCTUATOR_RIGHT_SHIFT:
+                return true;
+            default:
+                break;
+        }
     }
 
-    if (!right->IsETSBigIntType()) {
+    if (!leftIsBigInt || !rightIsBigInt) {
         return false;
     }
 
@@ -655,34 +689,8 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorStrictEqual(ir::Expres
     }
 
     tsType = GlobalETSBooleanType();
-    if (rightType->IsETSDynamicType() && leftType->IsETSDynamicType()) {
-        return {tsType, GlobalBuiltinJSValueType()};
-    }
 
     return {tsType, GlobalETSObjectType()};
-}
-
-static Type *CheckOperatorEqualDynamic(ETSChecker *checker, BinaryArithmOperands const &ops)
-{
-    auto left = ops.expr->Left();
-    auto right = ops.expr->Right();
-    // canonicalize
-    auto *const dynExp = left->TsType()->IsETSDynamicType() ? left : right;
-    auto *const otherExp = dynExp == left ? right : left;
-
-    if (otherExp->TsType()->IsETSDynamicType()) {
-        return checker->GlobalBuiltinJSValueType();
-    }
-    if (dynExp->TsType()->AsETSDynamicType()->IsConvertible(otherExp->TsType())) {
-        // NOTE: vpukhov. boxing flags are not set in dynamic values
-        return otherExp->TsType();
-    }
-    if (otherExp->TsType()->IsETSReferenceType()) {
-        // have to prevent casting dyn_exp via ApplyCast without nullish flag
-        return checker->GlobalETSAnyType();
-    }
-    checker->LogError(diagnostic::BINOP_DYN_UNIMPLEMENTED, {}, ops.expr->Start());
-    return checker->GlobalETSAnyType();
 }
 
 static Type *HandelReferenceBinaryEquality(ETSChecker *checker, BinaryArithmOperands const &ops)
@@ -720,10 +728,6 @@ static Type *CheckBinaryOperatorEqual(ETSChecker *checker, BinaryArithmOperands 
 
     if (typeL->IsTypeError()) {  // both are errors
         return checker->GlobalTypeError();
-    }
-
-    if (typeL->IsETSDynamicType() || typeR->IsETSDynamicType()) {
-        return CheckOperatorEqualDynamic(checker, ops);
     }
 
     if (reducedL->IsETSBooleanType() && reducedR->IsETSBooleanType()) {
@@ -819,12 +823,7 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::Sour
         return {GlobalETSBooleanBuiltinType(), leftType};
     }
 
-    if (rightType->IsETSDynamicType() && !rightType->AsETSDynamicType()->HasDecl()) {
-        LogError(diagnostic::INSTANCEOF_NOT_TYPE, {}, pos);
-        return {GlobalETSBooleanBuiltinType(), leftType};
-    }
-
-    checker::Type *opType = rightType->IsETSDynamicType() ? GlobalBuiltinJSValueType() : GlobalETSObjectType();
+    checker::Type *opType = GlobalETSObjectType();
     RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
 
     return {GlobalETSBooleanBuiltinType(), opType};
@@ -933,6 +932,10 @@ Type *ETSChecker::CheckBinaryOperatorNullishCoalescing(ir::Expression *left, ir:
         LogError(diagnostic::COALESCE_NOT_REF, {}, pos);
     }
     leftType = GetNonNullishType(leftType);
+    if (leftType->IsTypeError()) {
+        ES2PANDA_ASSERT(IsAnyError());
+        return GlobalTypeError();
+    }
 
     auto *rightType = MaybeBoxType(right->TsType());
     if (IsTypeIdenticalTo(leftType, rightType)) {
@@ -1163,6 +1166,8 @@ static std::tuple<Type *, Type *> ResolveCheckBinaryOperatorForBigInt(ETSChecker
         case lexer::TokenType::PUNCTUATOR_LESS_THAN:
         case lexer::TokenType::PUNCTUATOR_GREATER_THAN_EQUAL:
         case lexer::TokenType::PUNCTUATOR_LESS_THAN_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_EQUAL:
+        case lexer::TokenType::PUNCTUATOR_NOT_EQUAL:
             return {checker->GlobalETSBooleanType(), checker->GlobalETSBooleanType()};
         default:
             return {leftType, rightType};

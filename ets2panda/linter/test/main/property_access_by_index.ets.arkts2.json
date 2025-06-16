@@ -691,7 +691,7 @@
             "endColumn": 18,
             "problem": "UnsupportPropNameFromValue",
             "suggest": "",
-            "rule": "Enum cannot get member name by member value (arkts-unsupport-prop-name-from-value)",
+            "rule": "Enum cannot get member name by member value (arkts-enum-no-props-by-index)",
             "severity": "ERROR"
         },
         {
@@ -701,7 +701,7 @@
             "endColumn": 17,
             "problem": "UnsupportPropNameFromValue",
             "suggest": "",
-            "rule": "Enum cannot get member name by member value (arkts-unsupport-prop-name-from-value)",
+            "rule": "Enum cannot get member name by member value (arkts-enum-no-props-by-index)",
             "severity": "ERROR"
         },
         {
@@ -711,7 +711,7 @@
             "endColumn": 17,
             "problem": "UnsupportPropNameFromValue",
             "suggest": "",
-            "rule": "Enum cannot get member name by member value (arkts-unsupport-prop-name-from-value)",
+            "rule": "Enum cannot get member name by member value (arkts-enum-no-props-by-index)",
             "severity": "ERROR"
         },
         {
@@ -952,6 +952,56 @@
             "problem": "NumericSemantics",
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 192,
+            "column": 1,
+            "endLine": 192,
+            "endColumn": 5,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 193,
+            "column": 1,
+            "endLine": 193,
+            "endColumn": 7,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 194,
+            "column": 1,
+            "endLine": 194,
+            "endColumn": 19,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 195,
+            "column": 1,
+            "endLine": 195,
+            "endColumn": 22,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 196,
+            "column": 1,
+            "endLine": 196,
+            "endColumn": 23,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
             "severity": "ERROR"
         }
     ]

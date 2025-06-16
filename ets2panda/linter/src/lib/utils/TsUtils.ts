@@ -2139,6 +2139,14 @@ export class TsUtils {
     return callSigns && callSigns.length > 0;
   }
 
+  static getFunctionReturnType(type: ts.Type): ts.Type | null {
+    const signatures = type.getCallSignatures();
+    if (signatures.length === 0) {
+      return null;
+    }
+    return signatures[0].getReturnType();
+  }
+
   isStdFunctionType(type: ts.Type): boolean {
     const sym = type.getSymbol();
     return !!sym && sym.getName() === 'Function' && this.isGlobalSymbol(sym);
@@ -2174,8 +2182,10 @@ export class TsUtils {
         return true;
       }
     }
-    // We allow computed property names if expression is string literal or string Enum member
-    return ts.isStringLiteralLike(expr) || this.isEnumStringLiteral(computedProperty.expression);
+    // In ArkTS 1.0, the computed property names are allowed if expression is string literal or string Enum member.
+    return (
+      !this.options.arkts2 && (ts.isStringLiteralLike(expr) || this.isEnumStringLiteral(computedProperty.expression))
+    );
   }
 
   skipPropertyInferredTypeCheck(
@@ -3733,7 +3743,7 @@ export class TsUtils {
     if (sourceFile.fileName.endsWith(EXTNAME_D_ETS)) {
       return true;
     }
-    return !!this.options.inputFiles?.includes(sourceFile.fileName);
+    return !!this.options.inputFiles?.includes(path.normalize(sourceFile.fileName));
   }
 
   static removeOrReplaceQuotes(str: string, isReplace: boolean): string {
@@ -3804,5 +3814,14 @@ export class TsUtils {
 
     forEachNodeInSubtree(targetNode, callback, stopCondition);
     return found;
+  }
+
+  static typeContainsVoid(typeNode: ts.TypeNode): boolean {
+    if (ts.isUnionTypeNode(typeNode)) {
+      return typeNode.types.some((t) => {
+        return t.kind === ts.SyntaxKind.VoidKeyword;
+      });
+    }
+    return typeNode.kind === ts.SyntaxKind.VoidKeyword;
   }
 }

@@ -140,11 +140,9 @@ void ETSParser::ParseProgram(ScriptKind kind)
     if ((GetContext().Status() & ParserStatus::IN_PACKAGE) != 0) {
         GetContext().Status() &= ~ParserStatus::IN_PACKAGE;
     }
-
-    if (!GetOptions().IsGenerateDeclEnableIsolated()) {
-        AddExternalSource(ParseSources(true));
-    }
-
+#ifndef ENABLE_ISOLATED_DECLGEN
+    AddExternalSource(ParseSources(true));
+#endif
     GetProgram()->SetAst(script);
 }
 
@@ -1191,6 +1189,10 @@ ir::ETSImportDeclaration *ETSParser::ParseImportPathBuildImport(ArenaVector<ir::
         BuildImportDeclaration(importKind, std::move(specifiers), importPathStringLiteral,
                                const_cast<parser::Program *>(GetContext().GetProgram()), importFlags);
     importDeclaration->SetRange({startLoc, importPathStringLiteral->End()});
+    if (Lexer()->GetToken().Ident().Is("assert")) {
+        LogError(diagnostic::ERROR_ARKTS_NO_IMPORT_ASSERTIONS);
+        return importDeclaration;
+    }
     ConsumeSemicolon(importDeclaration);
     return importDeclaration;
 }
@@ -1494,6 +1496,10 @@ ir::AstNode *ETSParser::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *
         }
     }
 
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
+        LogError(diagnostic::ERROR_ARKTS_NO_REQUIRE);
+        return nullptr;
+    }
     if (Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_FROM) {
         LogExpectedToken(lexer::TokenType::KEYW_FROM);
         Lexer()->NextToken();  // eat 'from'
@@ -2088,7 +2094,8 @@ void ETSParser::CheckDeclare()
         case lexer::TokenType::KEYW_FINAL:
         case lexer::TokenType::KEYW_INTERFACE:
         case lexer::TokenType::KEYW_TYPE:
-        case lexer::TokenType::KEYW_ASYNC: {
+        case lexer::TokenType::KEYW_ASYNC:
+        case lexer::TokenType::KEYW_STRUCT: {
             return;
         }
         default: {
@@ -2113,6 +2120,7 @@ ir::FunctionDeclaration *ETSParser::ParseFunctionDeclaration(bool canBeAnonymous
     }
 
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_MULTIPLY)) {
+        LogError(diagnostic::GENERATOR_FUNCTION);
         newStatus |= ParserStatus::GENERATOR_FUNCTION;
     }
 

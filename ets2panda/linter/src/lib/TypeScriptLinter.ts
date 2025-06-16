@@ -139,6 +139,7 @@ import { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
 import type { ArrayAccess, UncheckedIdentifier, CheckedIdentifier } from './utils/consts/RuntimeCheckAPI';
 import { CheckResult } from './utils/consts/RuntimeCheckAPI';
 import { NUMBER_LITERAL } from './utils/consts/RuntimeCheckAPI';
+import { globalApiAssociatedInfo } from './utils/consts/AssociatedInfo';
 
 interface InterfaceSymbolTypeResult {
   propNames: string[];
@@ -617,9 +618,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     for (const prop of invalidProps) {
-      if (ts.isShorthandPropertyAssignment(prop) && !TsUtils.isAnyType(this.tsTypeChecker.getTypeAtLocation(prop))) {
-        continue;
-      }
       const autofix = ts.isShorthandPropertyAssignment(prop) ?
         this.autofixer?.fixShorthandPropertyAssignment(prop) :
         objLiteralAutofix;
@@ -693,10 +691,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleDeclarationDestructuring(tsParam);
     this.handleDeclarationInferredType(tsParam);
     this.handleInvalidIdentifier(tsParam);
-    this.handleSdkDuplicateDeclName(tsParam);
+    this.handleSdkGlobalApi(tsParam);
     const typeNode = tsParam.type;
-    if (this.options.arkts2 && typeNode && typeNode.kind === ts.SyntaxKind.VoidKeyword) {
-      this.incrementCounters(typeNode, FaultID.LimitedVoidType);
+    if (this.options.arkts2 && typeNode && TsUtils.typeContainsVoid(typeNode)) {
+      const autofix = this.autofixer?.fixLimitedVoidType(tsParam);
+      this.incrementCounters(typeNode, FaultID.LimitedVoidType, autofix);
     }
     this.handlePropertyDescriptorInScenarios(tsParam);
   }
@@ -1375,6 +1374,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleLimitedVoidTypeFromSdkOnPropertyAccessExpression(node as ts.PropertyAccessExpression);
     this.checkDepricatedIsConcurrent(node as ts.PropertyAccessExpression);
     this.propertyAccessExpressionForBuiltin(node as ts.PropertyAccessExpression);
+    this.checkConstrutorAccess(node as ts.PropertyAccessExpression);
 
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
@@ -1473,19 +1473,18 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
-    if (
-      ts.isBinaryExpression(propertyAccessNode.parent) &&
-      propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken
-    ) {
-      if (!ts.isExpressionStatement(propertyAccessNode.parent.parent)) {
-        return;
-      }
-      const autofix = this.autofixer?.fixInteropBinaryExpression(propertyAccessNode.parent);
-      this.incrementCounters(propertyAccessNode.parent, FaultID.InteropObjectProperty, autofix);
-    } else if (
-      ts.isExpressionStatement(propertyAccessNode.parent) ||
-      ts.isVariableDeclaration(propertyAccessNode.parent)
-    ) {
+    if (ts.isBinaryExpression(propertyAccessNode.parent)) {
+      const isAssignment = propertyAccessNode.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken;
+      const autofix = isAssignment ?
+        this.autofixer?.fixInteropBinaryExpression(propertyAccessNode.parent) :
+        this.autofixer?.fixInteropPropertyAccessExpression(propertyAccessNode);
+
+      this.incrementCounters(
+        isAssignment ? propertyAccessNode.parent : propertyAccessNode,
+        FaultID.InteropObjectProperty,
+        autofix
+      );
+    } else {
       const autofix = this.autofixer?.fixInteropPropertyAccessExpression(propertyAccessNode);
       this.incrementCounters(propertyAccessNode, FaultID.InteropObjectProperty, autofix);
     }
@@ -1633,8 +1632,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     );
     const classDecorators = ts.getDecorators(node.parent);
     const propType = node.type?.getText();
-    if (this.options.arkts2 && propType === 'void' && node.type) {
-      this.incrementCounters(node.type, FaultID.LimitedVoidType);
+    if (this.options.arkts2 && node.type && TsUtils.typeContainsVoid(node.type)) {
+      const autofix = this.autofixer?.fixLimitedVoidType(node);
+      this.incrementCounters(node.type, FaultID.LimitedVoidType, autofix);
     }
     this.filterOutDecoratorsDiagnostics(
       classDecorators,
@@ -1654,7 +1654,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleInvalidIdentifier(node);
     this.handleStructPropertyDecl(node);
     this.handlePropertyDeclarationForProp(node);
-    this.handleSdkDuplicateDeclName(node);
+    this.handleSdkGlobalApi(node);
     this.handleObjectLiteralAssignmentToClass(node);
   }
 
@@ -1909,6 +1909,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (hasUnfixableReturnType) {
       this.incrementCounters(funcExpr, FaultID.LimitedReturnTypeInference);
     }
+    this.handleLimitedVoidFunction(funcExpr);
   }
 
   private handleArrowFunction(node: ts.Node): void {
@@ -1923,6 +1924,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
     }
     this.checkDefaultParamBeforeRequired(arrowFunc);
+    this.handleLimitedVoidFunction(arrowFunc);
   }
 
   private handleFunctionDeclaration(node: ts.Node): void {
@@ -1968,6 +1970,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.checkAssignmentNumericSemanticsFuntion(tsFunctionDeclaration);
     this.handleInvalidIdentifier(tsFunctionDeclaration);
     this.checkDefaultParamBeforeRequired(tsFunctionDeclaration);
+    this.handleLimitedVoidFunction(tsFunctionDeclaration);
   }
 
   private handleMissingReturnType(
@@ -2115,7 +2118,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handlePostfixUnaryExpression(node: ts.Node): void {
     const unaryExpr = node as ts.PostfixUnaryExpression;
-    if (unaryExpr.operator === ts.SyntaxKind.PlusPlusToken || unaryExpr.operator === ts.SyntaxKind.MinusMinusToken) {
+    if (unaryExpr.operator === ts.SyntaxKind.PlusPlusToken ||
+      unaryExpr.operator === ts.SyntaxKind.MinusMinusToken) {
       this.checkAutoIncrementDecrement(unaryExpr);
     }
   }
@@ -2177,8 +2181,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
         this.checkFunctionTypeCompatible(typeNode, tsRhsExpr);
         this.handleEsObjectAssignment(tsBinaryExpr, typeNode, tsRhsExpr);
-        this.handleSdkDuplicateDeclName(tsBinaryExpr);
-        this.checkArrayTypeImmutable(tsBinaryExpr);
+        this.handleSdkGlobalApi(tsBinaryExpr);
         break;
       case ts.SyntaxKind.AmpersandAmpersandEqualsToken:
       case ts.SyntaxKind.QuestionQuestionEqualsToken:
@@ -2623,45 +2626,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleObjectLiteralAssignmentToClass(tsVarDecl);
     this.handleObjectLiteralAssignment(tsVarDecl);
     this.handlePropertyDescriptorInScenarios(tsVarDecl);
-    this.handleSdkDuplicateDeclName(tsVarDecl);
-    this.checkArrayTypeImmutable(tsVarDecl);
-  }
-
-  private checkArrayTypeImmutable(node: ts.VariableDeclaration | ts.BinaryExpression): void {
-    if (!this.options.arkts2) {
-      return;
-    }
-    if (ts.isVariableDeclaration(node)) {
-      if (!node.initializer || ts.isArrayLiteralExpression(node.initializer)) {
-        return;
-      }
-      if (node.type && ts.isArrayTypeNode(node.type)) {
-        const varDeclType = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(node.name));
-        const initializerType = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(node.initializer));
-        if (varDeclType !== initializerType) {
-          this.incrementCounters(node, FaultID.ArrayTypeImmutable);
-        }
-      }
-    } else {
-      this.checkArrayTypeImmutableForBinaryExpression(node);
-    }
-  }
-
-  private checkArrayTypeImmutableForBinaryExpression(node: ts.BinaryExpression): void {
-    const sym = this.tsTypeChecker.getSymbolAtLocation(node.left);
-    const declaration = sym?.declarations?.[0];
-    if (
-      declaration &&
-      (ts.isVariableDeclaration(declaration) || ts.isParameter(declaration) || ts.isPropertyDeclaration(declaration))
-    ) {
-      if (declaration.type && ts.isArrayTypeNode(declaration.type) && !ts.isArrayLiteralExpression(node.right)) {
-        const leftType = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(node.left));
-        const rightType = this.tsTypeChecker.typeToString(this.tsTypeChecker.getTypeAtLocation(node.right));
-        if (leftType !== rightType) {
-          this.incrementCounters(node, FaultID.ArrayTypeImmutable);
-        }
-      }
-    }
+    this.handleSdkGlobalApi(tsVarDecl);
   }
 
   private checkTypeFromSdk(type: ts.TypeNode | undefined): void {
@@ -3543,6 +3508,22 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
     this.checkDefaultParamBeforeRequired(tsMethodDecl);
     this.handleMethodInherit(tsMethodDecl);
+    this.handleSdkGlobalApi(tsMethodDecl);
+    this.handleLimitedVoidFunction(tsMethodDecl);
+  }
+
+  private handleLimitedVoidFunction(node: ts.FunctionLikeDeclaration): void {
+    const typeNode = node.type;
+    if (!typeNode || !ts.isUnionTypeNode(typeNode)) {
+      return;
+    }
+    const containsVoid = typeNode.types.some((t) => {
+      return t.kind === ts.SyntaxKind.VoidKeyword;
+    });
+    if (this.options.arkts2 && containsVoid) {
+      const autofix = this.autofixer?.fixLimitedVoidTypeFunction(node);
+      this.incrementCounters(typeNode, FaultID.LimitedVoidType, autofix);
+    }
   }
 
   private checkDefaultParamBeforeRequired(node: ts.FunctionLikeDeclarationBase): void {
@@ -4066,12 +4047,20 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
     }
 
+    this.handleIllegalSymbolUsage(tsIdentifier, tsIdentSym)
+  }
+
+  private handleIllegalSymbolUsage(tsIdentifier: ts.Identifier, tsIdentSym: ts.Symbol): void {
     if (tsIdentSym.flags & ts.SymbolFlags.ValueModule) {
       this.incrementCounters(tsIdentifier, FaultID.NamespaceAsObject);
     } else {
-      // missing EnumAsObject
-      const faultId = this.options.arkts2 ? FaultID.ClassAsObjectError : FaultID.ClassAsObject;
-      this.incrementCounters(tsIdentifier, faultId);
+      const typeName = tsIdentifier.getText();
+      const isWrapperObject = typeName === 'Number' || typeName === 'String' || typeName === 'Boolean';
+
+      if (!isWrapperObject) {
+        const faultId = this.options.arkts2 ? FaultID.ClassAsObjectError : FaultID.ClassAsObject;
+        this.incrementCounters(tsIdentifier, faultId);
+      }
     }
   }
 
@@ -4099,7 +4088,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdRecordType) ||
       this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStringType) ||
       !this.options.arkts2 &&
-        (this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdMapType) || TsUtils.isIntrinsicObjectType(type)) ||
+      (this.tsUtils.isOrDerivedFrom(type, this.tsUtils.isStdMapType) || TsUtils.isIntrinsicObjectType(type)) ||
       TsUtils.isEnumType(type) ||
       // we allow EsObject here beacuse it is reported later using FaultId.EsObjectType
       TsUtils.isEsValueType(typeNode)
@@ -4583,8 +4572,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleNoTsLikeFunctionCall(tsCallExpr);
     this.handleObjectLiteralInFunctionArgs(tsCallExpr);
     this.handleTaskPoolDeprecatedUsages(tsCallExpr);
-    this.handleSdkDuplicateDeclName(tsCallExpr);
+    this.handleSdkGlobalApi(tsCallExpr);
     this.handleObjectLiteralAssignmentToClass(tsCallExpr);
+    this.checkRestrictedAPICall(tsCallExpr)
   }
 
   handleNoTsLikeFunctionCall(callExpr: ts.CallExpression): void {
@@ -4764,6 +4754,37 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     return false;
   }
 
+  private checkRestrictedAPICall(node: ts.Node): void {
+    if (ts.isCallExpression(node)) {
+      if (TypeScriptLinter.isReflectAPICall(node)) {
+        this.incrementCounters(node.parent, FaultID.InteropCallReflect);
+        return;
+      }
+
+      const signature = this.tsTypeChecker.getResolvedSignature(node);
+      if (signature) {
+        this.checkForForbiddenAPIs(signature, node);
+      }
+    }
+  }
+
+  static isReflectAPICall(callExpr: ts.CallExpression): boolean {
+    if (ts.isPropertyAccessExpression(callExpr.expression)) {
+      const expr = callExpr.expression.expression;
+      if (ts.isIdentifier(expr) && expr.text === REFLECT_LITERAL) {
+        return true;
+      }
+    }
+
+    if (ts.isElementAccessExpression(callExpr.expression)) {
+      const expr = callExpr.expression.expression;
+      if (ts.isIdentifier(expr) && expr.text === REFLECT_LITERAL) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private checkForForbiddenAPIs(callSignature: ts.Signature, tsCallExpr: ts.CallExpression): void {
     if (!callSignature.declaration) {
       return;
@@ -4778,6 +4799,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!TypeScriptLinter.isFunctionLike(functionDeclaration)) {
       return;
     }
+
     switch (TypeScriptLinter.containsForbiddenAPI(functionDeclaration)) {
       case REFLECT_LITERAL:
         this.incrementCounters(tsCallExpr.parent, FaultID.InteropCallReflect);
@@ -4785,8 +4807,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       case OBJECT_LITERAL:
         this.incrementCounters(tsCallExpr.parent, FaultID.InteropCallObjectParam);
         break;
-      default:
-        break;
+      default: break;
     }
   }
 
@@ -5108,17 +5129,13 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     );
   }
 
-  private checkConstrutorAccess(newExpr: ts.NewExpression): void {
+  private checkConstrutorAccess(propertyAccessExpr: ts.PropertyAccessExpression): void {
     if (!this.options.arkts2 || !this.useStatic) {
       return;
     }
 
-    if (!ts.isPropertyAccessExpression(newExpr.parent)) {
-      return;
-    }
-
-    if (newExpr.parent.name.text === 'constructor') {
-      this.incrementCounters(newExpr.parent, FaultID.NoConstructorOnClass);
+    if (propertyAccessExpr.name.text === 'constructor') {
+      this.incrementCounters(propertyAccessExpr, FaultID.NoConstructorOnClass);
     }
   }
 
@@ -5157,8 +5174,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     this.checkForInterfaceInitialization(tsNewExpr);
     this.handleSharedArrayBuffer(tsNewExpr);
-    this.handleSdkDuplicateDeclName(tsNewExpr);
-    this.checkConstrutorAccess(tsNewExpr);
+    this.handleSdkGlobalApi(tsNewExpr);
     this.checkCreatingPrimitiveTypes(tsNewExpr);
 
     if (this.options.advancedClassChecks || this.options.arkts2) {
@@ -5267,6 +5283,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleAsExpressionImport(tsAsExpr);
     this.handleNoTuplesArrays(node, targetType, exprType);
     this.handleObjectLiteralAssignmentToClass(tsAsExpr);
+    this.handleArrayTypeImmutable(tsAsExpr, exprType, targetType);
   }
 
   private isExemptedAsExpression(node: ts.AsExpression): boolean {
@@ -5390,8 +5407,29 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!ts.isIdentifier(typeNameIdentifier) || typeNameIdentifier.getText() !== ESLIB_SHAREDARRAYBUFFER) {
       return;
     }
+    const symbol = this.tsUtils.trueSymbolAtLocation(typeNameIdentifier);
+    if (!symbol) {
+      return;
+    }
 
-    const decls = this.tsUtils.trueSymbolAtLocation(typeNameIdentifier)?.getDeclarations();
+    const isImported = this.sourceFile.statements.some(stmt => {
+      if (!ts.isImportDeclaration(stmt)) {
+        return false;
+      }
+      const importClause = stmt.importClause;
+      if (!importClause?.namedBindings || !ts.isNamedImports(importClause.namedBindings)) {
+        return false;
+      }
+
+      const elements = importClause.namedBindings.elements.some(
+        element => element.name.text === ESLIB_SHAREDARRAYBUFFER
+      );
+      return elements;
+    });
+    if (isImported) {
+      return;
+    }
+    const decls = symbol.getDeclarations();
     const isSharedMemoryEsLib = decls?.some((decl) => {
       const srcFileName = decl.getSourceFile().fileName;
       return srcFileName.endsWith(ESLIB_SHAREDMEMORY_FILENAME);
@@ -5416,7 +5454,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     this.handleBuiltinCtorCallSignature(typeRef);
     this.handleSharedArrayBuffer(typeRef);
-    this.handleSdkDuplicateDeclName(typeRef);
+    this.handleSdkGlobalApi(typeRef);
 
     this.handleSdkConstructorIface(typeRef);
 
@@ -5552,7 +5590,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const faultId = this.options.arkts2 ? FaultID.EsValueTypeError : FaultID.EsValueType;
       this.incrementCounters(tsTypeExpr, faultId);
     }
-    this.handleSdkDuplicateDeclName(tsTypeExpr);
+    this.handleSdkGlobalApi(tsTypeExpr);
   }
 
   private handleComputedPropertyName(node: ts.Node): void {
@@ -5806,6 +5844,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handleConstructorDeclaration(node: ts.Node): void {
     const ctorDecl = node as ts.ConstructorDeclaration;
+    this.checkDefaultParamBeforeRequired(ctorDecl);
     this.handleTSOverload(ctorDecl);
     const paramProperties = ctorDecl.parameters.filter((x) => {
       return this.tsUtils.hasAccessModifier(x);
@@ -6082,6 +6121,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   ): void {
     const rhsType = this.tsTypeChecker.getTypeAtLocation(rhsExpr);
     this.handleNoTuplesArrays(field, lhsType, rhsType);
+    this.handleArrayTypeImmutable(field, lhsType, rhsType, rhsExpr);
     // check that 'sendable typeAlias' is assigned correctly
     if (this.tsUtils.isWrongSendableFunctionAssignment(lhsType, rhsType)) {
       this.incrementCounters(field, FaultID.SendableFunctionAssignment);
@@ -6167,7 +6207,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (
       this.compatibleSdkVersion > SENDBALE_FUNCTION_START_VERSION ||
       this.compatibleSdkVersion === SENDBALE_FUNCTION_START_VERSION &&
-        !SENDABLE_FUNCTION_UNSUPPORTED_STAGES_IN_API12.includes(this.compatibleSdkVersionStage)
+      !SENDABLE_FUNCTION_UNSUPPORTED_STAGES_IN_API12.includes(this.compatibleSdkVersionStage)
     ) {
       return true;
     }
@@ -6208,8 +6248,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     const typeNode = node.type;
-    if (typeNode && typeNode.kind === ts.SyntaxKind.VoidKeyword) {
-      this.incrementCounters(typeNode, FaultID.LimitedVoidType);
+    if (typeNode && TsUtils.typeContainsVoid(typeNode)) {
+      const autofix = this.autofixer?.fixLimitedVoidType(node);
+      this.incrementCounters(typeNode, FaultID.LimitedVoidType, autofix);
     }
   }
 
@@ -6255,10 +6296,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   // Helper function to check if a call is recursive
   private static isRecursiveCall(callExpr: ts.CallExpression, fn: ts.FunctionLikeDeclaration): boolean {
-    return ts.isIdentifier(callExpr.expression) && 
-           ts.isFunctionDeclaration(fn) && 
-           !!fn.name && 
-           fn.name.text === callExpr.expression.text;
+    return (
+      ts.isIdentifier(callExpr.expression) &&
+      ts.isFunctionDeclaration(fn) &&
+      !!fn.name &&
+      fn.name.text === callExpr.expression.text
+    );
   }
 
   private handleArrayType(arrayType: ts.Node): void {
@@ -6361,10 +6404,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const typeText = this.tsTypeChecker.typeToString(t);
       return Boolean(
         t.flags & ts.TypeFlags.StringLike ||
-          typeText === 'String' ||
-          t.flags & ts.TypeFlags.NumberLike && (/^\d+$/).test(typeText) ||
-          isLiteralInitialized && !hasExplicitTypeAnnotation && !isFloatLiteral ||
-          t.flags & ts.TypeFlags.EnumLike
+        typeText === 'String' ||
+        t.flags & ts.TypeFlags.NumberLike && (/^\d+$/).test(typeText) ||
+        isLiteralInitialized && !hasExplicitTypeAnnotation && !isFloatLiteral ||
+        t.flags & ts.TypeFlags.EnumLike
       );
     };
 
@@ -6636,12 +6679,59 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
     if (
       this.tsUtils.isOrDerivedFrom(lhsType, this.tsUtils.isArray) &&
-        this.tsUtils.isOrDerivedFrom(rhsType, TsUtils.isTuple) ||
+      this.tsUtils.isOrDerivedFrom(rhsType, TsUtils.isTuple) ||
       this.tsUtils.isOrDerivedFrom(rhsType, this.tsUtils.isArray) &&
-        this.tsUtils.isOrDerivedFrom(lhsType, TsUtils.isTuple)
+      this.tsUtils.isOrDerivedFrom(lhsType, TsUtils.isTuple)
     ) {
       this.incrementCounters(node, FaultID.NoTuplesArrays);
     }
+  }
+
+  private handleArrayTypeImmutable(node: ts.Node, lhsType: ts.Type, rhsType: ts.Type, rhsExpr?: ts.Expression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    if (
+      !(this.tsUtils.isOrDerivedFrom(lhsType, this.tsUtils.isArray) &&
+        this.tsUtils.isOrDerivedFrom(rhsType, this.tsUtils.isArray) &&
+        lhsType !== rhsType)
+    ) {
+      return;
+    }
+
+    const rhsTypeStr = this.tsTypeChecker.typeToString(rhsType);
+    let lhsTypeStr = this.tsTypeChecker.typeToString(lhsType);
+    if (rhsExpr && (this.isNullOrEmptyArray(rhsExpr) || ts.isArrayLiteralExpression(rhsExpr))) {
+      return;
+    }
+
+    if (ts.isAsExpression(node) && ts.isArrayLiteralExpression(node.expression)) {
+      node.expression.elements.forEach((elem) => {
+        if (elem.kind === ts.SyntaxKind.FalseKeyword || elem.kind === ts.SyntaxKind.TrueKeyword) {
+          lhsTypeStr = rhsTypeStr.replace(elem.getText(), 'boolean');
+        }
+      });
+    }
+    if (lhsTypeStr !== rhsTypeStr) {
+      this.incrementCounters(node, FaultID.ArrayTypeImmutable);
+    }
+  }
+
+  private isNullOrEmptyArray(expr: ts.Expression): boolean {
+    if (ts.isNewExpression(expr)) {
+      const constructorSym = this.tsTypeChecker.getSymbolAtLocation(expr.expression);
+      if (constructorSym?.name === 'Array') {
+        if (!expr.arguments || expr.arguments.length === 0) {
+          return true;
+        }
+        if (expr.arguments.length === 1) {
+          const argType = this.tsTypeChecker.getTypeAtLocation(expr.arguments[0]);
+          return !!(argType.flags & ts.TypeFlags.NumberLike);
+        }
+      }
+    }
+
+    return false;
   }
 
   private handleExponentOperation(node: ts.Node): void {
@@ -6661,6 +6751,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       !ts.isNonNullExpression(node) ||
       !ts.isNonNullExpression(node.expression) ||
       ts.isNonNullExpression(node.parent) ||
+      ts.isPropertyAccessExpression(node.parent) ||
       ts.isNonNullExpression(node.expression.expression)
     ) {
       return;
@@ -6668,26 +6759,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     const statement = ts.findAncestor(node, ts.isExpressionStatement);
     if (statement && this.isCustomComponent(statement)) {
-      let currentParam: ts.Identifier | undefined;
-      if (ts.isPropertyAccessExpression(node.expression.expression)) {
-        currentParam = node.expression.expression.name as ts.Identifier;
-      }
-
-      let customParam: ts.Identifier | undefined;
-      if (ts.isPropertyAssignment(node.parent)) {
-        customParam = node.parent.name as ts.Identifier;
-      }
-
-      if (!currentParam || !customParam) {
-        return;
-      }
-
-      const originalExpr = node.parent.parent;
-      if (!ts.isObjectLiteralExpression(originalExpr)) {
-        return;
-      }
-      const autofix = this.autofixer?.fixCustomBidirectionalBinding(originalExpr, currentParam, customParam);
-      this.incrementCounters(node, FaultID.DoubleExclaBindingNotSupported, autofix);
+      this.handleCustomBidirectionalBinding(node, node.expression);
     } else {
       const autofix = this.autofixer?.fixNativeBidirectionalBinding(node, this.interfacesNeedToImport);
       this.incrementCounters(node, FaultID.DoubleExclaBindingNotSupported, autofix);
@@ -6714,6 +6786,30 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     return this.interfacesAlreadyImported.has(callExpr.expression.getText());
+  }
+
+  private handleCustomBidirectionalBinding(firstExpr: ts.NonNullExpression, secondExpr: ts.NonNullExpression): void {
+    let currentParam: ts.Identifier | undefined;
+    if (ts.isPropertyAccessExpression(secondExpr.expression)) {
+      currentParam = secondExpr.expression.name as ts.Identifier;
+    }
+
+    let customParam: ts.Identifier | undefined;
+    if (ts.isPropertyAssignment(firstExpr.parent)) {
+      customParam = firstExpr.parent.name as ts.Identifier;
+    }
+
+    if (!currentParam || !customParam) {
+      return;
+    }
+
+    const originalExpr = firstExpr.parent.parent;
+    if (!ts.isObjectLiteralExpression(originalExpr)) {
+      return;
+    }
+
+    const autofix = this.autofixer?.fixCustomBidirectionalBinding(originalExpr, currentParam, customParam);
+    this.incrementCounters(firstExpr, FaultID.DoubleExclaBindingNotSupported, autofix);
   }
 
   private handleDoubleDollar(node: ts.Node): void {
@@ -7815,8 +7911,14 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     return undefined;
   }
 
-  private processApiNodeSdkDuplicateDeclName(apiName: string, errorNode: ts.Node): void {
-    const setApiListItem = TypeScriptLinter.globalApiInfo.get(SdkProblem.DeclWithDuplicateName);
+  private processApiNodeSdkGlobalApi(apiName: string, errorNode: ts.Node): void {
+    for (const [key, value] of globalApiAssociatedInfo) {
+      this.doProcessApiNodeSdkGlobalApi(apiName, errorNode, key, value);
+    }
+  }
+
+  private doProcessApiNodeSdkGlobalApi(apiName: string, errorNode: ts.Node, key: string, faultId: number): void {
+    const setApiListItem = TypeScriptLinter.globalApiInfo.get(key);
     if (!setApiListItem) {
       return;
     }
@@ -7839,11 +7941,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     });
 
     if (matchedApi) {
-      this.incrementCounters(errorNode, FaultID.DuplicateDeclNameFromSdk);
+      this.incrementCounters(errorNode, faultId);
     }
   }
 
-  private handleSdkDuplicateDeclName(
+  private handleSdkGlobalApi(
     node:
       | ts.TypeReferenceNode
       | ts.NewExpression
@@ -7854,75 +7956,86 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       | ts.BinaryExpression
       | ts.ExpressionWithTypeArguments
       | ts.Identifier
+      | ts.MethodDeclaration
   ): void {
     if (!this.options.arkts2) {
       return;
     }
     switch (node.kind) {
       case ts.SyntaxKind.TypeReference:
-        this.checkTypeReferenceForSdkDuplicateDeclName(node);
+        this.checkTypeReferenceForSdkGlobalApi(node);
         break;
       case ts.SyntaxKind.NewExpression:
-        this.checkNewExpressionForSdkDuplicateDeclName(node);
+        this.checkNewExpressionForSdkGlobalApi(node);
         break;
       case ts.SyntaxKind.Identifier:
-        this.checkHeritageClauseForSdkDuplicateDeclName(node);
+        this.checkHeritageClauseForSdkGlobalApi(node);
         break;
       case ts.SyntaxKind.VariableDeclaration:
       case ts.SyntaxKind.PropertyDeclaration:
       case ts.SyntaxKind.Parameter:
-        this.checkDeclarationForSdkDuplicateDeclName(node);
+        this.checkDeclarationForSdkGlobalApi(node);
         break;
       case ts.SyntaxKind.CallExpression:
-        this.checkCallExpressionForSdkDuplicateDeclName(node);
+        this.checkCallExpressionForSdkGlobalApi(node);
         break;
       case ts.SyntaxKind.BinaryExpression:
-        this.checkBinaryExpressionForSdkDuplicateDeclName(node);
+        this.checkBinaryExpressionForSdkGlobalApi(node);
+        break;
+      case ts.SyntaxKind.MethodDeclaration:
+        this.checkMethodDeclarationForSdkGlobalApi(node);
         break;
       default:
     }
   }
 
-  private checkTypeReferenceForSdkDuplicateDeclName(node: ts.TypeReferenceNode): void {
+  private checkTypeReferenceForSdkGlobalApi(node: ts.TypeReferenceNode): void {
     const typeName = node.typeName;
     if (ts.isIdentifier(typeName)) {
-      this.processApiNodeSdkDuplicateDeclName(typeName.text, node);
+      this.processApiNodeSdkGlobalApi(typeName.text, node);
     }
   }
 
-  private checkNewExpressionForSdkDuplicateDeclName(node: ts.NewExpression): void {
+  private checkNewExpressionForSdkGlobalApi(node: ts.NewExpression): void {
     const expression = node.expression;
     if (ts.isIdentifier(expression)) {
-      this.processApiNodeSdkDuplicateDeclName(expression.text, expression);
+      this.processApiNodeSdkGlobalApi(expression.text, expression);
     }
   }
 
-  private checkHeritageClauseForSdkDuplicateDeclName(node: ts.Identifier): void {
+  private checkHeritageClauseForSdkGlobalApi(node: ts.Identifier): void {
     if (ts.isIdentifier(node)) {
-      this.processApiNodeSdkDuplicateDeclName(node.text, node);
+      this.processApiNodeSdkGlobalApi(node.text, node);
     }
   }
 
-  private checkDeclarationForSdkDuplicateDeclName(
+  private checkDeclarationForSdkGlobalApi(
     node: ts.VariableDeclaration | ts.PropertyDeclaration | ts.ParameterDeclaration
   ): void {
     const expression = node.initializer;
     if (expression && ts.isIdentifier(expression)) {
-      this.processApiNodeSdkDuplicateDeclName(expression.text, expression);
+      this.processApiNodeSdkGlobalApi(expression.text, expression);
     }
   }
 
-  private checkCallExpressionForSdkDuplicateDeclName(node: ts.CallExpression): void {
+  private checkCallExpressionForSdkGlobalApi(node: ts.CallExpression): void {
     if (ts.isPropertyAccessExpression(node.expression) && ts.isIdentifier(node.expression.expression)) {
       const expression = node.expression.expression;
-      this.processApiNodeSdkDuplicateDeclName(expression.text, expression);
+      this.processApiNodeSdkGlobalApi(expression.text, expression);
     }
   }
 
-  private checkBinaryExpressionForSdkDuplicateDeclName(node: ts.BinaryExpression): void {
+  private checkBinaryExpressionForSdkGlobalApi(node: ts.BinaryExpression): void {
     const expression = node.right;
     if (ts.isIdentifier(expression)) {
-      this.processApiNodeSdkDuplicateDeclName(expression.text, expression);
+      this.processApiNodeSdkGlobalApi(expression.text, expression);
+    }
+  }
+
+  private checkMethodDeclarationForSdkGlobalApi(node: ts.MethodDeclaration): void {
+    const expression = node.name;
+    if (ts.isIdentifier(expression)) {
+      this.processApiNodeSdkGlobalApi(expression.text, expression);
     }
   }
 
@@ -7935,7 +8048,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.handleSharedArrayBuffer(type);
         const expr = type.expression;
         if (ts.isIdentifier(expr)) {
-          this.processApiNodeSdkDuplicateDeclName(expr.text, expr);
+          this.processApiNodeSdkGlobalApi(expr.text, expr);
         }
       });
     }
@@ -8987,10 +9100,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   private shouldIncrementCounters(node: ts.ElementAccessExpression): boolean {
     const indexExpr = node.argumentExpression;
     if (!indexExpr) {
-        return false;
+      return false;
     }
     if (ts.isStringLiteral(indexExpr) || ts.isNumericLiteral(indexExpr)) {
-        return true;
+      return true;
     }
     const type = this.tsTypeChecker.getTypeAtLocation(indexExpr);
     const typeString = this.tsTypeChecker.typeToString(type);
@@ -9279,78 +9392,114 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
+
     const className = classDecl.name?.getText();
-    classDecl.members.forEach((member) => {
-      if (ts.isMethodDeclaration(member)) {
-        this.checkMethod(member, className);
-      }
-    });
-  }
+    const { staticProps, instanceProps } = this.collectClassProperties(classDecl);
 
-  private checkMethod(methodNode: ts.MethodDeclaration, className: string | undefined): void {
-    const variableDeclarations = new Map<string, ts.TypeNode | undefined>();
-    const returnStatements: ts.ReturnStatement[] = [];
-    if (methodNode.body) {
-      ts.forEachChild(methodNode.body, (node) => {
-        this.visitMethodBody(node, variableDeclarations, returnStatements);
-      });
-    }
-
-    const isStaticPropertyAccess = (node: ts.Expression, className: string): boolean => {
-      return (
-        ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === className
-      );
-    };
-
-    const isInstancePropertyAccess = (node: ts.Expression): boolean => {
-      return ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword;
-    };
-
-    this.checkReturnStatements(returnStatements, className, isStaticPropertyAccess, isInstancePropertyAccess);
-  }
-
-  private visitMethodBody(
-    node: ts.Node,
-    variableDeclarations: Map<string, ts.TypeNode | undefined>,
-    returnStatements: ts.ReturnStatement[]
-  ): void {
-    if (ts.isVariableStatement(node)) {
-      node.declarationList.declarations.forEach((decl) => {
-        if (ts.isIdentifier(decl.name)) {
-          variableDeclarations.set(decl.name.text, decl.type);
-        }
-      });
-    }
-
-    if (ts.isReturnStatement(node)) {
-      returnStatements.push(node);
-    }
-
-    ts.forEachChild(node, (child) => {
-      this.visitMethodBody(child, variableDeclarations, returnStatements);
-    });
-  }
-
-  private checkReturnStatements(
-    returnStatements: ts.ReturnStatement[],
-    className: string | undefined,
-    isStaticPropertyAccess: (node: ts.Expression, className: string) => boolean,
-    isInstancePropertyAccess: (node: ts.Expression) => boolean
-  ): void {
-    returnStatements.forEach((returnStmt) => {
-      if (!returnStmt.expression) {
+    classDecl.members.forEach(member => {
+      if (!ts.isMethodDeclaration(member) || !member.body) {
         return;
       }
 
-      const returnType = this.tsTypeChecker.getTypeAtLocation(returnStmt.expression);
-      if (className && isStaticPropertyAccess(returnStmt.expression, className) && returnType.isUnion()) {
-        this.incrementCounters(returnStmt, FaultID.NoTsLikeSmartType);
+      const methodReturnType = this.tsTypeChecker.getTypeAtLocation(member);
+      this.checkMethodAndReturnStatements(member.body, className, methodReturnType, staticProps, instanceProps);
+    });
+  }
+
+  private checkMethodAndReturnStatements(
+    body: ts.Block,
+    className: string | undefined,
+    methodReturnType: ts.Type,
+    staticProps: Map<string, ts.Type>,
+    instanceProps: Map<string, ts.Type>
+  ): void {
+    body.forEachChild((node) => {
+      if (!ts.isReturnStatement(node) || !node.expression) {
+        return;
       }
 
-      if (isInstancePropertyAccess(returnStmt.expression) && returnType.isUnion()) {
-        this.incrementCounters(returnStmt, FaultID.NoTsLikeSmartType);
+      const isStaticPropertyAccess = (node: ts.Expression, className: string): boolean => {
+        return (
+          ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === className
+        );
+      };
+      const isInstancePropertyAccess = (node: ts.Expression): boolean => {
+        return ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword;
+      };
+
+      if (className && isStaticPropertyAccess(node.expression, className)) {
+        this.checkPropertyAccess(
+          node,
+          node.expression as ts.PropertyAccessExpression,
+          staticProps,
+          methodReturnType
+        );
+        return;
+      }
+
+      if (isInstancePropertyAccess(node.expression)) {
+        this.checkPropertyAccess(
+          node,
+          node.expression as ts.PropertyAccessExpression,
+          instanceProps,
+          methodReturnType
+        );
       }
     });
+  }
+
+  private checkPropertyAccess(
+    returnNode: ts.ReturnStatement,
+    propAccess: ts.PropertyAccessExpression,
+    propsMap: Map<string, ts.Type>,
+    methodReturnType: ts.Type
+  ): void {
+    const propName = propAccess.name.getText();
+    const propType = propsMap.get(propName);
+
+    if (propType && this.isExactlySameType(propType, methodReturnType)) {
+      return;
+    }
+
+    this.incrementCounters(returnNode, FaultID.NoTsLikeSmartType);
+  }
+
+  private collectClassProperties(classDecl: ts.ClassDeclaration): {
+    staticProps: Map<string, ts.Type>;
+    instanceProps: Map<string, ts.Type>;
+  } {
+    const result = {
+      staticProps: new Map<string, ts.Type>(),
+      instanceProps: new Map<string, ts.Type>()
+    };
+
+    classDecl.members.forEach(member => {
+      if (!ts.isPropertyDeclaration(member)) {
+        return;
+      }
+
+      const propName = member.name.getText();
+      const propType = this.tsTypeChecker.getTypeAtLocation(member);
+      const isStatic = member.modifiers?.some(m => {
+        return m.kind === ts.SyntaxKind.StaticKeyword;
+      });
+
+      if (isStatic) {
+        result.staticProps.set(propName, propType);
+      } else {
+        result.instanceProps.set(propName, propType);
+      }
+    });
+
+    return result;
+  }
+
+  private isExactlySameType(type1: ts.Type, type2: ts.Type): boolean {
+    if (type2.getCallSignatures().length > 0) {
+      const returnType = TsUtils.getFunctionReturnType(type2);
+      return returnType ? this.tsTypeChecker.typeToString(type1) === this.tsTypeChecker.typeToString(returnType) : false;
+    }
+    return this.tsTypeChecker.typeToString(type1) === this.tsTypeChecker.typeToString(type2);
   }
 
   private handleNumericBigintCompare(node: ts.BinaryExpression): void {

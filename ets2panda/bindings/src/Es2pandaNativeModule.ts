@@ -14,7 +14,16 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { KNativePointer as KPtr, KInt, KBoolean, KNativePointer, KDouble, KUInt, KStringPtr } from './InteropTypes';
+import {
+  KNativePointer as KPtr,
+  KInt,
+  KBoolean,
+  KNativePointer,
+  KDouble,
+  KUInt,
+  KStringPtr,
+  KInt32ArrayPtr
+} from './InteropTypes';
 import { Es2pandaNativeModule as GeneratedEs2pandaNativeModule } from './generated/Es2pandaNativeModule';
 import { loadNativeModuleLibrary, registerNativeModuleLibraryName } from './loadLibraries';
 import { throwError } from './utils';
@@ -65,7 +74,8 @@ export class Es2pandaNativeModule {
     config: KPtr,
     outputDeclEts: String,
     outputEts: String,
-    exportAll: KBoolean
+    exportAll: KBoolean,
+    isolated: KBoolean
   ): KPtr {
     throw new Error('Not implemented');
   }
@@ -205,19 +215,23 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
-  _getMethodListFromClassHierarchyInfo(ptr: KNativePointer): KPtr {
+  _getMethodItemsFromClassHierarchyInfo(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
 
-  _getDetailFromClassMethodItem(ptr: KNativePointer): KPtr {
+  _getPropertyItemsFromClassHierarchyInfo(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getDetailFromClassHierarchyItem(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getAccessModifierStyleFromClassHierarchyItem(ptr: KNativePointer): KInt {
     throw new Error('Not implemented');
   }
 
   _getSetterStyleFromClassMethodItem(ptr: KNativePointer): KInt {
-    throw new Error('Not implemented');
-  }
-
-  _getAccessModifierStyleFromClassMethodItem(ptr: KNativePointer): KInt {
     throw new Error('Not implemented');
   }
 
@@ -720,6 +734,40 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
+  _getCodeFixesAtPosition(
+    context: KNativePointer,
+    startPosition: KInt,
+    endPosition: KInt,
+    errorCodesPtr: KInt32ArrayPtr,
+    codeLength: KInt
+  ): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getCodeFixActionInfos(infoPtr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getFileTextChangesFromCodeActionInfo(infoPtr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getDescriptionFromCodeActionInfo(infoPtr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getFixNameFromCodeFixActionInfo(infoPtr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getFixIdFromCodeFixActionInfo(infoPtr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getFixAllDescriptionFromCodeFixActionInfo(infoPtr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
   _getInlayHintText(ptr: KPtr): KPtr {
     throw new Error('Not implemented');
   }
@@ -745,6 +793,78 @@ export class Es2pandaNativeModule {
   }
 
   _getInlayHints(context: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameLocationFileName(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameLocationStart(ptr: KPtr): KInt {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameLocationEnd(ptr: KPtr): KInt {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameLocationLine(ptr: KPtr): KInt {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameLocationPrefixText(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameLocationSuffixText(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _findRenameLocations(argc: KInt, fileContexts: Uint8Array, context: KNativePointer, position: KInt): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameSuccessFileName(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameSuccessKind(ptr: KPtr): KInt {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameSuccessDisplayName(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameSuccessFullDisplayName(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameSuccessKindModifiers(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameSuccessTriggerSpan(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameFailureLocalizedErrorMessage(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameInfoIsSuccess(ptr: KPtr): KBoolean {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameInfoSuccess(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameInfoFailure(ptr: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getRenameInfo(context: KNativePointer, position: KInt, pandaLibPath: String): KPtr {
     throw new Error('Not implemented');
   }
 
@@ -808,6 +928,43 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
+  _MemInitialize(pandaLibPath: KStringPtr): void {
+    throw new Error('Not implemented');
+  }
+
+  _MemFinalize(): void {
+    throw new Error('Not implemented');
+  }
+
+  _CreateGlobalContext(configPtr: KNativePointer, externalFileList: string[] | Uint8Array, fileNum: KInt): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _DestroyGlobalContext(contextPtr: KPtr): void {
+    throw new Error('Not implemented');
+  }
+
+  _CreateCacheContextFromString(
+    config: KPtr,
+    source: String,
+    filename: String,
+    globalContext: KPtr,
+    isExternal: boolean
+  ): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _RemoveFileCache(globalContextPtr: KPtr, filename: String): void {
+    throw new Error('Not implemented');
+  }
+
+  _AddFileCache(globalContextPtr: KPtr, filename: String): void {
+    throw new Error('Not implemented');
+  }
+
+  _InvalidateFileCache(globalContextPtr: KPtr, filename: String): void {
+    throw new Error('Not implemented');
+  }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {

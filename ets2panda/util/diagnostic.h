@@ -50,9 +50,9 @@ enum DiagnosticType {
     PLUGIN_WARNING,
     DECLGEN_ETS2TS_ERROR,
     DECLGEN_ETS2TS_WARNING,
+    ISOLATED_DECLGEN,
     ARKTS_CONFIG_ERROR,
     SUGGESTION,
-    ISOLATED_DECLGEN,
     COUNT,
     INVALID = COUNT
 };
@@ -219,6 +219,11 @@ public:
 
     DiagnosticType Type() const override;
     std::string Message() const override;
+
+    bool HasSuggestions() const
+    {
+        return suggestions_ != nullptr;
+    }
 
     const std::vector<class Suggestion *> &Suggestion() const
     {
