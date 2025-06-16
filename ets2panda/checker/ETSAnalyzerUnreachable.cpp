@@ -296,11 +296,6 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSModuleBlock *st) const
     ES2PANDA_UNREACHABLE();
 }
 
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSModuleDeclaration *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSNamedTupleMember *node) const
 {
     ES2PANDA_UNREACHABLE();

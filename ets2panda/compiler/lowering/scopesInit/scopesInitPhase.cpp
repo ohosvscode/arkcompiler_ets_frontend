@@ -377,7 +377,9 @@ void ScopesInitPhase::VisitExportNamedDeclaration(ir::ExportNamedDeclaration *ex
             auto *decl =
                 AddOrGetDecl<varbinder::ExportDecl>(VarBinder(), spec->Local()->Name(), spec, exportDecl->Start(),
                                                     spec->Exported()->Name(), spec->Local()->Name(), spec);
-            exportDecls.push_back(decl);
+            if (decl != nullptr) {
+                exportDecls.push_back(decl);
+            }
         }
         VarBinder()->GetScope()->AsModuleScope()->AddExportDecl(exportDecl, std::move(exportDecls));
     }
@@ -570,7 +572,9 @@ void ScopeInitTyped::VisitTSModuleDeclaration(ir::TSModuleDeclaration *moduleDec
     if (!moduleDecl->IsExternalOrAmbient()) {
         auto name = moduleDecl->Name()->AsIdentifier()->Name();
         auto *decl = AddOrGetDecl<varbinder::VarDecl>(VarBinder(), name, moduleDecl, moduleDecl->Name()->Start(), name);
-        decl->BindNode(moduleDecl);
+        if (decl != nullptr) {
+            decl->BindNode(moduleDecl);
+        }
     }
     auto localCtx = LexicalScopeCreateOrEnter<varbinder::LocalScope>(VarBinder(), moduleDecl);
     BindScopeNode(localCtx.GetScope(), moduleDecl);
@@ -631,7 +635,9 @@ void ScopeInitTyped::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *int
     auto localScope = LexicalScopeCreateOrEnter<varbinder::LocalScope>(VarBinder(), interfDecl);
     auto *identDecl =
         AddOrGetDecl<varbinder::ConstDecl>(VarBinder(), ident->Name(), interfDecl, ident->Start(), ident->Name());
-    identDecl->BindNode(interfDecl);
+    if (identDecl != nullptr) {
+        identDecl->BindNode(interfDecl);
+    }
     BindScopeNode(localScope.GetScope(), interfDecl);
 
     CallNode(interfDecl->Body());
