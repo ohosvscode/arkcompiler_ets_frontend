@@ -3931,7 +3931,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handleGlobalThisCase(node: ts.Identifier, isArkTs2: boolean | undefined): void {
     let faultId = FaultID.GlobalThis;
-    let autofix: Autofix[] | undefined;
     let targetNode: ts.Node = node;
 
     if (!isArkTs2) {
@@ -3948,14 +3947,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         parentExpression.operatorToken.kind === ts.SyntaxKind.EqualsToken
       ) {
         targetNode = parentExpression;
-        autofix = this.autofixer?.fixGlobalThisSet(targetNode as ts.BinaryExpression);
       } else {
         targetNode = node.parent;
-        autofix = this.autofixer?.fixGlobalThisGet(targetNode as ts.PropertyAccessExpression);
       }
     }
 
-    this.incrementCounters(targetNode, faultId, autofix);
+    this.incrementCounters(targetNode, faultId);
   }
 
   // hard-coded alternative to TypeScriptLinter.advancedClassChecks

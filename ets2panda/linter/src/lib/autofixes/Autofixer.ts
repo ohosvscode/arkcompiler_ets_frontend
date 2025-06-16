@@ -2529,12 +2529,6 @@ export class Autofixer {
     return undefined;
   }
 
-  fixGlobalThisGet(node: ts.PropertyAccessExpression): Autofix[] {
-    void this;
-    const replacement = `${SPECIAL_LIB_NAME}.globalThis.get("${node.name.text}")`;
-    return [{ start: node.getStart(), end: node.getEnd(), replacementText: replacement }];
-  }
-
   fixVoidOperator(voidExpr: ts.VoidExpression): Autofix[] {
     let newExpr = voidExpr.expression;
 
