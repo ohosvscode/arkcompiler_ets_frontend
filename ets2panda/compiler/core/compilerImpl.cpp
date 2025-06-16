@@ -332,7 +332,8 @@ static void SavePermanents(public_lib::Context *ctx, parser::Program *program)
         }
     }
     for (auto &&key : declaredKeys) {
-        topScope->EraseBinding(key);
+        topScope->ForceEraseBinding(key);
+        topScope->ForceEraseForeignBinding(key);
     }
 
     auto *varbinder = static_cast<varbinder::ETSBinder *>(program->VarBinder());

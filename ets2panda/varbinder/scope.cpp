@@ -120,6 +120,11 @@ Scope::VariableMap::size_type Scope::EraseBinding(const util::StringView &name)
     return bindings_.erase(name);
 }
 
+void Scope::ForceEraseBinding(const util::StringView &name)
+{
+    bindings_.erase(name);
+}
+
 ConstScopeFindResult Scope::FindInGlobal(const util::StringView &name, const ResolveBindingOptions options) const
 {
     const auto *scopeIter = this;
@@ -621,6 +626,16 @@ Scope::VariableMap::size_type GlobalScope::EraseBinding(const util::StringView &
     }
 
     return erased;
+}
+
+void GlobalScope::ForceEraseBinding(const util::StringView &name)
+{
+    Scope::ForceEraseBinding(name);
+}
+
+void GlobalScope::ForceEraseForeignBinding(const util::StringView &name)
+{
+    foreignBindings_.erase(name);
 }
 
 Scope::InsertResult GlobalScope::InsertForeignBinding(const util::StringView &name, Variable *const var)

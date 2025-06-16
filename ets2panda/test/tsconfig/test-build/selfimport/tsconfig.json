@@ -1,0 +1,9 @@
+{
+   "compilerOptions": {
+        "outDir": "build"
+    },
+    "files": [
+	"test.ets",
+        "main.ets"
+    ]
+}

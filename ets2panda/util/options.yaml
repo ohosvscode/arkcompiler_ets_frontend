@@ -372,5 +372,5 @@ options:
 
 - name: perm-arena
   type: bool
-  default: false
+  default: true
   description: Place AST trees in permanent arena
