@@ -175,7 +175,7 @@ popd >/dev/null 2>&1 || exit 1
 run_script "build:all --prefix ui2abc"
 
 # Compile arkui implementations
-run_script "build:arkui-common:inc:ui2abc --prefix arkoala-arkts/arkui-common"
+run_script "compile --prefix arkoala-arkts/arkui-common"
 
 run_script "build:m3:recheck --prefix arkoala-arkts/arkui"
 # rm -rf arkoala-arkts/arkui/build*

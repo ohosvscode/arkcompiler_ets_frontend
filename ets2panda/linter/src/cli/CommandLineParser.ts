@@ -229,6 +229,7 @@ function getDefaultConfigurePath(): string {
   const defaultConfigPath = path.join(process.cwd(), 'rule-config.json');
   try {
     fs.accessSync(defaultConfigPath, fs.constants.F_OK);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     if (error.code === 'ENOENT') {
       Logger.error(
