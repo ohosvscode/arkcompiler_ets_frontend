@@ -1382,7 +1382,7 @@ void ETSBinder::BuildExternalProgram(parser::Program *extProgram)
     if (!extProgram->IsASTLowered()) {
         BuildProgram();
     } else {
-        extRecordTable->Merge(extProgram->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(extProgram));
+        extRecordTable->Link(extProgram->VarBinder()->AsETSBinder()->GetExternalRecordTable().at(extProgram));
     }
 
     SetProgram(savedProgram);

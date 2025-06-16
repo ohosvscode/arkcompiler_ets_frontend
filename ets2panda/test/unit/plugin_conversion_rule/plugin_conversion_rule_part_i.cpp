@@ -258,31 +258,6 @@ es2panda_Type *classInstance, [[maybe_unused]] char *hash/*return_args:*/)
     EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
 }
 
-/* const ArenaSet<ir::ClassDefinition *> &ClassDefinitions() const */
-TEST_F(PluginConversionRuleUnitTest, ArenaSetPtrReturnValue)
-{
-    std::string targetCAPI {R"(
-    extern "C" es2panda_AstNode **RecordTableClassDefinitionsConst([[maybe_unused]] es2panda_Context *context,
-es2panda_RecordTable *classInstance/*return_args:*/, size_t *returnTypeLen)
-    {
- 	    auto *ctx = reinterpret_cast<Context *>(context);
- 	    auto *ctxAllocator = ctx->allocator;
- 	    auto resultSet = ((reinterpret_cast<const varbinder::RecordTable *>(classInstance))->ClassDefinitions());
- 	    *returnTypeLen = resultSet.size();
- 	    auto apiRes = ctxAllocator->New< es2panda_AstNode *[]>(*returnTypeLen);
- 	    size_t i = 0;
- 	    for (auto elem : resultSet) {
- 		    auto toPush = reinterpret_cast< es2panda_AstNode *>(elem);
- 		    apiRes[i++] = reinterpret_cast< es2panda_AstNode *>(toPush);
- 	    };
-	    return apiRes;
-    }
-    )"};
-
-    std::string targetAPIWithNoSpace = RemoveWhitespace(targetCAPI);
-    EXPECT_TRUE(HasMatched(targetAPIWithNoSpace));
-}
-
 /* virtual void MergeBindings(VariableMap const &bindings) */
 TEST_F(PluginConversionRuleUnitTest, ArenaUnorderedMapPtrInputParameter)
 {

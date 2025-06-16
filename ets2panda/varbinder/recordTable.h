@@ -65,7 +65,8 @@ public:
           annotationDeclarations_(allocator->Adapter()),
           signatures_(allocator->Adapter()),
           program_(program),
-          flags_(flags)
+          flags_(flags),
+          linkedRecordTables_(allocator->Adapter())
     {
     }
 
@@ -74,23 +75,9 @@ public:
 
     ~RecordTable() = default;
 
-    void Merge(RecordTable *other)
+    void Link(RecordTable *other)
     {
-        for (auto classDef : other->classDefinitions_) {
-            classDefinitions_.insert(classDef);
-        }
-
-        for (auto interfaceDecl : other->InterfaceDeclarations()) {
-            interfaceDeclarations_.insert(interfaceDecl);
-        }
-
-        for (auto annoDecl : other->AnnotationDeclarations()) {
-            annotationDeclarations_.insert(annoDecl);
-        }
-
-        for (auto sig : other->signatures_) {
-            signatures_.insert(sig);
-        }
+        linkedRecordTables_.insert(other);
     }
 
     bool IsExternal() const
@@ -98,44 +85,59 @@ public:
         return (flags_ & RecordTableFlags::EXTERNAL) != 0;
     }
 
-    ArenaSet<ir::ClassDefinition *> &ClassDefinitions()
+    using ClassDefinitionTraverser = std::function<void(ir::ClassDefinition *)>;
+    void Iterate(const ClassDefinitionTraverser &cb) const
     {
-        return classDefinitions_;
+        for (auto classDefinition : classDefinitions_) {
+            cb(classDefinition);
+        }
+        for (auto linkedRecordTable : linkedRecordTables_) {
+            linkedRecordTable->Iterate(cb);
+        }
     }
 
-    const ArenaSet<ir::ClassDefinition *> &ClassDefinitions() const
+    using ClassDefinitionPredicate = std::function<bool(ir::ClassDefinition *)>;
+    void Erase(const ClassDefinitionPredicate &predicate)
     {
-        return classDefinitions_;
+        for (auto it = classDefinitions_.begin(); it != classDefinitions_.end(); ++it) {
+            if (predicate(*it)) {
+                classDefinitions_.erase(it);
+                break;
+            }
+        }
     }
 
-    ArenaSet<ir::TSInterfaceDeclaration *> &InterfaceDeclarations()
+    using InterfaceDeclarationTraverser = std::function<void(ir::TSInterfaceDeclaration *)>;
+    void Iterate(const InterfaceDeclarationTraverser &cb) const
     {
-        return interfaceDeclarations_;
+        for (auto interfaceDeclaration : interfaceDeclarations_) {
+            cb(interfaceDeclaration);
+        }
+        for (auto linkedRecordTable : linkedRecordTables_) {
+            linkedRecordTable->Iterate(cb);
+        }
     }
 
-    const ArenaSet<ir::TSInterfaceDeclaration *> &InterfaceDeclarations() const
+    using AnnotationDeclarationTraverser = std::function<void(ir::AnnotationDeclaration *)>;
+    void Iterate(const AnnotationDeclarationTraverser &cb) const
     {
-        return interfaceDeclarations_;
+        for (auto annotationDeclaration : annotationDeclarations_) {
+            cb(annotationDeclaration);
+        }
+        for (auto linkedRecordTable : linkedRecordTables_) {
+            linkedRecordTable->Iterate(cb);
+        }
     }
 
-    ArenaSet<ir::AnnotationDeclaration *> &AnnotationDeclarations()
+    using FunctionScopeTraverser = std::function<void(FunctionScope *)>;
+    void Iterate(const FunctionScopeTraverser &cb) const
     {
-        return annotationDeclarations_;
-    }
-
-    const ArenaSet<ir::AnnotationDeclaration *> &AnnotationDeclarations() const
-    {
-        return annotationDeclarations_;
-    }
-
-    ArenaSet<FunctionScope *> &Signatures()
-    {
-        return signatures_;
-    }
-
-    const ArenaSet<FunctionScope *> &Signatures() const
-    {
-        return signatures_;
+        for (auto signature : signatures_) {
+            cb(signature);
+        }
+        for (auto linkedRecordTable : linkedRecordTables_) {
+            linkedRecordTable->Iterate(cb);
+        }
     }
 
     void EmplaceSignatures(varbinder::FunctionScope *signature, ir::ScriptFunction *func)
@@ -240,6 +242,7 @@ private:
     parser::Program *program_ {};
     BoundContext *boundCtx_ {};
     RecordTableFlags flags_ {};
+    ArenaSet<RecordTable *> linkedRecordTables_;
 };
 
 class BoundContext {
