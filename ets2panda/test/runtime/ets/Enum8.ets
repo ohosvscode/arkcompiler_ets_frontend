@@ -89,10 +89,10 @@ function main() {
     arktest.assertTrue((PermissionEnum.Read | PermissionEnum.Execute) === 5);
     arktest.assertTrue((PermissionEnum.Read ^ PermissionEnum.Write) === 3);
 
-    arktest.assertEQ(NumberEnum.Ten + 10, 20);
-    arktest.assertEQ(NumberEnum.Twenty - 10, 10);
-    arktest.assertEQ(NumberEnum.Thirty * 2, 60);
-    arktest.assertEQ(NumberEnum.Twenty / 2, 10);
+    arktest.assertEQ(NumberEnum.Ten.valueOf() + 10, 20);
+    arktest.assertEQ(NumberEnum.Twenty.valueOf() - 10, 10);
+    arktest.assertEQ(NumberEnum.Thirty.valueOf() * 2, 60);
+    arktest.assertEQ(NumberEnum.Twenty.valueOf() / 2, 10);
     let volumeLevel = VolumeEnum.Medium;
     let message = volumeLevel === VolumeEnum.Low ? "Low Volume" : (volumeLevel === VolumeEnum.Medium ? "Medium Volume" : "High Volume");
     arktest.assertEQ(message, "Medium Volume");

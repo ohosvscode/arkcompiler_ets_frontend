@@ -2970,6 +2970,11 @@ static bool CheckIfLiteralValueIsAppropriate(ETSChecker *checker, Type *type, ir
         }
         return relation->IsIdenticalTo(checker->GlobalDoubleBuiltinType(), type);
     }
+
+    if (relation->IsIdenticalTo(type, checker->GetGlobalTypesHolder()->GlobalCharBuiltinType())) {
+        auto charVal = number.GetValueAndCastTo<int64_t>();
+        return charVal >= std::numeric_limits<char16_t>::min() && charVal <= std::numeric_limits<char16_t>::max();
+    }
     return true;
 }
 
