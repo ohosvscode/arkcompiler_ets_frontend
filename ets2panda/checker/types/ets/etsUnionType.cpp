@@ -133,7 +133,6 @@ ETSUnionType::ETSUnionType(ETSChecker *checker, ArenaVector<Type *> &&constituen
       assemblerConstituentTypes_(checker->ProgramAllocator()->Adapter())
 {
     ES2PANDA_ASSERT(constituentTypes_.size() > 1);
-    assemblerLub_ = ComputeAssemblerLUB(checker, this);
     CanonicalizedAssemblerType(checker);
     InitAssemblerTypeCache(checker);
 }
@@ -148,49 +147,6 @@ bool ETSUnionType::TypeRelatedToSomeType(TypeRelation *relation, Type *source, E
 {
     return std::any_of(target->constituentTypes_.begin(), target->constituentTypes_.end(),
                        [relation, source](auto *t) { return relation->IsIdenticalTo(source, t); });
-}
-
-// This function computes effective runtime representation of union type
-Type *ETSUnionType::ComputeAssemblerLUB(ETSChecker *checker, ETSUnionType *un)
-{
-    auto *const apparent = checker->GetApparentType(un);
-    if (!apparent->IsETSUnionType()) {
-        return apparent;
-    }
-    if (apparent != un) {
-        return apparent->AsETSUnionType()->assemblerLub_;
-    }
-    un = apparent->AsETSUnionType();
-
-    Type *lub = nullptr;
-    for (auto *t : un->ConstituentTypes()) {
-        if (t->IsTypeError()) {
-            return checker->GlobalTypeError();
-        }
-        // NOTE(vpukhov): #19701 void refactoring
-        ES2PANDA_ASSERT(t->IsETSReferenceType() || t->IsETSVoidType());
-        t = t->IsETSVoidType() ? checker->GlobalETSUndefinedType() : t;
-
-        if (lub == nullptr || lub->IsETSUndefinedType()) {
-            lub = t;
-            continue;
-        }
-        if (lub == t || t->IsETSUndefinedType()) {
-            continue;
-        }
-        if (t->IsETSNullType()) {
-            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
-        }
-        if (t->IsETSObjectType() && lub->IsETSObjectType()) {
-            lub = checker->GetClosestCommonAncestor(lub->AsETSObjectType(), t->AsETSObjectType());
-        } else if (t->IsETSArrayType() && lub->IsETSArrayType()) {
-            // NOTE: can compute "common(lub, t)[]"
-            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
-        } else {
-            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
-        }
-    }
-    return checker->GetNonConstantType(lub);
 }
 
 void ETSUnionType::Identical(TypeRelation *relation, Type *other)

@@ -30,6 +30,20 @@ public:
         ASSERT_TRUE(rec != nullptr) << "Type '" << recordName << "' not found";
     }
 
+    void CheckInsInFunction(std::string_view functionName, std::string_view insString, bool result = true)
+    {
+        pandasm::Function *fn = GetFunction(functionName, program_->functionStaticTable);
+        ASSERT_TRUE(fn != nullptr) << "Function '" << functionName << "' not found";
+        std::vector<ark::pandasm::Ins> ins = fn->ins;
+        bool found = false;
+        for (auto &i : ins) {
+            if (i.ToString("", true) == insString) {
+                found = true;
+            }
+        }
+        ASSERT_TRUE(found == result) << "Instruction '" << insString << "' not found in function " << functionName;
+    }
+
 private:
     NO_COPY_SEMANTIC(UnionAsmTest);
     NO_MOVE_SEMANTIC(UnionAsmTest);
@@ -141,6 +155,46 @@ TEST_F(UnionAsmTest, union_test_arrays)
     CheckUnionType("{U{Udummy.A,dummy.D}[],{Udummy.B,dummy.C}[],{Udummy.B,dummy.D}[],{Udummy.C,dummy.D}[]}");
     CheckUnionType("{U{Udummy.A,dummy.D}[],{Udummy.B,dummy.D}[]}");
     CheckUnionType("{U{Udummy.B,dummy.C}[],{Udummy.C,dummy.D}[]}");
+}
+
+TEST_F(UnionAsmTest, union_test_isinstanceof)
+{
+    SetCurrentProgram(R"(
+        function test1(v: string): void { v instanceof string | number }
+    )");
+
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:std.core.String;void;", "isinstance {Ustd.core.Double,std.core.String}",
+                       true);
+}
+
+TEST_F(UnionAsmTest, union_test_generic_checkcast)
+{
+    SetCurrentProgram(R"(
+        class X<T> {
+            constructor(v: T) { this.p = v}
+            p: T
+        }
+        function test1(x: X<string|number>) { return x.p }
+        function test2(x: X<string|number|undefined>) { return x.p }
+    )");
+
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:dummy.X;{Ustd.core.Double,std.core.String};", "ets.nullcheck", true);
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:dummy.X;{Ustd.core.Double,std.core.String};",
+                       "checkcast {Ustd.core.Double,std.core.String}", true);
+    CheckInsInFunction("dummy.ETSGLOBAL.test2:dummy.X;{Ustd.core.Double,std.core.String};", "ets.nullcheck", false);
+    CheckInsInFunction("dummy.ETSGLOBAL.test2:dummy.X;{Ustd.core.Double,std.core.String};",
+                       "checkcast {Ustd.core.Double,std.core.String}", true);
+}
+
+TEST_F(UnionAsmTest, union_test_as)
+{
+    SetCurrentProgram(R"(
+        function test1(v: string): void { v as string | number }
+    )");
+
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:std.core.String;void;", "ets.nullcheck", true);
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:std.core.String;void;", "checkcast {Ustd.core.Double,std.core.String}",
+                       true);
 }
 
 }  // namespace ark::es2panda::compiler::test

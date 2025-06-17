@@ -556,7 +556,8 @@ void ETSGen::TestIsInstanceConstituent(const ir::AstNode *const node, std::tuple
             break;
         case checker::TypeFlag::ETS_ARRAY:
         case checker::TypeFlag::ETS_TUPLE:
-        case checker::TypeFlag::FUNCTION: {
+        case checker::TypeFlag::FUNCTION:
+        case checker::TypeFlag::ETS_UNION: {
             EmitIsInstance(node, ToAssemblerType(target));
             BranchIfTrue(node, ifTrue);
             break;
@@ -587,11 +588,7 @@ void ETSGen::BranchIfIsInstance(const ir::AstNode *const node, const VReg srcReg
         TestIsInstanceConstituent(n, std::tie(ifTrue, ifFalse), t, acceptNull);
     };
 
-    if (target->IsETSUnionType()) {
-        for (auto *ct : target->AsETSUnionType()->ConstituentTypes()) {
-            checkType(node, ct);
-        }
-    } else if (!target->IsETSNeverType()) {
+    if (!target->IsETSNeverType()) {
         checkType(node, target);
     }
 
@@ -686,6 +683,29 @@ void ETSGen::CheckedReferenceNarrowingObject(const ir::AstNode *node, const chec
     }
 }
 
+// optimized specialization for union
+void ETSGen::CheckedReferenceNarrowingUnion(const ir::AstNode *node, const checker::Type *target)
+{
+    ES2PANDA_ASSERT(target->IsETSUnionType());
+    const RegScope rs(this);
+    const auto srcReg = AllocReg();
+    StoreAccumulator(node, srcReg);
+
+    auto isUndefined = AllocLabel();
+
+    if (target->PossiblyETSUndefined()) {
+        BranchIfUndefined(node, isUndefined);
+        LoadAccumulator(node, srcReg);
+        EmitCheckCast(node, ToAssemblerType(target));
+        SetLabel(node, isUndefined);
+        SetAccumulatorType(target);
+    } else {
+        EmitNullcheck(node);
+        EmitCheckCast(node, ToAssemblerType(target));
+        SetAccumulatorType(target);
+    }
+}
+
 // Implemented on top of the runtime type system, do not relax checks, do not introduce new types
 void ETSGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target)
 {
@@ -700,6 +720,10 @@ void ETSGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::T
 
     if (target->IsETSAnyType()) {  // should be IsSupertypeOf(target, source)
         SetAccumulatorType(target);
+        return;
+    }
+    if (target->IsETSUnionType()) {
+        CheckedReferenceNarrowingUnion(node, target);
         return;
     }
     if (target->HasTypeFlag(checker::TypeFlag::ETS_ARRAY_OR_OBJECT | checker::TypeFlag::ETS_TUPLE) &&
