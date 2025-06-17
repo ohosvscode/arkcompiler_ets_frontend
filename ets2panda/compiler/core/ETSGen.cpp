@@ -1201,10 +1201,6 @@ void ETSGen::CastToReftype(const ir::AstNode *const node, const checker::Type *c
     const auto *const sourceType = GetAccumulatorType();
     ES2PANDA_ASSERT(sourceType->IsETSReferenceType());
 
-    if (targetType->IsETSStringType() && !sourceType->IsETSStringType()) {
-        CastToString(node);
-    }
-
     if (!unchecked) {
         CheckedReferenceNarrowing(node, targetType);
         return;
