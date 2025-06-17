@@ -147,8 +147,8 @@ public:
     util::StringView FormRelativePath(const util::Path &path);
 
 private:
-    util::StringView FormModuleNameSolelyByAbsolutePath(const util::Path &path);
-    util::StringView FormModuleName(const util::Path &path);
+    util::StringView FormModuleNameSolelyByAbsolutePath(const util::Path &path) const;
+    util::StringView FormModuleName(const util::Path &path, bool suppressError = false) const;
 
     struct ResolvedPathRes {
         // On successfull resolving, 2 variants are possible:
@@ -159,12 +159,17 @@ private:
         bool resolvedIsDynamic {false};
         // NOLINTEND(misc-non-private-member-variables-in-classes)
     };
-    ResolvedPathRes ResolvePath(std::string_view curModulePath, ir::StringLiteral *importPath) const;
+    ResolvedPathRes ResolvePath(std::string_view curModulePath, ir::StringLiteral *importPath,
+                                parser::Program *program = nullptr) const;
     ResolvedPathRes ResolveAbsolutePath(const ir::StringLiteral &importPathNode) const;
     std::string_view DirOrDirWithIndexFile(StringView dir) const;
-    ResolvedPathRes AppendExtensionOrIndexFileIfOmitted(StringView basePath) const;
+    // suppressError is for some retry find
+    ResolvedPathRes AppendExtensionOrIndexFileIfOmitted(StringView basePath, bool suppressError = false) const;
     std::string TryMatchDynamicPath(std::string_view fixedPath) const;
     StringView GetRealPath(StringView path) const;
+    UString BuildPath(std::initializer_list<StringView> parts) const;
+    ResolvedPathRes TryFindDynamicPathFromAbsolutePath(StringView filePath) const;
+    ResolvedPathRes ResolvePathFromDynamicModule(StringView moduleName, ir::StringLiteral *importPath) const;
 
 public:
     void AddToParseList(ImportMetadata importMetadata);

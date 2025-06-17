@@ -202,8 +202,13 @@ static void AddFileList(std::string &fileListPath, std::vector<std::string> &fil
         std::cerr << "Error when opening a file " << fileListPath << std::endl;
         return;
     }
+
     std::string line;
     while (getline(inFile, line)) {
+        while (!line.empty() && std::isspace(static_cast<unsigned char>(line.back())) != 0) {
+            line.pop_back();
+        }
+
         if (!line.empty()) {
             fileList.emplace_back(line);
         }

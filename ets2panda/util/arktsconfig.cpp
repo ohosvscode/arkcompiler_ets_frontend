@@ -347,7 +347,8 @@ static std::string ValueOrEmptyString(const JsonObject::JsonObjPointer *json, co
 
 static void ResolvePathInDependenciesImpl(ArkTsConfig *arktsConfig,
                                           std::map<std::string, std::vector<std::string>, CompareByLength> &paths,
-                                          std::unordered_map<std::string, std::string> &entries)
+                                          std::unordered_map<std::string, std::string> &entries,
+                                          std::unordered_map<std::string, std::string> &moduleInfos)
 {
     for (const auto &dependencyPath : arktsConfig->Paths()) {
         paths.emplace(dependencyPath.first, dependencyPath.second);
@@ -355,14 +356,16 @@ static void ResolvePathInDependenciesImpl(ArkTsConfig *arktsConfig,
     if (!arktsConfig->Entry().empty()) {
         entries.emplace(arktsConfig->Package(), arktsConfig->Entry());
     }
+    moduleInfos.emplace(arktsConfig->Package(), arktsConfig->BaseUrl());
+
     for (const auto &config : arktsConfig->Dependencies()) {
-        ResolvePathInDependenciesImpl(config.second.get(), paths, entries);
+        ResolvePathInDependenciesImpl(config.second.get(), paths, entries, moduleInfos);
     }
 }
 
 void ArkTsConfig::ResolveAllDependenciesInArkTsConfig()
 {
-    ResolvePathInDependenciesImpl(this, paths_, entries_);
+    ResolvePathInDependenciesImpl(this, paths_, entries_, moduleInfos_);
 }
 
 bool ArkTsConfig::ParseCompilerOptions(std::string &arktsConfigDir, std::unordered_set<std::string> &parsedConfigPath,

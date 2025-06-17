@@ -164,6 +164,10 @@ public:
     {
         return entries_;
     }
+    const std::unordered_map<std::string, std::string> &ModuleInfos() const
+    {
+        return moduleInfos_;
+    }
     const std::vector<std::string> &Files() const
     {
         return files_;
@@ -244,6 +248,7 @@ private:
     std::unordered_map<std::string, std::shared_ptr<ArkTsConfig>> dependencies_ {};
     // key: package name; value: entry's absolute path
     std::unordered_map<std::string, std::string> entries_;
+    std::unordered_map<std::string, std::string> moduleInfos_;
 #ifdef ARKTSCONFIG_USE_FILESYSTEM
     std::vector<Pattern> include_ {};
     std::vector<Pattern> exclude_ {};
