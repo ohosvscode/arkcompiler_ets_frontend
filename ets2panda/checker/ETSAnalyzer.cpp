@@ -1871,13 +1871,16 @@ static bool ValidatePreferredType(ETSChecker *checker, ir::ObjectExpression *exp
 }
 
 static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker::ETSObjectType *objType,
-                                       ETSChecker *checker)
-{
+                                       ETSChecker *checker) {
     const auto &recordProperties = expr->Properties();
     auto typeArguments = objType->TypeArguments();
-    auto *const valueType = typeArguments[1];  //  Record<K, V>  type arguments
+    auto *const valueType = typeArguments[1];  // Record<K, V> type arguments
 
     for (auto *const recordProperty : recordProperties) {
+        if (!recordProperty->IsProperty()) {
+            // Skip non-property nodes, will be handled in RecordLowering
+            continue;  
+        }
         auto *const recordPropertyExpr = recordProperty->AsProperty()->Value();
         recordPropertyExpr->SetPreferredType(valueType);
         recordPropertyExpr->Check(checker);

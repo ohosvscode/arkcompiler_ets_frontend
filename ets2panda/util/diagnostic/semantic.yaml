@@ -1498,3 +1498,7 @@ semantic:
 - name: INTERFACE_EXTENDS_CLASS
   id: 373
   message: "Interfaces cannot extend classes, only other interfaces."
+
+- name: INVALID_RECORD_PROPERTY
+  id: 378
+  message: "Invalid record property."

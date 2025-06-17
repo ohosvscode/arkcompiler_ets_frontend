@@ -770,9 +770,13 @@ static void CheckRecordType(ir::Expression *init, checker::Type *annotationType,
         return;
     }
 
-    std::stringstream ss;
-    init->TsType()->ToAssemblerType(ss);
-    if (ss.str() != "escompat.Record" && ss.str() != "escompat.Map") {
+    // Check if this is actually a Record or Map type using proper type identity checking
+    auto *objType = annotationType->AsETSObjectType();
+    auto *originalBaseType = objType->GetOriginalBaseType();
+    auto *globalTypes = checker->GetGlobalTypesHolder();
+
+    if (!checker->IsTypeIdenticalTo(originalBaseType, globalTypes->GlobalMapBuiltinType()) &&
+        !checker->IsTypeIdenticalTo(originalBaseType, globalTypes->GlobalRecordBuiltinType())) {
         return;
     }
 
@@ -781,9 +785,56 @@ static void CheckRecordType(ir::Expression *init, checker::Type *annotationType,
     auto properties = objectExpr->Properties();
 
     for (const auto &property : properties) {
-        ES2PANDA_ASSERT(property->IsProperty());
-        auto p = property->AsProperty();
+        // Handle spread elements
+        if (property->IsSpreadElement()) {
+            auto spreadArg = property->AsSpreadElement()->Argument();
+            auto spreadType = spreadArg->Check(checker);
 
+            // Verify spread source is also a Record type
+            if (!spreadType->IsETSObjectType()) {
+                checker->LogError(diagnostic::INVALID_RECORD_PROPERTY, {"Spread source must be a Record type"},
+                                  property->Start());
+                continue;
+            }
+
+            // Check if spread type is Record or Map using proper type identity checking
+            auto *spreadObjType = spreadType->AsETSObjectType();
+            auto *spreadOriginalBaseType = spreadObjType->GetOriginalBaseType();
+            if (!checker->IsTypeIdenticalTo(spreadOriginalBaseType, globalTypes->GlobalMapBuiltinType()) &&
+                !checker->IsTypeIdenticalTo(spreadOriginalBaseType, globalTypes->GlobalRecordBuiltinType())) {
+                checker->LogError(diagnostic::INVALID_RECORD_PROPERTY, {"Spread source must be a Record type"},
+                                  property->Start());
+                continue;
+            }
+
+            // Verify type parameters match
+            auto spreadTypeArgs = spreadType->AsETSObjectType()->TypeArguments();
+            if (spreadTypeArgs.size() != 2) {
+                checker->LogError(diagnostic::INVALID_RECORD_PROPERTY, {"Invalid Record type parameters"},
+                                  property->Start());
+                continue;
+            }
+
+            // Check type parameter compatibility
+            checker::AssignmentContext(checker->Relation(), spreadArg, spreadTypeArgs[0], typeArguments[0],
+                                       property->Start(),
+                                       util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX,
+                                                                   {spreadTypeArgs[0], typeArguments[0], size_t(1)}});
+            checker::AssignmentContext(checker->Relation(), spreadArg, spreadTypeArgs[1], typeArguments[1],
+                                       property->Start(),
+                                       util::DiagnosticWithParams {diagnostic::TYPE_MISMATCH_AT_IDX,
+                                                                   {spreadTypeArgs[1], typeArguments[1], size_t(2)}});
+            continue;
+        }
+
+        // Handle regular properties
+        if (!property->IsProperty()) {
+            checker->LogError(diagnostic::INVALID_RECORD_PROPERTY, {"Invalid property type in Record literal"},
+                              property->Start());
+            continue;
+        }
+
+        auto p = property->AsProperty();
         p->Key()->SetPreferredType(typeArguments[0]);
         p->Value()->SetPreferredType(typeArguments[1]);
 
