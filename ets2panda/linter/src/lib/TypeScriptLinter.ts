@@ -140,6 +140,7 @@ import type { ArrayAccess, UncheckedIdentifier, CheckedIdentifier } from './util
 import { CheckResult } from './utils/consts/RuntimeCheckAPI';
 import { NUMBER_LITERAL } from './utils/consts/RuntimeCheckAPI';
 import { globalApiAssociatedInfo } from './utils/consts/AssociatedInfo';
+import { ARRAY_API_LIST } from './utils/consts/ArraysAPI';
 
 interface InterfaceSymbolTypeResult {
   propNames: string[];
@@ -1385,10 +1386,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.propertyAccessExpressionForBuiltin(node as ts.PropertyAccessExpression);
     this.checkConstrutorAccess(node as ts.PropertyAccessExpression);
     this.handleTaskPoolDeprecatedUsages(node as ts.PropertyAccessExpression);
+    this.handleNoTuplesArraysForPropertyAccessExpression(node as ts.PropertyAccessExpression);
     if (ts.isCallExpression(node.parent) && node === node.parent.expression) {
       return;
     }
-
     const propertyAccessNode = node as ts.PropertyAccessExpression;
     const exprSym = this.tsUtils.trueSymbolAtLocation(propertyAccessNode);
     const baseExprSym = this.tsUtils.trueSymbolAtLocation(propertyAccessNode.expression);
@@ -6690,11 +6691,23 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
     if (
       this.tsUtils.isOrDerivedFrom(lhsType, this.tsUtils.isArray) &&
-      this.tsUtils.isOrDerivedFrom(rhsType, TsUtils.isTuple) ||
+        this.tsUtils.isOrDerivedFrom(rhsType, TsUtils.isTuple) ||
       this.tsUtils.isOrDerivedFrom(rhsType, this.tsUtils.isArray) &&
-      this.tsUtils.isOrDerivedFrom(lhsType, TsUtils.isTuple)
+        this.tsUtils.isOrDerivedFrom(lhsType, TsUtils.isTuple)
     ) {
       this.incrementCounters(node, FaultID.NoTuplesArrays);
+    }
+  }
+
+  private handleNoTuplesArraysForPropertyAccessExpression(node: ts.PropertyAccessExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+    const lhsType = this.tsTypeChecker.getTypeAtLocation(node.expression);
+    if (this.tsUtils.isOrDerivedFrom(lhsType, TsUtils.isTuple)) {
+      if (ARRAY_API_LIST.includes(node.name.text)) {
+        this.incrementCounters(node, FaultID.NoTuplesArrays);
+      }
     }
   }
 
