@@ -106,9 +106,6 @@ def copy_output(options):
     copy_files(os.path.join(options.output_path, 'package'), options.output_path)
     run_cmd(['rm', '-rf', os.path.join(options.output_path, 'package')])
     run_cmd(['rm', '-rf', dest])
-    src = os.path.join(options.source_path, 'tsconfig.json')
-    dest = os.path.join(options.output_path, 'tsconfig.json')
-    copy_files(src, dest, True)
 
 
 def install_typescript(options):
