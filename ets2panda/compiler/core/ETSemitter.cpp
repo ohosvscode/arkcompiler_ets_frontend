@@ -296,11 +296,9 @@ void ETSEmitter::GenAnnotation()
         GenGlobalArrayRecord(arrType, signature);
     }
     for (auto unionType : checker->UnionAssemblerTypes()) {
-        if (unionType->GetAssemblerTypes().size() > 1) {
-            auto unionRecord = pandasm::Record(unionType->GetAssemblerType().Mutf8(), Program()->lang);
-            unionRecord.metadata->SetAttribute(Signatures::EXTERNAL);
-            Program()->recordTable.emplace(unionRecord.name, std::move(unionRecord));
-        }
+        auto unionRecord = pandasm::Record(unionType.Mutf8(), Program()->lang);
+        unionRecord.metadata->SetAttribute(Signatures::EXTERNAL);
+        Program()->recordTable.emplace(unionRecord.name, std::move(unionRecord));
     }
 }
 

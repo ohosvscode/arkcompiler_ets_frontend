@@ -24,10 +24,30 @@ public:
 
     ~UnionAsmTest() override = default;
 
-    void CheckUnionType(std::string_view recordName)
+    void CheckUnionType(std::string_view recordName, bool found = true)
     {
         pandasm::Record *rec = GetRecord(recordName, program_);
-        ASSERT_TRUE(rec != nullptr) << "Type '" << recordName << "' not found";
+        if (found) {
+            ASSERT_TRUE(rec != nullptr) << "Type '" << recordName << "' not found";
+        } else {
+            ASSERT_TRUE(rec == nullptr) << "Type '" << recordName << "' found";
+        }
+    }
+
+    void CheckInsInFunction(std::string_view functionName, std::string_view insString, bool result = true)
+    {
+        pandasm::Function *fn = GetFunction(functionName, program_->functionStaticTable);
+        ASSERT_TRUE(fn != nullptr) << "Function '" << functionName << "' not found";
+        std::vector<ark::pandasm::Ins> ins = fn->ins;
+        bool found = false;
+        for (const auto &i : ins) {
+            std::string iStr = i.ToString("", true);
+            if (iStr.find(insString) != std::string::npos) {
+                found = true;
+            }
+        }
+        ASSERT_TRUE(found == result) << "Instruction '" << insString << "' in function '" << functionName
+                                     << "' not met expectations";
     }
 
 private:
@@ -141,6 +161,78 @@ TEST_F(UnionAsmTest, union_test_arrays)
     CheckUnionType("{U{Udummy.A,dummy.D}[],{Udummy.B,dummy.C}[],{Udummy.B,dummy.D}[],{Udummy.C,dummy.D}[]}");
     CheckUnionType("{U{Udummy.A,dummy.D}[],{Udummy.B,dummy.D}[]}");
     CheckUnionType("{U{Udummy.B,dummy.C}[],{Udummy.C,dummy.D}[]}");
+}
+
+TEST_F(UnionAsmTest, union_test_null)
+{
+    SetCurrentProgram(R"(
+        class A {}
+        class B {}
+        class C {}
+        class D {}
+        function test1(v:D|C|B|null|A) {}
+    )");
+
+    CheckUnionType("{Udummy.A,dummy.B,dummy.C,dummy.D,std.core.Null}");
+}
+
+TEST_F(UnionAsmTest, union_test_undefined)
+{
+    SetCurrentProgram(R"(
+        class A {}
+        class B {}
+        class C {}
+        class D {}
+        function test1(v:D|C|B|undefined|A) {}
+        function test2(v:undefined|A) {}
+        function test3(v:undefined|A|null) {}
+    )");
+
+    CheckUnionType("{Udummy.A,dummy.B,dummy.C,dummy.D}");
+    CheckUnionType("{Udummy.A,undefined}", false);
+    CheckUnionType("{Udummy.A,std.core.Null}");
+}
+
+TEST_F(UnionAsmTest, union_test_isinstanceof)
+{
+    SetCurrentProgram(R"(
+        function test1(v: string): void { v instanceof string | number }
+    )");
+
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:std.core.String;void;", "isinstance {Ustd.core.Double,std.core.String}",
+                       true);
+}
+
+TEST_F(UnionAsmTest, union_test_generic_checkcast)
+{
+    SetCurrentProgram(R"(
+        class X<T> {
+            constructor(v: T) { this.p = v}
+            p: T
+        }
+        function test1(x: X<string|number>) { return x.p }
+        function test2(x: X<string|number|undefined>) { return x.p }
+    )");
+
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:dummy.X;{Ustd.core.Double,std.core.String};",
+                       "checkcast {Ustd.core.Double,std.core.String}", true);
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:dummy.X;{Ustd.core.Double,std.core.String};",
+                       "std.core.Runtime.failedTypeCastException", true);
+    CheckInsInFunction("dummy.ETSGLOBAL.test2:dummy.X;{Ustd.core.Double,std.core.String};",
+                       "checkcast {Ustd.core.Double,std.core.String}", true);
+    CheckInsInFunction("dummy.ETSGLOBAL.test2:dummy.X;{Ustd.core.Double,std.core.String};",
+                       "std.core.Runtime.failedTypeCastException", false);
+}
+
+TEST_F(UnionAsmTest, union_test_as)
+{
+    SetCurrentProgram(R"(
+        function test1(v: string): void { v as string | number }
+    )");
+
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:std.core.String;void;", "checkcast {Ustd.core.Double,std.core.String}",
+                       true);
+    CheckInsInFunction("dummy.ETSGLOBAL.test1:std.core.String;void;", "std.core.Runtime.failedTypeCastException", true);
 }
 
 }  // namespace ark::es2panda::compiler::test

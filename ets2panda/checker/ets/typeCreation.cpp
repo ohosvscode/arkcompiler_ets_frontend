@@ -163,7 +163,10 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
         return newConstituentTypes[0];
     }
     auto *un = ProgramAllocator()->New<ETSUnionType>(this, std::move(newConstituentTypes));
-    unionAssemblerTypes_.insert(un);
+    auto ut = un->GetAssemblerType().Mutf8();
+    if (std::count_if(ut.begin(), ut.end(), [](char c) { return c == ','; }) > 0) {
+        unionAssemblerTypes_.insert(un->GetAssemblerType());
+    }
     return un;
 }
 

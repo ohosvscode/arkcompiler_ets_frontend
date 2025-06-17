@@ -54,12 +54,6 @@ public:
 
     [[nodiscard]] ArenaVector<Type *> GetNonConstantTypes(ETSChecker *checker) const noexcept;
 
-    // Do not use it anywhere except codegen
-    Type *GetAssemblerLUB() const noexcept
-    {
-        return assemblerLub_;
-    }
-
     const util::StringView &GetAssemblerType() const
     {
         return assemblerTypeCache_;
@@ -68,6 +62,26 @@ public:
     const ArenaVector<Type *> &GetAssemblerTypes() const
     {
         return assemblerConstituentTypes_;
+    }
+
+    bool ContainsNull() const
+    {
+        for (auto *type : ConstituentTypes()) {
+            if (type->IsETSNullType()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool ContainsUndefined() const
+    {
+        for (auto *type : ConstituentTypes()) {
+            if (type->IsETSUndefinedType()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     template <class UnaryPredicate>
@@ -115,14 +129,12 @@ private:
         checker::ETSChecker *checker, checker::ETSObjectType *sourceType,
         std::map<std::uint32_t, checker::ETSObjectType *> &numericTypes) const noexcept;
 
-    static Type *ComputeAssemblerLUB(ETSChecker *checker, ETSUnionType *un);
     void CanonicalizedAssemblerType(ETSChecker *checker);
     void InitAssemblerTypeCache(ETSChecker *checker);
 
     ArenaVector<Type *> const constituentTypes_;
     ArenaVector<Type *> assemblerConstituentTypes_;
     util::StringView assemblerTypeCache_;
-    Type *assemblerLub_ {nullptr};
 };
 }  // namespace ark::es2panda::checker
 
