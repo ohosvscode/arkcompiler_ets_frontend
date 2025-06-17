@@ -13,13 +13,14 @@
 * limitations under the License.
 */
 
+import { concurrency as cnc } from "std/core"
 import {launch} from "std/concurrency"
 
 let count = 2
 let n = 9
 let a: int[] = new int[count];
 let v: int[] = new int[count];
-type P = Job<Int> | undefined
+type P = cnc.Job<Int> | undefined
 function assert_eq(value1: int, value2: int): void {
     if (value1 == value2) {
         return;

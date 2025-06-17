@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
+import { concurrency as cnc } from "std/core"
 import {launch} from "std/concurrency"
-import {Job} from "std/core"
 
 type Cb = (p: int) => int;
 
@@ -46,7 +46,7 @@ function main() {
 
     let cnt = 0
     for (let i = 9; i >= 0; i--) {
-        cnt += ((ps[i] as Job<Cb>).Await())(i) // <- complains on this line
+        cnt += ((ps[i] as cnc.Job<Cb>).Await())(i) // <- complains on this line
     }
     arktest.assertEQ(cnt, 90);
 }

@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
+import { concurrency as cnc } from "std/core"
 import {launch} from "std/concurrency"
-import {Job} from "std/core"
 
 function foo(){}
 
 function main(){
-    let r: Job<void> = launch<void, () => void>(foo)
+    let r: cnc.Job<void> = launch<void, () => void>(foo)
 }
