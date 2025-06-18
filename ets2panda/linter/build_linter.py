@@ -197,9 +197,9 @@ def pack_arkanalyzer(options, new_npm):
     clean_old_packages(aa_path, pack_prefix, pack_suffix)
 
     if new_npm:
-        ts_install_cmd = [options.npm, 'install', '--no-save', tsc_file, '--legacy-peer-deps', '--offline']
+        ts_install_cmd = [options.npm, 'install', tsc_file, '--legacy-peer-deps', '--offline']
     else:
-        ts_install_cmd = [options.npm, 'install', '--no-save', tsc_file]
+        ts_install_cmd = [options.npm, 'install', tsc_file]
     compile_cmd = [options.npm, 'run', 'compile']
     pack_cmd = [options.npm, 'pack']
     run_cmd(ts_install_cmd, aa_path)
