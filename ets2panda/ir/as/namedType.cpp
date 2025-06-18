@@ -26,20 +26,20 @@
 namespace ark::es2panda::ir {
 void NamedType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(name_); name_ != transformedNode) {
+    if (auto *transformedNode = cb(name_); name_ != transformedNode && transformedNode != nullptr) {
         name_->SetTransformedNode(transformationName, transformedNode);
         name_ = transformedNode->AsIdentifier();
     }
 
     if (typeParams_ != nullptr) {
-        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
+        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode && transformedNode != nullptr) {
             typeParams_->SetTransformedNode(transformationName, transformedNode);
             typeParams_ = transformedNode->AsTSTypeParameterInstantiation();
         }
     }
 
     if (next_ != nullptr) {
-        if (auto *transformedNode = cb(next_); next_ != transformedNode) {
+        if (auto *transformedNode = cb(next_); next_ != transformedNode && transformedNode != nullptr) {
             next_->SetTransformedNode(transformationName, transformedNode);
             next_ = transformedNode->AsNamedType();
         }

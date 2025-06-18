@@ -552,7 +552,9 @@ public:
     {
         std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
             AstNode *res = cb(child);
-            res->TransformChildren(hcb, transformationName);
+            if (res != nullptr) {
+                res->TransformChildren(hcb, transformationName);
+            }
             return res;
         };
         TransformChildren(hcb, transformationName);
@@ -573,7 +575,9 @@ public:
     {
         std::function<AstNode *(AstNode *)> hcb = [&](AstNode *child) {
             AstNode *upd = pre(child);
-            upd->TransformChildren(hcb, transformationName);
+            if (upd != nullptr) {
+                upd->TransformChildren(hcb, transformationName);
+            }
             post(upd);
             return upd;
         };

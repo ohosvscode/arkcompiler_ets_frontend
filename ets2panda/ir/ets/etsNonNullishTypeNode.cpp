@@ -20,7 +20,7 @@ namespace ark::es2panda::ir {
 void ETSNonNullishTypeNode::TransformChildren([[maybe_unused]] const NodeTransformer &cb,
                                               [[maybe_unused]] std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(typeNode_); typeNode_ != transformedNode) {
+    if (auto *transformedNode = cb(typeNode_); typeNode_ != transformedNode && transformedNode != nullptr) {
         typeNode_->SetTransformedNode(transformationName, transformedNode);
         typeNode_ = static_cast<TypeNode *>(transformedNode);
     }

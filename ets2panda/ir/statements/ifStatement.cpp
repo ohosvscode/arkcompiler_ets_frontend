@@ -22,18 +22,18 @@
 namespace ark::es2panda::ir {
 void IfStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(test_); test_ != transformedNode) {
+    if (auto *transformedNode = cb(test_); test_ != transformedNode && transformedNode != nullptr) {
         test_->SetTransformedNode(transformationName, transformedNode);
         test_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(consequent_); consequent_ != transformedNode) {
+    if (auto *transformedNode = cb(consequent_); consequent_ != transformedNode && transformedNode != nullptr) {
         consequent_->SetTransformedNode(transformationName, transformedNode);
         consequent_ = transformedNode->AsStatement();
     }
 
     if (alternate_ != nullptr) {
-        if (auto *transformedNode = cb(alternate_); alternate_ != transformedNode) {
+        if (auto *transformedNode = cb(alternate_); alternate_ != transformedNode && transformedNode != nullptr) {
             alternate_->SetTransformedNode(transformationName, transformedNode);
             alternate_ = transformedNode->AsStatement();
         }

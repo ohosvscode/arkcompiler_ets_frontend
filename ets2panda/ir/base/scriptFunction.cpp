@@ -209,7 +209,7 @@ void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_vi
 {
     auto const id = Id();
     if (id != nullptr) {
-        if (auto *transformedNode = cb(id); id != transformedNode) {
+        if (auto *transformedNode = cb(id); id != transformedNode && transformedNode != nullptr) {
             id->SetTransformedNode(transformationName, transformedNode);
             SetIdent(transformedNode->AsIdentifier());
         }
@@ -219,7 +219,7 @@ void ScriptFunction::TransformChildren(const NodeTransformer &cb, std::string_vi
 
     auto const &body = Body();
     if (body != nullptr) {
-        if (auto *transformedNode = cb(body); body != transformedNode) {
+        if (auto *transformedNode = cb(body); body != transformedNode && transformedNode != nullptr) {
             body->SetTransformedNode(transformationName, transformedNode);
             SetBody(transformedNode);
         }

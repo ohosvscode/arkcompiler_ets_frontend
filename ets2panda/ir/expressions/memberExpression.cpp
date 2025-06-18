@@ -38,12 +38,12 @@ bool MemberExpression::IsPrivateReference() const noexcept
 
 void MemberExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(object_); object_ != transformedNode) {
+    if (auto *transformedNode = cb(object_); object_ != transformedNode && transformedNode != nullptr) {
         object_->SetTransformedNode(transformationName, transformedNode);
         object_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(property_); property_ != transformedNode) {
+    if (auto *transformedNode = cb(property_); property_ != transformedNode && transformedNode != nullptr) {
         property_->SetTransformedNode(transformationName, transformedNode);
         property_ = transformedNode->AsExpression();
     }

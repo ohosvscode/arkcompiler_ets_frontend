@@ -28,12 +28,12 @@
 namespace ark::es2panda::ir {
 void DoWhileStatement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
+    if (auto *transformedNode = cb(body_); body_ != transformedNode && transformedNode != nullptr) {
         body_->SetTransformedNode(transformationName, transformedNode);
         body_ = transformedNode->AsStatement();
     }
 
-    if (auto *transformedNode = cb(test_); test_ != transformedNode) {
+    if (auto *transformedNode = cb(test_); test_ != transformedNode && transformedNode != nullptr) {
         test_->SetTransformedNode(transformationName, transformedNode);
         test_ = transformedNode->AsExpression();
     }

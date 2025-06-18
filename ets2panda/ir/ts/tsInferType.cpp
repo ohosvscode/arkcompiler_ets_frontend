@@ -25,7 +25,7 @@
 namespace ark::es2panda::ir {
 void TSInferType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(typeParam_); typeParam_ != transformedNode) {
+    if (auto *transformedNode = cb(typeParam_); typeParam_ != transformedNode && transformedNode != nullptr) {
         typeParam_->SetTransformedNode(transformationName, transformedNode);
         typeParam_ = transformedNode->AsTSTypeParameter();
     }

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,13 +26,14 @@ namespace ark::es2panda::ir {
 void TSTypeAssertion::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
+        if (auto *transformedNode = cb(typeAnnotation);
+            typeAnnotation != transformedNode && transformedNode != nullptr) {
             typeAnnotation->SetTransformedNode(transformationName, transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
     }
 
-    if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
+    if (auto *transformedNode = cb(expression_); expression_ != transformedNode && transformedNode != nullptr) {
         expression_->SetTransformedNode(transformationName, transformedNode);
         expression_ = transformedNode->AsExpression();
     }

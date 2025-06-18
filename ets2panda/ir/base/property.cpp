@@ -117,12 +117,12 @@ ValidationInfo Property::ValidateExpression()
 
 void Property::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(key_); key_ != transformedNode) {
+    if (auto *transformedNode = cb(key_); key_ != transformedNode && transformedNode != nullptr) {
         key_->SetTransformedNode(transformationName, transformedNode);
         key_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(value_); value_ != transformedNode) {
+    if (auto *transformedNode = cb(value_); value_ != transformedNode && transformedNode != nullptr) {
         value_->SetTransformedNode(transformationName, transformedNode);
         value_ = transformedNode->AsExpression();
     }

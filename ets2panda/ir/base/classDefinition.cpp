@@ -181,7 +181,7 @@ void ClassDefinition::TransformBase(const NodeTransformer &cb, std::string_view 
 {
     auto const ident = Ident();
     if (ident != nullptr) {
-        if (auto *transformedNode = cb(ident); ident != transformedNode) {
+        if (auto *transformedNode = cb(ident); ident != transformedNode && transformedNode != nullptr) {
             ident->SetTransformedNode(transformationName, transformedNode);
             SetIdent(transformedNode->AsIdentifier());
         }
@@ -189,7 +189,7 @@ void ClassDefinition::TransformBase(const NodeTransformer &cb, std::string_view 
 
     auto const typeParam = TypeParams();
     if (typeParam != nullptr) {
-        if (auto *transformedNode = cb(typeParam); typeParam != transformedNode) {
+        if (auto *transformedNode = cb(typeParam); typeParam != transformedNode && transformedNode != nullptr) {
             typeParam->SetTransformedNode(transformationName, transformedNode);
             SetTypeParams(transformedNode->AsTSTypeParameterDeclaration());
         }
@@ -197,7 +197,7 @@ void ClassDefinition::TransformBase(const NodeTransformer &cb, std::string_view 
 
     auto const superClass = SuperClass();
     if (superClass != nullptr) {
-        if (auto *transformedNode = cb(superClass); superClass != transformedNode) {
+        if (auto *transformedNode = cb(superClass); superClass != transformedNode && transformedNode != nullptr) {
             superClass->SetTransformedNode(transformationName, transformedNode);
             SetSuperClass(transformedNode->AsExpression());
         }
@@ -205,7 +205,8 @@ void ClassDefinition::TransformBase(const NodeTransformer &cb, std::string_view 
 
     auto const superTypeParam = SuperTypeParams();
     if (superTypeParam != nullptr) {
-        if (auto *transformedNode = cb(superTypeParam); superTypeParam != transformedNode) {
+        if (auto *transformedNode = cb(superTypeParam);
+            superTypeParam != transformedNode && transformedNode != nullptr) {
             superTypeParam->SetTransformedNode(transformationName, transformedNode);
             SetSuperTypeParams(transformedNode->AsTSTypeParameterInstantiation());
         }
@@ -218,7 +219,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
 
     auto const &implement = Implements();
     for (size_t ix = 0; ix < implement.size(); ix++) {
-        if (auto *transformedNode = cb(implement[ix]); implement[ix] != transformedNode) {
+        if (auto *transformedNode = cb(implement[ix]); implement[ix] != transformedNode && transformedNode != nullptr) {
             implement[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueImplements(transformedNode->AsTSClassImplements(), ix);
         }
@@ -228,7 +229,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
 
     auto const &ctor = Ctor();
     if (ctor != nullptr) {
-        if (auto *transformedNode = cb(ctor); ctor != transformedNode) {
+        if (auto *transformedNode = cb(ctor); ctor != transformedNode && transformedNode != nullptr) {
             ctor->SetTransformedNode(transformationName, transformedNode);
             SetCtor(transformedNode->AsMethodDefinition());
         }
@@ -238,7 +239,7 @@ void ClassDefinition::TransformChildren(const NodeTransformer &cb, std::string_v
     // NOLINTNEXTLINE(modernize-loop-convert)
     auto const &body = Body();
     for (size_t ix = 0; ix < body.size(); ix++) {
-        if (auto *transformedNode = cb(body[ix]); body[ix] != transformedNode) {
+        if (auto *transformedNode = cb(body[ix]); body[ix] != transformedNode && transformedNode != nullptr) {
             body[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueBody(transformedNode, ix);
         }

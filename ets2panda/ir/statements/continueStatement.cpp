@@ -25,7 +25,7 @@ namespace ark::es2panda::ir {
 void ContinueStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     if (ident_ != nullptr) {
-        if (auto *transformedNode = cb(ident_); ident_ != transformedNode) {
+        if (auto *transformedNode = cb(ident_); ident_ != transformedNode && transformedNode != nullptr) {
             ident_->SetTransformedNode(transformationName, transformedNode);
             ident_ = transformedNode->AsIdentifier();
         }

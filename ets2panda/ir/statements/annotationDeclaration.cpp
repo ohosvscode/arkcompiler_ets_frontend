@@ -68,7 +68,8 @@ void AnnotationDeclaration::TransformChildren(const NodeTransformer &cb, std::st
 {
     auto const &properties = Properties();
     for (size_t ix = 0; ix < properties.size(); ix++) {
-        if (auto *transformedNode = cb(properties[ix]); properties[ix] != transformedNode) {
+        if (auto *transformedNode = cb(properties[ix]);
+            properties[ix] != transformedNode && transformedNode != nullptr) {
             properties[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueProperties(transformedNode->AsTSClassImplements(), ix);
         }
@@ -76,7 +77,7 @@ void AnnotationDeclaration::TransformChildren(const NodeTransformer &cb, std::st
 
     auto const expr = Expr();
     if (expr != nullptr) {
-        if (auto *transformedNode = cb(expr); expr != transformedNode) {
+        if (auto *transformedNode = cb(expr); expr != transformedNode && transformedNode != nullptr) {
             expr->SetTransformedNode(transformationName, transformedNode);
             SetExpr(transformedNode->AsIdentifier());
         }

@@ -22,12 +22,12 @@
 namespace ark::es2panda::ir {
 void BinaryExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(left_); left_ != transformedNode) {
+    if (auto *transformedNode = cb(left_); left_ != transformedNode && transformedNode != nullptr) {
         left_->SetTransformedNode(transformationName, transformedNode);
         left_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(right_); right_ != transformedNode) {
+    if (auto *transformedNode = cb(right_); right_ != transformedNode && transformedNode != nullptr) {
         right_->SetTransformedNode(transformationName, transformedNode);
         right_ = transformedNode->AsExpression();
     }

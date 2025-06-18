@@ -56,7 +56,8 @@ public:
     {
         auto &annotations = Annotations();
         for (size_t ix = 0; ix < annotations.size(); ix++) {
-            if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+            if (auto *transformedNode = cb(annotations[ix]);
+                annotations[ix] != transformedNode && transformedNode != nullptr) {
                 annotations[ix]->SetTransformedNode(transformationName, transformedNode);
                 SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
             }

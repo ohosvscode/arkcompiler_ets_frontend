@@ -31,7 +31,7 @@ void BlockStatement::TransformChildren(const NodeTransformer &cb, std::string_vi
     auto const &constStatements = Statements();
     for (size_t index = 0; index < constStatements.size(); index++) {
         auto statement = constStatements[index];
-        if (auto *transformedNode = cb(statement); statement != transformedNode) {
+        if (auto *transformedNode = cb(statement); statement != transformedNode && transformedNode != nullptr) {
             statement->SetTransformedNode(transformationName, transformedNode);
             auto &statements = AstNode::GetOrCreateHistoryNodeAs<BlockStatement>()->statements_;
             statements[index] = transformedNode->AsStatement();

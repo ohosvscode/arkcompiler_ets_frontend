@@ -45,13 +45,13 @@ NewExpression *NewExpression::Clone(ArenaAllocator *const allocator, AstNode *co
 
 void NewExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(callee_); callee_ != transformedNode) {
+    if (auto *transformedNode = cb(callee_); callee_ != transformedNode && transformedNode != nullptr) {
         callee_->SetTransformedNode(transformationName, transformedNode);
         callee_ = transformedNode->AsExpression();
     }
 
     for (auto *&it : VectorIterationGuard(arguments_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsExpression();
         }

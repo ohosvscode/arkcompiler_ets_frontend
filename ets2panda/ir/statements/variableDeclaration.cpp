@@ -91,7 +91,8 @@ void VariableDeclaration::TransformChildren(const NodeTransformer &cb, std::stri
 {
     auto const &decorators = Decorators();
     for (size_t index = 0; index < decorators.size(); ++index) {
-        if (auto *transformedNode = cb(decorators[index]); decorators[index] != transformedNode) {
+        if (auto *transformedNode = cb(decorators[index]);
+            decorators[index] != transformedNode && transformedNode != nullptr) {
             decorators[index]->SetTransformedNode(transformationName, transformedNode);
             SetValueDecorators(transformedNode->AsDecorator(), index);
         }
@@ -99,7 +100,8 @@ void VariableDeclaration::TransformChildren(const NodeTransformer &cb, std::stri
 
     auto const &annotations = Annotations();
     for (size_t index = 0; index < annotations.size(); ++index) {
-        if (auto *transformedNode = cb(annotations[index]); annotations[index] != transformedNode) {
+        if (auto *transformedNode = cb(annotations[index]);
+            annotations[index] != transformedNode && transformedNode != nullptr) {
             annotations[index]->SetTransformedNode(transformationName, transformedNode);
             SetValueAnnotations(transformedNode->AsAnnotationUsage(), index);
         }
@@ -107,7 +109,8 @@ void VariableDeclaration::TransformChildren(const NodeTransformer &cb, std::stri
 
     auto const &declarators = Declarators();
     for (size_t index = 0; index < declarators.size(); ++index) {
-        if (auto *transformedNode = cb(declarators[index]); declarators[index] != transformedNode) {
+        if (auto *transformedNode = cb(declarators[index]);
+            declarators[index] != transformedNode && transformedNode != nullptr) {
             declarators[index]->SetTransformedNode(transformationName, transformedNode);
             SetValueDeclarators(transformedNode->AsVariableDeclarator(), index);
         }

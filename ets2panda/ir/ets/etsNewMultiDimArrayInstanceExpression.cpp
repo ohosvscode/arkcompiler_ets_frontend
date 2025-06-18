@@ -24,13 +24,13 @@ namespace ark::es2panda::ir {
 void ETSNewMultiDimArrayInstanceExpression::TransformChildren(const NodeTransformer &cb,
                                                               std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
+    if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode && transformedNode != nullptr) {
         typeReference_->SetTransformedNode(transformationName, transformedNode);
         typeReference_ = static_cast<TypeNode *>(transformedNode);
     }
 
     for (auto *&dim : dimensions_) {
-        if (auto *transformedNode = cb(dim); dim != transformedNode) {
+        if (auto *transformedNode = cb(dim); dim != transformedNode && transformedNode != nullptr) {
             dim->SetTransformedNode(transformationName, transformedNode);
             dim = transformedNode->AsExpression();
         }

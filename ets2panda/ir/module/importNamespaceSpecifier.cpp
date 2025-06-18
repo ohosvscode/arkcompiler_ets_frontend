@@ -24,7 +24,7 @@
 namespace ark::es2panda::ir {
 void ImportNamespaceSpecifier::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(local_); local_ != transformedNode) {
+    if (auto *transformedNode = cb(local_); local_ != transformedNode && transformedNode != nullptr) {
         local_->SetTransformedNode(transformationName, transformedNode);
         local_ = transformedNode->AsIdentifier();
     }

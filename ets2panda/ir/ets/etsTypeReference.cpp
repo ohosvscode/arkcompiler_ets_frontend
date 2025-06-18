@@ -30,7 +30,7 @@ void ETSTypeReference::SetPart(ETSTypeReferencePart *part)
 void ETSTypeReference::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     auto const part = Part();
-    if (auto *transformedNode = cb(part); part != transformedNode) {
+    if (auto *transformedNode = cb(part); part != transformedNode && transformedNode != nullptr) {
         part->SetTransformedNode(transformationName, transformedNode);
         SetPart(transformedNode->AsETSTypeReferencePart());
     }

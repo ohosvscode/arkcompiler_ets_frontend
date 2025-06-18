@@ -24,13 +24,13 @@
 namespace ark::es2panda::ir {
 void TSEnumMember::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(key_); key_ != transformedNode) {
+    if (auto *transformedNode = cb(key_); key_ != transformedNode && transformedNode != nullptr) {
         key_->SetTransformedNode(transformationName, transformedNode);
         key_ = transformedNode->AsExpression();
     }
 
     if (init_ != nullptr) {
-        if (auto *transformedNode = cb(init_); init_ != transformedNode) {
+        if (auto *transformedNode = cb(init_); init_ != transformedNode && transformedNode != nullptr) {
             init_->SetTransformedNode(transformationName, transformedNode);
             init_ = transformedNode->AsExpression();
         }

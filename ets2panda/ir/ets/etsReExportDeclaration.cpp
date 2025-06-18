@@ -42,7 +42,7 @@ void ETSReExportDeclaration::TransformChildren(const NodeTransformer &cb, std::s
 {
     auto const etsImportDecl = GetETSImportDeclarations();
     if (etsImportDecl != nullptr) {
-        if (auto *transformedNode = cb(etsImportDecl); etsImportDecl != transformedNode) {
+        if (auto *transformedNode = cb(etsImportDecl); etsImportDecl != transformedNode && transformedNode != nullptr) {
             etsImportDecl->SetTransformedNode(transformationName, transformedNode);
             SetETSImportDeclarations(transformedNode->AsETSImportDeclaration());
         }

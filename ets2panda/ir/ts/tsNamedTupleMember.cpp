@@ -25,12 +25,12 @@
 namespace ark::es2panda::ir {
 void TSNamedTupleMember::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(label_); label_ != transformedNode) {
+    if (auto *transformedNode = cb(label_); label_ != transformedNode && transformedNode != nullptr) {
         label_->SetTransformedNode(transformationName, transformedNode);
         label_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(elementType_); elementType_ != transformedNode) {
+    if (auto *transformedNode = cb(elementType_); elementType_ != transformedNode && transformedNode != nullptr) {
         elementType_->SetTransformedNode(transformationName, transformedNode);
         elementType_ = static_cast<TypeNode *>(transformedNode);
     }

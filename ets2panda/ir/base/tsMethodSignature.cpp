@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,7 +23,7 @@
 namespace ark::es2panda::ir {
 void TSMethodSignature::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(key_); key_ != transformedNode) {
+    if (auto *transformedNode = cb(key_); key_ != transformedNode && transformedNode != nullptr) {
         key_->SetTransformedNode(transformationName, transformedNode);
         key_ = transformedNode->AsExpression();
     }

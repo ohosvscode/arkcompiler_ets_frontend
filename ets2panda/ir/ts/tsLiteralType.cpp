@@ -24,7 +24,7 @@
 namespace ark::es2panda::ir {
 void TSLiteralType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(literal_); literal_ != transformedNode) {
+    if (auto *transformedNode = cb(literal_); literal_ != transformedNode && transformedNode != nullptr) {
         literal_->SetTransformedNode(transformationName, transformedNode);
         literal_ = transformedNode->AsExpression();
     }

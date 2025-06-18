@@ -23,7 +23,7 @@
 namespace ark::es2panda::ir {
 void TypeofExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
+    if (auto *transformedNode = cb(argument_); argument_ != transformedNode && transformedNode != nullptr) {
         argument_->SetTransformedNode(transformationName, transformedNode);
         argument_ = transformedNode->AsExpression();
     }

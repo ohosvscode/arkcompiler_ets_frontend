@@ -192,8 +192,7 @@ static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir:
 
 Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func)
 {
-    if (info == nullptr) {  // #23134
-        ES2PANDA_ASSERT(IsAnyError());
+    if (info == nullptr) {
         return nullptr;
     }
     auto signature = ProgramAllocator()->New<Signature>(info, returnType, func);
@@ -206,8 +205,7 @@ Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir
 Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff,
                                        bool hasReceiver)
 {
-    if (info == nullptr) {  // #23134
-        ES2PANDA_ASSERT(IsAnyError());
+    if (info == nullptr) {
         return nullptr;
     }
     auto signature = ProgramAllocator()->New<Signature>(info, returnType, nullptr);

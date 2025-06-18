@@ -22,13 +22,13 @@
 namespace ark::es2panda::ir {
 void ETSNewClassInstanceExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
+    if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode && transformedNode != nullptr) {
         typeReference_->SetTransformedNode(transformationName, transformedNode);
         typeReference_ = transformedNode->AsExpression();
     }
 
     for (auto *&arg : arguments_) {
-        if (auto *transformedNode = cb(arg); arg != transformedNode) {
+        if (auto *transformedNode = cb(arg); arg != transformedNode && transformedNode != nullptr) {
             arg->SetTransformedNode(transformationName, transformedNode);
             arg = transformedNode->AsExpression();
         }

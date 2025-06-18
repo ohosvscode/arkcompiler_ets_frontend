@@ -45,21 +45,22 @@ void TSEnumDeclaration::TransformChildren(const NodeTransformer &cb, std::string
 {
     auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
-        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+        if (auto *transformedNode = cb(decorators[ix]);
+            decorators[ix] != transformedNode && transformedNode != nullptr) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueDecorators(transformedNode->AsDecorator(), ix);
         }
     }
 
     auto const key = Key();
-    if (auto *transformedNode = cb(key); key != transformedNode) {
+    if (auto *transformedNode = cb(key); key != transformedNode && transformedNode != nullptr) {
         key->SetTransformedNode(transformationName, transformedNode);
         SetKey(transformedNode->AsIdentifier());
     }
 
     auto const &members = Members();
     for (size_t ix = 0; ix < members.size(); ix++) {
-        if (auto *transformedNode = cb(members[ix]); members[ix] != transformedNode) {
+        if (auto *transformedNode = cb(members[ix]); members[ix] != transformedNode && transformedNode != nullptr) {
             members[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueMembers(transformedNode->AsDecorator(), ix);
         }

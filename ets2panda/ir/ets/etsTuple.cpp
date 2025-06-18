@@ -23,7 +23,7 @@ namespace ark::es2panda::ir {
 void ETSTuple::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     for (auto *&it : GetTupleTypeAnnotationsList()) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = static_cast<TypeNode *>(transformedNode);
         }

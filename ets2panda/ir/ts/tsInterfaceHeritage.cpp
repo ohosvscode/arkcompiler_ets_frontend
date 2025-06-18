@@ -24,7 +24,7 @@
 namespace ark::es2panda::ir {
 void TSInterfaceHeritage::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(expr_); expr_ != transformedNode) {
+    if (auto *transformedNode = cb(expr_); expr_ != transformedNode && transformedNode != nullptr) {
         expr_->SetTransformedNode(transformationName, transformedNode);
         expr_ = static_cast<TypeNode *>(transformedNode);
     }

@@ -38,7 +38,7 @@ void TSTypeParameterDeclaration::TransformChildren(const NodeTransformer &cb, st
 {
     auto const params = Params();
     for (size_t ix = 0; ix < params.size(); ix++) {
-        if (auto *transformedNode = cb(params[ix]); params[ix] != transformedNode) {
+        if (auto *transformedNode = cb(params[ix]); params[ix] != transformedNode && transformedNode != nullptr) {
             params[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueParams(transformedNode->AsTSTypeParameter(), ix);
         }

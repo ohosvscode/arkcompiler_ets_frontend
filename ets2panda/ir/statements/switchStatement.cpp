@@ -24,13 +24,13 @@
 namespace ark::es2panda::ir {
 void SwitchStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(discriminant_); discriminant_ != transformedNode) {
+    if (auto *transformedNode = cb(discriminant_); discriminant_ != transformedNode && transformedNode != nullptr) {
         discriminant_->SetTransformedNode(transformationName, transformedNode);
         discriminant_ = transformedNode->AsExpression();
     }
 
     for (auto *&it : VectorIterationGuard(cases_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsSwitchCaseStatement();
         }

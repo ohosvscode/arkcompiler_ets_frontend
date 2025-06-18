@@ -24,22 +24,22 @@
 namespace ark::es2panda::ir {
 void TSConditionalType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(checkType_); checkType_ != transformedNode) {
+    if (auto *transformedNode = cb(checkType_); checkType_ != transformedNode && transformedNode != nullptr) {
         checkType_->SetTransformedNode(transformationName, transformedNode);
         checkType_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(extendsType_); extendsType_ != transformedNode) {
+    if (auto *transformedNode = cb(extendsType_); extendsType_ != transformedNode && transformedNode != nullptr) {
         extendsType_->SetTransformedNode(transformationName, transformedNode);
         extendsType_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(trueType_); trueType_ != transformedNode) {
+    if (auto *transformedNode = cb(trueType_); trueType_ != transformedNode && transformedNode != nullptr) {
         trueType_->SetTransformedNode(transformationName, transformedNode);
         trueType_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(falseType_); falseType_ != transformedNode) {
+    if (auto *transformedNode = cb(falseType_); falseType_ != transformedNode && transformedNode != nullptr) {
         falseType_->SetTransformedNode(transformationName, transformedNode);
         falseType_ = transformedNode->AsExpression();
     }

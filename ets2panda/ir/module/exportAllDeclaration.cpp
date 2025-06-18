@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,13 +24,13 @@
 namespace ark::es2panda::ir {
 void ExportAllDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(source_); source_ != transformedNode) {
+    if (auto *transformedNode = cb(source_); source_ != transformedNode && transformedNode != nullptr) {
         source_->SetTransformedNode(transformationName, transformedNode);
         source_ = transformedNode->AsStringLiteral();
     }
 
     if (exported_ != nullptr) {
-        if (auto *transformedNode = cb(exported_); exported_ != transformedNode) {
+        if (auto *transformedNode = cb(exported_); exported_ != transformedNode && transformedNode != nullptr) {
             exported_->SetTransformedNode(transformationName, transformedNode);
             exported_ = transformedNode->AsIdentifier();
         }

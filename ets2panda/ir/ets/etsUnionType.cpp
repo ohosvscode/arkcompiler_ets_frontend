@@ -22,7 +22,7 @@ void ETSUnionType::TransformChildren(const NodeTransformer &cb, std::string_view
 {
     auto const &types = Types();
     for (size_t ix = 0; ix < types.size(); ix++) {
-        if (auto *transformedNode = cb(types[ix]); types[ix] != transformedNode) {
+        if (auto *transformedNode = cb(types[ix]); types[ix] != transformedNode && transformedNode != nullptr) {
             types[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueTypes(static_cast<TypeNode *>(transformedNode), ix);
         }

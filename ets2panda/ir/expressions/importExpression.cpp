@@ -22,7 +22,7 @@
 namespace ark::es2panda::ir {
 void ImportExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(source_); source_ != transformedNode) {
+    if (auto *transformedNode = cb(source_); source_ != transformedNode && transformedNode != nullptr) {
         source_->SetTransformedNode(transformationName, transformedNode);
         source_ = transformedNode->AsExpression();
     }

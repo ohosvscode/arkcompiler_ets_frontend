@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -25,27 +25,27 @@ namespace ark::es2panda::ir {
 void ExportNamedDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     for (auto *&it : VectorIterationGuard(decorators_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsDecorator();
         }
     }
 
     if (decl_ != nullptr) {
-        if (auto *transformedNode = cb(decl_); decl_ != transformedNode) {
+        if (auto *transformedNode = cb(decl_); decl_ != transformedNode && transformedNode != nullptr) {
             decl_->SetTransformedNode(transformationName, transformedNode);
             decl_ = transformedNode;
         }
     } else {
         if (source_ != nullptr) {
-            if (auto *transformedNode = cb(source_); source_ != transformedNode) {
+            if (auto *transformedNode = cb(source_); source_ != transformedNode && transformedNode != nullptr) {
                 source_->SetTransformedNode(transformationName, transformedNode);
                 source_ = transformedNode->AsStringLiteral();
             }
         }
 
         for (auto *&it : VectorIterationGuard(specifiers_)) {
-            if (auto *transformedNode = cb(it); it != transformedNode) {
+            if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
                 it->SetTransformedNode(transformationName, transformedNode);
                 it = transformedNode->AsExportSpecifier();
             }

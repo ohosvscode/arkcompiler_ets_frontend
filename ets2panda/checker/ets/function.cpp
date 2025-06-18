@@ -1461,7 +1461,6 @@ bool ETSChecker::CheckIdenticalOverloads(ETSFunctionType *func, ETSFunctionType 
 {
     // Don't necessary to check overload for invalid functions
     if (func->Name().Is(ERROR_LITERAL)) {
-        ES2PANDA_ASSERT(IsAnyError());
         return false;
     }
 
@@ -1493,8 +1492,7 @@ Signature *ETSChecker::ComposeSignature(ir::ScriptFunction *func, SignatureInfo 
                                         varbinder::Variable *nameVar)
 {
     auto *signature = CreateSignature(signatureInfo, returnType, func);
-    if (signature == nullptr) {  // #23134
-        ES2PANDA_ASSERT(IsAnyError());
+    if (signature == nullptr) {
         return nullptr;
     }
     signature->SetOwner(Context().ContainingClass());
@@ -1527,7 +1525,7 @@ Type *ETSChecker::ComposeReturnType(ir::TypeNode *typeAnnotation, bool isAsync)
 
 static varbinder::LocalVariable *SetupSignatureParameter(ir::ETSParameterExpression *param, Type *type)
 {
-    auto *const variable = param->Ident()->Variable();  // #23134
+    auto *const variable = param->Ident()->Variable();
     if (variable == nullptr) {
         return nullptr;
     }
@@ -1558,7 +1556,7 @@ static bool AppendSignatureInfoParam(ETSChecker *checker, SignatureInfo *sigInfo
 
         return checker->GlobalTypeError();
     }());
-    if (variable == nullptr) {  // #23134
+    if (variable == nullptr) {
         return false;
     }
 
@@ -1586,16 +1584,14 @@ SignatureInfo *ETSChecker::ComposeSignatureInfo(ir::TSTypeParameterDeclaration *
 
     for (auto *const p : params) {
         if (!p->IsETSParameterExpression() ||
-            !AppendSignatureInfoParam(this, signatureInfo, p->AsETSParameterExpression())) {  // #23134
-            ES2PANDA_ASSERT(IsAnyError());
+            !AppendSignatureInfoParam(this, signatureInfo, p->AsETSParameterExpression())) {
             return nullptr;
         }
     }
 
     if (!params.empty()) {
         if (auto param = params.back()->AsETSParameterExpression(); param->IsRestParameter()) {
-            if (param->TypeAnnotation() == nullptr) {  // #23134
-                ES2PANDA_ASSERT(IsAnyError());
+            if (param->TypeAnnotation() == nullptr) {
                 return nullptr;
             }
             auto restParamType = param->RestParameter()->TypeAnnotation()->GetType(this);
@@ -1657,8 +1653,7 @@ void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstru
                            ? func->GetPreferredReturnType()
                            : ComposeReturnType(func->ReturnTypeAnnotation(), func->IsAsyncFunc());
     auto *signature = ComposeSignature(func, signatureInfo, returnType, nameVar);
-    if (signature == nullptr) {  // #23134
-        ES2PANDA_ASSERT(IsAnyError());
+    if (signature == nullptr) {
         return;
     }
 
