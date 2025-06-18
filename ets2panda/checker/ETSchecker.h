@@ -946,6 +946,14 @@ public:
         // clang-format on
     }
 
+    bool IsInvalidClassOwner(ir::ScriptFunction *func);
+    void ValidateStaticMethodTypeParameter(ir::ScriptFunction *func, Type *returnType, varbinder::Variable *nameVar,
+                                           const util::StringView &funcName);
+    bool ContainsTypeParameter(Type *type, const std::unordered_set<std::string> *allowedTypeParams = nullptr);
+    bool ContainsTypeParameterInUnionType(Type *type, const std::unordered_set<std::string> *allowedTypeParams);
+    bool ContainsTypeParameterInObjectType(Type *type, const std::unordered_set<std::string> *allowedTypeParams);
+    bool ContainsTypeParameterInFunctionType(Type *type, const std::unordered_set<std::string> *allowedTypeParams);
+
 private:
     std::pair<const ir::Identifier *, ir::TypeNode *> GetTargetIdentifierAndType(ir::Identifier *ident);
     void NotResolvedError(ir::Identifier *const ident, const varbinder::Variable *classVar,

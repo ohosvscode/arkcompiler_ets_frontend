@@ -1498,3 +1498,7 @@ semantic:
 - name: INTERFACE_EXTENDS_CLASS
   id: 373
   message: "Interfaces cannot extend classes, only other interfaces."
+  
+- name: STATIC_MEMBER_REFERENCE_CLASSTYPE
+  id: 378
+  message: "Static members cannot reference class type parameters."
