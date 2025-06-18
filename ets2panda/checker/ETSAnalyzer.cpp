@@ -1187,12 +1187,29 @@ static bool IsPromiseType(checker::Type *type, ETSChecker *checker)
            type->AsETSObjectType()->GetOriginalBaseType() == checker->GlobalBuiltinPromiseType();
 }
 
+static void AwaitMustInsideAsyncFunction(ir::AwaitExpression *expr, ETSChecker *checker)
+{
+    ir::AstNode* iter = expr;
+
+    while (iter->Parent()) {
+        iter = iter->Parent();
+        if (iter->IsScriptFunction()) {
+            break;
+        }
+    }
+    if (iter && iter->IsScriptFunction() && !iter->AsScriptFunction()->IsAsyncFunc()) {
+        checker->LogError(diagnostic::AWAIT_OUTSIDE_ASYNC_FUNCTION, {}, expr->Start());
+    }
+}
+
 checker::Type *ETSAnalyzer::Check(ir::AwaitExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
+
+    AwaitMustInsideAsyncFunction(expr, checker);
 
     checker::Type *argType = checker->GetApparentType(expr->argument_->Check(checker));
     ArenaVector<Type *> awaitedTypes(checker->ProgramAllocator()->Adapter());
