@@ -49,6 +49,9 @@ public:
     NO_MOVE_SEMANTIC(JSEmitter);
 
     void GenAnnotation() override;
+    void GenExternalRecords() override
+    {
+    }
 
 private:
     void GenESAnnotationRecord();

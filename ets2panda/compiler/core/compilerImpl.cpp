@@ -71,6 +71,7 @@ ark::pandasm::Program *CompilerImpl::Emit(public_lib::Context *context)
 
     /* Main thread can also be used instead of idling */
     queue_.Consume();
+    context->emitter->GenExternalRecords();
     auto *emitter = context->emitter;
     queue_.Wait([emitter](CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
 

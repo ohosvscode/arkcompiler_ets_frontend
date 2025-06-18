@@ -17,6 +17,7 @@
 
 #include "compiler/core/codeGen.h"
 #include "checker/types/type.h"
+#include "public/public.h"
 
 #include <algorithm>
 #include <vector>
@@ -39,6 +40,16 @@ CodeGen &AllocatorBase::GetCodeGen() noexcept
 const CodeGen &AllocatorBase::GetCodeGen() const noexcept
 {
     return *cg_;
+}
+
+std::unordered_map<std::string, std::unordered_set<std::string>> &AllocatorBase::GeUsedRecordName()
+{
+    return cg_->Context()->emitter->Program()->usedRecordName;
+}
+
+std::unordered_map<std::string, std::string> &AllocatorBase::GeMapTable()
+{
+    return cg_->Context()->emitter->Program()->mapTable;
 }
 
 ArenaAllocator &AllocatorBase::Allocator() noexcept
