@@ -290,6 +290,7 @@ public:
     void ToAssemblerType(std::stringstream &ss) const;
 
     [[nodiscard]] util::StringView InternalName() const;
+    [[nodiscard]] util::StringView InternalName();
 
     [[nodiscard]] Signature *Copy(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes);
     [[nodiscard]] Signature *Substitute(TypeRelation *relation, const Substitution *substitution);

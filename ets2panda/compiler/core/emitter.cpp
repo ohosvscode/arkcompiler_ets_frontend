@@ -129,6 +129,14 @@ static LiteralPair TransformLiteral(const compiler::Literal *literal)
 
 void FunctionEmitter::Generate()
 {
+    bool isGenStdLib = Cg()->VarBinder()->IsGenStdLib();
+    bool isExternal = Cg()->RootNode()->AsScriptFunction()->IsExternal();
+    auto &usedName= Cg()->Context()->emitter->Program()->usedRecordName;
+    auto ownerName = Cg()->RootNode()->AsScriptFunction()->Signature()->Owner()->AssemblerName().Mutf8();
+    if (!isGenStdLib && isExternal && usedName.find(ownerName) == usedName.end()) {
+        return;
+    }
+
     auto *func = GenFunctionSignature();
     GenFunctionInstructions(func);
     GenVariablesDebugInfo(func);
@@ -273,6 +281,7 @@ void FunctionEmitter::GenFunctionCatchTables(pandasm::Function *func)
 
         auto &pandaCatchBlock = func->catchBlocks.emplace_back();
         pandaCatchBlock.exceptionRecord = catchBlock->Exception();
+        Cg()->Context()->emitter->Program()->usedRecordName.try_emplace(pandaCatchBlock.exceptionRecord);
         pandaCatchBlock.tryBeginLabel = labelSet.TryBegin()->Id();
         pandaCatchBlock.tryEndLabel = labelSet.TryEnd()->Id();
         pandaCatchBlock.catchBeginLabel = labelSet.CatchBegin()->Id();
@@ -455,7 +464,9 @@ void Emitter::AddProgramElement(ProgramElement *programElement)
     literalBufferIndex_ = newLiteralBufferIndex;
 
     auto *function = programElement->Function();
-    prog_->AddToFunctionTable(std::move(*function));
+    if (function != nullptr) {
+        prog_->AddToFunctionTable(std::move(*function));
+    }
 }
 
 static std::string CanonicalizeName(std::string name)

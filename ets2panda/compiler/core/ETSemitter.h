@@ -79,8 +79,9 @@ public:
     NO_MOVE_SEMANTIC(ETSEmitter);
 
     void GenAnnotation() override;
+    void GenExternalRecords() override;
     std::vector<pandasm::AnnotationData> GenCustomAnnotations(
-        const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName);
+        const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName, bool external);
 
 private:
     using DynamicCallNamesMap = ArenaMap<const ArenaVector<util::StringView>, uint32_t>;
@@ -105,9 +106,10 @@ private:
     void GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceDecl, bool external);
     void EmitDefaultFieldValue(pandasm::Field &classField, const ir::Expression *init);
     void GenClassField(const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external);
+    void GenExternalClassOrInterfaceField(const ir::ClassProperty *prop, bool external);
 
     void GenInterfaceMethodDefinition(const ir::MethodDefinition *methodDef, bool external);
-    void GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord);
+    void GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord, bool external);
     pandasm::AnnotationData GenAnnotationSignature(const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationModule(const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationEnclosingClass(std::string_view className);
