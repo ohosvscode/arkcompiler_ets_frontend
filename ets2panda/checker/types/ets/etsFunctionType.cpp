@@ -128,16 +128,13 @@ static ETSObjectType *FunctionTypeToFunctionalInterfaceType(ETSChecker *checker,
 
 ETSObjectType *ETSFunctionType::ArrowToFunctionalInterface(ETSChecker *checker)
 {
-    auto &cached = compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->GetArrowToFuncInterfaces();
-
-    auto found = cached.find(this);
-    if (LIKELY(found != cached.end())) {
-        return found->second;
+    if (auto found =
+            compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->FindArrowToFuncInterfaces(this);
+        found != nullptr) {
+        return found;
     }
-    return cached
-        .emplace(this,
-                 FunctionTypeToFunctionalInterfaceType(checker, ArrowSignature(), ArrowSignature()->MinArgCount()))
-        .first->second;
+    return compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->AddArrowToFuncInterfaces(
+        this, FunctionTypeToFunctionalInterfaceType(checker, ArrowSignature(), ArrowSignature()->MinArgCount()));
 }
 
 ETSObjectType *ETSFunctionType::ArrowToFunctionalInterfaceDesiredArity(ETSChecker *checker, size_t arity)
@@ -150,15 +147,15 @@ ETSObjectType *ETSFunctionType::ArrowToFunctionalInterfaceDesiredArity(ETSChecke
 
 ETSFunctionType *ETSFunctionType::MethodToArrow(ETSChecker *checker)
 {
-    auto &cached = compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->GetInvokeToArrowSignatures();
-
-    auto found = cached.find(this);
-    if (LIKELY(found != cached.end())) {
-        return found->second;
+    if (auto found =
+            compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->FindInvokeToArrowSignatures(this);
+        LIKELY(found != nullptr)) {
+        return found;
     }
 
     ES2PANDA_ASSERT(!IsETSArrowType() && CallSignatures().size() == 1);
-    return cached.emplace(this, checker->CreateETSArrowType(CallSignatures()[0])).first->second;
+    return compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->AddInvokeToArrowSignatures(
+        this, checker->CreateETSArrowType(CallSignatures()[0]));
 }
 
 void ETSFunctionType::AddCallSignature(Signature *signature)
