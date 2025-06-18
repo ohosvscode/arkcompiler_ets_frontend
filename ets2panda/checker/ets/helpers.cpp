@@ -2125,11 +2125,6 @@ void ETSChecker::CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> c
         }
 
         if (caseTest->IsIdentifier() || caseTest->IsMemberExpression()) {
-            if (!IsConstantMemberOrIdentifierExpression(caseTest)) {
-                LogError(diagnostic::NOT_CONSTANT, {}, it->Start());
-                continue;
-            }
-
             if (!IsValidSwitchType(caseType)) {
                 LogError(diagnostic::SWITCH_CASE_INVALID_TYPE, {caseType}, it->Start());
             }
@@ -2137,8 +2132,7 @@ void ETSChecker::CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> c
     }
 }
 
-void CheckItemEnumType(ir::Expression const *const caseTest, ir::Expression const *const compareCaseTest,
-                       ETSChecker *checker, bool &isDup)
+void CheckItemEnumType(ir::Expression const *const caseTest, ir::Expression const *const compareCaseTest)
 {
     // These case has logged error before, no need log error.
     if (!caseTest->IsMemberExpression() || !compareCaseTest->IsMemberExpression()) {
@@ -2157,17 +2151,11 @@ void CheckItemEnumType(ir::Expression const *const caseTest, ir::Expression cons
         !compareCaseTest->AsMemberExpression()->Property()->IsIdentifier()) {
         return;
     }
-    if (caseTest->AsMemberExpression()->Property()->AsIdentifier()->Name() ==
-        compareCaseTest->AsMemberExpression()->Property()->AsIdentifier()->Name()) {
-        isDup = true;
-        checker->LogError(diagnostic::SWITCH_CASE_DUPLICATE, {}, caseTest->Start());
-    }
 }
 
 void ETSChecker::CheckItemCasesDuplicate(ArenaVector<ir::SwitchCaseStatement *> const &cases)
 {
     for (size_t caseNum = 0; caseNum < cases.size(); caseNum++) {
-        bool isItemDuplicate = false;
         for (size_t compareCase = caseNum + 1; compareCase < cases.size(); compareCase++) {
             auto *caseTest = cases.at(caseNum)->Test();
             auto *compareCaseTest = cases.at(compareCase)->Test();
@@ -2177,7 +2165,7 @@ void ETSChecker::CheckItemCasesDuplicate(ArenaVector<ir::SwitchCaseStatement *> 
             }
 
             if (caseTest->TsType()->IsETSEnumType() && compareCaseTest->TsType()->IsETSEnumType()) {
-                CheckItemEnumType(caseTest, compareCaseTest, this, isItemDuplicate);
+                CheckItemEnumType(caseTest, compareCaseTest);
                 continue;
             }
 
@@ -2199,11 +2187,6 @@ void ETSChecker::CheckItemCasesDuplicate(ArenaVector<ir::SwitchCaseStatement *> 
             if (!(IsConstantExpression(caseTest, caseTest->TsType()) || caseTest->IsLiteral()) ||
                 !(IsConstantExpression(compareCaseTest, compareCaseTest->TsType()) || compareCaseTest->IsLiteral())) {
                 continue;
-            }
-
-            if (!isItemDuplicate) {
-                isItemDuplicate = true;
-                LogError(diagnostic::SWITCH_CASE_DUPLICATE, {}, cases.at(compareCase)->Start());
             }
         }
     }
