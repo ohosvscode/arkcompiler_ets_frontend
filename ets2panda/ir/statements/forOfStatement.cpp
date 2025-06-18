@@ -29,7 +29,11 @@ checker::Type *ForOfStatement::CreateUnionIteratorTypes(checker::ETSChecker *che
         if (it->IsETSStringType()) {
             types.emplace_back(checker->GlobalCharBuiltinType());
         } else if (it->IsETSObjectType()) {
-            types.emplace_back(this->CheckIteratorMethodForObject(checker, it->AsETSObjectType()));
+            auto *const objType = CheckIteratorMethodForObject(checker, it->AsETSObjectType());
+            if (objType == nullptr) {
+                return nullptr;
+            }
+            types.emplace_back(objType);
         } else if (it->IsETSArrayType()) {
             types.emplace_back(it->AsETSArrayType()->ElementType()->Clone(checker));
             types.back()->RemoveTypeFlag(checker::TypeFlag::CONSTANT);

@@ -86,6 +86,8 @@ public:
 
     void SetDefinition(ClassDefinition *def);
 
+    [[nodiscard]] ClassDeclaration *Clone(ArenaAllocator *allocator, AstNode *parent) override;
+
 protected:
     explicit ClassDeclaration(AstNodeType type, ClassDefinition *const def, ArenaAllocator *const allocator)
         : Statement(type), def_(def), decorators_(allocator->Adapter())

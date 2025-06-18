@@ -132,6 +132,10 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
         return HandleUnionForPartialType(typeToBePartial->AsETSUnionType());
     }
 
+    if (typeToBePartial->IsTypeError()) {
+        return typeToBePartial;
+    }
+
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
                                   typeToBePartial->Variable()->Declaration()->Node());

@@ -1492,8 +1492,9 @@ static void CollectAliasParametersForBoxing(Type *expandedAliasType, std::set<Ty
         parametersNeedToBeBoxed.insert(expandedAliasType);
     } else if (expandedAliasType->IsETSObjectType()) {
         auto objectType = expandedAliasType->AsETSObjectType();
-        needToBeBoxed =
-            objectType->GetDeclNode()->IsClassDefinition() || objectType->GetDeclNode()->IsTSInterfaceDeclaration();
+        auto objectTypeNode = objectType->GetDeclNode();
+        needToBeBoxed = objectTypeNode != nullptr &&
+                        (objectTypeNode->IsClassDefinition() || objectTypeNode->IsTSInterfaceDeclaration());
         for (const auto typeArgument : objectType->TypeArguments()) {
             CollectAliasParametersForBoxing(typeArgument, parametersNeedToBeBoxed, needToBeBoxed);
         }
@@ -2464,6 +2465,10 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::ETSFunction
                                      Signature *maybeSubstitutedFunctionSig)
 {
     for (size_t i = 0; i < lambda->Params().size(); ++i) {
+        if (!lambda->Params().at(i)->IsETSParameterExpression()) {
+            LogError(diagnostic::NO_SUCH_SIG_WITH_TRAILING_LAMBDA, {}, lambda->Params().at(i)->Start());
+            return;
+        }
         auto *const lambdaParam = lambda->Params().at(i)->AsETSParameterExpression()->Ident();
         if (lambdaParam->TypeAnnotation() == nullptr) {
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)

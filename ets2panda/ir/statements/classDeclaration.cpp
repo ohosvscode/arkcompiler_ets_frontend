@@ -133,4 +133,20 @@ checker::VerifiedType ClassDeclaration::Check(checker::ETSChecker *checker)
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+ClassDeclaration *ClassDeclaration::Clone(ArenaAllocator *allocator, AstNode *parent)
+{
+    auto *const clone = allocator->New<ClassDeclaration>(def_, allocator);
+    ArenaVector<Decorator *> decorators(allocator->Adapter());
+    for (auto *decorator : Decorators()) {
+        decorators.emplace_back(decorator->Clone(allocator, clone)->AsDecorator());
+    }
+    clone->decorators_ = std::move(decorators);
+    if (parent != nullptr) {
+        clone->SetParent(parent);
+    }
+    clone->SetRange(range_);
+
+    return clone;
+}
 }  // namespace ark::es2panda::ir
