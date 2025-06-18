@@ -20,8 +20,8 @@ type Loop<T, U extends Loop<T, U>> = {
 /* @@? 16:24 Error TypeError: Circular type alias reference */
 /* @@? 16:38 Error SyntaxError: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 17:6 Error SyntaxError: Unexpected token 'P'. */
-/* @@? 17:11 Error SyntaxError: Field type annotation expected. */
-/* @@? 17:17 Error SyntaxError: Field type annotation expected. */
+/* @@? 17:10 Error SyntaxError: Field type annotation expected. */
+/* @@? 17:16 Error SyntaxError: Field type annotation expected. */
 /* @@? 17:18 Error SyntaxError: Field type annotation expected. */
 /* @@? 17:18 Error SyntaxError: Unexpected token ']'. */
 /* @@? 17:19 Error SyntaxError: Unexpected token ':'. */
