@@ -443,13 +443,11 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path)
     if (!absoluteEtsPath_.empty()) {
         return FormModuleNameSolelyByAbsolutePath(path);
     }
-
-    if (arktsConfig_->Package().empty() && !arktsConfig_->UseUrl()) {
+    if ((path.GetFileName() == util::StringView("__project__") ||
+         (arktsConfig_->Package().empty() && !arktsConfig_->UseUrl()))) {
         return path.GetFileName();
     }
-
     std::string const filePath(path.GetAbsolutePath());
-
     // should be implemented with a stable name -> path mapping list
     auto const tryFormModuleName = [filePath](std::string_view unitName,
                                               std::string_view unitPath) -> std::optional<std::string> {
@@ -460,13 +458,11 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path)
         return FormUnitName(unitName) +
                (relativePath.empty() || FormUnitName(unitName).empty() ? relativePath : ("." + relativePath));
     };
-
     for (auto const &[unitName, unitPath] : arktsConfig_->Entries()) {
         if (unitPath == filePath) {
             return util::UString(unitName, allocator_).View();
         }
     }
-
     if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl() + pathDelimiter_.data()); res) {
         return util::UString(res.value(), allocator_).View();
     }
@@ -490,7 +486,6 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path)
     if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl()); res) {
         return util::UString(res.value(), allocator_).View();
     }
-
     diagnosticEngine_.LogDiagnostic(diagnostic::UNRESOLVED_MODULE,
                                     util::DiagnosticMessageParams {util::StringView(filePath)}, *srcPos_);
     return "";
