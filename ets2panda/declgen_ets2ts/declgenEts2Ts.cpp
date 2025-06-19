@@ -64,6 +64,7 @@ bool TSDeclGen::GenGlobalDescriptor()
         LogError(diagnostic::UNSUPPORTED_ENCODING_SPECIFICATIONS, {}, loc);
         return false;
     }
+    OutTs("console.log('ETS2TS: xxxxxxxxxxxxxxx');");
     globalDesc_ =
         checker::ETSObjectType::NameToDescriptor(program_->GlobalClass()->TsType()->AsETSObjectType()->AssemblerName());
     OutTs("let ETSGLOBAL = (globalThis as any).Panda.getClass('", globalDesc_, "');");
