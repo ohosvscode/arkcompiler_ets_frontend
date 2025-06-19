@@ -941,8 +941,9 @@ static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Cont
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
     varBinder->ResolveReferencesForScopeWithContext(newExpr, nearestScope);
 
-    auto checkerCtx = checker::SavedCheckerContext(ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
-                                                   info->calleeClass->Definition()->TsType()->AsETSObjectType());
+    auto checkerCtx = checker::SavedCheckerContext(
+        ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
+        info->calleeClass->Definition()->TsType()->MaybeBaseTypeOfGradualType()->AsETSObjectType());
     auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
     newExpr->Check(checker);
 
@@ -1103,7 +1104,8 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
     ES2PANDA_ASSERT(funcRef->TsType()->IsETSArrowType());
     auto *lambdaClass = CreateLambdaClass(ctx, funcRef->TsType()->AsETSFunctionType(), method, &info);
     auto *constructorCall = CreateConstructorCall(ctx, funcRef, lambdaClass, &info);
-    constructorCall->TsType()->AsETSObjectType()->AddObjectFlag(checker::ETSObjectFlags::FUNCTIONAL_REFERENCE);
+    constructorCall->TsType()->MaybeBaseTypeOfGradualType()->AsETSObjectType()->AddObjectFlag(
+        checker::ETSObjectFlags::FUNCTIONAL_REFERENCE);
 
     return constructorCall;
 }

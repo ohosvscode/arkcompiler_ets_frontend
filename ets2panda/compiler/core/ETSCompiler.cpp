@@ -762,7 +762,7 @@ void ETSCompiler::Compile(const ir::CallExpression *expr) const
 
     ConvertRestArguments(const_cast<checker::ETSChecker *>(etsg->Checker()->AsETSChecker()), expr, signature);
 
-    if (callee->IsMemberExpression() && callee->AsMemberExpression()->Object()->TsType()->IsETSAnyType()) {
+    if (expr->IsDynamicCall()) {
         CompileAny(expr, callee, calleeReg);
     } else if (callee->IsIdentifier()) {
         if (!isStatic) {
