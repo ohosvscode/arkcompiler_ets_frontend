@@ -139,9 +139,7 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
         arguments_.emplace_back(argument->Clone(allocator, this)->AsExpression());
     }
 
-    trailingLambdaInfo_.block = other.trailingLambdaInfo_.block != nullptr
-                                    ? other.trailingLambdaInfo_.block->Clone(allocator, this)->AsBlockStatement()
-                                    : nullptr;
+    trailingLambdaInfo_.block = other.trailingLambdaInfo_.block != nullptr ? other.trailingLambdaInfo_.block : nullptr;
 }
 
 CallExpression *CallExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
