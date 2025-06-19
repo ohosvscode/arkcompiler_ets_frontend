@@ -1715,4 +1715,17 @@ void ETSCompiler::Compile(const ir::TSNonNullExpression *expr) const
 
 void ETSCompiler::Compile([[maybe_unused]] const ir::TSTypeAliasDeclaration *st) const {}
 
+void ETSCompiler::Compile(const ir::TSQualifiedName *expr) const
+{
+    ES2PANDA_ASSERT(expr->Left()->IsMemberExpression());
+
+    ETSGen *etsg = GetETSGen();
+    expr->Left()->Compile(etsg);
+
+    compiler::VReg objReg = etsg->AllocReg();
+    etsg->StoreAccumulator(expr->Left(), objReg);
+    etsg->LoadPropertyByNameAny(expr->Left(), objReg, expr->Right()->AsIdentifier()->Name());
+    etsg->EmitAnyCheckCast(expr, expr->Right()->AsIdentifier()->Variable()->TsType());
+}
+
 }  // namespace ark::es2panda::compiler

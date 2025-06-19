@@ -179,7 +179,7 @@ bool CallExpression::IsExtensionAccessorCall()
 bool CallExpression::IsDynamicCall() const noexcept
 {
     return (Callee()->IsMemberExpression() && Callee()->AsMemberExpression()->PropVar() != nullptr &&
-            Callee()->AsMemberExpression()->Object()->TsType()->IsGradualType());
+            Callee()->AsMemberExpression()->PropVar()->HasFlag(varbinder::VariableFlags::DYNAMIC));
 }
 
 }  // namespace ark::es2panda::ir
