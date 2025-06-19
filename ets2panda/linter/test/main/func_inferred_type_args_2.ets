@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import { AttributeUpdater } from '@kit.ArkUI';
 
 const irreparableArr = new Array();
 let repairableArr: Array<number> = new Array();
@@ -72,3 +73,19 @@ class MyClassB {
     return new Set();
   }
 }
+let a : Array<string> = new Array();
+function foo(arr:Array<string>) { }
+foo(new Array()); 
+@Observed
+export class AppIconCloneBadgeVm {
+  @Track public cloneBadgeModifier: AttributeUpdater<CommonAttribute> = new AttributeUpdater<CommonAttribute>();
+}
+class B {}
+class C {}
+class A <T,U = B>{
+  t:T;
+  constructor(t:T) {
+    this.t = t;
+  }
+}
+new A<C>(new C())
