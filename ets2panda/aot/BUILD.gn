@@ -29,13 +29,7 @@ ohos_executable("ets2panda") {
 
   configs = [
     "$ark_root:ark_config",
-    "$ark_root/assembler:arkassembler_public_config",
     "$ark_es2panda_root:libes2panda_public_config",
-    "$ark_root/libpandafile:arkfile_public_config",
-    "$ark_root/libpandabase:arkbase_public_config",
-    "$ark_root/bytecode_optimizer:bytecodeopt_public_config",
-    "$ark_root/compiler:arkcompiler_public_config",
-    "$ark_root/runtime:arkruntime_public_config",
   ]
 
   deps = [
@@ -52,6 +46,14 @@ ohos_executable("ets2panda") {
   }
 
   external_deps = [
+    "runtime_core:runtime_generated_headers",
+    "runtime_core:runtime_core_generated_headers",
+    "runtime_core:libpandafile_generate_headers",
+    "runtime_core:bytecode_optimizer_generate_headers",
+    "runtime_core:libpandabase_generated_headrs",
+    "runtime_core:compiler_generated_headers",
+    "runtime_core:runtime_headers",
+    "runtime_core:gen_generate_headers",
     "runtime_core:libarktsassembler_package",
     "runtime_core:libarktsbase_package",
     "runtime_core:libarktsbytecodeopt_package",
