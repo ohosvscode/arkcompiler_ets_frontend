@@ -19,6 +19,7 @@
 #include "checker/types/ets/etsObjectType.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/types/ets/etsPartialTypeParameter.h"
+#include "checker/types/gradualType.h"
 #include "compiler/lowering/phase.h"
 #include "ir/base/classDefinition.h"
 #include "ir/base/classElement.h"
@@ -155,7 +156,7 @@ bool ETSChecker::ComputeSuperType(ETSObjectType *type)
         return false;
     }
 
-    Type *superType = classDef->Super()->AsTypeNode()->GetType(this);
+    auto *superType = classDef->Super()->AsTypeNode()->GetType(this)->MaybeBaseTypeOfGradualType()->AsETSObjectType();
     if (superType == nullptr) {
         return true;
     }
@@ -179,7 +180,7 @@ bool ETSChecker::ComputeSuperType(ETSObjectType *type)
     if (GetSuperType(superObj) == nullptr) {
         superObj = GlobalETSObjectType();
     }
-    type->SetSuperType(superObj);
+    type->SetSuperType(superType);
     type->AddObjectFlag(ETSObjectFlags::RESOLVED_SUPER);
     return true;
 }
@@ -187,30 +188,32 @@ bool ETSChecker::ComputeSuperType(ETSObjectType *type)
 void ETSChecker::ValidateImplementedInterface(ETSObjectType *type, Type *interface,
                                               std::unordered_set<Type *> *extendsSet, const lexer::SourcePosition &pos)
 {
-    if (interface->IsETSObjectType() && interface->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::CLASS)) {
+    auto interfaceType = interface->MaybeBaseTypeOfGradualType();
+    if (interfaceType->IsETSObjectType() && interfaceType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::CLASS)) {
         LogError(diagnostic::INTERFACE_EXTENDS_CLASS, {}, pos);
         return;
     }
-    if (!interface->IsETSObjectType() || !interface->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
+    if (!interfaceType->IsETSObjectType() ||
+        !interfaceType->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
         LogError(diagnostic::NOT_INTERFACE, {}, pos);
         return;
     }
 
-    if (!extendsSet->insert(interface).second) {
+    if (!extendsSet->insert(interfaceType).second) {
         LogError(diagnostic::REPEATED_INTERFACE, {}, pos);
     }
 
-    auto *baseType = GetOriginalBaseType(interface);
-    if (baseType != interface && !extendsSet->insert(baseType).second) {
+    auto *baseType = GetOriginalBaseType(interfaceType);
+    if (baseType != interfaceType && !extendsSet->insert(baseType).second) {
         LogError(diagnostic::CONFLICTING_GENERIC_INTERFACE_IMPLS, {baseType}, pos);
     }
 
-    GetInterfaces(interface->AsETSObjectType());
-    auto *declNode = interface->AsETSObjectType()->GetDeclNode()->AsTSInterfaceDeclaration();
+    GetInterfaces(interfaceType->AsETSObjectType());
+    auto *declNode = interfaceType->AsETSObjectType()->GetDeclNode()->AsTSInterfaceDeclaration();
     if (declNode->TsType() != nullptr && declNode->TsType()->IsTypeError()) {
         return;
     }
-    type->AddInterface(interface->AsETSObjectType());
+    type->AddInterface(interfaceType->AsETSObjectType());
 }
 
 void ETSChecker::GetInterfacesOfClass(ETSObjectType *type)
@@ -362,7 +365,8 @@ bool ETSChecker::CheckTypeParameterConstraint(ir::TSTypeParameter *param, Type2T
 
 void ETSChecker::SetUpTypeParameterConstraint(ir::TSTypeParameter *const param)
 {
-    ETSTypeParameter *const paramType = param->Name()->Variable()->TsType()->AsETSTypeParameter();
+    ETSTypeParameter *const paramType =
+        param->Name()->Variable()->TsType()->MaybeBaseTypeOfGradualType()->AsETSTypeParameter();
     auto const traverseReferenced =
         [this, scope = param->Parent()->AsTSTypeParameterDeclaration()->Scope()](ir::TypeNode *typeNode) {
             if (!typeNode->IsETSTypeReference()) {
@@ -389,13 +393,13 @@ void ETSChecker::SetUpTypeParameterConstraint(ir::TSTypeParameter *const param)
     }
 }
 
-ETSTypeParameter *ETSChecker::SetUpParameterType(ir::TSTypeParameter *const param)
+Type *ETSChecker::SetUpParameterType(ir::TSTypeParameter *const param)
 {
     auto *const var = param->Name()->Variable();
     ES2PANDA_ASSERT(var != nullptr);
 
     if (var->TsType() != nullptr) {
-        return var->TsType()->AsETSTypeParameter();
+        return var->TsType();
     }
 
     auto *const paramType = CreateTypeParameter();
@@ -406,8 +410,9 @@ ETSTypeParameter *ETSChecker::SetUpParameterType(ir::TSTypeParameter *const para
     // NOTE: #15026 recursive type parameter workaround
     paramType->SetConstraintType(GlobalETSAnyType());
 
-    var->SetTsType(paramType);
-    return paramType;
+    auto res = IsDeclForDynamicStaticInterop() ? CreateGradualType(paramType, Program()->GetModuleLang()) : paramType;
+    var->SetTsType(res);
+    return res;
 }
 
 void ETSChecker::CreateTypeForClassOrInterfaceTypeParameters(ETSObjectType *type)
@@ -437,12 +442,17 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
     }
 
     checker::ETSObjectType *interfaceType {};
+    checker::Type *type {};
     if (var->TsType() == nullptr) {
         interfaceType = CreateETSObjectTypeOrBuiltin(interfaceDecl, checker::ETSObjectFlags::INTERFACE);
         interfaceType->SetVariable(var);
-        var->SetTsType(interfaceType);
+        type = Program()->IsDeclForDynamicStaticInterop() ? CreateGradualType(interfaceType, Program()->GetModuleLang())
+                                                          : interfaceType;
+        var->SetTsType(type);
     } else {
         interfaceType = var->TsType()->AsETSObjectType();
+        type = Program()->IsDeclForDynamicStaticInterop() ? CreateGradualType(interfaceType, Program()->GetModuleLang())
+                                                          : interfaceType;
     }
 
     ConstraintCheckScope ctScope(this);
@@ -462,7 +472,7 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
         CheckInterfaceFunctions(interfaceType);
     }
 
-    return interfaceType;
+    return type;
 }
 
 Type *ETSChecker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
@@ -478,21 +488,26 @@ Type *ETSChecker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
     }
 
     checker::ETSObjectType *classType {};
+    checker::Type *type {};
     if (var->TsType() == nullptr) {
         classType = CreateETSObjectTypeOrBuiltin(classDef, checker::ETSObjectFlags::CLASS);
+        type = Program()->IsDeclForDynamicStaticInterop() ? CreateGradualType(classType, Program()->GetModuleLang())
+                                                          : classType;
         classType->SetVariable(var);
-        var->SetTsType(classType);
+        var->SetTsType(type);
         if (classDef->IsAbstract()) {
             classType->AddObjectFlag(checker::ETSObjectFlags::ABSTRACT);
         }
     } else if (var->TsType()->IsETSObjectType()) {
         classType = var->TsType()->AsETSObjectType();
+        type = Program()->IsDeclForDynamicStaticInterop() ? CreateGradualType(classType, Program()->GetModuleLang())
+                                                          : classType;
     } else {
         ES2PANDA_ASSERT(IsAnyError());
         return GlobalTypeError();
     }
 
-    classDef->SetTsType(classType);
+    classDef->SetTsType(type);
 
     ConstraintCheckScope ctScope(this);
     if (classDef->TypeParams() != nullptr) {
@@ -516,7 +531,7 @@ Type *ETSChecker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
         GetInterfaces(classType);
     }
     ctScope.TryCheckConstraints();
-    return classType;
+    return type;
 }
 
 ETSObjectType *ETSChecker::BuildAnonymousClassProperties(ir::ClassDefinition *classDef, ETSObjectType *superType)
@@ -620,6 +635,10 @@ static void ResolveDeclaredDeclsOfObject(ETSChecker *checker, const ETSObjectTyp
 
 void ETSChecker::ResolveDeclaredMembersOfObject(const Type *type)
 {
+    if (type->IsGradualType()) {
+        return ResolveDeclaredMembersOfObject(type->AsGradualType()->GetBaseType());
+    }
+
     if (!type->IsETSObjectType() || type->AsETSObjectType()->IsPropertiesInstantiated()) {
         return;
     }
@@ -1188,7 +1207,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         return;
     }
 
-    auto *classType = classDef->TsType()->AsETSObjectType();
+    auto *classType = classDef->TsType()->MaybeBaseTypeOfGradualType()->AsETSObjectType();
     if (classType->SuperType() != nullptr) {
         classType->SuperType()->GetDeclNode()->Check(this);
     }
@@ -1521,7 +1540,7 @@ void ETSChecker::CheckInnerClassMembers(const ETSObjectType *classType)
 
 bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
 {
-    auto const expressionType = expr->Check(this);
+    auto const expressionType = expr->Check(this)->MaybeBaseTypeOfGradualType();
     if (expressionType->IsTypeError()) {
         return false;
     }
@@ -2185,6 +2204,9 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
     }
     const auto *const targetRef = GetTargetRef(memberExpr);
     auto searchFlag = GetSearchFlags(memberExpr, targetRef);
+    if (target->HasObjectFlag(ETSObjectFlags::LAZY_IMPORT_OBJECT)) {
+        searchFlag |= PropertySearchFlags::SEARCH_INSTANCE;
+    }
     auto searchName = target->GetReExportAliasValue(memberExpr->Property()->AsIdentifier()->Name());
     auto *prop = target->GetProperty(searchName, searchFlag);
     varbinder::Variable *const globalFunctionVar = ResolveInstanceExtension(memberExpr);

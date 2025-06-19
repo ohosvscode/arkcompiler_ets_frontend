@@ -28,6 +28,8 @@ public:
                       const lexer::SourcePosition &pos, std::optional<util::DiagnosticWithParams> diag = std::nullopt,
                       TypeRelationFlag flags = TypeRelationFlag::NONE)
     {
+        source = source->MaybeBaseTypeOfGradualType();
+        target = target->MaybeBaseTypeOfGradualType();
         flags_ |= ((flags & TypeRelationFlag::NO_BOXING) != 0) ? TypeRelationFlag::NONE : TypeRelationFlag::BOXING;
         flags_ |= ((flags & TypeRelationFlag::NO_UNBOXING) != 0) ? TypeRelationFlag::NONE : TypeRelationFlag::UNBOXING;
         flags_ |= ((flags & TypeRelationFlag::NO_WIDENING) != 0) ? TypeRelationFlag::NONE : TypeRelationFlag::WIDENING;
@@ -88,6 +90,8 @@ public:
                       const lexer::SourcePosition &pos, const std::optional<util::DiagnosticWithParams> &diag,
                       TypeRelationFlag initialFlags = TypeRelationFlag::NONE)
     {
+        source = source->MaybeBaseTypeOfGradualType();
+        target = target->MaybeBaseTypeOfGradualType();
         flags_ |=
             ((initialFlags & TypeRelationFlag::NO_BOXING) != 0) ? TypeRelationFlag::NONE : TypeRelationFlag::BOXING;
         flags_ |=

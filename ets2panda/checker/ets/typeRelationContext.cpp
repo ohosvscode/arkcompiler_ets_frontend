@@ -84,11 +84,11 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParame
 
     while (typeArgTypes.size() < type->TypeArguments().size()) {
         Type *defaultType = nullptr;
-
-        if (type->TypeArguments().at(typeArgTypes.size())->IsETSTypeParameter()) {
-            defaultType = type->TypeArguments().at(typeArgTypes.size())->AsETSTypeParameter()->GetDefaultType();
+        auto typeArg = type->TypeArguments().at(typeArgTypes.size())->MaybeBaseTypeOfGradualType();
+        if (typeArg->IsETSTypeParameter()) {
+            defaultType = typeArg->AsETSTypeParameter()->GetDefaultType();
         } else {
-            defaultType = type->TypeArguments().at(typeArgTypes.size());
+            defaultType = typeArg;
         }
 
         if (defaultType != nullptr && !defaultType->IsTypeError()) {
@@ -110,7 +110,8 @@ static void CheckInstantiationConstraints(ETSChecker *checker, ArenaVector<Type 
 {
     auto relation = checker->Relation();
 
-    for (auto type : typeParams) {
+    for (auto paramType : typeParams) {
+        auto type = paramType->MaybeBaseTypeOfGradualType();
         if (!type->IsETSTypeParameter()) {
             continue;
         }
@@ -155,10 +156,11 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ArenaVector<Type
 
     auto *substitution = checker_->NewSubstitution();
     for (size_t idx = 0; idx < typeParams.size(); idx++) {
-        if (!typeParams[idx]->IsETSTypeParameter()) {
+        auto typeParam = typeParams[idx]->MaybeBaseTypeOfGradualType();
+        if (!typeParam->IsETSTypeParameter()) {
             continue;
         }
-        checker_->EmplaceSubstituted(substitution, typeParams[idx]->AsETSTypeParameter(), typeArgTypes[idx]);
+        checker_->EmplaceSubstituted(substitution, typeParam->AsETSTypeParameter(), typeArgTypes[idx]);
     }
 
     ConstraintCheckScope ctScope(checker_);

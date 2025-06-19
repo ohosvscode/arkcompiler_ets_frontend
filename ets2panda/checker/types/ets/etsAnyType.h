@@ -22,6 +22,10 @@ namespace ark::es2panda::checker {
 class ETSAnyType : public Type {
 public:
     ETSAnyType() : Type(TypeFlag::ETS_ANY) {}
+    explicit ETSAnyType(bool isTransformedFromGradualType)
+        : Type(TypeFlag::ETS_ANY), isTransformedFromGradualType_(isTransformedFromGradualType)
+    {
+    }
 
     void Identical(TypeRelation *relation, Type *other) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
@@ -38,6 +42,14 @@ public:
     TypeFacts GetTypeFacts() const override;
 
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
+
+    bool IsTransformedFromGradualType() const
+    {
+        return isTransformedFromGradualType_;
+    }
+
+private:
+    bool isTransformedFromGradualType_ = false;
 };
 }  // namespace ark::es2panda::checker
 

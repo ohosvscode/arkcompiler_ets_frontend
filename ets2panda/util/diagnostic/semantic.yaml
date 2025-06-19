@@ -1496,5 +1496,9 @@ semantic:
   message: "Class field '{}' defined by the parent class is not accessible in the child class via super."
 
 - name: INTERFACE_EXTENDS_CLASS
-  id: 373
+  id: 378
   message: "Interfaces cannot extend classes, only other interfaces."
+
+- name: DYMANIC_INIT_WITH_OBJEXPR
+  id: 379
+  message: "Dymanic Type {} cannot be initialize with an object expression"

@@ -102,10 +102,10 @@ static ETSObjectType *FunctionTypeToFunctionalInterfaceType(ETSChecker *checker,
     auto *substitution = checker->NewSubstitution();
 
     for (size_t i = 0; i < arity; i++) {
-        substitution->emplace(funcIface->TypeArguments()[i]->AsETSTypeParameter(),
+        substitution->emplace(funcIface->TypeArguments()[i]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter(),
                               checker->MaybeBoxType(signature->Params()[i]->TsType()));
     }
-    substitution->emplace(funcIface->TypeArguments()[arity]->AsETSTypeParameter(),
+    substitution->emplace(funcIface->TypeArguments()[arity]->MaybeBaseTypeOfGradualType()->AsETSTypeParameter(),
                           checker->MaybeBoxType(signature->ReturnType()));
     auto result = funcIface->Substitute(checker->Relation(), substitution, true, isExtensionHack);
 

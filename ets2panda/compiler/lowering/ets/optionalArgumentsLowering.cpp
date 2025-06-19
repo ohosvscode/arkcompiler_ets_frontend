@@ -43,13 +43,6 @@ static void TransformArguments(public_lib::Context *ctx, ir::Expression *callLik
         return;
     }
     ES2PANDA_ASSERT(signature->ArgCount() >= signature->MinArgCount());
-    if (arguments.size() < signature->MinArgCount()) {  // #22952: workaround for dynamic types
-        auto callee = callLike->IsCallExpression() ? callLike->AsCallExpression()->Callee()
-                                                   : callLike->AsETSNewClassInstanceExpression()->GetTypeRef();
-        if (callee->TsType()->HasTypeFlag(checker::TypeFlag::ETS_DYNAMIC_FLAG)) {
-            return;
-        }
-    }
     ES2PANDA_ASSERT((callLike->IsCallExpression() && callLike->AsCallExpression()->IsTrailingCall()) ||
                     arguments.size() >= signature->MinArgCount());
 
@@ -70,12 +63,14 @@ bool OptionalArgumentsLowering::PerformForModule(public_lib::Context *ctx, parse
     program->Ast()->TransformChildrenRecursivelyPreorder(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *const node) -> ir::AstNode * {
-            if (node->IsCallExpression()) {
+            if (node->IsCallExpression() && !node->AsCallExpression()->IsDynamicCall()) {
                 auto callExpr = node->AsCallExpression();
                 callExpr->IsTrailingCall()
                     ? TransformArgumentsForTrailingLambda(ctx, callExpr->AsCallExpression(), callExpr->Signature())
                     : TransformArguments(ctx, callExpr, callExpr->Signature(), callExpr->Arguments());
-            } else if (node->IsETSNewClassInstanceExpression()) {
+            } else if (node->IsETSNewClassInstanceExpression() &&
+                       node->AsETSNewClassInstanceExpression()->GetSignature()->Function()->Language() !=
+                           Language::Id::ETS) {
                 auto newExpr = node->AsETSNewClassInstanceExpression();
                 TransformArguments(ctx, newExpr, newExpr->GetSignature(), newExpr->GetArguments());
             }

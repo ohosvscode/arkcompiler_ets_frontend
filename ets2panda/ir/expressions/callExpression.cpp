@@ -176,4 +176,10 @@ bool CallExpression::IsExtensionAccessorCall()
     return (Signature() != nullptr) && (Signature()->Function()->IsExtensionAccessor());
 }
 
+bool CallExpression::IsDynamicCall() const noexcept
+{
+    return (Callee()->IsMemberExpression() && Callee()->AsMemberExpression()->PropVar() != nullptr &&
+            Callee()->AsMemberExpression()->PropVar()->HasFlag(varbinder::VariableFlags::DYNAMIC));
+}
+
 }  // namespace ark::es2panda::ir

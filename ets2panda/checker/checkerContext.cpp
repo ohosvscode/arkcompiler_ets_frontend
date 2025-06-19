@@ -359,7 +359,7 @@ void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const b
             // let x = new C<...>
             // if (x instanceof C && x.fld instanceof ...
             const auto variable = binaryExpression->Left()->AsIdentifier()->Variable();
-            auto type = binaryExpression->Right()->TsType();
+            auto type = binaryExpression->Right()->TsType()->MaybeBaseTypeOfGradualType();
             auto smartIt = smartCasts_.find(variable);
             // NOTE(pantos) Handle union types e.g. C<A>|C<B>|...
             if (type->HasTypeFlag(TypeFlag::GENERIC) && smartIt != smartCasts_.end() && type->IsETSObjectType() &&
