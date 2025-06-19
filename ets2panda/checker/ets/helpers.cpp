@@ -1437,9 +1437,8 @@ bool CheckerContext::CheckTestOrSmartCastCondition(SmartCastTuple const &types)
         }
 
         if (auto *const alternateTypeOld = it->second.second; alternateTypeOld != nullptr) {
-            if (alternateTypeNew != nullptr &&
-                !parent_->Relation()->IsIdenticalTo(alternateTypeOld, alternateTypeNew)) {
-                it->second.second = parent_->AsETSChecker()->CreateETSUnionType({alternateTypeOld, alternateTypeNew});
+            if (alternateTypeNew != nullptr) {
+                it->second.second = GetIntersectionOfTypes(alternateTypeOld, alternateTypeNew);
             }
         } else {
             it->second.second = alternateTypeNew;
