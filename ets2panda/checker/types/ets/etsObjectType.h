@@ -388,6 +388,11 @@ public:
         return propertiesInstantiated_;
     }
 
+    bool IsInstantiating() const noexcept
+    {
+        return instantiating_;
+    }
+
 protected:
     virtual ETSFunctionType *CreateMethodTypeForProp(util::StringView name) const;
 
@@ -464,6 +469,7 @@ private:
     TypeRelation *relation_ = nullptr;
     const ArenaSubstitution *effectiveSubstitution_ = nullptr;
     mutable bool propertiesInstantiated_ = false;
+    mutable bool instantiating_ {false};
     mutable ArenaVector<Signature *> constructSignatures_;
     mutable PropertyHolder properties_;
 };
