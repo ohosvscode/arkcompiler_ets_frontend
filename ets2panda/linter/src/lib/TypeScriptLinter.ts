@@ -140,6 +140,7 @@ import type { ArrayAccess, UncheckedIdentifier, CheckedIdentifier } from './util
 import { CheckResult } from './utils/consts/RuntimeCheckAPI';
 import { NUMBER_LITERAL } from './utils/consts/RuntimeCheckAPI';
 import { globalApiAssociatedInfo } from './utils/consts/AssociatedInfo';
+import { ERROR_PROP_LIST } from './utils/consts/ErrorProp';
 
 interface InterfaceSymbolTypeResult {
   propNames: string[];
@@ -2938,12 +2939,25 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       this.incrementCounters(node, FaultID.CatchWithUnsupportedType, autofix);
     }
 
-    if (
-      this.options.arkts2 &&
-      tsCatch.variableDeclaration &&
-      TsUtils.isAnyType(this.tsTypeChecker.getTypeAtLocation(tsCatch.variableDeclaration))
-    ) {
-      this.incrementCounters(node, FaultID.TsLikeCatchType);
+    if (this.options.arkts2 && tsCatch.variableDeclaration?.name) {
+      const varDeclName = tsCatch.variableDeclaration?.name.getText();
+      tsCatch.block.statements.forEach((statement) => {
+        this.checkTsLikeCatchType(statement, varDeclName);
+      });
+    }
+  }
+
+  private checkTsLikeCatchType(node: ts.Node, variableDeclarationName: string): void {
+    if (!node) {
+      return;
+    }
+    for (const child of node.getChildren()) {
+      if (ts.isPropertyAccessExpression(child)) {
+        if (child.expression.getText() === variableDeclarationName && !ERROR_PROP_LIST.has(child.name.getText())) {
+          this.incrementCounters(child, FaultID.TsLikeCatchType);
+        }
+      }
+      this.checkTsLikeCatchType(child, variableDeclarationName);
     }
   }
 
