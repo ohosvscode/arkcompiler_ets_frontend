@@ -293,12 +293,14 @@ config("es2abc_config_src") {
 config("es2abc_config_common") {
   configs = [
     "$ark_root:ark_config",
-    "$sdk_libc_secshared_config",
+
+    # "$sdk_libc_secshared_config",
     "$ark_root/libpandafile:arkfile_public_config",
     "$ark_root/libpandabase:arkbase_public_config",
     "$ark_root/assembler:arkassembler_public_config",
     "$ark_root/abc2program:abc2program_public_config",
-    "$ark_third_party_root/json:nlohmann_json_config",
+
+    # "$ark_third_party_root/json:nlohmann_json_config",
     ":es2abc_config_src",
   ]
 
@@ -346,7 +348,7 @@ isa_gen = "${ark_root}/isa/gen.rb"
 isa_gen_data = "$root_gen_dir/isa/isa.yaml"
 isa_gen_require = "${ark_root}/isa/isapi.rb"
 action_foreach("gen_isa_headers") {
-  deps = [ "//arkcompiler/runtime_core/isa:isa_combine" ]
+  # deps = [ "//arkcompiler/runtime_core/isa:isa_combine" ]
 
   template_files = [
     "isa.h.erb",
@@ -359,7 +361,7 @@ action_foreach("gen_isa_headers") {
     sources += [ rebase_path("${keywords_templates_dir}/${file}") ]
   }
   outputs = [ "${generated_header_dir}/{{source_name_part}}" ]
-
+  external_deps = [ "runtime_core:isa_combine" ]
   script = "scripts/gen_isa.sh"
   inputs = [
     "${isa_gen}",
@@ -394,21 +396,15 @@ ohos_static_library("es2panda_lib") {
     "../merge_abc:panda_assembly_proto_public_config",
   ]
 
-  include_dirs = [
-    "${target_out_dir}",
-    "//third_party/icu/icu4c/source/common",
-    "//third_party/icu/icu4c/source/i18n",
-    "//third_party/icu/icu4c/source",
-  ]
+  include_dirs = [ "${target_out_dir}" ]
 
   deps = [
     ":gen_isa_headers",
     ":gen_keywords_headers",
-    "$ark_third_party_root/icu/icu4c:static_icuuc",
     "../merge_abc:panda_assembly_proto_static",
   ]
 
-  external_deps = []
+  external_deps = [ "icu:static_icuuc" ]
   if (!is_arkui_x) {
     external_deps += [
       "json:nlohmann_json_static",
@@ -432,8 +428,8 @@ ohos_static_library("es2panda_lib") {
       "$ark_root/libpandabase:libarkbase_frontend_static",
       "$ark_root/libpandafile:libarkfile_frontend_static",
       "$ark_root/libziparchive:libarkziparchive_frontend_static",
-      "$ark_third_party_root/json:nlohmann_json_static",
     ]
+    external_deps += [ "json:nlohmann_json_static" ]
     if (enable_bytecode_optimizer) {
       deps += [
         "$ark_root/bytecode_optimizer:libarkbytecodeopt_frontend_static",
