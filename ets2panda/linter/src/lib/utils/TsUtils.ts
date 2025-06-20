@@ -811,10 +811,284 @@ export class TsUtils {
       // eslint-disable-next-line no-param-reassign
       rhsType = TsUtils.reduceReference(rhsType);
     }
+    if (this.options.arkts2) {
+      return this.checkArkTs2StructuralIdentity(lhsType, rhsType);
+    }
     return (
       lhsType.isClassOrInterface() &&
       rhsType.isClassOrInterface() &&
       !this.relatedByInheritanceOrIdentical(rhsType, lhsType)
+    );
+  }
+
+  private checkArkTs2StructuralIdentity(lhsType: ts.Type, rhsType: ts.Type): boolean {
+    return (
+      lhsType.isClassOrInterface() &&
+      rhsType.isClassOrInterface() &&
+      !this.relatedByInheritanceOrIdentical(rhsType, lhsType) &&
+      this.haveNoCommonAncestorOrInterface(rhsType, lhsType) &&
+      this.checkPublicAPIMatch(lhsType, rhsType)
+    );
+  }
+
+  private haveNoCommonAncestorOrInterface(
+    lhsType: ts.Type,
+    rhsType: ts.Type,
+    visited: Set<ts.Type> = new Set()
+  ): boolean {
+    if (visited.has(lhsType) || visited.has(rhsType)) {
+      return true;
+    }
+    visited.add(lhsType).add(rhsType);
+
+    const parentsA = this.getParentTypes(lhsType);
+    const parentsB = this.getParentTypes(rhsType);
+
+    if (TsUtils.hasDirectCommonParent(parentsA, parentsB)) {
+      return false;
+    }
+
+    return this.hasNoIndirectCommonParent(parentsA, parentsB, visited);
+  }
+
+  private getParentTypes(type: ts.Type): ts.Type[] {
+    const declarations = TsUtils.getValidClassOrInterfaceDeclarations(type);
+    return this.extractParentTypesFromDeclarations(declarations);
+  }
+
+  private extractParentTypesFromDeclarations(declarations: ts.Declaration[]): ts.Type[] {
+    const parents: ts.Type[] = [];
+
+    for (const decl of declarations) {
+      const heritageClauses = TsUtils.getHeritageClausesArray(decl);
+      this.processHeritageClauses(heritageClauses, parents);
+    }
+
+    return parents;
+  }
+
+  private static getHeritageClausesArray(decl: ts.Declaration): ts.HeritageClause[] {
+    const clauses = (decl as ts.ClassDeclaration | ts.InterfaceDeclaration).heritageClauses;
+    return clauses ? Array.from(clauses) : [];
+  }
+
+  private processHeritageClauses(heritageClauses: ts.HeritageClause[], parents: ts.Type[]): void {
+    for (const clause of heritageClauses) {
+      for (const type of clause.types) {
+        const parentType = this.tsTypeChecker.getTypeAtLocation(type);
+        if (parentType) {
+          parents.push(parentType);
+        }
+      }
+    }
+  }
+
+  private static getValidClassOrInterfaceDeclarations(type: ts.Type): ts.Declaration[] {
+    return (
+      type.symbol?.declarations?.filter((decl) => {
+        return ts.isClassDeclaration(decl) || ts.isInterfaceDeclaration(decl);
+      }) ?? []
+    );
+  }
+
+  private static hasDirectCommonParent(parentsA: ts.Type[], parentsB: ts.Type[]): boolean {
+    return parentsA.some((parentA) => {
+      return parentsB.some((parentB) => {
+        return parentA.symbol?.name === parentB.symbol?.name;
+      });
+    });
+  }
+
+  private hasNoIndirectCommonParent(
+    parentsA: ts.Type[],
+    parentsB: ts.Type[],
+    visited: Set<ts.Type>
+  ): boolean {
+    return parentsA.every((parentA) => {
+      return parentsB.every((parentB) => {
+        return this.haveNoCommonAncestorOrInterface(parentA, parentB, visited);
+      });
+    });
+  }
+
+  checkPublicAPIMatch(typeA: ts.Type, typeB: ts.Type): boolean {
+    const lhsProps = this.tsTypeChecker.getPropertiesOfType(typeA);
+    const rhsProps = this.tsTypeChecker.getPropertiesOfType(typeB);
+
+    if (lhsProps.length > rhsProps.length || rhsProps.length === 0 && lhsProps.length === 0) {
+      return false;
+    }
+
+    return lhsProps.every((lhsProp) => {
+      return this.checkSinglePropertyMatch(lhsProp, rhsProps);
+    });
+  }
+
+  private checkSinglePropertyMatch(lhsProp: ts.Symbol, rhsProps: ts.Symbol[]): boolean {
+    const rhsProp = rhsProps.find((p) => {
+      return p.name === lhsProp.name;
+    });
+    if (!rhsProp) {
+      return false;
+    }
+
+    const typeAProp =
+      (this.tsTypeChecker as any).getTypeOfSymbol?.(lhsProp) ??
+      (lhsProp.valueDeclaration && this.tsTypeChecker.getTypeAtLocation(lhsProp.valueDeclaration));
+    const typeBProp =
+      (this.tsTypeChecker as any).getTypeOfSymbol?.(rhsProp) ??
+      (rhsProp.valueDeclaration && this.tsTypeChecker.getTypeAtLocation(rhsProp.valueDeclaration));
+
+    const isSameType =
+      typeAProp &&
+      typeBProp &&
+      ((this.tsTypeChecker as any).isAssignableTo?.(typeBProp, typeAProp) ??
+        TsUtils.fallbackTypeCheck(typeBProp, typeAProp));
+    if (!isSameType) {
+      return false;
+    }
+
+    return TsUtils.checkPropertyModifiersMatch(lhsProp, rhsProp);
+  }
+
+  private static checkPropertyModifiersMatch(lhsProp: ts.Symbol, rhsProp: ts.Symbol): boolean {
+    const lhsDecl = lhsProp.declarations?.[0];
+    const rhsDecl = rhsProp.declarations?.[0];
+
+    if (!lhsDecl || !rhsDecl) {
+      return false;
+    }
+
+    let matcher;
+    if (ts.isPropertyDeclaration(lhsDecl) || ts.isMethodDeclaration(lhsDecl)) {
+      matcher = TsUtils.matchClassMemberModifiers;
+      if (!(ts.isPropertyDeclaration(rhsDecl) || ts.isMethodDeclaration(rhsDecl))) {
+        return false;
+      }
+    } else if (ts.isMethodSignature(lhsDecl) || ts.isPropertySignature(lhsDecl)) {
+      matcher = TsUtils.matchInterfaceMemberModifiers;
+      if (!(ts.isMethodSignature(rhsDecl) || ts.isPropertySignature(rhsDecl))) {
+        return false;
+      }
+    } else {
+      return false;
+    }
+
+    return matcher((lhsDecl as any).modifiers, (rhsDecl as any).modifiers);
+  }
+
+  private static fallbackTypeCheck(source: ts.Type, target: ts.Type): boolean {
+    return source.flags === target.flags && source.symbol?.name === target.symbol?.name;
+  }
+
+  private static matchInterfaceMemberModifiers(
+    lhsModifiers: ts.NodeArray<ts.Modifier> | undefined,
+    rhsModifiers: ts.NodeArray<ts.Modifier> | undefined
+  ): boolean {
+    const basicCheckResult = TsUtils.checkBasicModifierCases(lhsModifiers, rhsModifiers);
+    if (basicCheckResult !== undefined) {
+      return basicCheckResult;
+    }
+    return TsUtils.checkComplexModifierCases(lhsModifiers!, rhsModifiers!);
+  }
+
+  private static checkBasicModifierCases(
+    lhsModifiers: ts.NodeArray<ts.Modifier> | undefined,
+    rhsModifiers: ts.NodeArray<ts.Modifier> | undefined
+  ): boolean | undefined {
+    if (!lhsModifiers && !rhsModifiers) {
+      return true;
+    }
+    if (!lhsModifiers && rhsModifiers) {
+      return rhsModifiers.length === 1 && rhsModifiers[0].kind === ts.SyntaxKind.PublicKeyword;
+    }
+    if (lhsModifiers && !rhsModifiers) {
+      return lhsModifiers.length === 1 && lhsModifiers[0].kind === ts.SyntaxKind.PublicKeyword;
+    }
+    return undefined;
+  }
+
+  private static checkComplexModifierCases(
+    lhsModifiers: ts.NodeArray<ts.Modifier>,
+    rhsModifiers: ts.NodeArray<ts.Modifier>
+  ): boolean {
+    const lhsMemberSet = new Set(lhsModifiers);
+    const rhsMemberSet = new Set(rhsModifiers);
+
+    const lhsUniqueMember = lhsModifiers.filter((modifier) => {
+      return !rhsMemberSet.has(modifier);
+    });
+    const rhsUniqueMember = rhsModifiers.filter((modifier) => {
+      return !lhsMemberSet.has(modifier);
+    });
+
+    if (lhsUniqueMember.length > 0) {
+      return (
+        lhsUniqueMember.length === 1 &&
+        lhsUniqueMember[0].kind === ts.SyntaxKind.PublicKeyword &&
+        rhsUniqueMember.length === 0
+      );
+    }
+
+    return (
+      rhsUniqueMember.length === 0 ||
+      rhsUniqueMember.length === 1 && rhsUniqueMember[0].kind === ts.SyntaxKind.PublicKeyword
+    );
+  }
+
+  private static matchClassMemberModifiers(
+    lhsModifiers: ts.NodeArray<ts.ModifierLike> | undefined,
+    rhsModifiers: ts.NodeArray<ts.ModifierLike> | undefined
+  ): boolean {
+    const basicCheckResult = TsUtils.checkBasicModifierCasesly(lhsModifiers, rhsModifiers);
+    if (basicCheckResult !== undefined) {
+      return basicCheckResult;
+    }
+
+    return TsUtils.checkComplexModifierCasesly(lhsModifiers!, rhsModifiers!);
+  }
+
+  private static checkBasicModifierCasesly(
+    lhsModifiers: ts.NodeArray<ts.ModifierLike> | undefined,
+    rhsModifiers: ts.NodeArray<ts.ModifierLike> | undefined
+  ): boolean | undefined {
+    if (!lhsModifiers && !rhsModifiers) {
+      return true;
+    }
+    if (!lhsModifiers && rhsModifiers) {
+      return rhsModifiers.length === 1 && rhsModifiers[0].kind === ts.SyntaxKind.PublicKeyword;
+    }
+    if (lhsModifiers && !rhsModifiers) {
+      return lhsModifiers.length === 1 && lhsModifiers[0].kind === ts.SyntaxKind.PublicKeyword;
+    }
+    return undefined;
+  }
+
+  private static checkComplexModifierCasesly(
+    lhsModifiers: ts.NodeArray<ts.ModifierLike>,
+    rhsModifiers: ts.NodeArray<ts.ModifierLike>
+  ): boolean {
+    const lhsMemberSet = new Set(lhsModifiers);
+    const rhsMemberSet = new Set(rhsModifiers);
+
+    const lhsUniqueMember = lhsModifiers.filter((modifier) => {
+      return !rhsMemberSet.has(modifier);
+    });
+    const rhsUniqueMember = rhsModifiers.filter((modifier) => {
+      return !lhsMemberSet.has(modifier);
+    });
+
+    if (lhsUniqueMember.length > 0) {
+      return (
+        lhsUniqueMember.length === 1 &&
+        lhsUniqueMember[0].kind === ts.SyntaxKind.PublicKeyword &&
+        rhsUniqueMember.length === 0
+      );
+    }
+
+    return (
+      rhsUniqueMember.length === 0 ||
+      rhsUniqueMember.length === 1 && rhsUniqueMember[0].kind === ts.SyntaxKind.PublicKeyword
     );
   }
 
@@ -3803,5 +4077,9 @@ export class TsUtils {
   static isStdPromiseLikeType(type: ts.Type): boolean {
     const sym = type.getSymbol();
     return !!sym && sym.getName() === 'PromiseLike' && isStdLibrarySymbol(sym);
+  }
+
+  static hasGenericParameters(type: ts.Type): boolean {
+    return TsUtils.isTypeReference(type) && type.typeArguments !== undefined && type.typeArguments.length > 0;
   }
 }
