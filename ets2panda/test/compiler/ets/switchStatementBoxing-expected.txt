@@ -324,24 +324,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 22,
-                                  "column": 17,
-                                  "program": "switchStatementBoxing.ets"
-                                },
-                                "end": {
-                                  "line": 22,
-                                  "column": 23,
-                                  "program": "switchStatementBoxing.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 22,
+                                    "column": 17,
+                                    "program": "switchStatementBoxing.ets"
+                                  },
+                                  "end": {
+                                    "line": 22,
+                                    "column": 23,
+                                    "program": "switchStatementBoxing.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 21,
@@ -373,7 +388,22 @@
                               }
                             }
                           },
-                          "consequent": [],
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
+                            }
+                          },
                           "loc": {
                             "start": {
                               "line": 23,

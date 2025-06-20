@@ -1287,9 +1287,7 @@ checker::Type *TSAnalyzer::Check(ir::SwitchStatement *st) const
             }
         }
 
-        for (auto *caseStmt : it->Consequent()) {
-            caseStmt->Check(checker);
-        }
+        it->Body()->Check(checker);
     }
 
     return nullptr;

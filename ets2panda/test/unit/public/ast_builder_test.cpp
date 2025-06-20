@@ -334,9 +334,8 @@ TEST_F(ASTVerifierTest, switchStatementBuild)
 
     auto thisExpr = ThisExpressionBuilder(Allocator()).Build();
     ark::ArenaVector<ark::es2panda::ir::SwitchCaseStatement *> cases(Allocator()->Adapter());
-    ark::ArenaVector<ark::es2panda::ir::Statement *> conseq(Allocator()->Adapter());
-    conseq.push_back(consStmnt);
-    auto switchCase = SwitchCaseStatementBuilder(Allocator()).SetTest(binaryExpr).SetConsequent(conseq).Build();
+    auto body = BlockStatementBuilder(Allocator()).AddStatement(consStmnt).Build();
+    auto switchCase = SwitchCaseStatementBuilder(Allocator(), body).SetTest(binaryExpr).Build();
     cases.push_back(switchCase);
     auto switchStmnt = SwitchStatementBuilder(Allocator()).SetCases(cases).SetDiscriminant(thisExpr).Build();
     ASSERT_TRUE(switchStmnt->IsSwitchStatement());

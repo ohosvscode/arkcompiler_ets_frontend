@@ -558,9 +558,8 @@ CFG::BasicBlock *CFG::Build(ir::SwitchStatement *switchStatementNode, BasicBlock
         }
 
         auto caseBB = CreateNewBB({bb, fallThrough}, {switchCase->Test()});
-        for (auto consStatement : switchCase->Consequent()) {
-            caseBB = Build(consStatement, caseBB);
-        }
+        auto *body = switchCase->Body();
+        caseBB = Build(body, caseBB);
         fallThrough = caseBB;
     }
 

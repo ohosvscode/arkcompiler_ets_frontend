@@ -845,13 +845,11 @@ void AssignAnalyzer::AnalyzeSwitch(const ir::SwitchStatement *switchStmt)
             uninits_ = uninits_.AndSet(uninitsSwitch);
         }
 
-        AnalyzeStats(caseClause->Consequent());
+        AnalyzeBlock(caseClause->Body());
 
-        for (const auto stmt : caseClause->Consequent()) {
-            if (!stmt->IsVariableDeclaration()) {
-                continue;
-            }
-            for (auto *var : stmt->AsVariableDeclaration()->Declarators()) {
+        auto *blockStatement = caseClause->Body();
+        if (blockStatement->IsVariableDeclaration()) {
+            for (auto *var : blockStatement->AsVariableDeclaration()->Declarators()) {
                 NodeId adr = GetNodeId(var);
                 ES2PANDA_ASSERT(adr >= 0);
                 initsSwitch.Excl(adr);

@@ -402,9 +402,9 @@ void AliveAnalyzer::AnalyzeSwitch(const ir::SwitchStatement *switchStmt)
             AnalyzeNode(caseClause->Test());
         }
 
-        AnalyzeStats(caseClause->Consequent());
+        AnalyzeStats(caseClause->Body()->Statements());
 
-        if (status_ == LivenessStatus::ALIVE && !caseClause->Consequent().empty() && i < size - 1) {
+        if (status_ == LivenessStatus::ALIVE && !caseClause->Body()->Statements().empty() && i < size - 1) {
             // NOTE(user) Add lint categories and option to enable/disable compiler warnings
             checker_->Warning("Possible fall-through into case", caseClause->Start());
         }

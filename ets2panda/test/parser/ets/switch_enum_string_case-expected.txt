@@ -5218,15 +5218,49 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "ExpressionStatement",
-                              "expression": {
-                                "type": "CallExpression",
-                                "callee": {
-                                  "type": "Identifier",
-                                  "name": "assertTrue",
-                                  "decorators": [],
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "ExpressionStatement",
+                                "expression": {
+                                  "type": "CallExpression",
+                                  "callee": {
+                                    "type": "Identifier",
+                                    "name": "assertTrue",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 25,
+                                        "column": 19,
+                                        "program": "switch_enum_string_case.ets"
+                                      },
+                                      "end": {
+                                        "line": 25,
+                                        "column": 29,
+                                        "program": "switch_enum_string_case.ets"
+                                      }
+                                    }
+                                  },
+                                  "arguments": [
+                                    {
+                                      "type": "BooleanLiteral",
+                                      "value": false,
+                                      "loc": {
+                                        "start": {
+                                          "line": 25,
+                                          "column": 30,
+                                          "program": "switch_enum_string_case.ets"
+                                        },
+                                        "end": {
+                                          "line": 25,
+                                          "column": 35,
+                                          "program": "switch_enum_string_case.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "optional": false,
                                   "loc": {
                                     "start": {
                                       "line": 25,
@@ -5235,30 +5269,11 @@
                                     },
                                     "end": {
                                       "line": 25,
-                                      "column": 29,
+                                      "column": 36,
                                       "program": "switch_enum_string_case.ets"
                                     }
                                   }
                                 },
-                                "arguments": [
-                                  {
-                                    "type": "BooleanLiteral",
-                                    "value": false,
-                                    "loc": {
-                                      "start": {
-                                        "line": 25,
-                                        "column": 30,
-                                        "program": "switch_enum_string_case.ets"
-                                      },
-                                      "end": {
-                                        "line": 25,
-                                        "column": 35,
-                                        "program": "switch_enum_string_case.ets"
-                                      }
-                                    }
-                                  }
-                                ],
-                                "optional": false,
                                 "loc": {
                                   "start": {
                                     "line": 25,
@@ -5267,41 +5282,41 @@
                                   },
                                   "end": {
                                     "line": 25,
-                                    "column": 36,
+                                    "column": 37,
                                     "program": "switch_enum_string_case.ets"
                                   }
                                 }
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 19,
-                                  "program": "switch_enum_string_case.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 37,
-                                  "program": "switch_enum_string_case.ets"
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 38,
+                                    "program": "switch_enum_string_case.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 44,
+                                    "program": "switch_enum_string_case.ets"
+                                  }
                                 }
                               }
-                            },
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 38,
-                                  "program": "switch_enum_string_case.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 44,
-                                  "program": "switch_enum_string_case.ets"
-                                }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 25,
@@ -5368,15 +5383,49 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "ExpressionStatement",
-                              "expression": {
-                                "type": "CallExpression",
-                                "callee": {
-                                  "type": "Identifier",
-                                  "name": "assertTrue",
-                                  "decorators": [],
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "ExpressionStatement",
+                                "expression": {
+                                  "type": "CallExpression",
+                                  "callee": {
+                                    "type": "Identifier",
+                                    "name": "assertTrue",
+                                    "decorators": [],
+                                    "loc": {
+                                      "start": {
+                                        "line": 26,
+                                        "column": 19,
+                                        "program": "switch_enum_string_case.ets"
+                                      },
+                                      "end": {
+                                        "line": 26,
+                                        "column": 29,
+                                        "program": "switch_enum_string_case.ets"
+                                      }
+                                    }
+                                  },
+                                  "arguments": [
+                                    {
+                                      "type": "BooleanLiteral",
+                                      "value": false,
+                                      "loc": {
+                                        "start": {
+                                          "line": 26,
+                                          "column": 30,
+                                          "program": "switch_enum_string_case.ets"
+                                        },
+                                        "end": {
+                                          "line": 26,
+                                          "column": 35,
+                                          "program": "switch_enum_string_case.ets"
+                                        }
+                                      }
+                                    }
+                                  ],
+                                  "optional": false,
                                   "loc": {
                                     "start": {
                                       "line": 26,
@@ -5385,30 +5434,11 @@
                                     },
                                     "end": {
                                       "line": 26,
-                                      "column": 29,
+                                      "column": 36,
                                       "program": "switch_enum_string_case.ets"
                                     }
                                   }
                                 },
-                                "arguments": [
-                                  {
-                                    "type": "BooleanLiteral",
-                                    "value": false,
-                                    "loc": {
-                                      "start": {
-                                        "line": 26,
-                                        "column": 30,
-                                        "program": "switch_enum_string_case.ets"
-                                      },
-                                      "end": {
-                                        "line": 26,
-                                        "column": 35,
-                                        "program": "switch_enum_string_case.ets"
-                                      }
-                                    }
-                                  }
-                                ],
-                                "optional": false,
                                 "loc": {
                                   "start": {
                                     "line": 26,
@@ -5417,41 +5447,41 @@
                                   },
                                   "end": {
                                     "line": 26,
-                                    "column": 36,
+                                    "column": 37,
                                     "program": "switch_enum_string_case.ets"
                                   }
                                 }
                               },
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 19,
-                                  "program": "switch_enum_string_case.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 37,
-                                  "program": "switch_enum_string_case.ets"
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 26,
+                                    "column": 38,
+                                    "program": "switch_enum_string_case.ets"
+                                  },
+                                  "end": {
+                                    "line": 26,
+                                    "column": 44,
+                                    "program": "switch_enum_string_case.ets"
+                                  }
                                 }
                               }
-                            },
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 26,
-                                  "column": 38,
-                                  "program": "switch_enum_string_case.ets"
-                                },
-                                "end": {
-                                  "line": 26,
-                                  "column": 44,
-                                  "program": "switch_enum_string_case.ets"
-                                }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
                               }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 26,
@@ -5518,24 +5548,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 27,
-                                  "column": 20,
-                                  "program": "switch_enum_string_case.ets"
-                                },
-                                "end": {
-                                  "line": 27,
-                                  "column": 26,
-                                  "program": "switch_enum_string_case.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 20,
+                                    "program": "switch_enum_string_case.ets"
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 26,
+                                    "program": "switch_enum_string_case.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 27,

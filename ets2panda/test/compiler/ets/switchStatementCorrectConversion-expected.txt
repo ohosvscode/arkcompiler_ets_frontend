@@ -210,24 +210,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 21,
-                                  "column": 17,
-                                  "program": "switchStatementCorrectConversion.ets"
-                                },
-                                "end": {
-                                  "line": 21,
-                                  "column": 23,
-                                  "program": "switchStatementCorrectConversion.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 21,
+                                    "column": 17,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 21,
+                                    "column": 23,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 20,
@@ -259,24 +274,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 23,
-                                  "column": 17,
-                                  "program": "switchStatementCorrectConversion.ets"
-                                },
-                                "end": {
-                                  "line": 23,
-                                  "column": 23,
-                                  "program": "switchStatementCorrectConversion.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 23,
+                                    "column": 17,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 23,
+                                    "column": 23,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 22,
@@ -308,24 +338,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 17,
-                                  "program": "switchStatementCorrectConversion.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 23,
-                                  "program": "switchStatementCorrectConversion.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 25,
+                                    "column": 17,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 25,
+                                    "column": 23,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 24,
@@ -357,24 +402,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 27,
-                                  "column": 17,
-                                  "program": "switchStatementCorrectConversion.ets"
-                                },
-                                "end": {
-                                  "line": 27,
-                                  "column": 23,
-                                  "program": "switchStatementCorrectConversion.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 27,
+                                    "column": 17,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 27,
+                                    "column": 23,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 26,
@@ -406,24 +466,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 29,
-                                  "column": 17,
-                                  "program": "switchStatementCorrectConversion.ets"
-                                },
-                                "end": {
-                                  "line": 29,
-                                  "column": 23,
-                                  "program": "switchStatementCorrectConversion.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 29,
+                                    "column": 17,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 29,
+                                    "column": 23,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 28,
@@ -683,24 +758,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 36,
-                                  "column": 17,
-                                  "program": "switchStatementCorrectConversion.ets"
-                                },
-                                "end": {
-                                  "line": 36,
-                                  "column": 23,
-                                  "program": "switchStatementCorrectConversion.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 36,
+                                    "column": 17,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 36,
+                                    "column": 23,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 35,
@@ -733,24 +823,39 @@
                               }
                             }
                           },
-                          "consequent": [
-                            {
-                              "type": "BreakStatement",
-                              "label": null,
-                              "loc": {
-                                "start": {
-                                  "line": 38,
-                                  "column": 17,
-                                  "program": "switchStatementCorrectConversion.ets"
-                                },
-                                "end": {
-                                  "line": 38,
-                                  "column": 23,
-                                  "program": "switchStatementCorrectConversion.ets"
+                          "body": {
+                            "type": "BlockStatement",
+                            "statements": [
+                              {
+                                "type": "BreakStatement",
+                                "label": null,
+                                "loc": {
+                                  "start": {
+                                    "line": 38,
+                                    "column": 17,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  },
+                                  "end": {
+                                    "line": 38,
+                                    "column": 23,
+                                    "program": "switchStatementCorrectConversion.ets"
+                                  }
                                 }
                               }
+                            ],
+                            "loc": {
+                              "start": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              },
+                              "end": {
+                                "line": 1,
+                                "column": 1,
+                                "program": null
+                              }
                             }
-                          ],
+                          },
                           "loc": {
                             "start": {
                               "line": 37,
