@@ -729,7 +729,10 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
                                                        const lexer::SourcePosition &pos, TypeRelationFlag resolveFlags)
 {
     ArenaVector<Signature *> compatibleSignatures(ProgramAllocator()->Adapter());
-    std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
+    std::vector<bool> argTypeInferenceRequired;
+    if (!arguments.empty()) {
+        argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
+    }
     Signature *notVisibleSignature = nullptr;
 
     if (signatures.size() > 1) {
