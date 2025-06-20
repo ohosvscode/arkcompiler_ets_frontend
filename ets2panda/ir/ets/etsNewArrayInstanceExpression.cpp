@@ -25,12 +25,12 @@ namespace ark::es2panda::ir {
 void ETSNewArrayInstanceExpression::TransformChildren(const NodeTransformer &cb,
                                                       std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
+    if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode && transformedNode != nullptr) {
         typeReference_->SetTransformedNode(transformationName, transformedNode);
         typeReference_ = static_cast<TypeNode *>(transformedNode);
     }
 
-    if (auto *transformedNode = cb(dimension_); dimension_ != transformedNode) {
+    if (auto *transformedNode = cb(dimension_); dimension_ != transformedNode && transformedNode != nullptr) {
         dimension_->SetTransformedNode(transformationName, transformedNode);
         dimension_ = transformedNode->AsExpression();
     }

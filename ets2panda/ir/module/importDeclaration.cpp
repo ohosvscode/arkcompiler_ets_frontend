@@ -32,14 +32,15 @@ void ImportDeclaration::SetSource(StringLiteral *source)
 void ImportDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     auto const source = Source();
-    if (auto *transformedNode = cb(source); source != transformedNode) {
+    if (auto *transformedNode = cb(source); source != transformedNode && transformedNode != nullptr) {
         source->SetTransformedNode(transformationName, transformedNode);
         SetSource(transformedNode->AsStringLiteral());
     }
 
     auto const &specifiers = Specifiers();
     for (size_t index = 0; index < specifiers.size(); ++index) {
-        if (auto *transformedNode = cb(specifiers[index]); specifiers[index] != transformedNode) {
+        if (auto *transformedNode = cb(specifiers[index]);
+            specifiers[index] != transformedNode && transformedNode != nullptr) {
             specifiers[index]->SetTransformedNode(transformationName, transformedNode);
             SetValueSpecifiers(transformedNode, index);
         }

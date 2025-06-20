@@ -25,7 +25,7 @@ namespace ark::es2panda::ir {
 void TSUnionType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     for (auto *&it : VectorIterationGuard(types_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = static_cast<TypeNode *>(transformedNode);
         }

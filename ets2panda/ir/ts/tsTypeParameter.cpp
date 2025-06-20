@@ -44,14 +44,14 @@ void TSTypeParameter::SetName(Identifier *name)
 void TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     auto const name = Name();
-    if (auto *transformedNode = cb(name); name != transformedNode) {
+    if (auto *transformedNode = cb(name); name != transformedNode && transformedNode != nullptr) {
         name->SetTransformedNode(transformationName, transformedNode);
         SetName(transformedNode->AsIdentifier());
     }
 
     auto const constraint = Constraint();
     if (constraint != nullptr) {
-        if (auto *transformedNode = cb(constraint); constraint != transformedNode) {
+        if (auto *transformedNode = cb(constraint); constraint != transformedNode && transformedNode != nullptr) {
             constraint->SetTransformedNode(transformationName, transformedNode);
             SetConstraint(static_cast<TypeNode *>(transformedNode));
         }
@@ -59,7 +59,7 @@ void TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_v
 
     auto const defaultType = DefaultType();
     if (defaultType != nullptr) {
-        if (auto *transformedNode = cb(defaultType); defaultType != transformedNode) {
+        if (auto *transformedNode = cb(defaultType); defaultType != transformedNode && transformedNode != nullptr) {
             defaultType->SetTransformedNode(transformationName, transformedNode);
             SetDefaultType(static_cast<TypeNode *>(transformedNode));
         }
@@ -67,7 +67,8 @@ void TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_v
 
     auto const annotations = Annotations();
     for (size_t ix = 0; ix < annotations.size(); ix++) {
-        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+        if (auto *transformedNode = cb(annotations[ix]);
+            annotations[ix] != transformedNode && transformedNode != nullptr) {
             annotations[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
         }

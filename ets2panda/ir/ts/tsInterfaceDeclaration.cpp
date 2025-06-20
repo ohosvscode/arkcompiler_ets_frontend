@@ -127,7 +127,8 @@ void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s
 {
     auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
-        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+        if (auto *transformedNode = cb(decorators[ix]);
+            decorators[ix] != transformedNode && transformedNode != nullptr) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueDecorators(transformedNode->AsDecorator(), ix);
         }
@@ -136,14 +137,14 @@ void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s
     TransformAnnotations(cb, transformationName);
 
     auto const id = Id();
-    if (auto *transformedNode = cb(id); id != transformedNode) {
+    if (auto *transformedNode = cb(id); id != transformedNode && transformedNode != nullptr) {
         id->SetTransformedNode(transformationName, transformedNode);
         SetId(transformedNode->AsIdentifier());
     }
 
     auto const typeParams = TypeParams();
     if (typeParams != nullptr) {
-        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
+        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode && transformedNode != nullptr) {
             typeParams->SetTransformedNode(transformationName, transformedNode);
             SetTypeParams(transformedNode->AsTSTypeParameterDeclaration());
         }
@@ -151,14 +152,14 @@ void TSInterfaceDeclaration::TransformChildren(const NodeTransformer &cb, std::s
 
     auto const &extends = Extends();
     for (size_t ix = 0; ix < extends.size(); ix++) {
-        if (auto *transformedNode = cb(extends[ix]); extends[ix] != transformedNode) {
+        if (auto *transformedNode = cb(extends[ix]); extends[ix] != transformedNode && transformedNode != nullptr) {
             extends[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueExtends(transformedNode->AsTSInterfaceHeritage(), ix);
         }
     }
 
     auto const &body = Body();
-    if (auto *transformedNode = cb(body); body != transformedNode) {
+    if (auto *transformedNode = cb(body); body != transformedNode && transformedNode != nullptr) {
         body->SetTransformedNode(transformationName, transformedNode);
         SetBody(transformedNode->AsTSInterfaceBody());
     }

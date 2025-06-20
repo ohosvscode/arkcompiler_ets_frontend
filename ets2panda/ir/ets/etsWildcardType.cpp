@@ -27,7 +27,8 @@ namespace ark::es2panda::ir {
 void ETSWildcardType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     if (typeReference_ != nullptr) {
-        if (auto *transformedNode = cb(typeReference_); typeReference_ != transformedNode) {
+        if (auto *transformedNode = cb(typeReference_);
+            typeReference_ != transformedNode && transformedNode != nullptr) {
             typeReference_->SetTransformedNode(transformationName, transformedNode);
             typeReference_ = transformedNode->AsETSTypeReference();
         }

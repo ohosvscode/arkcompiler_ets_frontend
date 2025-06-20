@@ -21,13 +21,13 @@
 namespace ark::es2panda::ir {
 void AnnotationUsage::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(expr_); expr_ != transformedNode) {
+    if (auto *transformedNode = cb(expr_); expr_ != transformedNode && transformedNode != nullptr) {
         expr_->SetTransformedNode(transformationName, transformedNode);
         expr_ = transformedNode->AsExpression();
     }
 
     for (auto *&it : VectorIterationGuard(properties_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode;
         }

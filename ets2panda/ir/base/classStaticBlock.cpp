@@ -31,7 +31,7 @@ namespace ark::es2panda::ir {
 void ClassStaticBlock::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     auto const value = Value();
-    if (auto *transformedNode = cb(value); value != transformedNode) {
+    if (auto *transformedNode = cb(value); value != transformedNode && transformedNode != nullptr) {
         value->SetTransformedNode(transformationName, transformedNode);
         SetValue(transformedNode->AsExpression());
     }

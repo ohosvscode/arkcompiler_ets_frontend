@@ -24,12 +24,12 @@
 namespace ark::es2panda::ir {
 void LabelledStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(ident_); ident_ != transformedNode) {
+    if (auto *transformedNode = cb(ident_); ident_ != transformedNode && transformedNode != nullptr) {
         ident_->SetTransformedNode(transformationName, transformedNode);
         ident_ = transformedNode->AsIdentifier();
     }
 
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
+    if (auto *transformedNode = cb(body_); body_ != transformedNode && transformedNode != nullptr) {
         body_->SetTransformedNode(transformationName, transformedNode);
         body_ = transformedNode->AsStatement();
     }

@@ -23,18 +23,18 @@ namespace ark::es2panda::ir {
 void TaggedTemplateExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     if (typeParams_ != nullptr) {
-        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
+        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode && transformedNode != nullptr) {
             typeParams_->SetTransformedNode(transformationName, transformedNode);
             typeParams_ = transformedNode->AsTSTypeParameterInstantiation();
         }
     }
 
-    if (auto *transformedNode = cb(tag_); tag_ != transformedNode) {
+    if (auto *transformedNode = cb(tag_); tag_ != transformedNode && transformedNode != nullptr) {
         tag_->SetTransformedNode(transformationName, transformedNode);
         tag_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(quasi_); quasi_ != transformedNode) {
+    if (auto *transformedNode = cb(quasi_); quasi_ != transformedNode && transformedNode != nullptr) {
         quasi_->SetTransformedNode(transformationName, transformedNode);
         quasi_ = transformedNode->AsTemplateLiteral();
     }

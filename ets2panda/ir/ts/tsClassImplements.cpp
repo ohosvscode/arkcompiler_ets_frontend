@@ -26,7 +26,7 @@
 namespace ark::es2panda::ir {
 void TSClassImplements::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
+    if (auto *transformedNode = cb(expression_); expression_ != transformedNode && transformedNode != nullptr) {
         expression_->SetTransformedNode(transformationName, transformedNode);
         expression_ = transformedNode->AsExpression();
     }

@@ -43,17 +43,17 @@ checker::Type *ForOfStatement::CreateUnionIteratorTypes(checker::ETSChecker *che
 
 void ForOfStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(left_); left_ != transformedNode) {
+    if (auto *transformedNode = cb(left_); left_ != transformedNode && transformedNode != nullptr) {
         left_->SetTransformedNode(transformationName, transformedNode);
         left_ = transformedNode;
     }
 
-    if (auto *transformedNode = cb(right_); right_ != transformedNode) {
+    if (auto *transformedNode = cb(right_); right_ != transformedNode && transformedNode != nullptr) {
         right_->SetTransformedNode(transformationName, transformedNode);
         right_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
+    if (auto *transformedNode = cb(body_); body_ != transformedNode && transformedNode != nullptr) {
         body_->SetTransformedNode(transformationName, transformedNode);
         body_ = transformedNode->AsStatement();
     }

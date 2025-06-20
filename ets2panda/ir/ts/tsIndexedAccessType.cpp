@@ -25,12 +25,12 @@
 namespace ark::es2panda::ir {
 void TSIndexedAccessType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(objectType_); objectType_ != transformedNode) {
+    if (auto *transformedNode = cb(objectType_); objectType_ != transformedNode && transformedNode != nullptr) {
         objectType_->SetTransformedNode(transformationName, transformedNode);
         objectType_ = static_cast<TypeNode *>(transformedNode);
     }
 
-    if (auto *transformedNode = cb(indexType_); indexType_ != transformedNode) {
+    if (auto *transformedNode = cb(indexType_); indexType_ != transformedNode && transformedNode != nullptr) {
         indexType_->SetTransformedNode(transformationName, transformedNode);
         indexType_ = static_cast<TypeNode *>(transformedNode);
     }

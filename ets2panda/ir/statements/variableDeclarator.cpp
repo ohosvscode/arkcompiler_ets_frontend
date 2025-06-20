@@ -23,13 +23,13 @@
 namespace ark::es2panda::ir {
 void VariableDeclarator::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(id_); id_ != transformedNode) {
+    if (auto *transformedNode = cb(id_); id_ != transformedNode && transformedNode != nullptr) {
         id_->SetTransformedNode(transformationName, transformedNode);
         id_ = transformedNode->AsExpression();
     }
 
     if (init_ != nullptr) {
-        if (auto *transformedNode = cb(init_); init_ != transformedNode) {
+        if (auto *transformedNode = cb(init_); init_ != transformedNode && transformedNode != nullptr) {
             init_->SetTransformedNode(transformationName, transformedNode);
             init_ = transformedNode->AsExpression();
         }

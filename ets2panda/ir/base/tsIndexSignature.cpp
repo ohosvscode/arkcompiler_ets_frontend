@@ -28,12 +28,12 @@ TSIndexSignature::TSIndexSignatureKind TSIndexSignature::Kind() const noexcept
 
 void TSIndexSignature::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(param_); param_ != transformedNode) {
+    if (auto *transformedNode = cb(param_); param_ != transformedNode && transformedNode != nullptr) {
         param_->SetTransformedNode(transformationName, transformedNode);
         param_ = transformedNode->AsExpression();
     }
 
-    if (auto *transformedNode = cb(typeAnnotation_); typeAnnotation_ != transformedNode) {
+    if (auto *transformedNode = cb(typeAnnotation_); typeAnnotation_ != transformedNode && transformedNode != nullptr) {
         typeAnnotation_->SetTransformedNode(transformationName, transformedNode);
         typeAnnotation_ = static_cast<TypeNode *>(transformedNode);
     }

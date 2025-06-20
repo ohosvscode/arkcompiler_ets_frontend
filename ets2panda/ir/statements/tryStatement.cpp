@@ -28,20 +28,20 @@
 namespace ark::es2panda::ir {
 void TryStatement::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(block_); block_ != transformedNode) {
+    if (auto *transformedNode = cb(block_); block_ != transformedNode && transformedNode != nullptr) {
         block_->SetTransformedNode(transformationName, transformedNode);
         block_ = transformedNode->AsBlockStatement();
     }
 
     for (auto *&it : VectorIterationGuard(catchClauses_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsCatchClause();
         }
     }
 
     if (finalizer_ != nullptr) {
-        if (auto *transformedNode = cb(finalizer_); finalizer_ != transformedNode) {
+        if (auto *transformedNode = cb(finalizer_); finalizer_ != transformedNode && transformedNode != nullptr) {
             finalizer_->SetTransformedNode(transformationName, transformedNode);
             finalizer_ = transformedNode->AsBlockStatement();
         }

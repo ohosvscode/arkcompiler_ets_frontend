@@ -23,13 +23,13 @@ namespace ark::es2panda::ir {
 void CatchClause::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
     if (param_ != nullptr) {
-        if (auto *transformedNode = cb(param_); param_ != transformedNode) {
+        if (auto *transformedNode = cb(param_); param_ != transformedNode && transformedNode != nullptr) {
             param_->SetTransformedNode(transformationName, transformedNode);
             param_ = transformedNode->AsExpression();
         }
     }
 
-    if (auto *transformedNode = cb(body_); body_ != transformedNode) {
+    if (auto *transformedNode = cb(body_); body_ != transformedNode && transformedNode != nullptr) {
         body_->SetTransformedNode(transformationName, transformedNode);
         body_ = transformedNode->AsBlockStatement();
     }

@@ -955,6 +955,9 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     auto *checker = ctx->GetChecker()->AsETSChecker();
 
     lambda->Check(checker);
+    if (lambda->TsType() == nullptr || lambda->TsType()->IsTypeError()) {
+        return nullptr;
+    }
     ES2PANDA_ASSERT(lambda->TsType()->IsETSFunctionType());
 
     LambdaInfo info;
@@ -1149,6 +1152,9 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
 
     auto *oldCallee = call->Callee();
     auto *oldType = checker->GetApparentType(oldCallee->TsType());
+    if (oldType == nullptr || oldType->IsTypeError()) {
+        return nullptr;
+    }
     size_t arity = call->Arguments().size();
     auto *ifaceType = oldType->IsETSObjectType()
                           ? oldType->AsETSObjectType()

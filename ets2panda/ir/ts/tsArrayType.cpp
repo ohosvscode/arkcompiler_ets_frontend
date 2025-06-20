@@ -23,7 +23,7 @@
 namespace ark::es2panda::ir {
 void TSArrayType::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(elementType_); elementType_ != transformedNode) {
+    if (auto *transformedNode = cb(elementType_); elementType_ != transformedNode && transformedNode != nullptr) {
         elementType_->SetTransformedNode(transformationName, transformedNode);
         elementType_ = static_cast<TypeNode *>(transformedNode);
     }

@@ -106,20 +106,20 @@ void MethodDefinition::Iterate(const NodeTraverser &cb) const
 void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     auto *key = Key();
-    if (auto *transformedNode = cb(key); key != transformedNode) {
+    if (auto *transformedNode = cb(key); key != transformedNode && transformedNode != nullptr) {
         key->SetTransformedNode(transformationName, transformedNode);
         SetKey(transformedNode->AsExpression());
     }
 
     auto *value = Value();
-    if (auto *transformedNode = cb(value); value != transformedNode) {
+    if (auto *transformedNode = cb(value); value != transformedNode && transformedNode != nullptr) {
         value->SetTransformedNode(transformationName, transformedNode);
         SetValue(transformedNode->AsExpression());
     }
 
     auto const &overloads = Overloads();
     for (size_t ix = 0; ix < overloads.size(); ix++) {
-        if (auto *transformedNode = cb(overloads[ix]); overloads[ix] != transformedNode) {
+        if (auto *transformedNode = cb(overloads[ix]); overloads[ix] != transformedNode && transformedNode != nullptr) {
             overloads[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueOverloads(transformedNode->AsMethodDefinition(), ix);
         }
@@ -127,7 +127,8 @@ void MethodDefinition::TransformChildren(const NodeTransformer &cb, std::string_
 
     auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
-        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+        if (auto *transformedNode = cb(decorators[ix]);
+            decorators[ix] != transformedNode && transformedNode != nullptr) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueDecorators(transformedNode->AsDecorator(), ix);
         }

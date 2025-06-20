@@ -42,7 +42,8 @@ void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb, std::s
 {
     auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
-        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+        if (auto *transformedNode = cb(decorators[ix]);
+            decorators[ix] != transformedNode && transformedNode != nullptr) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueDecorators(transformedNode->AsDecorator(), ix);
         }
@@ -50,28 +51,30 @@ void TSTypeAliasDeclaration::TransformChildren(const NodeTransformer &cb, std::s
 
     auto const &annotations = Annotations();
     for (size_t ix = 0; ix < annotations.size(); ix++) {
-        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
+        if (auto *transformedNode = cb(annotations[ix]);
+            annotations[ix] != transformedNode && transformedNode != nullptr) {
             annotations[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
         }
     }
 
     auto const id = Id();
-    if (auto *transformedNode = cb(id); id != transformedNode) {
+    if (auto *transformedNode = cb(id); id != transformedNode && transformedNode != nullptr) {
         id->SetTransformedNode(transformationName, transformedNode);
         SetId(transformedNode->AsIdentifier());
     }
 
     auto const typeParams = TypeParams();
     if (typeParams != nullptr) {
-        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
+        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode && transformedNode != nullptr) {
             typeParams->SetTransformedNode(transformationName, transformedNode);
             SetTypeParameters(transformedNode->AsTSTypeParameterDeclaration());
         }
     }
 
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
+        if (auto *transformedNode = cb(typeAnnotation);
+            typeAnnotation != transformedNode && transformedNode != nullptr) {
             typeAnnotation->SetTransformedNode(transformationName, transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }

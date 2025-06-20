@@ -23,7 +23,7 @@
 namespace ark::es2panda::ir {
 void ArrowFunctionExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(func_); func_ != transformedNode) {
+    if (auto *transformedNode = cb(func_); func_ != transformedNode && transformedNode != nullptr) {
         func_->SetTransformedNode(transformationName, transformedNode);
         func_ = transformedNode->AsScriptFunction();
     }

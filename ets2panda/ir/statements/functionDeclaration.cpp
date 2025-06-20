@@ -33,7 +33,8 @@ void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::stri
 {
     auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
-        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+        if (auto *transformedNode = cb(decorators[ix]);
+            decorators[ix] != transformedNode && transformedNode != nullptr) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueDecorators(transformedNode->AsDecorator(), ix);
         }
@@ -42,7 +43,7 @@ void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::stri
     TransformAnnotations(cb, transformationName);
 
     auto const func = Function();
-    if (auto *transformedNode = cb(func); func != transformedNode) {
+    if (auto *transformedNode = cb(func); func != transformedNode && transformedNode != nullptr) {
         func->SetTransformedNode(transformationName, transformedNode);
         SetFunction(transformedNode->AsScriptFunction());
     }

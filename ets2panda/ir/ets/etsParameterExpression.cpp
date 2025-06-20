@@ -162,13 +162,13 @@ void ETSParameterExpression::TransformChildren(const NodeTransformer &cb, std::s
     auto const ident = Ident();
     auto newNode = GetOrCreateHistoryNodeAs<ETSParameterExpression>();
     if (IsRestParameter()) {
-        if (auto *transformedNode = cb(spread); spread != transformedNode) {
+        if (auto *transformedNode = cb(spread); spread != transformedNode && transformedNode != nullptr) {
             spread->SetTransformedNode(transformationName, transformedNode);
             SetSpread(transformedNode->AsRestElement());
         }
         newNode->ident_ = Spread()->Argument()->AsIdentifier();
     } else {
-        if (auto *transformedNode = cb(ident); ident != transformedNode) {
+        if (auto *transformedNode = cb(ident); ident != transformedNode && transformedNode != nullptr) {
             ident->SetTransformedNode(transformationName, transformedNode);
             SetIdent(transformedNode->AsIdentifier());
         }
@@ -176,7 +176,7 @@ void ETSParameterExpression::TransformChildren(const NodeTransformer &cb, std::s
 
     auto const initializer = Initializer();
     if (initializer != nullptr) {
-        if (auto *transformedNode = cb(initializer); initializer != transformedNode) {
+        if (auto *transformedNode = cb(initializer); initializer != transformedNode && transformedNode != nullptr) {
             initializer->SetTransformedNode(transformationName, transformedNode);
             SetInitializer(transformedNode->AsExpression());
         }

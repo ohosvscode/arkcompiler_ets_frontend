@@ -24,7 +24,7 @@ namespace ark::es2panda::ir {
 void YieldExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     if (argument_ != nullptr) {
-        if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
+        if (auto *transformedNode = cb(argument_); argument_ != transformedNode && transformedNode != nullptr) {
             argument_->SetTransformedNode(transformationName, transformedNode);
             argument_ = transformedNode->AsExpression();
         }

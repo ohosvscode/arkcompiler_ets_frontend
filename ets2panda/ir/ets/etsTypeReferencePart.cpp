@@ -42,7 +42,7 @@ void ETSTypeReferencePart::TransformChildren(const NodeTransformer &cb, std::str
 {
     auto const name = Name();
     if (name != nullptr) {
-        if (auto *transformedNode = cb(name); name != transformedNode) {
+        if (auto *transformedNode = cb(name); name != transformedNode && transformedNode != nullptr) {
             name->SetTransformedNode(transformationName, transformedNode);
             SetName(transformedNode->AsExpression());
         }
@@ -50,7 +50,7 @@ void ETSTypeReferencePart::TransformChildren(const NodeTransformer &cb, std::str
 
     auto const typeParams = TypeParams();
     if (typeParams != nullptr) {
-        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode) {
+        if (auto *transformedNode = cb(typeParams); typeParams != transformedNode && transformedNode != nullptr) {
             typeParams->SetTransformedNode(transformationName, transformedNode);
             SetTypeParams(transformedNode->AsTSTypeParameterInstantiation());
         }
@@ -58,7 +58,7 @@ void ETSTypeReferencePart::TransformChildren(const NodeTransformer &cb, std::str
 
     auto const prev = Previous();
     if (prev != nullptr) {
-        if (auto *transformedNode = cb(prev); prev != transformedNode) {
+        if (auto *transformedNode = cb(prev); prev != transformedNode && transformedNode != nullptr) {
             prev->SetTransformedNode(transformationName, transformedNode);
             SetPrevious(transformedNode->AsETSTypeReferencePart());
         }

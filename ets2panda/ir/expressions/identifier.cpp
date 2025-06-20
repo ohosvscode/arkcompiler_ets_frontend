@@ -95,7 +95,8 @@ Identifier *Identifier::CloneReference(ArenaAllocator *const allocator, AstNode 
 void Identifier::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
+        if (auto *transformedNode = cb(typeAnnotation);
+            typeAnnotation != transformedNode && transformedNode != nullptr) {
             typeAnnotation->SetTransformedNode(transformationName, transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }
@@ -103,7 +104,8 @@ void Identifier::TransformChildren(const NodeTransformer &cb, std::string_view c
 
     auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
-        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+        if (auto *transformedNode = cb(decorators[ix]);
+            decorators[ix] != transformedNode && transformedNode != nullptr) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueDecorators(transformedNode->AsDecorator(), ix);
         }

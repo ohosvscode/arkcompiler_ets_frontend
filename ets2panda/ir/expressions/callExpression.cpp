@@ -22,27 +22,28 @@
 namespace ark::es2panda::ir {
 void CallExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(callee_); callee_ != transformedNode) {
+    if (auto *transformedNode = cb(callee_); callee_ != transformedNode && transformedNode != nullptr) {
         callee_->SetTransformedNode(transformationName, transformedNode);
         callee_ = transformedNode->AsExpression();
     }
 
     if (typeParams_ != nullptr) {
-        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode) {
+        if (auto *transformedNode = cb(typeParams_); typeParams_ != transformedNode && transformedNode != nullptr) {
             typeParams_->SetTransformedNode(transformationName, transformedNode);
             typeParams_ = transformedNode->AsTSTypeParameterInstantiation();
         }
     }
 
     for (auto *&it : VectorIterationGuard(arguments_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsExpression();
         }
     }
 
     if (trailingLambdaInfo_.block != nullptr) {
-        if (auto *transformedNode = cb(trailingLambdaInfo_.block); trailingLambdaInfo_.block != transformedNode) {
+        if (auto *transformedNode = cb(trailingLambdaInfo_.block);
+            trailingLambdaInfo_.block != transformedNode && transformedNode != nullptr) {
             trailingLambdaInfo_.block->SetTransformedNode(transformationName, transformedNode);
             trailingLambdaInfo_.block = transformedNode->AsBlockStatement();
         }

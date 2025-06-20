@@ -37,13 +37,14 @@ void TSAsExpression::SetExpr(Expression *expr) noexcept
 
 void TSAsExpression::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)
 {
-    if (auto *transformedNode = cb(expression_); expression_ != transformedNode) {
+    if (auto *transformedNode = cb(expression_); expression_ != transformedNode && transformedNode != nullptr) {
         expression_->SetTransformedNode(transformationName, transformedNode);
         expression_ = transformedNode->AsExpression();
     }
 
     if (auto *typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
+        if (auto *transformedNode = cb(typeAnnotation);
+            typeAnnotation != transformedNode && transformedNode != nullptr) {
             typeAnnotation->SetTransformedNode(transformationName, transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }

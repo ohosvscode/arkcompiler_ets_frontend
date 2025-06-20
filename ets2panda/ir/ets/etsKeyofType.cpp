@@ -20,7 +20,7 @@
 namespace ark::es2panda::ir {
 void ETSKeyofType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(type_); type_ != transformedNode) {
+    if (auto *transformedNode = cb(type_); type_ != transformedNode && transformedNode != nullptr) {
         type_->SetTransformedNode(transformationName, transformedNode);
         type_ = static_cast<TypeNode *>(transformedNode);
     }

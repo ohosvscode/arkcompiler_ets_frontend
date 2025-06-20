@@ -22,7 +22,7 @@
 namespace ark::es2panda::ir {
 void ClassExpression::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(def_); def_ != transformedNode) {
+    if (auto *transformedNode = cb(def_); def_ != transformedNode && transformedNode != nullptr) {
         def_->SetTransformedNode(transformationName, transformedNode);
         def_ = transformedNode->AsClassDefinition();
     }

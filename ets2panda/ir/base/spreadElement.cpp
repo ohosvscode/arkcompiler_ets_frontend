@@ -98,19 +98,20 @@ bool SpreadElement::ConvertibleToRest(bool isDeclaration, bool allowPattern)
 void SpreadElement::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
     for (auto *&it : VectorIterationGuard(decorators_)) {
-        if (auto *transformedNode = cb(it); it != transformedNode) {
+        if (auto *transformedNode = cb(it); it != transformedNode && transformedNode != nullptr) {
             it->SetTransformedNode(transformationName, transformedNode);
             it = transformedNode->AsDecorator();
         }
     }
 
-    if (auto *transformedNode = cb(argument_); argument_ != transformedNode) {
+    if (auto *transformedNode = cb(argument_); argument_ != transformedNode && transformedNode != nullptr) {
         argument_->SetTransformedNode(transformationName, transformedNode);
         argument_ = transformedNode->AsExpression();
     }
 
     if (auto *const typeAnnotation = TypeAnnotation(); typeAnnotation != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation); typeAnnotation != transformedNode) {
+        if (auto *transformedNode = cb(typeAnnotation);
+            typeAnnotation != transformedNode && transformedNode != nullptr) {
             typeAnnotation->SetTransformedNode(transformationName, transformedNode);
             SetTsTypeAnnotation(static_cast<TypeNode *>(transformedNode));
         }

@@ -75,14 +75,15 @@ void ClassDeclaration::TransformChildren(const NodeTransformer &cb, std::string_
 {
     auto const &decorators = Decorators();
     for (size_t ix = 0; ix < decorators.size(); ix++) {
-        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
+        if (auto *transformedNode = cb(decorators[ix]);
+            decorators[ix] != transformedNode && transformedNode != nullptr) {
             decorators[ix]->SetTransformedNode(transformationName, transformedNode);
             SetValueDecorators(transformedNode->AsDecorator(), ix);
         }
     }
 
     auto const def = Definition();
-    if (auto *transformedNode = cb(def); def != transformedNode) {
+    if (auto *transformedNode = cb(def); def != transformedNode && transformedNode != nullptr) {
         def->SetTransformedNode(transformationName, transformedNode);
         SetDefinition(transformedNode->AsClassDefinition());
     }

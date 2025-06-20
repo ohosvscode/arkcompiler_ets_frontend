@@ -26,13 +26,14 @@
 namespace ark::es2panda::ir {
 void TSMappedType::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)
 {
-    if (auto *transformedNode = cb(typeParameter_); typeParameter_ != transformedNode) {
+    if (auto *transformedNode = cb(typeParameter_); typeParameter_ != transformedNode && transformedNode != nullptr) {
         typeParameter_->SetTransformedNode(transformationName, transformedNode);
         typeParameter_ = transformedNode->AsTSTypeParameter();
     }
 
     if (typeAnnotation_ != nullptr) {
-        if (auto *transformedNode = cb(typeAnnotation_); typeAnnotation_ != transformedNode) {
+        if (auto *transformedNode = cb(typeAnnotation_);
+            typeAnnotation_ != transformedNode && transformedNode != nullptr) {
             typeAnnotation_->SetTransformedNode(transformationName, transformedNode);
             typeAnnotation_ = static_cast<TypeNode *>(transformedNode);
         }
