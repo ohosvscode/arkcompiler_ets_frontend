@@ -464,7 +464,9 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             if (CheckLambdaAssignable(targetParm->AsETSParameterExpression(), lambda)) {
                 continue;
             }
-            return false;
+            if (!ValidateSignatureInvocationContext(substitutedSig, argument, index, flags)) {
+                return false;
+            }
         }
 
         ClearPreferredTypeForArray(this, argument, paramType, flags, false);
