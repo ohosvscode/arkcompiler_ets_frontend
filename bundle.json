@@ -22,7 +22,8 @@
                 "runtime_core",
                 "zlib",
                 "bounds_checking_function",
-                "protobuf"
+                "protobuf",
+                "icu"
             ],
             "third_party": [
                 "json",

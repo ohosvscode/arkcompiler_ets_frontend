@@ -24,9 +24,6 @@ config("libes2panda_public_config") {
     "$target_gen_dir",
     "$target_gen_dir/include",
     "$target_gen_dir/generated",
-    "//third_party/icu/icu4c/source/common",
-    "//third_party/icu/icu4c/source/i18n",
-    "//third_party/icu/icu4c/source",
     "$ark_es2panda_root",
   ]
 }
@@ -1146,6 +1143,7 @@ ohos_source_set("libes2panda_frontend_static") {
     "$ark_third_party_root/icu/icu4c:static_icuuc",
   ]
   external_deps = [
+    "icu:static_icuuc",
     "runtime_core:libarktsassembler_package",
     "runtime_core:libarktsbase_package",
     "runtime_core:libarktscompiler_package",
@@ -1199,6 +1197,7 @@ ohos_source_set("libes2panda_public_frontend_static") {
   }
 
   external_deps = [
+    "icu:static_icuuc",
     "runtime_core:libarktsbytecodeopt_package",
     sdk_libc_secshared_dep,
   ]

@@ -394,12 +394,7 @@ ohos_static_library("es2panda_lib") {
     "../merge_abc:panda_assembly_proto_public_config",
   ]
 
-  include_dirs = [
-    "${target_out_dir}",
-    "//third_party/icu/icu4c/source/common",
-    "//third_party/icu/icu4c/source/i18n",
-    "//third_party/icu/icu4c/source",
-  ]
+  include_dirs = [ "${target_out_dir}" ]
 
   deps = [
     ":gen_isa_headers",
@@ -411,6 +406,7 @@ ohos_static_library("es2panda_lib") {
   external_deps = []
   if (!is_arkui_x) {
     external_deps += [
+      "icu:static_icuuc",
       "json:nlohmann_json_static",
       "runtime_core:abc2program_frontend_static",
       "runtime_core:libarkassembler_frontend_static",
@@ -421,6 +417,7 @@ ohos_static_library("es2panda_lib") {
 
     if (enable_bytecode_optimizer) {
       external_deps += [
+        "icu:static_icuuc",
         "runtime_core:libarkbytecodeopt_frontend_static",
         "runtime_core:libarkcompiler_frontend_static",
       ]
@@ -443,6 +440,7 @@ ohos_static_library("es2panda_lib") {
   }
   if (ark_standalone_build) {
     external_deps += [
+      "icu:static_icuuc",
       "protobuf:protobuf_lite_static",
       "protobuf:protobuf_static",
     ]
