@@ -27,6 +27,8 @@ import type { LintRunResult } from './LintRunResult';
 import { Logger } from './Logger';
 import type { ProblemInfo } from './ProblemInfo';
 import { ProjectStatistics } from './statistics/ProjectStatistics';
+import { generateMigrationStatisicsReport } from './statistics/scan/ProblemStatisticsCommonFunction';
+import type { TimeRecorder } from './statistics/scan/TimeRecorder';
 import type { createProgramCallback } from './ts-compiler/Compiler';
 import { compileLintOptions } from './ts-compiler/Compiler';
 import { getTscDiagnostics } from './ts-diagnostics/GetTscDiagnostics';
@@ -77,6 +79,7 @@ function prepareInputFilesList(cmdOptions: CommandLineOptions): string[] {
 
 export function lint(
   config: LinterConfig,
+  timeRecorder: TimeRecorder,
   etsLoaderPath?: string,
   hcResults?: Map<string, ProblemInfo[]>
 ): LintRunResult {
@@ -84,7 +87,10 @@ export function lint(
     config.cmdOptions.linterOptions.etsLoaderPath = etsLoaderPath;
   }
   const lintResult = lintImpl(config);
-  return config.cmdOptions.linterOptions.migratorMode ? migrate(config, lintResult, hcResults) : lintResult;
+  timeRecorder.endScan();
+  return config.cmdOptions.linterOptions.migratorMode ?
+    migrate(config, lintResult, timeRecorder, hcResults) :
+    lintResult;
 }
 
 function lintImpl(config: LinterConfig): LintRunResult {
@@ -156,8 +162,10 @@ function lintFiles(
 function migrate(
   initialConfig: LinterConfig,
   initialLintResult: LintRunResult,
+  timeRecorder: TimeRecorder,
   hcResults?: Map<string, ProblemInfo[]>
 ): LintRunResult {
+  timeRecorder.startMigration();
   let linterConfig = initialConfig;
   const { cmdOptions } = initialConfig;
   const updatedSourceTexts: Map<string, string> = new Map();
@@ -191,6 +199,9 @@ function migrate(
     const writeFileName = filePathMap?.get(fileName) ?? fileName;
     fs.writeFileSync(writeFileName, newText);
   });
+
+  timeRecorder.endMigration();
+  generateMigrationStatisicsReport(lintResult, timeRecorder, cmdOptions.outputFilePath);
 
   if (cmdOptions.linterOptions.autofixRuleConfigTags) {
     addNoFixedProblems(lintResult.problemsInfos, noNeedToBeFixedProblemsInfos);
