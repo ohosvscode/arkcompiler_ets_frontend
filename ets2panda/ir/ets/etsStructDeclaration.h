@@ -36,8 +36,8 @@ public:
     explicit ETSStructDeclaration(ClassDefinition *const def, ArenaAllocator *const allocator, AstNodeHistory *history)
         : ClassDeclaration(AstNodeType::STRUCT_DECLARATION, def, allocator)
     {
-        if (history != nullptr) {
-            history_ = history;
+        if (HistoryInitialized()) {
+            historyOrOriginal_.history = history;
         } else {
             InitHistory();
         }

@@ -682,7 +682,7 @@ public:
 
     AstNode *GetHistoryNode() const
     {
-        if (UNLIKELY(history_ != nullptr)) {
+        if (UNLIKELY(historyOrOriginal_.history != nullptr) && g_enableContextHistory) {
             return GetFromExistingHistory();
         }
         return const_cast<AstNode *>(this);
@@ -705,7 +705,10 @@ protected:
     }
 
     void InitHistory();
-    bool HistoryInitialized() const;
+    inline bool HistoryInitialized() const noexcept
+    {
+        return (historyOrOriginal_.history != nullptr) && g_enableContextHistory;
+    }
 
     AstNode *GetFromExistingHistory() const;
 
@@ -724,7 +727,10 @@ protected:
     friend class SizeOfNodeTest;
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     AstNode *parent_ {};
-    AstNodeHistory *history_ {nullptr};
+    union {
+        AstNodeHistory *history;
+        AstNode *originalNode;
+    } historyOrOriginal_ {nullptr};
     lexer::CompressedSourceRange range_ {};
     ModifierFlags flags_ {};
     mutable AstNodeFlags astNodeFlags_ {};
@@ -736,7 +742,6 @@ private:
     AstNode &operator=(const AstNode &) = default;
 
     varbinder::Variable *variable_ {};
-    AstNode *originalNode_ = nullptr;
 };
 
 template <typename T>

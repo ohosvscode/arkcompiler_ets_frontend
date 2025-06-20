@@ -61,8 +61,8 @@ public:
           func_(func),
           isAnonymous_(isAnonymous)
     {
-        if (history != nullptr) {
-            history_ = history;
+        if (HistoryInitialized()) {
+            historyOrOriginal_.history = history;
         } else {
             InitHistory();
         }

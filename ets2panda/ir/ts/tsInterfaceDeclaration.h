@@ -76,8 +76,8 @@ public:
         if (isStatic_) {
             AddModifier(ir::ModifierFlags::STATIC);
         }
-        if (history != nullptr) {
-            history_ = history;
+        if (HistoryInitialized()) {
+            historyOrOriginal_.history = history;
         } else {
             InitHistory();
         }

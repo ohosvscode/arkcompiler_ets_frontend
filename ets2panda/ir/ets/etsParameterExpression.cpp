@@ -65,8 +65,8 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
         ES2PANDA_UNREACHABLE();
     }
 
-    if (history != nullptr) {
-        history_ = history;
+    if (HistoryInitialized()) {
+        historyOrOriginal_.history = history;
     } else {
         InitHistory();
     }
@@ -84,8 +84,8 @@ ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identO
 {
     SetInitializer(initializer);
 
-    if (history != nullptr) {
-        history_ = history;
+    if (HistoryInitialized()) {
+        historyOrOriginal_.history = history;
     } else {
         InitHistory();
     }

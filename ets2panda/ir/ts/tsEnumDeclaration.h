@@ -69,8 +69,8 @@ public:
         if (flags.isDeclare) {
             AddModifier(ModifierFlags::DECLARE);
         }
-        if (history != nullptr) {
-            history_ = history;
+        if (HistoryInitialized()) {
+            historyOrOriginal_.history = history;
         } else {
             InitHistory();
         }

@@ -150,8 +150,8 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
     if (auto *typeParams = irSignature_.TypeParams(); typeParams != nullptr) {
         typeParams->SetParent(this);
     }
-    if (history != nullptr) {
-        history_ = history;
+    if (HistoryInitialized()) {
+        historyOrOriginal_.history = history;
     } else {
         InitHistory();
     }
