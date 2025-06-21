@@ -17,7 +17,7 @@ let path = require('path');
 
 module.exports = {
 	mode: 'development',
-    	target: 'node',
+	target: 'node',
 	entry: './build/cli/main.js',
 	externalsType: 'commonjs',
 	externals: {
