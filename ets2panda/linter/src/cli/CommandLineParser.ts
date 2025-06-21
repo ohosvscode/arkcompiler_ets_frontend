@@ -19,8 +19,11 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as ts from 'typescript';
 import type { CommandLineOptions } from '../lib/CommandLineOptions';
+import { cookBookTag } from '../lib/CookBookMsg';
 import { Logger } from '../lib/Logger';
 import { ARKTS_IGNORE_DIRS_OH_MODULES } from '../lib/utils/consts/ArktsIgnorePaths';
+import { getConfiguredRuleTags, getRulesFromConfig } from '../lib/utils/functions/ConfiguredRulesProcess';
+import { extractRuleTags } from '../lib/utils/functions/CookBookUtils';
 import { logTscDiagnostic } from '../lib/utils/functions/LogTscDiagnostic';
 
 const TS_EXT = '.ts';
