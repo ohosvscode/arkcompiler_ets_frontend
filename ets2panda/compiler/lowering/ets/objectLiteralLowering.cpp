@@ -118,6 +118,7 @@ static void PopulateCtorArgumentsFromMap(public_lib::Context *ctx, ir::ObjectExp
                                          ArenaVector<ir::Expression *> &ctorArguments,
                                          std::map<util::StringView, ir::Expression *> &ctorArgumentsMap)
 {
+    auto checker = ctx->checker->AsETSChecker();
     if (ctorArgumentsMap.empty()) {
         return;
     }
@@ -126,11 +127,13 @@ static void PopulateCtorArgumentsFromMap(public_lib::Context *ctx, ir::ObjectExp
 
     for (auto param : classType->ConstructSignatures().front()->Params()) {
         auto ctorArgument = ctorArgumentsMap[param->Declaration()->Name()];
-        if (ctorArgument == nullptr && objExpr->PreferredType()->AsETSObjectType()->IsPartial()) {
-            ctorArguments.push_back(allocator->New<ir::UndefinedLiteral>());
+        if (ctorArgument != nullptr) {
+            ctorArguments.push_back(ctorArgument);
             continue;
         }
-        ctorArguments.push_back(ctorArgument);
+        if (checker->Relation()->IsSupertypeOf(param->TsType(), checker->GlobalETSUndefinedType())) {
+            ctorArguments.push_back(allocator->New<ir::UndefinedLiteral>());
+        }
     }
 }
 
