@@ -33,11 +33,12 @@ checker::Type *ForOfStatement::CreateUnionIteratorTypes(checker::ETSChecker *che
         } else if (it->IsETSArrayType()) {
             types.emplace_back(it->AsETSArrayType()->ElementType()->Clone(checker));
             types.back()->RemoveTypeFlag(checker::TypeFlag::CONSTANT);
+        } else if (it->IsETSTupleType()) {
+            types.push_back(checker->GetGlobalTypesHolder()->GlobalETSUnionUndefinedNullObject());
         } else {
             return nullptr;
         }
     }
-
     return checker->CreateETSUnionType(std::move(types));
 }
 

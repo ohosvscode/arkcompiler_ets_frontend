@@ -1498,3 +1498,7 @@ semantic:
 - name: INTERFACE_EXTENDS_CLASS
   id: 373
   message: "Interfaces cannot extend classes, only other interfaces."
+
+- name: ERROR_ARKTS_INCOMPATIBLE_UNION_IN_FOROF
+  id: 374
+  message: "Union {} contains incompatible types for iteration."

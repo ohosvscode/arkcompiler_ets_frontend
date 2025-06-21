@@ -38,6 +38,7 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "checker/ETSchecker.h"
 #include "util/options.h"
+#include "checker/types/ets/etsTupleType.h"
 
 namespace ark::es2panda::compiler {
 
@@ -102,7 +103,7 @@ checker::Type *FindInstantiatedTypeParamFromIterator(checker::ETSObjectType *ito
     return nullptr;
 }
 
-static ir::OpaqueTypeNode *FindIterValueType(checker::ETSObjectType *type, ArenaAllocator *allocator)
+static checker::Type *FindIterValueType(const checker::ETSObjectType *type)
 {
     auto *itor = type->GetProperty(compiler::Signatures::ITERATOR_METHOD,
                                    checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
@@ -117,8 +118,44 @@ static ir::OpaqueTypeNode *FindIterValueType(checker::ETSObjectType *type, Arena
         }
     }
     ES2PANDA_ASSERT(itorReturnType);
-    auto *valueType = FindInstantiatedTypeParamFromIterator(itorReturnType);
-    return allocator->New<ir::OpaqueTypeNode>(valueType, allocator);
+    return FindInstantiatedTypeParamFromIterator(itorReturnType);
+}
+
+static checker::Type *GetIterationType(public_lib::Context *ctx, const checker::Type *exprType, ir::AstNode *node)
+{
+    // find $_iterator->ReturnType->Iterator<number>->number
+    // we cannot simply use next().value! , because value itself maybe undefined or null
+    if (exprType->IsETSTupleType()) {
+        return FindIterValueType(exprType->AsETSTupleType()->GetWrapperType());
+    }
+
+    if (exprType->IsETSObjectType()) {
+        return FindIterValueType(exprType->AsETSObjectType());
+    }
+
+    if (!exprType->IsETSUnionType()) {
+        return nullptr;
+    }
+
+    ES2PANDA_ASSERT(exprType->IsETSUnionType());
+    auto checker = ctx->GetChecker()->AsETSChecker();
+    auto unionType = exprType->AsETSUnionType();
+    checker::Type *iteratorTypes = nullptr;
+    for (auto type : unionType->ConstituentTypes()) {
+        if (iteratorTypes == nullptr) {
+            iteratorTypes = GetIterationType(ctx, type, node);
+            continue;
+        }
+        if (!checker->IsTypeIdenticalTo(GetIterationType(ctx, type, node), iteratorTypes)) {
+            if (std::any_of(unionType->ConstituentTypes().begin(), unionType->ConstituentTypes().end(),
+                            [](auto helperType) { return helperType->IsETSTupleType(); })) {
+                return checker->TypeError(type->Variable(), diagnostic::ERROR_ARKTS_INCOMPATIBLE_UNION_IN_FOROF,
+                                          {unionType}, node->Start());
+            }
+            return nullptr;
+        }
+    }
+    return iteratorTypes;
 }
 
 ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(public_lib::Context *ctx,
@@ -136,14 +173,11 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(public_lib::Context
     ir::Identifier *const nextIdent = Gensym(allocator);
     ir::Identifier *loopVariableIdent = nullptr;
 
-    // find $_iterator->ReturnType->Iterator<number>->number
-    // we cannot simply use next().value! , because value itself maybe undefined or null
-    ir::AstNode *typeNode;
-    auto exprType = forOfStatement->Right()->TsType();
-    if (!exprType->IsETSObjectType()) {
+    auto iterationType = GetIterationType(ctx, forOfStatement->Right()->TsType(), forOfStatement->Right());
+    if (iterationType == nullptr || iterationType->IsTypeError()) {
         return forOfStatement;
     }
-    typeNode = FindIterValueType(exprType->AsETSObjectType(), allocator);
+    ir::AstNode *typeNode = allocator->New<ir::OpaqueTypeNode>(iterationType, allocator);
 
     //  Replace the for-of loop with the while loop using the provided iterator interface
     std::string whileStatement = "let @@I1 = (@@E2)." + std::string {compiler::Signatures::ITERATOR_METHOD} + "(); ";
@@ -189,8 +223,8 @@ ir::Statement *ObjectIteratorLowering::ProcessObjectIterator(public_lib::Context
 bool ObjectIteratorLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     auto hasIterator = [](checker::Type const *const exprType) -> bool {
-        return exprType != nullptr &&
-               ((exprType->IsETSObjectType() && !exprType->IsETSStringType()) || exprType->IsETSTypeParameter());
+        return (exprType->IsETSObjectType() && !exprType->IsETSStringType()) || exprType->IsETSTupleType() ||
+               exprType->IsETSTypeParameter();
     };
 
     program->Ast()->TransformChildrenRecursively(
@@ -199,8 +233,9 @@ bool ObjectIteratorLowering::PerformForModule(public_lib::Context *ctx, parser::
             // clang-format on
             if (ast->IsForOfStatement()) {
                 if (auto const *const exprType = ast->AsForOfStatement()->Right()->TsType();
-                    hasIterator(exprType) || (exprType != nullptr && exprType->IsETSUnionType() &&
-                                              exprType->AsETSUnionType()->AllOfConstituentTypes(hasIterator))) {
+                    exprType != nullptr &&
+                    (hasIterator(exprType) ||
+                     (exprType->IsETSUnionType() && exprType->AsETSUnionType()->AllOfConstituentTypes(hasIterator)))) {
                     return ProcessObjectIterator(ctx, ast->AsForOfStatement());
                 }
             }

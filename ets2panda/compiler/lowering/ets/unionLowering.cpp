@@ -36,7 +36,12 @@ std::string GetAccessClassName(const checker::ETSUnionType *unionType)
 {
     std::stringstream ss;
     ss << PREFIX;
-    unionType->ToString(ss, false);
+    for (auto it = unionType->ConstituentTypes().begin(); it != unionType->ConstituentTypes().end(); it++) {
+        (*it)->ToAssemblerType(ss);
+        if (std::next(it) != unionType->ConstituentTypes().end()) {
+            ss << "|";
+        }
+    }
     std::string res(ss.str());
     std::replace(res.begin(), res.end(), '.', '-');
     std::replace(res.begin(), res.end(), '|', '_');

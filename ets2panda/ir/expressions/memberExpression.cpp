@@ -223,7 +223,8 @@ checker::Type *MemberExpression::TraverseUnionMember(checker::ETSChecker *checke
     };
 
     for (auto *const type : unionType->ConstituentTypes()) {
-        auto *const apparent = checker->GetApparentType(type);
+        auto *apparent = type->IsETSTupleType() ? checker->GetApparentType(type)->AsETSTupleType()->GetWrapperType()
+                                                : checker->GetApparentType(type);
         if (apparent->IsETSObjectType()) {
             SetObjectType(apparent->AsETSObjectType());
             addPropType(ResolveObjectMember(checker).first);
