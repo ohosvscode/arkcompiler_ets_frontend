@@ -1267,3 +1267,11 @@ syntax:
 - name: GENERATOR_FUNCTION
   id: 314
   message: "Generator functions are not supported, please use async/await mechanism for multitasking"
+
+- name: FIELD_IN_PARAM
+  id: 315
+  message: "Declaring fields in parameter list is not supported"
+
+- name: FUNC_EXPR
+  id: 316
+  message: "Function expressions are not supported, use arrow functions instead"
