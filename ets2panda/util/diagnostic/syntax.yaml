@@ -1267,3 +1267,7 @@ syntax:
 - name: GENERATOR_FUNCTION
   id: 314
   message: "Generator functions are not supported, please use async/await mechanism for multitasking"
+
+- name: NOT_AS_OBJECT
+  id: 315
+  message: "{} cannot be used as object."
