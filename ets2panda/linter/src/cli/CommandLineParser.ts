@@ -13,15 +13,18 @@
  * limitations under the License.
  */
 
-import { Logger } from '../lib/Logger';
-import { logTscDiagnostic } from '../lib/utils/functions/LogTscDiagnostic';
-import type { CommandLineOptions } from '../lib/CommandLineOptions';
-import { ARKTS_IGNORE_DIRS_OH_MODULES } from '../lib/utils/consts/ArktsIgnorePaths';
 import type { OptionValues } from 'commander';
 import { Command, Option } from 'commander';
-import * as ts from 'typescript';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import * as ts from 'typescript';
+import type { CommandLineOptions } from '../lib/CommandLineOptions';
+import { cookBookTag } from '../lib/CookBookMsg';
+import { Logger } from '../lib/Logger';
+import { ARKTS_IGNORE_DIRS_OH_MODULES } from '../lib/utils/consts/ArktsIgnorePaths';
+import { getConfiguredRuleTags, getRulesFromConfig } from '../lib/utils/functions/ConfiguredRulesProcess';
+import { extractRuleTags } from '../lib/utils/functions/CookBookUtils';
+import { logTscDiagnostic } from '../lib/utils/functions/LogTscDiagnostic';
 
 const TS_EXT = '.ts';
 const TSX_EXT = '.tsx';
@@ -192,11 +195,25 @@ function formCommandLineOptions(parsedCmd: ParsedCommand): CommandLineOptions {
   if (options.useRtLogic !== undefined) {
     opts.linterOptions.useRtLogic = options.useRtLogic;
   }
+  processRuleConfig(opts, options);
   formIdeInteractive(opts, options);
   formSdkOptions(opts, options);
   formMigrateOptions(opts, options);
   formArkts2Options(opts, options);
   return opts;
+}
+
+function processRuleConfig(commandLineOptions: CommandLineOptions, options: OptionValues): void {
+  if (options.ruleConfig !== undefined) {
+    const stats = fs.statSync(path.normalize(options.ruleConfig));
+    if (!stats.isFile()) {
+      console.error(`The file at ${options.ruleConfigPath} path does not exist!`);
+    } else {
+      const configuredRulesMap = getRulesFromConfig(options.ruleConfig);
+      const arkTSRulesMap = extractRuleTags(cookBookTag);
+      commandLineOptions.linterOptions.ruleConfigTags = getConfiguredRuleTags(arkTSRulesMap, configuredRulesMap);
+    }
+  }
 }
 
 function createCommand(): Command {
@@ -235,6 +252,7 @@ function createCommand(): Command {
     option('-o, --output-file-path <path>', 'path to store all log and result files').
     option('--verbose', 'set log level to see debug messages').
     option('--enable-interop', 'scan whole project to report 1.1 import 1.2').
+    option('--rule-config <path>', 'Path to the rule configuration file').
     addOption(new Option('--warnings-as-errors', 'treat warnings as errors').hideHelp(true)).
     addOption(new Option('--no-check-ts-as-source', 'check TS files as third-party libary').hideHelp(true)).
     addOption(new Option('--no-use-rt-logic', 'run linter with SDK logic').hideHelp(true)).
