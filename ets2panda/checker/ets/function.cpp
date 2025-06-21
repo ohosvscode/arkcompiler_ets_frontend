@@ -21,7 +21,6 @@
 #include "checker/ETSchecker.h"
 #include "checker/ets/function_helpers.h"
 #include "checker/ets/typeRelationContext.h"
-#include "checker/types/ets/etsAsyncFuncReturnType.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/base/catchClause.h"
@@ -32,15 +31,12 @@
 #include "ir/base/spreadElement.h"
 #include "ir/ets/etsFunctionType.h"
 #include "ir/ets/etsParameterExpression.h"
-#include "ir/ets/etsTypeReference.h"
-#include "ir/ets/etsTypeReferencePart.h"
 #include "ir/expressions/arrowFunctionExpression.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/callExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/memberExpression.h"
-#include "ir/expressions/objectExpression.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/doWhileStatement.h"
 #include "ir/statements/expressionStatement.h"
@@ -55,7 +51,6 @@
 #include "ir/ts/tsTypeParameterInstantiation.h"
 #include "parser/program/program.h"
 #include "util/helpers.h"
-
 #include <compiler/lowering/util.h>
 
 namespace ark::es2panda::checker {
@@ -1633,6 +1628,140 @@ void ETSChecker::ValidateMainSignature(ir::ScriptFunction *func)
     }
 }
 
+bool ETSChecker::ContainsTypeParameterInUnionType(Type *type, const std::unordered_set<std::string> *allowedTypeParams)
+{
+    for (auto *constituent : type->AsETSUnionType()->ConstituentTypes()) {
+        if (ContainsTypeParameter(constituent, allowedTypeParams)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool ETSChecker::ContainsTypeParameterInObjectType(Type *type, const std::unordered_set<std::string> *allowedTypeParams)
+{
+    for (auto *typeArg : type->AsETSObjectType()->TypeArguments()) {
+        if (ContainsTypeParameter(typeArg, allowedTypeParams)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool ETSChecker::ContainsTypeParameterInFunctionType(Type *type,
+                                                     const std::unordered_set<std::string> *allowedTypeParams)
+{
+    auto *funcType = type->AsETSFunctionType();
+    for (auto *sig : funcType->CallSignaturesOfMethodOrArrow()) {
+        // Check signature's own type parameters
+        for (auto *typeParam : sig->GetSignatureInfo()->typeParams) {
+            if (ContainsTypeParameter(typeParam, allowedTypeParams)) {
+                return true;
+            }
+        }
+
+        // Check return type
+        if (ContainsTypeParameter(sig->ReturnType(), allowedTypeParams)) {
+            return true;
+        }
+
+        // Check parameter types
+        for (auto *param : sig->Params()) {
+            if (ContainsTypeParameter(param->TsType(), allowedTypeParams)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool ETSChecker::ContainsTypeParameter(Type *type, const std::unordered_set<std::string> *allowedTypeParams)
+{
+    if (type == nullptr) {
+        return false;
+    }
+
+    if (type->IsETSTypeParameter() && type->HasTypeFlag(TypeFlag::GENERIC)) {
+        if (allowedTypeParams == nullptr) {
+            return true;
+        }
+        std::string typeName(type->AsETSTypeParameter()->GetOriginal()->Name().Utf8());
+        return allowedTypeParams->find(typeName) == allowedTypeParams->end();
+    }
+
+    if (type->IsETSUnionType()) {
+        return ContainsTypeParameterInUnionType(type, allowedTypeParams);
+    }
+
+    if (type->IsETSObjectType()) {
+        return ContainsTypeParameterInObjectType(type, allowedTypeParams);
+    }
+
+    if (type->IsETSArrayType()) {
+        return ContainsTypeParameter(type->AsETSArrayType()->ElementType(), allowedTypeParams);
+    }
+
+    if (type->IsETSResizableArrayType()) {
+        return ContainsTypeParameter(type->AsETSResizableArrayType()->ElementType(), allowedTypeParams);
+    }
+
+    if (type->IsETSFunctionType()) {
+        return ContainsTypeParameterInFunctionType(type, allowedTypeParams);
+    }
+
+    return false;
+}
+
+bool ETSChecker::IsInvalidClassOwner(ir::ScriptFunction *func)
+{
+    auto owner = func->Signature()->Owner();
+    if (owner == nullptr) {
+        return true;
+    }
+
+    auto ownerAstNode = owner->GetDeclNode();
+    return (ownerAstNode == nullptr || !ownerAstNode->IsClassDefinition() ||
+            owner->Name() == compiler::Signatures::ETS_GLOBAL ||
+            ownerAstNode->AsClassDefinition()->TypeParams() == nullptr ||
+            ownerAstNode->AsClassDefinition()->TypeParams()->Params().empty());
+}
+
+void ETSChecker::ValidateStaticMethodTypeParameter(ir::ScriptFunction *func, Type *returnType,
+                                                   varbinder::Variable *nameVar, const util::StringView &funcName)
+{
+    if (IsInvalidClassOwner(func) || !func->IsStatic() || !nameVar->HasFlag(varbinder::VariableFlags::METHOD) ||
+        func->IsExternal() || func->IsExtensionMethod() || func->IsConstructor() || func->IsAsyncFunc() ||
+        func->IsAsyncImplFunc() || funcName.Utf8().find("lambda$invoke") != std::string::npos) {
+        return;
+    }
+
+    // Build a set of method-level type parameter names
+    std::unordered_set<std::string> methodTypeParamNames;
+    if (func->TypeParams() != nullptr) {
+        for (auto *typeParam : func->TypeParams()->Params()) {
+            methodTypeParamNames.insert(typeParam->AsTSTypeParameter()->Name()->ToString());
+        }
+    }
+
+    // Check parameters
+    for (auto *param : func->Params()) {
+        auto *paramExpr = param->AsETSParameterExpression();
+        if (paramExpr->TypeAnnotation() != nullptr) {
+            auto *paramType = paramExpr->TypeAnnotation()->GetType(this);
+            if (ContainsTypeParameter(paramType, &methodTypeParamNames)) {
+                LogError(diagnostic::STATIC_MEMBER_REFERENCE_CLASSTYPE, {}, func->Start());
+                return;
+            }
+        }
+    }
+
+    // Check return type
+    // Only report error if the type parameter is from the containing class
+    if (ContainsTypeParameter(returnType, &methodTypeParamNames)) {
+        LogError(diagnostic::STATIC_MEMBER_REFERENCE_CLASSTYPE, func->Start());
+    }
+}
+
 void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstructSig)
 {
     bool isArrow = func->IsArrow();
@@ -1680,6 +1809,8 @@ void ETSChecker::BuildFunctionSignature(ir::ScriptFunction *func, bool isConstru
 
     VarBinder()->AsETSBinder()->BuildFunctionName(func);
     Program()->AddToFunctionScopes(func->Scope());
+
+    ValidateStaticMethodTypeParameter(func, returnType, nameVar, funcName);
 }
 
 checker::ETSFunctionType *ETSChecker::BuildMethodType(ir::ScriptFunction *func)
