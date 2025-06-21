@@ -11,4 +11,9 @@ _Please add detailed description_
 ```
 ninja all tests
 ```
+
+### **Basic test cases**
+- [ ] Passed
+- [ ] Not involved, no verification needed
+
 **All required pre-merge tests passed. Results are available in the internal CI.**
