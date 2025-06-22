@@ -14,11 +14,7 @@
  */
 
 let a = 5
-let b = []
 let c = ["a"]
 let d = [1, 2, 3]
 let e = [1, 2.8, 3, a, new Int()]
-let f = []
 let g = d[2] + 1.2
-f[0] = "1"
-f[1] = 1

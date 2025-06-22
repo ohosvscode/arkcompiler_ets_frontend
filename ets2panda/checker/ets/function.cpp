@@ -60,6 +60,42 @@
 
 namespace ark::es2panda::checker {
 
+// Helper function to recursively check for empty array literals at any nesting level
+static bool ContainsEmptyArrayLiteral(ir::Expression *expr)
+{
+    if (!expr->IsArrayExpression()) {
+        return false;
+    }
+    auto *arrayExpr = expr->AsArrayExpression();
+    if (arrayExpr->Elements().empty()) {
+        return true;  // Found an empty array literal
+    }
+    // Recursively check each element
+    for (auto *element : arrayExpr->Elements()) {
+        if (ContainsEmptyArrayLiteral(element)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Helper function to check if a type is a union of multiple array types
+static bool IsUnionOfMultipleArrayTypes(Type *type)
+{
+    if (!type->IsETSUnionType()) {
+        return false;
+    }
+
+    int arrayTypeCount = 0;
+    for (auto *constituent : type->AsETSUnionType()->ConstituentTypes()) {
+        if (constituent->IsETSArrayType() || constituent->IsETSResizableArrayType()) {
+            arrayTypeCount++;
+        }
+    }
+
+    return arrayTypeCount > 1;
+}
+
 // NOTE: #14993 merge with InstantiationContext::ValidateTypeArg
 bool ETSChecker::IsCompatibleTypeArgument(ETSTypeParameter *typeParam, Type *typeArgument,
                                           const Substitution *substitution)
@@ -431,9 +467,15 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
     }
     for (size_t index = 0; index < commonArity; ++index) {
         auto &argument = arguments[index];
-
         // #22952: infer optional parameter heuristics
         auto const paramType = GetNonNullishType(substitutedSig->Params()[index]->TsType());
+        if (argument->IsArrayExpression() && IsUnionOfMultipleArrayTypes(paramType) &&
+            ContainsEmptyArrayLiteral(argument)) {
+            if (reportError) {
+                LogError(diagnostic::UNRESOLVABLE_ARRAY, {}, argument->Start());
+            }
+            return false;
+        }
         if (argument->IsObjectExpression()) {
             if (!paramType->IsETSObjectType()) {
                 return false;
@@ -443,7 +485,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             }
             argument->SetPreferredType(paramType);
         }
-
+        // #22952: infer optional parameter heuristics
         if (argument->IsMemberExpression()) {
             SetArrayPreferredTypeForNestedMemberExpressions(argument->AsMemberExpression(), paramType);
         } else if (argument->IsSpreadElement()) {
@@ -455,7 +497,6 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             argument->SetTsType(nullptr);
             argument->SetPreferredType(paramType);
         }
-
         if (argTypeInferenceRequired[index]) {
             ES2PANDA_ASSERT(argument->IsArrowFunctionExpression());
             // Note: If the signatures are from lambdas, then they have no `Function`.
@@ -468,12 +509,10 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         }
 
         ClearPreferredTypeForArray(this, argument, paramType, flags, false);
-
         if (argument->IsIdentifier() && ValidateArgumentAsIdentifier(argument->AsIdentifier())) {
             LogError(diagnostic::ARG_IS_CLASS_ID, {}, argument->Start());
             return false;
         }
-
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (!ValidateSignatureInvocationContext(substitutedSig, argument, index, flags)) {
             return false;
@@ -504,9 +543,21 @@ bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *
 {
     auto *restParamType = substitutedSig->RestVar()->TsType();
     if (argument->IsObjectExpression()) {
-        argument->SetPreferredType(GetElementTypeOfArray(restParamType));
+        if (restParamType->IsETSArrayType() || restParamType->IsETSResizableArrayType()) {
+            argument->SetPreferredType(GetElementTypeOfArray(restParamType));
+        }
         // Object literals should be checked separately afterwards after call resolution
         return true;
+    }
+
+    if (argument->IsArrayExpression()) {
+        if (restParamType->IsETSArrayType() || restParamType->IsETSResizableArrayType()) {
+            auto targetType = GetElementTypeOfArray(restParamType);
+            if (IsUnionOfMultipleArrayTypes(targetType) && ContainsEmptyArrayLiteral(argument)) {
+                LogError(diagnostic::UNRESOLVABLE_ARRAY, {}, argument->Start());
+                return false;
+            }
+        }
     }
 
     // Set preferred type for array expressions before checking, similar to spread elements
@@ -563,6 +614,44 @@ bool ETSChecker::SetPreferredTypeForArrayArgument(ir::ArrayExpression *arrayExpr
     return true;
 }
 
+bool ETSChecker::ValidateSpreadArgument(ir::SpreadElement *argument, Signature *substitutedSig,
+                                        const std::tuple<TypeRelationFlag, bool, size_t, size_t> &info)
+{
+    auto [flags, reportError, index, restCount] = info;
+    if (restCount > 1U) {
+        if (reportError) {
+            LogError(diagnostic::MULTIPLE_SPREADS, {}, argument->Start());
+        }
+        return false;
+    }
+
+    auto *const restArgument = argument->Argument();
+    Type *targetType = substitutedSig->RestVar()->TsType();
+    // backing out of check that results in a signature mismatch would be difficult
+    // so only attempt it if there is only one candidate signature
+    if (restArgument->IsArrayExpression()) {
+        if (IsUnionOfMultipleArrayTypes(targetType) && ContainsEmptyArrayLiteral(restArgument)) {
+            if (reportError) {
+                LogError(diagnostic::UNRESOLVABLE_ARRAY, {}, restArgument->Start());
+            }
+            return false;
+        }
+        restArgument->AsArrayExpression()->SetPreferredType(targetType);
+    }
+    auto const argumentType = restArgument->Check(this);
+
+    auto const invocationCtx = checker::InvocationContext(
+        Relation(), restArgument, argumentType, substitutedSig->RestVar()->TsType(), argument->Start(),
+        {{diagnostic::REST_PARAM_INCOMPAT_AT, {argumentType, substitutedSig->RestVar()->TsType(), index + 1}}}, flags);
+    if (!invocationCtx.IsInvocable()) {
+        if (restArgument->IsArrayExpression()) {
+            ModifyPreferredType(restArgument->AsArrayExpression(), nullptr);
+        }
+        return false;
+    }
+    return true;
+}
+
 bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const ArenaVector<ir::Expression *> &arguments,
                                              TypeRelationFlag flags, bool reportError,
                                              [[maybe_unused]] const bool unique)
@@ -574,6 +663,9 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
     if (argumentCount == commonArity && substitutedSig->RestVar()->TsType()->IsETSTupleType()) {
         return false;
     }
+
+    constexpr size_t INDEX_TUPLE_INDEX = 2;
+    auto spreadInfo = std::make_tuple(flags, reportError, 0, restCount);
     for (size_t index = commonArity; index < argumentCount; ++index) {
         auto &argument = arguments[index];
 
@@ -584,28 +676,8 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
             continue;
         }
 
-        if (restCount > 1U) {
-            if (reportError) {
-                LogError(diagnostic::MULTIPLE_SPREADS, {}, argument->Start());
-            }
-            return false;
-        }
-
-        auto *const restArgument = argument->AsSpreadElement()->Argument();
-        Type *targetType = substitutedSig->RestVar()->TsType();
-        // backing out of check that results in a signature mismatch would be difficult
-        // so only attempt it if there is only one candidate signature
-        restArgument->SetPreferredType(targetType);
-        auto const argumentType = restArgument->Check(this);
-
-        auto const invocationCtx = checker::InvocationContext(
-            Relation(), restArgument, argumentType, substitutedSig->RestVar()->TsType(), argument->Start(),
-            {{diagnostic::REST_PARAM_INCOMPAT_AT, {argumentType, substitutedSig->RestVar()->TsType(), index + 1}}},
-            flags);
-        if (!invocationCtx.IsInvocable()) {
-            if (restArgument->IsArrayExpression()) {
-                ModifyPreferredType(restArgument->AsArrayExpression(), nullptr);
-            }
+        std::get<INDEX_TUPLE_INDEX>(spreadInfo) = index;
+        if (!ValidateSpreadArgument(argument->AsSpreadElement(), substitutedSig, spreadInfo)) {
             return false;
         }
     }
@@ -808,6 +880,8 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
         LogError(diagnostic::AMBIGUOUS_FUNC_REF, {compatibleSignatures.front()->Function()->Id()->Name()}, pos);
         return nullptr;
     }
+
+    CheckObjectLiteralArguments(mostSpecificSignature, arguments);
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     if (!TypeInference(mostSpecificSignature, arguments, resolveFlags)) {

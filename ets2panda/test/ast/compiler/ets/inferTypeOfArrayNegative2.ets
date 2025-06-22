@@ -13,9 +13,10 @@
  * limitations under the License.
  */
 
-let a = []
+let a = []    // Cant determine type of array
 a[0] = 1
 a[1] = "1"
 let b = a[0] + a[1]
 
+/* @@? 16:5 Error TypeError: Can't resolve array type */
 /* @@? 19:9 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String.  */
