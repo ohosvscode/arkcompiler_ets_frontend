@@ -24,27 +24,6 @@ class LocalClassConstructionPhase : public PhaseForBodies {
 public:
     std::string_view Name() const override;
     bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
-
-protected:
-    void CreateClassPropertiesForCapturedVariables(public_lib::Context *ctx, ir::ClassDefinition *classDef,
-                                                   ArenaSet<varbinder::Variable *> const &capturedVars,
-                                                   ArenaMap<varbinder::Variable *, varbinder::Variable *> &variableMap,
-                                                   ArenaMap<varbinder::Variable *, ir::ClassProperty *> &propertyMap);
-
-    void ModifyConstructorParameters(public_lib::Context *ctx, ir::ClassDefinition *classDef,
-                                     ArenaSet<varbinder::Variable *> const &capturedVars,
-                                     ArenaMap<varbinder::Variable *, varbinder::Variable *> &variableMap,
-                                     ArenaMap<varbinder::Variable *, varbinder::Variable *> &parameterMap);
-
-    void RemapReferencesFromCapturedVariablesToClassProperties(
-        ir::ClassDefinition *classDef, ArenaMap<varbinder::Variable *, varbinder::Variable *> &variableMap);
-
-    void HandleLocalClass(public_lib::Context *ctx,
-                          ArenaUnorderedMap<ir::ClassDefinition *, ArenaSet<varbinder::Variable *>> &capturedVarsMap,
-                          ir::ClassDefinition *classDef);
-
-    ir::ETSParameterExpression *CreateParam(public_lib::Context *ctx, varbinder::FunctionParamScope *scope,
-                                            util::StringView name, checker::Type *type);
 };
 
 }  // namespace ark::es2panda::compiler
