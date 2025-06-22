@@ -50,7 +50,7 @@ std::optional<std::string> GenUnionType(const checker::ETSUnionType *unionType, 
 
 template <class UnionType>
 std::vector<UnionType *> FilterUnionTypes(const ArenaVector<UnionType *> &originTypes,
-                                          [[maybe_unused]] checker::ETSChecker *checker)
+                                          checker::ETSChecker *checker)
 {
     if (originTypes.empty()) {
         return {};
