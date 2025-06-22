@@ -21,6 +21,7 @@
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
 #include "checker/types/ets/etsEnumType.h"
 #include "compiler/lowering/phase.h"
+#include "etsObjectTypeConstants.h"
 #include "ir/statements/annotationDeclaration.h"
 
 namespace ark::es2panda::checker {
@@ -1297,61 +1298,50 @@ ETSChecker *ETSObjectType::GetETSChecker()
 
 void ETSObjectType::InstantiateProperties() const
 {
+    if (instantiating_ || propertiesInstantiated_) {
+        return;
+    }
+    instantiating_ = true;
+
     ES2PANDA_ASSERT(relation_ != nullptr);
     auto *checker = relation_->GetChecker()->AsETSChecker();
 
     if (baseType_ == nullptr || baseType_ == this) {
         checker->ResolveDeclaredMembersOfObject(this);
+        instantiating_ = false;
         return;
     }
 
     ES2PANDA_ASSERT(!propertiesInstantiated_);
     declNode_->Check(checker);
 
-    auto subst = effectiveSubstitution_ == nullptr
-                     ? Substitution {}
-                     : ETSChecker::ArenaSubstitutionToSubstitution(effectiveSubstitution_);
+    const Substitution arenaSubst = effectiveSubstitution_ == nullptr
+                                        ? Substitution {}
+                                        : ETSChecker::ArenaSubstitutionToSubstitution(effectiveSubstitution_);
+    const Substitution *subst = effectiveSubstitution_ != nullptr ? &arenaSubst : nullptr;
+
+    const auto copyProps = [this, subst](auto &&srcMap, PropertyType dstKind) {
+        for (auto &kv : srcMap) {
+            auto *prop = kv.second;
+            auto *copied = CopyPropertyWithTypeArguments(prop, relation_, subst);
+            properties_[static_cast<size_t>(dstKind)].emplace(prop->Name(), copied);
+        }
+    };
 
     for (auto *const it : baseType_->ConstructSignatures()) {
-        auto *newSig = it->Substitute(relation_, &subst);
+        auto *newSig = it->Substitute(relation_, subst);
         constructSignatures_.push_back(newSig);
     }
 
-    for (auto const &[_, prop] : baseType_->InstanceFields()) {
-        (void)_;
-        auto *copiedProp = CopyPropertyWithTypeArguments(prop, relation_, &subst);
-        properties_[static_cast<size_t>(PropertyType::INSTANCE_FIELD)].emplace(prop->Name(), copiedProp);
-    }
+    copyProps(baseType_->InstanceFields(), PropertyType::INSTANCE_FIELD);
+    copyProps(baseType_->StaticFields(), PropertyType::STATIC_FIELD);
+    copyProps(baseType_->InstanceMethods(), PropertyType::INSTANCE_METHOD);
+    copyProps(baseType_->StaticMethods(), PropertyType::STATIC_METHOD);
+    copyProps(baseType_->InstanceDecls(), PropertyType::INSTANCE_DECL);
+    copyProps(baseType_->StaticDecls(), PropertyType::STATIC_DECL);
 
-    for (auto const &[_, prop] : baseType_->StaticFields()) {
-        (void)_;
-        auto *copiedProp = CopyPropertyWithTypeArguments(prop, relation_, &subst);
-        properties_[static_cast<size_t>(PropertyType::STATIC_FIELD)].emplace(prop->Name(), copiedProp);
-    }
-
-    for (auto const &[_, prop] : baseType_->InstanceMethods()) {
-        (void)_;
-        auto *copiedProp = CopyPropertyWithTypeArguments(prop, relation_, &subst);
-        properties_[static_cast<size_t>(PropertyType::INSTANCE_METHOD)].emplace(prop->Name(), copiedProp);
-    }
-
-    for (auto const &[_, prop] : baseType_->StaticMethods()) {
-        (void)_;
-        auto *copiedProp = CopyPropertyWithTypeArguments(prop, relation_, &subst);
-        properties_[static_cast<size_t>(PropertyType::STATIC_METHOD)].emplace(prop->Name(), copiedProp);
-    }
-
-    for (auto const &[_, prop] : baseType_->InstanceDecls()) {
-        (void)_;
-        auto *copiedProp = CopyPropertyWithTypeArguments(prop, relation_, &subst);
-        properties_[static_cast<size_t>(PropertyType::INSTANCE_DECL)].emplace(prop->Name(), copiedProp);
-    }
-
-    for (auto const &[_, prop] : baseType_->StaticDecls()) {
-        (void)_;
-        auto *copiedProp = CopyPropertyWithTypeArguments(prop, relation_, &subst);
-        properties_[static_cast<size_t>(PropertyType::STATIC_DECL)].emplace(prop->Name(), copiedProp);
-    }
+    propertiesInstantiated_ = false;
+    instantiating_ = false;
 }
 
 std::string ETSObjectType::NameToDescriptor(util::StringView name)
