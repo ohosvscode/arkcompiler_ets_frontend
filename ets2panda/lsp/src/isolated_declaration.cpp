@@ -49,8 +49,7 @@ std::optional<std::string> GenUnionType(const checker::ETSUnionType *unionType, 
                                         const char splitChar);
 
 template <class UnionType>
-std::vector<UnionType *> FilterUnionTypes(const ArenaVector<UnionType *> &originTypes,
-                                          checker::ETSChecker *checker)
+std::vector<UnionType *> FilterUnionTypes(const ArenaVector<UnionType *> &originTypes, checker::ETSChecker *checker)
 {
     if (originTypes.empty()) {
         return {};
@@ -65,7 +64,7 @@ std::vector<UnionType *> FilterUnionTypes(const ArenaVector<UnionType *> &origin
                 filteredTypes.push_back(originType);
                 continue;
             }
-            typeStr = originType->GetType(checker)->ToString();
+            //typeStr = originType->GetType(checker)->ToString();
             typeStr[0] = std::toupper(typeStr[0]);
         }
         if (GetStringTypes().count(typeStr) != 0U) {
