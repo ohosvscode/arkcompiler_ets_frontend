@@ -52,8 +52,8 @@ DiagnosticStorage DiagnosticEngine::GetAllDiagnostic()
     DiagnosticStorage merged;
     merged.reserve(totalSize);
     for (auto &vec : diagnostics_) {
-        for (auto &&diag : vec) {
-            merged.emplace_back(std::move(diag));
+        for (auto &diag : vec) {
+            merged.emplace_back(diag);
         }
     }
     return merged;

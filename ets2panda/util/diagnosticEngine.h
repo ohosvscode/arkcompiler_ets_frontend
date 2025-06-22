@@ -46,7 +46,7 @@ public:
     void Print(const DiagnosticBase &diagnostic) const override;
 };
 
-using DiagnosticStorage = std::vector<std::unique_ptr<DiagnosticBase>>;
+using DiagnosticStorage = std::vector<std::shared_ptr<DiagnosticBase>>;
 
 class DiagnosticEngine {
 public:
@@ -77,6 +77,13 @@ public:
     void LogDiagnostic(T &&...args)
     {
         LogDiagnostic<Diagnostic>(std::forward<T>(args)...);
+    }
+
+    void ClearDiagnostics()
+    {
+        for (auto &it : diagnostics_) {
+            it.clear();
+        }
     }
 
     // NOTE(schernykh): should be removed
