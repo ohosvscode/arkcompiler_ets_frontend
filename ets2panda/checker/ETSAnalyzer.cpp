@@ -21,6 +21,7 @@
 #include "checker/types/ets/etsTupleType.h"
 #include "checker/types/gradualType.h"
 #include "evaluate/scopedDebugInfoPlugin.h"
+#include "macros.h"
 #include "types/signature.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
@@ -1910,6 +1911,11 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
     auto *const valueType = typeArguments[1];  //  Record<K, V>  type arguments
 
     for (auto *const recordProperty : recordProperties) {
+        if (!recordProperty->IsProperty()) {
+            checker->LogError(diagnostic::WRONG_TYPE_FOR_RECORD, {ToString(recordProperty->Type())},
+                              recordProperty->Start());
+            continue;
+        }
         auto *const recordPropertyExpr = recordProperty->AsProperty()->Value();
         recordPropertyExpr->SetPreferredType(valueType);
         recordPropertyExpr->Check(checker);
