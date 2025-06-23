@@ -480,6 +480,7 @@ private:
     void TestIsInstanceConstituent(const ir::AstNode *node, std::tuple<Label *, Label *> label,
                                    checker::Type const *target, bool acceptNull);
     void CheckedReferenceNarrowingObject(const ir::AstNode *node, const checker::Type *target);
+    void CheckedReferenceNarrowingUnion(const ir::AstNode *node, const checker::Type *target);
 
     template <bool IS_SRTICT = false>
     void HandleDefinitelyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse);
