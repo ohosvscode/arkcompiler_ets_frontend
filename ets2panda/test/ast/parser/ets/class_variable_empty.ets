@@ -21,4 +21,7 @@ function main(): void {
   }
   assertTrue(/* @@ label */a != null)
 }
-/* @@@ label Error TypeError: Unresolved reference a  */
+/* @@? 18:5 Error SyntaxError: Illegal start of CLASS expression. */
+/* @@? 19:12 Error TypeError: Cannot find type 'A'. */
+/* @@? 19:20 Error TypeError: Cannot find type 'A'. */
+/* @@? 22:28 Error TypeError: Unresolved reference a */
