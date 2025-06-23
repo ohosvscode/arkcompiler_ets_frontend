@@ -1696,6 +1696,11 @@ static Type *TransformTypeForMethodReference(ETSChecker *checker, ir::Expression
         }
     }
 
+    if (signatures.empty()) {
+        checker->LogError(diagnostic::ABSTRACT_METHOD_AS_VALUE, getUseSite());
+        return checker->GlobalTypeError();
+    }
+
     if (signatures.size() > 1U) {
         checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, getUseSite());
         return checker->GlobalTypeError();
