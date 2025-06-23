@@ -407,7 +407,8 @@ public:
         : checker_(checker), prev_(checker->context_)
     {
         const bool inExternal = checker->HasStatus(CheckerStatus::IN_EXTERNAL);
-        checker_->context_ = CheckerContext(checker, newStatus, containingClass, containingSignature);
+        auto stickies = CheckerStatus(checker_->context_.Status() & CheckerStatus::STICKY_FLAGS);
+        checker_->context_ = CheckerContext(checker, newStatus | stickies, containingClass, containingSignature);
         if (inExternal) {
             // handled here instead of at call sites to make things more foolproof
             checker_->context_.Status() |= CheckerStatus::IN_EXTERNAL;
