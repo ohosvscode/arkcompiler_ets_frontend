@@ -221,6 +221,9 @@ bool Program::MergeExternalSource(const ExternalSource *externalSource)
     }
 
     for (const auto &[moduleName, extProgs] : *externalSource) {
+        for (auto &prog : extProgs) {
+            prog->SetExternal(true);
+        }
         externalSources_.emplace(moduleName, extProgs);
     }
 

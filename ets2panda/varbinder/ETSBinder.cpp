@@ -321,6 +321,9 @@ void ETSBinder::ResolveEnumDeclaration(ir::TSEnumDeclaration *enumDecl)
 void ETSBinder::ResolveInterfaceDeclaration(ir::TSInterfaceDeclaration *decl)
 {
     auto boundCtx = BoundContext(recordTable_, decl);
+    if (!Program()->IsExternal()) {
+        auto boundCtx1 = BoundContext(&usedRecordTable_, decl);
+    }
 
     for (auto *extend : decl->Extends()) {
         ResolveReference(extend);
@@ -377,6 +380,9 @@ void ETSBinder::BuildMethodDefinition(ir::MethodDefinition *methodDef)
 void ETSBinder::BuildAnnotationDeclaration(ir::AnnotationDeclaration *annoDecl)
 {
     auto boundCtx = BoundContext(recordTable_, annoDecl);
+    if (!Program()->IsExternal()) {
+        auto boundCtx1 = BoundContext(&usedRecordTable_, annoDecl);
+    }
     if (annoDecl->Expr()->IsIdentifier()) {
         LookupTypeReference(annoDecl->AsAnnotationDeclaration()->Expr()->AsIdentifier());
     } else {
@@ -439,6 +445,9 @@ void ETSBinder::BuildMemberExpression(ir::MemberExpression *memberExpr)
 void ETSBinder::BuildClassDefinition(ir::ClassDefinition *classDef)
 {
     auto boundCtx = BoundContext(recordTable_, classDef);
+    if (!Program()->IsExternal()) {
+        auto boundCtx1 = BoundContext(&usedRecordTable_, classDef);
+    }
 
     if (classDef->TypeParams() != nullptr) {
         auto scopeCtx = LexicalScope<LocalScope>::Enter(this, classDef->TypeParams()->Scope());

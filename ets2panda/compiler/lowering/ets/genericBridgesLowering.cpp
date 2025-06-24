@@ -98,6 +98,10 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
 
     varbinder::BoundContext boundCtx {varBinder->GetRecordTable(), const_cast<ir::ClassDefinition *>(classDefinition),
                                       true};
+    if (!varBinder->Program()->IsExternal()) {
+        varbinder::BoundContext boundCtx {varBinder->GetUsedRecordTable(), const_cast<ir::ClassDefinition *>(classDefinition),
+                                          true};
+    }
     varBinder->AsETSBinder()->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
     auto *checker = context_->GetChecker()->AsETSChecker();
