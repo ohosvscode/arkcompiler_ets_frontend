@@ -74,29 +74,18 @@ public:
 
     ~RecordTable() = default;
 
-    void Merge(RecordTable *other)
-    {
-        for (auto classDef : other->classDefinitions_) {
-            classDefinitions_.insert(classDef);
-        }
-
-        for (auto interfaceDecl : other->InterfaceDeclarations()) {
-            interfaceDeclarations_.insert(interfaceDecl);
-        }
-
-        for (auto annoDecl : other->AnnotationDeclarations()) {
-            annotationDeclarations_.insert(annoDecl);
-        }
-
-        for (auto sig : other->signatures_) {
-            signatures_.insert(sig);
-        }
-    }
-
     bool IsExternal() const
     {
         return (flags_ & RecordTableFlags::EXTERNAL) != 0;
     }
+
+    void Visit(const std::function<void(const ir::ClassDefinition *)> &handler) const;
+
+    void Visit(const std::function<void(const ir::TSInterfaceDeclaration *)> &handler) const;
+
+    void Visit(const std::function<void(const ir::AnnotationDeclaration *)> &handler) const;
+
+    void Visit(const std::function<void(const varbinder::FunctionScope *)> &handler) const;
 
     ArenaSet<ir::ClassDefinition *> &ClassDefinitions()
     {

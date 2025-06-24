@@ -344,9 +344,14 @@ public:
 
     void SetVariable(varbinder::Variable *variable) noexcept
     {
-        if (GetHistoryNode()->variable_ != variable) {
-            GetOrCreateHistoryNode()->variable_ = variable;
+        auto nowNode = GetHistoryNode();
+        if (nowNode->variable_ == variable) {
+            return;
         }
+        if (nowNode->variable_ != nullptr) {
+            nowNode = GetOrCreateHistoryNode();
+        }
+        nowNode->variable_ = variable;
     }
 
     // When no decorators are allowed, we cannot return a reference to an empty vector.

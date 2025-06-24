@@ -25,6 +25,52 @@
 #include "generated/signatures.h"
 
 namespace ark::es2panda::varbinder {
+void RecordTable::Visit(const std::function<void(const ir::ClassDefinition *)> &handler) const
+{
+    std::for_each(classDefinitions_.begin(), classDefinitions_.end(), [&handler](auto &decl) { handler(decl); });
+    auto extRecordTable = program_->VarBinder()->AsETSBinder()->GetExternalRecordTable();
+    if (extRecordTable.find(program_) == extRecordTable.end()) {
+        return;
+    }
+    auto decls = extRecordTable.at(program_)->classDefinitions_;
+    std::for_each(decls.begin(), decls.end(), [&handler](auto &decl) { handler(decl); });
+}
+
+void RecordTable::Visit(const std::function<void(const ir::TSInterfaceDeclaration *)> &handler) const
+{
+    std::for_each(interfaceDeclarations_.begin(), interfaceDeclarations_.end(),
+                  [&handler](auto &decl) { handler(decl); });
+    auto extRecordTable = program_->VarBinder()->AsETSBinder()->GetExternalRecordTable();
+    if (extRecordTable.find(program_) == extRecordTable.end()) {
+        return;
+    }
+    auto decls = extRecordTable.at(program_)->interfaceDeclarations_;
+    std::for_each(decls.begin(), decls.end(), [&handler](auto &decl) { handler(decl); });
+}
+
+void RecordTable::Visit(const std::function<void(const ir::AnnotationDeclaration *)> &handler) const
+{
+    std::for_each(annotationDeclarations_.begin(), annotationDeclarations_.end(),
+                  [&handler](auto &decl) { handler(decl); });
+    auto extRecordTable = program_->VarBinder()->AsETSBinder()->GetExternalRecordTable();
+    if (extRecordTable.find(program_) == extRecordTable.end()) {
+        return;
+    }
+    auto decls = extRecordTable.at(program_)->annotationDeclarations_;
+    std::for_each(decls.begin(), decls.end(), [&handler](auto &decl) { handler(decl); });
+}
+
+void RecordTable::Visit(const std::function<void(const varbinder::FunctionScope *)> &handler) const
+{
+    std::for_each(signatures_.begin(), signatures_.end(), [&handler](auto &signature) { handler(signature); });
+    auto extRecordTable = program_->VarBinder()->AsETSBinder()->GetExternalRecordTable();
+    if (extRecordTable.find(program_) == extRecordTable.end()) {
+        return;
+    }
+    auto signatures = extRecordTable.at(program_)->signatures_;
+    std::for_each(signatures.begin(), signatures.end(), [&handler](auto &signature) { handler(signature); });
+}
+
 BoundContext::BoundContext(RecordTable *recordTable, ir::ClassDefinition *classDef, bool force)
     : prev_(recordTable->boundCtx_),
       recordTable_(recordTable),
