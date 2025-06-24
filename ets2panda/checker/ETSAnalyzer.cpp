@@ -2452,9 +2452,7 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr,
         ir::Expression *value = propExpr->AsProperty()->Value();
 
         util::StringView pname;
-        if (key->IsStringLiteral()) {
-            pname = key->AsStringLiteral()->Str();
-        } else if (key->IsIdentifier()) {
+        if (key->IsIdentifier()) {
             pname = key->AsIdentifier()->Name();
         } else {
             checker->LogError(diagnostic::CLASS_COMPOSITE_INVALID_KEY, {}, expr->Start());
