@@ -128,4 +128,23 @@ bool DiagnosticEngine::IsError(DiagnosticType type) const
     }
 }
 
+std::tuple<DiagnosticType, size_t> DiagnosticEngine::SaveCurrentDiagnostics(DiagnosticType type)
+{
+    return std::tuple(type, diagnostics_[type].size());
+}
+
+void DiagnosticEngine::RollbackDiagnostics(DiagnosticType type, size_t size)
+{
+    if (size == diagnostics_[type].size()) {
+        return;
+    }
+
+    diagnostics_[type].resize(size);
+}
+
+bool DiagnosticEngine::ValidSignatureMatchStatus(DiagnosticType type, size_t size)
+{
+    return size == diagnostics_[type].size();
+}
+
 }  // namespace ark::es2panda::util

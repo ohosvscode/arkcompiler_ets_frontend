@@ -125,6 +125,10 @@ public:
         ThrowDiagnostic(DiagnosticType::FATAL, std::forward<T>(args)...);
     }
 
+    std::tuple<DiagnosticType, size_t> SaveCurrentDiagnostics(DiagnosticType type);
+    void RollbackDiagnostics(DiagnosticType type, size_t size);
+    bool ValidSignatureMatchStatus(DiagnosticType type, size_t size);
+
     void FlushDiagnostic();
     void SetWError(bool wError)
     {

@@ -483,6 +483,38 @@ private:
     Type *type_ {};
 };
 
+class SignatureMatchContext {
+public:
+    explicit SignatureMatchContext(Checker *checker, util::DiagnosticType diagnosticKind, bool isLogError = true)
+        : diagnosticEngine_(checker->DiagnosticEngine()), isLogError_(isLogError)
+    {
+        diagnosticHistory_ = diagnosticEngine_.SaveCurrentDiagnostics(diagnosticKind);
+    }
+
+    bool ValidSignatureMatchStatus()
+    {
+        auto [type, size] = diagnosticHistory_;
+        return diagnosticEngine_.ValidSignatureMatchStatus(type, size);
+    }
+
+    ~SignatureMatchContext()
+    {
+        if (isLogError_) {
+            return;
+        }
+        auto [type, size] = diagnosticHistory_;
+        diagnosticEngine_.RollbackDiagnostics(type, size);
+    }
+
+    NO_COPY_SEMANTIC(SignatureMatchContext);
+    NO_MOVE_SEMANTIC(SignatureMatchContext);
+
+private:
+    util::DiagnosticEngine &diagnosticEngine_;
+    std::tuple<util::DiagnosticType, size_t> diagnosticHistory_;
+    bool isLogError_;
+};
+
 }  // namespace ark::es2panda::checker
 
 #endif /* CHECKER_H */

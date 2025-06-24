@@ -23,6 +23,7 @@
 #include <ir/ts/tsTypeAliasDeclaration.h>
 #include <cmath>
 #include <iostream>
+#include <string>
 
 namespace ark::es2panda::ir {
 

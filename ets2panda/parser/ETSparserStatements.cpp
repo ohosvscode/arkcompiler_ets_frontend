@@ -208,6 +208,9 @@ ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags
         case lexer::TokenType::KEYW_CLASS:
             result = ParseTypeDeclaration(IsInitializerBlockStart());
             break;
+        case lexer::TokenType::KEYW_OVERLOAD:
+            result = ParseOverloadDeclaration(memberModifiers);
+            break;
         case lexer::TokenType::PUNCTUATOR_AT:
             result = ParseTopLevelAnnotation(memberModifiers);
             break;
