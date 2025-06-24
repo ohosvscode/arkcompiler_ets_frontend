@@ -38,8 +38,8 @@ public:
           params_(std::move(params)),
           requiredParams_(requiredParams)
     {
-        if (history != nullptr) {
-            history_ = history;
+        if (HistoryInitialized()) {
+            historyOrOriginal_.history = history;
         } else {
             InitHistory();
         }

@@ -79,8 +79,8 @@ public:
           baseOverloadMethod_(nullptr),
           asyncPairMethod_(nullptr)
     {
-        if (history != nullptr) {
-            history_ = history;
+        if (HistoryInitialized()) {
+            historyOrOriginal_.history = history;
         } else {
             InitHistory();
         }

@@ -68,9 +68,8 @@ size_t SizeOfNodeTest::SizeOf<AstNode>()
         sizeof(node->type_) +
         sizeof(node->flags_) +
         sizeof(node->astNodeFlags_) +
-        sizeof(node->history_) +
-        sizeof(node->variable_) +
-        sizeof(node->originalNode_));
+        sizeof(node->historyOrOriginal_) +
+        sizeof(node->variable_));
     // clang-format on
 }
 

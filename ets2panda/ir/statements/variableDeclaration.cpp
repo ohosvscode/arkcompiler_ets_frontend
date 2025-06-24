@@ -236,8 +236,8 @@ VariableDeclaration::VariableDeclaration([[maybe_unused]] Tag const tag, Variabl
         declarators_.back()->SetParent(this);
     }
 
-    if (history != nullptr) {
-        history_ = history;
+    if (HistoryInitialized()) {
+        historyOrOriginal_.history = history;
     } else {
         InitHistory();
     }

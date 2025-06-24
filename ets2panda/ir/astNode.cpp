@@ -154,14 +154,28 @@ std::string AstNode::DumpDecl() const
 
 void AstNode::SetOriginalNode(AstNode *originalNode) noexcept
 {
-    if (OriginalNode() != originalNode) {
-        GetOrCreateHistoryNode()->originalNode_ = originalNode;
+    if (originalNode == nullptr) {
+        return;
     }
+    GetHistoryNode()->AddModifier(ModifierFlags::HAS_ORIGINAL_NODE);
+    GetHistoryNode()->InitHistory();
+    if (GetHistoryNode()->HistoryInitialized()) {
+        GetHistoryNode()->historyOrOriginal_.history->Set(originalNode, compiler::GetPhaseManager()->PreviousPhaseId());
+        return;
+    }
+    GetHistoryNode()->historyOrOriginal_.originalNode = originalNode;
 }
 
 AstNode *AstNode::OriginalNode() const noexcept
 {
-    return GetHistoryNode()->originalNode_;
+    if ((GetHistoryNode()->Modifiers() & ModifierFlags::HAS_ORIGINAL_NODE) == 0) {
+        return nullptr;
+    }
+    if (HistoryInitialized()) {
+        return GetHistoryNode()->historyOrOriginal_.history->Get(
+            GetHistoryNode()->historyOrOriginal_.history->FirstCreated());
+    }
+    return GetHistoryNode()->historyOrOriginal_.originalNode;
 }
 
 void AstNode::SetTransformedNode([[maybe_unused]] std::string_view const transformationName, AstNode *transformedNode)
@@ -229,9 +243,8 @@ void AstNode::CopyTo(AstNode *other) const
     other->range_ = range_;
     other->flags_ = flags_;
     other->astNodeFlags_ = astNodeFlags_;
-    other->history_ = history_;
+    other->historyOrOriginal_ = historyOrOriginal_;
     other->variable_ = variable_;
-    other->originalNode_ = originalNode_;
 }
 
 AstNode *AstNode::Construct([[maybe_unused]] ArenaAllocator *allocator)
@@ -249,13 +262,14 @@ bool AstNode::IsValidInCurrentPhase() const
 
 compiler::PhaseId AstNode::GetFirstCreated() const
 {
-    return history_->FirstCreated();
+    ES2PANDA_ASSERT(HistoryInitialized());
+    return historyOrOriginal_.history->FirstCreated();
 }
 
 AstNode *AstNode::GetFromExistingHistory() const
 {
-    ES2PANDA_ASSERT(HistoryInitialized());
-    auto node = history_->Get(compiler::GetPhaseManager()->CurrentPhaseId());
+    ES2PANDA_ASSERT((historyOrOriginal_.history != nullptr) && g_enableContextHistory);
+    auto node = historyOrOriginal_.history->Get(compiler::GetPhaseManager()->CurrentPhaseId());
     if (UNLIKELY(node == nullptr)) {
         // the callee assumes the nullptr might be returned, but
         // the caller asserts it is not possible, so the explicit check is inserted
@@ -268,13 +282,13 @@ AstNode *AstNode::GetOrCreateHistoryNode() const
 {
     AstNode *node = nullptr;
 
-    if (HistoryInitialized()) {
-        node = history_->At(compiler::GetPhaseManager()->CurrentPhaseId());
+    if ((historyOrOriginal_.history != nullptr) && g_enableContextHistory) {
+        node = historyOrOriginal_.history->At(compiler::GetPhaseManager()->CurrentPhaseId());
         if (node == nullptr) {
-            node = history_->Get(compiler::GetPhaseManager()->PreviousPhaseId());
+            node = historyOrOriginal_.history->Get(compiler::GetPhaseManager()->PreviousPhaseId());
             ES2PANDA_ASSERT(node != nullptr);
             node = node->ShallowClone(compiler::GetPhaseManager()->Allocator());
-            history_->Set(node, compiler::GetPhaseManager()->CurrentPhaseId());
+            historyOrOriginal_.history->Set(node, compiler::GetPhaseManager()->CurrentPhaseId());
         }
     } else {
         node = const_cast<AstNode *>(this);
@@ -303,13 +317,8 @@ void AstNode::InitHistory()
         return;
     }
 
-    history_ = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
+    historyOrOriginal_.history = compiler::GetPhaseManager()->Allocator()->New<AstNodeHistory>(
         this, compiler::GetPhaseManager()->CurrentPhaseId(), compiler::GetPhaseManager()->Allocator());
-}
-
-bool AstNode::HistoryInitialized() const
-{
-    return history_ != nullptr;
 }
 
 }  // namespace ark::es2panda::ir

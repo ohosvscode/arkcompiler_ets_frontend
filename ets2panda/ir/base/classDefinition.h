@@ -156,8 +156,8 @@ public:
           localPrefix_("$" + std::to_string(localIndex_)),
           exportedClasses_(body_.get_allocator())
     {
-        if (history != nullptr) {
-            history_ = history;
+        if (HistoryInitialized()) {
+            historyOrOriginal_.history = history;
         } else {
             InitHistory();
         }

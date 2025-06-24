@@ -50,8 +50,8 @@ public:
           decorators_(allocator->Adapter()),
           declarators_(std::move(declarators))
     {
-        if (history != nullptr) {
-            history_ = history;
+        if (HistoryInitialized()) {
+            historyOrOriginal_.history = history;
         } else {
             InitHistory();
         }
