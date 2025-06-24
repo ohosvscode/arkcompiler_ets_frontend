@@ -1470,6 +1470,17 @@ static checker::SavedCheckerContext ReconstructOwnerClassContext(ETSChecker *che
     return SavedCheckerContext(checker, status, owner);
 }
 
+static bool IsInSelfScope(checker::ETSChecker *const checker, ir::MethodDefinition *const methodDef)
+{
+    // Prevent endless check:  function foo() {foo();}
+    auto scopeScript = checker->Scope()->Node();
+    ir::ScriptFunction *currentScript = nullptr;
+    if (methodDef->AsMethodDefinition()->Value()->IsFunctionExpression()) {
+        currentScript = methodDef->AsMethodDefinition()->Value()->AsFunctionExpression()->Function();
+    }
+    return currentScript != nullptr && scopeScript != nullptr && currentScript == scopeScript;
+}
+
 checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr, checker::Type *calleeType) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -1500,7 +1511,9 @@ checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr
         ES2PANDA_ASSERT(methodDef != nullptr);
     }
     ES2PANDA_ASSERT(methodDef->IsMethodDefinition());
-    methodDef->Check(checker);
+    if (!IsInSelfScope(checker, methodDef->AsMethodDefinition())) {
+        methodDef->Check(checker);
+    }
 
     if (!signature->Function()->HasBody()) {
         return signature->ReturnType();
