@@ -194,6 +194,11 @@ public:
         smartCasts_.clear();
     }
 
+    Checker *GetParent() const
+    {
+        return parent_;
+    }
+
     void RemoveSmartCast(varbinder::Variable const *const variable) noexcept
     {
         smartCasts_.erase(variable);

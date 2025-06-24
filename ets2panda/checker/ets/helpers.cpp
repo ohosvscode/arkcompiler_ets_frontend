@@ -3087,6 +3087,33 @@ ir::CallExpression *ETSChecker::CreateExtensionAccessorCall(ETSChecker *checker,
     return callExpr->AsCallExpression();
 }
 
+void ETSChecker::CheckTypeParameterVariance(ir::TSInterfaceDeclaration *interfaceDec)
+{
+    if (interfaceDec == nullptr || interfaceDec->TypeParams() == nullptr) {
+        return;
+    }
+
+    auto *const checker = Context().GetParent()->AsETSChecker();
+    checker->Context().SetContainingClass(interfaceDec->TsType()->AsETSObjectType());
+    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
+                                              checker->Context().ContainingClass());
+
+    auto checkVariance = [this](VarianceFlag varianceFlag, ir::Expression *expression, Type *type) {
+        Relation()->Result(RelationResult::TRUE);
+        Relation()->SetNode(expression);
+        Relation()->CheckVarianceRecursively(type, varianceFlag);
+        Relation()->SetNode(nullptr);
+    };
+
+    for (auto *it : interfaceDec->Body()->Body()) {
+        if (!it->IsMethodDefinition() || it->AsMethodDefinition()->IsConstructor()) {
+            continue;
+        }
+
+        checkVariance(VarianceFlag::COVARIANT, it->AsMethodDefinition()->Id(), it->Check(this));
+    }
+}
+
 void ETSChecker::CheckTypeParameterVariance(ir::ClassDefinition *classDef)
 {
     if (classDef->TypeParams() == nullptr) {
