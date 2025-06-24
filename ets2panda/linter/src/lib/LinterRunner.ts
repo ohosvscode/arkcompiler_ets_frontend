@@ -172,7 +172,6 @@ function migrate(
   let lintResult: LintRunResult = initialLintResult;
   const problemsInfosBeforeMigrate = lintResult.problemsInfos;
 
-  // According the configration file to filter linter rule
   const noNeedToBeFixedProblemsInfos = new Map<string, ProblemInfo[]>();
   filterLinterProblems(cmdOptions, lintResult, noNeedToBeFixedProblemsInfos);
 
@@ -181,16 +180,13 @@ function migrate(
     hcResults = undefined;
 
     if (!appliedFix) {
-      // No fixes were applied, migration is finished.
       break;
     }
 
-    // Re-compile and re-lint project after applying the fixes.
     linterConfig = compileLintOptions(cmdOptions, getMigrationCreateProgramCallback(updatedSourceTexts));
     lintResult = lintImpl(linterConfig);
   }
 
-  // Write new text for updated source files.
   updatedSourceTexts.forEach((newText, fileName) => {
     if (!cmdOptions.linterOptions.noMigrationBackupFile) {
       qEd.QuasiEditor.backupSrcFile(fileName);
