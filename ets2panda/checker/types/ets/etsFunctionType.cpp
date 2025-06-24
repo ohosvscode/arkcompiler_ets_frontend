@@ -209,6 +209,9 @@ static bool SignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Sig
     if (super->MinArgCount() < sub->MinArgCount()) {
         return false;
     }
+    if (super->MinArgCount() == sub->MinArgCount() && super->Params().size() != sub->Params().size()) {
+        return false;
+    }
     if ((super->RestVar() != nullptr && sub->RestVar() == nullptr) ||
         (super->RestVar() == nullptr && sub->RestVar() != nullptr)) {
         return false;
