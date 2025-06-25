@@ -68,4 +68,11 @@ checker::VerifiedType BrokenTypeNode::Check([[maybe_unused]] checker::ETSChecker
 {
     return {this, checker->GetAnalyzer()->Check(this)};
 }
+
+TypeNode *BrokenTypeNode::Clone(ArenaAllocator *const allocator, AstNode *const parent)
+{
+    auto *const clone = allocator->New<BrokenTypeNode>(allocator);
+    clone->SetParent(parent);
+    return clone;
+}
 }  // namespace ark::es2panda::ir
