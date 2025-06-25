@@ -206,15 +206,25 @@ function formCommandLineOptions(parsedCmd: ParsedCommand): CommandLineOptions {
 }
 
 function processRuleConfig(commandLineOptions: CommandLineOptions, options: OptionValues): void {
-  if (options.ruleConfig !== undefined) {
-    const stats = fs.statSync(path.normalize(options.ruleConfig));
-    if (!stats.isFile()) {
-      console.error(`The file at ${options.ruleConfig} path does not exist!`);
+    const configureRulePath = getConfigureRulePath(options);
+    const configuredRulesMap = getRulesFromConfig(configureRulePath);
+    const arkTSRulesMap = extractRuleTags(cookBookTag);
+    commandLineOptions.linterOptions.ruleConfigTags = getConfiguredRuleTags(arkTSRulesMap, configuredRulesMap);
+}
+
+function getConfigureRulePath(options: OptionValues) : string {
+    const defaultConfigureRule = path.join('configure-rule.json');
+    if (options.ruleConfig !== undefined) {
+      const stats = fs.statSync(path.normalize(options.ruleConfig));
+      if (!stats.isFile()) {
+        console.error(`The file at ${options.ruleConfig} path does not exist! 
+          And will use the default configure rule: ${defaultConfigureRule}`);
+        return defaultConfigureRule;
+      } else {
+        return options.ruleConfig;
+      }
     } else {
-      const configuredRulesMap = getRulesFromConfig(options.ruleConfig);
-      const arkTSRulesMap = extractRuleTags(cookBookTag);
-      commandLineOptions.linterOptions.ruleConfigTags = getConfiguredRuleTags(arkTSRulesMap, configuredRulesMap);
-    }
+      return defaultConfigureRule;
   }
 }
 
@@ -237,6 +247,7 @@ function getAutofixConfigureRulePath(options: OptionValues) : string {
       return "";
   }
 }
+
 
 function createCommand(): Command {
   const program = new Command();
@@ -320,11 +331,11 @@ function processResponseFiles(parsedCmd: ParsedCommand): void {
   const rspFiles = parsedCmd.args.responseFiles;
   for (const rspFile of rspFiles) {
     try {
-      const rspArgs = fs.
-        readFileSync(rspFile).
-        toString().
-        split('\n').
-        filter((e) => {
+      const rspArgs = fs
+        .readFileSync(rspFile)
+        .toString()
+        .split('\n')
+        .filter((e) => {
           return e.trimEnd();
         });
       const cmdArgs = ['dummy', 'dummy'];
