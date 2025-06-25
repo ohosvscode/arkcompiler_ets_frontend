@@ -57,6 +57,8 @@ parser::Program *SearchExternalProgramInImport(const parser::Program::DirectExte
 
 bool IsAnonymousClassType(const checker::Type *type);
 bool ClassDefinitionIsEnumTransformed(const ir::AstNode *node);
+
+ir::CallExpression *TransformOverloadMethodCall(checker::ETSChecker *checker, ir::CallExpression *callExpression);
 }  // namespace ark::es2panda::compiler
 
 #endif  // ES2PANDA_COMPILER_LOWERING_UTIL_H

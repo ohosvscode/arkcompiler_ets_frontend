@@ -408,4 +408,29 @@ bool ClassDefinitionIsEnumTransformed(const ir::AstNode *node)
 {
     return node != nullptr && node->IsClassDefinition() && node->AsClassDefinition()->IsEnumTransformed();
 }
+
+ir::CallExpression *TransformOverloadMethodCall(checker::ETSChecker *const checker, ir::CallExpression *callExpression)
+{
+    auto *signature = callExpression->Signature();
+    ES2PANDA_ASSERT(signature->OwnerVar()->Declaration()->Node()->IsMethodDefinition());
+    auto *methodDef = signature->OwnerVar()->Declaration()->Node()->AsMethodDefinition();
+
+    ir::AstNode *callee = callExpression->Callee();
+    while (callee->IsMemberExpression()) {
+        callee = callee->AsMemberExpression()->Property();
+    }
+    auto *ident = callee->AsIdentifier();
+    ident->SetName(methodDef->Id()->Name());
+
+    varbinder::LocalVariable *syntheticVariable = checker->Allocator()->New<varbinder::LocalVariable>(
+        varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD);
+    ident->SetVariable(syntheticVariable);
+    checker::ETSFunctionType *funcType =
+        checker->CreateETSMethodType(methodDef->Id()->Name(), {{}, checker->Allocator()->Adapter()});
+    funcType->AddCallSignature(signature);
+    syntheticVariable->SetTsType(funcType);
+
+    return callExpression;
+}
+
 }  // namespace ark::es2panda::compiler

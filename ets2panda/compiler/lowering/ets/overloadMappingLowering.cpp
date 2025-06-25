@@ -26,33 +26,6 @@ std::string_view OverloadMappingLowering::Name() const
     return "OverloadMappingLowering";
 }
 
-static ir::CallExpression *MethodMapping(public_lib::Context *ctx, ir::CallExpression *callExpression)
-{
-    auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *allocator = ctx->Allocator();
-
-    auto *signature = callExpression->Signature();
-    ES2PANDA_ASSERT(signature->OwnerVar()->Declaration()->Node()->IsMethodDefinition());
-    auto *methodDef = signature->OwnerVar()->Declaration()->Node()->AsMethodDefinition();
-
-    ir::AstNode *callee = callExpression->Callee();
-    while (callee->IsMemberExpression()) {
-        callee = callee->AsMemberExpression()->Property();
-    }
-    auto *ident = callee->AsIdentifier();
-    ident->SetName(methodDef->Id()->Name());
-
-    varbinder::LocalVariable *syntheticVariable = allocator->New<varbinder::LocalVariable>(
-        varbinder::VariableFlags::SYNTHETIC | varbinder::VariableFlags::METHOD);
-    ident->SetVariable(syntheticVariable);
-    checker::ETSFunctionType *funcType =
-        checker->CreateETSMethodType(methodDef->Id()->Name(), {{}, allocator->Adapter()});
-    funcType->AddCallSignature(signature);
-    syntheticVariable->SetTsType(funcType);
-
-    return callExpression;
-}
-
 static bool IsOverloadDeclarationCall(ir::Expression *expr)
 {
     while (expr->IsMemberExpression()) {
@@ -70,8 +43,10 @@ bool OverloadMappingLowering::PerformForModule(public_lib::Context *ctx, parser:
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *const node) -> AstNodePtr {
+            auto *checker = ctx->GetChecker()->AsETSChecker();
+
             if (node->IsCallExpression() && IsOverloadDeclarationCall(node->AsCallExpression()->Callee())) {
-                return MethodMapping(ctx, node->AsCallExpression());
+                return TransformOverloadMethodCall(checker, node->AsCallExpression());
             }
             return node;
         },
