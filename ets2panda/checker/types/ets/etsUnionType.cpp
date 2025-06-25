@@ -194,15 +194,26 @@ void ETSUnionType::CastTarget(TypeRelation *relation, Type *source)
     RelationTarget(relation, source, relFn);
 }
 
+static bool IsStringEnumtypeOf(Type *const super, Type *const sub)
+{
+    if (!super->IsETSStringType() || sub == nullptr) {
+        return false;
+    }
+    if (sub->IsETSStringEnumType()) {
+        return true;
+    }
+    return false;
+}
+
 static std::optional<Type *> TryMergeTypes(TypeRelation *relation, Type *const t1, Type *const t2)
 {
     auto *const checker = relation->GetChecker()->AsETSChecker();
     auto *const never = checker->GetGlobalTypesHolder()->GlobalETSNeverType();
 
-    if (relation->IsSupertypeOf(t1, t2) || t2 == never) {
+    if (relation->IsSupertypeOf(t1, t2) || IsStringEnumtypeOf(t1, t2) || t2 == never) {
         return t1;
     }
-    if (relation->IsSupertypeOf(t2, t1) || t1 == never) {
+    if (relation->IsSupertypeOf(t2, t1) || IsStringEnumtypeOf(t2, t1) || t1 == never) {
         return t2;
     }
     return std::nullopt;
