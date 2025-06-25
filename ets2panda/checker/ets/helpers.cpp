@@ -784,7 +784,10 @@ static void CheckRecordType(ir::Expression *init, checker::Type *annotationType,
     auto properties = objectExpr->Properties();
 
     for (const auto &property : properties) {
-        ES2PANDA_ASSERT(property->IsProperty());
+        if (!property->IsProperty()) {
+            checker->LogError(diagnostic::WRONG_TYPE_FOR_RECORD, {ToString(property->Type())}, property->Start());
+            continue;
+        }
         auto p = property->AsProperty();
 
         p->Key()->SetPreferredType(typeArguments[0]);
