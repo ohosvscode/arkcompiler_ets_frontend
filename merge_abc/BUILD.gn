@@ -40,10 +40,10 @@ protobuf_snapshot_generator_sources = [
 
 config("panda_assembly_proto_public_config") {
   include_dirs = [
-    "$ark_root/assembler",
-    "$ark_root/libpandabase",
-    "$ark_root/libpandabase/mem",
-    "$ark_root",
+    # "$ark_root/assembler",
+    # "$ark_root/libpandabase",
+    # "$ark_root/libpandabase/mem",
+    # "$ark_root",
     "src",
     "$proto_out_dir",
     "../es2panda",
@@ -55,8 +55,9 @@ assembly_proto_configs = [
   "$ark_root:ark_config",
   ":panda_assembly_proto_public_config",
   "$ark_root/assembler:arkassembler_public_config",
-  "$ark_root/libpandabase:arkbase_public_config",
-  "$ark_root/libpandafile:arkfile_public_config",
+
+  # "$ark_root/libpandabase:arkbase_public_config",
+  # "$ark_root/libpandafile:arkfile_public_config",
 ]
 
 if (defined(is_arkui_x) && is_arkui_x) {
@@ -153,7 +154,10 @@ ohos_source_set("assembly_proto_static") {
 
   deps = [ ":arkcompiler_generate_proto" ]
 
-  external_deps = []
+  external_deps = [
+    "runtime_core:libarkassembler_static",
+    "runtime_core:libarkbase_static",
+  ]
   if (!is_arkui_x) {
     external_deps += [
       "protobuf:protobuf_lite_static",
@@ -233,6 +237,8 @@ ohos_executable("merge_abc") {
   ]
   external_deps = [
     "icu:static_icuuc",
+    "runtime_core:libarkassembler_static",
+    "runtime_core:libarkbase_static",
     sdk_libc_secshared_dep,
   ]
   if (!is_arkui_x) {
