@@ -16,6 +16,9 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as ts from 'typescript';
+import { processSyncErr } from '../lib/utils/functions/ProcessWrite';
+import * as qEd from './autofixes/QuasiEditor';
+import type { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
 import type { CommandLineOptions } from './CommandLineOptions';
 import { InteropTypescriptLinter } from './InteropTypescriptLinter';
 import type { LinterConfig } from './LinterConfig';
@@ -23,25 +26,22 @@ import type { LinterOptions } from './LinterOptions';
 import type { LintRunResult } from './LintRunResult';
 import { Logger } from './Logger';
 import type { ProblemInfo } from './ProblemInfo';
-import { TypeScriptLinter } from './TypeScriptLinter';
+import { ProjectStatistics } from './statistics/ProjectStatistics';
+import type { createProgramCallback } from './ts-compiler/Compiler';
+import { compileLintOptions } from './ts-compiler/Compiler';
 import { getTscDiagnostics } from './ts-diagnostics/GetTscDiagnostics';
 import { transformTscDiagnostics } from './ts-diagnostics/TransformTscDiagnostics';
+import { TypeScriptLinter } from './TypeScriptLinter';
 import {
   ARKTS_IGNORE_DIRS_NO_OH_MODULES,
   ARKTS_IGNORE_DIRS_OH_MODULES,
   ARKTS_IGNORE_FILES
 } from './utils/consts/ArktsIgnorePaths';
+import { EXTNAME_JS, EXTNAME_TS } from './utils/consts/ExtensionName';
 import { USE_STATIC } from './utils/consts/InteropAPI';
-import { EXTNAME_TS, EXTNAME_JS } from './utils/consts/ExtensionName';
+import { LibraryTypeCallDiagnosticChecker } from './utils/functions/LibraryTypeCallDiagnosticChecker';
 import { mergeArrayMaps } from './utils/functions/MergeArrayMaps';
 import { clearPathHelperCache, pathContainsDirectory } from './utils/functions/PathHelper';
-import { LibraryTypeCallDiagnosticChecker } from './utils/functions/LibraryTypeCallDiagnosticChecker';
-import type { createProgramCallback } from './ts-compiler/Compiler';
-import { compileLintOptions } from './ts-compiler/Compiler';
-import * as qEd from './autofixes/QuasiEditor';
-import { ProjectStatistics } from './statistics/ProjectStatistics';
-import type { BaseTypeScriptLinter } from './BaseTypeScriptLinter';
-import { processSyncErr } from '../lib/utils/functions/ProcessWrite';
 
 function prepareInputFilesList(cmdOptions: CommandLineOptions): string[] {
   let inputFiles = cmdOptions.inputFiles.map((x) => {
@@ -164,6 +164,10 @@ function migrate(
   let lintResult: LintRunResult = initialLintResult;
   const problemsInfosBeforeMigrate = lintResult.problemsInfos;
 
+  // According the configration file to filter linter rule
+  const noNeedToBeFixedProblemsInfos = new Map<string, ProblemInfo[]>();
+  filterLinterProblems(cmdOptions, lintResult, noNeedToBeFixedProblemsInfos);
+
   for (let pass = 0; pass < (cmdOptions.linterOptions.migrationMaxPass ?? qEd.DEFAULT_MAX_AUTOFIX_PASSES); pass++) {
     const appliedFix = fix(linterConfig, lintResult, updatedSourceTexts, hcResults);
     hcResults = undefined;
@@ -188,11 +192,56 @@ function migrate(
     fs.writeFileSync(writeFileName, newText);
   });
 
+  if (cmdOptions.linterOptions.autofixRuleConfigTags) {
+    addNoFixedProblems(lintResult.problemsInfos, noNeedToBeFixedProblemsInfos);
+  }
+
   if (cmdOptions.linterOptions.ideInteractive) {
     lintResult.problemsInfos = problemsInfosBeforeMigrate;
   }
 
   return lintResult;
+}
+
+function addNoFixedProblems(
+  problemsInfos: Map<string, ProblemInfo[]>,
+  noNeedToBeFixedProblemsInfos: Map<string, ProblemInfo[]>
+) : void {
+  for (const [filePath, problems] of problemsInfos) {
+    const noFixProblems = noNeedToBeFixedProblemsInfos.get(filePath) || [];
+    if (noFixProblems.length > 0) {
+      problems.push(...noFixProblems);
+    }
+  }
+}
+
+function filterLinterProblems(
+  cmdOptions: CommandLineOptions,
+  lintResult: LintRunResult,
+  noNeedToBeFixedProblemsInfos: Map<string, ProblemInfo[]>
+): void {
+  const autofixRuleConfigTags = cmdOptions.linterOptions.autofixRuleConfigTags;
+
+  if (!autofixRuleConfigTags || !lintResult.problemsInfos) { 
+    return; 
+  }
+  const stringArray: string[] = [...autofixRuleConfigTags].map(String);
+  console.log(`The autofixRuleConfigTags is: ${JSON.stringify(stringArray, null, 2)}`);
+
+  const needToBeFixedProblemsInfos = new Map<string, ProblemInfo[]>();
+  for (const [filePath, problems] of lintResult.problemsInfos) {
+    const needToFix: ProblemInfo[] = [];
+    const noNeedToFix: ProblemInfo[] = [];
+
+    for (const problem of problems) {
+      (autofixRuleConfigTags.has(problem.ruleTag) ? needToFix : noNeedToFix).push(problem);
+    }
+
+    needToBeFixedProblemsInfos.set(filePath, needToFix);
+    noNeedToBeFixedProblemsInfos.set(filePath, noNeedToFix);
+  }
+
+  lintResult.problemsInfos = needToBeFixedProblemsInfos;
 }
 
 function hasUseStaticDirective(srcFile: ts.SourceFile): boolean {
