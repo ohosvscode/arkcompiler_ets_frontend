@@ -196,6 +196,7 @@ function formCommandLineOptions(parsedCmd: ParsedCommand): CommandLineOptions {
     opts.linterOptions.useRtLogic = options.useRtLogic;
   }
   processRuleConfig(opts, options);
+  processAutofixRuleConfig(opts, options);
   formIdeInteractive(opts, options);
   formSdkOptions(opts, options);
   formMigrateOptions(opts, options);
@@ -204,16 +205,36 @@ function formCommandLineOptions(parsedCmd: ParsedCommand): CommandLineOptions {
 }
 
 function processRuleConfig(commandLineOptions: CommandLineOptions, options: OptionValues): void {
-  if (options.ruleConfig !== undefined) {
-    const stats = fs.statSync(path.normalize(options.ruleConfig));
-    if (!stats.isFile()) {
-      console.error(`The file at ${options.ruleConfigPath} path does not exist!`);
-    } else {
-      const configuredRulesMap = getRulesFromConfig(options.ruleConfig);
-      const arkTSRulesMap = extractRuleTags(cookBookTag);
-      commandLineOptions.linterOptions.ruleConfigTags = getConfiguredRuleTags(arkTSRulesMap, configuredRulesMap);
-    }
+  if (options.ruleConfig === undefined) {
+    return;
   }
+  const stats = fs.statSync(path.normalize(options.ruleConfig));
+  if (!stats.isFile()) {
+    Logger.error(`The file at ${options.ruleConfig} path does not exist!`);
+    return;
+  } 
+  const configuredRulesMap = getRulesFromConfig(options.ruleConfig);
+  const arkTSRulesMap = extractRuleTags(cookBookTag);
+  commandLineOptions.linterOptions.ruleConfigTags = getConfiguredRuleTags(arkTSRulesMap, configuredRulesMap);
+}
+
+
+function processAutofixRuleConfig(commandLineOptions: CommandLineOptions, options: OptionValues): void {
+    if (options.ruleConfig) {
+      return;
+    }
+    const autofixConfigureRulePath = options.autofixRuleConfig;
+    if (!autofixConfigureRulePath || autofixConfigureRulePath.length == 0) {
+      return;
+    }
+    const stats = fs.statSync(path.normalize(options.autofixRuleConfig));
+    if (!stats.isFile()) {
+      Logger.error(`The file at ${options.autofixRuleConfig} path does not exist!`);
+      return;
+    } 
+    const configuredRulesMap = getRulesFromConfig(autofixConfigureRulePath);
+    const arkTSRulesMap = extractRuleTags(cookBookTag);
+    commandLineOptions.linterOptions.autofixRuleConfigTags = getConfiguredRuleTags(arkTSRulesMap, configuredRulesMap);
 }
 
 function createCommand(): Command {
@@ -253,6 +274,7 @@ function createCommand(): Command {
     option('--verbose', 'set log level to see debug messages').
     option('--enable-interop', 'scan whole project to report 1.1 import 1.2').
     option('--rule-config <path>', 'Path to the rule configuration file').
+    option('--autofix-rule-config <path>', 'Path to the autofix rule configuration file').
     addOption(new Option('--warnings-as-errors', 'treat warnings as errors').hideHelp(true)).
     addOption(new Option('--no-check-ts-as-source', 'check TS files as third-party libary').hideHelp(true)).
     addOption(new Option('--no-use-rt-logic', 'run linter with SDK logic').hideHelp(true)).

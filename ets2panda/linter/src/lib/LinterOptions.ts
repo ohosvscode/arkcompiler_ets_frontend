@@ -48,4 +48,5 @@ export interface LinterOptions {
   inputFiles?: string[];
   onlySyntax?: boolean;
   ruleConfigTags?: Set<number>;
+  autofixRuleConfigTags?: Set<number>;
 }
