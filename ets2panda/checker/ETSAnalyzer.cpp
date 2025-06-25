@@ -82,6 +82,13 @@ checker::Type *ETSAnalyzer::Check(ir::CatchClause *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::ClassDefinition *node) const
 {
+    for (auto p = node->Parent(); p != nullptr; p = p->Parent()) {
+        if (p->IsWhileStatement() || p->IsForInStatement() || p->IsForOfStatement()) {
+            checker->LogError(diagnostic::CLASS_SHOULD_NOT_IN_LOOP, {}, node->Start());
+            node->SetTsType(checker->GlobalTypeError());
+            return node->TsType();
+        }
+    }
     ETSChecker *checker = GetETSChecker();
 
     if (node->TsType() == nullptr) {

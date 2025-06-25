@@ -1514,3 +1514,7 @@ semantic:
 - name: DYMANIC_INIT_WITH_OBJEXPR
   id: 382
   message: "Dymanic Type {} cannot be initialize with an object expression"
+
+- name: CLASS_SHOULD_NOT_IN_LOOP
+  id: 383
+  message: "Local class declaration is not allowed."
