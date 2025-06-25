@@ -103,7 +103,8 @@ import {
   PropDecoratorName,
   PropFunctionName,
   StorageTypeName,
-  customLayoutFunctionName
+  customLayoutFunctionName,
+  sdkFileName
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import type { IdentifierAndArguments, ForbidenAPICheckResult } from './utils/consts/InteropAPI';
@@ -146,6 +147,7 @@ import { globalApiAssociatedInfo } from './utils/consts/AssociatedInfo';
 import { ARRAY_API_LIST } from './utils/consts/ArraysAPI';
 import { ERROR_PROP_LIST } from './utils/consts/ErrorProp';
 import { D_ETS, D_TS } from './utils/consts/TsSuffix';
+import { STANDARD_LIBRARIES } from './utils/consts/StandardLibraries'
 
 interface InterfaceSymbolTypeResult {
   propNames: string[];
@@ -7293,9 +7295,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private shouldSkipIdentifier(identifier: ts.Identifier): boolean {
     const name = identifier.getText();
-    if (!arkuiImportList.has(name)) {
-      return true;
-    }
+    // if (!arkuiImportList.has(name)) {
+    //   return true;
+    // }
 
     if (skipImportDecoratorName.has(name)) {
       return true;
@@ -7318,7 +7320,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
     }
 
-    if (this.isDeclarationInSameFile(identifier)) {
+    if (this.isDeclOutsideTargetFile(identifier)) {
       return true;
     }
 
@@ -7334,6 +7336,23 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       node = expr;
     }
     return undefined;
+  }
+
+  private isDeclOutsideTargetFile(node: ts.Node): boolean {
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(node);
+    // console.log(`${node.getText()}` + ": " + symbol === undefined);
+    const decl = TsUtils.getDeclaration(symbol);
+    const file = decl?.getSourceFile();
+    if (file !== undefined) {
+      const fileName = path.basename(file.fileName);
+      console.log(`${node.getText()} : ${fileName}`);
+      if (!sdkFileName.has(fileName) && !STANDARD_LIBRARIES.includes(fileName)) {
+        return true;
+      }
+    } else {
+      console.log(`${node.getText()} : undefined`);
+    }
+    return false;
   }
 
   private isDeclarationInSameFile(node: ts.Node): boolean {
