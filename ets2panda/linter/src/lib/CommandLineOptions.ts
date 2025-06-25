@@ -34,4 +34,5 @@ export interface CommandLineOptions {
   verbose?: boolean;
   scanWholeProjectInHomecheck?: boolean;
   ruleConfig?: string;
+  autofixCheck?: boolean;
 }

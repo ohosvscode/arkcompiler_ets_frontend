@@ -50,4 +50,5 @@ export interface LinterOptions {
   onlySyntax?: boolean;
   ruleConfigTags?: Set<number>;
   autofixRuleConfigTags?: Set<number>;
+  autofixCheck?: boolean;
 }
