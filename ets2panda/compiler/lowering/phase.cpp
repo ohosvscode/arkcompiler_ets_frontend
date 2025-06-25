@@ -70,6 +70,7 @@
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/ets/typeFromLowering.h"
+#include "compiler/lowering/ets/transformToStaticInvoke.h"
 #include "compiler/lowering/plugin_phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -129,6 +130,7 @@ std::vector<Phase *> GetETSPhaseList()
         // pluginsAfterCheck has to go right after checkerPhase
         new PluginPhase {g_pluginsAfterCheck, ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         // new ConvertPrimitiveCastMethodCall,
+        new TransformToStaticInvoke, // Can be only applied after checking phase and before lambda lowering
         new DynamicImport,
         new GradualTypeNarrowing,
         new AnnotationCopyPostLowering,

@@ -259,6 +259,7 @@ libes2panda_sources = [
   "compiler/lowering/ets/topLevelStmts/topLevelStmts.cpp",
   "compiler/lowering/ets/typeFromLowering.cpp",
   "compiler/lowering/ets/unboxLowering.cpp",
+  "compiler/lowering/ets/transformToStaticInvoke.cpp",
   "compiler/lowering/ets/unionLowering.cpp",
   "compiler/lowering/ets/annotationCopyLowering.cpp",
   "compiler/lowering/ets/annotationCopyPostLowering.cpp",

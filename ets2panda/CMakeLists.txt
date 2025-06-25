@@ -326,6 +326,7 @@ set(ES2PANDA_LIB_SRC
   compiler/lowering/ets/annotationCopyPostLowering.cpp
   compiler/lowering/ets/primitiveConversionPhase.cpp
   compiler/lowering/ets/unboxLowering.cpp
+  compiler/lowering/ets/transformToStaticInvoke.cpp
   ir/astDump.cpp
   ir/srcDump.cpp
   ir/astNode.cpp

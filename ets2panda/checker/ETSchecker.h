@@ -1037,11 +1037,7 @@ private:
     ArenaVector<ir::Expression *> ExtendArgumentsWithFakeLamda(ir::CallExpression *callExpr);
 
     // Static invoke
-    bool SetStaticInvokeValues(ir::Identifier *const ident, ir::Identifier *classId, ir::Identifier *methodId,
-                               varbinder::LocalVariable *instantiateMethod);
-    void CreateTransformedCallee(ir::Identifier *classId, ir::Identifier *methodId, ir::Identifier *const ident,
-                                 varbinder::LocalVariable *instantiateMethod);
-    bool TryTransformingToStaticInvoke(ir::Identifier *ident, const Type *resolvedType);
+    bool ValidateStaticInvoke(ir::Identifier *ident, Type *resolvedType);
 
     // Partial
     Type *HandleUnionForPartialType(ETSUnionType *typeToBePartial);

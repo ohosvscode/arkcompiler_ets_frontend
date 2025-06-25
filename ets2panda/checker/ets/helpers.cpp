@@ -307,6 +307,7 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
     ident->SetVariable(resolved);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ValidateResolvedIdentifier(ident);
+    resolved = ident->Variable();
 
     ValidatePropertyAccess(resolved, Context().ContainingClass(), ident->Start());
     SaveCapturedVariable(resolved, ident);
@@ -2926,8 +2927,7 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
     }
 }
 
-// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
-bool ETSChecker::TryTransformingToStaticInvoke(ir::Identifier *const ident, const Type *resolvedType)
+bool ETSChecker::ValidateStaticInvoke(ir::Identifier *const ident, Type *resolvedType)
 {
     ES2PANDA_ASSERT(ident->Parent()->IsCallExpression());
     ES2PANDA_ASSERT(ident->Parent()->AsCallExpression()->Callee() == ident);
@@ -2937,61 +2937,40 @@ bool ETSChecker::TryTransformingToStaticInvoke(ir::Identifier *const ident, cons
     }
 
     auto className = ident->Name();
-    std::string_view propertyName;
 
     PropertySearchFlags searchFlag = PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::SEARCH_IN_BASE |
                                      PropertySearchFlags::SEARCH_STATIC_METHOD;
     auto *instantiateMethod =
         resolvedType->AsETSObjectType()->GetProperty(compiler::Signatures::STATIC_INSTANTIATE_METHOD, searchFlag);
+    if (instantiateMethod != nullptr) {
+        for (auto sig : instantiateMethod->TsType()->AsETSFunctionType()->CallSignaturesOfMethodOrArrow()) {
+            sig->AddSignatureFlag(SignatureFlags::INSTANTIATE);
+            sig->SetOwner(resolvedType->AsETSObjectType());
+        }
+    }
+
     auto *invokeMethod =
         resolvedType->AsETSObjectType()->GetProperty(compiler::Signatures::STATIC_INVOKE_METHOD, searchFlag);
-    if (instantiateMethod != nullptr) {
-        propertyName = compiler::Signatures::STATIC_INSTANTIATE_METHOD;
-    } else if (invokeMethod != nullptr) {
-        propertyName = compiler::Signatures::STATIC_INVOKE_METHOD;
-    } else {
+    if (invokeMethod != nullptr) {
+        for (auto sig : invokeMethod->TsType()->AsETSFunctionType()->CallSignaturesOfMethodOrArrow()) {
+            sig->AddSignatureFlag(SignatureFlags::INVOKE);
+        }
+    }
+
+    if (invokeMethod == nullptr && instantiateMethod == nullptr) {
         LogError(diagnostic::NO_STATIC_INVOKE,
                  {compiler::Signatures::STATIC_INVOKE_METHOD, compiler::Signatures::STATIC_INSTANTIATE_METHOD,
                   className, className},
                  ident->Start());
         return true;
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *classId = ProgramAllocNode<ir::Identifier>(className, ProgramAllocator());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *methodId = ProgramAllocNode<ir::Identifier>(propertyName, ProgramAllocator());
-    if (propertyName == compiler::Signatures::STATIC_INSTANTIATE_METHOD) {
-        methodId->SetVariable(instantiateMethod);
-    } else if (propertyName == compiler::Signatures::STATIC_INVOKE_METHOD) {
-        methodId->SetVariable(invokeMethod);
-    }
 
-    auto *transformedCallee =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        ProgramAllocNode<ir::MemberExpression>(classId, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false,
-                                               false);
+    ident->SetTsType(invokeMethod != nullptr ? invokeMethod->TsType() : instantiateMethod->TsType());
+    varbinder::LocalVariable *invokeinstantiateVar =
+        Allocator()->New<varbinder::LocalVariable>(ident->Variable()->Declaration(), ident->Variable()->Flags());
+    ident->SetVariable(invokeinstantiateVar);
 
-    classId->SetRange(ident->Range());
-    methodId->SetRange(ident->Range());
-    transformedCallee->SetRange(ident->Range());
-
-    auto *callExpr = ident->Parent()->AsCallExpression();
-    transformedCallee->SetParent(callExpr);
-    callExpr->SetCallee(transformedCallee);
-
-    if (instantiateMethod != nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        auto *argExpr = GenerateImplicitInstantiateArg(std::string(className));
-
-        argExpr->SetParent(callExpr);
-        argExpr->SetRange(ident->Range());
-
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        VarBinder()->AsETSBinder()->HandleCustomNodes(argExpr);
-
-        auto &arguments = callExpr->Arguments();
-        arguments.insert(arguments.begin(), argExpr);
-    }
+    ident->Variable()->SetTsType(ident->TsType());
 
     return true;
 }

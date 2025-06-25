@@ -1523,17 +1523,9 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
         return expr->TsType();
     }
     ES2PANDA_ASSERT(!expr->IsOptional());
-
-    auto *oldCallee = expr->Callee();
     checker::Type *calleeType = checker->GetApparentType(expr->Callee()->Check(checker));
     if (calleeType->IsTypeError()) {
         return checker->InvalidateType(expr);
-    }
-
-    if (expr->Callee() != oldCallee) {
-        // If it is a static invoke, the callee will be transformed from an identifier to a member expression
-        // Type check the callee again for member expression
-        calleeType = checker->GetApparentType(expr->Callee()->Check(checker));
     }
 
     CheckCallee(checker, expr);
