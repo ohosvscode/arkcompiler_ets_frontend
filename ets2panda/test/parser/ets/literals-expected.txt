@@ -1594,9 +1594,10 @@
       "program": "literals.ets"
     },
     "end": {
-      "line": 40,
+      "line": 41,
       "column": 1,
       "program": "literals.ets"
     }
   }
 }
+TypeError: Cannot infer type because array literal needs an explicit target typed [literals.ets:35:7]

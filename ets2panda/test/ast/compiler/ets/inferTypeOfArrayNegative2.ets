@@ -18,4 +18,5 @@ a[0] = 1
 a[1] = "1"
 let b = a[0] + a[1]
 
+/* @@? 16:5 Error TypeError: Cannot infer type because array literal needs an explicit target typed */
 /* @@? 19:9 Error TypeError: Bad operand type, the types of the operands must be numeric type, enum or String.  */
