@@ -4759,7 +4759,6 @@ export class Autofixer {
     if (!newDecl) {
       return undefined;
     }
-
     const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, newDecl, srcFile);
     return [{ start: node.getStart(), end: node.getEnd(), replacementText }];
   }
@@ -4803,7 +4802,7 @@ export class Autofixer {
     newInit: ts.Expression
   ): ts.Node | undefined {
     if (ts.isVariableDeclaration(node)) {
-      return ts.factory.createVariableDeclaration(node.name, node.exclamationToken, newType, newInit);
+      return ts.factory.createVariableDeclaration(node.name, node.exclamationToken, newType, node.initializer);
     }
 
     if (ts.isParameter(node)) {
