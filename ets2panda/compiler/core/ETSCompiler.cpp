@@ -815,6 +815,11 @@ void ETSCompiler::Compile(const ir::Identifier *expr) const
     ETSGen *etsg = GetETSGen();
 
     auto const *smartType = expr->TsType();
+
+    if (smartType == nullptr) {
+        return;
+    }
+
     if (smartType->IsETSTypeParameter() || smartType->IsETSPartialTypeParameter() || smartType->IsETSNonNullishType()) {
         smartType = etsg->Checker()->GetApparentType(smartType);
     }
