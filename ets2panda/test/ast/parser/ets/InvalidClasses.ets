@@ -83,6 +83,14 @@ interface I1 {
 /* @@? 17:20 Error TypeError: Only abstract or native methods can't have body. */
 /* @@? 18:12 Error SyntaxError: Duplicated modifier is not allowed. */
 /* @@? 18:30 Error TypeError: Native, Abstract and Declare methods cannot have body. */
+/* @@? 19:9 Error TypeError: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Double): void` */
+/* @@? 19:9 Error TypeError: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Boolean): void` */
+/* @@? 19:9 Error TypeError: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Byte): void` */
+/* @@? 19:9 Error TypeError: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Short): void` */
+/* @@? 19:9 Error TypeError: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Char): void` */
+/* @@? 19:9 Error TypeError: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Float): void` */
+/* @@? 19:9 Error TypeError: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Int): void` */
+/* @@? 19:9 Error TypeError: Call to `log` is ambiguous as `2` versions of `log` are available: `log(i: String): void` and `log(i: Long): void` */
 /* @@? 19:21 Error TypeError: Static property 'f' must be accessed through it's class 'A' */
 /* @@? 22:12 Error SyntaxError: Access modifier must precede field and method modifiers. */
 /* @@? 22:20 Error TypeError: Invalid method modifier(s): an abstract method can't have private, override, static, final or native modifier. */
@@ -98,10 +106,10 @@ interface I1 {
 /* @@? 45:5 Error SyntaxError: The special predefined method '$_set' should have exactly two required parameter. */
 /* @@? 45:5 Error SyntaxError: The special predefined method '$_set' cannot be asynchronous. */
 /* @@? 45:16 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 47:5 Error SyntaxError: The special predefined method '$_iterator' cannot be asynchronous. */
 /* @@? 47:5 Error SyntaxError: The special predefined method '$_iterator' should not have parameters. */
-/* @@? 47:21 Error TypeError: The return type of '$_iterator' must be a type that implements Iterator interface. */
+/* @@? 47:5 Error SyntaxError: The special predefined method '$_iterator' cannot be asynchronous. */
 /* @@? 47:21 Error TypeError: Return type of async function must be 'Promise'. */
+/* @@? 47:21 Error TypeError: The return type of '$_iterator' must be a type that implements Iterator interface. */
 /* @@? 54:21 Error TypeError: Initializers are not allowed in ambient contexts: x */
 /* @@? 54:23 Error SyntaxError: Initializers are not allowed in ambient contexts. */
 /* @@? 58:9 Error SyntaxError: Unexpected token 'native'. */
@@ -116,9 +124,9 @@ interface I1 {
 /* @@? 66:9 Error SyntaxError: Local class or interface declaration members can not have access modifies. */
 /* @@? 66:18 Error SyntaxError: Private interface methods must have body. */
 /* @@? 67:9 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 67:16 Error SyntaxError: Identifier expected. */
 /* @@? 67:16 Error SyntaxError: Unexpected token, expected ','. */
 /* @@? 67:16 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 67:16 Error SyntaxError: Identifier expected. */
 /* @@? 67:24 Error SyntaxError: Private interface methods must have body. */
 /* @@? 72:5 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
 /* @@? 72:13 Error SyntaxError: Interface fields must have type annotation. */

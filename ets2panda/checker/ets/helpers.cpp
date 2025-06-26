@@ -298,20 +298,16 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
 
     if (resolved == nullptr) {
         resolved = ExtraCheckForResolvedError(ident);
-        if (resolved == nullptr) {
-            if (VarBinder()->GetScope()->IsClassScope() && this->IsAnyError()) {
-                return ident->SetTsType(GlobalTypeError());
-            }
-            auto [decl, var] = VarBinder()->NewVarDecl<varbinder::LetDecl>(
-                ident->Start(),
-                !ident->IsErrorPlaceHolder() ? ident->Name() : compiler::GenName(ProgramAllocator()).View());
-            var->SetScope(VarBinder()->GetScope());
-            ident->SetVariable(var);
-            decl->BindNode(ident);
-            return ident->SetTsType(var->SetTsType(GlobalTypeError()));
+        if (VarBinder()->GetScope()->IsClassScope() && this->IsAnyError()) {
+            return ident->SetTsType(GlobalTypeError());
         }
-        ident->SetVariable(resolved);
-        return GetTypeOfVariable(resolved);
+        auto [decl, var] = VarBinder()->NewVarDecl<varbinder::LetDecl>(
+            ident->Start(),
+            !ident->IsErrorPlaceHolder() ? ident->Name() : compiler::GenName(ProgramAllocator()).View());
+        var->SetScope(VarBinder()->GetScope());
+        ident->SetVariable(var);
+        decl->BindNode(ident);
+        return ident->SetTsType(var->SetTsType(GlobalTypeError()));
     }
 
     ident->SetVariable(resolved);

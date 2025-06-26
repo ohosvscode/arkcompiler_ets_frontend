@@ -127,32 +127,12 @@ function main(): void {
 /* @@? 19:22 Error TypeError: Cannot find type 'HashMap'. */
 /* @@? 19:50 Error TypeError: Cannot find type 'HashMap'. */
 /* @@? 21:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 22:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 23:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 24:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 25:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 26:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 27:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 28:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 29:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 30:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 31:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 32:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 33:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 34:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 35:9 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
 /* @@? 36:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
-/* @@? 37:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
-/* @@? 38:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
-/* @@? 39:9 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
-/* @@@ label Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
+/* @@? 41:26 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
 /* @@? 47:13 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
-/* @@? 47:21 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
 /* @@? 47:28 Error TypeError: Static property 'A' must be accessed through it's class 'Random' */
 /* @@? 47:32 Error TypeError: Static property 'C' must be accessed through it's class 'Random' */
 /* @@? 47:37 Error TypeError: Static property 'M' must be accessed through it's class 'Random' */
-/* @@? 48:26 Error TypeError: Static property 'last' must be accessed through it's class 'Random' */
-/* @@? 48:33 Error TypeError: Static property 'M' must be accessed through it's class 'Random' */
 /* @@? 52:35 Error TypeError: Cannot find type 'HashMap'. */
 /* @@? 53:27 Error TypeError: Type 'null' cannot be assigned to type 'Char' */
 /* @@? 54:26 Error TypeError: Cannot find type 'HashMap'. */
@@ -168,11 +148,6 @@ function main(): void {
 /* @@? 95:65 Error TypeError: 'For-of' statement source expression is not of iterable type. */
 /* @@? 103:20 Error TypeError: Type 'Double' has no call signatures. */
 /* @@? 112:16 Error TypeError: Static property 'fastaRepeat' must be accessed through it's class 'StringFasta' */
-/* @@? 112:32 Error TypeError: Property 'count' must be accessed through 'this' */
 /* @@? 113:16 Error TypeError: Static property 'fastaRandom' must be accessed through it's class 'StringFasta' */
-/* @@? 113:32 Error TypeError: Property 'count' must be accessed through 'this' */
-/* @@? 113:46 Error TypeError: Static property 'IUB' must be accessed through it's class 'StringFasta' */
-/* @@? 114:16 Error TypeError: Static property 'fastaRandom' must be accessed through it's class 'StringFasta' */
-/* @@? 114:32 Error TypeError: Property 'count' must be accessed through 'this' */
-/* @@? 114:46 Error TypeError: Static property 'HomoSap' must be accessed through it's class 'StringFasta' */
+/* @@? 114:16 Error TypeError: This expression is not callable. */
 /* @@? 116:36 Error TypeError: 'expected' is a static property of 'StringFasta' */
