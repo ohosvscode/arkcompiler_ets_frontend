@@ -96,7 +96,6 @@ bool TopLevelStatements::Perform(public_lib::Context *ctx, parser::Program *prog
 {
     CheckFileHeaderFlag(program);
     auto imports = ImportExportDecls(program->VarBinder()->AsETSBinder(), ctx->parser->AsETSParser());
-    imports.ParseDefaultSources();
     if (!CheckProgramSourcesConsistency(program)) {
         // NOTE(vpukhov): enforce compilation failure
     }

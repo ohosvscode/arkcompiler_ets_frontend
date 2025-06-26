@@ -295,11 +295,12 @@ public:
         return isASTlowered_;
     }
 
-    bool IsStdLib() const
+    bool IsImplicitImportOrCompiledProgramIsStdLib() const;
+    bool IsStdLib() const;
+
+    void SetIsImportedFromStdLib(bool isImportedFromStdLib)
     {
-        // NOTE (hurton): temporary solution, needs rework when std sources are renamed
-        return (ModuleName().Mutf8().rfind("std.", 0) == 0) || (ModuleName().Mutf8().rfind("escompat", 0) == 0) ||
-               (FileName().Is("etsstdlib"));
+        isImportedFromStdLib_ = isImportedFromStdLib;
     }
 
     bool IsGenAbcForExternal() const;
@@ -392,6 +393,7 @@ private:
     compiler::CFG *cfg_;
     ArenaVector<varbinder::FunctionScope *> functionScopes_;
     std::unordered_map<std::string, std::unordered_set<std::string>> fileDependencies_;
+    bool isImportedFromStdLib_ {false};
 
 private:
     ArenaMap<int32_t, varbinder::VarBinder *> varbinders_;

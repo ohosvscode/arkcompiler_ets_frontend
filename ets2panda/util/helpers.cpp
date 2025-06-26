@@ -762,21 +762,7 @@ bool Helpers::IsNumericGlobalBuiltIn(checker::Type *type, checker::ETSChecker *c
 
 bool Helpers::IsStdLib(const parser::Program *program)
 {
-    // NOTE(rsipka): early check: if program is not in a package then it is not part of the stdlib either
-    if (!program->IsPackage()) {
-        return false;
-    }
-
-    auto fileFolder = program->ModuleName().Mutf8();
-    std::replace(fileFolder.begin(), fileFolder.end(), *compiler::Signatures::METHOD_SEPARATOR.begin(),
-                 *compiler::Signatures::NAMESPACE_SEPARATOR.begin());
-
-    if (fileFolder == "std/math/consts") {
-        return true;
-    }
-
-    auto const &stdlib = StdLib();
-    return std::count(stdlib.begin(), stdlib.end(), fileFolder) != 0;
+    return program->IsStdLib();
 }
 
 checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,
