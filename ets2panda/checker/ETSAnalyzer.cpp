@@ -1411,6 +1411,12 @@ Type *ETSAnalyzer::GetReturnType(ir::CallExpression *expr, Type *calleeType) con
         checker->ValidateSignatureAccessibility(calleeObj, signature, expr->Start());
     }
 
+    if (IsPromiseType(signature->ReturnType(), checker) && signature->HasFunction() &&
+        signature->Function()->Id()->Name().Is("then")) {
+        auto *newtype = UnwrapPromiseType(signature->ReturnType());
+        signature->SetReturnType(checker->CreatePromiseOf(newtype));
+    }
+
     expr->SetSignature(signature);
 
     // #22951: this type should not be encoded as a signature flag
