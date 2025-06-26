@@ -1098,6 +1098,18 @@ std::tuple<Type *, Type *> ETSChecker::CheckArithmeticOperations(
         auto check = checkMap[operationType];
         auto tsType = check(this, std::make_tuple(left, right, operationType, pos), isEqualOp,
                             std::make_tuple(leftType, rightType, unboxedL, unboxedR));
+        if (tsType == nullptr) {
+            return {leftType, rightType};
+        }
+        if (tsType->IsETSPrimitiveType()) {
+            tsType = MaybeBoxType(tsType);
+        }
+        if (left->TsType()->IsTypeError()) {
+            left->SetTsType(tsType);
+        }
+        if (right->TsType()->IsTypeError()) {
+            right->SetTsType(tsType);
+        }
         return {tsType, tsType};
     }
 
