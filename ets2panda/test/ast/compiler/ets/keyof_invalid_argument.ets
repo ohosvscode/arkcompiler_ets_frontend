@@ -65,4 +65,4 @@ type NestedKey<T, K extends keyof T> = T[K] extends object ? keyof T[K] : never;
 /* @@? 24:70 Error SyntaxError: Unexpected token, expected ']'. */
 /* @@? 24:73 Error SyntaxError: Unexpected token ':'. */
 /* @@? 24:75 Error SyntaxError: Unexpected token 'never'. */
-/* @@? 24:75 Error SyntaxError: Class cannot be used as object. */
+/* @@? 24:75 Error TypeError: Class name 'never' used in the wrong context */
