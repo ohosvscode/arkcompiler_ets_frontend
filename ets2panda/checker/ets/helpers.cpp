@@ -698,6 +698,12 @@ bool ETSChecker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, 
 {
     if (typeAnnotation == nullptr) {
         if (init->IsArrayExpression()) {
+            auto arrayExpr = init->AsArrayExpression();
+            if (arrayExpr->Elements().empty()) {
+                LogError(diagnostic::CANNOT_INFER_OBJ_LIT, {ident->Name()}, ident->Start());
+                return false;
+            }
+
             annotationType = CheckArrayElements(init->AsArrayExpression());
         } else if (init->IsETSNewArrayInstanceExpression()) {
             annotationType = init->AsETSNewArrayInstanceExpression()->TypeReference()->GetType(this);
