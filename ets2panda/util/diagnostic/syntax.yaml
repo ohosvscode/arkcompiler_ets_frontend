@@ -1307,3 +1307,7 @@ syntax:
 - name: FUNCTION_OVERLOADED_NAME_MUST_QUALIFIED_NAME
   id: 325
   message: "The overloaded method name in function overload declaration must be qualified name."
+
+- name: AWAIT_MUST_IN_ASYNC_FUNCTION
+  id: 326
+  message: "Using await outside of async function is forbidden."
