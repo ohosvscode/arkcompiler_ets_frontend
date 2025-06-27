@@ -15,5 +15,6 @@
 
 console.log(Object)
 
+/* @@? 16:13 Error SyntaxError: Object is a predefined type, cannot be used as a value  */
 /* @@? 16:13 Error TypeError: Class or interface 'Object' cannot be used as object  */
 /* @@? 16:13 Error TypeError: Class name can't be the argument of function or method.  */

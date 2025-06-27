@@ -1307,3 +1307,7 @@ syntax:
 - name: FUNCTION_OVERLOADED_NAME_MUST_QUALIFIED_NAME
   id: 325
   message: "The overloaded method name in function overload declaration must be qualified name."
+
+- name: PREDEFINED_TYPE_AS_VALUE
+  id: 326
+  message: "{} is a predefined type, cannot be used as a value"
