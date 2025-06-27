@@ -72,6 +72,24 @@ typedef struct References {
     std::vector<ReferenceInfo> referenceInfos;
 } References;
 
+typedef struct SymbolReference {
+    SymbolReference() = default;
+    SymbolReference(size_t s, size_t l) : start(s), length(l) {}
+    size_t start;
+    size_t length;
+} SymbolReference;
+
+typedef struct SymbolReferenceMap {
+    SymbolReferenceMap() = default;
+    SymbolReferenceMap(SymbolReference dec, SymbolReference sour) : declaration(dec), source(sour) {}
+    SymbolReference declaration;
+    SymbolReference source;
+} SymbolReferenceMap;
+
+typedef struct SymbolReferenceMaps {
+    std::vector<SymbolReferenceMap> referenceMaps;
+} SymbolReferenceMaps;
+
 typedef struct Position {
     size_t line_;       // Line number
     size_t character_;  // Character position in the line
@@ -551,6 +569,8 @@ typedef struct LSPAPI {
     CombinedCodeActionsInfo (*getCombinedCodeFix)(const char *fileName, const std::string &fixId,
                                                   CodeFixOptions &codeFixOptions);
     TextSpan *(*GetNameOrDottedNameSpan)(es2panda_Context *context, int startPos);
+    SymbolReferenceMaps (*getSymbolRefMapForDeclAndSrc)(es2panda_Context *declarationContext,
+                                                        es2panda_Context *sourceContext);
 } LSPAPI;
 CAPI_EXPORT LSPAPI const *GetImpl();
 // NOLINTEND

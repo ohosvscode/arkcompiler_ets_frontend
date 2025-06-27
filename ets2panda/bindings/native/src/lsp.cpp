@@ -1800,3 +1800,51 @@ KNativePointer impl_getSignatureHelpItems(KNativePointer context, KInt position)
     return textSpan;
 }
 TS_INTEROP_2(getSignatureHelpItems, KNativePointer, KNativePointer, KInt)
+
+KNativePointer impl_getSymbolRefMapForDeclAndSrc(KNativePointer declarationContext, KNativePointer sourceContext)
+{
+    LSPAPI const *ctx = GetImpl();
+    auto *ref = new SymbolReferenceMaps(ctx->getSymbolRefMapForDeclAndSrc(
+        reinterpret_cast<es2panda_Context *>(declarationContext), reinterpret_cast<es2panda_Context *>(sourceContext)));
+    return ref;
+}
+TS_INTEROP_2(getSymbolRefMapForDeclAndSrc, KNativePointer, KNativePointer, KNativePointer)
+
+KNativePointer impl_getReferenceMaps(KNativePointer refs)
+{
+    auto *refsPtr = reinterpret_cast<SymbolReferenceMaps *>(refs);
+    std::vector<void *> ptrs;
+    for (auto &el : refsPtr->referenceMaps) {
+        ptrs.push_back(new SymbolReferenceMap(el));
+    }
+    return new std::vector<void *>(ptrs);
+}
+TS_INTEROP_1(getReferenceMaps, KNativePointer, KNativePointer)
+
+KNativePointer impl_getReferenceMapDeclaration(KNativePointer referenceMap)
+{
+    auto *ref = reinterpret_cast<SymbolReferenceMap *>(referenceMap);
+    return &ref->declaration;
+}
+TS_INTEROP_1(getReferenceMapDeclaration, KNativePointer, KNativePointer)
+
+KNativePointer impl_getReferenceMapSource(KNativePointer referenceMap)
+{
+    auto *ref = reinterpret_cast<SymbolReferenceMap *>(referenceMap);
+    return &ref->source;
+}
+TS_INTEROP_1(getReferenceMapSource, KNativePointer, KNativePointer)
+
+KInt impl_getSymbolReferenceStart(KNativePointer ref)
+{
+    auto *refPtr = reinterpret_cast<SymbolReference *>(ref);
+    return refPtr->start;
+}
+TS_INTEROP_1(getSymbolReferenceStart, KInt, KNativePointer)
+
+KInt impl_getSymbolReferenceLength(KNativePointer ref)
+{
+    auto *refPtr = reinterpret_cast<SymbolReference *>(ref);
+    return refPtr->length;
+}
+TS_INTEROP_1(getSymbolReferenceLength, KInt, KNativePointer)

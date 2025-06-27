@@ -174,11 +174,17 @@ export class LspDiagsNode extends LspNode {
 }
 
 export class LspDefinitionData extends LspNode {
-  constructor(peer: KNativePointer) {
+  constructor(peer: KNativePointer, fileName?: String, start?: KInt, length?: KInt) {
     super(peer);
-    this.fileName = unpackString(global.es2panda._getFileNameFromDef(peer));
-    this.start = global.es2panda._getStartFromDef(peer);
-    this.length = global.es2panda._getLengthFromDef(peer);
+    if (fileName && fileName !== '' && start && length) {
+      this.fileName = fileName;
+      this.start = start;
+      this.length = length;
+    } else {
+      this.fileName = unpackString(global.es2panda._getFileNameFromDef(peer));
+      this.start = global.es2panda._getStartFromDef(peer);
+      this.length = global.es2panda._getLengthFromDef(peer);
+    }
   }
   readonly fileName: String;
   readonly start: KInt;
@@ -186,11 +192,17 @@ export class LspDefinitionData extends LspNode {
 }
 
 export class LspReferenceData extends LspNode {
-  constructor(peer: KNativePointer) {
+  constructor(peer: KNativePointer, fileName?: String, start?: KInt, length?: KInt) {
     super(peer);
-    this.fileName = unpackString(global.es2panda._getReferenceFileName(peer));
-    this.start = global.es2panda._getReferenceStart(peer);
-    this.length = global.es2panda._getReferenceLength(peer);
+    if (fileName && fileName !== '' && start && length) {
+      this.fileName = fileName;
+      this.start = start;
+      this.length = length;
+    } else {
+      this.fileName = unpackString(global.es2panda._getReferenceFileName(peer));
+      this.start = global.es2panda._getReferenceStart(peer);
+      this.length = global.es2panda._getReferenceLength(peer);
+    }
   }
   readonly fileName: String;
   readonly start: KInt;
@@ -217,6 +229,42 @@ export class LspReferences extends LspNode {
       });
   }
   readonly referenceInfos: LspReferenceData[];
+}
+
+export class LspSymbolReferenceData extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.start = global.es2panda._getSymbolReferenceStart(peer);
+    this.length = global.es2panda._getSymbolReferenceLength(peer);
+  }
+  readonly start: KInt;
+  readonly length: KInt;
+}
+
+export class LspSymbolReferenceMapData extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+   this.declaration = new LspSymbolReferenceData(
+      global.es2panda._getReferenceMapDeclaration(peer)
+    );
+    this.source = new LspSymbolReferenceData(
+      global.es2panda._getReferenceMapSource(peer)
+    );
+  }
+  readonly declaration: LspSymbolReferenceData;
+  readonly source: LspSymbolReferenceData;
+}
+
+export class LspSymbolReferenceMaps extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.referenceMapList = new NativePtrDecoder()
+      .decode(global.es2panda._getReferenceMaps(this.peer))
+      .map((elPeer: KNativePointer) => {
+        return new LspSymbolReferenceMapData(elPeer);
+      });
+  }
+  readonly referenceMapList: LspSymbolReferenceMapData[];
 }
 
 export class LspTextSpan extends LspNode {

@@ -79,6 +79,37 @@ export class Es2pandaNativeModule {
   ): KPtr {
     throw new Error('Not implemented');
   }
+  _getSymbolRefMapForDeclAndSrc(
+    declCtx: KNativePointer,
+    srcCtx: KNativePointer,
+  ): KNativePointer {
+    throw new Error('Not implemented');
+  }
+  _getReferenceMaps(
+    ptrPoint: KNativePointer,
+  ): KNativePointer {
+    throw new Error('Not implemented');
+  }
+  _getReferenceMapDeclaration(
+    ptrPoint: KNativePointer,
+  ): KNativePointer {
+    throw new Error('Not implemented');
+  }
+  _getReferenceMapSource(
+    ptrPoint: KNativePointer,
+  ): KNativePointer {
+    throw new Error('Not implemented');
+  }
+  _getSymbolReferenceStart(
+    ptrPoint: KNativePointer,
+  ): KInt {
+    throw new Error('Not implemented');
+  }
+  _getSymbolReferenceLength(
+    ptrPoint: KNativePointer,
+  ): KInt {
+    throw new Error('Not implemented');
+  }
   _CreateContextFromFile(config: KPtr, filename: String): KPtr {
     throw new Error('Not implemented');
   }
