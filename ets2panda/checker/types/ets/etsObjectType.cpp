@@ -220,15 +220,48 @@ static void UpdateDeclarationForGetterSetter(varbinder::LocalVariable *res, cons
     res->Reset(decl, var->Flags());
 }
 
+static PropertySearchFlags UpdateOverloadDeclarationSearchFlags(const PropertySearchFlags &flags)
+{
+    PropertySearchFlags SyntheticFlags = flags;
+    if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
+        SyntheticFlags &= ~PropertySearchFlags::SEARCH_INSTANCE_METHOD;
+        SyntheticFlags |= PropertySearchFlags::SEARCH_INSTANCE_DECL;
+    }
+    if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
+        SyntheticFlags &= ~PropertySearchFlags::SEARCH_STATIC_METHOD;
+        SyntheticFlags |= PropertySearchFlags::SEARCH_STATIC_DECL;
+    }
+    return SyntheticFlags;
+}
+
+static PropertySearchFlags UpdateMethodSearchFlags(const PropertySearchFlags &flags)
+{
+    PropertySearchFlags SyntheticFlags = flags;
+    if ((flags & PropertySearchFlags::SEARCH_INSTANCE_DECL) != 0) {
+        SyntheticFlags &= ~PropertySearchFlags::SEARCH_INSTANCE_DECL;
+        SyntheticFlags |= PropertySearchFlags::SEARCH_INSTANCE_METHOD;
+    }
+    if ((flags & PropertySearchFlags::SEARCH_STATIC_DECL) != 0) {
+        SyntheticFlags &= ~PropertySearchFlags::SEARCH_STATIC_DECL;
+        SyntheticFlags |= PropertySearchFlags::SEARCH_STATIC_METHOD;
+    }
+    return SyntheticFlags;
+}
+
 varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(const util::StringView &name,
                                                                               PropertySearchFlags flags) const
 {
     std::vector<Signature *> signatures;
     // Since both "first match" and "best match" exist at present, overloadDeclarationCall is temporarily used. After
     // "best match" removed, this marking needs to be removed.
-    bool overloadDeclarationCall = false;
+    auto *overloadDeclaration = SearchFieldsDecls(name, (flags & PropertySearchFlags::SEARCH_STATIC) != 0
+                                                            ? PropertySearchFlags::SEARCH_STATIC_DECL
+                                                            : PropertySearchFlags::SEARCH_INSTANCE_DECL);
+    bool overloadDeclarationCall = overloadDeclaration != nullptr;
+    PropertySearchFlags SyntheticFlags = overloadDeclarationCall ? UpdateOverloadDeclarationSearchFlags(flags) : flags;
+
     varbinder::LocalVariable *functionalInterface =
-        CollectSignaturesForSyntheticType(signatures, name, flags, overloadDeclarationCall);
+        CollectSignaturesForSyntheticType(signatures, name, SyntheticFlags);
     // #22952: the called function *always* returns nullptr
     ES2PANDA_ASSERT(functionalInterface == nullptr);
     (void)functionalInterface;
@@ -286,6 +319,11 @@ bool ETSObjectType::ReplaceArgumentInSignature(std::vector<Signature *> &signatu
 void ETSObjectType::AddSignatureFromFunction(std::vector<Signature *> &signatures, PropertySearchFlags flags,
                                              ETSChecker *checker, varbinder::LocalVariable *found) const
 {
+    if (found == nullptr || found->TsType()->IsTypeError()) {
+        return;
+    }
+
+    ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
     for (auto *it : found->TsType()->AsETSFunctionType()->CallSignatures()) {
         if (std::find(signatures.begin(), signatures.end(), it) != signatures.end()) {
             continue;
@@ -301,15 +339,19 @@ void ETSObjectType::AddSignatureFromFunction(std::vector<Signature *> &signature
 }
 
 void ETSObjectType::AddSignatureFromOverload(std::vector<Signature *> &signatures, PropertySearchFlags flags,
-                                             varbinder::LocalVariable *found, bool &overloadDeclarationCall) const
+                                             varbinder::LocalVariable *found) const
 {
+    if (found == nullptr || !found->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
+        return;
+    }
+
+    ES2PANDA_ASSERT(found->Declaration()->Node()->IsOverloadDeclaration());
     auto *overloadDeclaration = found->Declaration()->Node()->AsOverloadDeclaration();
     std::vector<Signature *> methodSignature;
     if (overloadDeclaration->Id()->IsErrorPlaceHolder()) {
         return;
     }
 
-    overloadDeclarationCall |= true;
     if (overloadDeclaration->IsConstructorOverloadDeclaration()) {
         return AddSignatureFromConstructor(signatures, found);
     }
@@ -319,7 +361,7 @@ void ETSObjectType::AddSignatureFromOverload(std::vector<Signature *> &signature
         methodSignature.clear();
         util::StringView methodName =
             method->IsIdentifier() ? method->AsIdentifier()->Name() : method->AsTSQualifiedName()->Right()->Name();
-        CollectSignaturesForSyntheticType(methodSignature, methodName, flags, overloadDeclarationCall);
+        CollectSignaturesForSyntheticType(methodSignature, methodName, UpdateMethodSearchFlags(flags));
         if (!methodSignature.empty()) {
             signatures.emplace_back(methodSignature.front());
         }
@@ -346,48 +388,44 @@ void ETSObjectType::AddSignatureFromConstructor(std::vector<Signature *> &signat
     }
 }
 
-void ETSObjectType::AddSignature(std::vector<Signature *> &signatures, PropertySearchFlags flags, ETSChecker *checker,
-                                 varbinder::LocalVariable *found, bool &overloadDeclarationCall) const
-{
-    if (found != nullptr && found->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
-        if (!found->Declaration()->Node()->IsOverloadDeclaration()) {
-            return;
-        }
-        AddSignatureFromOverload(signatures, flags, found, overloadDeclarationCall);
-    } else if (found != nullptr && !found->TsType()->IsTypeError()) {
-        ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
-        AddSignatureFromFunction(signatures, flags, checker, found);
-    }
-}
-
 varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::vector<Signature *> &signatures,
                                                                            const util::StringView &name,
-                                                                           PropertySearchFlags flags,
-                                                                           bool &overloadDeclarationCall) const
+                                                                           PropertySearchFlags flags) const
 {
     auto *checker = GetRelation()->GetChecker()->AsETSChecker();
 
     if ((flags & PropertySearchFlags::SEARCH_STATIC_METHOD) != 0) {
         auto *found = GetOwnProperty<PropertyType::STATIC_METHOD>(name);
-        AddSignature(signatures, flags, checker, found, overloadDeclarationCall);
+        AddSignatureFromFunction(signatures, flags, checker, found);
     }
 
     if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) != 0) {
         auto *found = GetOwnProperty<PropertyType::INSTANCE_METHOD>(name);
-        AddSignature(signatures, flags, checker, found, overloadDeclarationCall);
+        AddSignatureFromFunction(signatures, flags, checker, found);
     }
 
-    if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) == 0) {
+    if ((flags & PropertySearchFlags::SEARCH_STATIC_DECL) != 0) {
+        auto *found = GetOwnProperty<PropertyType::STATIC_DECL>(name);
+        AddSignatureFromOverload(signatures, flags, found);
+    }
+
+    if ((flags & PropertySearchFlags::SEARCH_INSTANCE_DECL) != 0) {
+        auto *found = GetOwnProperty<PropertyType::INSTANCE_DECL>(name);
+        AddSignatureFromOverload(signatures, flags, found);
+    }
+
+    if ((flags & PropertySearchFlags::SEARCH_INSTANCE_METHOD) == 0 &&
+        (flags & PropertySearchFlags::SEARCH_INSTANCE_DECL) == 0) {
         return nullptr;
     }
 
     if (superType_ != nullptr && ((flags & PropertySearchFlags::SEARCH_IN_BASE) != 0)) {
-        superType_->CollectSignaturesForSyntheticType(signatures, name, flags, overloadDeclarationCall);
+        superType_->CollectSignaturesForSyntheticType(signatures, name, flags);
     }
 
     if ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
         for (auto *interface : Interfaces()) {
-            interface->CollectSignaturesForSyntheticType(signatures, name, flags, overloadDeclarationCall);
+            interface->CollectSignaturesForSyntheticType(signatures, name, flags);
         }
     }
 

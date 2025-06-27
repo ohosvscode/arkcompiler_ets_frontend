@@ -1774,9 +1774,22 @@ void ETSChecker::CheckInterfaceMethodOverloadDeclaration(ETSChecker *checker, ir
         }
         ir::Identifier *ident = overloadedName->AsIdentifier();
 
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        Type *identType = checker->ResolveIdentifier(ident);
-        ident->SetTsType(identType);
+        Type *interfaceType = node->Parent()->Parent()->AsTSInterfaceDeclaration()->TsType();
+        ES2PANDA_ASSERT(interfaceType->IsETSObjectType());
+
+        PropertySearchFlags searchFlags = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::SEARCH_IN_BASE |
+                                          PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::IS_GETTER;
+        auto *variable =
+            checker->ResolveOverloadReference(ident->AsIdentifier(), interfaceType->AsETSObjectType(), searchFlags);
+        if (variable == nullptr) {
+            checker->LogError(diagnostic::OVERLOADED_NAME_MUST_FUNCTION, {}, ident->Start());
+            ident->SetTsType(checker->GlobalTypeError());
+            continue;
+        }
+
+        ident->SetTsType(variable->TsType());
+        ident->SetVariable(variable);
+
         if (!CheckOverloadedName(checker, node, overloadedName)) {
             continue;
         }

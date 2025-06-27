@@ -342,6 +342,31 @@ static void CheckDuplicationInOverloadDeclaration(ETSChecker *const checker, ir:
     }
 }
 
+static void CheckOverloadSameNameMethod(ETSChecker *const checker, ir::OverloadDeclaration *const overloadDecl)
+{
+    Type *objectType = overloadDecl->Parent()->IsClassDefinition()
+                           ? overloadDecl->Parent()->AsClassDefinition()->TsType()
+                           : overloadDecl->Parent()->Parent()->AsTSInterfaceDeclaration()->TsType();
+    ES2PANDA_ASSERT(objectType->IsETSObjectType());
+
+    PropertySearchFlags searchFlags = overloadDecl->IsStatic() ? PropertySearchFlags::SEARCH_STATIC_METHOD
+                                                               : PropertySearchFlags::SEARCH_INSTANCE_METHOD;
+    auto *sameNameMethod = objectType->AsETSObjectType()->GetProperty(overloadDecl->Id()->Name(), searchFlags);
+    if (sameNameMethod == nullptr) {
+        return;
+    }
+
+    auto serachName = overloadDecl->Id()->Name().Mutf8();
+    auto hasSameNameMethod =
+        std::find_if(overloadDecl->OverloadedList().begin(), overloadDecl->OverloadedList().end(),
+                     [serachName](ir::Expression *overloadId) {
+                         return overloadId->IsIdentifier() && overloadId->AsIdentifier()->Name().Is(serachName);
+                     });
+    if (hasSameNameMethod == overloadDecl->OverloadedList().end()) {
+        checker->LogError(diagnostic::OVERLOAD_SAME_NAME_METHOD, {serachName}, overloadDecl->Start());
+    }
+}
+
 checker::Type *ETSAnalyzer::Check(ir::OverloadDeclaration *node) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -349,6 +374,7 @@ checker::Type *ETSAnalyzer::Check(ir::OverloadDeclaration *node) const
     ES2PANDA_ASSERT(node->Key());
 
     CheckDuplicationInOverloadDeclaration(checker, node);
+    CheckOverloadSameNameMethod(checker,node);
 
     if (!node->Key()->IsIdentifier()) {
         checker->LogError(diagnostic::OVERLOAD_NAME_MUST_BE_IDENTIFIER, {}, node->Key()->Start());

@@ -84,9 +84,14 @@ static bool CheckGetterSetterDecl(varbinder::LocalVariable const *child, varbind
 
 static bool CheckOverloadDecl(varbinder::LocalVariable *child, varbinder::LocalVariable *parent)
 {
-    if (!child->Declaration()->Node()->IsOverloadDeclaration() ||
+    if (!child->Declaration()->Node()->IsOverloadDeclaration() &&
         !parent->Declaration()->Node()->IsOverloadDeclaration()) {
         return false;
+    }
+
+    if (!child->Declaration()->Node()->IsOverloadDeclaration() ||
+        !parent->Declaration()->Node()->IsOverloadDeclaration()) {
+        return true;
     }
 
     auto *childOverload = child->Declaration()->Node()->AsOverloadDeclaration();

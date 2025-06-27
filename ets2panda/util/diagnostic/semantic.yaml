@@ -1553,4 +1553,8 @@ semantic:
 
 - name: OVERLOAD_MODIFIERS_ABSTRACT 
   id: 392
-  message: "overload declaration cannot contain abstract methods."
+  message: "Overload declaration cannot contain abstract methods."
+
+- name: OVERLOAD_SAME_NAME_METHOD
+  id: 393
+  message: "Overload declaration must list same name method '{}'."
