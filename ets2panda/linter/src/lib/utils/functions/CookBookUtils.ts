@@ -23,7 +23,8 @@ export function extractRuleTags(tags: string[]): Map<number, string> {
       continue;
     }
 
-    const regex = /\(([^)]+)\)/;
+    // Match content of the last ()
+    const regex = /.*\(([^)]+)\)[^(]*$/;
     const match = tag.match(regex);
 
     if (match?.[1]?.trim()) {
