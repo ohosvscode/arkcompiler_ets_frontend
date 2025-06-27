@@ -414,7 +414,19 @@ void ScopesInitPhase::IterateNoTParams(ir::ClassDefinition *classDef)
     CallNode(classDef->Annotations());
     CallNode(classDef->Implements());
     CallNode(classDef->Ctor());
-    CallNode(classDef->Body());
+
+    for (auto property : classDef->Body()) {
+        if (property->IsOverloadDeclaration()) {
+            continue;
+        }
+        CallNode(property);
+    }
+
+    for (auto property : classDef->Body()) {
+        if (property->IsOverloadDeclaration()) {
+            CallNode(property);
+        }
+    }
 }
 
 void ScopesInitPhase::LogDiagnostic(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params,
@@ -1036,6 +1048,90 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
     }
 }
 
+void InitScopesPhaseETS::VisitOverloadDeclaration(ir::OverloadDeclaration *overload)
+{
+    auto *const clsScope = VarBinder()->GetScope()->AsClassScope();
+    const auto overloadName = overload->Id();
+    auto options =
+        (overload->IsStatic() || overload->IsConstructorOverloadDeclaration())
+            ? varbinder::ResolveBindingOptions::STATIC_VARIABLES | varbinder::ResolveBindingOptions::STATIC_DECLARATION
+            : varbinder::ResolveBindingOptions::VARIABLES | varbinder::ResolveBindingOptions::DECLARATION;
+
+    auto variable = clsScope->FindLocal(overloadName->Name(), options);
+    if (variable != nullptr) {
+        VarBinder()->ThrowRedeclaration(overloadName->Start(), overloadName->Name(), variable->Declaration()->Type());
+    }
+
+    Iterate(overload);
+    DeclareClassOverload(overload);
+}
+
+varbinder::LocalScope *InitScopesPhaseETS::OverloadTargetScope(ir::OverloadDeclaration *overloaddecl,
+                                                               varbinder::ClassScope *clsScope)
+{
+    varbinder::LocalScope *targetScope {};
+    if (overloaddecl->IsConstructorOverloadDeclaration()) {
+        targetScope = clsScope->StaticDeclScope();
+
+        auto *found = clsScope->StaticMethodScope()->FindLocal(Signatures::CONSTRUCTOR_NAME,
+                                                               varbinder::ResolveBindingOptions::BINDINGS);
+        if (found == nullptr ||
+            (!overloaddecl->OverloadedList().empty() && overloaddecl->OverloadedList().front()->IsIdentifier() &&
+             overloaddecl->OverloadedList().front()->AsIdentifier()->Name().Is(Signatures::CONSTRUCTOR_NAME))) {
+            return targetScope;
+        }
+        ir::Identifier *anonyConstructor = Allocator()->New<ir::Identifier>(Signatures::CONSTRUCTOR_NAME, Allocator());
+        overloaddecl->PushFront(anonyConstructor);
+        anonyConstructor->SetParent(overloaddecl);
+    } else {
+        targetScope = overloaddecl->IsStatic() ? clsScope->StaticDeclScope() : clsScope->InstanceDeclScope();
+    }
+
+    return targetScope;
+}
+
+void InitScopesPhaseETS::DeclareClassOverload(ir::OverloadDeclaration *overloaddecl)
+{
+    ES2PANDA_ASSERT(VarBinder()->GetScope()->IsClassScope());
+
+    const auto overloadName = overloaddecl->Id();
+    auto *const clsScope = VarBinder()->GetScope()->AsClassScope();
+
+    varbinder::LocalScope *targetScope = OverloadTargetScope(overloaddecl, clsScope);
+    varbinder::LocalScope *serachMethodScope =
+        (overloaddecl->IsStatic() || overloaddecl->IsConstructorOverloadDeclaration())
+            ? clsScope->StaticMethodScope()
+            : clsScope->InstanceMethodScope();
+
+    for (auto *methodName : overloaddecl->OverloadedList()) {
+        if (!methodName->IsIdentifier()) {
+            continue;
+        }
+
+        auto *found = serachMethodScope->FindLocal(methodName->AsIdentifier()->Name(),
+                                                   varbinder::ResolveBindingOptions::BINDINGS);
+        if (found == nullptr) {
+            continue;
+        }
+        if (!found->Declaration()->Node()->IsMethodDefinition()) {
+            VarBinder()->ThrowError(methodName->Start(), diagnostic::OVERLOADED_NAME_MUST_FUNCTION);
+            continue;
+        }
+
+        methodName->SetVariable(found);
+    }
+
+    auto classCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(VarBinder(), targetScope);
+    auto var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(overloadName->Start(), Allocator(),
+                                                                            overloadName->Name(), overloaddecl));
+    var->SetScope(clsScope);
+    if (targetScope->HasFlag(varbinder::ScopeFlags::STATIC)) {
+        var->AddFlag(varbinder::VariableFlags::STATIC);
+    }
+    var->AddFlag(varbinder::VariableFlags::OVERLOAD);
+    overloadName->SetVariable(var);
+}
+
 void InitScopesPhaseETS::VisitETSReExportDeclaration(ir::ETSReExportDeclaration *reExport)
 {
     if (!reExport->GetETSImportDeclarations()->IsValid()) {
@@ -1270,7 +1366,18 @@ void InitScopesPhaseETS::VisitClassDefinition(ir::ClassDefinition *classDef)
 
 void InitScopesPhaseETS::VisitTSInterfaceBody(ir::TSInterfaceBody *interfBody)
 {
-    Iterate(interfBody);
+    for (auto property : interfBody->Body()) {
+        if (property->IsOverloadDeclaration()) {
+            continue;
+        }
+        CallNode(property);
+    }
+
+    for (auto property : interfBody->Body()) {
+        if (property->IsOverloadDeclaration()) {
+            CallNode(property);
+        }
+    }
     FilterInterfaceOverloads(interfBody->Body());
 }
 

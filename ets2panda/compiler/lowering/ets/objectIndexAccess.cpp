@@ -79,6 +79,10 @@ ir::Expression *ObjectIndexLowering::ProcessIndexSetAccess(parser::ETSParser *pa
     CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, loweringResult);
     loweringResult->SetParent(assignmentExpression->Parent());
     loweringResult->AddModifier(ir::ModifierFlags::SETTER);
+
+    ES2PANDA_ASSERT(setter->IsCallExpression());
+    TransformOverloadMethodCall(checker, setter->AsCallExpression());
+
     return loweringResult;
 }
 
@@ -98,6 +102,10 @@ ir::Expression *ObjectIndexLowering::ProcessIndexGetAccess(parser::ETSParser *pa
     loweringResult->SetRange(memberExpression->Range());
 
     CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, loweringResult);
+
+    ES2PANDA_ASSERT(loweringResult->IsCallExpression());
+    TransformOverloadMethodCall(checker, loweringResult->AsCallExpression());
+
     return loweringResult;
 }
 
