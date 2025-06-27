@@ -1828,9 +1828,11 @@
       "program": "inferTypeOfArray.ets"
     },
     "end": {
-      "line": 25,
+      "line": 28,
       "column": 1,
       "program": "inferTypeOfArray.ets"
     }
   }
 }
+TypeError: Cannot infer type because array literal needs an explicit target typed [inferTypeOfArray.ets:17:5]
+TypeError: Cannot infer type because array literal needs an explicit target typed [inferTypeOfArray.ets:21:5]

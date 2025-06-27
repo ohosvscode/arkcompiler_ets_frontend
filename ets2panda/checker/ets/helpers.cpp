@@ -695,6 +695,9 @@ bool ETSChecker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, 
     if (typeAnnotation == nullptr) {
         if (init->IsArrayExpression()) {
             annotationType = CheckArrayElements(init->AsArrayExpression());
+            if (init->AsArrayExpression()->Elements().empty()) {
+                LogError(diagnostic::CANNOT_INFER_ARRAY, {}, ident->Start());
+            }
         } else if (init->IsETSNewArrayInstanceExpression()) {
             annotationType = init->AsETSNewArrayInstanceExpression()->TypeReference()->GetType(this);
             annotationType = CreateETSResizableArrayType(annotationType);

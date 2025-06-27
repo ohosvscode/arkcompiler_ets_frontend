@@ -22,3 +22,6 @@ let f = []
 let g = d[2] + 1.2
 f[0] = "1"
 f[1] = 1
+
+/* @@? 17:5 Error TypeError: Cannot infer type because array literal needs an explicit target typed */
+/* @@? 21:5 Error TypeError: Cannot infer type because array literal needs an explicit target typed */

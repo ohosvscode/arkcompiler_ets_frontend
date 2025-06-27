@@ -37,3 +37,4 @@ const lit19 = [1,2,3];
 const lit20 = ["1","2","3"];
 const lit21 = [1.0,2.0,3.0];
 
+/* @@? 35:7 Error TypeError: Cannot infer type because array literal needs an explicit target typed */
