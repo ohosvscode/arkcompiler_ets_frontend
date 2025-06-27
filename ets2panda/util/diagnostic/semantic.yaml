@@ -1514,3 +1514,7 @@ semantic:
 - name: DYMANIC_INIT_WITH_OBJEXPR
   id: 382
   message: "Dymanic Type {} cannot be initialize with an object expression"
+
+- name: MANDATORY_ATTRIBUTE_MISS
+  id: 383
+  message: "The name '{}' attribute is mandatory, lacks explicit initialization, and has no default value."

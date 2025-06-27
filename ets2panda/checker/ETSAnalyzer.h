@@ -83,6 +83,10 @@ private:
             checker->LogError(diagnostic::VOID_VALUE, {}, expr->Start());
         }
     }
+
+    bool CheckRequiredAttributeInit(const ir::ObjectExpression *expr,
+                                    checker::ETSObjectType *objectTypeForProperties, std::string &requiredName) const;
+
     mutable std::vector<const varbinder::Variable *> catchParamStack_ {};
 };
 
