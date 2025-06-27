@@ -2346,6 +2346,12 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr,
     ETSChecker *checker = GetETSChecker();
     checker::ETSObjectType *objType = objectTypeForProperties;
 
+    std::string requiredName = "";
+    if (!CheckRequiredAttributeInit(expr, objectTypeForProperties, requiredName)) {
+        checker->LogError(diagnostic::MANDATORY_ATTRIBUTE_MISS, {requiredName}, expr->Start());
+        return;
+    }
+
     for (ir::Expression *propExpr : expr->Properties()) {
         if (!propExpr->IsProperty()) {
             checker->LogError(diagnostic::OBJECT_LITERAL_NOT_KV, {}, expr->Start());
@@ -2391,6 +2397,47 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr,
     if (objType->HasObjectFlag(ETSObjectFlags::REQUIRED)) {
         checker->ValidateObjectLiteralForRequiredType(objType, expr);
     }
+}
+
+bool ETSAnalyzer::CheckRequiredAttributeInit(const ir::ObjectExpression *expr,
+                                            checker::ETSObjectType *objectTypeForProperties,
+                                            std::string &requiredName) const
+{
+    if (expr->Properties().empty()) {
+        return true;
+    }
+
+    ETSChecker *checker = GetETSChecker();
+    checker::ETSObjectType *objType = objectTypeForProperties;
+
+    auto allProperties = objType->GetAllProperties();
+    std::unordered_set<std::string> literalProperties;
+
+    for (ir::Expression *propExpr : expr->Properties()) {
+        if (propExpr->IsProperty()) {
+            ir::Expression *key = propExpr->AsProperty()->Key();
+            if (auto optPname = GetPropertyNameFromKey(key); optPname.has_value()) {
+                literalProperties.insert(std::string(optPname.value().Utf8()));
+            }
+        }
+    }
+
+    for (auto *property : allProperties) {
+        if (!checker->GetTypeOfVariable(property)->IsETSMethodType()) {
+            std::string propName(property->Name().Utf8());
+            auto *propertyType = checker->GetTypeOfVariable(property);
+            bool isInLiteral = literalProperties.find(propName) != literalProperties.end();
+            if (!isInLiteral) {
+                bool isOptional = IsPropertyOptional(property, propertyType);
+                bool hasDefaultValue = HasPropertyDefaultValue(property);
+                if (!isOptional && !hasDefaultValue) {
+                    requiredName = propName;
+                    return false; // 必需属性未提供且无默认值
+                }
+            }
+        }
+    }
+    return true;
 }
 
 checker::Type *ETSAnalyzer::Check(ir::OpaqueTypeNode *expr) const

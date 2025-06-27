@@ -54,7 +54,7 @@ function main(): int {
     test(c, 5, 6)
 
     test({  // function argument
-        x: 3,
+        x: 3,  iv: {v: 0}
         }, 3, 0)
 
     test(returnC(), 99, 77)
