@@ -28,6 +28,7 @@
 #include "ir/expressions/classExpression.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/expressions/callExpression.h"
+#include "ir/statement.h"
 #include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
 #include "ir/statements/expressionStatement.h"
@@ -40,11 +41,11 @@ namespace ark::es2panda::compiler {
 
 using util::NodeAllocator;
 
-void GlobalClassHandler::AddStaticBlockToClass(ir::AstNode *node)
+void GlobalClassHandler::AddStaticBlockToClass(ir::AstNode *node, bool needInsertStaticBlock)
 {
     if (node->IsClassDefinition() && !node->AsClassDefinition()->IsDeclare()) {
         auto classDef = node->AsClassDefinition();
-        if (auto staticBlock = CreateStaticBlock(classDef); staticBlock != nullptr) {
+        if (auto staticBlock = CreateStaticBlock(classDef, needInsertStaticBlock); staticBlock != nullptr) {
             classDef->EmplaceBody(staticBlock);  // NOTE(vpukhov): inserted to end for some reason
             staticBlock->SetParent(classDef);
         }
@@ -153,6 +154,25 @@ void GlobalClassHandler::CollectExportedClasses(parser::Program *program, ir::Cl
         auto globalClassDecl = globalClass->Parent()->AsClassDeclaration();
         classDef->AddToExportedClasses(globalClassDecl);
     }
+}
+
+void GlobalClassHandler::InsertInitModuleCall(const ModuleDependencies *moduleDependencies)
+{
+    globalProgram_->Ast()->IterateRecursively([this, &moduleDependencies](ir::AstNode *node) {
+        if (node->IsClassDefinition() && !node->AsClassDefinition()->IsGlobal()) {
+            auto body = node->AsClassDefinition()->Body();
+            auto maybeStaticBlock =
+                std::find_if(body.begin(), body.end(), [](ir::AstNode *node) { return node->IsClassStaticBlock(); });
+            if (maybeStaticBlock == body.end()) {
+                return;
+            }
+            auto *staticBlock = (*maybeStaticBlock)->AsClassStaticBlock();
+            auto *blockBody = staticBlock->Function()->Body()->AsBlockStatement();
+            for (const auto module : moduleDependencies->first) {
+                blockBody->AddStatement(CreateInitModuleIntrisic(module));
+            }
+        }
+    });
 }
 
 ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::ETSModule *ns)
@@ -380,8 +400,10 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
     ArenaVector<GlobalStmts> initializerBlock(allocator_->Adapter());
     ArenaVector<ir::ETSModule *> namespaces(allocator_->Adapter());
 
+    bool needInsertInitModule = moduleDependencies->first.size() > 0;
     for (auto const program : programs) {
-        program->Ast()->IterateRecursively([this](ir::AstNode *node) { AddStaticBlockToClass(node); });
+        program->Ast()->IterateRecursively(
+            [this, &needInsertInitModule](ir::AstNode *node) { AddStaticBlockToClass(node, needInsertInitModule); });
         auto &body = program->Ast()->StatementsForUpdates();
         auto stmts = CollectProgramGlobalStatements(body, globalClass, program->Ast());
         auto end = std::remove_if(body.begin(), body.end(), [&namespaces](ir::AstNode *node) {
@@ -406,6 +428,7 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
 
     CollectProgramGlobalClasses(namespaces);
     TransformBrokenNamespace(globalProgram_->Ast());
+    InsertInitModuleCall(moduleDependencies);
     auto initializerBlockStmts = FormInitStaticBlockMethodStatements(moduleDependencies, std::move(initializerBlock));
 
     CollectExportedClasses(globalProgram_, globalClass, globalProgram_->Ast()->Statements());
@@ -542,30 +565,34 @@ ArenaVector<ir::Statement *> GlobalClassHandler::FormInitMethodStatements(const 
     return statements;
 }
 
+ir::Statement *GlobalClassHandler::CreateInitModuleIntrisic(parser::Program *module)
+{
+    ArenaVector<ir::Expression *> params(allocator_->Adapter());
+    auto moduleStr =
+        util::UString {module->ModuleInfo().modulePrefix.Mutf8().append(compiler::Signatures::ETS_GLOBAL), allocator_};
+    auto moduleName = NodeAllocator::Alloc<ir::StringLiteral>(allocator_, moduleStr.View());
+    params.emplace_back(moduleName);
+    // Note (daizihan): #27086, we should not use stringLiteral as argument in ETSIntrinsicNode, should be TypeNode.
+    auto moduleNode = NodeAllocator::Alloc<ir::ETSIntrinsicNode>(allocator_, ir::IntrinsicNodeType::TYPE_REFERENCE,
+                                                                 std::move(params));
+    auto initIdent =
+        NodeAllocator::Alloc<ir::Identifier>(allocator_, compiler::Signatures::CLASS_INITIALIZE_METHOD, allocator_);
+    auto *callee = NodeAllocator::Alloc<ir::MemberExpression>(allocator_, moduleNode, initIdent,
+                                                              ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    auto *const callExpr = NodeAllocator::Alloc<ir::CallExpression>(
+        allocator_, callee, ArenaVector<ir::Expression *>(allocator_->Adapter()), nullptr, false, false);
+    return NodeAllocator::Alloc<ir::ExpressionStatement>(allocator_, callExpr);
+}
+
 void GlobalClassHandler::FormDependentInitTriggers(ArenaVector<ir::Statement *> &statements,
                                                    const ModuleDependencies *moduleDependencies)
 {
     for (const auto module : moduleDependencies->first) {
-        ArenaVector<ir::Expression *> params(allocator_->Adapter());
-        auto moduleStr = util::UString {
-            module->ModuleInfo().modulePrefix.Mutf8().append(compiler::Signatures::ETS_GLOBAL), allocator_};
-        auto moduleName = NodeAllocator::Alloc<ir::StringLiteral>(allocator_, moduleStr.View());
-        params.emplace_back(moduleName);
-        // Note (daizihan): #27086, we should not use stringLiteral as argument in ETSIntrinsicNode, should be TypeNode.
-        auto moduleNode = NodeAllocator::Alloc<ir::ETSIntrinsicNode>(allocator_, ir::IntrinsicNodeType::TYPE_REFERENCE,
-                                                                     std::move(params));
-        auto initIdent =
-            NodeAllocator::Alloc<ir::Identifier>(allocator_, compiler::Signatures::CLASS_INITIALIZE_METHOD, allocator_);
-        auto *callee = NodeAllocator::Alloc<ir::MemberExpression>(
-            allocator_, moduleNode, initIdent, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
-        auto *const callExpr = NodeAllocator::Alloc<ir::CallExpression>(
-            allocator_, callee, ArenaVector<ir::Expression *>(allocator_->Adapter()), nullptr, false, false);
-        auto stmt = NodeAllocator::Alloc<ir::ExpressionStatement>(allocator_, callExpr);
-        statements.emplace_back(stmt);
+        statements.emplace_back(CreateInitModuleIntrisic(module));
     }
 }
 
-ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition *classDef)
+ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition *classDef, bool needInsertStaticBlock)
 {
     bool hasStaticField = false;
     for (const auto *prop : classDef->Body()) {
@@ -577,7 +604,7 @@ ir::ClassStaticBlock *GlobalClassHandler::CreateStaticBlock(ir::ClassDefinition 
         }
     }
 
-    if (!hasStaticField && !classDef->IsModule()) {
+    if (!hasStaticField && !classDef->IsModule() && !needInsertStaticBlock) {
         return nullptr;
     }
 
