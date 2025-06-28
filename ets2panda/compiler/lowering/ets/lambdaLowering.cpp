@@ -215,6 +215,13 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
     return {resParams, varMap};
 }
 
+void AddTsTypeToIdentifier(varbinder::Variable *ref, ir::Identifier *id)
+{
+    if (id->IsTyped() && id->AsTyped()->TsType() == nullptr && ref->TsType() != nullptr) {
+        id->AsTyped()->SetTsType(ref->TsType());
+    }
+}
+
 static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *checker, varbinder::Scope *paramScope,
                                     checker::Substitution *substitution,
                                     ArenaMap<varbinder::Variable *, varbinder::Variable *> const &varMap)
@@ -228,6 +235,7 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *chec
             auto *id = node->AsIdentifier();
             if (auto ref = varMap.find(id->Variable()); ref != varMap.end()) {
                 id->SetVariable(ref->second);
+                AddTsTypeToIdentifier(ref->second, id);
             }
         }
         if (substitution == nullptr) {
