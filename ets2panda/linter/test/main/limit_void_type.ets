@@ -261,3 +261,40 @@ function tryThing(): string | void {
     console.error(e);
   }
 }
+
+class A2 {
+  // test
+  aa?: boolean | void
+}
+
+
+function tt(): Boolean | void {
+  const a = 1;
+}
+class A {
+  test(): boolean | void {
+    tt();
+  }
+}
+
+//aaa
+function tt1(): Boolean | void {
+  //aaa
+  const a = 1;
+}
+
+class A1 {
+  //aaa
+  test(): boolean | void {
+    //aaa
+    tt();
+  }
+}
+
+class A3 {
+  aa?: boolean | void
+}
+
+let bb: boolean | void ;
+// test
+let cc: boolean | void ;
