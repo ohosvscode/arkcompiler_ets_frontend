@@ -561,7 +561,7 @@ ir::OverloadDeclaration *ETSParser::ParseClassOverloadDeclaration(ir::ModifierFl
 ir::MethodDefinition *ETSParser::ParseClassMethodDefinition(ir::Identifier *methodName, ir::ModifierFlags modifiers,
                                                             bool isDefault)
 {
-    auto newStatus = ParserStatus::NEED_RETURN_TYPE | ParserStatus::ALLOW_SUPER;
+    auto newStatus = ParserStatus::NEED_RETURN_TYPE | ParserStatus::ALLOW_SUPER | ParserStatus::ALLOW_JS_DOC_START;
     auto methodKind = ir::MethodDefinitionKind::METHOD;
 
     if ((modifiers & ir::ModifierFlags::CONSTRUCTOR) != 0) {
@@ -1130,7 +1130,7 @@ ir::MethodDefinition *ETSParser::ParseInterfaceMethod(ir::ModifierFlags flags, i
         name->SetRange(Lexer()->GetToken().Loc());
         Lexer()->NextToken();
     }
-    FunctionContext functionContext(this, ParserStatus::FUNCTION);
+    FunctionContext functionContext(this, ParserStatus::FUNCTION | ParserStatus::ALLOW_JS_DOC_START);
 
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
 

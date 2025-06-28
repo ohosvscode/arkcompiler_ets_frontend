@@ -1,0 +1,732 @@
+LOAD SUCCESS
+PROCEED TO PARSE SUCCESS
+JSDOC INFO OF ClassDefinition A:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT paramComm
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ClassDefinition JsDocClass:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT JsDocClass
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ClassDefinition JsDocClassOutside:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT JsDocClassOutside
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF Namespace JsdocInnerNS:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT JsdocInnerNS
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF Namespace JsdocNS:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT JsdocNS
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF Interface JsdocInterface:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT JsdocInterface
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF Interface JsdocInterfaceOutside:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT JsdocInterfaceOutside
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ScriptFunction classFoo1:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT classFoo1()
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ScriptFunction classFoo2:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT classFoo2()
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ScriptFunction classFoo3:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT classFoo3()
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ScriptFunction interfaceFoo1:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT interfaceFoo1()
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ScriptFunction interfaceFoo2:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT interfaceFoo2()
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ScriptFunction interfaceFoo3:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT interfaceFoo3()
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF ScriptFunction interfaceFoo4:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT interfaceFoo4()
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF FunctionDeclaration jsDocFunc: 
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT function jsDocFunc
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF InterfaceOrClassProp classProp1:
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT classProp1:number
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+JSDOC INFO OF InterfaceOrClassProp classProp2:
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT classProp2:number
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+JSDOC INFO OF InterfaceOrClassProp classProp3:
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT classProp3:number
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+JSDOC INFO OF InterfaceOrClassProp interfaceProp1:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT interfaceProp1:number
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF InterfaceOrClassProp interfaceProp2:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT interfaceProp2:number | string[]
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF InterfaceOrClassProp interfaceProp3:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT interfaceProp3:number
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF InterfaceOrClassProp interfaceProp4:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT interfaceProp4:number
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF VariableDeclaration jsdocVal1:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT let jsdocVal1:string
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF VariableDeclaration jsdocVal2:
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT 9
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+JSDOC INFO OF TypeAliasDeclaration typeAlias: 
+  RECORDNAME: param7
+  RECORDPARAM: 
+  RECORDCOMMENT 
+
+  RECORDNAME: param6
+  RECORDPARAM:  number
+  RECORDCOMMENT { number }
+
+  RECORDNAME: param5
+  RECORDPARAM: 
+  RECORDCOMMENT typeAlias
+
+  RECORDNAME: param4
+  RECORDPARAM: 
+  RECORDCOMMENT preStr {} behindStr
+
+  RECORDNAME: param3
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p } behindStr
+
+  RECORDNAME: param2
+  RECORDPARAM:  p
+  RECORDCOMMENT preStr { p }
+
+  RECORDNAME: param1
+  RECORDPARAM: 
+  RECORDCOMMENT {} behindStr
+
+PROCEED TO BOUND SUCCESS
+PROCEED TO CHECKED SUCCESS
+PROCEED TO LOWERED SUCCESS
+PROCEED TO ASM SUCCESS
+PROCEED TO BIN SUCCESS
