@@ -1281,11 +1281,29 @@ static bool IsPromiseType(checker::Type *type, ETSChecker *checker)
            type->AsETSObjectType()->GetOriginalBaseType() == checker->GlobalBuiltinPromiseType();
 }
 
+static bool CheckAwaitExpressionInAsyncFunc(ir::AwaitExpression *expr)
+{
+    ir::AstNode *node = expr;
+    while (node != nullptr) {
+        if (node->IsScriptFunction() &&
+            (node->AsScriptFunction()->IsAsyncFunc() || node->AsScriptFunction()->IsAsyncImplFunc())) {
+            return true;
+        } else {
+            node = node->Parent();
+        }
+    }
+    return false;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::AwaitExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
+    }
+
+    if (!CheckAwaitExpressionInAsyncFunc(expr)) {
+        return checker->TypeError(expr, diagnostic::AWAIT_MUST_IN_ASYNC_FUNCTION, expr->Argument()->Start());
     }
 
     checker::Type *argType = checker->GetApparentType(expr->argument_->Check(checker));

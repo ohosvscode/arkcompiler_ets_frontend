@@ -95,7 +95,7 @@ TEST_F(ASTVerifierTest, AsyncLambda1)
             return fs[i]
         }
 
-        function main() {
+        async function asyncFoo() {
             fs = [
                 (p: int): int => p + 1,
             ]
@@ -105,6 +105,10 @@ TEST_F(ASTVerifierTest, AsyncLambda1)
 
             let cnt = 0
             cnt += (await (ps as Promise<(p: int) => int>))(0)
+        }
+
+        function main() {
+            asyncFoo()
         }
     )";
 
