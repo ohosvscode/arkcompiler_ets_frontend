@@ -136,6 +136,9 @@ static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc,
 
     if (scriptFunc->IsConstructor() || scriptFunc->IsStaticBlock()) {
         func.returnType = pandasm::Type(Signatures::PRIMITIVE_VOID, 0);
+    } else if (scriptFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::THIS_RETURN_TYPE) &&
+               scriptFunc->Signature()->HasSignatureFlag(checker::SignatureFlags::EXTENSION_FUNCTION)) {
+        func.returnType = PandasmTypeWithRank(paramScope->Params()[0]->TsType());
     } else {
         func.returnType = PandasmTypeWithRank(scriptFunc->Signature()->ReturnType());
     }
