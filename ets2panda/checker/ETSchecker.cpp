@@ -713,7 +713,12 @@ const GlobalArraySignatureMap &ETSChecker::GlobalArrayTypes() const
     return globalArraySignatures_;
 }
 
-const ArenaSet<ETSUnionType *> &ETSChecker::UnionAssemblerTypes() const
+const ArenaSet<util::StringView> &ETSChecker::UnionAssemblerTypes() const
+{
+    return unionAssemblerTypes_;
+}
+
+ArenaSet<util::StringView> &ETSChecker::UnionAssemblerTypes()
 {
     return unionAssemblerTypes_;
 }
