@@ -639,12 +639,12 @@ static ArenaVector<ir::Expression *> CreateCallArgumentsForLambdaClassInvoke(pub
     auto restType = lciInfo->lambdaSignature->RestVar()->TsType();
     auto *restIdent = allocator->New<ir::Identifier>(
         restType->IsETSTupleType() ? lciInfo->restParameterIdentifier : lciInfo->restArgumentIdentifier, allocator);
-    if (restType->IsETSArrayType() || restType->IsETSTupleType()) {
+    if (restType->IsETSTupleType()) {
         auto *spread = allocator->New<ir::SpreadElement>(ir::AstNodeType::SPREAD_ELEMENT, allocator, restIdent);
         restIdent->SetParent(spread);
         callArguments.push_back(spread);
     } else {
-        ES2PANDA_ASSERT(restType->IsETSResizableArrayType());
+        ES2PANDA_ASSERT(restType->IsETSResizableArrayType() || restType->IsETSArrayType());
         restIdent->AddAstNodeFlags(ir::AstNodeFlags::RESIZABLE_REST);
         callArguments.push_back(restIdent);
     }
@@ -1222,7 +1222,26 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
         }
         Recheck(ctx->phaseManager, varBinder, checker, arg);
     }
+    if (hasRestParam) {
+        auto &arguments = call->Arguments();
 
+        std::size_t const argumentCount = arguments.size();
+        std::size_t const parameterCount = callSig->Params().size();
+        ES2PANDA_ASSERT(argumentCount >= parameterCount);
+
+        std::size_t i = parameterCount;
+        ArenaVector<ir::Expression *> elements(checker->Allocator()->Adapter());
+        for (; i < argumentCount; ++i) {
+            elements.emplace_back(arguments[i]);
+        }
+        auto *arrayExpression = checker->AllocNode<ir::ArrayExpression>(std::move(elements), checker->Allocator());
+        arrayExpression->SetParent(call);
+        // Since the rest param part in invokeRk is Any type, here just force set array to Any type.
+        arrayExpression->SetTsType(checker->CreateETSArrayType(checker->GlobalETSAnyType()));
+        arrayExpression->SetPreferredType(checker->GlobalETSAnyType());
+        arguments.erase(arguments.begin() + parameterCount, arguments.end());
+        arguments.emplace_back(arrayExpression);
+    }
     return call;
 }
 

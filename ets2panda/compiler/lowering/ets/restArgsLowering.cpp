@@ -16,7 +16,9 @@
 #include "restArgsLowering.h"
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
+#include "ir/expression.h"
 #include "ir/expressions/arrayExpression.h"
+#include "util/es2pandaMacros.h"
 
 #include <checker/ETSchecker.h>
 #include <sstream>
@@ -25,79 +27,61 @@ namespace ark::es2panda::compiler {
 
 using AstNodePtr = ir::AstNode *;
 
-static ir::BlockExpression *CreateRestArgsBlockExpression(public_lib::Context *context,
-                                                          ir::SpreadElement *spreadElement)
+static bool ShouldProcessRestParameters(checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
+{
+    return signature != nullptr && signature->HasRestParameter() && arguments.size() >= signature->Params().size() &&
+           !signature->RestVar()->TsType()->IsETSTupleType();
+}
+
+static ir::Expression *CreateRestArgsFixedArray(public_lib::Context *context, ArenaVector<ir::Expression *> &arguments,
+                                                checker::Signature *signature, ir::Expression *parent)
 {
     auto *allocator = context->allocator;
     auto *parser = context->parser->AsETSParser();
     auto *checker = context->GetChecker()->AsETSChecker();
+    std::size_t const argumentCount = arguments.size();
+    std::size_t const parameterCount = signature->Params().size();
+    const size_t extraArgs = argumentCount - parameterCount;
+    ES2PANDA_ASSERT(argumentCount >= parameterCount);
 
-    ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    const auto arraySymbol = Gensym(allocator);
-    const auto argumentSymbol = Gensym(allocator);
-    const auto iteratorIndex = Gensym(allocator);
-    const auto iteratorSymbol = Gensym(allocator);
-    const auto elementType = checker->GetElementTypeOfArray(spreadElement->Argument()->TsType());
-    auto *typeNode = allocator->New<ir::OpaqueTypeNode>(elementType, allocator);
-    blockStatements.push_back(
-        parser->CreateFormattedStatement("let @@I1 = @@E2;", argumentSymbol, spreadElement->Argument()));
-    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = 0;", iteratorIndex));
-    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1 = new Array<@@T2>(@@I3.length);", arraySymbol,
-                                                               typeNode, argumentSymbol->Clone(allocator, nullptr)));
-    std::vector<ir::AstNode *> args;
-    std::stringstream ss;
-    ss << "for (let @@I1 of @@I2){";
-    args.emplace_back(iteratorSymbol);
-    args.emplace_back(argumentSymbol->Clone(allocator, nullptr));
-    ss << "@@I3[@@I4] = @@I5;";
-    args.emplace_back(arraySymbol->Clone(allocator, nullptr));
-    args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
-    args.emplace_back(iteratorSymbol->Clone(allocator, nullptr));
-    ss << "@@I6 = @@I7 + 1;";
-    args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
-    args.emplace_back(iteratorIndex->Clone(allocator, nullptr));
-    ss << "}";
-    ir::Statement *loopStatement = parser->CreateFormattedStatement(ss.str(), args);
-
-    blockStatements.push_back(loopStatement);
-    blockStatements.push_back(parser->CreateFormattedStatement("@@I1", arraySymbol->Clone(allocator, nullptr)));
-    auto *blockExpr = util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStatements));
-    return blockExpr;
-}
-
-static ir::BlockExpression *ConvertSpreadToBlockExpression(public_lib::Context *context,
-                                                           ir::SpreadElement *spreadElement)
-{
-    auto *blockExpression = CreateRestArgsBlockExpression(context, spreadElement);
-    blockExpression->SetParent(spreadElement->Parent());
-    blockExpression->SetRange(spreadElement->Range());
-
-    for (auto *statement : blockExpression->Statements()) {
-        SetSourceRangesRecursively(statement, spreadElement->Range());
+    auto *arrayIdent = Gensym(allocator);
+    checker::Type *arrayType = signature->RestVar()->TsType();
+    auto *type = checker->AllocNode<ir::OpaqueTypeNode>(
+        checker->GetApparentType(checker->GetElementTypeOfArray(arrayType)), allocator);
+    if (extraArgs == 0) {
+        auto expr = parser->CreateFormattedExpression("let @@I1 : FixedArray<@@T2> = []; @@I3", arrayIdent, type,
+                                                      arrayIdent->Clone(allocator, nullptr));
+        expr->SetParent(parent);
+        return expr;
     }
-    return blockExpression;
-}
+    ArenaVector<ir::Expression *> elements(checker->Allocator()->Adapter());
 
-static bool ShouldProcessRestParameters(checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
-{
-    return signature != nullptr && signature->HasRestParameter() && !signature->RestVar()->TsType()->IsETSArrayType() &&
-           arguments.size() >= signature->Params().size() && !signature->RestVar()->TsType()->IsETSTupleType();
+    for (std::size_t i = parameterCount; i < argumentCount; ++i) {
+        elements.emplace_back(arguments[i]);
+    }
+    auto *arrayExpression = checker->AllocNode<ir::ArrayExpression>(std::move(elements), checker->Allocator());
+    auto loweringResult =
+        parser->CreateFormattedExpression("let @@I1 : FixedArray<@@T2> = @@E3; @@I4", arrayIdent, type, arrayExpression,
+                                          arrayIdent->Clone(allocator, nullptr));
+    loweringResult->SetParent(parent);
+    return loweringResult;
 }
 
 static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ArenaVector<ir::Expression *> &arguments,
-                                           checker::Signature *signature)
+                                           checker::Signature *signature, ir::Expression *parent)
 {
+    checker::Type *arrayType = signature->RestVar()->TsType();
+    if (arrayType->IsETSArrayType()) {
+        return CreateRestArgsFixedArray(context, arguments, signature, parent);
+    }
+    ES2PANDA_ASSERT(arrayType->IsETSResizableArrayType());
     auto *allocator = context->allocator;
     auto *parser = context->parser->AsETSParser();
     auto *checker = context->GetChecker()->AsETSChecker();
 
     // Handle single spread element case
     const size_t extraArgs = arguments.size() - signature->Params().size();
-    if (extraArgs == 1 && arguments.back()->IsSpreadElement()) {
-        return ConvertSpreadToBlockExpression(context, arguments.back()->AsSpreadElement());
-    }
     // Determine array type
-    checker::Type *arrayType = signature->RestVar()->TsType();
     auto *type = checker->AllocNode<ir::OpaqueTypeNode>(checker->GetElementTypeOfArray(arrayType), allocator);
     if (extraArgs == 0) {
         return parser->CreateFormattedExpression("new Array<@@T1>(0)", type);
@@ -190,7 +174,7 @@ ir::ETSNewClassInstanceExpression *RestArgsLowering::TransformCallConstructWithR
         return expr;
     }
 
-    auto *restArgsArray = CreateRestArgsArray(context, expr->GetArguments(), signature);
+    auto *restArgsArray = CreateRestArgsArray(context, expr->GetArguments(), signature, expr);
     restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::RESIZABLE_REST);
 
     return RebuildNewClassInstanceExpression(context, expr, signature, restArgsArray);
@@ -211,7 +195,7 @@ ir::CallExpression *RestArgsLowering::TransformCallExpressionWithRestArgs(ir::Ca
         return callExpr;
     }
 
-    auto *restArgsArray = CreateRestArgsArray(context, callExpr->Arguments(), signature);
+    auto *restArgsArray = CreateRestArgsArray(context, callExpr->Arguments(), signature, callExpr);
     restArgsArray->AddAstNodeFlags(ir::AstNodeFlags::RESIZABLE_REST);
 
     return RebuildCallExpression(context, callExpr, signature, restArgsArray);

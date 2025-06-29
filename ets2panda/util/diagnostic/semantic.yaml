@@ -492,10 +492,6 @@ semantic:
   id: 122
   message: "Class name can't be the argument of function or method."
 
-- name: MULTIPLE_SPREADS
-  id: 123
-  message: "Spread argument for the rest parameter can be only one."
-
 - name: PARAM_COUNT_MISMATCH
   id: 124
   message: "Expected {} arguments, got {}."
