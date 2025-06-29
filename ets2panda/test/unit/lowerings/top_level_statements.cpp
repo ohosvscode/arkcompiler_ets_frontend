@@ -179,4 +179,49 @@ TEST_F(LoweringTest, TestTrailingLambdaSourceRange)
     }
 }
 
+TEST_F(LoweringTest, LambdaInvokeDefaultAnnotation)
+{
+    char const *text = R"(
+        let mylambda = (xx:number, yy:string, zz?: number) => {
+            let xxx = 1;
+        }
+    )";
+
+    auto findTargetClass = [](ir::AstNode *child) {
+        return child->IsClassDefinition() &&
+               child->AsClassDefinition()->Ident()->Name().Is("LambdaObject-ETSGLOBAL$lambda$invoke$0");
+    };
+
+    CONTEXT(ES2PANDA_STATE_ASM_GENERATED, text)
+    {
+        const auto *const ast = GetAst();
+        constexpr uint32_t MIN_ARG_COUNT = 2;
+        auto *lambdaInvokeClass = ast->FindChild(findTargetClass);
+        ASSERT(lambdaInvokeClass != nullptr);
+        auto *lambdaInvoke = lambdaInvokeClass->FindChild([](ir::AstNode *child) {
+            return child->IsScriptFunction() && child->AsScriptFunction()->Id()->Name().Is("$_invoke");
+        });
+        ASSERT(lambdaInvoke != nullptr);
+        auto annotations = lambdaInvoke->AsScriptFunction()->Annotations();
+        ASSERT(!annotations.empty());
+
+        auto defaultAnnoExpr = annotations[0]->Expr();
+        ASSERT(defaultAnnoExpr->IsETSTypeReference());
+
+        auto defaultAnnoName = defaultAnnoExpr->AsETSTypeReference()->Part()->Name();
+        ASSERT(defaultAnnoName->IsTSQualifiedName());
+
+        [[maybe_unused]] auto defaultAnnoNameL = defaultAnnoName->AsTSQualifiedName()->Left()->AsIdentifier();
+        [[maybe_unused]] auto defaultAnnoNameR = defaultAnnoName->AsTSQualifiedName()->Right()->AsIdentifier();
+        ASSERT(defaultAnnoNameL->Name().Is(compiler::Signatures::DEFAULT_ANNO_QUALIFIED_LEFT));
+        ASSERT(defaultAnnoNameR->Name().Is(compiler::Signatures::DEFAULT_ANNO_FOR_FUNC));
+
+        auto annoProp = annotations[0]->Properties()[0]->AsClassProperty();
+        [[maybe_unused]] auto key = annoProp->Key();
+        [[maybe_unused]] auto value = annoProp->Value();
+        ASSERT(key->AsIdentifier()->Name().Is(compiler::Signatures::MIN_ARGSCOUNT_OF_FUNC));
+        ASSERT_EQ(value->AsNumberLiteral()->Number().GetInt(), MIN_ARG_COUNT);
+    }
+}
+
 }  // namespace ark::es2panda
