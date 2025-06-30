@@ -121,7 +121,7 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
 {
     ES2PANDA_ASSERT(typeToBePartial->IsETSReferenceType());
 
-    if (typeToBePartial->IsETSAnyType()) {
+    if (typeToBePartial->IsETSAnyType() || typeToBePartial->IsTypeError()) {
         return typeToBePartial;
     }
 
