@@ -102,7 +102,11 @@ import {
   PropDecoratorName,
   PropFunctionName,
   StorageTypeName,
-  customLayoutFunctionName
+  customLayoutFunctionName,
+  PERSIST_PROP_FUNC_NAME,
+  PERSIST_PROP_ARG_COUNT,
+  serializationTypeFlags,
+  serializationTypeName
 } from './utils/consts/ArkuiConstants';
 import { arkuiImportList } from './utils/consts/ArkuiImportList';
 import type { IdentifierAndArguments, ForbidenAPICheckResult } from './utils/consts/InteropAPI';
@@ -4530,7 +4534,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   private handleCallExpression(node: ts.Node): void {
     const tsCallExpr = node as ts.CallExpression;
     this.checkSdkAbilityLifecycleMonitor(tsCallExpr);
-    this.handleStateStyles(tsCallExpr);
+    this.handleCallExpressionForUI(tsCallExpr);
     this.handleBuiltinCtorCallSignature(tsCallExpr);
     this.handleSdkConstructorIfaceForCallExpression(tsCallExpr);
     if (this.options.arkts2 && tsCallExpr.typeArguments !== undefined) {
@@ -4570,6 +4574,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleSdkGlobalApi(tsCallExpr);
     this.handleObjectLiteralAssignmentToClass(tsCallExpr);
     this.checkRestrictedAPICall(tsCallExpr);
+  }
+
+  private handleCallExpressionForUI(node: ts.CallExpression): void {
+    this.handleStateStyles(node);
+    this.handleCallExpressionForSerialization(node);
   }
 
   handleNoTsLikeFunctionCall(callExpr: ts.CallExpression): void {
@@ -11107,5 +11116,63 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     return false;
+  }
+  
+  private handleCallExpressionForSerialization(node: ts.CallExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const propertyAccess = node.expression;
+    if (!ts.isPropertyAccessExpression(propertyAccess)) {
+      return;
+    }
+
+    const storage = propertyAccess.expression;
+    if (
+      !ts.isIdentifier(storage) ||
+      storage.getText() !== StorageTypeName.PersistentStorage ||
+      this.isDeclarationInSameFile(storage)
+    ) {
+      return;
+    }
+
+    const funcName = propertyAccess.name;
+    if (!ts.isIdentifier(funcName) || funcName.getText() !== PERSIST_PROP_FUNC_NAME) {
+      return;
+    }
+
+    if (node.arguments.length !== PERSIST_PROP_ARG_COUNT) {
+      return;
+    }
+    const arg = node.arguments[1];
+    if (this.checkArgumentForSerialization(arg)) {
+      return;
+    }
+
+    this.incrementCounters(node, FaultID.PropNeedCallMethodForSerialization);
+  }
+
+  private checkArgumentForSerialization(arg: ts.Node): boolean {
+    const type = this.tsTypeChecker.getTypeAtLocation(arg);
+
+    if (type.isUnion()) {
+      if (
+        type.types.some((type) => {
+          return !this.isSpecificTypeOfSerialization(type);
+        })
+      ) {
+        return false;
+      }
+      return true;
+    }
+
+    return this.isSpecificTypeOfSerialization(type);
+  }
+
+  private isSpecificTypeOfSerialization(node: ts.Type): boolean {
+    const flag = node.flags;
+    const typeName = this.tsTypeChecker.typeToString(node);
+    return serializationTypeFlags.has(flag) || serializationTypeName.has(typeName);
   }
 }
