@@ -1557,5 +1557,9 @@ semantic:
   message: "overload declaration cannot contain abstract methods."
   
 - name: INVALID_RECORD_PROPERTY
-  id: 383
+  id: 393
   message: "Invalid record property"
+
+- name: REST_PARAM_MUST_HAVE_TYPE_ANNOTATION
+  id: 394
+  message: "Rest parameter '{}' must have an explicit type annotation."

@@ -1611,21 +1611,27 @@ SignatureInfo *ETSChecker::ComposeSignatureInfo(ir::TSTypeParameterDeclaration *
         }
     }
 
-    if (!params.empty()) {
-        if (auto param = params.back()->AsETSParameterExpression(); param->IsRestParameter()) {
-            if (param->TypeAnnotation() == nullptr) {  // #23134
-                ES2PANDA_ASSERT(IsAnyError());
+    if (params.empty()) {
+        return signatureInfo;
+    }
+
+    if (auto param = params.back()->AsETSParameterExpression(); param->IsRestParameter()) {
+        if (param->TypeAnnotation() == nullptr) {  // #23134
+            if (param->RestParameter() != nullptr) {
+                LogError(diagnostic::REST_PARAM_MUST_HAVE_TYPE_ANNOTATION, {param->Name()}, param->Start());
                 return nullptr;
             }
-            auto restParamType = param->RestParameter()->TypeAnnotation()->GetType(this);
-            if (!restParamType->IsETSTupleType() && !restParamType->IsETSArrayType() &&
-                !restParamType->IsETSResizableArrayType()) {
-                LogError(diagnostic::ONLY_ARRAY_OR_TUPLE_FOR_REST, {}, param->Start());
-                return nullptr;
-            }
-            signatureInfo->restVar = SetupSignatureParameter(param, param->TypeAnnotation()->GetType(this));
-            ES2PANDA_ASSERT(signatureInfo->restVar != nullptr);
+            ES2PANDA_ASSERT(IsAnyError());
+            return nullptr;
         }
+        auto restParamType = param->RestParameter()->TypeAnnotation()->GetType(this);
+        if (!restParamType->IsETSTupleType() && !restParamType->IsETSArrayType() &&
+            !restParamType->IsETSResizableArrayType()) {
+            LogError(diagnostic::ONLY_ARRAY_OR_TUPLE_FOR_REST, {}, param->Start());
+            return nullptr;
+        }
+        signatureInfo->restVar = SetupSignatureParameter(param, param->TypeAnnotation()->GetType(this));
+        ES2PANDA_ASSERT(signatureInfo->restVar != nullptr);
     }
 
     return signatureInfo;
