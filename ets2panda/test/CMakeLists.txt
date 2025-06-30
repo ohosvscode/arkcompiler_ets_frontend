@@ -75,6 +75,7 @@ function(ets2panda_add_gtest TARGET)
                 ${PANDA_SANITIZERS_LIST}
             ${ARG_UNPARSED_ARGUMENTS}
     )
+    panda_target_compile_definitions(${TARGET} PRIVATE -DBINARY_ROOT="${CMAKE_BINARY_DIR}/bin")
 endfunction(ets2panda_add_gtest)
 
 

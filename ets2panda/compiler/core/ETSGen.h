@@ -64,6 +64,7 @@ public:
     void StoreStaticOwnProperty(const ir::AstNode *node, const checker::Type *propType, const util::StringView &name);
     [[nodiscard]] util::StringView FormClassPropReference(const checker::ETSObjectType *classType,
                                                           const util::StringView &name);
+    util::StringView FormClassPropReference(varbinder::Variable const *var);
 
     void StoreProperty(const ir::AstNode *node, const checker::Type *propType, VReg objReg,
                        const util::StringView &name);
@@ -485,7 +486,6 @@ private:
     void StringBuilder(const ir::Expression *left, const ir::Expression *right, VReg builder);
     void AppendTemplateString(const ir::TemplateLiteral *node);
     void ConcatTemplateString(const ir::TemplateLiteral *node);
-    util::StringView FormClassPropReference(varbinder::Variable const *var);
     void UnaryMinus(const ir::AstNode *node);
     void UnaryTilde(const ir::AstNode *node);
 
