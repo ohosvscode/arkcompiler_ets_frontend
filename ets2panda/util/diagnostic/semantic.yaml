@@ -1483,6 +1483,9 @@ semantic:
   id: 372
   message: "Class field '{}' defined by the parent class is not accessible in the child class via super."
 
+- name: INTERFACE_EXTENDS_CLASS
+  id: 378
+  message: "Interfaces cannot extend classes, only other interfaces."
 - name: CYCLIC_TYPE_OF
   id: 379
   message: "Circular type of reference"
@@ -1494,3 +1497,11 @@ semantic:
 - name: CYCLIC_CALLEE
   id: 381
   message: "Circular call function"
+
+- name: DYMANIC_INIT_WITH_OBJEXPR
+  id: 382
+  message: "Dymanic Type {} cannot be initialize with an object expression"
+
+- name: INVALID_RECORD_PROPERTY
+  id: 383
+  message: "Invalid record property"
