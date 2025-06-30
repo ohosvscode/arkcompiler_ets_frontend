@@ -261,3 +261,5 @@ function tryThing(): string | void {
     console.error(e);
   }
 }
+
+const aa: number | void = 1;

@@ -24,7 +24,7 @@
                 {
                     "start": 666,
                     "end": 683,
-                    "replacementText": "a: undefined = ((): undefined => { func1(); return undefined; })()",
+                    "replacementText": "a: undefined = func1()",
                     "line": 19,
                     "column": 8,
                     "endLine": 19,
@@ -55,7 +55,7 @@
                 {
                     "start": 749,
                     "end": 766,
-                    "replacementText": "b: undefined = ((): undefined => { func2(); return undefined; })()",
+                    "replacementText": "b: undefined = func2()",
                     "line": 22,
                     "column": 8,
                     "endLine": 22,
@@ -86,7 +86,7 @@
                 {
                     "start": 835,
                     "end": 864,
-                    "replacementText": "c: undefined = ((): undefined => { new Demo().method(); return undefined; })()",
+                    "replacementText": "c: undefined = new Demo().method()",
                     "line": 27,
                     "column": 8,
                     "endLine": 27,
@@ -117,7 +117,7 @@
                 {
                     "start": 931,
                     "end": 966,
-                    "replacementText": "d: undefined = ((): undefined => { (function (): void { })(); return undefined; })()",
+                    "replacementText": "d: undefined = (function (): void { })()",
                     "line": 29,
                     "column": 8,
                     "endLine": 29,
@@ -169,7 +169,7 @@
                 {
                     "start": 1054,
                     "end": 1081,
-                    "replacementText": "e: undefined = ((): undefined => { await asyncFunc(); return undefined; })()",
+                    "replacementText": "e: undefined = await asyncFunc()",
                     "line": 32,
                     "column": 8,
                     "endLine": 32,
@@ -190,7 +190,7 @@
                 {
                     "start": 1157,
                     "end": 1171,
-                    "replacementText": "f: undefined = ((): undefined => { fn(); return undefined; })()",
+                    "replacementText": "f: undefined = fn()",
                     "line": 35,
                     "column": 10,
                     "endLine": 35,
@@ -221,7 +221,7 @@
                 {
                     "start": 1235,
                     "end": 1260,
-                    "replacementText": "g: undefined = ((): undefined => { func3() as void; return undefined; })()",
+                    "replacementText": "g: undefined = func3() as void",
                     "line": 39,
                     "column": 8,
                     "endLine": 39,
@@ -273,7 +273,7 @@
                 {
                     "start": 1333,
                     "end": 1370,
-                    "replacementText": "h: undefined = ((): undefined => { setTimeout(() => { }, 1000); return undefined; })()",
+                    "replacementText": "h: undefined = setTimeout(() => { }, 1000)",
                     "line": 42,
                     "column": 8,
                     "endLine": 42,
@@ -315,7 +315,7 @@
                 {
                     "start": 1451,
                     "end": 1473,
-                    "replacementText": "i: undefined = ((): undefined => { funcArr[0](); return undefined; })()",
+                    "replacementText": "i: undefined = funcArr[0]()",
                     "line": 45,
                     "column": 8,
                     "endLine": 45,
@@ -366,7 +366,7 @@
                 {
                     "start": 1551,
                     "end": 1573,
-                    "replacementText": "j: undefined = ((): undefined => { obj.action(); return undefined; })()",
+                    "replacementText": "j: undefined = obj.action()",
                     "line": 50,
                     "column": 8,
                     "endLine": 50,
@@ -397,7 +397,7 @@
                 {
                     "start": 1647,
                     "end": 1664,
-                    "replacementText": "k: undefined = ((): undefined => { func4(); return undefined; })()",
+                    "replacementText": "k: undefined = func4()",
                     "line": 54,
                     "column": 8,
                     "endLine": 54,
@@ -428,7 +428,7 @@
                 {
                     "start": 1740,
                     "end": 1764,
-                    "replacementText": "l: undefined = ((): undefined => { exportedFunc(); return undefined; })()",
+                    "replacementText": "l: undefined = exportedFunc()",
                     "line": 57,
                     "column": 8,
                     "endLine": 57,
@@ -459,7 +459,7 @@
                 {
                     "start": 1838,
                     "end": 1861,
-                    "replacementText": "m: undefined = ((): undefined => { genericFunc(); return undefined; })()",
+                    "replacementText": "m: undefined = genericFunc()",
                     "line": 60,
                     "column": 8,
                     "endLine": 60,
@@ -530,7 +530,7 @@
                 {
                     "start": 2024,
                     "end": 2048,
-                    "replacementText": "n: undefined = ((): undefined => { overloadFunc(); return undefined; })()",
+                    "replacementText": "n: undefined = overloadFunc()",
                     "line": 65,
                     "column": 8,
                     "endLine": 65,
@@ -561,7 +561,7 @@
                 {
                     "start": 2147,
                     "end": 2168,
-                    "replacementText": "o: undefined = ((): undefined => { aliasFunc(); return undefined; })()",
+                    "replacementText": "o: undefined = aliasFunc()",
                     "line": 69,
                     "column": 8,
                     "endLine": 69,
@@ -592,7 +592,7 @@
                 {
                     "start": 2300,
                     "end": 2329,
-                    "replacementText": "p: undefined = ((): undefined => { new Printer().run(); return undefined; })()",
+                    "replacementText": "p: undefined = new Printer().run()",
                     "line": 77,
                     "column": 8,
                     "endLine": 77,
@@ -623,7 +623,7 @@
                 {
                     "start": 2414,
                     "end": 2435,
-                    "replacementText": "q: undefined = ((): undefined => { withParam(); return undefined; })()",
+                    "replacementText": "q: undefined = withParam()",
                     "line": 80,
                     "column": 8,
                     "endLine": 80,
@@ -654,7 +654,7 @@
                 {
                     "start": 2513,
                     "end": 2535,
-                    "replacementText": "r: undefined = ((): undefined => { sum(1, 2, 3); return undefined; })()",
+                    "replacementText": "r: undefined = sum(1, 2, 3)",
                     "line": 83,
                     "column": 8,
                     "endLine": 83,
@@ -758,7 +758,7 @@
                 {
                     "start": 2613,
                     "end": 2644,
-                    "replacementText": "s: undefined = ((): undefined => { withThis.call(window); return undefined; })()",
+                    "replacementText": "s: undefined = withThis.call(window)",
                     "line": 86,
                     "column": 8,
                     "endLine": 86,
@@ -809,7 +809,7 @@
                 {
                     "start": 2734,
                     "end": 2766,
-                    "replacementText": "u: undefined = ((): undefined => { genFunc().next().value; return undefined; })()",
+                    "replacementText": "u: undefined = genFunc().next().value",
                     "line": 91,
                     "column": 8,
                     "endLine": 91,
@@ -840,7 +840,7 @@
                 {
                     "start": 2842,
                     "end": 2861,
-                    "replacementText": "w: undefined = ((): undefined => { curry()(); return undefined; })()",
+                    "replacementText": "w: undefined = curry()()",
                     "line": 94,
                     "column": 8,
                     "endLine": 94,
@@ -881,7 +881,7 @@
                 {
                     "start": 2966,
                     "end": 3002,
-                    "replacementText": "x: undefined = ((): undefined => { new Chain().first().last(); return undefined; })()",
+                    "replacementText": "x: undefined = new Chain().first().last()",
                     "line": 100,
                     "column": 8,
                     "endLine": 100,
@@ -942,7 +942,7 @@
                 {
                     "start": 3082,
                     "end": 3098,
-                    "replacementText": "y: undefined = ((): undefined => { func(); return undefined; })()",
+                    "replacementText": "y: undefined = func()",
                     "line": 103,
                     "column": 8,
                     "endLine": 103,
@@ -1004,7 +1004,7 @@
                 {
                     "start": 3223,
                     "end": 3248,
-                    "replacementText": "z: undefined = ((): undefined => { wrapped.value(); return undefined; })()",
+                    "replacementText": "z: undefined = wrapped.value()",
                     "line": 107,
                     "column": 8,
                     "endLine": 107,
@@ -1045,7 +1045,7 @@
                 {
                     "start": 3398,
                     "end": 3419,
-                    "replacementText": "aa: undefined = ((): undefined => { condFunc(); return undefined; })()",
+                    "replacementText": "aa: undefined = condFunc()",
                     "line": 111,
                     "column": 9,
                     "endLine": 111,
@@ -1106,7 +1106,7 @@
                 {
                     "start": 3560,
                     "end": 3578,
-                    "replacementText": "ab: undefined = ((): undefined => { mixed(); return undefined; })()",
+                    "replacementText": "ab: undefined = mixed()",
                     "line": 118,
                     "column": 9,
                     "endLine": 118,
@@ -1147,7 +1147,7 @@
                 {
                     "start": 3667,
                     "end": 3689,
-                    "replacementText": "ac: undefined = ((): undefined => { recursive(); return undefined; })()",
+                    "replacementText": "ac: undefined = recursive()",
                     "line": 123,
                     "column": 9,
                     "endLine": 123,
@@ -1219,7 +1219,7 @@
                 {
                     "start": 3824,
                     "end": 3857,
-                    "replacementText": "ad: undefined = ((): undefined => { decorator()(Decorated); return undefined; })()",
+                    "replacementText": "ad: undefined = decorator()(Decorated)",
                     "line": 130,
                     "column": 9,
                     "endLine": 130,
@@ -1280,7 +1280,7 @@
                 {
                     "start": 3981,
                     "end": 3989,
-                    "replacementText": "a2: undefined = undefined",
+                    "replacementText": "a2: undefined",
                     "line": 138,
                     "column": 9,
                     "endLine": 138,
@@ -1351,7 +1351,7 @@
                 {
                     "start": 4199,
                     "end": 4214,
-                    "replacementText": "a4: undefined = ((): undefined => { f1(); return undefined; })()",
+                    "replacementText": "a4: undefined = f1()",
                     "line": 146,
                     "column": 9,
                     "endLine": 146,
@@ -1779,7 +1779,7 @@
                 {
                     "start": 5621,
                     "end": 5637,
-                    "replacementText": "ss: undefined = ((): undefined => { foo(); return undefined; })()",
+                    "replacementText": "ss: undefined = foo()",
                     "line": 224,
                     "column": 9,
                     "endLine": 224,
@@ -1810,7 +1810,7 @@
                 {
                     "start": 5642,
                     "end": 5666,
-                    "replacementText": "t: undefined | number = ((): undefined | number => { foo(); return undefined; })()",
+                    "replacementText": "t: undefined | number = foo()",
                     "line": 225,
                     "column": 8,
                     "endLine": 225,
@@ -1851,7 +1851,7 @@
                 {
                     "start": 5671,
                     "end": 5692,
-                    "replacementText": "t2: undefined | number = ((): undefined | number => { 1; return undefined; })()",
+                    "replacementText": "t2: undefined | number = 1",
                     "line": 226,
                     "column": 9,
                     "endLine": 226,
@@ -2176,6 +2176,58 @@
             "problem": "LimitedVoidType",
             "suggest": "",
             "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 265,
+            "column": 11,
+            "endLine": 265,
+            "endColumn": 24,
+            "problem": "LimitedVoidType",
+            "autofix": [
+                {
+                    "start": 6313,
+                    "end": 6334,
+                    "replacementText": "aa: number | undefined = 1",
+                    "line": 265,
+                    "column": 11,
+                    "endLine": 265,
+                    "endColumn": 24
+                }
+            ],
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 265,
+            "column": 20,
+            "endLine": 265,
+            "endColumn": 24,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 265,
+            "column": 27,
+            "endLine": 265,
+            "endColumn": 28,
+            "problem": "NumericSemantics",
+            "autofix": [
+                {
+                    "start": 6333,
+                    "end": 6334,
+                    "replacementText": "1.0",
+                    "line": 265,
+                    "column": 27,
+                    "endLine": 265,
+                    "endColumn": 28
+                }
+            ],
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
         }
     ]
