@@ -8917,39 +8917,55 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!this.options.arkts2 || !this.useStatic) {
       return;
     }
-
-    // We are only interested in 'extends' clauses
     if (node.token !== ts.SyntaxKind.ExtendsKeyword) {
       return;
     }
-
-    // Get the parent class declaration (what the child class extends)
-    const parentClass = this.getParentClassDeclaration(node);
-    if (!parentClass) {
+    const expr = node.types[0]?.expression;
+    if (!expr || !ts.isIdentifier(expr)) {
       return;
     }
-
-    // If parent class has a parameterless constructor (or no constructor at all), child is fine
-    if (TypeScriptLinter.parentHasParameterlessConstructor(parentClass)) {
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(expr);
+    if (!symbol) {
       return;
     }
-
-    // The child class node (the one extending)
     const childClass = node.parent;
     if (!ts.isClassDeclaration(childClass)) {
       return;
     }
-
-    // Look for child class constructor
-    const childConstructor = childClass.members.find(ts.isConstructorDeclaration);
-
-    /*
-     * If child has no constructor → error (super() cannot be called)
-     * If child constructor exists but does not contain super() → error
-     */
-    if (!childConstructor?.body || !TypeScriptLinter.childHasSuperCall(childConstructor)) {
+    const childCtor = childClass.members.find(ts.isConstructorDeclaration);
+    if (this.isErrorClassWithParamCtor(symbol)) {
+      this.handleStdLibSuperCall(childCtor, node);
+      return;
+    }
+    const parentClass = this.getParentClassDeclaration(node);
+    if (!parentClass) {
+      return;
+    }
+    if (TypeScriptLinter.parentHasParameterlessConstructor(parentClass)) {
+      return;
+    }
+    if (!childCtor?.body || !TypeScriptLinter.childHasSuperCall(childCtor)) {
       this.incrementCounters(node, FaultID.MissingSuperCall);
     }
+  }
+  
+  private handleStdLibSuperCall(childCtor: ts.ConstructorDeclaration | undefined, node: ts.HeritageClause): void {
+    if (!childCtor || !TypeScriptLinter.childHasSuperCallWithArgs(childCtor)) {
+      this.incrementCounters(node, FaultID.MissingSuperCall);
+    }
+  }
+
+  private isErrorClassWithParamCtor(symbol: ts.Symbol): boolean {
+    return (
+      symbol.getName() === 'Error' &&
+      !!symbol.valueDeclaration &&
+      this.tsTypeChecker.
+        getSignaturesOfType(
+          this.tsTypeChecker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration),
+          ts.SignatureKind.Construct
+        ).
+        some((sig) => { return sig.getParameters().length > 0; })
+    );
   }
 
   /**
@@ -8995,6 +9011,22 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
     });
     return superCalled;
+  }
+
+  private static childHasSuperCallWithArgs(constructor: ts.ConstructorDeclaration): boolean {
+    if (!constructor.body) {
+      return false;
+    }
+    for (const stmt of constructor.body.statements) {
+      if (
+        ts.isExpressionStatement(stmt) &&
+        ts.isCallExpression(stmt.expression) &&
+        stmt.expression.expression.kind === ts.SyntaxKind.SuperKeyword
+      ) {
+        return stmt.expression.arguments.length > 0;
+      }
+    }
+    return false;
   }
 
   private handleInterOpImportJs(importDecl: ts.ImportDeclaration): void {
