@@ -125,6 +125,8 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
     if (result_ == RelationResult::CACHE_MISS) {
         // NOTE: we support assigning T to Readonly<T>, but do not support assigning Readonly<T> to T
         // more details in spec
+        CHECK_NOT_NULL(source);
+        CHECK_NOT_NULL(target);
         if (source->HasTypeFlag(TypeFlag::READONLY) && !target->HasTypeFlag(TypeFlag::READONLY)) {
             result_ = RelationResult::FALSE;
         }
