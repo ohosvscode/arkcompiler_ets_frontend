@@ -961,6 +961,7 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
     }
 
     util::StringView nameToSearchFor = FindNameInAliasMap(import->ResolvedSource(), imported);
+    util::StringView recordSearchName = nameToSearchFor;
     if (nameToSearchFor.Empty()) {
         nameToSearchFor = imported;
     }
@@ -994,9 +995,7 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
         return false;
     }
 
-    // The first part of the condition will be true, if something was given an alias when exported, but we try
-    // to import it using its original name.
-    if (nameToSearchFor == imported && var->Declaration()->Node()->HasExportAlias()) {
+    if (recordSearchName.Empty() && var->Declaration()->Node()->HasExportAlias()) {
         ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
         return false;
     }

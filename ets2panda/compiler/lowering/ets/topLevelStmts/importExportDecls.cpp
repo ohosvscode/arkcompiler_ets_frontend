@@ -87,6 +87,7 @@ GlobalClassHandler::ModuleDependencies ImportExportDecls::HandleGlobalStmts(Aren
         if (!program->IsASTLowered()) {
             PreMergeNamespaces(program);
         }
+        exportedName_.clear();
         SavedImportExportDeclsContext savedContext(this, program);
         ProcessProgramStatements(program, program->Ast()->Statements(), moduleDependencies);
         VerifyCollectedExportName(program);
@@ -106,13 +107,19 @@ void ImportExportDecls::PopulateAliasMap(const ir::ExportNamedDeclaration *decl,
 }
 
 void ImportExportDecls::AddExportFlags(ir::AstNode *node, util::StringView originalFieldName,
-                                       lexer::SourcePosition startLoc, bool exportedWithAlias)
+                                       lexer::SourcePosition startLoc, bool exportedWithAlias,
+                                       util::StringView exportName)
 {
-    if ((node->Modifiers() & ir::ModifierFlags::EXPORTED) != 0) {
-        // Note (oeotvos) Needs to be discussed, whether we would like to allow exporting the same program
-        // element using its original name and also an alias, like: export {test_func, test_func as foo}.
+    // In these case "export class A", it is necessary to add the 'originalFieldName' to the 'exportedName_' in advance.
+    if ((node->Modifiers() & ir::ModifierFlags::EXPORTED) != 0  &&
+        !node->HasAstNodeFlags(ir::AstNodeFlags::HAS_EXPORT_ALIAS)) {
+        exportedName_.emplace(originalFieldName);
+    }
+    if ((node->Modifiers() & ir::ModifierFlags::EXPORTED) != 0  &&
+        exportedName_.find(exportName) != exportedName_.end()) {
         parser_->LogError(diagnostic::ALREADY_EXPORTED, {originalFieldName.Mutf8()}, startLoc);
     }
+    exportedName_.emplace(exportName);
     if (originalFieldName == exportDefaultName_) {
         node->AddModifier(ir::ModifierFlags::DEFAULT_EXPORT);
     } else {
@@ -147,9 +154,9 @@ void ImportExportDecls::HandleSelectiveExportWithAlias(util::StringView original
         }
 
         if (variableDeclarator != nullptr) {
-            AddExportFlags(variableDeclarator, originalFieldName, startLoc, exportedWithAlias);
+            AddExportFlags(variableDeclarator, originalFieldName, startLoc, exportedWithAlias, exportName);
         } else {
-            AddExportFlags(field, originalFieldName, startLoc, exportedWithAlias);
+            AddExportFlags(field, originalFieldName, startLoc, exportedWithAlias, exportName);
         }
     }
 
