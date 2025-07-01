@@ -111,6 +111,7 @@ void UnionType::RemoveDuplicatedTypes(TypeRelation *relation, ArenaVector<Type *
 
 Type *UnionType::HandleUnionType(UnionType *unionType, GlobalTypesHolder *globalTypesHolder)
 {
+    CHECK_NOT_NULL(unionType);
     if (unionType->HasConstituentFlag(TypeFlag::ANY)) {
         return globalTypesHolder->GlobalAnyType();
     }
@@ -184,6 +185,7 @@ Type *UnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, 
 
     Type *newUnionType = allocator->New<UnionType>(allocator, std::move(copiedConstituents));
 
+    CHECK_NOT_NULL(newUnionType);
     return HandleUnionType(newUnionType->AsUnionType(), globalTypes);
 }
 }  // namespace ark::es2panda::checker

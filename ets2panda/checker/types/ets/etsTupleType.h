@@ -28,7 +28,8 @@ public:
     explicit ETSTupleType(ETSChecker *checker, const ArenaVector<Type *> &typeList)
         : Type(checker::TypeFlag::ETS_TUPLE),
           typeList_(typeList),
-          wrapperType_(checker->GlobalBuiltinTupleType(typeList_.size())->AsETSObjectType())
+          wrapperType_((checker->GlobalBuiltinTupleType(typeList_.size())) ? 
+          checker->GlobalBuiltinTupleType(typeList_.size())->AsETSObjectType() : nullptr)
     {
         typeFlags_ |= TypeFlag::ETS_TUPLE;
     }
