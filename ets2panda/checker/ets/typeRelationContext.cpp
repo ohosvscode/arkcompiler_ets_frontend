@@ -73,6 +73,7 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParame
     if (typeArgs != nullptr) {
         for (auto *const it : typeArgs->Params()) {
             auto *paramType = it->GetType(checker_);
+            CHECK_NOT_NULL(paramType);
             if (paramType->IsTypeError()) {
                 result_ = paramType;
                 return;
