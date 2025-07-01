@@ -62,6 +62,7 @@ varbinder::Variable *ETSChecker::FindVariableInGlobal(const ir::Identifier *cons
 
 bool ETSChecker::IsVariableStatic(const varbinder::Variable *var)
 {
+    CHECK_NOT_NULL(var);
     if (var->HasFlag(varbinder::VariableFlags::METHOD)) {
         return var->TsType()->AsETSFunctionType()->CallSignatures()[0]->HasSignatureFlag(SignatureFlags::STATIC);
     }
@@ -619,7 +620,9 @@ void ETSChecker::InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::Arr
 checker::Type *ETSChecker::FixOptionalVariableType(varbinder::Variable *const bindingVar, ir::ModifierFlags flags)
 {
     if ((flags & ir::ModifierFlags::OPTIONAL) != 0) {
-        auto *variableType = bindingVar->TsType() != nullptr ? bindingVar->TsType() : GlobalTypeError();
+        auto *tsType = bindingVar->TsType();
+        CHECK_NOT_NULL(tsType);
+        auto *variableType = tsType != nullptr ? tsType : GlobalTypeError();
         bindingVar->SetTsType(
             !variableType->IsTypeError() ? CreateETSUnionType({GlobalETSUndefinedType(), variableType}) : variableType);
     }
@@ -778,6 +781,7 @@ static void CheckAssignForDeclare(ir::Identifier *ident, ir::TypeNode *typeAnnot
         return;
     }
     const bool isConst = (flags & ir::ModifierFlags::CONST) != 0;
+    CHECK_NOT_NULL(init);
     bool numberLiteralButNotBigInt = init->IsNumberLiteral() && !init->IsBigIntLiteral();
     bool multilineLiteralWithNoEmbedding =
         init->IsTemplateLiteral() && init->AsTemplateLiteral()->Expressions().empty();
@@ -874,6 +878,7 @@ static void CheckRecordType(ir::Expression *init, checker::Type *annotationType,
 checker::Type *ETSChecker::CheckVariableDeclaration(ir::Identifier *ident, ir::TypeNode *typeAnnotation,
                                                     ir::Expression *init, ir::ModifierFlags const flags)
 {
+    CHECK_NOT_NULL(ident);
     varbinder::Variable *const bindingVar = ident->Variable();
     checker::Type *annotationType = nullptr;
 
@@ -1781,6 +1786,7 @@ void ETSChecker::SetPropertiesForModuleObject(checker::ETSObjectType *moduleObjT
     parser::Program *program =
         SelectEntryOrExternalProgram(static_cast<varbinder::ETSBinder *>(VarBinder()), importPath);
     // Check imported properties before assigning them to module object
+    CHECK_NOT_NULL(program);
     if (!program->IsASTChecked()) {
         // NOTE: helps to avoid endless loop in case of recursive imports that uses all bindings
         program->SetASTChecked();
@@ -2375,7 +2381,7 @@ ETSObjectType *ETSChecker::GetRelevantArgumentedTypeFromChild(ETSObjectType *con
         auto *relevantType = CreateETSObjectType(child->GetDeclNode(), child->ObjectFlags());
 
         ArenaVector<Type *> params = child->TypeArguments();
-
+        CHECK_NOT_NULL(relevantType);
         relevantType->SetTypeArguments(std::move(params));
         relevantType->SetEnclosingType(child->EnclosingType());
         relevantType->SetSuperType(child->SuperType());
@@ -2399,6 +2405,7 @@ void ETSChecker::EmplaceSubstituted(Substitution *substitution, ETSTypeParameter
 {
     // *only* reference type may be substituted, no exceptions
     ES2PANDA_ASSERT(typeArg->IsETSReferenceType());
+    CHECK_NOT_NULL(substitution);
     substitution->emplace(tparam, typeArg);
 }
 
@@ -2467,7 +2474,9 @@ util::StringView ETSChecker::GetHashFromFunctionType(ir::ETSFunctionType *type)
         if (type->ReturnType()->IsTSThisType()) {
             type->Params()[0]->AsETSParameterExpression()->TypeAnnotation()->TsType()->ToString(ss, true);
         } else {
-            type->ReturnType()->GetType(this)->ToString(ss, true);
+            auto *returnType = type->ReturnType()->GetType(this);
+            CHECK_NOT_NULL(returnType);
+            returnType->ToString(ss, true);
         }
         ss << "extensionFunction;";
     } else {
@@ -2692,6 +2701,7 @@ ir::ClassProperty *ETSChecker::ClassPropToImplementationProp(ir::ClassProperty *
     classProp->AddModifier(ir::ModifierFlags::PRIVATE);
 
     auto *fieldDecl = ProgramAllocator()->New<varbinder::LetDecl>(classProp->Key()->AsIdentifier()->Name());
+    CHECK_NOT_NULL(fieldDecl);
     fieldDecl->BindNode(classProp);
 
     auto fieldVar = scope->InstanceFieldScope()->AddDecl(ProgramAllocator(), fieldDecl, ScriptExtension::ETS);
@@ -2794,6 +2804,7 @@ static ir::BlockStatement *GenGetterSetterBodyHelper(ETSChecker *checker, ArenaV
         return nullptr;
     }
     auto *body = checker->ProgramAllocNode<ir::BlockStatement>(checker->ProgramAllocator(), std::move(stmts));
+    CHECK_NOT_NULL(body);
     body->SetScope(functionScope);
     return body;
 }
@@ -2870,7 +2881,9 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     method->Id()->SetMutator();
     method->SetRange(field->Range());
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    method->Function()->SetIdent(method->Id()->Clone(checker->ProgramAllocator(), nullptr));
+    auto *methodId = method->Id();
+    CHECK_NOT_NULL(methodId);
+    method->Function()->SetIdent(methodId->Clone(checker->ProgramAllocator(), nullptr));
     method->Function()->AddModifier(method->Modifiers());
     method->SetVariable(var);
     method->SetParent(field->Parent());
@@ -2928,19 +2941,21 @@ void ETSChecker::SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObje
 
         method->TsType()->AddTypeFlag(tflag);
         method->Variable()->SetTsType(method->TsType());
+        auto *func = method->Function();
+        CHECK_NOT_NULL(func);
         if (((originalProp->Modifiers() & mflag) != 0U)) {
-            method->Function()->AddModifier(ir::ModifierFlags::OVERRIDE);
+            func->AddModifier(ir::ModifierFlags::OVERRIDE);
         }
 
         if (inExternal && !getProgram(originalProp)->IsGenAbcForExternal()) {
-            method->Function()->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
+            func->AddFlag(ir::ScriptFunctionFlags::EXTERNAL);
         }
 
         if (originalProp->IsDeclare()) {
             method->AddModifier(ir::ModifierFlags::DECLARE);
-            method->Function()->AddModifier(ir::ModifierFlags::DECLARE);
+            func->AddModifier(ir::ModifierFlags::DECLARE);
         }
-        this->CheckOverride(method->Function()->Signature());
+        this->CheckOverride(func->Signature());
         method->SetParent(classDef);
         classType->AddProperty<checker::PropertyType::INSTANCE_METHOD>(method->Variable()->AsLocalVariable());
     }
@@ -3085,6 +3100,7 @@ void ETSChecker::ImportNamespaceObjectTypeAddReExportType(ir::ETSImportDeclarati
         if (reExportType->IsTypeError()) {
             continue;
         }
+        CHECK_NOT_NULL(lastObjectType);
         lastObjectType->AddReExports(reExportType->AsETSObjectType());
         for (auto node : importDecl->Specifiers()) {
             if (node->IsImportSpecifier()) {
@@ -3118,6 +3134,7 @@ Type *ETSChecker::GetImportSpecifierObjectType(ir::ETSImportDeclaration *importD
     auto *rootDecl = ProgramAllocator()->New<varbinder::ClassDecl>(moduleName);
     varbinder::LocalVariable *rootVar =
         ProgramAllocator()->New<varbinder::LocalVariable>(rootDecl, varbinder::VariableFlags::NONE);
+    CHECK_NOT_NULL(rootVar);
     rootVar->SetTsType(moduleObjectType);
 
     ImportNamespaceObjectTypeAddReExportType(importDecl, moduleObjectType, ident);
@@ -3132,7 +3149,9 @@ ETSChecker::NamedAccessMeta ETSChecker::FormNamedAccessMetadata(varbinder::Varia
 {
     const auto *field = prop->Declaration()->Node()->AsClassProperty();
     const auto *owner = field->Parent()->AsClassDefinition();
-    return {owner->TsType()->AsETSObjectType(), field->TsType(), field->Id()->Name()};
+    auto *fieldId = field->Id();
+    CHECK_NOT_NULL(fieldId);
+    return {owner->TsType()->AsETSObjectType(), field->TsType(), fieldId->Name()};
 }
 
 void ETSChecker::ETSObjectTypeDeclNode(ETSChecker *checker, ETSObjectType *const objectType)
@@ -3161,6 +3180,7 @@ ir::CallExpression *ETSChecker::CreateExtensionAccessorCall(ETSChecker *checker,
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         callExpr = checker->ProgramAllocNode<ir::CallExpression>(expr, std::move(args), nullptr, false, false);
     }
+    CHECK_NOT_NULL(callExpr);
     callExpr->SetRange(expr->Range());
     return callExpr->AsCallExpression();
 }

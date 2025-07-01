@@ -79,7 +79,9 @@ ETSStringType *ETSChecker::CreateETSStringLiteralType(util::StringView value)
 
 ETSResizableArrayType *ETSChecker::CreateETSMultiDimResizableArrayType(Type *element, size_t dimSize)
 {
-    ETSResizableArrayType *const arrayType = GlobalBuiltinETSResizableArrayType()->AsETSResizableArrayType();
+    ETSObjectType *type = GlobalBuiltinETSResizableArrayType();
+    CHECK_NOT_NULL(type);
+    ETSResizableArrayType *const arrayType = type->AsETSResizableArrayType();
     ES2PANDA_ASSERT(arrayType->TypeArguments().size() == 1U);
 
     Type *baseArrayType = element;
@@ -95,7 +97,9 @@ ETSResizableArrayType *ETSChecker::CreateETSMultiDimResizableArrayType(Type *ele
 
 ETSResizableArrayType *ETSChecker::CreateETSResizableArrayType(Type *element)
 {
-    ETSResizableArrayType *arrayType = GlobalBuiltinETSResizableArrayType()->AsETSResizableArrayType();
+    ETSObjectType *type = GlobalBuiltinETSResizableArrayType();
+    CHECK_NOT_NULL(type);
+    ETSResizableArrayType *arrayType = type->AsETSResizableArrayType();
     ES2PANDA_ASSERT(arrayType->TypeArguments().size() == 1U);
 
     auto substitution = Substitution {};
@@ -113,6 +117,7 @@ ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isCachePoll
 
     auto *arrayType = ProgramAllocator()->New<ETSArrayType>(elementType);
 
+    CHECK_NOT_NULL(arrayType);
     std::stringstream ss;
     arrayType->ToAssemblerTypeWithRank(ss);
     // arrayType->SetAssemblerName(util::UString(ss.str(), ProgramAllocator()).View());
@@ -224,6 +229,7 @@ Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir
     }
     auto signature = ProgramAllocator()->New<Signature>(info, returnType, func);
     auto convertedFlag = ConvertToSignatureFlags(func->Modifiers(), func->Flags());
+    CHECK_NOT_NULL(signature);
     func->HasReceiver() ? signature->AddSignatureFlag(SignatureFlags::EXTENSION_FUNCTION | convertedFlag)
                         : signature->AddSignatureFlag(convertedFlag);
     return signature;
@@ -387,6 +393,7 @@ std::tuple<util::StringView, SignatureInfo *> ETSChecker::CreateBuiltinArraySign
     arrayType->ToAssemblerTypeWithRank(ss);
 
     auto *info = CreateSignatureInfo();
+    CHECK_NOT_NULL(info);
     info->minArgCount = dim;
 
     for (size_t i = 0; i < dim; i++) {
@@ -419,6 +426,7 @@ Signature *ETSChecker::CreateBuiltinArraySignature(const ETSArrayType *arrayType
 
     auto [internalName, info] = CreateBuiltinArraySignatureInfo(arrayType, dim);
     auto *signature = CreateSignature(info, GlobalVoidType(), ir::ScriptFunctionFlags::NONE, false);
+    CHECK_NOT_NULL(signature);
     signature->SetInternalName(internalName);
     globalArraySignatures.insert({arrayType, signature});
 
@@ -431,6 +439,7 @@ ETSObjectType *ETSChecker::CreatePromiseOf(Type *type)
     ES2PANDA_ASSERT(promiseType->TypeArguments().size() == 1U);
 
     auto substitution = Substitution {};
+    CHECK_NOT_NULL(promiseType);
     EmplaceSubstituted(&substitution, promiseType->TypeArguments()[0]->AsETSTypeParameter()->GetOriginal(), type);
 
     return promiseType->Substitute(Relation(), &substitution);
