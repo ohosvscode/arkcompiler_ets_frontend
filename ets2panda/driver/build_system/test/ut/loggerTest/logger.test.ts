@@ -17,6 +17,7 @@ import { Logger, LogDataFactory, LogData } from '../../../src/logger';
 import { SubsystemCode, ErrorCode } from '../../../src/error_code';
 import { BuildConfig, BUILD_TYPE, BUILD_MODE } from '../../../src/types';
 
+// new pr
 function createMockBuildConfig(): BuildConfig {
   return {
     getHvigorConsoleLogger: jest.fn(() => ({
