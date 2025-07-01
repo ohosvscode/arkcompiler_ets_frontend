@@ -315,9 +315,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 176,
+            "line": 172,
             "column": 6,
-            "endLine": 176,
+            "endLine": 172,
             "endColumn": 8,
             "problem": "DeclWithDuplicateName",
             "suggest": "",
@@ -325,9 +325,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 176,
+            "line": 172,
             "column": 11,
-            "endLine": 176,
+            "endLine": 172,
             "endColumn": 15,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -335,9 +335,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 177,
+            "line": 173,
             "column": 12,
-            "endLine": 177,
+            "endLine": 173,
             "endColumn": 14,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -345,9 +345,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 182,
+            "line": 178,
             "column": 22,
-            "endLine": 182,
+            "endLine": 178,
             "endColumn": 26,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -355,9 +355,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 205,
+            "line": 201,
             "column": 23,
-            "endLine": 205,
+            "endLine": 201,
             "endColumn": 28,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -365,9 +365,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 205,
+            "line": 201,
             "column": 31,
-            "endLine": 205,
+            "endLine": 201,
             "endColumn": 36,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -375,9 +375,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 208,
+            "line": 204,
             "column": 5,
-            "endLine": 208,
+            "endLine": 204,
             "endColumn": 7,
             "problem": "AnyType",
             "suggest": "",
@@ -385,9 +385,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 209,
+            "line": 205,
             "column": 19,
-            "endLine": 209,
+            "endLine": 205,
             "endColumn": 24,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -395,9 +395,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 209,
+            "line": 205,
             "column": 27,
-            "endLine": 209,
+            "endLine": 205,
             "endColumn": 32,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -405,9 +405,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 211,
+            "line": 207,
             "column": 6,
-            "endLine": 211,
+            "endLine": 207,
             "endColumn": 10,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -415,9 +415,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 232,
+            "line": 228,
             "column": 5,
-            "endLine": 232,
+            "endLine": 228,
             "endColumn": 7,
             "problem": "DeclWithDuplicateName",
             "suggest": "",
@@ -425,9 +425,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 261,
+            "line": 256,
             "column": 11,
-            "endLine": 261,
+            "endLine": 256,
             "endColumn": 15,
             "problem": "SwitchExpression",
             "suggest": "",
@@ -435,9 +435,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 219,
+            "line": 215,
             "column": 29,
-            "endLine": 219,
+            "endLine": 215,
             "endColumn": 47,
             "problem": "StrictDiagnostic",
             "suggest": "Not all code paths return a value.",
@@ -445,9 +445,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 260,
+            "line": 255,
             "column": 35,
-            "endLine": 260,
+            "endLine": 255,
             "endColumn": 53,
             "problem": "StrictDiagnostic",
             "suggest": "Not all code paths return a value.",
@@ -455,9 +455,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 267,
+            "line": 262,
             "column": 22,
-            "endLine": 267,
+            "endLine": 262,
             "endColumn": 40,
             "problem": "StrictDiagnostic",
             "suggest": "Not all code paths return a value.",

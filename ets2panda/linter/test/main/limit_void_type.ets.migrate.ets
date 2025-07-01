@@ -163,14 +163,10 @@ class A {
   }
 }
 
-function f3(): undefined | Promise<void> { 
-return undefined;
-} // type `void` is not allowed in union type
+function f3(): undefined | Promise<void> { return undefined;} // type `void` is not allowed in union type
 
 class B {
-  m(): undefined | number { 
-return undefined;
-} // type `void` is not allowed in union type
+  m(): undefined | number { return undefined;} // type `void` is not allowed in union type
 }
 
 type ss = void;
@@ -253,8 +249,7 @@ function logOrReturn(flag: boolean): string | undefined {
 
 function justLogs(): string | undefined {
   console.log("Hello!");
-
-return undefined;
+  return undefined;
 }
 
 function getStatus(code: number): string | undefined {
@@ -271,3 +266,44 @@ function tryThing(): string | undefined {
     console.error(e);
   }
 }
+
+class A2 {
+  // test
+  a?: boolean | undefined = undefined;
+}
+
+
+function tt(): Boolean | undefined {
+  const a: number = 1.0;
+  return undefined;
+}
+class A {
+  test(): boolean | undefined {
+    tt();
+    return undefined;
+  }
+}
+
+//aaa
+function tt1(): Boolean | undefined {
+  //aaa
+  const a: number = 1.0;
+  return undefined;
+}
+
+class A1 {
+  //aaa
+  test(): boolean | undefined {
+    //aaa
+    tt();
+    return undefined;
+  }
+}
+
+class A3 {
+  aa?: boolean | undefined = undefined;
+}
+
+let bb: boolean | undefined = undefined ;
+// test
+let cc: boolean | undefined = undefined ;

@@ -4795,8 +4795,35 @@ export class Autofixer {
       return undefined;
     }
 
-    const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, newDecl, srcFile);
+    let replacementText = this.printer.printNode(ts.EmitHint.Unspecified, newDecl, srcFile);
+    replacementText = Autofixer.getReplacementTextForLimitedVoidType(node.getFullText(), node.getText(), replacementText);
     return [{ start: node.getStart(), end: node.getEnd(), replacementText }];
+  }
+
+  private static getReplacementTextForLimitedVoidType(
+    fullText: string,
+    text: string,
+    replacementText: string,
+    isReturnStatement?: boolean
+  ): string {
+    const leadingTrivia = fullText.substring(0, fullText.length - text.length);
+    const cleanedComments = leadingTrivia.
+      split(LINE_FEED).
+      filter((line) => {
+        return line.trim().startsWith('//') || line.trim().startsWith('/*');
+      }).
+      join(LINE_FEED);
+    if (cleanedComments.length !== 0) {
+      if (replacementText.startsWith(cleanedComments)) {
+        replacementText = replacementText.substring(cleanedComments.length);
+      } else if (replacementText.trimStart().startsWith(cleanedComments.trimStart())) {
+        const skipLength = replacementText.indexOf(cleanedComments.trimStart());
+        replacementText = replacementText.substring(skipLength + cleanedComments.length);
+      }
+    } else if (isReturnStatement) {
+      replacementText = LINE_FEED + replacementText;
+    }
+    return replacementText;
   }
 
   private static createNewTypeFromVoid(type: ts.TypeNode | undefined): ts.TypeNode {
@@ -4872,27 +4899,26 @@ export class Autofixer {
     if (!returnType || !ts.isUnionTypeNode(returnType) || !TsUtils.typeContainsVoid(returnType)) {
       return undefined;
     }
-
     const updatedTypes = returnType.types.map((t) => {
       return t.kind === ts.SyntaxKind.VoidKeyword ? ts.factory.createTypeReferenceNode(UNDEFINED_NAME) : t;
     });
-
     const newType = ts.factory.createUnionTypeNode(updatedTypes);
     fixes.push({
       start: returnType.getStart(),
       end: returnType.getEnd(),
       replacementText: this.printer.printNode(ts.EmitHint.Unspecified, newType, fn.getSourceFile())
     });
-
     let hasReturn = false;
+    const printer = this.printer;
     function visit(node: ts.Node): void {
       if (ts.isReturnStatement(node)) {
         hasReturn = true;
         if (!node.expression) {
+          const newReturn = ts.factory.createReturnStatement(ts.factory.createIdentifier(UNDEFINED_NAME));
           fixes.push({
             start: node.getStart(),
             end: node.getEnd(),
-            replacementText: 'return undefined;'
+            replacementText: printer.printNode(ts.EmitHint.Unspecified, newReturn, fn.getSourceFile())
           });
         }
       }
@@ -4900,20 +4926,40 @@ export class Autofixer {
     }
     if (fn.body) {
       visit(fn.body);
-
       if (!hasReturn) {
         if (ts.isBlock(fn.body)) {
-          const lastBrace = fn.body.getEnd() - 1;
+          const res = this.fixLimitedVoidTypeFunctionForReturnStatement(fn.body);
           fixes.push({
-            start: lastBrace,
-            end: lastBrace,
-            replacementText: '\nreturn undefined;\n'
+            start: res[1],
+            end: res[1],
+            replacementText: res[0]
           });
         }
       }
     }
-
     return fixes;
+  }
+
+  private fixLimitedVoidTypeFunctionForReturnStatement(node: ts.Block): [string, number] {
+    const sourceFile = node.getSourceFile();
+    const lastStatement = node.statements[node.statements.length - 1];
+    let lastBrace = node.getEnd() - 1;
+    let indent = '';
+    if (lastStatement) {
+      const openBracePos = node.getStart();
+      const braceLineChar = ts.getLineAndCharacterOfPosition(sourceFile, openBracePos);
+      const firstLinePos = ts.getPositionOfLineAndCharacter(sourceFile, braceLineChar.line + 1, 0);
+      const firstStatement = node.statements[0];
+      indent = firstStatement ? sourceFile.text.substring(firstLinePos, firstStatement.getStart()) : '';
+      lastBrace = lastStatement.getEnd();
+    }
+    const newReturn = ts.factory.createReturnStatement(ts.factory.createIdentifier(UNDEFINED_NAME));
+    const returnText = this.printer.printNode(ts.EmitHint.Unspecified, newReturn, sourceFile);
+    let newReturnText = `${indent}${returnText}`;
+    if (lastStatement) {
+      newReturnText = Autofixer.getReplacementTextForLimitedVoidType(newReturnText, returnText, newReturnText, true);
+    }
+    return [newReturnText, lastBrace];
   }
 
   private fixGenericCallNoTypeArgsWithContextualType(node: ts.NewExpression): Autofix[] | undefined {
