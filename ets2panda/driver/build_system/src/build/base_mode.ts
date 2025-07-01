@@ -69,8 +69,7 @@ import {
 } from '../types';
 import { ArkTSConfigGenerator } from './generate_arktsconfig';
 import { SetupClusterOptions } from '../types';
-import { KitImportTransformer } from '../plugins/KitImportTransformer';
-
+import { AliasImportTransformer } from '../plugins/AliasImportTransformer';
 export abstract class BaseMode {
   public buildConfig: BuildConfig;
   public entryFiles: Set<string>;
@@ -248,8 +247,7 @@ export abstract class BaseMode {
       if (this.buildConfig.aliasConfig?.size > 0) {
         // if aliasConfig is set, transform aliasName@kit.xxx to default@ohos.xxx through the plugin
         this.logger.printInfo('Transforming import statements with alias config');
-        let transformAst = new KitImportTransformer(arkts, arktsGlobal.compilerContext.program,
-                                                    this.buildConfig.buildSdkPath,this.buildConfig.aliasConfig).transform(ast);
+        let transformAst = new AliasImportTransformer(arkts, arktsGlobal.compilerContext.program, this.buildConfig.buildSdkPath,this.buildConfig.aliasConfig).transform(ast);
         PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
       } else {
         PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
@@ -692,6 +690,10 @@ export abstract class BaseMode {
   }
 
   protected collectCompileFiles(): void {
+    if (!this.enableDeclgenEts2Ts) {
+      this.collectDependentCompileFiles();
+      return;
+    }
     this.entryFiles.forEach((file: string) => {
       // Skip the declaration files when compiling abc
       if (file.endsWith(DECL_ETS_SUFFIX)) {
@@ -782,6 +784,21 @@ export abstract class BaseMode {
   }
 
   public async run(): Promise<void> {
+    this.generateModuleInfos();
+
+    const compilePromises: Promise<void>[] = [];
+    this.compileFiles.forEach((fileInfo: CompileFileInfo, _: string) => {
+      compilePromises.push(new Promise<void>((resolve) => {
+        this.compile(fileInfo);
+        resolve();
+      }));
+    });
+    await Promise.all(compilePromises);
+
+    this.mergeAbcFiles();
+  }
+
+    public async runMultiFiles(): Promise<void> {
     this.generateModuleInfos();
 
     const compilePromises: Promise<void>[] = [];
