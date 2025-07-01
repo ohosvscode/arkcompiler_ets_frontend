@@ -114,6 +114,7 @@ ir::YieldExpression *ParserImpl::ParseYieldExpression()
     }
 
     auto *yieldNode = AllocNode<ir::YieldExpression>(argument, isDelegate);
+    CHECK_NOT_NULL(yieldNode);
     yieldNode->SetRange({startLoc, endLoc});
 
     return yieldNode;
@@ -321,6 +322,7 @@ ir::ArrowFunctionExpression *ParserImpl::ParseArrowFunctionExpressionBody(ArrowF
         lexer_->NextToken();
         auto statements = ParseStatementList();
         body = AllocNode<ir::BlockStatement>(Allocator(), std::move(statements));
+        CHECK_NOT_NULL(body);
         body->SetRange({bodyStart, lexer_->GetToken().End()});
 
         // This check is redundant since we have ParseStatementList()
@@ -798,6 +800,7 @@ ir::Expression *ParserImpl::ParseNewExpression()
     if (lexer_->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
         lexer::SourcePosition endLoc = callee->End();
         auto *newExprNode = AllocNode<ir::NewExpression>(callee, std::move(arguments));
+        CHECK_NOT_NULL(newExprNode);
         newExprNode->SetRange({start, endLoc});
 
         return newExprNode;
@@ -823,6 +826,7 @@ ir::Expression *ParserImpl::ParseNewExpression()
         &endLoc, true);
 
     auto *newExprNode = AllocNode<ir::NewExpression>(callee, std::move(arguments));
+    CHECK_NOT_NULL(newExprNode);
     newExprNode->SetRange({start, endLoc});
 
     return newExprNode;
@@ -851,6 +855,7 @@ ir::MetaProperty *ParserImpl::ParsePotentialNewTarget()
             }
 
             auto *metaProperty = AllocNode<ir::MetaProperty>(ir::MetaProperty::MetaPropertyKind::NEW_TARGET);
+            CHECK_NOT_NULL(metaProperty);
             metaProperty->SetRange(loc);
             lexer_->NextToken();
             return metaProperty;
@@ -903,6 +908,7 @@ ir::Literal *ParserImpl::ParseNumberLiteral()
         numberNode = AllocNode<ir::NumberLiteral>(lexer_->GetToken().GetNumber());
     }
 
+    CHECK_NOT_NULL(numberNode);
     numberNode->SetRange(lexer_->GetToken().Loc());
 
     lexer_->NextToken();
@@ -1024,6 +1030,7 @@ ir::Expression *ParserImpl::ParseHashMaskOperator()
     }
 
     auto *privateIdent = AllocNode<ir::Identifier>(lexer_->GetToken().Ident(), Allocator());
+    CHECK_NOT_NULL(privateIdent);
     privateIdent->SetPrivate(true);
     lexer_->NextToken();
 
@@ -1283,6 +1290,7 @@ void ParserImpl::CreateAmendedBinaryExpression(ir::Expression *const left, ir::E
     amended->SetParent(nullptr);  // Next line overwrite parent
     auto *binaryExpr = AllocNode<ir::BinaryExpression>(left, amended, operatorType);
 
+    CHECK_NOT_NULL(binaryExpr);
     binaryExpr->SetRange({left->Start(), amended->End()});
     SetAmendedChildExpression(right, binaryExpr);
 }
@@ -1443,6 +1451,7 @@ ir::Expression *ParserImpl::ParseOptionalChain(ir::Expression *leftSideExpr)
 
         returnExpression = AllocNode<ir::MemberExpression>(leftSideExpr, identNode,
                                                            ir::MemberExpressionKind::PROPERTY_ACCESS, false, true);
+        CHECK_NOT_NULL(returnExpression);
         returnExpression->SetRange({leftSideExpr->Start(), identNode->End()});
         lexer_->NextToken();
     }
@@ -1459,6 +1468,7 @@ ir::Expression *ParserImpl::ParseOptionalChain(ir::Expression *leftSideExpr)
 
         returnExpression = AllocNode<ir::MemberExpression>(leftSideExpr, propertyNode,
                                                            ir::MemberExpressionKind::ELEMENT_ACCESS, true, true);
+        CHECK_NOT_NULL(returnExpression);
         returnExpression->SetRange({leftSideExpr->Start(), endLoc});
         lexer_->NextToken();
     }
@@ -1557,6 +1567,7 @@ ir::MemberExpression *ParserImpl::ParseElementAccess(ir::Expression *primaryExpr
 
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, propertyNode,
                                                        ir::MemberExpressionKind::ELEMENT_ACCESS, true, isOptional);
+    CHECK_NOT_NULL(memberExpr);
     memberExpr->SetRange({primaryExpr->Start(), lexer_->GetToken().End()});
     lexer_->NextToken();
     return memberExpr;
@@ -1570,12 +1581,14 @@ ir::MemberExpression *ParserImpl::ParsePrivatePropertyAccess(ir::Expression *pri
     ValidatePrivateIdentifier();
 
     auto *privateIdent = AllocNode<ir::Identifier>(lexer_->GetToken().Ident(), Allocator());
+    CHECK_NOT_NULL(privateIdent);
     privateIdent->SetRange({memberStart, lexer_->GetToken().End()});
     privateIdent->SetPrivate(true);
     lexer_->NextToken();
 
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, privateIdent,
                                                        ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
+    CHECK_NOT_NULL(memberExpr);
     memberExpr->SetRange({primaryExpr->Start(), privateIdent->End()});
     return memberExpr;
 }
@@ -1585,6 +1598,7 @@ ir::MemberExpression *ParserImpl::ParsePropertyAccess(ir::Expression *primaryExp
     ir::Identifier *ident = ExpectIdentifier(true);
     auto *memberExpr = AllocNode<ir::MemberExpression>(primaryExpr, ident, ir::MemberExpressionKind::PROPERTY_ACCESS,
                                                        false, isOptional);
+    CHECK_NOT_NULL(memberExpr);
     memberExpr->SetRange({primaryExpr->Start(), ident->End()});
 
     return memberExpr;
@@ -1650,6 +1664,7 @@ ir::Expression *ParserImpl::ParsePostPrimaryExpressionBackTick(ir::Expression *r
     lexer::SourcePosition endLoc = propertyNode->End();
 
     returnExpression = AllocNode<ir::TaggedTemplateExpression>(returnExpression, propertyNode, nullptr);
+    CHECK_NOT_NULL(returnExpression);
     returnExpression->SetRange({startLoc, endLoc});
 
     return returnExpression;
@@ -1758,6 +1773,7 @@ ir::Expression *ParserImpl::ParseMemberExpression(bool ignoreCallExpression, Exp
 
         returnExpression = AllocNode<ir::UpdateExpression>(returnExpression, lexer_->GetToken().Type(), false);
 
+        CHECK_NOT_NULL(returnExpression);
         returnExpression->SetRange({start, lexer_->GetToken().End()});
         lexer_->NextToken();
     }
@@ -1914,6 +1930,7 @@ ir::Property *ParserImpl::ParseShorthandProperty(const lexer::LexerPosition *sta
     const util::StringView &ident = lexer_->GetToken().Ident();
 
     auto *key = AllocNode<ir::Identifier>(ident, Allocator());
+    CHECK_NOT_NULL(key);
     key->SetRange(lexer_->GetToken().Loc());
 
     ir::Expression *value = AllocNode<ir::Identifier>(ident, Allocator());
@@ -1940,6 +1957,7 @@ ir::Property *ParserImpl::ParseShorthandProperty(const lexer::LexerPosition *sta
     }
 
     auto *returnProperty = AllocNode<ir::Property>(key, value);
+    CHECK_NOT_NULL(returnProperty);
     returnProperty->SetRange({start, end});
 
     return returnProperty;
@@ -2006,6 +2024,7 @@ ir::Expression *ParserImpl::ParsePropertyKey(ExpressionParseFlags flags)
         case lexer::TokenType::LITERAL_IDENT: {
             const util::StringView &ident = lexer_->GetToken().Ident();
             key = AllocNode<ir::Identifier>(ident, Allocator());
+            CHECK_NOT_NULL(key);
             key->SetRange(lexer_->GetToken().Loc());
             lexer_->NextToken();
             return key;
@@ -2013,6 +2032,7 @@ ir::Expression *ParserImpl::ParsePropertyKey(ExpressionParseFlags flags)
         case lexer::TokenType::LITERAL_STRING: {
             const util::StringView &string = lexer_->GetToken().String();
             key = AllocNode<ir::StringLiteral>(string);
+            CHECK_NOT_NULL(key);
             key->SetRange(lexer_->GetToken().Loc());
             lexer_->NextToken();
             return key;
@@ -2023,6 +2043,7 @@ ir::Expression *ParserImpl::ParsePropertyKey(ExpressionParseFlags flags)
             } else {
                 key = AllocNode<ir::NumberLiteral>(lexer_->GetToken().GetNumber());
             }
+            CHECK_NOT_NULL(key);
             key->SetRange(lexer_->GetToken().Loc());
             lexer_->NextToken();
             return key;
@@ -2146,6 +2167,7 @@ ir::Expression *ParserImpl::ParsePropertyDefinition([[maybe_unused]] ExpressionP
 
     auto *returnProperty =
         AllocNode<ir::Property>(propertyKind, key, value, methodStatus != ParserStatus::NO_OPTS, isComputed);
+    CHECK_NOT_NULL(returnProperty);
     returnProperty->SetRange({start, end});
 
     return returnProperty;
@@ -2221,6 +2243,7 @@ ir::ObjectExpression *ParserImpl::ParseObjectExpression(ExpressionParseFlags fla
     auto nodeType = inPattern ? ir::AstNodeType::OBJECT_PATTERN : ir::AstNodeType::OBJECT_EXPRESSION;
     auto *objectExpression =
         AllocNode<ir::ObjectExpression>(nodeType, Allocator(), std::move(properties), trailingComma);
+    CHECK_NOT_NULL(objectExpression);
     objectExpression->SetRange({start, lexer_->GetToken().End()});
     lexer_->NextToken();
 
@@ -2327,6 +2350,7 @@ ir::Expression *ParserImpl::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFl
         returnExpr = AllocNode<ir::UnaryExpression>(argument, operatorType);
     }
 
+    CHECK_NOT_NULL(returnExpr);
     returnExpr->SetRange({start, end});
 
     return returnExpr;
@@ -2357,6 +2381,7 @@ ir::Expression *ParserImpl::ParseImportExpression()
         }
 
         auto *metaProperty = AllocNode<ir::MetaProperty>(ir::MetaProperty::MetaPropertyKind::IMPORT_META);
+        CHECK_NOT_NULL(metaProperty);
         metaProperty->SetRange({startLoc, endLoc});
 
         lexer_->NextToken();
@@ -2409,6 +2434,7 @@ ir::FunctionExpression *ParserImpl::ParseFunctionExpression(ParserStatus newStat
     functionNode->SetStart(startLoc);
 
     auto *funcExpr = AllocNode<ir::FunctionExpression>(ident, functionNode);
+    CHECK_NOT_NULL(funcExpr);
     funcExpr->SetRange(functionNode->Range());
 
     return funcExpr;

@@ -48,6 +48,7 @@ namespace ark::es2panda::checker {
 void ProcessCheckerNode(ETSChecker *checker, ir::AstNode *node)
 {
     auto scope = compiler::NearestScope(node);
+    CHECK_NOT_NULL(scope);
     if (scope->IsGlobalScope()) {
         // NOTE(aleksisch): All classes are contained in ETSGlobal class scope (not just Global scope),
         // however it's parent is ETSModule. It should be fixed
@@ -71,6 +72,7 @@ void ProcessCheckerNode(ETSChecker *checker, ir::AstNode *node)
 void ProcessScopesNode(ETSChecker *checker, ir::AstNode *node)
 {
     auto *scope = compiler::NearestScope(node);
+    CHECK_NOT_NULL(scope);
     if (scope->IsGlobalScope()) {
         // NOTE(aleksisch): All classes are contained in ETSGlobal scope,
         // however it's parent is ETSModule (not ETSGlobal). It should be fixed
@@ -117,6 +119,7 @@ std::pair<ir::ScriptFunction *, ir::Identifier *> ETSChecker::CreateStaticScript
                         ir::ModifierFlags::STATIC,
                      });
     // clang-format on
+    CHECK_NOT_NULL(func);
     func->SetIdent(id);
 
     return std::make_pair(func, id);
@@ -143,6 +146,7 @@ std::pair<ir::ScriptFunction *, ir::Identifier *> ETSChecker::CreateScriptFuncti
                                                                     ir::ScriptFunctionFlags::CONSTRUCTOR |
                                                                         ir::ScriptFunctionFlags::EXPRESSION,
                                                                     ir::ModifierFlags::PUBLIC});
+    CHECK_NOT_NULL(func);
     func->SetIdent(id);
 
     return std::make_pair(func, id);
@@ -159,6 +163,7 @@ ir::ClassStaticBlock *ETSChecker::CreateClassStaticInitializer(const ClassInitia
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *staticBlock = ProgramAllocNode<ir::ClassStaticBlock>(funcExpr, ProgramAllocator());
+    CHECK_NOT_NULL(staticBlock);
     staticBlock->AddModifier(ir::ModifierFlags::STATIC);
 
     return staticBlock;

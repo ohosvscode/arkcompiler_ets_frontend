@@ -99,6 +99,7 @@ ir::TypeNode *ETSParser::ParsePrimitiveType(TypeAnnotationParsingOptions *option
     }
 
     auto *const typeAnnotation = AllocNode<ir::ETSPrimitiveType>(type, Allocator());
+    CHECK_NOT_NULL(typeAnnotation);
     typeAnnotation->SetRange(Lexer()->GetToken().Loc());
     Lexer()->NextToken();
     return typeAnnotation;
@@ -121,6 +122,7 @@ ir::TypeNode *ETSParser::ParseUnionType(ir::TypeNode *const firstType)
 
     auto const endLoc = types.back()->End();
     auto *const unionType = AllocNode<ir::ETSUnionType>(std::move(types), Allocator());
+    CHECK_NOT_NULL(unionType);
     unionType->SetRange({firstType->Start(), endLoc});
     return unionType;
 }
@@ -180,6 +182,7 @@ ir::TypeNode *ETSParser::ParseWildcardType(TypeAnnotationParsingOptions *options
     }
 
     auto *wildcardType = AllocNode<ir::ETSWildcardType>(typeReference, varianceModifier, Allocator());
+    CHECK_NOT_NULL(wildcardType);
     wildcardType->SetRange({varianceStartLoc, typeReference == nullptr ? varianceEndLoc : typeReference->End()});
 
     return wildcardType;
@@ -263,6 +266,7 @@ ir::TypeNode *ETSParser::ParseETSTupleType(TypeAnnotationParsingOptions *const o
     lexer::SourcePosition endLoc;
     ParseList(lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET, lexer::NextTokenFlags::NONE, parseElem, &endLoc, true);
 
+    CHECK_NOT_NULL(tupleType);
     tupleType->SetTypeAnnotationsList(std::move(tupleTypeList));
     tupleType->SetRange({startLoc, endLoc});
 
@@ -325,18 +329,21 @@ std::pair<ir::TypeNode *, bool> ETSParser::GetTypeAnnotationFromToken(TypeAnnota
     switch (tokenType) {
         case lexer::TokenType::LITERAL_NULL: {
             auto typeAnnotation = AllocNode<ir::ETSNullType>(Allocator());
+            CHECK_NOT_NULL(typeAnnotation);
             typeAnnotation->SetRange(Lexer()->GetToken().Loc());
             Lexer()->NextToken();
             return std::make_pair(typeAnnotation, true);
         }
         case lexer::TokenType::KEYW_UNDEFINED: {
             auto typeAnnotation = AllocNode<ir::ETSUndefinedType>(Allocator());
+            CHECK_NOT_NULL(typeAnnotation);
             typeAnnotation->SetRange(Lexer()->GetToken().Loc());
             Lexer()->NextToken();
             return std::make_pair(typeAnnotation, true);
         }
         case lexer::TokenType::LITERAL_STRING: {
             auto typeAnnotation = AllocNode<ir::ETSStringLiteralType>(Lexer()->GetToken().String(), Allocator());
+            CHECK_NOT_NULL(typeAnnotation);
             typeAnnotation->SetRange(Lexer()->GetToken().Loc());
             Lexer()->NextToken();
             return std::make_pair(typeAnnotation, true);
@@ -454,6 +461,7 @@ ir::TypeNode *ETSParser::ParseThisType(TypeAnnotationParsingOptions *options)
     }
 
     auto *const thisType = AllocNode<ir::TSThisType>(Allocator());
+    CHECK_NOT_NULL(thisType);
     thisType->SetRange(tokenLoc);
 
     return thisType;
@@ -587,6 +595,7 @@ ir::TypeNode *ETSParser::ParseMultilineString()
     Lexer()->ScanTemplateStringEnd();
 
     auto typeAnnotation = AllocNode<ir::ETSStringLiteralType>(multilineStr, Allocator());
+    CHECK_NOT_NULL(typeAnnotation);
     typeAnnotation->SetRange({startPos, Lexer()->GetToken().End()});
     Lexer()->NextToken();
 

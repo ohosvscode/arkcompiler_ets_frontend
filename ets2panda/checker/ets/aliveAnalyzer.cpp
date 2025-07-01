@@ -235,6 +235,7 @@ void AliveAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
 
     auto *func = methodDef->Function();
 
+    CHECK_NOT_NULL(func);
     if (func->Body() == nullptr || func->IsProxy()) {
         return;
     }
