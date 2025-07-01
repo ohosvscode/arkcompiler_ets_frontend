@@ -107,6 +107,7 @@ checker::Type *TSAnalyzer::Check(ir::TSMethodSignature *node) const
     }
 
     returnType->Check(checker);
+    CHECK_NOT_NULL(callSignature);
     callSignature->SetReturnType(returnType->GetType(checker));
 
     return nullptr;
@@ -787,6 +788,7 @@ void TSAnalyzer::CheckNonComputed(checker::ObjectDescriptor *desc, ir::Expressio
 
     auto *memberVar = varbinder::Scope::CreateVar(checker->Allocator(), propName, flags, it);
 
+    CHECK_NOT_NULL(memberVar);
     if (inConstContext) {
         memberVar->AddFlag(varbinder::VariableFlags::READONLY);
     } else {
@@ -1342,6 +1344,7 @@ static void CheckSimpleVariableDeclaration(checker::TSChecker *checker, ir::Vari
             initializerType = checker->GetBaseTypeOfLiteralType(initializerType);
         }
 
+        CHECK_NOT_NULL(initializerType);
         if (initializerType->IsNullType()) {
             checker->ThrowTypeError(
                 {"Cannot infer type for variable '", declarator->Id()->AsIdentifier()->Name(), "'."},
@@ -1729,6 +1732,7 @@ static void AddEnumValueDeclaration(checker::TSChecker *checker, double number, 
 
     if (res == nullptr) {
         auto *decl = checker->Allocator()->New<varbinder::EnumDecl>(memberStr);
+        CHECK_NOT_NULL(decl);
         decl->BindNode(variable->Declaration()->Node());
         enumScope->AddDecl(checker->Allocator(), decl, ScriptExtension::TS);
         res = enumScope->FindLocal(memberStr, varbinder::ResolveBindingOptions::BINDINGS);

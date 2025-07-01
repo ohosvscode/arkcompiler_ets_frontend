@@ -82,8 +82,13 @@ void ETSPartialTypeParameter::IsSubtypeOf(TypeRelation *relation, Type *target)
 ETSPartialTypeParameter *ETSPartialTypeParameter::Instantiate(ArenaAllocator *allocator, TypeRelation *relation,
                                                               GlobalTypesHolder *globalTypes)
 {
-    return allocator->New<ETSPartialTypeParameter>(
-        GetUnderlying()->Instantiate(allocator, relation, globalTypes)->AsETSTypeParameter(), checker_);
+    auto *underlying = GetUnderlying();
+    CHECK_NOT_NULL(underlying);
+    auto *instantiated = underlying->Instantiate(allocator, relation, globalTypes);
+    CHECK_NOT_NULL(instantiated);
+    auto *typeParam = instantiated->AsETSTypeParameter();
+    CHECK_NOT_NULL(typeParam);
+    return allocator->New<ETSPartialTypeParameter>(typeParam, checker_);
 }
 
 Type *ETSPartialTypeParameter::Substitute(TypeRelation *relation, const Substitution *substitution)
