@@ -434,6 +434,7 @@ bool ParserImpl::ParseDirective(ArenaVector<ir::Statement *> *statements)
     bool isDirective = exprNode->IsStringLiteral();
 
     auto *exprStatement = AllocNode<ir::ExpressionStatement>(exprNode);
+    CHECK_NOT_NULL(exprStatement);
     exprStatement->SetRange(exprNode->Range());
 
     ConsumeSemicolon(exprStatement);
@@ -1115,6 +1116,7 @@ ir::Statement *ParserImpl::ParseLabelledStatement(const lexer::LexerPosition &po
     ir::Statement *body = ParseStatement(StatementParsingFlags::LABELLED);
 
     auto *labeledStatement = AllocNode<ir::LabelledStatement>(identNode, body);
+    CHECK_NOT_NULL(labeledStatement);
     labeledStatement->SetRange({pos.GetToken().Start(), body->End()});
 
     return labeledStatement;
@@ -1318,6 +1320,7 @@ ir::CatchClause *ParserImpl::ParseCatchClause()
     lexer::SourcePosition endLoc = catchBlock->End();
 
     auto *catchClause = AllocNode<ir::CatchClause>(param, catchBlock);
+    CHECK_NOT_NULL(catchClause);
     catchClause->SetRange({catchStartLoc, endLoc});
 
     return catchClause;
@@ -1961,6 +1964,7 @@ ir::Statement *ParserImpl::ParseImportDeclaration(StatementParsingFlags flags)
 
     lexer::SourcePosition endLoc = source->End();
     auto *importDeclaration = AllocNode<ir::ImportDeclaration>(source, std::move(specifiers));
+    CHECK_NOT_NULL(importDeclaration);
     importDeclaration->SetRange({startLoc, endLoc});
 
     ConsumeSemicolon(importDeclaration);
