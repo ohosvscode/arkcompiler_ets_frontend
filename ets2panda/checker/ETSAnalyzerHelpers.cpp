@@ -558,8 +558,10 @@ void SetTsTypeForUnaryExpression(ETSChecker *checker, ir::UnaryExpression *expr,
                 expr->SetTsType(checker->GlobalTypeError());
                 break;
             }
-
-            expr->Argument()->SetTsType(expr->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType)));
+            auto exprType = expr->SetTsType(checker->SelectGlobalIntegerTypeForNumeric(operandType));
+            if (!expr->Argument()->TsType()->IsETSIntEnumType()) {
+                expr->Argument()->SetTsType(exprType);
+            }
             break;
         }
         case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK: {

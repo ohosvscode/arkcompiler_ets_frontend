@@ -45,6 +45,8 @@ public:
     static constexpr std::string_view const VALUES_METHOD_NAME {"values"};
     static constexpr std::string_view const GET_ORDINAL_METHOD_NAME {"getOrdinal"};
     static constexpr std::string_view const DOLLAR_GET_METHOD_NAME {"$_get"};
+
+    Type *GetBaseEnumElementType(ETSChecker *checker);
 };
 
 class ETSIntEnumType : public ETSEnumType {
