@@ -19,6 +19,7 @@
 #include "ir/ets/etsTuple.h"
 #include "ir/ets/etsUnionType.h"
 #include "ir/statements/annotationDeclaration.h"
+#include "macros.h"
 
 namespace ark::es2panda::parser {
 
@@ -60,6 +61,7 @@ ir::Expression *ETSParser::ParseAnnotationName()
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
         Lexer()->Rewind(save);
         expr = ExpectIdentifier();
+        CHECK_NOT_NULL(expr);
         setAnnotation(expr->AsIdentifier());
         return expr;
     }
@@ -67,9 +69,11 @@ ir::Expression *ETSParser::ParseAnnotationName()
     if (Lexer()->Lookahead() == '.') {
         auto opt = TypeAnnotationParsingOptions::NO_OPTS;
         expr = ParseTypeReference(&opt);
+        CHECK_NOT_NULL(expr);
         setAnnotation(expr->AsETSTypeReference()->Part()->GetIdent());
     } else {
         expr = ExpectIdentifier();
+        CHECK_NOT_NULL(expr);
         setAnnotation(expr->AsIdentifier());
     }
 
@@ -94,6 +98,7 @@ ir::AnnotationDeclaration *ETSParser::ParseAnnotationDeclaration(ir::ModifierFla
     lexer::SourcePosition endLoc = Lexer()->GetToken().End();
 
     auto *annotationDecl = AllocNode<ir::AnnotationDeclaration>(expr, std::move(properties), Allocator());
+    CHECK_NOT_NULL(annotationDecl);
     annotationDecl->SetRange({startLoc, endLoc});
     annotationDecl->AddModifier(flags);
     return annotationDecl;
@@ -133,7 +138,9 @@ ArenaVector<ir::AstNode *> ETSParser::ParseAnnotationProperties(ir::ModifierFlag
             //  Probably we can seek for identifier till the enclosing right brace (staring after the next comma?)
             //  if the simplest case failed.
             auto const pos = Lexer()->Save();
-            if (auto *fieldName1 = ExpectIdentifier(); fieldName1->IsErrorPlaceHolder()) {
+            auto *fieldName1 = ExpectIdentifier();
+            CHECK_NOT_NULL(fieldName1);
+            if (fieldName1->IsErrorPlaceHolder()) {
                 Lexer()->Rewind(pos);
             } else {
                 fieldName = fieldName1;
@@ -216,6 +223,7 @@ ir::AstNode *ETSParser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::M
     memberModifiers |= ir::ModifierFlags::ABSTRACT;
     auto *field =
         AllocNode<ir::ClassProperty>(fieldName, initializer, typeAnnotation, memberModifiers, Allocator(), false);
+    CHECK_NOT_NULL(field);
     field->SetRange({fieldName->Start(), initializer != nullptr ? initializer->End() : endLoc});
     return field;
 }
@@ -287,9 +295,12 @@ void ETSParser::ApplyAnnotationsToSpecificNodeType(ir::AstNode *node, ArenaVecto
                                                    lexer::SourcePosition pos)
 {
     switch (node->Type()) {
-        case ir::AstNodeType::METHOD_DEFINITION:
-            node->AsMethodDefinition()->Function()->SetAnnotations(std::move(annotations));
+        case ir::AstNodeType::METHOD_DEFINITION: {
+            auto *func = node->AsMethodDefinition()->Function();
+            CHECK_NOT_NULL(func);
+            func->SetAnnotations(std::move(annotations));
             break;
+        }
         case ir::AstNodeType::CLASS_DECLARATION:
             node->AsClassDeclaration()->Definition()->SetAnnotations(std::move(annotations));
             break;
@@ -357,6 +368,7 @@ void ETSParser::ApplyAnnotationsToSpecificNodeType(ir::AstNode *node, ArenaVecto
 
 static lexer::SourcePosition GetExpressionEndLoc(ir::Expression *expr)
 {
+    CHECK_NOT_NULL(expr);
     if (expr->IsIdentifier()) {
         return expr->AsIdentifier()->End();
     }
@@ -398,6 +410,7 @@ ir::AnnotationUsage *ETSParser::ParseAnnotationUsage()
     }
 
     auto *annotationUsage = AllocNode<ir::AnnotationUsage>(expr, std::move(properties));
+    CHECK_NOT_NULL(annotationUsage);
     annotationUsage->AddModifier(flags);
     annotationUsage->SetRange({startLoc, Lexer()->GetToken().End()});
     return annotationUsage;

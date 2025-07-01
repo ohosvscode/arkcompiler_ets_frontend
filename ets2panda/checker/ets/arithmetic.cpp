@@ -836,6 +836,7 @@ Type *ETSChecker::CheckBinaryOperatorNullishCoalescing(ir::Expression *left, ir:
         return leftType;
     }
     leftType = GetNonNullishType(leftType);
+    CHECK_NOT_NULL(leftType);
     if (leftType->IsTypeError()) {
         ES2PANDA_ASSERT(IsAnyError());
         return GlobalTypeError();

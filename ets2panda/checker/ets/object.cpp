@@ -186,6 +186,7 @@ bool ETSChecker::ComputeSuperType(ETSObjectType *type)
 void ETSChecker::ValidateImplementedInterface(ETSObjectType *type, Type *interface,
                                               std::unordered_set<Type *> *extendsSet, const lexer::SourcePosition &pos)
 {
+    CHECK_NOT_NULL(interface);
     if (!interface->IsETSObjectType() || !interface->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::INTERFACE)) {
         LogError(diagnostic::NOT_INTERFACE, {}, pos);
         return;
@@ -394,7 +395,7 @@ ETSTypeParameter *ETSChecker::SetUpParameterType(ir::TSTypeParameter *const para
     }
 
     auto *const paramType = CreateTypeParameter();
-
+    CHECK_NOT_NULL(paramType);
     paramType->AddTypeFlag(TypeFlag::GENERIC);
     paramType->SetDeclNode(param);
     paramType->SetVariable(param->Variable());
@@ -518,6 +519,7 @@ ETSObjectType *ETSChecker::BuildAnonymousClassProperties(ir::ClassDefinition *cl
 {
     auto classType = CreateETSObjectType(classDef, checker::ETSObjectFlags::CLASS);
     classDef->SetTsType(classType);
+    CHECK_NOT_NULL(classType);
     classType->SetSuperType(superType);
     classType->AddObjectFlag(checker::ETSObjectFlags::RESOLVED_SUPER);
 
@@ -549,6 +551,7 @@ static void ResolveDeclaredMethodsOfObject(ETSChecker *checker, const ETSObjectT
         (void)_;
         auto *method = it->Declaration()->Node()->AsMethodDefinition();
         auto *function = method->Function();
+        CHECK_NOT_NULL(function);
         if (function->IsProxy()) {
             continue;
         }
@@ -857,6 +860,7 @@ void ETSChecker::CheckFunctionRedeclarationInInterface(ETSObjectType *classType,
         if (sig == sigFunc) {
             return;
         }
+        CHECK_NOT_NULL(sigFunc);
         if (sigFunc->Function()->Id()->Name() == sig->Function()->Id()->Name()) {
             if (classType->IsSameBasedGeneric(Relation(), sig->Owner())) {
                 return;
@@ -876,6 +880,7 @@ static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *meth
                                                       ETSObjectType *classType, ETSChecker *checker)
 {
     ir::ScriptFunction *func = method->Function();
+    CHECK_NOT_NULL(func);
     if (!func->IsAbstract()) {
         auto *sigFunc = funcType->FindSignature(func);
         checker->CheckFunctionRedeclarationInInterface(classType, similarSignatures, sigFunc);
@@ -1764,6 +1769,7 @@ void ETSChecker::CheckCyclicConstructorCall(Signature *signature)
 
 ETSObjectType *ETSChecker::CheckExceptionOrErrorType(checker::Type *type, const lexer::SourcePosition pos)
 {
+    CHECK_NOT_NULL(type);
     if (!type->IsETSObjectType() || (!Relation()->IsAssignableTo(type, GlobalBuiltinExceptionType()) &&
                                      !Relation()->IsAssignableTo(type, GlobalBuiltinErrorType()))) {
         LogError(diagnostic::CATCH_OR_THROW_OF_INVALID_TYPE,
@@ -2255,7 +2261,8 @@ void ETSChecker::WarnForEndlessLoopInGetterSetter(const ir::MemberExpression *co
                                               !parent->AsMethodDefinition()->Function()->IsSetter()))) {
         parent = parent->Parent();
     }
-    if (parent != nullptr && ident->Name() == parent->AsMethodDefinition()->Function()->Id()->Name()) {
+    if (parent != nullptr && parent->AsMethodDefinition()->Function() != nullptr &&
+        ident->Name() == parent->AsMethodDefinition()->Function()->Id()->Name()) {
         if (parent->AsMethodDefinition()->Function()->IsGetter()) {
             LogDiagnostic(diagnostic::GETTER_LOOP, memberExpr->Property()->AsIdentifier()->Start());
         } else {
@@ -2488,7 +2495,7 @@ Type *ETSChecker::GetApparentType(Type *type)
         apparentTypes_.insert({res, res});
         return res;
     };
-
+    CHECK_NOT_NULL(type);
     if (type->IsETSTypeParameter()) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return cached(GetApparentType(type->AsETSTypeParameter()->GetConstraintType()));

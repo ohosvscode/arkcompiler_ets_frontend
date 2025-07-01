@@ -149,6 +149,7 @@ ir::Decorator *TSParser::ParseDecorator()
         }
 
         auto *identNode = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+        CHECK_NOT_NULL(identNode);
         identNode->SetRange(Lexer()->GetToken().Loc());
 
         expr =
@@ -161,6 +162,7 @@ ir::Decorator *TSParser::ParseDecorator()
     }
 
     auto *result = AllocNode<ir::Decorator>(expr);
+    CHECK_NOT_NULL(result);
     result->SetRange({start, expr->End()});
 
     return result;
@@ -441,6 +443,7 @@ ir::TypeNode *TSParser::ParseThisType(bool throwError)
     }
 
     auto *returnType = AllocNode<ir::TSThisType>(Allocator());
+    CHECK_NOT_NULL(returnType);
     returnType->SetRange(Lexer()->GetToken().Loc());
 
     Lexer()->NextToken();
@@ -638,6 +641,7 @@ ir::TSTupleType *TSParser::ParseTupleType()
     Lexer()->NextToken();  // eat ']'
 
     auto *tupleType = AllocNode<ir::TSTupleType>(std::move(elements), Allocator());
+    CHECK_NOT_NULL(tupleType);
     tupleType->SetRange({tupleStart, tupleEnd});
     return tupleType;
 }
@@ -858,6 +862,7 @@ ir::TSTypePredicate *TSParser::ParseTypePredicate()
     if (isAsserts && Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_IS) {
         endPos = parameterName->End();
         result = AllocNode<ir::TSTypePredicate>(parameterName, typeAnnotation, isAsserts, Allocator());
+        CHECK_NOT_NULL(result);
         result->SetRange({startPos, endPos});
         return result;
     }
@@ -869,7 +874,7 @@ ir::TSTypePredicate *TSParser::ParseTypePredicate()
     endPos = typeAnnotation->End();
 
     result = AllocNode<ir::TSTypePredicate>(parameterName, typeAnnotation, isAsserts, Allocator());
-
+    CHECK_NOT_NULL(result);
     result->SetRange({startPos, endPos});
 
     return result;
@@ -938,6 +943,7 @@ ir::TSArrayType *TSParser::ParseArrayType(ir::TypeNode *elementType)
 
     lexer::SourcePosition startLoc = elementType->Start();
     auto *arrayType = AllocNode<ir::TSArrayType>(elementType, Allocator());
+    CHECK_NOT_NULL(arrayType);
     arrayType->SetRange({startLoc, endLoc});
 
     return arrayType;
@@ -976,6 +982,7 @@ ir::TSUnionType *TSParser::ParseUnionType(ir::TypeNode *type, bool restrictExten
 
     auto *unionType = AllocNode<ir::TSUnionType>(std::move(types), Allocator());
     auto *typeVar = varbinder::Scope::CreateVar(Allocator(), "__type", varbinder::VariableFlags::TYPE, unionType);
+    CHECK_NOT_NULL(unionType);
     unionType->SetVariable(typeVar);
     unionType->SetRange({startLoc, endLoc});
 
@@ -1200,6 +1207,7 @@ ir::TypeNode *TSParser::ParseParenthesizedOrFunctionType(ir::TypeNode *typeAnnot
     }
 
     auto *result = AllocNode<ir::TSParenthesizedType>(type, Allocator());
+    CHECK_NOT_NULL(result);
     result->SetRange({typeStart, endLoc});
 
     return result;
@@ -1466,6 +1474,7 @@ bool TSParser::IsNamedFunctionExpression()
 ir::Identifier *TSParser::ParsePrimaryExpressionIdent([[maybe_unused]] ExpressionParseFlags flags)
 {
     auto *identNode = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+    CHECK_NOT_NULL(identNode);
     identNode->SetRange(Lexer()->GetToken().Loc());
 
     Lexer()->NextToken();
@@ -1508,6 +1517,7 @@ ir::TSSignatureDeclaration *TSParser::ParseSignatureMember(bool isCallSignature)
                                 : ir::TSSignatureDeclaration::TSSignatureDeclarationKind::CONSTRUCT_SIGNATURE;
     auto *signatureMember = AllocNode<ir::TSSignatureDeclaration>(
         kind, ir::FunctionSignature(typeParamDecl, std::move(params), typeAnnotation));
+    CHECK_NOT_NULL(signatureMember);
     signatureMember->SetRange({memberStartLoc, Lexer()->GetToken().End()});
 
     return signatureMember;
@@ -1534,6 +1544,7 @@ ir::TSIndexSignature *TSParser::ParseIndexSignature(const lexer::SourcePosition 
 
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT);
     auto *key = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+    CHECK_NOT_NULL(key);
     key->SetRange(Lexer()->GetToken().Loc());
 
     Lexer()->NextToken();  // eat key
@@ -1581,12 +1592,14 @@ std::tuple<ir::Expression *, bool> TSParser::ParseInterfacePropertyKey()
         case lexer::TokenType::LITERAL_IDENT: {
             const util::StringView &ident = Lexer()->GetToken().Ident();
             key = AllocNode<ir::Identifier>(ident, Allocator());
+            CHECK_NOT_NULL(key);
             key->SetRange(Lexer()->GetToken().Loc());
             break;
         }
         case lexer::TokenType::LITERAL_STRING: {
             const util::StringView &string = Lexer()->GetToken().String();
             key = AllocNode<ir::StringLiteral>(string);
+            CHECK_NOT_NULL(key);
             key->SetRange(Lexer()->GetToken().Loc());
             break;
         }
@@ -1597,6 +1610,7 @@ std::tuple<ir::Expression *, bool> TSParser::ParseInterfacePropertyKey()
                 key = AllocNode<ir::NumberLiteral>(Lexer()->GetToken().GetNumber());
             }
 
+            CHECK_NOT_NULL(key);
             key->SetRange(Lexer()->GetToken().Loc());
             break;
         }
@@ -2089,6 +2103,7 @@ std::tuple<bool, ir::BlockStatement *, lexer::SourcePosition, bool> TSParser::Pa
         ThrowSyntaxError("An implementation cannot be declared in ambient contexts.");
     } else {
         body = ParseBlockStatement();
+        CHECK_NOT_NULL(body);
         endLoc = body->End();
     }
 

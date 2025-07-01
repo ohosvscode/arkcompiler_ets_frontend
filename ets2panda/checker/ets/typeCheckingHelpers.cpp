@@ -377,6 +377,7 @@ bool ETSChecker::IsConstantExpression(ir::Expression *expr, Type *type)
 
 Type *ETSChecker::GetNonConstantType(Type *type)
 {
+    CHECK_NOT_NULL(type);
     if (type->IsETSStringType()) {
         return GlobalBuiltinETSStringType();
     }
@@ -431,7 +432,9 @@ Type *ETSChecker::GetTypeOfSetterGetter(varbinder::Variable *const var)
 {
     auto *propType = var->TsType()->AsETSFunctionType();
     if (propType->HasTypeFlag(checker::TypeFlag::GETTER)) {
-        return propType->FindGetter()->ReturnType();
+        auto *getter = propType->FindGetter();
+        CHECK_NOT_NULL(getter);
+        return getter->ReturnType();
     }
 
     return propType->FindSetter()->Params()[0]->TsType();
@@ -447,7 +450,9 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
         if (iter->IsMethodDefinition()) {
             auto *methodDef = iter->AsMethodDefinition();
             ES2PANDA_ASSERT(methodDef->TsType());
-            Context().SetContainingSignature(methodDef->Function()->Signature());
+            auto *func = methodDef->Function();
+            CHECK_NOT_NULL(func);
+            Context().SetContainingSignature(func->Signature());
         } else if (iter->IsClassDefinition()) {
             auto *classDef = iter->AsClassDefinition();
             Type *containingClass {};
@@ -610,7 +615,9 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
 
     switch (auto node = prop->Declaration()->Node(); node->Type()) {
         case ir::AstNodeType::CLASS_PROPERTY: {
-            auto baseProp = node->AsClassProperty()->Id()->Variable();
+            auto *id = node->AsClassProperty()->Id();
+            CHECK_NOT_NULL(id);
+            auto baseProp = id->Variable();
             if (baseProp == prop) {
                 return nullptr;
             }
@@ -631,6 +638,7 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
 Type *ETSChecker::GuaranteedTypeForUncheckedCallReturn(Signature *sig)
 {
     ES2PANDA_ASSERT(sig->HasFunction());
+    CHECK_NOT_NULL(sig);
     if (sig->HasSignatureFlag(SignatureFlags::THIS_RETURN_TYPE)) {
         return sig->ReturnType();
     }
@@ -648,6 +656,7 @@ Type *ETSChecker::ResolveUnionUncheckedType(ArenaVector<checker::Type *> &&appar
         return nullptr;
     }
     auto *unionType = CreateETSUnionType(std::move(apparentTypes));
+    CHECK_NOT_NULL(unionType);
     if (unionType->IsETSUnionType()) {
         checker::Type *typeLUB = unionType->AsETSUnionType()->GetAssemblerLUB();
         return typeLUB;
@@ -751,6 +760,7 @@ Type *ETSChecker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
     typeAliasType = CreateETSTypeAliasType(aliasTypeNode->Id()->Name(), aliasTypeNode);
     if (aliasTypeNode->TypeParams() != nullptr) {
         auto [typeParamTypes, ok] = CreateUnconstrainedTypeParameters(aliasTypeNode->TypeParams());
+        CHECK_NOT_NULL(typeAliasType);
         typeAliasType->AsETSTypeAliasType()->SetTypeArguments(std::move(typeParamTypes));
         if (ok) {
             AssignTypeParameterConstraints(aliasTypeNode->TypeParams());
@@ -894,7 +904,9 @@ void ETSChecker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir:
 
     for (auto *prop : annoImpl->Properties()) {
         auto *field = prop->AsClassProperty();
-        auto fieldName = field->Id()->Name();
+        auto *id = field->Id();
+        CHECK_NOT_NULL(id);
+        auto fieldName = id->Name();
         auto fieldDeclIter = fieldMap.find(fieldName);
         if (fieldDeclIter == fieldMap.end()) {
             LogError(diagnostic::AMBIENT_ANNOT_IMPL_OF_UNDEFINED_FIELD, {fieldName, annoDecl->GetBaseName()->Name()},
@@ -1138,7 +1150,9 @@ void ETSChecker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util
         auto *param = it->AsClassProperty();
         auto result = fieldMap.find(param->Id()->Name());
         if (result == fieldMap.end()) {
-            LogError(diagnostic::ANNOT_PROP_UNDEFINED, {param->Id()->Name(), baseName}, param->Start());
+            auto *id = param->Id();
+            CHECK_NOT_NULL(id);
+            LogError(diagnostic::ANNOT_PROP_UNDEFINED, {id->Name(), baseName}, param->Start());
             continue;
         }
 
@@ -1220,11 +1234,13 @@ Type *ETSChecker::MaybeBoxInRelation(Type *objectType)
 
 Type *ETSChecker::MaybeBoxType(Type *type) const
 {
+    CHECK_NOT_NULL(type);
     return type->IsETSPrimitiveType() ? BoxingConverter::Convert(this, type) : type;
 }
 
 Type *ETSChecker::MaybeUnboxType(Type *type) const
 {
+    CHECK_NOT_NULL(type);
     return type->IsETSUnboxableObject() ? UnboxingConverter::Convert(this, type->AsETSObjectType()) : type;
 }
 
@@ -1472,6 +1488,7 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::AstNode *typeAnnotation,
         auto param = typeAnnotation->Parent()->Parent()->AsETSParameterExpression();
         // #22952: infer optional parameter heuristics
         auto nonNullishParam = param->IsOptional() ? GetNonNullishType(parameterType) : parameterType;
+        CHECK_NOT_NULL(nonNullishParam);
         if (!nonNullishParam->IsETSFunctionType()) {
             return true;
         }

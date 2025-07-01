@@ -191,6 +191,7 @@ ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags
     switch (token.Type()) {
         case lexer::TokenType::KEYW_FUNCTION: {
             result = ParseFunctionDeclaration(false, memberModifiers);
+            CHECK_NOT_NULL(result);
             result->SetStart(startLoc);
             break;
         }
@@ -339,6 +340,7 @@ ir::Statement *ETSParser::ParseTryStatement()
     ArenaVector<std::pair<compiler::LabelPair, const ir::Statement *>> finalizerInsertions(Allocator()->Adapter());
 
     auto *tryStatement = AllocNode<ir::TryStatement>(body, std::move(catchClauses), finalizer, finalizerInsertions);
+    CHECK_NOT_NULL(tryStatement);
     tryStatement->SetRange({startLoc, endLoc});
     ConsumeSemicolon(tryStatement);
 
