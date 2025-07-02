@@ -871,8 +871,13 @@ std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclIn
 }
 
 void ETSBinder::ValidateImportVariable(const ir::AstNode *node, const util::StringView &imported,
-                                       const ir::StringLiteral *const importPath)
+                                       const ir::StringLiteral *const importPath,
+                                       const ir::ETSImportDeclaration *import)
 {
+    bool isTypeImport = import != nullptr && import->IsTypeKind();
+    if (isTypeImport && !node->IsExportedType()) {
+        ThrowError(importPath->Start(), diagnostic::TYPE_IMPORT_MISSING_SELECTIVE_BINDING, {imported});
+    }
     if (node->IsDefaultExported()) {
         ThrowError(importPath->Start(), diagnostic::DEFAULT_EXPORT_DIRECT_IMPORTED);
     } else if (!node->IsExported() && !node->IsDefaultExported()) {
@@ -978,7 +983,7 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
 
     auto *node = FindNodeInAliasMap(import->ResolvedSource(), imported);
 
-    ValidateImportVariable(node != nullptr ? node : var->Declaration()->Node(), imported, importPath);
+    ValidateImportVariable(node != nullptr ? node : var->Declaration()->Node(), imported, importPath, import);
 
     const auto localName = importSpecifier->Local()->Name();
     auto varInGlobalClassScope = Program()->GlobalClassScope()->FindLocal(localName, ResolveBindingOptions::ALL);
