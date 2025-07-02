@@ -42,9 +42,12 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
                                        const std::vector<ir::ETSParameterExpression *> &params,
                                        bool isInterfaceFunction)
 {
+    auto const allocator = ctx->allocator;
+    auto const parser = ctx->parser->AsETSParser();
+
     if (isInterfaceFunction) {
         for (const auto param : params) {
-            TransformInitializer(ctx->allocator, ctx->parser->AsETSParser(), param);
+            TransformInitializer(allocator, parser, param);
         }
         return;
     }
@@ -55,8 +58,7 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
     }
 
     auto const body = function->Body()->AsBlockStatement();
-    auto const allocator = ctx->allocator;
-    auto const parser = ctx->parser->AsETSParser();
+
     auto &bodyStmt = body->StatementsForUpdates();
 
     bodyStmt.insert(bodyStmt.begin(), params.size(), nullptr);
@@ -69,7 +71,7 @@ static void TransformDefaultParameters(public_lib::Context *ctx, ir::ScriptFunct
     }
 }
 
-static void TransformFunction(public_lib::Context *ctx, ir::ScriptFunction *function)
+static void TransformFunction(public_lib::Context *ctx, ir::ScriptFunction *function, bool isArrow)
 {
     auto const &params = function->Params();
     std::vector<ir::ETSParameterExpression *> defaultParams;
@@ -79,14 +81,21 @@ static void TransformFunction(public_lib::Context *ctx, ir::ScriptFunction *func
             ES2PANDA_ASSERT(ctx->diagnosticEngine->IsAnyError());
             continue;
         }
-        if (param->AsETSParameterExpression()->Initializer() == nullptr) {
+        auto etsParam = param->AsETSParameterExpression();
+        if (etsParam->Initializer() == nullptr) {
             continue;
         }
-        if (param->AsETSParameterExpression()->TypeAnnotation() == nullptr) {  // #23134
-            ES2PANDA_ASSERT(ctx->diagnosticEngine->IsAnyError());
-            continue;
+        if ((etsParam->TypeAnnotation() == nullptr)) {  // #23134
+            if (isArrow) {
+                etsParam->SetTypeAnnotation(ctx->allocator->New<ir::OpaqueTypeNode>(
+                    ctx->GetChecker()->AsETSChecker()->GlobalETSAnyType(), ctx->allocator));
+            } else {
+                ES2PANDA_ASSERT(ctx->diagnosticEngine->IsAnyError());
+                continue;
+            }
         }
-        defaultParams.push_back(param->AsETSParameterExpression());
+
+        defaultParams.push_back(etsParam);
     }
 
     if (defaultParams.empty()) {
@@ -114,7 +123,7 @@ bool DefaultParametersLowering::PerformForModule(public_lib::Context *ctx, parse
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *const node) -> ir::AstNode * {
             if (node->IsScriptFunction()) {
-                TransformFunction(ctx, node->AsScriptFunction());
+                TransformFunction(ctx, node->AsScriptFunction(), node->Parent()->IsArrowFunctionExpression());
             }
             return node;
         },
