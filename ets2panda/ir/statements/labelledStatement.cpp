@@ -67,7 +67,8 @@ const ir::AstNode *LabelledStatement::GetReferencedStatement() const
         case ir::AstNodeType::SWITCH_STATEMENT:
         case ir::AstNodeType::FOR_UPDATE_STATEMENT:
         case ir::AstNodeType::FOR_IN_STATEMENT:
-        case ir::AstNodeType::WHILE_STATEMENT: {
+        case ir::AstNodeType::WHILE_STATEMENT:
+        case ir::AstNodeType::FOR_OF_STATEMENT: {
             return iter;
         }
         default: {
@@ -108,6 +109,16 @@ LabelledStatement *LabelledStatement::Clone(ArenaAllocator *const allocator, Ast
 
     clone->SetRange(Range());
     return clone;
+}
+
+void LabelledStatement::SetBody(Statement *newBody)
+{
+    if (newBody == nullptr) {
+        return;
+    }
+
+    body_ = newBody;
+    body_->SetParent(this);
 }
 
 }  // namespace ark::es2panda::ir

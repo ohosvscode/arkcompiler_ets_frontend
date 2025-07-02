@@ -33,6 +33,8 @@ private:
     [[nodiscard]] ir::Statement *ProcessObjectIterator(public_lib::Context *ctx,
                                                        ir::ForOfStatement *forOfStatement) const;
 
+    [[nodiscard]] ir::Statement *ProcessObjectIterator(public_lib::Context *ctx,
+                                                       ir::LabelledStatement *labelledStatement) const;
     void TransferForOfLoopBody(ir::Statement *forBody, ir::BlockStatement *whileBody) const noexcept;
 };
 
