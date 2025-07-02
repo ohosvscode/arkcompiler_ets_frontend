@@ -31,21 +31,20 @@ Number::Number(util::StringView str, NumberFlags flags) noexcept : str_(str), fl
             } else {
                 num_ = temp;
             }
-        } else {
-            flags_ |= NumberFlags::ERROR;
-        }
-    } else {
-        const double temp = Lexer::StrToNumeric(&std::strtod, str.Utf8().data(), res);
-        if (res == Lexer::ConversionResult::SUCCESS) {
-            if (str.Utf8().back() != 'f') {
-                num_ = temp;
-            } else {
-                num_ = static_cast<float>(temp);
-            }
-        } else {
-            flags_ |= NumberFlags::ERROR;
+            return;
         }
     }
+    const double temp = Lexer::StrToNumeric(&std::strtod, str.Utf8().data(), res);
+    if (res == Lexer::ConversionResult::SUCCESS) {
+        if (str.Utf8().back() != 'f') {
+            num_ = temp;
+        } else {
+            num_ = static_cast<float>(temp);
+        }
+    } else {
+        flags_ |= NumberFlags::ERROR;
+    }
+
     if (res == Lexer::ConversionResult::OUT_OF_RANGE) {
         num_ = 0;
     }
