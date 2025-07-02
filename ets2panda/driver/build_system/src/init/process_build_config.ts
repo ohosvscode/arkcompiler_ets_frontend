@@ -36,8 +36,10 @@ import { ErrorCode } from '../error_code';
 import {
   BuildConfig,
   BUILD_MODE,
+  RECORD_TYPE,
   AliasConfig
 } from '../types';
+import { RecordTimeMem } from '../record_time_mem';
 
 export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
   let buildConfig: BuildConfig = { 
@@ -56,6 +58,9 @@ export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
   initBuildEnv(buildConfig);
   initKoalaWrapper(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
+  buildConfig.recordType = buildConfig.recordType ?? RECORD_TYPE.DEFAULT_TYPE;
+  RecordTimeMem.getInstance().initRecordType(buildConfig.recordType);
+
   initAliasConfig(buildConfig);
   initInteropSDKInfo(buildConfig);
   return buildConfig;

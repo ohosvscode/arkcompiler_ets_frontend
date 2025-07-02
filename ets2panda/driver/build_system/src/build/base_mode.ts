@@ -36,6 +36,7 @@ import {
   MERGED_ABC_FILE,
   TS_SUFFIX,
   DEPENDENCY_INPUT_FILE,
+  RRCORD_COMPILE_NODE
 } from '../pre_define';
 import {
   changeDeclgenFileExtension,
@@ -70,7 +71,7 @@ import {
 import { ArkTSConfigGenerator } from './generate_arktsconfig';
 import { SetupClusterOptions } from '../types';
 import { KitImportTransformer } from '../plugins/KitImportTransformer';
-
+import { RecordTimeMem, CompileSingleData } from '../record_time_mem';
 export abstract class BaseMode {
   public buildConfig: BuildConfig;
   public entryFiles: Set<string>;
@@ -145,6 +146,8 @@ export abstract class BaseMode {
   }
 
   public declgen(fileInfo: CompileFileInfo): void {
+    let compileSingleData = new CompileSingleData(fileInfo.filePath, this.buildConfig.recordType);
+    compileSingleData.record(RRCORD_COMPILE_NODE.SOURCE_NODE);
     const source = fs.readFileSync(fileInfo.filePath, 'utf8');
     const moduleInfo: ModuleInfo = this.moduleInfos.get(fileInfo.packageName)!;
     const filePathFromModuleRoot: string = path.relative(moduleInfo.moduleRootPath, fileInfo.filePath);
@@ -171,20 +174,26 @@ export abstract class BaseMode {
         fileInfo.arktsConfigFile,
         fileInfo.filePath
       ]).peer;
+      compileSingleData.record(RRCORD_COMPILE_NODE.PROGRAM_NODE, RRCORD_COMPILE_NODE.SOURCE_NODE);
       arktsGlobal.compilerContext = arkts.Context.createFromString(source);
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+      compileSingleData.record(RRCORD_COMPILE_NODE.PARSE_NODE, RRCORD_COMPILE_NODE.PROGRAM_NODE);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer, true);
 
       let ast = arkts.EtsScript.fromContext();
+      compileSingleData.record(RRCORD_COMPILE_NODE.UI1_NODE, RRCORD_COMPILE_NODE.PARSE_NODE);
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+      compileSingleData.record(RRCORD_COMPILE_NODE.CHECK_NODE, RRCORD_COMPILE_NODE.UI1_NODE);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer, true);
+      compileSingleData.record(RRCORD_COMPILE_NODE.UI2_NODE, RRCORD_COMPILE_NODE.CHECK_NODE);
 
       ast = arkts.EtsScript.fromContext();
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+      compileSingleData.record(RRCORD_COMPILE_NODE.DECLGEN_NODE, RRCORD_COMPILE_NODE.UI2_NODE);
 
       arkts.generateTsDeclarationsFromContext(
         declEtsOutputPath,
@@ -193,6 +202,9 @@ export abstract class BaseMode {
         false
       ); // Generate 1.0 declaration files & 1.0 glue code
       this.logger.printInfo('declaration files generated');
+      compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.DECLGEN_NODE);
+      let filePath = path.join(this.cacheDir, fileInfo.packageName)
+      compileSingleData.writeSumSingle(filePath, '_decl');
     } catch (error) {
       errorStatus = true;
       if (error instanceof Error) {
@@ -214,6 +226,8 @@ export abstract class BaseMode {
   }
 
   public compile(fileInfo: CompileFileInfo): void {
+    let compileSingleData = new CompileSingleData(fileInfo.filePath, this.buildConfig.recordType);
+    compileSingleData.record(RRCORD_COMPILE_NODE.SOURCE_NODE);
     ensurePathExists(fileInfo.abcFilePath);
 
     const ets2pandaCmd: string[] = [
@@ -239,12 +253,15 @@ export abstract class BaseMode {
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
+      compileSingleData.record(RRCORD_COMPILE_NODE.PROGRAM_NODE, RRCORD_COMPILE_NODE.SOURCE_NODE);
       arktsGlobal.compilerContext = arkts.Context.createFromString(source);
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+      compileSingleData.record(RRCORD_COMPILE_NODE.PARSE_NODE, RRCORD_COMPILE_NODE.PROGRAM_NODE);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
       this.logger.printInfo('es2panda proceedToState parsed');
       let ast = arkts.EtsScript.fromContext();
+      compileSingleData.record(RRCORD_COMPILE_NODE.UI1_NODE, RRCORD_COMPILE_NODE.PARSE_NODE);
       if (this.buildConfig.aliasConfig?.size > 0) {
         // if aliasConfig is set, transform aliasName@kit.xxx to default@ohos.xxx through the plugin
         this.logger.printInfo('Transforming import statements with alias config');
@@ -256,11 +273,14 @@ export abstract class BaseMode {
       }
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');
+      compileSingleData.record(RRCORD_COMPILE_NODE.CHECK_NODE, RRCORD_COMPILE_NODE.UI1_NODE);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer);
       this.logger.printInfo('es2panda proceedToState checked');
-
+      compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.CHECK_NODE);
+      
       if (this.hasMainModule && (this.byteCodeHar || this.moduleType === OHOS_MODULE_TYPE.SHARED)) {
+        compileSingleData.record(RRCORD_COMPILE_NODE.DECLGEN_NODE);
         let filePathFromModuleRoot: string = path.relative(this.moduleRootPath, fileInfo.filePath);
         let declEtsOutputPath: string = changeFileExtension(
           path.join(this.declgenV2OutPath as string, this.packageName, filePathFromModuleRoot),
@@ -270,15 +290,18 @@ export abstract class BaseMode {
 
         // Generate 1.2 declaration files(a temporary solution while binary import not pushed)
         arkts.generateStaticDeclarationsFromContext(declEtsOutputPath);
+        compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.DECLGEN_NODE);
       }
-
+      compileSingleData.record(RRCORD_COMPILE_NODE.UI2_NODE);
       ast = arkts.EtsScript.fromContext();
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
       this.logger.printInfo('plugin checked finished');
-
+      compileSingleData.record(RRCORD_COMPILE_NODE.BIN_NODE, RRCORD_COMPILE_NODE.UI2_NODE);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED, arktsGlobal.compilerContext.peer);
       this.logger.printInfo('es2panda bin generated');
+      compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.BIN_NODE);
+      compileSingleData.writeSumSingle(path.dirname(fileInfo.abcFilePath));
     } catch (error) {
       errorStatus = true;
       if (error instanceof Error) {
@@ -300,7 +323,39 @@ export abstract class BaseMode {
     }
   }
 
+  private compileMultiFilesProcess(arktsGlobal: ArkTSGlobal, arkts: ArkTS, compileSingleData: CompileSingleData): void {
+    compileSingleData.record(RRCORD_COMPILE_NODE.PROGRAM_NODE, RRCORD_COMPILE_NODE.SOURCE_NODE);
+    //@ts-ignore
+    arktsGlobal.compilerContext = arkts.Context.createContextGenerateAbcForExternalSourceFiles(this.buildConfig.compileFiles);;
+    PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+
+    compileSingleData.record(RRCORD_COMPILE_NODE.PARSE_NODE, RRCORD_COMPILE_NODE.PROGRAM_NODE);
+    arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
+    this.logger.printInfo('es2panda proceedToState parsed');
+    let ast = arkts.EtsScript.fromContext();
+    PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+    compileSingleData.record(RRCORD_COMPILE_NODE.CHECK_NODE, RRCORD_COMPILE_NODE.PARSE_NODE);
+    this.logger.printInfo('plugin parsed finished');
+
+    arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer);
+    this.logger.printInfo('es2panda proceedToState checked');
+
+    ast = arkts.EtsScript.fromContext();
+    PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+    PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+    compileSingleData.record(RRCORD_COMPILE_NODE.BIN_NODE, RRCORD_COMPILE_NODE.CHECK_NODE);
+    this.logger.printInfo('plugin checked finished');
+
+    arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED, arktsGlobal.compilerContext.peer);
+    compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.BIN_NODE);
+    compileSingleData.writeSumSingle(this.cacheDir);
+    this.logger.printInfo('es2panda bin generated');
+  }
+
   public compileMultiFiles(filePaths: string[], moduleInfo: ModuleInfo): void {
+    let compileSingleData = new CompileSingleData(path.resolve(this.outputDir, MERGED_ABC_FILE), this.buildConfig.recordType);
+    compileSingleData.record(RRCORD_COMPILE_NODE.SOURCE_NODE);
     let ets2pandaCmd: string[] = [
       '_',
       '--extension',
@@ -323,27 +378,7 @@ export abstract class BaseMode {
     let errorStatus = false;
     try {
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
-      //@ts-ignore
-      arktsGlobal.compilerContext = arkts.Context.createContextGenerateAbcForExternalSourceFiles(this.buildConfig.compileFiles);;
-      PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
-      this.logger.printInfo('es2panda proceedToState parsed');
-      let ast = arkts.EtsScript.fromContext();
-      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
-      PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-      this.logger.printInfo('plugin parsed finished');
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer);
-      this.logger.printInfo('es2panda proceedToState checked');
-
-      ast = arkts.EtsScript.fromContext();
-      PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
-      PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
-      this.logger.printInfo('plugin checked finished');
-
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED, arktsGlobal.compilerContext.peer);
-      this.logger.printInfo('es2panda bin generated');
+      this.compileMultiFilesProcess(arktsGlobal, arkts, compileSingleData);
     } catch (error) {
       errorStatus = true;
       throw error;
@@ -358,6 +393,7 @@ export abstract class BaseMode {
   }
 
   public mergeAbcFiles(): void {
+    RecordTimeMem.getInstance().start('mergeAbcFiles');
     let linkerInputFile: string = path.join(this.cacheDir, LINKER_INPUT_FILE);
     let linkerInputContent: string = '';
     this.abcFiles.forEach((abcFile: string) => {
@@ -390,6 +426,7 @@ export abstract class BaseMode {
         this.logger.printError(logData);
       }
     }
+    RecordTimeMem.getInstance().end('mergeAbcFiles');
   }
 
   private getDependentModules(moduleInfo: ModuleInfo): Map<string, ModuleInfo>[] {
@@ -444,10 +481,12 @@ export abstract class BaseMode {
   }
 
   protected generateArkTSConfigForModules(): void {
+    RecordTimeMem.getInstance().start('generateArkTSConfigForModules');
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {
       ArkTSConfigGenerator.getInstance(this.buildConfig, this.moduleInfos)
         .writeArkTSConfigFile(moduleInfo, this.enableDeclgenEts2Ts, this.buildConfig);
     });
+    RecordTimeMem.getInstance().end('generateArkTSConfigForModules');
   }
 
   private collectDepModuleInfos(): void {
@@ -466,6 +505,7 @@ export abstract class BaseMode {
       );
       this.logger.printError(logData);
     }
+    RecordTimeMem.getInstance().start('collectModuleInfos');
     const mainModuleInfo: ModuleInfo = this.getMainModuleInfo();
     this.moduleInfos.set(this.packageName, mainModuleInfo);
     this.dependentModuleList.forEach((module: DependentModuleConfig) => {
@@ -502,6 +542,7 @@ export abstract class BaseMode {
       this.moduleInfos.set(module.packageName, moduleInfo);
     });
     this.collectDepModuleInfos();
+    RecordTimeMem.getInstance().end('collectModuleInfos');
   }
 
   protected getMainModuleInfo(): ModuleInfo {
@@ -552,8 +593,10 @@ export abstract class BaseMode {
   }
 
   private saveHashCache(): void {
+    RecordTimeMem.getInstance().start('saveHashCache');
     ensurePathExists(this.hashCacheFile);
     fs.writeFileSync(this.hashCacheFile, JSON.stringify(this.hashCache, null, 2));
+    RecordTimeMem.getInstance().end('saveHashCache');
   }
 
   private isFileChanged(etsFilePath: string, abcFilePath: string): boolean {
@@ -726,6 +769,7 @@ export abstract class BaseMode {
       );
       this.logger.printError(logData);
     });
+    RecordTimeMem.getInstance().end('collectCompileFiles');
   }
 
   protected collectAbcFileFromByteCodeHar(): void {
@@ -734,6 +778,7 @@ export abstract class BaseMode {
     if (this.buildConfig.moduleType === OHOS_MODULE_TYPE.HAR) {
       return;
     }
+    RecordTimeMem.getInstance().start('collectAbcFileFromByteCodeHar');
     for (const [packageName, moduleInfo] of this.moduleInfos) {
       if (!(moduleInfo.moduleType === OHOS_MODULE_TYPE.HAR && moduleInfo.byteCodeHar)) {
         continue;
@@ -758,6 +803,7 @@ export abstract class BaseMode {
       }
       this.abcFiles.add(moduleInfo.abcPath);
     }
+    RecordTimeMem.getInstance().end('collectAbcFileFromByteCodeHar');
   }
 
   protected generateModuleInfos(): void {
@@ -771,6 +817,7 @@ export abstract class BaseMode {
   public async generateDeclaration(): Promise<void> {
     this.generateModuleInfos();
 
+    RecordTimeMem.getInstance().start('declgen');
     const compilePromises: Promise<void>[] = [];
     this.compileFiles.forEach((fileInfo: CompileFileInfo, _: string) => {
       compilePromises.push(new Promise<void>((resolve) => {
@@ -778,12 +825,15 @@ export abstract class BaseMode {
         resolve();
       }));
     });
+    RecordTimeMem.getInstance().end('declgen');
     await Promise.all(compilePromises);
+    RecordTimeMem.getInstance().writeSum(this.cacheDir);
   }
 
   public async run(): Promise<void> {
     this.generateModuleInfos();
 
+    RecordTimeMem.getInstance().start('compileMultiFiles');
     const compilePromises: Promise<void>[] = [];
     let moduleToFile = new Map<string, string[]>();
     this.compileFiles.forEach((fileInfo: CompileFileInfo, file: string) => {
@@ -795,6 +845,8 @@ export abstract class BaseMode {
     try {
       //@ts-ignore
       this.compileMultiFiles([], this.moduleInfos.get(this.packageName));
+      RecordTimeMem.getInstance().end('compileMultiFiles');
+      RecordTimeMem.getInstance().writeSum(this.cacheDir);
     } catch (error) {
       if (error instanceof Error) {
         const logData: LogData = LogDataFactory.newInstance(
@@ -818,6 +870,7 @@ export abstract class BaseMode {
     if (this.enableDeclgenEts2Ts) {
       return;
     }
+    RecordTimeMem.getInstance().start('generatedependencyFileMap');
     const dependencyInputFile: string = path.join(this.cacheDir, DEPENDENCY_INPUT_FILE);
     let dependencyInputContent: string = '';
     this.entryFiles.forEach((entryFile: string) => {
@@ -875,6 +928,7 @@ export abstract class BaseMode {
         this.logger.printError(logData);
       }
     }
+    RecordTimeMem.getInstance().end('generatedependencyFileMap');
   }
 
   public async runParallel(): Promise<void> {
@@ -889,7 +943,9 @@ export abstract class BaseMode {
         clearExitListeners: true,
         execPath: path.resolve(__dirname, 'compile_worker.js'),
       });
+      RecordTimeMem.getInstance().start('compiles in tasks');
       await this.dispatchTasks();
+      RecordTimeMem.getInstance().end('compiles in tasks');
       this.logger.printInfo('All tasks complete, merging...');
       this.mergeAbcFiles();
     } catch (error) {
@@ -899,6 +955,7 @@ export abstract class BaseMode {
       ));
     } finally {
       this.terminateAllWorkers();
+      RecordTimeMem.getInstance().writeSum(this.cacheDir);
     }
   }
 
@@ -915,7 +972,9 @@ export abstract class BaseMode {
         clearExitListeners: true,
         execPath: path.resolve(__dirname, 'declgen_worker.js'),
       });
+      RecordTimeMem.getInstance().start('declaration in tasks');
       await this.dispatchTasks();
+      RecordTimeMem.getInstance().end('declaration in tasks');
       this.logger.printInfo('All declaration generation tasks complete.');
     } catch (error) {
       this.logger.printError(LogDataFactory.newInstance(
@@ -924,6 +983,7 @@ export abstract class BaseMode {
       ));
     } finally {
       this.terminateAllWorkers();
+      RecordTimeMem.getInstance().writeSum(this.cacheDir);
     }
   }
 
@@ -1479,7 +1539,10 @@ export abstract class BaseMode {
 
     const processingJobs = new Set<string>();
     const workers: ThreadWorker[] = [];
+    RecordTimeMem.getInstance().start('compile and merge in workers');
     await this.invokeWorkers(jobs, queues, processingJobs, workers);
+    RecordTimeMem.getInstance().end('compile and merge in workers');
+    RecordTimeMem.getInstance().writeSum(this.cacheDir);
   }
 }
 

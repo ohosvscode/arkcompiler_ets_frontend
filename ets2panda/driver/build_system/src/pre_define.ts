@@ -41,6 +41,23 @@ export const DEFAULT_WOKER_NUMS: number = 4;
 export const ETS_1_1 = 'ets1.1';
 export const ETS_1_1_INTEROP = 'ets1.1interop';
 
+export enum RECORD_COMPILE_TYPE {
+  RUN_TYPE = 'run',
+  DELC_TYPE = 'Declaration',
+}
+
+export enum RRCORD_COMPILE_NODE {
+  SOURCE_NODE = 'source',
+  PARSE_NODE = 'parse',
+  PROGRAM_NODE= 'program',
+  UI1_NODE = 'ui1',
+  CHECK_NODE = 'checker',
+  UI2_NODE = 'ui2',
+  BIN_NODE = 'bin',
+  DECLGEN_NODE = 'declgen',
+  LOWER_NODE = 'lower',
+  END_NODE = '',
+}
 export const sdkConfigPrefix = 'ohos|system|kit|arkts';
 export const NATIVE_MODULE: Set<string> = new Set(
   ['system.app', 'ohos.app', 'system.router', 'system.curves', 'ohos.curves', 'system.matrix4', 'ohos.matrix4']);

@@ -22,7 +22,8 @@ import {
 } from '../utils';
 import {
   DECL_ETS_SUFFIX,
-  KOALA_WRAPPER_PATH_FROM_SDK
+  KOALA_WRAPPER_PATH_FROM_SDK,
+  RRCORD_COMPILE_NODE
 } from '../pre_define';
 import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
 import {
@@ -31,6 +32,7 @@ import {
   OHOS_MODULE_TYPE
 } from '../types';
 import { Logger } from '../logger';
+import { CompileSingleData } from '../record_time_mem';
 
 process.on('message', (message: {
   taskList: CompileFileInfo[];
@@ -52,6 +54,8 @@ process.on('message', (message: {
   for (const fileInfo of taskList) {
     let errorStatus = false;
     try {
+      let compileSingleData = new CompileSingleData(fileInfo.filePath, buildConfig.recordType);
+      compileSingleData.record(RRCORD_COMPILE_NODE.SOURCE_NODE);
       ensurePathExists(fileInfo.abcFilePath);
       const source = fs.readFileSync(fileInfo.filePath).toString();
 
@@ -67,9 +71,11 @@ process.on('message', (message: {
 
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
+      compileSingleData.record(RRCORD_COMPILE_NODE.PROGRAM_NODE, RRCORD_COMPILE_NODE.SOURCE_NODE);
       arktsGlobal.compilerContext = arkts.Context.createFromString(source);
 
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+      compileSingleData.record(RRCORD_COMPILE_NODE.PARSE_NODE, RRCORD_COMPILE_NODE.PROGRAM_NODE);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
       if (buildConfig.aliasConfig?.size > 0) {
@@ -80,10 +86,11 @@ process.on('message', (message: {
         PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
       }
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
-
+      compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.PARSE_NODE);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer);
 
       if (buildConfig.hasMainModule && (buildConfig.byteCodeHar || buildConfig.moduleType === OHOS_MODULE_TYPE.SHARED)) {
+        compileSingleData.record(RRCORD_COMPILE_NODE.DECLGEN_NODE);
         let filePathFromModuleRoot: string = path.relative(buildConfig.moduleRootPath, fileInfo.filePath);
         let declEtsOutputPath: string = changeFileExtension(
           path.join(buildConfig.declgenV2OutPath as string, buildConfig.packageName, filePathFromModuleRoot),
@@ -93,11 +100,15 @@ process.on('message', (message: {
 
         // Generate 1.2 declaration files(a temporary solution while binary import not pushed)
         arkts.generateStaticDeclarationsFromContext(declEtsOutputPath);
+        compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.DECLGEN_NODE);
       }
 
+      compileSingleData.record(RRCORD_COMPILE_NODE.CHECK_NODE);
       PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
-
+      compileSingleData.record(RRCORD_COMPILE_NODE.BIN_NODE, RRCORD_COMPILE_NODE.CHECK_NODE);
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED, arktsGlobal.compilerContext.peer);
+      compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.BIN_NODE);
+      compileSingleData.writeSumSingle(path.dirname(fileInfo.abcFilePath));
     } catch (error) {
       errorStatus = true;
       if (error instanceof Error) {
