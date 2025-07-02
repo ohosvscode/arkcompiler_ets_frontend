@@ -959,16 +959,9 @@ Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
     if (!compatibleSignatures.empty()) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *sig = GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
-        // NOTE (DZ):   skip Promise<T> constructor/then/catch check -
-        //              temporary solution, need to be removed after fixing OHOS code!
-        if (sig == nullptr || !sig->HasFunction() ||
-            !(sig->Function()->IsConstructor() || sig->Function()->Id()->Name().Is("then") ||
-              sig->Function()->Id()->Name().Is("catch")) ||
-            !sig->Owner()->Name().Is("Promise")) {
-            // May need to re-check the arguments now that we know the particular signature to call.
-            ValidateSignature({sig, nullptr, TypeRelationFlag::WIDENING | TypeRelationFlag::NO_SUBSTITUTION_NEEDED},
-                              arguments, pos, FindTypeInferenceArguments(arguments), true);
-        }
+        // May need to re-check the arguments now that we know the particular signature to call.
+        ValidateSignature({sig, nullptr, TypeRelationFlag::WIDENING | TypeRelationFlag::NO_SUBSTITUTION_NEEDED},
+                          arguments, pos, FindTypeInferenceArguments(arguments), true);
         return sig;
     }
 
