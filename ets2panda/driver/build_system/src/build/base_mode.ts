@@ -693,10 +693,6 @@ export abstract class BaseMode {
 
   protected collectCompileFiles(): void {
     this.entryFiles.forEach((file: string) => {
-      // Skip the declaration files when compiling abc
-      if (file.endsWith(DECL_ETS_SUFFIX)) {
-        return;
-      }
       for (const [packageName, moduleInfo] of this.moduleInfos) {
         const relativePath = path.relative(moduleInfo.moduleRootPath, file);
         if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
