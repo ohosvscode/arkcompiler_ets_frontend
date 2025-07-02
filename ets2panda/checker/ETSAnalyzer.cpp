@@ -1829,6 +1829,11 @@ static Type *TransformTypeForMethodReference(ETSChecker *checker, ir::Expression
         checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, getUseSite());
         return checker->GlobalTypeError();
     }
+
+    if (signatures.empty()) {
+        checker->LogError(diagnostic::NO_CALL_SIGNATURE, {"function"}, getUseSite());
+        return checker->GlobalTypeError();
+    }
     return functionType->MethodToArrow(checker);
 }
 
