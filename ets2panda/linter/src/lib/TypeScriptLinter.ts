@@ -130,7 +130,8 @@ import {
   USE_CONCURRENT,
   ESLIB_SHAREDMEMORY_FILENAME,
   ESLIB_SHAREDARRAYBUFFER,
-  TASKPOOL_MODULES
+  TASKPOOL_MODULES,
+  SYSTEM_MODULES
 } from './utils/consts/ConcurrentAPI';
 import {
   DEPRECATED_TASKPOOL_METHOD_SETCLONELIST,
@@ -3542,32 +3543,28 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     derivedMethod: ts.MethodDeclaration,
     baseMethod: ts.MethodDeclaration | ts.MethodSignature
   ): void {
-    if (
-      this.IsVoidTypeOnActualReturnType(baseMethod) &&
-      derivedMethod.type &&
-      !this.IsVoidTypeOnActualReturnType(derivedMethod)
-    ) {
+    const baseMethodType = this.getActualReturnType(baseMethod);
+    const derivedMethodType = this.getActualReturnType(derivedMethod);
+    const baseMethodTypeIsVoid = baseMethodType && TsUtils.isVoidType(baseMethodType) || !baseMethod.type;
+    const derivedMethodTypeIsVoid = derivedMethodType && TsUtils.isVoidType(derivedMethodType);
+    if (baseMethodTypeIsVoid && derivedMethod.type && !derivedMethodTypeIsVoid) {
       this.incrementCounters(derivedMethod.type, FaultID.MethodInheritRule);
       return;
     }
 
-    if (!baseMethod.type || !derivedMethod.type) {
+    if (!baseMethodType || !derivedMethodType || baseMethodTypeIsVoid && derivedMethodTypeIsVoid) {
+      return;
+    }
+    if (this.isDerivedTypeAssignable(derivedMethodType, baseMethodType)) {
       return;
     }
 
-    const baseReturnType = this.tsTypeChecker.getTypeAtLocation(baseMethod.type);
-    const derivedReturnType = this.tsTypeChecker.getTypeAtLocation(derivedMethod.type);
-
-    if (this.isDerivedTypeAssignable(derivedReturnType, baseReturnType)) {
-      return;
-    }
-
-    if (!this.isTypeAssignable(derivedReturnType, baseReturnType)) {
-      this.incrementCounters(derivedMethod.type, FaultID.MethodInheritRule);
+    if (!this.isTypeAssignable(derivedMethodType, baseMethodType)) {
+      this.incrementCounters(derivedMethod.type ? derivedMethod.type : derivedMethod.name, FaultID.MethodInheritRule);
     }
   }
 
-  private IsVoidTypeOnActualReturnType(method: ts.MethodDeclaration | ts.MethodSignature): boolean | undefined {
+  private getActualReturnType(method: ts.MethodDeclaration | ts.MethodSignature): ts.Type | undefined {
     let type: ts.Type | undefined;
     if (method.type) {
       type = this.tsTypeChecker.getTypeAtLocation(method.type);
@@ -3577,7 +3574,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         type = this.tsTypeChecker.getReturnTypeOfSignature(signature);
       }
     }
-    return type && TsUtils.isVoidType(type);
+    return type;
   }
 
   /**
@@ -4499,6 +4496,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handleCallExpression(node: ts.Node): void {
     const tsCallExpr = node as ts.CallExpression;
+    this.checkSdkAbilityLifecycleMonitor(tsCallExpr);
     this.handleStateStyles(tsCallExpr);
     this.handleBuiltinCtorCallSignature(tsCallExpr);
     this.handleSdkConstructorIfaceForCallExpression(tsCallExpr);
@@ -4530,14 +4528,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const faultId = this.options.arkts2 ? FaultID.EsValueTypeError : FaultID.EsValueType;
       this.incrementCounters(node, faultId);
     }
-    if (
-      !ts.isExpressionStatement(tsCallExpr.parent) &&
-      !ts.isVoidExpression(tsCallExpr.parent) &&
-      !ts.isArrowFunction(tsCallExpr.parent) &&
-      !(ts.isConditionalExpression(tsCallExpr.parent) && ts.isExpressionStatement(tsCallExpr.parent.parent))
-    ) {
-      this.handleLimitedVoidWithCall(tsCallExpr);
-    }
+    this.handleLimitedVoidWithCall(tsCallExpr);
     this.handleAppStorageCallExpression(tsCallExpr);
     this.fixJsImportCallExpression(tsCallExpr);
     this.handleInteropForCallJSExpression(tsCallExpr, calleeSym, callSignature);
@@ -6364,6 +6355,14 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   }
 
   private handleLimitedVoidWithCall(node: ts.CallExpression): void {
+    if (
+      ts.isExpressionStatement(node.parent) ||
+      ts.isVoidExpression(node.parent) ||
+      ts.isArrowFunction(node.parent) ||
+      ts.isConditionalExpression(node.parent) && ts.isExpressionStatement(node.parent.parent)
+    ) {
+      return;
+    }
     if (!this.options.arkts2) {
       return;
     }
@@ -7091,7 +7090,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     const checkIdentifier = (identifier: ts.Identifier | undefined): void => {
       const text = identifier && ts.isIdentifier(identifier) ? identifier.text : '';
-      if (identifier && text && INVALID_IDENTIFIER_KEYWORDS.includes(text)) {
+      if (identifier && text && INVALID_IDENTIFIER_KEYWORDS.includes(text) && !this.checkImportSymbol(identifier)) {
         this.incrementCounters(identifier, FaultID.InvalidIdentifier);
       }
     };
@@ -7109,6 +7108,21 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     } else {
       checkIdentifier(decl.name as ts.Identifier);
     }
+  }
+
+  private checkImportSymbol(identifier: ts.Identifier): boolean {
+    let symbol = this.tsUtils.trueSymbolAtLocation(identifier);
+    if (symbol && 'unknown' === symbol.name) {
+      symbol = this.tsTypeChecker.getSymbolAtLocation(identifier);
+    }
+    let res = false;
+    const cb = (): void => {
+      res = true;
+    };
+    if (symbol) {
+      this.checkSymbolAndExecute(symbol, identifier.text, SYSTEM_MODULES, cb);
+    }
+    return res;
   }
 
   private handleHeritageClause(node: ts.HeritageClause): void {
@@ -7286,8 +7300,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         return;
       }
 
-      const sourceFile = decl.getSourceFile();
-      const fileName = path.basename(sourceFile.fileName);
+      const fileName = TypeScriptLinter.getFileName(decl);
 
       if (
         modules.some((moduleName) => {
@@ -8772,6 +8785,64 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     return TypeScriptLinter.checkModuleSpecifierForTaskPoolDeprecatedUsages(importDeclaration);
   }
 
+  private checkSdkAbilityLifecycleMonitor(callExpr: ts.CallExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    // Guard: must be a property-access .on
+    if (!this.isOnMethod(callExpr)) {
+      return;
+    }
+
+    // Guard: left side must be applicationContext
+    if (!this.isApplicationContext(callExpr)) {
+      return;
+    }
+
+    // Guard: exactly two arguments
+    const args = callExpr.arguments;
+    if (args.length !== 2) {
+      return;
+    }
+
+    // Guard: first arg must be string literal "abilityLifecycle"
+    const eventArg = args[0];
+    if (!ts.isStringLiteral(eventArg) || eventArg.text !== 'abilityLifecycle') {
+      return;
+    }
+
+    // Guard: second arg must be a variable declared as AbilityLifecycleCallback
+    const cbArg = args[1];
+    if (!ts.isIdentifier(cbArg)) {
+      return;
+    }
+    const varSym = this.tsUtils.trueSymbolAtLocation(cbArg);
+    const decl = varSym?.declarations?.find(ts.isVariableDeclaration);
+    if (
+      !decl?.type ||
+      !ts.isTypeReferenceNode(decl.type) ||
+      decl.type.typeName.getText() !== 'AbilityLifecycleCallback'
+    ) {
+      return;
+    }
+
+    // Report the legacy callback usage
+    this.incrementCounters(callExpr, FaultID.SdkAbilityLifecycleMonitor);
+  }
+
+  private isOnMethod(node: ts.CallExpression): boolean {
+    void this;
+    const expr = node.expression;
+    return ts.isPropertyAccessExpression(expr) && expr.name.text === 'on';
+  }
+
+  private isApplicationContext(node: ts.CallExpression): boolean {
+    void this;
+    const left = (node.expression as ts.PropertyAccessExpression).expression;
+    return ts.isIdentifier(left) && left.text === 'applicationContext';
+  }
+
   private handleForOfJsArray(node: ts.ForOfStatement): void {
     if (!this.options.arkts2 || !this.useStatic) {
       return;
@@ -8812,27 +8883,18 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     const namedImports = namedBindings && ts.isNamedImports(namedBindings) ? namedBindings.elements : [];
 
-    const defaultIsForbidden = defaultImport && expectedImports.includes(defaultImport.getText());
+    const FORBIDDEN_DEFAULT_IMPORT_MODULES = Object.keys(MODULE_IMPORTS).filter((name) => {
+      return name !== '@kit.ArkTS';
+    });
+
+    const defaultIsForbidden = defaultImport && FORBIDDEN_DEFAULT_IMPORT_MODULES.includes(moduleName);
     const forbiddenNamed = namedImports.filter((spec) => {
       const name = spec.propertyName ? spec.propertyName.getText() : spec.name.getText();
       return expectedImports.includes(name);
     });
 
-    if (
-      TypeScriptLinter.shouldRemoveWholeImport(
-        defaultIsForbidden,
-        forbiddenNamed.length,
-        namedImports.length,
-        defaultImport
-      )
-    ) {
-      const autofix = this.autofixer?.removeNode(importDeclaration);
-      this.incrementCounters(importDeclaration, FaultID.LimitedStdLibNoImportConcurrency, autofix);
-      return;
-    }
-
     if (defaultIsForbidden) {
-      const autofix = this.autofixer?.removeDefaultImport(importDeclaration, defaultImport);
+      const autofix = this.autofixer?.removeDefaultImport(importDeclaration, defaultImport, expectedImports[0]);
       this.incrementCounters(defaultImport, FaultID.LimitedStdLibNoImportConcurrency, autofix);
     }
 
@@ -8840,19 +8902,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       const autofix = this.autofixer?.removeImportSpecifier(spec, importDeclaration);
       this.incrementCounters(spec, FaultID.LimitedStdLibNoImportConcurrency, autofix);
     }
-  }
-
-  private static shouldRemoveWholeImport(
-    defaultIsForbidden: boolean | undefined,
-    forbiddenNamedCount: number,
-    namedImportsCount: number,
-    defaultImport: ts.Identifier | undefined
-  ): boolean {
-    return (
-      defaultIsForbidden && forbiddenNamedCount === namedImportsCount ||
-      defaultIsForbidden && namedImportsCount === 0 ||
-      !defaultImport && forbiddenNamedCount === namedImportsCount && namedImportsCount > 0
-    );
   }
 
   /**

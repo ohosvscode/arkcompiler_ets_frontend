@@ -2423,20 +2423,14 @@ export class Autofixer {
     return [{ start: node.getStart(), end: node.getEnd(), replacementText }];
   }
 
-  removeImportSpecifier(
-    specToRemove: ts.ImportSpecifier,
-    importDeclaration: ts.ImportDeclaration
-  ): Autofix[] | undefined {
-    if (!importDeclaration) {
+  removeImportSpecifier(specToRemove: ts.ImportSpecifier, importDecl: ts.ImportDeclaration): Autofix[] | undefined {
+    const importClause = importDecl.importClause;
+    const namedBindings = importClause?.namedBindings;
+    if (!importClause || !namedBindings || !ts.isNamedImports(namedBindings)) {
       return undefined;
     }
 
-    const importClause = importDeclaration.importClause;
-    if (!importClause?.namedBindings || !ts.isNamedImports(importClause.namedBindings)) {
-      return undefined;
-    }
-
-    const namedBindings = importClause.namedBindings;
+    const fixes: Autofix[] = [];
     const allSpecifiers = namedBindings.elements;
     const remainingSpecifiers = allSpecifiers.filter((spec) => {
       return spec !== specToRemove;
@@ -2444,48 +2438,88 @@ export class Autofixer {
 
     // If none are valid, remove all named imports.
     if (remainingSpecifiers.length === 0) {
-      if (importClause.name) {
-        const start = importClause.name.end;
-        const end = namedBindings.end;
-        return [{ start, end, replacementText: '' }];
+      fixes.push({
+        start: importClause.name ? importClause.name.end : importDecl.getStart(),
+        end: importClause.name ? namedBindings.end : importDecl.getEnd(),
+        replacementText: ''
+      });
+    } else {
+      const specIndex = allSpecifiers.findIndex((spec) => {
+        return spec === specToRemove;
+      });
+      const isLast = specIndex === allSpecifiers.length - 1;
+      const isFirst = specIndex === 0;
+
+      let start = specToRemove.getStart();
+      let end = specToRemove.getEnd();
+
+      if (!isLast) {
+        end = allSpecifiers[specIndex + 1].getStart();
+      } else if (!isFirst) {
+        const prev = allSpecifiers[specIndex - 1];
+        start = prev.getEnd();
       }
-      return this.removeNode(importDeclaration);
+      fixes.push({
+        start: start,
+        end: end,
+        replacementText: ''
+      });
     }
 
-    const specIndex = allSpecifiers.findIndex((spec) => {
-      return spec === specToRemove;
-    });
-    const isLast = specIndex === allSpecifiers.length - 1;
-    const isFirst = specIndex === 0;
-
-    let start = specToRemove.getStart();
-    let end = specToRemove.getEnd();
-
-    if (!isLast) {
-      end = allSpecifiers[specIndex + 1].getStart();
-    } else if (!isFirst) {
-      const prev = allSpecifiers[specIndex - 1];
-      start = prev.getEnd();
-    }
-
-    return [{ start, end, replacementText: '' }];
+    const alias = specToRemove.name;
+    const original = specToRemove.propertyName ?? specToRemove.name;
+    const replacements = this.replaceIdentifierUsages(alias, original.getText());
+    fixes.push(...replacements);
+    return fixes;
   }
 
-  removeDefaultImport(importDecl: ts.ImportDeclaration, defaultImport: ts.Identifier): Autofix[] | undefined {
+  removeDefaultImport(
+    importDecl: ts.ImportDeclaration,
+    defaultImport: ts.Identifier,
+    replacementName: string
+  ): Autofix[] | undefined {
     const importClause = importDecl.importClause;
     if (!importClause || !defaultImport) {
       return undefined;
     }
-
+    const fixes: Autofix[] = [];
     const namedBindings = importClause.namedBindings;
+    fixes.push({
+      start: namedBindings ? defaultImport.getStart() : importDecl.getStart(),
+      end: namedBindings ? namedBindings.getStart() : importDecl.getEnd(),
+      replacementText: ''
+    });
 
-    if (!namedBindings) {
-      return this.removeNode(importDecl);
+    const replacements = this.replaceIdentifierUsages(defaultImport, replacementName);
+    fixes.push(...replacements);
+
+    return fixes;
+  }
+
+  replaceIdentifierUsages(importedIdentifier: ts.Identifier, replacementName: string): Autofix[] {
+    const fixes: Autofix[] = [];
+    const file = importedIdentifier.getSourceFile();
+    const originalSymbol = this.typeChecker.getSymbolAtLocation(importedIdentifier);
+    if (!originalSymbol) {
+      return fixes;
     }
-    const start = defaultImport.getStart();
-    const end = namedBindings.getStart();
 
-    return [{ start, end, replacementText: '' }];
+    const visit = (node: ts.Node): void => {
+      if (ts.isIdentifier(node) && !ts.isImportClause(node.parent) && !ts.isImportSpecifier(node.parent)) {
+        const nodeSymbol = this.typeChecker.getSymbolAtLocation(node);
+        if (nodeSymbol === originalSymbol) {
+          fixes.push({
+            start: node.getStart(),
+            end: node.getEnd(),
+            replacementText: replacementName
+          });
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+
+    visit(file);
+    return fixes;
   }
 
   fixSendableExplicitFieldType(node: ts.PropertyDeclaration): Autofix[] | undefined {
@@ -3340,9 +3374,10 @@ export class Autofixer {
     const initializer = node.initializer;
     const name = node.name;
     const sym = this.typeChecker.getSymbolAtLocation(name);
-    if (!sym) {
+    if (!sym || !initializer) {
       return undefined;
     }
+    ts.setCommentRange(initializer, { pos: -1, end: -1 });
 
     const type = this.typeChecker.getTypeOfSymbolAtLocation(sym, name);
     const typeText = this.typeChecker.typeToString(type);
@@ -4657,7 +4692,7 @@ export class Autofixer {
     void this;
     const expr = callExpr.expression;
     const hasOptionalChain = !!callExpr.questionDotToken;
-    
+
     const replacementText = hasOptionalChain
         ? `${expr.getText()}${callExpr.questionDotToken.getText()}unsafeCall`
         : `${expr.getText()}.unsafeCall`;
@@ -4918,7 +4953,6 @@ export class Autofixer {
         return this.printer.printNode(ts.EmitHint.Unspecified, arg, srcFile);
       }).
       join(', ')}>`;
-
     // Insert the type arguments immediately after the constructor name
     const insertPos = node.expression.getEnd();
     return [{ start: insertPos, end: insertPos, replacementText: typeArgsText }];
@@ -4960,7 +4994,6 @@ export class Autofixer {
   ): Autofix[] | undefined {
     const srcFile = node.getSourceFile();
     const identifier = node.expression;
-    const args = node.arguments;
     const hasValidArgs = typeArgs.some((arg) => {
       return arg?.typeName && ts.isIdentifier(arg.typeName);
     });
@@ -4973,9 +5006,12 @@ export class Autofixer {
     if (hasAnyType) {
       return undefined;
     }
-    const newExpression = ts.factory.createNewExpression(identifier, typeArgs, args);
-    const text = this.printer.printNode(ts.EmitHint.Unspecified, newExpression, srcFile);
-    return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+    const typeArgsText = `<${typeArgs?.
+      map((arg) => {
+        return this.printer.printNode(ts.EmitHint.Unspecified, arg, srcFile);
+      }).
+      join(', ')}>`;
+    return [{ start: identifier.getEnd(), end: identifier.getEnd(), replacementText: typeArgsText }];
   }
 
   static getTypeArgumentsFromType(type: ts.Type): ts.Type[] {
