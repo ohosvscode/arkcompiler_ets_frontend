@@ -1102,6 +1102,7 @@ ArenaVector<parser::Program *> ETSBinder::GetExternalProgram(util::StringView so
         ES2PANDA_ASSERT(GetContext()->diagnosticEngine->IsAnyError());
         return ArenaVector<parser::Program *>(Allocator()->Adapter());
     }
+    
     // NOTE: quick fix to make sure not to look for the global program among the external sources
     if (sourceName.Compare(globalRecordTable_.Program()->AbsoluteName()) == 0) {
         ArenaVector<parser::Program *> mainModule(Allocator()->Adapter());
@@ -1523,10 +1524,7 @@ void ETSBinder::ImportGlobalProperties(const ir::ClassDefinition *const classDef
 ArenaVector<parser::Program *> ETSBinder::GetProgramList(const util::StringView &oldPath) const noexcept
 {
     auto const *globalProgram = globalRecordTable_.Program();
-    util::StringView newPath = oldPath;
-    if (auto it = GetContext()->dupPrograms.find(oldPath); it != GetContext()->dupPrograms.end()) {
-        newPath = it->second->AbsoluteName();
-    }
+    util::StringView newPath = GetContext()->GetDupProgramOriginalPath(oldPath);
 
     for (const auto &extRecords : globalProgram->ExternalSources()) {
         for (const auto &program : extRecords.second) {

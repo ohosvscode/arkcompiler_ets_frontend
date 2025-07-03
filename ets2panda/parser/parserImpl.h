@@ -74,7 +74,7 @@ public:
     NO_MOVE_SEMANTIC(ParserImpl);
     virtual ~ParserImpl() = default;
 
-    void ParseScript(const SourceFile &sourceFile, bool genStdLib);
+    virtual void ParseScript(const SourceFile &sourceFile, bool genStdLib);
 
     [[nodiscard]] virtual bool IsETSParser() const noexcept
     {

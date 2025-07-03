@@ -99,6 +99,37 @@ bool ETSParser::IsETSParser() const noexcept
     return true;
 }
 
+static void RemoveDupProg(ETSParser *parser, ArenaVector<Program *> &extProgs)
+{
+    for (auto progIt = extProgs.begin(); progIt != extProgs.end(); ++progIt) {
+        for (auto otherProgIt = next(progIt); otherProgIt != extProgs.end();) {
+            if (parser->CheckDupAndReplace(*progIt, *otherProgIt)) {
+                extProgs.erase(otherProgIt);
+                break;
+            }
+            ++otherProgIt;
+        }
+    }
+}
+
+void ETSParser::RemoveDupProgramsInExternalSource(Program *program)
+{
+    auto &externalSources = program->ExternalSources();
+    for (auto extProgramsIt = externalSources.begin(); extProgramsIt != externalSources.end(); ++extProgramsIt) {
+        RemoveDupProg(this, extProgramsIt->second);
+    }
+    auto &dirExternalSources = program->DirectExternalSources();
+    for (auto extProgramsIt = dirExternalSources.begin(); extProgramsIt != dirExternalSources.end(); ++extProgramsIt) {
+        RemoveDupProg(this, extProgramsIt->second);
+    }
+}
+
+void ETSParser::ParseScript(const SourceFile &sourceFile, bool genStdLib)
+{
+    ParserImpl::ParseScript(sourceFile, genStdLib);
+    RemoveDupProgramsInExternalSource(globalProgram_);
+}
+
 std::unique_ptr<lexer::Lexer> ETSParser::InitLexer(const SourceFile &sourceFile)
 {
     GetProgram()->SetSource(sourceFile);
@@ -209,7 +240,7 @@ ir::ETSModule *ETSParser::ParseImportsAndReExportOnly(lexer::SourcePosition star
 
 bool ETSParser::CheckDupAndReplace(Program *&oldProg, Program *newProg)
 {
-    if (!importPathManager_->ArkTSConfig()->UseUrl() && oldProg->FileName() == newProg->FileName() &&
+    if (oldProg->FileName() == newProg->FileName() &&
         oldProg->FileNameWithExtension() != newProg->FileNameWithExtension()) {
         bool oldIsDeclare = oldProg->FileNameWithExtension().Length() > newProg->FileNameWithExtension().Length();
         if (oldIsDeclare) {
@@ -234,7 +265,7 @@ void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
         }
         bool found = false;
         auto &extProgs = extSources.at(name);
-        for (auto prog : extProgs) {
+        for (auto &prog : extProgs) {
             if (prog->SourceFilePath() == newProg->SourceFilePath()) {
                 found = true;
                 break;
