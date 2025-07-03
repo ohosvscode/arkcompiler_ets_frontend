@@ -177,6 +177,7 @@ ir::ClassDeclaration *GlobalClassHandler::CreateTransformedClass(ir::ETSModule *
     }
 
     classDef->SetAnnotations(std::move(annotations));
+    classDecl->SetRange(ns->Range());
     return classDecl;
 }
 
@@ -284,6 +285,12 @@ void GlobalClassHandler::TransformBrokenNamespace(ir::AstNode *node)
 
 ir::ClassDeclaration *GlobalClassHandler::TransformNamespace(ir::ETSModule *ns)
 {
+    if (ns->Ident()->AsIdentifier()->Name().Is("JsdocNS")) {
+        std::cout << "xsx" << std::endl;
+    }
+    if (ns->Ident()->AsIdentifier()->Name().Is("JsdocInnerNS")) {
+        std::cout << "xsx" << std::endl;
+    }
     ir::ClassDeclaration *const globalDecl = CreateTransformedClass(ns);
     ES2PANDA_ASSERT(globalDecl != nullptr);
     ir::ClassDefinition *const globalClass = globalDecl->Definition();

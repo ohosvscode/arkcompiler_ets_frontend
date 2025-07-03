@@ -173,6 +173,7 @@ public:
 
     LexerPosition Save() const;
     void Rewind(const LexerPosition &pos);
+    void Reset(size_t offset);
     void BackwardToken(TokenType type, size_t offset);
     void ForwardToken(TokenType type, size_t offset);
     void ForwardToken(TokenType type);
