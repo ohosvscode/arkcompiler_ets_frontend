@@ -1372,7 +1372,12 @@ ArenaVector<ir::Expression *> ParserImpl::ParseCallExpressionArguments(bool &tra
                 if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
                     argument = ParseSpreadElement();
                 } else {
+                    lexer::Token token = lexer_->GetToken();
                     argument = ParseExpression();
+                    if (token.IsPredefinedType() && !util::Helpers::IsStdLib(program_) &&
+                        !argument->IsMemberExpression() && !argument->IsCallExpression()) {
+                        LogError(diagnostic::PREDEFINED_TYPE_AS_VALUE, {token.Ident()}, token.Start());
+                    }
                 }
                 arguments.push_back(argument);
 

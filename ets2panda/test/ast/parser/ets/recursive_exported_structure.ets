@@ -100,6 +100,7 @@ export default _exported;
 /* @@? 66:36 Error TypeError: Interfaces cannot extend classes, only other interfaces. */
 /* @@? 73:6 Error SyntaxError: Unexpected token 'key'. */
 /* @@? 73:9 Error SyntaxError: Unexpected token ':'. */
+/* @@? 73:11 Error SyntaxError: string is a predefined type, cannot be used as an identifier */
 /* @@? 73:17 Error SyntaxError: Field type annotation expected. */
 /* @@? 73:17 Error SyntaxError: Unexpected token ']'. */
 /* @@? 73:18 Error SyntaxError: Unexpected token ':'. */
