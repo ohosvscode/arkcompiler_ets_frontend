@@ -2591,6 +2591,14 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::ETSFunction
             }
             lambdaParam->Variable()->SetTsType(inferredType);
             lambdaParam->SetTsType(inferredType);
+            if (lambda->Body()->IsBlockStatement()) {
+                lambda->Body()->AsBlockStatement()->IterateRecursively(
+                    [lambdaParam](ir::AstNode *node) -> void {
+                        if (node->IsIdentifier() && node->AsIdentifier()->Variable() == lambdaParam->Variable()) {
+                            node->AsIdentifier()->SetTsType(lambdaParam->TsType());
+                        }
+                    });
+            }
         }
     }
 
@@ -2616,6 +2624,14 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, Signature *sign
         if (lambdaParam->TypeAnnotation() == nullptr) {
             lambdaParam->Variable()->SetTsType(signature->Params().at(i)->TsType());
             lambdaParam->SetTsType(signature->Params().at(i)->TsType());
+            if (lambda->Body()->IsBlockStatement()) {
+                lambda->Body()->AsBlockStatement()->IterateRecursively(
+                    [lambdaParam](ir::AstNode *node) -> void {
+                        if (node->IsIdentifier() && node->AsIdentifier()->Variable() == lambdaParam->Variable()) {
+                            node->AsIdentifier()->SetTsType(lambdaParam->TsType());
+                        }
+                    });
+            }
         }
     }
 
