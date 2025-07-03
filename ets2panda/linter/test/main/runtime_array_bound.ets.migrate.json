@@ -165,16 +165,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 166,
-            "column": 1,
-            "endLine": 166,
-            "endColumn": 12,
-            "problem": "RuntimeArrayCheck",
-            "suggest": "",
-            "rule": "Array bound not checked. (arkts-runtime-array-check)",
-            "severity": "ERROR"
-        },
-        {
             "line": 233,
             "column": 1,
             "endLine": 233,
