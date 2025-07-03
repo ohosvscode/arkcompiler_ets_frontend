@@ -201,6 +201,10 @@ case "${DEMO}" in
         ;;
     "empty")
         ;;
+    "idlinter")
+        npm -i @idlizer/idlinter
+        npx @idlizer/idlinter --check  incremental/tools/panda/node_modules/@panda/sdk/ohos_arm64/include/tools/es2panda/generated/es2panda_lib/es2panda_lib.idl
+        ;;
     *)
         echo "Unknown demo" "${DEMO}"
         exit 1
