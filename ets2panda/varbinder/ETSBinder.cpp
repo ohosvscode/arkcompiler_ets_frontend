@@ -785,11 +785,92 @@ static bool IsExportedVariable(varbinder::Variable *const var)
            (var->Declaration()->Node()->IsExported() || var->Declaration()->Node()->IsDefaultExported());
 }
 
-ir::ETSImportDeclaration *ETSBinder::FindImportDeclInReExports(const ir::ETSImportDeclaration *const import,
-                                                               const util::StringView &imported,
-                                                               const ir::StringLiteral *const importPath)
+std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclInExports(
+    const ir::ETSImportDeclaration *const import, const util::StringView &imported,
+    const ir::StringLiteral *const importPath)
 {
     ir::ETSImportDeclaration *implDecl = nullptr;
+    ir::AstNode *specifier = nullptr;
+    std::tie(implDecl, specifier) = FindImportDeclInReExports(import, imported, importPath);
+    if (implDecl != nullptr) {
+        return std::make_pair(implDecl, specifier);
+    }
+    std::tie(implDecl, specifier) = FindImportDeclInNamedExports(import, imported, importPath);
+    return std::make_pair(implDecl, specifier);
+}
+
+static std::pair<ir::ETSImportDeclaration *, ir::AstNode *> FindImportDeclInProgram(parser::Program *program,
+                                                                                    const util::StringView &imported)
+{
+    for (auto stmt : program->Ast()->AsETSModule()->Statements()) {
+        if (!stmt->IsETSImportDeclaration()) {
+            continue;
+        }
+        for (auto specifier : stmt->AsETSImportDeclaration()->Specifiers()) {
+            if (specifier->IsImportSpecifier() && specifier->AsImportSpecifier()->Local()->Name() == imported) {
+                return std::make_pair(stmt->AsETSImportDeclaration(), specifier);
+            } else if (specifier->IsImportDefaultSpecifier() &&
+                       specifier->AsImportDefaultSpecifier()->Local()->Name() == imported) {
+                return std::make_pair(stmt->AsETSImportDeclaration(), specifier);
+            }
+        }
+    }
+    return std::make_pair(nullptr, nullptr);
+}
+
+std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclInNamedExports(
+    const ir::ETSImportDeclaration *const import, [[maybe_unused]] const util::StringView &imported,
+    const ir::StringLiteral *const importPath)
+{
+    auto importMapIter = selectiveExportAliasMultimap_.find(import->ImportMetadata().resolvedSource);
+    if (importMapIter == selectiveExportAliasMultimap_.end()) {
+        return std::make_pair(nullptr, nullptr);
+    }
+    auto pairIter = importMapIter->second.find(imported);
+    if (pairIter == importMapIter->second.end()) {
+        return std::make_pair(nullptr, nullptr);
+    }
+    auto [localName, declNode] = pairIter->second;
+    const auto records = GetExternalProgram(import->ImportMetadata().resolvedSource, importPath);
+    if (records.empty()) {
+        return std::make_pair(nullptr, nullptr);
+    }
+    auto currProgram = records[0];
+    if (currProgram == nullptr) {
+        return std::make_pair(nullptr, nullptr);
+    }
+    auto [newImportDecl, specfier] = FindImportDeclInProgram(currProgram, localName);
+    if (newImportDecl == nullptr) {
+        return std::make_pair(nullptr, nullptr);
+    }
+    return std::make_pair(newImportDecl->AsETSImportDeclaration(), specfier);
+}
+
+std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclInReExports(
+    const ir::ETSImportDeclaration *const import, const util::StringView &imported,
+    const ir::StringLiteral *const importPath)
+{
+    ir::ETSImportDeclaration *implDecl = nullptr;
+    ir::AstNode *specifier = nullptr;
+    auto getSpecifier = [](const util::StringView &imported, ir::ETSImportDeclaration *decl) {
+        for (auto localSpecfier : decl->Specifiers()) {
+            util::StringView name;
+            if (localSpecfier->IsImportSpecifier()) {
+                name = localSpecfier->AsImportSpecifier()->Local()->Name();
+            } else if (localSpecfier->IsImportNamespaceSpecifier()) {
+                name = localSpecfier->AsImportNamespaceSpecifier()->Local()->Name();
+            } else {
+                name = localSpecfier->AsImportDefaultSpecifier()->Local()->Name();
+            }
+            if (name == imported) {
+                return localSpecfier;
+            }
+        }
+        if (decl->Specifiers().size() == 1 && decl->Specifiers()[0]->IsImportNamespaceSpecifier()) {
+            return decl->Specifiers()[0];
+        }
+        UNREACHABLE();
+    };
     for (auto item : ReExportImports()) {
         if (!ReexportPathMatchesImportPath(item, import)) {
             continue;
@@ -803,6 +884,7 @@ ir::ETSImportDeclaration *ETSBinder::FindImportDeclInReExports(const ir::ETSImpo
                 continue;
             }
             implDecl = item->GetETSImportDeclarations();
+            specifier = getSpecifier(imported, implDecl);
         } else {
             const auto records = GetExternalProgram(item->GetETSImportDeclarations()->ResolvedSource(), importPath);
             if (records.empty()) {
@@ -812,17 +894,20 @@ ir::ETSImportDeclaration *ETSBinder::FindImportDeclInReExports(const ir::ETSImpo
                 FindImportSpecifiersVariable(imported, records[0]->GlobalScope()->Bindings(), Span {records});
             if (IsExportedVariable(var)) {
                 implDecl = item->GetETSImportDeclarations();
+                specifier = getSpecifier(imported, implDecl);
                 continue;
             }
             auto reExportImport = item->GetETSImportDeclarations();
             auto reExportImportPath = reExportImport->Source();
-            auto implDeclOrNullptr = FindImportDeclInReExports(reExportImport, imported, reExportImportPath);
+            auto [implDeclOrNullptr, localSpecifier] =
+                FindImportDeclInExports(reExportImport, imported, reExportImportPath);
             if (implDeclOrNullptr != nullptr) {
                 implDecl = implDeclOrNullptr;
+                specifier = getSpecifier(imported, implDecl);
             }
         }
     }
-    return implDecl;
+    return std::make_pair(implDecl, specifier);
 }
 
 void ETSBinder::ValidateImportVariable(const ir::AstNode *node, const util::StringView &imported,
@@ -856,6 +941,44 @@ bool ETSBinder::DetectNameConflict(const util::StringView localName, Variable *c
     return true;
 }
 
+Variable *ETSBinder::AddImportSpecifierFromReExport(ir::AstNode *importSpecifier,
+                                                    const ir::ETSImportDeclaration *const import,
+                                                    const util::StringView &imported,
+                                                    const ir::StringLiteral *const importPath)
+{
+    auto [implDecl, localSpecifier] = FindImportDeclInExports(import, imported, importPath);
+    Variable *localVar = nullptr;
+    auto insertBinding = [&](Variable *var) {
+        if (importSpecifier->IsImportSpecifier()) {
+            this->InsertOrAssignForeignBinding(importSpecifier->AsImportSpecifier()->Local()->Name(), var);
+            importSpecifier->AsImportSpecifier()->Local()->SetVariable(var);
+            importSpecifier->AsImportSpecifier()->Imported()->SetVariable(var);
+        } else if (importSpecifier->IsImportDefaultSpecifier()) {
+            this->InsertOrAssignForeignBinding(importSpecifier->AsImportDefaultSpecifier()->Local()->Name(), var);
+            importSpecifier->AsImportDefaultSpecifier()->Local()->SetVariable(var);
+        }
+    };
+    if (implDecl != nullptr) {
+        if (localSpecifier->IsImportSpecifier() || localSpecifier->IsImportDefaultSpecifier()) {
+            AddSpecifiersToTopBindings(localSpecifier, implDecl);
+            if (localSpecifier->IsImportSpecifier()) {
+                localVar = localSpecifier->AsImportSpecifier()->Imported()->Variable();
+                insertBinding(localVar);
+            } else if (localSpecifier->IsImportDefaultSpecifier()) {
+                localVar = localSpecifier->AsImportDefaultSpecifier()->Local()->Variable();
+                insertBinding(localVar);
+            }
+        } else {
+            AddSpecifiersToTopBindings(importSpecifier, implDecl);
+        }
+
+        return localVar;
+    }
+
+    ThrowError(importPath->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
+    return nullptr;
+}
+
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) solid logic
 bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> records,
                                                  ir::ImportSpecifier *const importSpecifier,
@@ -882,18 +1005,14 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
         nameToSearchFor = imported;
     }
 
-    auto *const var = FindImportSpecifiersVariable(nameToSearchFor, globalBindings, records);
+    auto *var = FindImportSpecifiersVariable(nameToSearchFor, globalBindings, records);
     importSpecifier->Imported()->SetVariable(var);
     importSpecifier->Local()->SetVariable(var);
 
     if (var == nullptr) {
-        ir::ETSImportDeclaration *implDecl = FindImportDeclInReExports(import, imported, importPath);
-        if (implDecl != nullptr) {
-            AddSpecifiersToTopBindings(importSpecifier, implDecl);
-            return true;
-        }
-
-        ThrowError(importPath->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
+        var = AddImportSpecifierFromReExport(importSpecifier, import, imported, importPath);
+    }
+    if (var == nullptr) {
         return false;
     }
 
@@ -938,9 +1057,15 @@ void ETSBinder::AddImportDefaultSpecifiersToTopBindings(Span<parser::Program *co
     if (selectMap2 != selectMap.end()) {
         auto item1 = std::find_if(selectMap2->second.begin(), selectMap2->second.end(), isDefaultExpored);
         if (item1 != selectMap2->second.end()) {
-            auto item2 = FindImportSpecifiersVariable(item1->first, globalBindings, records);
-            importDefaultSpecifier->Local()->SetVariable(item2);
-            InsertForeignBinding(importDefaultSpecifier, import, importDefaultSpecifier->Local()->Name(), item2);
+            auto var = FindImportSpecifiersVariable(item1->first, globalBindings, records);
+            if (var == nullptr) {
+                var = AddImportSpecifierFromReExport(importDefaultSpecifier, import, item1->first, import->Source());
+            }
+            if (var == nullptr) {
+                return;
+            }
+            importDefaultSpecifier->Local()->SetVariable(var);
+            InsertOrAssignForeignBinding(importDefaultSpecifier->Local()->Name(), var);
             return;
         }
     }
@@ -1301,7 +1426,7 @@ Variable *ETSBinder::ValidateImportSpecifier(const ir::ImportSpecifier *const sp
     }
 
     // Failed to find variable, go through reexports
-    const ir::ETSImportDeclaration *const implDecl = FindImportDeclInReExports(import, imported, import->Source());
+    auto [implDecl, localSpecifier] = FindImportDeclInExports(import, imported, import->Source());
     if (implDecl != nullptr) {
         return ValidateImportSpecifier(specifier, implDecl);
     }
