@@ -674,7 +674,13 @@ ir::AstNode *ConstantExpressionLowering::FoldUnaryConstant(ir::UnaryExpression *
         return FoldUnaryBooleanConstant(unary);
     }
 
-    return FoldUnaryNumericConstant(unary);
+    auto lit = unary->Argument()->AsLiteral();
+    if (lit->IsNumberLiteral() || lit->IsCharLiteral()) {
+        return FoldUnaryNumericConstant(unary, context->allocator);
+    }
+
+    LogError(context, diagnostic::WRONG_OPERAND_TYPE_FOR_UNARY_EXPRESSION, {}, unary->Start());
+    return CreateErrorIdentifier(unary, context->allocator);
 }
 
 ir::AstNode *ConstantExpressionLowering::TryFoldTSAsExpressionForString(ir::TSAsExpression *expr)
@@ -792,8 +798,28 @@ ir::AstNode *ConstantExpressionLowering::UnFoldEnumMemberExpression(ir::AstNode 
 
         return node;
     };
-    constantNode->TransformChildrenRecursivelyPostorder(handleUnfoldEnumMember, Name());
-    return constantNode;
+
+    util::UString result(allocator);
+    auto quasis = expr->Quasis();
+    auto expressions = expr->Expressions();
+
+    if (!quasis.empty() && !quasis[0]->Raw().Empty()) {
+        result.Append(quasis[0]->Cooked());
+    }
+
+    auto const num = expressions.size();
+    std::size_t i = 0U;
+    while (i < num) {
+        result.Append(litToString(expressions[i]->AsLiteral()));
+        if (!quasis[++i]->Raw().Empty()) {
+            result.Append(quasis[i]->Cooked());
+        }
+    }
+
+    auto *strLit = util::NodeAllocator::Alloc<ir::StringLiteral>(allocator, result.View());
+    strLit->SetParent(expr->Parent());
+    strLit->SetRange(expr->Range());
+    return strLit;
 }
 
 ir::AstNode *ConstantExpressionLowering::FindNameInEnumMember(ArenaVector<ir::AstNode *> *members,
