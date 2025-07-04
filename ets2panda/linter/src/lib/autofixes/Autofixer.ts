@@ -29,7 +29,7 @@ import {
   INSTANCE_IDENTIFIER,
   COMMON_METHOD_IDENTIFIER,
   APPLY_STYLES_IDENTIFIER,
-  CustomInterfaceName,
+  CustomDecoratorName,
   ARKUI_PACKAGE_NAME,
   VALUE_IDENTIFIER,
   INDENT_STEP,
@@ -40,9 +40,7 @@ import {
   PROVIDE_DECORATOR_NAME,
   PROVIDE_ALIAS_PROPERTY_NAME,
   PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME,
-  NEW_PROP_DECORATOR_SUFFIX,
-  VIRTUAL_SCROLL_IDENTIFIER,
-  DISABLE_VIRTUAL_SCROLL_IDENTIFIER
+  NEW_PROP_DECORATOR_SUFFIX
 } from '../utils/consts/ArkuiConstants';
 import { ES_VALUE } from '../utils/consts/ESObject';
 import type { IncrementDecrementNodeInfo } from '../utils/consts/InteropAPI';
@@ -62,6 +60,8 @@ import {
   IS_INSTANCE_OF
 } from '../utils/consts/InteropAPI';
 import { ESLIB_SHAREDARRAYBUFFER } from '../utils/consts/ConcurrentAPI';
+import path from 'node:path';
+import { isStdLibrarySymbol } from '../utils/functions/IsStdLibrary';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -2906,7 +2906,7 @@ export class Autofixer {
     const newFuncDecl = Autofixer.createFunctionDeclaration(funcDecl, undefined, parameDecl, returnType, newBlock);
     let text = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
     if (preserveDecorator) {
-      text = '@' + CustomInterfaceName.AnimatableExtend + this.getNewLine() + text;
+      text = '@' + CustomDecoratorName.AnimatableExtend + this.getNewLine() + text;
     }
     return [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
   }
@@ -3769,7 +3769,7 @@ export class Autofixer {
     const values: ts.Expression[][] = [];
     const statements = block?.statements;
     const type = ts.factory.createTypeReferenceNode(
-      ts.factory.createIdentifier(CustomInterfaceName.CustomStyles),
+      ts.factory.createIdentifier(CustomDecoratorName.CustomStyles),
       undefined
     );
     Autofixer.getParamsAndValues(statements, parameters, values);
@@ -3791,7 +3791,7 @@ export class Autofixer {
       newBlock
     );
     const newModifiers = ts.getModifiers(methodDecl)?.filter((modifier) => {
-      return !(ts.isDecorator(modifier) && TsUtils.getDecoratorName(modifier) === CustomInterfaceName.Styles);
+      return !(ts.isDecorator(modifier) && TsUtils.getDecoratorName(modifier) === CustomDecoratorName.Styles);
     });
     const expr = ts.factory.createPropertyDeclaration(newModifiers, methodDecl.name, undefined, type, arrowFunc);
     needImport.add(COMMON_METHOD_IDENTIFIER);
@@ -3930,7 +3930,7 @@ export class Autofixer {
   fixDataObservation(classDecls: ts.ClassDeclaration[]): Autofix[] | undefined {
     const autofixes: Autofix[] = [];
     classDecls.forEach((classDecl) => {
-      const observedDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomInterfaceName.Observed));
+      const observedDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.Observed));
       const sourceFile = classDecl.getSourceFile();
       const text = this.printer.printNode(ts.EmitHint.Unspecified, observedDecorator, sourceFile) + this.getNewLine();
       const autofix = { start: classDecl.getStart(), end: classDecl.getStart(), replacementText: text };
@@ -4882,25 +4882,32 @@ export class Autofixer {
     }
 
     const srcFile = node.getSourceFile();
-    const typeArgsText = `<${typeNode.typeArguments?.
-      map((arg) => {
-        return this.printer.printNode(ts.EmitHint.Unspecified, arg, srcFile);
-      }).
-      join(', ')}>`;
-    // Insert the type arguments immediately after the constructor name
+    const typeArgsText = this.printGenericCallTypeArgs(srcFile, typeNode.typeArguments);
+    if (!typeArgsText) {
+      return undefined;
+    }
     const insertPos = node.expression.getEnd();
     return [{ start: insertPos, end: insertPos, replacementText: typeArgsText }];
   }
 
-  private fixGenericCallNoTypeArgsForArrayType(node: ts.NewExpression, arrayTypeNode: ts.ArrayTypeNode): Autofix[] | undefined {
+  private fixGenericCallNoTypeArgsForArrayType(
+    node: ts.NewExpression,
+    arrayTypeNode: ts.ArrayTypeNode
+  ): Autofix[] | undefined {
     const elementTypeNode = arrayTypeNode.elementType;
     const srcFile = node.getSourceFile();
-    const typeArgsText = `<${this.printer.printNode(ts.EmitHint.Unspecified, elementTypeNode, srcFile)}>`;
+    const typeArgsText = this.printGenericCallTypeArgs(srcFile, elementTypeNode);
+    if (!typeArgsText) {
+      return undefined;
+    }
     const insertPos = node.expression.getEnd();
     return [{ start: insertPos, end: insertPos, replacementText: typeArgsText }];
   }
 
-  private fixGenericCallNoTypeArgsForUnionType(node: ts.NewExpression, unionType: ts.UnionTypeNode): Autofix[] | undefined {
+  private fixGenericCallNoTypeArgsForUnionType(
+    node: ts.NewExpression,
+    unionType: ts.UnionTypeNode
+  ): Autofix[] | undefined {
     const matchingTypes = unionType.types.filter((type) => {
       return ts.isTypeReferenceNode(type) && type.typeName.getText() === node.expression.getText();
     }) as ts.TypeReferenceNode[];
@@ -4909,17 +4916,76 @@ export class Autofixer {
       const matchingType = matchingTypes[0];
       if (matchingType.typeArguments) {
         const srcFile = node.getSourceFile();
-        const typeArgsText = `<${matchingType.typeArguments.
-          map((arg) => {
-            return this.printer.printNode(ts.EmitHint.Unspecified, arg, srcFile);
-          }).
-          join(', ')}>`;
-
+        const typeArgsText = this.printGenericCallTypeArgs(srcFile, matchingType.typeArguments);
+        if (!typeArgsText) {
+          return undefined;
+        }
         const insertPos = node.expression.getEnd();
         return [{ start: insertPos, end: insertPos, replacementText: typeArgsText }];
       }
     }
     return undefined;
+  }
+
+  private printGenericCallTypeArgs(
+    sourceFile: ts.SourceFile,
+    typeArg: ts.TypeNode | readonly ts.Node[] | undefined
+  ): string | undefined {
+    if (Array.isArray(typeArg)) {
+      if (
+        typeArg.some((arg) => {
+          return !this.isTypeArgumentAccessible(sourceFile, arg as ts.TypeNode);
+        })
+      ) {
+        return undefined;
+      }
+      return `<${typeArg.
+        map((arg) => {
+          return this.nonCommentPrinter.printNode(ts.EmitHint.Unspecified, arg, sourceFile);
+        }).
+        join(', ')}>`;
+    }
+    if (!typeArg || !this.isTypeArgumentAccessible(sourceFile, typeArg as ts.TypeNode)) {
+      return undefined;
+    }
+
+    return `<${this.nonCommentPrinter.printNode(ts.EmitHint.Unspecified, typeArg as ts.TypeNode, sourceFile)}>`;
+  }
+
+  private isTypeArgumentAccessible(sourceFile: ts.SourceFile, arg: ts.TypeNode): boolean {
+    const type = this.typeChecker.getTypeFromTypeNode(arg);
+    const symbol = type.symbol || type.aliasSymbol;
+    const decl = TsUtils.getDeclaration(symbol);
+    const fileName = decl?.getSourceFile().fileName;
+    const isStdLib = isStdLibrarySymbol(symbol);
+    const isMatchPathOnSourceAndDecl = decl && path.normalize(sourceFile.fileName) === path.normalize(fileName!);
+    if (!decl || isMatchPathOnSourceAndDecl || isStdLib) {
+      return true;
+    }
+    let result = false;
+    ts.forEachChild(sourceFile, (node) => {
+      if (ts.isImportDeclaration(node)) {
+        if (node.importClause?.namedBindings && ts.isNamedImports(node.importClause.namedBindings)) {
+          node.importClause.namedBindings.elements.some((element) => {
+            result = this.isTypeArgImport(arg, element.name, symbol);
+            return result;
+          });
+        }
+        if (node.importClause?.name) {
+          result = this.isTypeArgImport(arg, node.importClause.name, symbol);
+        }
+      }
+      return result;
+    });
+    return result;
+  }
+
+  private isTypeArgImport(arg: ts.Node, importName: ts.Identifier, typeArgSym: ts.Symbol): boolean {
+    if (arg.getText() !== importName.text) {
+      return false;
+    }
+    const importSym = this.utils.trueSymbolAtLocation(importName);
+    return importSym === typeArgSym;
   }
 
   private generateGenericTypeArgumentsAutofix(
@@ -4940,11 +5006,10 @@ export class Autofixer {
     if (hasAnyType) {
       return undefined;
     }
-    const typeArgsText = `<${typeArgs?.
-      map((arg) => {
-        return this.printer.printNode(ts.EmitHint.Unspecified, arg, srcFile);
-      }).
-      join(', ')}>`;
+    const typeArgsText = this.printGenericCallTypeArgs(srcFile, typeArgs);
+    if (!typeArgsText) {
+      return undefined;
+    }
     return [{ start: identifier.getEnd(), end: identifier.getEnd(), replacementText: typeArgsText }];
   }
 
@@ -5071,7 +5136,7 @@ export class Autofixer {
 
   fixCustomLayout(node: ts.StructDeclaration): Autofix[] {
     const startPos = Autofixer.getStartPositionWithoutDecorators(node);
-    const decorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomInterfaceName.CustomLayout));
+    const decorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.CustomLayout));
 
     const text = this.getNewLine() + this.printer.printNode(ts.EmitHint.Unspecified, decorator, node.getSourceFile());
     return [{ start: startPos, end: startPos, replacementText: text }];
@@ -5141,39 +5206,5 @@ export class Autofixer {
       end: node.getEnd(),
       replacementText: newText
     }];
-  }
-
-  fixRepeat(stmt: ts.ExpressionStatement): Autofix[] {
-    const newExpr = ts.factory.createCallExpression(ts.factory.createIdentifier(VIRTUAL_SCROLL_IDENTIFIER), undefined, [
-      ts.factory.createObjectLiteralExpression(
-        [
-          ts.factory.createPropertyAssignment(
-            ts.factory.createIdentifier(DISABLE_VIRTUAL_SCROLL_IDENTIFIER),
-            ts.factory.createTrue()
-          )
-        ],
-        false
-      )
-    ]);
-
-    let identifier: ts.Identifier | undefined;
-    const expression = stmt.expression;
-    if (
-      ts.isCallExpression(expression) &&
-      ts.isPropertyAccessExpression(expression.expression) &&
-      ts.isIdentifier(expression.expression.name)
-    ) {
-      identifier = expression.expression.name;
-    }
-
-    const startPos = identifier ? identifier.getStart() : stmt.getStart();
-    const lineAndCharacter = this.sourceFile.getLineAndCharacterOfPosition(startPos);
-    const indent = identifier ? lineAndCharacter.character - 1 : lineAndCharacter.character + INDENT_STEP;
-    const text =
-      this.getNewLine() +
-      ' '.repeat(indent) +
-      '.' +
-      this.printer.printNode(ts.EmitHint.Unspecified, newExpr, stmt.getSourceFile());
-    return [{ start: stmt.getEnd(), end: stmt.getEnd(), replacementText: text }];
   }
 }
