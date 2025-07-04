@@ -1568,8 +1568,12 @@ void ETSObjectType::CheckVarianceRecursively(TypeRelation *relation, VarianceFla
         return;
     }
 
-    auto *params = GetDeclNode()->IsClassDefinition() ? GetDeclNode()->AsClassDefinition()->TypeParams()
-                                                      : GetDeclNode()->AsTSInterfaceDeclaration()->TypeParams();
+    auto *paramsNode = GetDeclNode();
+    if (paramsNode == nullptr) {
+        return;
+    }
+    auto *params = paramsNode->IsClassDefinition() ? paramsNode->AsClassDefinition()->TypeParams()
+                                                      : paramsNode->AsTSInterfaceDeclaration()->TypeParams();
     if (params == nullptr) {
         return;
     }
