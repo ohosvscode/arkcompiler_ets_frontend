@@ -294,5 +294,6 @@ export enum Es2pandaImportFlags {
 export enum ES2PANDA_MODE {
   RUN_PARALLEL = 0,
   RUN_CONCURRENT = 1,
-  RUN = 2
+  RUN = 2,
+  RUN_WITH_MUTIL = 3
 };

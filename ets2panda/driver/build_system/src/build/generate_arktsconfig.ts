@@ -290,11 +290,9 @@ export class ArkTSConfigGenerator {
     const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig?.get(moduleInfo.packageName);
 
     aliasForPkg?.forEach((aliasConfig, aliasName) => {
-        if (aliasConfig.isStatic || aliasConfig.originalAPIName.startsWith('@kit')) {
-            this.processStaticAlias(aliasName, aliasConfig);
-        } else {
-            this.processDynamicAlias(aliasName, aliasConfig, dependencySection);
-        }
+      if (!aliasConfig.isStatic) {
+        this.processStaticAlias(aliasName, aliasConfig);
+      }
     });
 
     this.dynamicSDKPaths.forEach(basePath => {
@@ -374,7 +372,7 @@ export class ArkTSConfigGenerator {
 
   private processStaticAlias(aliasName: string, aliasConfig: AliasConfig) {
     if (aliasConfig.originalAPIName in this.pathSection) {
-      this.pathSection[aliasName] = this.pathSection[aliasConfig.originalAPIName];
+      this.pathSection[aliasName] = [getInteropFilePathByApi(aliasConfig.originalAPIName, this.dynamicSDKPaths)];
     }
   }
 
