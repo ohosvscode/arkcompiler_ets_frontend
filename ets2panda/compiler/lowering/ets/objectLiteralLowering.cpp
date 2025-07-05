@@ -190,7 +190,7 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
         checker::Signature *sig = classType->ConstructSignatures().front();
         for (auto param : sig->Params()) {
             ES2PANDA_ASSERT(param->Declaration() != nullptr);
-            ctorArgumentsMap.emplace(param->Declaration()->Name(), nullptr);
+            ctorArgumentsMap.emplace(param->Declaration()->Name(), allocator->New<ir::UndefinedLiteral>());
         }
     }
 
