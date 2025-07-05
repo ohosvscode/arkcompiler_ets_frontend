@@ -125,6 +125,7 @@ Type *TSChecker::CreateUnionType(ArenaVector<Type *> &&constituentTypes)
 Type *TSChecker::CreateObjectTypeWithCallSignature(Signature *callSignature)
 {
     auto *objType = Allocator()->New<ObjectLiteralType>(Allocator()->New<ObjectDescriptor>(Allocator()));
+    CHECK_NOT_NULL(objType);
     objType->AddCallSignature(callSignature);
     return objType;
 }
@@ -132,6 +133,7 @@ Type *TSChecker::CreateObjectTypeWithCallSignature(Signature *callSignature)
 Type *TSChecker::CreateObjectTypeWithConstructSignature(Signature *constructSignature)
 {
     auto *objType = Allocator()->New<ObjectLiteralType>(Allocator()->New<ObjectDescriptor>(Allocator()));
+    CHECK_NOT_NULL(objType);
     objType->AddConstructSignature(constructSignature);
     return objType;
 }
@@ -139,6 +141,7 @@ Type *TSChecker::CreateObjectTypeWithConstructSignature(Signature *constructSign
 Type *TSChecker::CreateFunctionTypeWithSignature(Signature *callSignature)
 {
     auto *funcObjType = Allocator()->New<FunctionType>(Allocator()->New<ObjectDescriptor>(Allocator()));
+    CHECK_NOT_NULL(funcObjType);
     funcObjType->AddCallSignature(callSignature);
     return funcObjType;
 }
@@ -146,6 +149,7 @@ Type *TSChecker::CreateFunctionTypeWithSignature(Signature *callSignature)
 Type *TSChecker::CreateConstructorTypeWithSignature(Signature *constructSignature)
 {
     auto *constructObjType = Allocator()->New<ConstructorType>(Allocator()->New<ObjectDescriptor>(Allocator()));
+    CHECK_NOT_NULL(constructObjType);
     constructObjType->AddConstructSignature(constructSignature);
     return constructObjType;
 }

@@ -886,6 +886,7 @@ ir::NullLiteral *ParserImpl::ParseNullLiteral()
 {
     ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::LITERAL_NULL);
     auto *nullNode = AllocNode<ir::NullLiteral>();
+    CHECK_NOT_NULL(nullNode);
     nullNode->SetRange(lexer_->GetToken().Loc());
 
     lexer_->NextToken();
@@ -2094,6 +2095,7 @@ ir::Expression *ParserImpl::ParsePropertyValue(const ir::PropertyKind *propertyK
     size_t paramsSize = methodDefinitonNode->Params().size();
 
     auto *value = AllocNode<ir::FunctionExpression>(methodDefinitonNode);
+    CHECK_NOT_NULL(value);
     value->SetRange(methodDefinitonNode->Range());
 
     if (*propertyKind == ir::PropertyKind::SET && paramsSize != 1) {

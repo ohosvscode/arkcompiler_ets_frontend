@@ -127,6 +127,7 @@ Type *ETSTypeParameter::Instantiate([[maybe_unused]] ArenaAllocator *allocator, 
     auto *const checker = relation->GetChecker()->AsETSChecker();
 
     auto *const copiedType = checker->CreateTypeParameter();
+    CHECK_NOT_NULL(copiedType);
     copiedType->AddTypeFlag(TypeFlag::GENERIC);
     copiedType->SetDeclNode(GetDeclNode());
     copiedType->SetDefaultType(GetDefaultType());

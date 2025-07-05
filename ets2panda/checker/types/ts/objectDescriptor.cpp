@@ -34,10 +34,12 @@ varbinder::LocalVariable *ObjectDescriptor::FindProperty(const util::StringView 
 void ObjectDescriptor::Copy(ArenaAllocator *allocator, ObjectDescriptor *copiedDesc, TypeRelation *relation,
                             GlobalTypesHolder *globalTypes)
 {
+    CHECK_NOT_NULL(copiedDesc);
     // copy by hand
     for (auto *it : properties) {
         auto *copiedProp = it->Copy(allocator, it->Declaration());
         copiedProp->SetTsType(it->TsType()->Instantiate(allocator, relation, globalTypes));
+        CHECK_NOT_NULL(copiedDesc);
         copiedDesc->properties.push_back(copiedProp);
     }
 

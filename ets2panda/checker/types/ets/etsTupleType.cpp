@@ -198,6 +198,7 @@ Type *ETSTupleType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[ma
 {
     auto *const checker = relation->GetChecker()->AsETSChecker();
     auto *const tupleType = allocator->New<ETSTupleType>(checker, GetTupleTypesList());
+    CHECK_NOT_NULL(tupleType);
     tupleType->typeFlags_ = typeFlags_;
     return tupleType;
 }
