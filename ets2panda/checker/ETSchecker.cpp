@@ -697,6 +697,7 @@ ETSObjectType *ETSChecker::GlobalBuiltinBoxType(Type *contents)
         default: {
             auto *base = AsETSObjectType(&GlobalTypesHolder::GlobalBoxBuiltinType);
             auto substitution = Substitution {};
+            CHECK_NOT_NULL(base);
             substitution.emplace(base->TypeArguments()[0]->AsETSTypeParameter(), contents);
             return base->Substitute(Relation(), &substitution);
         }

@@ -201,6 +201,7 @@ void DestructuringContext::HandleAssignmentPattern(ir::AssignmentExpression *ass
 
 void ArrayDestructuringContext::ValidateInferredType()
 {
+    CHECK_NOT_NULL(inferredType_);
     if (!inferredType_->IsArrayType() && !inferredType_->IsUnionType() &&
         (!inferredType_->IsObjectType() || !inferredType_->AsObjectType()->IsTupleType())) {
         checker_->ThrowTypeError(
@@ -328,6 +329,7 @@ Type *ArrayDestructuringContext::CreateTupleTypeForRest(TupleType *tuple)
         util::StringView memberIndex = util::Helpers::ToStringView(checker_->Allocator(), iterIndex);
         auto *memberVar = varbinder::Scope::CreateVar(checker_->Allocator(), memberIndex,
                                                       varbinder::VariableFlags::PROPERTY, nullptr);
+        CHECK_NOT_NULL(memberVar);
         memberVar->SetTsType(tupleElementType);
         elementFlags.push_back(memberFlag);
         desc->properties.push_back(memberVar);
@@ -529,6 +531,7 @@ void ArrayDestructuringContext::Start()
 void ObjectDestructuringContext::ValidateInferredType()
 {
     // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
+    CHECK_NOT_NULL(inferredType_);
     if (!inferredType_->IsObjectType()) {
         return;
     }
@@ -559,6 +562,7 @@ Type *ObjectDestructuringContext::CreateObjectTypeForRest(ObjectType *objType)
                 varbinder::Scope::CreateVar(checker_->Allocator(), it->Name(), varbinder::VariableFlags::NONE, nullptr);
             memberVar->SetTsType(it->TsType());
             memberVar->AddFlag(it->Flags());
+            CHECK_NOT_NULL(desc);
             desc->properties.push_back(memberVar);
         }
     }
