@@ -2174,7 +2174,7 @@ bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression, bool che
         var = expression->AsMemberExpression()->PropVar();
     }
 
-    if (var == nullptr) {
+    if (var == nullptr || var->TsType() == nullptr) {
         return false;
     }
     bool isConst = checkForConst ? (var->TsType()->HasTypeFlag(checker::TypeFlag::CONSTANT)) : true;
