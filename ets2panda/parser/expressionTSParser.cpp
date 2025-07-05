@@ -137,6 +137,7 @@ ir::Expression *TSParser::ParsePotentialAsExpression(ir::Expression *expr)
 
     lexer::SourcePosition startLoc = expr->Start();
     auto *asExpr = AllocNode<ir::TSAsExpression>(expr, typeAnnotation, isConst);
+    CHECK_NOT_NULL(asExpr);
     asExpr->SetRange({startLoc, Lexer()->GetToken().End()});
 
     if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_AS) {
@@ -169,6 +170,7 @@ ir::AnnotatedExpression *TSParser::ParsePatternElementGetReturnNode(ExpressionPa
         }
         case lexer::TokenType::LITERAL_IDENT: {
             ir::AnnotatedExpression *returnNode = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+            CHECK_NOT_NULL(returnNode);
 
             if (returnNode->AsIdentifier()->Decorators().empty()) {
                 returnNode->SetRange(Lexer()->GetToken().Loc());
@@ -340,6 +342,7 @@ ir::Expression *TSParser::ParseModuleReference()
         Lexer()->NextToken();  // eat ')'
     } else {
         result = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+        CHECK_NOT_NULL(result);
         result->SetRange(Lexer()->GetToken().Loc());
         Lexer()->NextToken();
 
@@ -357,6 +360,7 @@ ir::TSTypeReference *TSParser::ParseConstExpression()
     identRef->SetRange(Lexer()->GetToken().Loc());
 
     auto *typeReference = AllocNode<ir::TSTypeReference>(identRef, nullptr, Allocator());
+    CHECK_NOT_NULL(typeReference);
     typeReference->SetRange(Lexer()->GetToken().Loc());
 
     Lexer()->NextToken();
@@ -379,6 +383,7 @@ bool TSParser::ParsePotentialNonNullExpression(ir::Expression **returnExpression
     }
 
     *returnExpression = AllocNode<ir::TSNonNullExpression>(*returnExpression);
+    CHECK_NOT_NULL(*returnExpression);
     // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
     (*returnExpression)->SetRange({startLoc, Lexer()->GetToken().End()});
     Lexer()->NextToken();
@@ -436,6 +441,8 @@ private:
     }
 };
 
+// NOLINTNEXTLINE(readability-function-size)
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 ir::ArrowFunctionExpression *TSParser::ParsePotentialArrowExpression(ir::Expression **returnExpression,
                                                                      const lexer::SourcePosition &startLoc)
 {
@@ -444,6 +451,7 @@ ir::ArrowFunctionExpression *TSParser::ParsePotentialArrowExpression(ir::Express
     switch (Lexer()->GetToken().Type()) {
         case lexer::TokenType::KEYW_FUNCTION: {
             *returnExpression = ParseFunctionExpression(ParserStatus::ASYNC_FUNCTION);
+            CHECK_NOT_NULL(*returnExpression);
             (*returnExpression)->SetStart(startLoc);
             break;
         }

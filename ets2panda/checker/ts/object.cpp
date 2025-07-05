@@ -139,6 +139,7 @@ void TSChecker::ResolveUnionTypeMembers(UnionType *type)
         }
     }
 
+    CHECK_NOT_NULL(desc);
     desc->callSignatures = callSignatures;
     desc->constructSignatures = constructSignatures;
 
@@ -333,6 +334,7 @@ varbinder::Variable *TSChecker::GetPropertyOfUnionType(UnionType *type, const ut
     }
 
     varbinder::Variable *syntheticProp = varbinder::Scope::CreateVar(Allocator(), name, flags, nullptr);
+    CHECK_NOT_NULL(syntheticProp);
     syntheticProp->SetTsType(CreateUnionType(std::move(collectedTypes)));
     type->CachedSyntheticProperties().insert({name, syntheticProp});
     return syntheticProp;
@@ -390,6 +392,7 @@ Type *TSChecker::GetPropertyTypeForIndexType(Type *type, Type *indexType)
         return type->AsArrayType()->ElementType();
     }
 
+    CHECK_NOT_NULL(indexType);
     if (indexType->HasTypeFlag(TypeFlag::STRING_LITERAL | TypeFlag::NUMBER_LITERAL)) {
         varbinder::Variable *prop = nullptr;
 
@@ -453,6 +456,7 @@ ArenaVector<ObjectType *> TSChecker::GetBaseTypes(InterfaceType *type)
         for (auto *extends : declaration->Extends()) {
             Type *baseType = extends->Expr()->GetType(this);
 
+            CHECK_NOT_NULL(baseType);
             if (!baseType->HasTypeFlag(TypeFlag::OBJECT | TypeFlag::NON_PRIMITIVE | TypeFlag::ANY)) {
                 ThrowTypeError(
                     "An interface can only extend an object type or intersection of object types with statically "

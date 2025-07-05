@@ -199,6 +199,7 @@ ir::TSTypeAliasDeclaration *TSParser::ParseTypeAliasDeclaration()
     const util::StringView &ident = Lexer()->GetToken().Ident();
 
     auto *id = AllocNode<ir::Identifier>(ident, Allocator());
+    CHECK_NOT_NULL(id);
     id->SetRange(Lexer()->GetToken().Loc());
     Lexer()->NextToken();
 
@@ -544,6 +545,7 @@ ir::TypeNode *TSParser::ParseTypeOperatorOrTypeReference()
 
         auto *inferType = AllocNode<ir::TSInferType>(typeParam, Allocator());
 
+        CHECK_NOT_NULL(inferType);
         inferType->SetRange({inferStart, Lexer()->GetToken().End()});
 
         return inferType;
@@ -1022,6 +1024,7 @@ ir::TSIntersectionType *TSParser::ParseIntersectionType(ir::Expression *type, bo
     auto *intersectionType = AllocNode<ir::TSIntersectionType>(std::move(types), Allocator());
     auto *typeVar =
         varbinder::Scope::CreateVar(Allocator(), "__type", varbinder::VariableFlags::TYPE, intersectionType);
+    CHECK_NOT_NULL(intersectionType);
     intersectionType->SetVariable(typeVar);
     intersectionType->SetRange({startLoc, endLoc});
 
@@ -1043,6 +1046,7 @@ private:
                     return parser->AllocNode<ir::TSLiteralType>(bigintNode, parser->Allocator());
                 }
                 auto *numberNode = parser->AllocNode<ir::NumberLiteral>(lexer->GetToken().GetNumber());
+                CHECK_NOT_NULL(numberNode);
                 numberNode->SetRange(lexer->GetToken().Loc());
 
                 return parser->AllocNode<ir::TSLiteralType>(numberNode, parser->Allocator());
@@ -1536,6 +1540,7 @@ ir::TSIndexSignature *TSParser::ParseIndexSignature(const lexer::SourcePosition 
 
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT);
     auto *key = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+    CHECK_NOT_NULL(key);
     key->SetRange(Lexer()->GetToken().Loc());
 
     Lexer()->NextToken();  // eat key
@@ -1907,6 +1912,7 @@ ir::MethodDefinition *TSParser::ParseClassMethod(ClassElementDescriptor *desc,
 
     ir::ScriptFunction *func = ParseFunction(desc->newStatus);
 
+    CHECK_NOT_NULL(func);
     if (func->IsOverload() && !desc->decorators.empty()) {
         ThrowSyntaxError("A decorator can only decorate a method implementation, not an overload.",
                          desc->decorators.front()->Start());
@@ -2113,6 +2119,7 @@ ir::AstNode *TSParser::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *s
     }
 
     auto *specifier = AllocNode<ir::ImportDefaultSpecifier>(local);
+    CHECK_NOT_NULL(specifier);
     specifier->SetRange(specifier->Local()->Range());
     specifiers->push_back(specifier);
 
