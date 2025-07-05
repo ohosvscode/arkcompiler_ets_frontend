@@ -14,9 +14,13 @@
  */
 
 #include "spreadLowering.h"
+#include <sstream>
+#include <vector>
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "compiler/lowering/util.h"
+#include "ir/astNode.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::compiler {
 
@@ -39,15 +43,33 @@ void CreateSpreadArrayDeclareStatements(public_lib::Context *ctx, ir::ArrayExpre
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser->AsETSParser();
     for (auto element : array->Elements()) {
-        if (element->Type() != ir::AstNodeType::SPREAD_ELEMENT) {
+        if (!element->IsSpreadElement()) {
             continue;
         }
+        std::vector<ir::AstNode *> arguments;
         ir::Identifier *const arrIdent = Gensym(allocator);
         auto *const spreadArgument = element->AsSpreadElement()->Argument();
         auto *const initExpr = spreadArgument->Clone(allocator, nullptr);
+        auto *const spreadType = spreadArgument->TsType();
         SetPossibleTupleType(arrIdent, spreadArgument);
-        spreadArrayIds.emplace_back(arrIdent);
-        statements.emplace_back(parser->CreateFormattedStatement("let @@I1 = (@@E2);", arrIdent, initExpr));
+        std::stringstream ss;
+        ss << "let @@I1";
+        arguments.emplace_back(arrIdent);
+        if (spreadType->IsETSArrayType()) {
+            auto typeNode = allocator->New<ir::OpaqueTypeNode>(spreadType->AsETSArrayType()->ElementType(), allocator);
+            ss << " : FixedArray<@@T2> = (@@E3)";
+            arguments.emplace_back(typeNode);
+        } else if (spreadType->IsETSResizableArrayType()) {
+            auto typeNode =
+                allocator->New<ir::OpaqueTypeNode>(spreadType->AsETSResizableArrayType()->ElementType(), allocator);
+            ss << " : Array<@@T2> = (@@E3)";
+            arguments.emplace_back(typeNode);
+        } else {
+            ss << " = (@@E2)";
+        }
+        arguments.emplace_back(initExpr);
+        spreadArrayIds.emplace_back(arrIdent->Clone(allocator, nullptr));
+        statements.emplace_back(parser->CreateFormattedStatement(ss.str(), arguments));
     }
 }
 
@@ -183,24 +205,25 @@ static ir::Identifier *CreateNewTupleDeclareStatement(public_lib::Context *ctx, 
 
 static ir::Statement *CreateElementsAssignStatementBySpreadArr(public_lib::Context *ctx, ir::Identifier *spId,
                                                                std::vector<ir::AstNode *> &newArrayAndIndex,
-                                                               ir::Identifier *spreadArrIterator,
                                                                checker::Type *arrayElementType)
 {
     auto *const allocator = ctx->allocator;
     auto *const parser = ctx->parser->AsETSParser();
     auto *const newArrayId = newArrayAndIndex[0];
     auto *const newArrayIndexId = newArrayAndIndex[1];
+    auto loopIdx = Gensym(allocator);
 
     std::stringstream elementsAssignStr;
-    elementsAssignStr << "for (let @@I1 of @@I2) {";
-    elementsAssignStr << "@@I3[@@I4] = @@I5 as @@T6;";
-    elementsAssignStr << "@@I7++;";
+    elementsAssignStr << "for (let @@I1 = 0; @@I2 < @@I3.length; @@I4 = @@I5 + 1) {";
+    elementsAssignStr << "@@I6[@@I7] = @@I8[@@I9] as @@T10;";
+    elementsAssignStr << "@@I11 = @@I12 + 1;";
     elementsAssignStr << "}";
 
     ir::Statement *elementsAssignStatement = parser->CreateFormattedStatement(
-        elementsAssignStr.str(), spreadArrIterator->Clone(allocator, nullptr), spId->Clone(allocator, nullptr),
-        newArrayId->Clone(allocator, nullptr), newArrayIndexId->Clone(allocator, nullptr),
-        spreadArrIterator->Clone(allocator, nullptr), arrayElementType, newArrayIndexId->Clone(allocator, nullptr));
+        elementsAssignStr.str(), loopIdx, loopIdx->Clone(allocator, nullptr), spId->Clone(allocator, nullptr),
+        loopIdx->Clone(allocator, nullptr), loopIdx->Clone(allocator, nullptr), newArrayId->Clone(allocator, nullptr),
+        newArrayIndexId->Clone(allocator, nullptr), spId->Clone(allocator, nullptr), loopIdx->Clone(allocator, nullptr),
+        arrayElementType, newArrayIndexId->Clone(allocator, nullptr), newArrayIndexId->Clone(allocator, nullptr));
 
     return elementsAssignStatement;
 }
@@ -214,11 +237,12 @@ static ir::Statement *CreateElementsAssignStatementBySingle(public_lib::Context 
     auto *const newArrayIndexId = newArrayAndIndex[1];
     std::stringstream elementsAssignStr;
     elementsAssignStr << "@@I1[@@I2] = (@@E3);";
-    elementsAssignStr << "@@I4++;";
+    elementsAssignStr << "@@I4 = @@I5 + 1;";
 
     ir::Statement *elementsAssignStatement = parser->CreateFormattedStatement(
         elementsAssignStr.str(), newArrayId->Clone(allocator, nullptr), newArrayIndexId->Clone(allocator, nullptr),
-        element->Clone(allocator, nullptr), newArrayIndexId->Clone(allocator, nullptr));
+        element->Clone(allocator, nullptr), newArrayIndexId->Clone(allocator, nullptr),
+        newArrayIndexId->Clone(allocator, nullptr));
 
     return elementsAssignStatement;
 }
@@ -239,11 +263,11 @@ static std::vector<ir::Statement *> CreateElementsAssignForTupleElements(public_
         std::stringstream tupleAssignmentsStr {};
         auto *elementType = spreadType->GetTupleTypesList()[idx];
         tupleAssignmentsStr << "@@I1[@@I2] = (@@I3[" << idx << "] as @@T4);";
-        tupleAssignmentsStr << "@@I5++;";
+        tupleAssignmentsStr << "@@I5 = @@I6 + 1;";
         tupleAssignmentStatements.emplace_back(parser->CreateFormattedStatement(
             tupleAssignmentsStr.str(), newArrayId->Clone(allocator, nullptr),
             newArrayIndexId->Clone(allocator, nullptr), spId->Clone(allocator, nullptr), elementType,
-            newArrayIndexId->Clone(allocator, nullptr)));
+            newArrayIndexId->Clone(allocator, nullptr), newArrayIndexId->Clone(allocator, nullptr)));
     }
 
     return tupleAssignmentStatements;
@@ -286,11 +310,10 @@ static void CreateNewArrayElementsAssignStatement(public_lib::Context *ctx, ir::
                 statements.insert(statements.cend(), newTupleAssignmentStatements.cbegin(),
                                   newTupleAssignmentStatements.cend());
             } else {
-                ir::Identifier *spreadArrIterator = Gensym(allocator);
                 checker::Type *arrayElementType =
                     ctx->GetChecker()->AsETSChecker()->GetElementTypeOfArray(array->TsType());
-                statements.emplace_back(CreateElementsAssignStatementBySpreadArr(
-                    ctx, spArrIds[spArrIdx++], newArrayAndIndex, spreadArrIterator, arrayElementType));
+                statements.emplace_back(CreateElementsAssignStatementBySpreadArr(ctx, spArrIds[spArrIdx++],
+                                                                                 newArrayAndIndex, arrayElementType));
             }
         } else {
             statements.emplace_back(CreateElementsAssignStatementBySingle(ctx, element, newArrayAndIndex));
@@ -365,7 +388,7 @@ bool SpreadConstructionPhase::PerformForModule(public_lib::Context *ctx, parser:
         [&checker, &varbinder, &ctx](ir::AstNode *const node) -> AstNodePtr {
             if (node->IsArrayExpression() &&
                 std::any_of(node->AsArrayExpression()->Elements().begin(), node->AsArrayExpression()->Elements().end(),
-                            [](const auto *param) { return param->Type() == ir::AstNodeType::SPREAD_ELEMENT; })) {
+                            [](const auto *param) { return param->IsSpreadElement(); })) {
                 auto scopeCtx =
                     varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), NearestScope(node));
 

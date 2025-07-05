@@ -93,7 +93,7 @@ ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayE
     // ss << "Array.from<@@T4>(@@I5);";
     ss << "let @@I1 : FixedArray<@@T2> = @@E3;";
     ss << "let @@I4 : Array<@@T5> = new Array<@@T6>(@@I7.length);";
-    ss << "for (let i = 0; i < @@I8.length; ++i) { @@I9[i] = @@I10[i]}";
+    ss << "for (let i = 0; i < @@I8.length; i = i + 1) { @@I9[i] = @@I10[i]}";
     ss << "@@I11;";
     newStmts.emplace_back(genSymIdent);
     newStmts.emplace_back(type);

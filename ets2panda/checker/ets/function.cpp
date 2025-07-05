@@ -571,12 +571,11 @@ bool ETSChecker::SetPreferredTypeForArrayArgument(ir::ArrayExpression *arrayExpr
 }
 
 bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const ArenaVector<ir::Expression *> &arguments,
-                                             TypeRelationFlag flags, bool reportError,
+                                             TypeRelationFlag flags, [[maybe_unused]] bool reportError,
                                              [[maybe_unused]] const bool unique)
 {
     size_t const argumentCount = arguments.size();
     auto const commonArity = std::min(substitutedSig->ArgCount(), argumentCount);
-    auto const restCount = argumentCount - commonArity;
 
     if (argumentCount == commonArity && substitutedSig->RestVar()->TsType()->IsETSTupleType()) {
         return false;
@@ -589,13 +588,6 @@ bool ETSChecker::ValidateSignatureRestParams(Signature *substitutedSig, const Ar
                 return false;
             }
             continue;
-        }
-
-        if (restCount > 1U) {
-            if (reportError) {
-                LogError(diagnostic::MULTIPLE_SPREADS, {}, argument->Start());
-            }
-            return false;
         }
 
         auto *const restArgument = argument->AsSpreadElement()->Argument();

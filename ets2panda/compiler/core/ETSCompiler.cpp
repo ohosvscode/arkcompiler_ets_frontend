@@ -155,35 +155,6 @@ void ETSCompiler::Compile(const ir::ETSNewArrayInstanceExpression *expr) const
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 
-static void ConvertRestArguments(checker::ETSChecker *const checker, const ir::ETSNewClassInstanceExpression *expr)
-{
-    if (expr->GetSignature()->RestVar() != nullptr && (expr->GetSignature()->RestVar()->TsType()->IsETSArrayType() ||
-                                                       expr->GetSignature()->RestVar()->TsType()->IsETSTupleType())) {
-        std::size_t const argumentCount = expr->GetArguments().size();
-        std::size_t const parameterCount = expr->GetSignature()->Params().size();
-        ES2PANDA_ASSERT(argumentCount >= parameterCount);
-
-        auto &arguments = const_cast<ArenaVector<ir::Expression *> &>(expr->GetArguments());
-        std::size_t i = parameterCount;
-
-        if (i < argumentCount && expr->GetArguments()[i]->IsSpreadElement()) {
-            arguments[i] = expr->GetArguments()[i]->AsSpreadElement()->Argument();
-        } else if (!expr->GetSignature()->RestVar()->TsType()->IsETSTupleType()) {
-            ArenaVector<ir::Expression *> elements(checker->Allocator()->Adapter());
-            for (; i < argumentCount; ++i) {
-                elements.emplace_back(expr->GetArguments()[i]);
-            }
-            auto *arrayExpression = checker->AllocNode<ir::ArrayExpression>(std::move(elements), checker->Allocator());
-            arrayExpression->SetParent(const_cast<ir::ETSNewClassInstanceExpression *>(expr));
-            auto restType = expr->GetSignature()->RestVar()->TsType()->AsETSArrayType();
-            arrayExpression->SetTsType(restType);
-            arrayExpression->SetPreferredType(restType->ElementType());
-            arguments.erase(expr->GetArguments().begin() + parameterCount, expr->GetArguments().end());
-            arguments.emplace_back(arrayExpression);
-        }
-    }
-}
-
 static void HandleUnionTypeInForOf(compiler::ETSGen *etsg, checker::Type const *const exprType,
                                    const ir::ForOfStatement *st, VReg objReg, VReg *countReg)
 {
@@ -256,7 +227,6 @@ void ETSCompiler::Compile(const ir::ETSNewClassInstanceExpression *expr) const
         etsg->StoreAccumulator(expr->GetTypeRef(), objReg);
         etsg->CallAnyNew(expr, expr->GetArguments(), objReg);
     } else {
-        ConvertRestArguments(const_cast<checker::ETSChecker *>(etsg->Checker()->AsETSChecker()), expr);
         etsg->InitObject(expr, expr->signature_, expr->GetArguments());
     }
     etsg->SetAccumulatorType(expr->TsType());
@@ -625,39 +595,6 @@ void ETSCompiler::Compile(const ir::BinaryExpression *expr) const
     ES2PANDA_ASSERT(etsg->Checker()->Relation()->IsIdenticalTo(etsg->GetAccumulatorType(), expr->TsType()));
 }
 
-static void ConvertRestArguments(checker::ETSChecker *const checker, const ir::CallExpression *expr,
-                                 checker::Signature *signature)
-{
-    if (signature->RestVar() != nullptr &&
-        (signature->RestVar()->TsType()->IsETSArrayType() || signature->RestVar()->TsType()->IsETSTupleType())) {
-        std::size_t const argumentCount = expr->Arguments().size();
-        std::size_t const parameterCount = signature->Params().size();
-        ES2PANDA_ASSERT(argumentCount >= parameterCount);
-
-        auto &arguments = const_cast<ArenaVector<ir::Expression *> &>(expr->Arguments());
-        std::size_t i = parameterCount;
-
-        if (i < argumentCount && expr->Arguments()[i]->IsSpreadElement()) {
-            arguments[i] = expr->Arguments()[i]->AsSpreadElement()->Argument();
-        } else if (i < argumentCount && expr->Arguments()[i]->IsTSAsExpression() &&
-                   expr->Arguments()[i]->AsTSAsExpression()->Expr()->Type() == ir::AstNodeType::SPREAD_ELEMENT) {
-            arguments[i] = expr->Arguments()[i]->AsTSAsExpression()->Expr()->AsSpreadElement()->Argument();
-        } else if (!signature->RestVar()->TsType()->IsETSTupleType()) {
-            ArenaVector<ir::Expression *> elements(checker->Allocator()->Adapter());
-            for (; i < argumentCount; ++i) {
-                elements.emplace_back(expr->Arguments()[i]);
-            }
-            auto *arrayExpression = checker->AllocNode<ir::ArrayExpression>(std::move(elements), checker->Allocator());
-            arrayExpression->SetParent(const_cast<ir::CallExpression *>(expr));
-            auto restType = signature->RestVar()->TsType()->AsETSArrayType();
-            arrayExpression->SetTsType(restType);
-            arrayExpression->SetPreferredType(restType->ElementType());
-            arguments.erase(expr->Arguments().begin() + parameterCount, expr->Arguments().end());
-            arguments.emplace_back(arrayExpression);
-        }
-    }
-}
-
 void ETSCompiler::Compile(const ir::BlockExpression *expr) const
 {
     ETSGen *etsg = GetETSGen();
@@ -759,8 +696,6 @@ void ETSCompiler::Compile(const ir::CallExpression *expr) const
     ES2PANDA_ASSERT(!callee->TsType()->IsETSArrowType());  // should have been lowered
 
     bool const isStatic = signature->HasSignatureFlag(checker::SignatureFlags::STATIC);
-
-    ConvertRestArguments(const_cast<checker::ETSChecker *>(etsg->Checker()->AsETSChecker()), expr, signature);
 
     if (expr->IsDynamicCall()) {
         CompileAny(expr, callee, calleeReg);
