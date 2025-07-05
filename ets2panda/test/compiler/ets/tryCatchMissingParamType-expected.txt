@@ -212,7 +212,7 @@
                                   "type": "ETSTypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
-                                    "name": "Exception",
+                                    "name": "Error",
                                     "decorators": [],
                                     "loc": {
                                       "start": {
@@ -222,7 +222,7 @@
                                       },
                                       "end": {
                                         "line": 18,
-                                        "column": 28,
+                                        "column": 24,
                                         "program": "tryCatchMissingParamType.ets"
                                       }
                                     }
@@ -235,7 +235,7 @@
                                     },
                                     "end": {
                                       "line": 18,
-                                      "column": 29,
+                                      "column": 25,
                                       "program": "tryCatchMissingParamType.ets"
                                     }
                                   }
@@ -248,7 +248,7 @@
                                   },
                                   "end": {
                                     "line": 18,
-                                    "column": 29,
+                                    "column": 25,
                                     "program": "tryCatchMissingParamType.ets"
                                   }
                                 }
@@ -262,7 +262,7 @@
                                 },
                                 "end": {
                                   "line": 18,
-                                  "column": 31,
+                                  "column": 27,
                                   "program": "tryCatchMissingParamType.ets"
                                 }
                               }
@@ -275,7 +275,7 @@
                               },
                               "end": {
                                 "line": 18,
-                                "column": 31,
+                                "column": 27,
                                 "program": "tryCatchMissingParamType.ets"
                               }
                             }

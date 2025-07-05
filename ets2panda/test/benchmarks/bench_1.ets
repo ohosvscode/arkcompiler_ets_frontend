@@ -415,7 +415,7 @@ function assert_o5(v: Object | null | undefined) { arktest.assertTrue(v !== null
 function assert_npe5(f: () => void) {
     try {
         f();
-    } catch (e: NullPointerError) {
+    } catch (e) {
         return;
     }
     arktest.assertTrue(false,  "npe was not thrown")
@@ -1047,10 +1047,12 @@ function foo37(flag37: boolean): int {
     if (flag37) {
       throw new Error();
     }
-  } catch(ex: NullPointerError) {
-    z = 2;
   } catch(ex) {
-    w = undefined;
+    if (ex instanceof NullPointerError) {
+      z = 2;
+    } else {
+      w = undefined;
+    }
   }
 
   return x + y! + z + w!;
