@@ -176,6 +176,11 @@ static void HandleNativeAndAsyncMethods(ETSChecker *checker, ir::MethodDefinitio
 
     if (util::Helpers::IsAsyncMethod(node)) {
         if (scriptFunc->ReturnTypeAnnotation() != nullptr) {
+            if (scriptFunc->Signature() == nullptr) {  // #23134
+                ES2PANDA_ASSERT(checker->IsAnyError());
+                return;
+            }
+
             auto *asyncFuncReturnType = scriptFunc->Signature()->ReturnType();
 
             if (!asyncFuncReturnType->IsETSObjectType() ||
