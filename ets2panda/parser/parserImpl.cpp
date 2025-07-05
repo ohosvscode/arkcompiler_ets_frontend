@@ -895,7 +895,7 @@ ArenaVector<ir::Expression *> ParserImpl::ParseFunctionParams()
 
     auto parseFunc = [this, &params]() {
         ir::Expression *parameter = ParseFunctionParameter();
-        if (parameter == nullptr) {
+        if (parameter == nullptr || parameter->IsBrokenExpression()) {
             return false;
         }
         bool seenOptional = false;
