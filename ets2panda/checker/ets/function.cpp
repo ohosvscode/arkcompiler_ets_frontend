@@ -433,6 +433,9 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
 {
     auto commonArity = std::min(arguments.size(), substitutedSig->ArgCount());
     if ((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0) {
+        if (commonArity == 0) {
+            return true;
+        }
         commonArity = commonArity - 1;
     }
     for (size_t index = 0; index < commonArity; ++index) {
