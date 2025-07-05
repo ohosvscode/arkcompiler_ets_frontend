@@ -90,7 +90,7 @@ TEST_F(ASTVerifierTest, TryCatch)
 
             try {
                 throw new NullPointerError();
-            } catch (e: NullPointerError) {
+            } catch (e) {
                 catchCode = 1;
             }
         }

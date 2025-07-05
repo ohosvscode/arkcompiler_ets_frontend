@@ -101,7 +101,7 @@ function testNPE() : void {
     try {
         (o as Object | null)!;
         arktest.assertTrue(false, "this must not be executed")
-    } catch (ex: NullPointerError) {
+    } catch (ex) {
         npe_caught = true;
     }
 
@@ -110,7 +110,7 @@ function testNPE() : void {
     try {
         baz()!;
         arktest.assertTrue(false, "this must not be executed")
-    } catch (ex: NullPointerError) {
+    } catch (ex) {
         npe_caught = true;
     }
 

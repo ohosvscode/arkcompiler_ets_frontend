@@ -17,10 +17,10 @@ function main() {
     try {
         await import("hello")
             .then((m: JSValue): null => null)
-            .catch((a: object | null | undefined): never => {
+            .catch((a): never => {
                 throw a as Error
             })
-    } catch (e: Error) {
+    } catch (e) {
         arktest.assertEQ(e.message, "Dynamic import is not supported")
         return
     }
