@@ -49,6 +49,7 @@ public:
 
         if (other->restVar != nullptr) {
             restVar = other->restVar->Copy(allocator, other->restVar->Declaration());
+            CHECK_NOT_NULL(restVar);
             restVar->SetTsType(other->restVar->TsType());
         }
     }
