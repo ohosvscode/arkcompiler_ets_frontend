@@ -268,6 +268,12 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
         return node->TsType();
     }
 
+    if (scriptFunc->IsOverload() && node->BaseOverloadMethod() != nullptr && node->IsAsync() &&
+        !node->BaseOverloadMethod()->IsAsync()) {
+        checker->LogError(diagnostic::OVERLOAD_SAME_ACCESS_MODIFIERS_STATIC_ASYNC, {}, node->Start());
+        return returnErrorType();
+    }
+
     return CheckMethodDefinitionHelper(checker, node);
 }
 
