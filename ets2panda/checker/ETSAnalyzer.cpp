@@ -3697,4 +3697,9 @@ checker::Type *ETSAnalyzer::ReturnTypeForStatement([[maybe_unused]] const ir::St
     return nullptr;
 }
 
+checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TSModuleDeclaration *st) const
+{
+    return nullptr;
+}
+
 }  // namespace ark::es2panda::checker
