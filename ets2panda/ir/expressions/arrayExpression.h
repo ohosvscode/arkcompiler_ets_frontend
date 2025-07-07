@@ -143,7 +143,6 @@ public:
     {
         v->Accept(this);
     }
-    static std::optional<checker::Type *> ExtractPossiblePreferredType(checker::Type *type);
 
     void SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *checker, checker::Type *param,
                                           checker::TypeRelationFlag flags);

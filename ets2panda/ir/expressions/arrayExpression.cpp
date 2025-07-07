@@ -21,8 +21,10 @@
 #include "checker/ets/typeRelationContext.h"
 #include "checker/ts/destructuringContext.h"
 #include "checker/types/ets/etsTupleType.h"
+#include "checker/types/ets/etsUnionType.h"
 #include "compiler/core/ETSGen.h"
 #include "compiler/core/pandagen.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::ir {
 ArrayExpression::ArrayExpression([[maybe_unused]] Tag const tag, ArrayExpression const &other,
@@ -420,23 +422,31 @@ checker::VerifiedType ArrayExpression::Check(checker::ETSChecker *checker)
     return {this, checker->GetAnalyzer()->Check(this)};
 }
 
-std::optional<checker::Type *> ArrayExpression::ExtractPossiblePreferredType(checker::Type *type)
-{
-    if (type->IsETSArrayType() || type->IsETSTupleType() || type->IsETSResizableArrayType()) {
-        return std::make_optional(type);
-    }
+namespace {
 
-    if (type->IsETSUnionType()) {
-        for (checker::Type *const typeOfUnion : type->AsETSUnionType()->ConstituentTypes()) {
-            auto possiblePreferredType = ExtractPossiblePreferredType(typeOfUnion);
-            if (possiblePreferredType.has_value()) {
-                return std::make_optional(possiblePreferredType.value());
+checker::Type *ExtractSinglePossiblePreferredType(checker::Type *type)
+{
+    ES2PANDA_ASSERT(type != nullptr);
+    auto const isArrayOrTuple = [](checker::Type *t) {
+        return t->IsETSArrayType() || t->IsETSTupleType() || t->IsETSResizableArrayType();
+    };
+    if (!type->IsETSUnionType()) {
+        return isArrayOrTuple(type) ? type : nullptr;
+    }
+    checker::Type *single = nullptr;
+    for (auto *const t : type->AsETSUnionType()->ConstituentTypes()) {
+        if (isArrayOrTuple(t)) {
+            if (single != nullptr) {
+                // need single
+                return nullptr;
             }
+            single = t;
         }
     }
-
-    return std::nullopt;
+    return single;
 }
+
+}  // namespace
 
 void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *checker, checker::Type *param,
                                                        checker::TypeRelationFlag flags)
@@ -445,36 +455,26 @@ void ArrayExpression::SetPreferredTypeBasedOnFuncParam(checker::ETSChecker *chec
     if (PreferredType() != nullptr) {
         return;
     }
-
-    auto possiblePreferredType = ExtractPossiblePreferredType(param);
-    if (!possiblePreferredType.has_value()) {
+    auto *const possiblePreferredType = ExtractSinglePossiblePreferredType(param);
+    if (possiblePreferredType == nullptr) {
         return;
     }
-
-    param = possiblePreferredType.value();
-    if (param->IsETSTupleType()) {
-        SetPreferredType(param);
+    if (possiblePreferredType->IsETSTupleType()) {
+        SetPreferredType(possiblePreferredType);
         return;
     }
-
-    checker::Type *elementType = nullptr;
-    if (param->IsETSArrayType()) {
-        elementType = param->AsETSArrayType()->ElementType();
-    } else {
-        elementType = param->AsETSResizableArrayType()->ElementType();
-    }
-
+    auto *const elementType = possiblePreferredType->IsETSArrayType()
+                                  ? possiblePreferredType->AsETSArrayType()->ElementType()
+                                  : possiblePreferredType->AsETSResizableArrayType()->ElementType();
     bool isAssignable = true;
-
     for (auto *const elem : elements_) {
         elem->SetPreferredType(elementType);
         checker::AssignmentContext assignCtx(checker->Relation(), elem, elem->Check(checker), elementType,
                                              elem->Start(), std::nullopt, checker::TypeRelationFlag::NO_THROW | flags);
         isAssignable &= assignCtx.IsAssignable();
     }
-
     if (isAssignable) {
-        SetPreferredType(param);
+        SetPreferredType(possiblePreferredType);
     }
 }
 
