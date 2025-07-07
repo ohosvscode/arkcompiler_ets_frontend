@@ -24,17 +24,23 @@ namespace ark::es2panda::ir {
 
 void ETSParameterExpression::SetRequiredParams(size_t extraValue)
 {
-    this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->extraValue_ = extraValue;
+    if (GetRequiredParams() != extraValue) {
+        this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->extraValue_ = extraValue;
+    }
 }
 
 void ETSParameterExpression::SetLexerSaved(util::StringView savedLexer)
 {
-    this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->savedLexer_ = savedLexer;
+    if (LexerSaved() != savedLexer) {
+        this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->savedLexer_ = savedLexer;
+    }
 }
 
 void ETSParameterExpression::SetSpread(SpreadElement *spread)
 {
-    this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->spread_ = spread;
+    if (Spread() != spread) {
+        this->GetOrCreateHistoryNodeAs<ETSParameterExpression>()->spread_ = spread;
+    }
 }
 
 ETSParameterExpression::ETSParameterExpression(AnnotatedExpression *const identOrSpread, bool isOptional,
@@ -160,12 +166,12 @@ void ETSParameterExpression::TransformChildren(const NodeTransformer &cb, std::s
 {
     auto const spread = Spread();
     auto const ident = Ident();
-    auto newNode = GetOrCreateHistoryNodeAs<ETSParameterExpression>();
     if (IsRestParameter()) {
         if (auto *transformedNode = cb(spread); spread != transformedNode) {
             spread->SetTransformedNode(transformationName, transformedNode);
             SetSpread(transformedNode->AsRestElement());
         }
+        auto newNode = GetOrCreateHistoryNodeAs<ETSParameterExpression>();
         newNode->ident_ = Spread()->Argument()->AsIdentifier();
     } else {
         if (auto *transformedNode = cb(ident); ident != transformedNode) {

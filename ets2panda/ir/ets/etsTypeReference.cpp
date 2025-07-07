@@ -24,7 +24,9 @@ namespace ark::es2panda::ir {
 
 void ETSTypeReference::SetPart(ETSTypeReferencePart *part)
 {
-    this->GetOrCreateHistoryNodeAs<ETSTypeReference>()->part_ = part;
+    if (Part() != part) {
+        this->GetOrCreateHistoryNodeAs<ETSTypeReference>()->part_ = part;
+    }
 }
 
 void ETSTypeReference::TransformChildren(const NodeTransformer &cb, std::string_view const transformationName)

@@ -26,7 +26,9 @@ namespace ark::es2panda::ir {
 
 void FunctionDeclaration::SetFunction(ScriptFunction *func)
 {
-    this->GetOrCreateHistoryNodeAs<FunctionDeclaration>()->func_ = func;
+    if (Function() != func) {
+        this->GetOrCreateHistoryNodeAs<FunctionDeclaration>()->func_ = func;
+    }
 }
 
 void FunctionDeclaration::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)

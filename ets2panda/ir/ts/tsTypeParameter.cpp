@@ -28,17 +28,23 @@ namespace ark::es2panda::ir {
 
 void TSTypeParameter::SetConstraint(TypeNode *constraint)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->constraint_ = constraint;
+    if (Constraint() != constraint) {
+        this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->constraint_ = constraint;
+    }
 }
 
 void TSTypeParameter::SetDefaultType(TypeNode *defaultType)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->defaultType_ = defaultType;
+    if (DefaultType() != defaultType) {
+        this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->defaultType_ = defaultType;
+    }
 }
 
 void TSTypeParameter::SetName(Identifier *name)
 {
-    this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->name_ = name;
+    if (Name() != name) {
+        this->GetOrCreateHistoryNodeAs<TSTypeParameter>()->name_ = name;
+    }
 }
 
 void TSTypeParameter::TransformChildren(const NodeTransformer &cb, std::string_view transformationName)

@@ -26,17 +26,23 @@ namespace ark::es2panda::ir {
 
 void MethodDefinition::SetDefaultAccessModifier(bool isDefault)
 {
-    this->GetOrCreateHistoryNodeAs<MethodDefinition>()->isDefault_ = isDefault;
+    if (IsDefaultAccessModifier() != isDefault) {
+        this->GetOrCreateHistoryNodeAs<MethodDefinition>()->isDefault_ = isDefault;
+    }
 }
 
 void MethodDefinition::SetBaseOverloadMethod(MethodDefinition *baseOverloadMethod)
 {
-    this->GetOrCreateHistoryNodeAs<MethodDefinition>()->baseOverloadMethod_ = baseOverloadMethod;
+    if (BaseOverloadMethod() != baseOverloadMethod) {
+        this->GetOrCreateHistoryNodeAs<MethodDefinition>()->baseOverloadMethod_ = baseOverloadMethod;
+    }
 }
 
 void MethodDefinition::SetAsyncPairMethod(MethodDefinition *asyncPairMethod)
 {
-    this->GetOrCreateHistoryNodeAs<MethodDefinition>()->asyncPairMethod_ = asyncPairMethod;
+    if (AsyncPairMethod() != asyncPairMethod) {
+        this->GetOrCreateHistoryNodeAs<MethodDefinition>()->asyncPairMethod_ = asyncPairMethod;
+    }
 }
 
 ScriptFunction *MethodDefinition::Function()
