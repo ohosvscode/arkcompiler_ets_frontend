@@ -1086,6 +1086,7 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
     return info;
 }
 
+// CC-OFFNXT(G.FUN.01, huge_method, huge_method[C++]) solid logic, false positive
 static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expression *funcRef)
 {
     ES2PANDA_ASSERT(funcRef->IsIdentifier() ||
