@@ -174,7 +174,7 @@ public:
                                                  ir::ImportDefaultSpecifier *importDefaultSpecifier,
                                                  const ir::ETSImportDeclaration *import);
     void ValidateImportVariable(const ir::AstNode *node, const util::StringView &imported,
-                                const ir::StringLiteral *const importPath);
+                                const ir::StringLiteral *const importPath, const ir::ETSImportDeclaration *import);
     Variable *FindImportSpecifiersVariable(const util::StringView &imported,
                                            const varbinder::Scope::VariableMap &globalBindings,
                                            Span<parser::Program *const> record);
