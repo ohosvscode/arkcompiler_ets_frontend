@@ -18,11 +18,13 @@ import { BuildConfig } from '../types';
 import { Logger } from '../logger';
 import * as fs from 'fs';
 import * as path from 'path';
-import { changeFileExtension, ensurePathExists } from '../utils';
+import { changeFileExtension, createFileIfNotExists, ensurePathExists } from '../utils';
 import { 
   DECL_ETS_SUFFIX, 
   TS_SUFFIX,
-  KOALA_WRAPPER_PATH_FROM_SDK 
+  KOALA_WRAPPER_PATH_FROM_SDK, 
+  STATIC_RECORD_FILE,
+  STATIC_RECORD_FILE_CONTENT
 } from '../pre_define';
 import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
 
@@ -66,6 +68,14 @@ process.on('message', (message: {
 
       ensurePathExists(declEtsOutputPath);
       ensurePathExists(etsOutputPath);
+
+      const staticRecordPath = path.join(
+        moduleInfo.declgenV1OutPath as string,
+        STATIC_RECORD_FILE
+      )
+      const staticRecordRelativePath = path.relative(staticRecordPath, declEtsOutputPath);
+      console.log("dongchao");
+      createFileIfNotExists(staticRecordPath, STATIC_RECORD_FILE_CONTENT);
 
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create([

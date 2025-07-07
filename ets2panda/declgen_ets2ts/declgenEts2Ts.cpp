@@ -292,6 +292,11 @@ void TSDeclGen::GenImportDeclarations()
     }
 }
 
+void TSDeclGen::GenImportRecordDeclarations(const std::string &source)
+{
+    OutDts("import { Record } from \"", source, "\";\n");
+}
+
 template <class T, class CB>
 void TSDeclGen::GenSeparated(const T &container, const CB &cb, const char *separator, bool isReExport, bool isDtsExport)
 {
@@ -2229,6 +2234,13 @@ bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::p
 
     std::string combineEts = importOutputEts + outputEts;
     std::string combinedDEts = importOutputDEts + outputDEts;
+
+    if (!declBuilder.GetDeclgenOptions().recordFile.empty()) {
+        declBuilder.ResetDtsOutput();
+        declBuilder.GenImportRecordDeclarations();
+        std::string recordImportOutputDEts = declBuilder.GetDtsOutput();
+        combinedDEts = recordImportOutputDEts + combinedDEts;
+    }
 
     if (!declBuilder.GetDeclgenOptions().outputDeclEts.empty()) {
         auto outDtsPath = declBuilder.GetDeclgenOptions().outputDeclEts;
