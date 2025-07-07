@@ -621,6 +621,12 @@ void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool extern
             continue;
         }
 
+        const auto &overridingFields = baseType->OverridingFields();
+        if (!prop->IsStatic() &&
+            overridingFields.find(prop->AsClassProperty()->Id()->Name()) != overridingFields.end()) {
+            continue;
+        }
+
         GenClassField(prop->AsClassProperty(), classRecord, external);
     }
 

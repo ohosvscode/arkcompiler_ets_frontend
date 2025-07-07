@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 - 2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021 - 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -37,7 +37,7 @@ private:
                                     const ir::TSEnumMember *enumMember, int32_t index);
     static void CompileSourceBlock(ETSGen *etsg, const ir::BlockStatement *block);
     static void CompileAsStaticBlock(ETSGen *etsg);
-    static void CompileAsConstructor(ETSGen *etsg, const ir::ScriptFunction *scriptFunc);
+    static void CompileAsConstructor(ETSGen *etsg, const ir::ScriptFunction *scriptFunc, bool &isSuperCallEmitted);
     static void CompileFunction(ETSGen *etsg);
     static void CallImplicitCtor(ETSGen *etsg);
     static void ExtendWithDefaultReturn(ETSGen *etsg, const ir::AstNode *node, const ir::ScriptFunction *scriptFunc);

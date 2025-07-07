@@ -66,7 +66,28 @@ void ETSCompiler::Compile(const ir::ClassProperty *st) const
     if (st->IsStatic()) {
         etsg->StoreStaticOwnProperty(st, st->TsType(), st->Key()->AsIdentifier()->Name());
     } else {
-        etsg->StoreProperty(st, st->TsType(), etsg->GetThisReg(), st->Key()->AsIdentifier()->Name());
+        const varbinder::LocalVariable *propVar = nullptr;
+        auto *objType = st->Parent()->AsClassDefinition()->TsType()->AsETSObjectType();
+        bool found = false;
+        objType->IterateSuperOnly([&propVar, &found, st](const varbinder::LocalVariable *localVar) -> void {
+            if (found) {
+                return;
+            }
+
+            if (localVar->Name() == st->Key()->AsIdentifier()->Name()) {
+                propVar = localVar;
+                found = true;
+            }
+        });
+
+        if (found && propVar->TsType() != nullptr && propVar->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
+            auto argReg = etsg->AllocReg();
+            etsg->StoreAccumulator(st, argReg);
+            auto sig = propVar->TsType()->AsETSFunctionType()->FindSetter();
+            etsg->CallVirtual(st, sig, etsg->GetThisReg(), argReg);
+        } else {
+            etsg->StoreProperty(st, st->TsType(), etsg->GetThisReg(), st->Key()->AsIdentifier()->Name());
+        }
     }
 }
 

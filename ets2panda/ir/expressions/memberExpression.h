@@ -132,6 +132,8 @@ public:
         return Property()->Variable() != nullptr ? Property()->Variable()->AsLocalVariable() : nullptr;
     }
 
+    [[nodiscard]] varbinder::LocalVariable *PropVarOfPotentialOverridingField();
+
     [[nodiscard]] bool IsComputed() const noexcept
     {
         return computed_;

@@ -1184,6 +1184,12 @@ static bool IsInvalidMethodAssignment(const ir::AssignmentExpression *const expr
     return false;
 }
 
+static bool IsLazyImportObject(Type *type)
+{
+    return type->MaybeBaseTypeOfGradualType()->IsETSObjectType() &&
+           type->MaybeBaseTypeOfGradualType()->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::LAZY_IMPORT_OBJECT);
+}
+
 checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
 {
     if (expr->TsType() != nullptr) {
@@ -1218,7 +1224,10 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
     }
 
     if (expr->target_ != nullptr && !expr->IsIgnoreConstAssign()) {
-        checker->ValidateUnaryOperatorOperand(expr->target_);
+        auto originalVar = !expr->Left()->IsMemberExpression()
+                               ? expr->Target()
+                               : expr->Left()->AsMemberExpression()->PropVarOfPotentialOverridingField();
+        checker->ValidateUnaryOperatorOperand(originalVar);
     }
 
     auto [rightType, relationNode] = CheckAssignmentExprOperatorType(expr, leftType);
@@ -1229,9 +1238,7 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
     CastPossibleTupleOnRHS(checker, expr);
 
     checker::Type *smartType = rightType;
-    auto isLazyImportObject =
-        leftType->MaybeBaseTypeOfGradualType()->IsETSObjectType() &&
-        leftType->MaybeBaseTypeOfGradualType()->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::LAZY_IMPORT_OBJECT);
+    auto isLazyImportObject = IsLazyImportObject(leftType);
     if (!leftType->IsTypeError() && !isLazyImportObject) {
         if (const auto ctx = checker::AssignmentContext(checker->Relation(), relationNode, rightType, leftType,
                                                         expr->Right()->Start(),
