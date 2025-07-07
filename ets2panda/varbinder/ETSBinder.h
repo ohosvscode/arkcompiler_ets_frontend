@@ -23,6 +23,7 @@
 #include "ir/expressions/identifier.h"
 #include "ir/module/importSpecifier.h"
 #include "ir/statements/annotationDeclaration.h"
+#include "parser/ETSparser.h"
 
 namespace ark::es2panda::ir {
 class ETSImportDeclaration;
@@ -173,7 +174,7 @@ public:
     void AddImportDefaultSpecifiersToTopBindings(Span<parser::Program *const> records,
                                                  ir::ImportDefaultSpecifier *importDefaultSpecifier,
                                                  const ir::ETSImportDeclaration *import);
-    void ValidateImportVariable(const ir::AstNode *node, const util::StringView &imported,
+    void ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
                                 const ir::StringLiteral *const importPath);
     Variable *FindImportSpecifiersVariable(const util::StringView &imported,
                                            const varbinder::Scope::VariableMap &globalBindings,
@@ -250,8 +251,9 @@ public:
 
     void ResolveReferencesForScopeWithContext(ir::AstNode *node, Scope *scope);
 
-    [[nodiscard]] bool AddSelectiveExportAlias(util::StringView const &path, util::StringView const &key,
-                                               util::StringView const &value, ir::AstNode const *decl) noexcept;
+    [[nodiscard]] bool AddSelectiveExportAlias(parser::ETSParser *parser, util::StringView const &path,
+                                               util::StringView const &key, util::StringView const &value,
+                                               ir::AstNode const *decl) noexcept;
 
     [[nodiscard]] const ModulesToExportedNamesWithAliases &GetSelectiveExportAliasMultimap() const noexcept
     {
@@ -327,6 +329,8 @@ public:
         if (extProgram != nullptr &&
             varBinder->externalRecordTable_.find(extProgram) != varBinder->externalRecordTable_.end()) {
             varBinder->recordTable_ = varBinder->externalRecordTable_[extProgram];
+        } else if (varBinder->GetGlobalRecordTable()->Program() == extProgram) {
+            varBinder->recordTable_ = varBinder->GetGlobalRecordTable();
         }
     }
 

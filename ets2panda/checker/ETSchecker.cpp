@@ -258,7 +258,7 @@ static void IntializeFunctionInterfaces(GlobalTypesHolder *typeHolder)
         return typeHolder->GlobalFunctionBuiltinType(arity, hasRest)->AsETSObjectType();
     };
 
-    for (size_t arity = 0; arity < typeHolder->VariadicFunctionTypeThreshold(); arity++) {
+    for (size_t arity = 0; arity <= typeHolder->VariadicFunctionTypeThreshold(); arity++) {
         getItf(arity, false)->AddObjectFlag(ETSObjectFlags::FUNCTIONAL);
         getItf(arity, true)->AddObjectFlag(ETSObjectFlags::FUNCTIONAL);
     }
@@ -433,6 +433,7 @@ bool ETSChecker::IsClassStaticMethod(checker::ETSObjectType *objType, checker::S
                                      TypeFlag::ETS_STRING_ENUM | TypeFlag::READONLY | TypeFlag::BIGINT_LITERAL |
                                      TypeFlag::ETS_TYPE_ALIAS | TypeFlag::TYPE_ERROR;
 
+    CHECK_NOT_NULL(type);
     auto res = static_cast<checker::TypeFlag>(type->TypeFlags() & ~(TO_CLEAR));
     ES2PANDA_ASSERT_POS(res == TypeFlag::NONE || helpers::math::IsPowerOfTwo(res & ~(TypeFlag::NONE)),
                         ark::es2panda::GetPositionForDiagnostic());
@@ -677,29 +678,34 @@ ETSObjectType *ETSChecker::GlobalBuiltinDynamicType(Language lang) const
 
 ETSObjectType *ETSChecker::GlobalBuiltinBoxType(Type *contents)
 {
-    switch (TypeKind(contents)) {
-        case TypeFlag::ETS_BOOLEAN:
+    ES2PANDA_ASSERT(contents->IsETSReferenceType());
+    if (!contents->IsETSUnboxableObject()) {
+        auto *base = AsETSObjectType(&GlobalTypesHolder::GlobalBoxBuiltinType);
+        auto substitution = Substitution {};
+        ES2PANDA_ASSERT(base != nullptr);
+        substitution.emplace(base->TypeArguments()[0]->AsETSTypeParameter(), contents);
+        return base->Substitute(Relation(), &substitution);
+    }
+
+    switch (contents->AsETSObjectType()->UnboxableKind()) {
+        case ETSObjectFlags::BUILTIN_BOOLEAN:
             return AsETSObjectType(&GlobalTypesHolder::GlobalBooleanBoxBuiltinType);
-        case TypeFlag::BYTE:
+        case ETSObjectFlags::BUILTIN_BYTE:
             return AsETSObjectType(&GlobalTypesHolder::GlobalByteBoxBuiltinType);
-        case TypeFlag::CHAR:
-            return AsETSObjectType(&GlobalTypesHolder::GlobalCharBoxBuiltinType);
-        case TypeFlag::SHORT:
+        case ETSObjectFlags::BUILTIN_SHORT:
             return AsETSObjectType(&GlobalTypesHolder::GlobalShortBoxBuiltinType);
-        case TypeFlag::INT:
+        case ETSObjectFlags::BUILTIN_CHAR:
+            return AsETSObjectType(&GlobalTypesHolder::GlobalCharBoxBuiltinType);
+        case ETSObjectFlags::BUILTIN_INT:
             return AsETSObjectType(&GlobalTypesHolder::GlobalIntBoxBuiltinType);
-        case TypeFlag::LONG:
+        case ETSObjectFlags::BUILTIN_LONG:
             return AsETSObjectType(&GlobalTypesHolder::GlobalLongBoxBuiltinType);
-        case TypeFlag::FLOAT:
+        case ETSObjectFlags::BUILTIN_FLOAT:
             return AsETSObjectType(&GlobalTypesHolder::GlobalFloatBoxBuiltinType);
-        case TypeFlag::DOUBLE:
+        case ETSObjectFlags::BUILTIN_DOUBLE:
             return AsETSObjectType(&GlobalTypesHolder::GlobalDoubleBoxBuiltinType);
         default: {
-            auto *base = AsETSObjectType(&GlobalTypesHolder::GlobalBoxBuiltinType);
-            auto substitution = Substitution {};
-            ES2PANDA_ASSERT(base != nullptr);
-            substitution.emplace(base->TypeArguments()[0]->AsETSTypeParameter(), contents);
-            return base->Substitute(Relation(), &substitution);
+            ES2PANDA_UNREACHABLE();
         }
     }
 }
@@ -712,6 +718,16 @@ GlobalArraySignatureMap &ETSChecker::GlobalArrayTypes()
 const GlobalArraySignatureMap &ETSChecker::GlobalArrayTypes() const
 {
     return globalArraySignatures_;
+}
+
+const ArenaSet<util::StringView> &ETSChecker::UnionAssemblerTypes() const
+{
+    return unionAssemblerTypes_;
+}
+
+ArenaSet<util::StringView> &ETSChecker::UnionAssemblerTypes()
+{
+    return unionAssemblerTypes_;
 }
 
 Type *ETSChecker::GlobalTypeError() const
@@ -757,7 +773,7 @@ void ETSChecker::HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr)
     VarBinder()->AsETSBinder()->HandleCustomNodes(callExpr);
 }
 
-Type *ETSChecker::SelectGlobalIntegerTypeForNumeric(Type *type) const noexcept
+Type *ETSChecker::SelectGlobalIntegerTypeForNumeric(Type *type) const
 {
     if (type->IsETSObjectType()) {
         auto const *objectType = type->AsETSObjectType();
@@ -797,6 +813,15 @@ bool ETSChecker::TypeHasDefaultValue(Type *tp) const
 {
     return tp->IsBuiltinNumeric() || tp->IsETSBooleanType() || tp->IsETSCharType() ||
            Relation()->IsSupertypeOf(GlobalETSUndefinedType(), tp);
+}
+
+/* Invoke method name in functional interfaces */
+std::string ETSChecker::FunctionalInterfaceInvokeName(size_t arity, bool hasRest)
+{
+    if (arity < GlobalBuiltinFunctionTypeVariadicThreshold()) {
+        return (hasRest ? "invokeR" : "invoke") + std::to_string(arity);
+    }
+    return "unsafeCall";
 }
 
 }  // namespace ark::es2panda::checker

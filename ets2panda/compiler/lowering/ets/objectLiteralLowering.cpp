@@ -192,6 +192,7 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
     // Generating: let <genSym>: <TsType> = new <TsType>();
     auto *genSymIdent = Gensym(allocator);
     auto *type = ctx->AllocNode<ir::OpaqueTypeNode>(classType, allocator);
+    ES2PANDA_ASSERT(genSymIdent != nullptr && type != nullptr);
     ss << "let @@I" << addNode(genSymIdent) << ": @@T" << addNode(type) << " = new @@T"
        << addNode(type->Clone(allocator, nullptr)) << "();" << std::endl;
 
@@ -225,7 +226,6 @@ static void GenerateNewStatements(public_lib::Context *ctx, ir::ObjectExpression
         if (isAnonymous && CheckReadonlyAndUpdateCtorArgs(keyIdent, value, ctorArgumentsMap)) {
             continue;
         }
-        ES2PANDA_ASSERT(genSymIdent != nullptr);
         ss << "@@I" << addNode(genSymIdent->Clone(allocator, nullptr)) << ".@@I" << addNode(keyIdent);
 
         if (value->IsBlockExpression()) {
@@ -309,15 +309,25 @@ static ir::AstNode *HandleDynamicObjectLiteralLowering(public_lib::Context *ctx,
 
     std::stringstream ss;
     ArenaVector<ir::Statement *> blockStatements(allocator->Adapter());
-    auto gensym = GenName(allocator);
-    blockStatements.push_back(
-        parser->CreateFormattedStatement("let @@I1:ESValue = ESValue.instantiateEmptyObject()", gensym));
+    std::vector<ir::AstNode *> args;
+    auto gensym = Gensym(allocator);
+    blockStatements.push_back(parser->CreateFormattedStatement("let @@I1:ESValue = ESValue.instantiateEmptyObject();",
+                                                               gensym->Clone(allocator, nullptr)));
+    size_t counter = 0;
     for (auto property : objExpr->Properties()) {
-        ss << "@@I1.setProperty('" + property->AsProperty()->Key()->DumpEtsSrc() + "', ESValue.wrap(" +
-                  property->AsProperty()->Value()->DumpEtsSrc() + "))";
+        auto appendArgument = [&](auto &&arg) {
+            args.push_back(std::forward<decltype(arg)>(arg));
+            return ++counter;
+        };
+
+        const size_t genSymId = appendArgument(gensym->Clone(allocator, nullptr));
+        const size_t valueId = appendArgument(property->AsProperty()->Value()->Clone(allocator, nullptr));
+
+        ss << "@@I" << genSymId << ".setProperty('" << property->AsProperty()->Key()->DumpEtsSrc()
+           << "', ESValue.wrap(@@E" << valueId << "));";
     }
-    blockStatements.push_back(parser->CreateFormattedStatement(ss.str(), gensym));
-    blockStatements.push_back(parser->CreateFormattedStatement("@@I1", gensym));
+    blockStatements.push_back(parser->CreateFormattedStatement(ss.str(), args));
+    blockStatements.push_back(parser->CreateFormattedStatement("@@I1.unwrap();", gensym->Clone(allocator, nullptr)));
     auto *blockExpr = util::NodeAllocator::ForceSetParent<ir::BlockExpression>(allocator, std::move(blockStatements));
     blockExpr->SetParent(objExpr->Parent());
     CheckLoweredNode(varBinder, checker, blockExpr);
@@ -336,10 +346,9 @@ bool ObjectLiteralLowering::PerformForModule(public_lib::Context *ctx, parser::P
                     return ast;
                 }
                 if (exprType->IsETSObjectType()) {
-                    return HandleObjectLiteralLowering(ctx, ast->AsObjectExpression());
-                }
-                if (exprType->IsETSAnyType()) {
-                    return HandleDynamicObjectLiteralLowering(ctx, ast->AsObjectExpression());
+                    return exprType->AsETSObjectType()->GetDeclNode()->AsTyped()->TsType()->IsGradualType()
+                               ? HandleDynamicObjectLiteralLowering(ctx, ast->AsObjectExpression())
+                               : HandleObjectLiteralLowering(ctx, ast->AsObjectExpression());
                 }
             }
             return ast;

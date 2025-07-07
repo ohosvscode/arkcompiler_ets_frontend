@@ -216,6 +216,10 @@ bool ClassProperty::RegisterUnexportedForDeclGen(ir::SrcDumper *dumper) const
         return true;
     }
 
+    if (IsPrivate()) {
+        return true;
+    }
+
     if (!compiler::HasGlobalClassParent(this)) {
         return false;
     }
@@ -337,9 +341,9 @@ void ClassProperty::CopyTo(AstNode *other) const
 
     otherImpl->typeAnnotation_ = typeAnnotation_;
     otherImpl->isDefault_ = isDefault_;
-    otherImpl->needInitInStaticBlock_ = needInitInStaticBlock_;
+    otherImpl->initMode_ = initMode_;
 
-    JsDocAllowed<AnnotationAllowed<ClassElement>>::CopyTo(other);
+    AnnotationAllowed<ClassElement>::CopyTo(other);
 }
 
 }  // namespace ark::es2panda::ir

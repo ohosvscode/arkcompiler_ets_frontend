@@ -238,8 +238,13 @@ Variable *Scope::AddLocalVar(ArenaAllocator *allocator, Decl *newDecl)
 
 Variable *Scope::AddLocalInterfaceVariable(ArenaAllocator *allocator, Decl *newDecl)
 {
-    auto *var = bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::INTERFACE)})
-                    .first->second;
+    auto [iter, inserted] =
+        bindings_.try_emplace(newDecl->Name(), allocator->New<LocalVariable>(newDecl, VariableFlags::INTERFACE));
+    if (!inserted) {
+        return nullptr;
+    }
+
+    auto *var = iter->second;
     if (newDecl->Node() != nullptr) {
         newDecl->Node()->AsTSInterfaceDeclaration()->Id()->SetVariable(var);
     }
@@ -261,7 +266,12 @@ Variable *Scope::AddLocalClassVariable(ArenaAllocator *allocator, Decl *newDecl)
     VariableFlags flag = isNamespaceTransformed ? VariableFlags::NAMESPACE
                          : isEnumTransformed    ? VariableFlags::ENUM_LITERAL
                                                 : VariableFlags::CLASS;
-    auto *var = bindings_.insert({newDecl->Name(), allocator->New<LocalVariable>(newDecl, flag)}).first->second;
+    auto [iter, inserted] = bindings_.try_emplace(newDecl->Name(), allocator->New<LocalVariable>(newDecl, flag));
+    if (!inserted) {
+        return nullptr;
+    }
+
+    auto *var = iter->second;
     newDecl->Node()->AsClassDefinition()->Ident()->SetVariable(var);
     return var;
 }
@@ -509,7 +519,7 @@ Variable *FunctionParamScope::AddBinding([[maybe_unused]] ArenaAllocator *alloca
                                          [[maybe_unused]] Variable *currentVariable, [[maybe_unused]] Decl *newDecl,
                                          [[maybe_unused]] ScriptExtension extension)
 {
-    return AddLocal(allocator, currentVariable, newDecl, extension);
+    ES2PANDA_UNREACHABLE();
 }
 
 Variable *AnnotationParamScope::AddBinding([[maybe_unused]] ArenaAllocator *allocator,
@@ -674,7 +684,7 @@ Scope::InsertResult GlobalScope::InsertImpl(const util::StringView &name, Variab
         ES2PANDA_ASSERT(var->Declaration()->Name().Utf8().find(compiler::Signatures::ETS_GLOBAL) == std::string::npos);
         const auto *const node = var->Declaration()->Node();
 
-        if (!(node->IsExported() || node->IsDefaultExported())) {
+        if (!(node->IsExported() || node->IsDefaultExported() || node->HasExportAlias())) {
             return Scope::InsertResult {Bindings().end(), false};
         }
     }
@@ -1035,6 +1045,7 @@ void LoopDeclarationScope::ConvertToVariableScope(ArenaAllocator *allocator)
         slotIndex_++;
         loopType_ = ScopeType::LOOP_DECL;
         auto *copiedVar = var->AsLocalVariable()->Copy(allocator, var->Declaration());
+        ES2PANDA_ASSERT(copiedVar != nullptr);
         copiedVar->AddFlag(VariableFlags::INITIALIZED | VariableFlags::PER_ITERATION);
         var->AddFlag(VariableFlags::LOOP_DECL);
         loopScope_->InsertBinding(name, copiedVar);
@@ -1046,6 +1057,7 @@ void LoopDeclarationScope::ConvertToVariableScope(ArenaAllocator *allocator)
         slotIndex_ = std::max(slotIndex_, parentVarScope->LexicalSlots());
         evalBindings_ = parentVarScope->EvalBindings();
         initScope_ = allocator->New<LocalScope>(allocator, Parent());
+        ES2PANDA_ASSERT(initScope_ != nullptr);
         initScope_->BindNode(Node());
         initScope_->MergeBindings(bindings);
     }
@@ -1089,6 +1101,15 @@ Variable *CatchScope::AddBinding(ArenaAllocator *allocator, Variable *currentVar
     }
 
     return AddLocal(allocator, currentVariable, newDecl, extension);
+}
+
+Variable *CatchScope::FindLocal(const util::StringView &name, ResolveBindingOptions options) const
+{
+    auto res = Bindings().find(name);
+    if (res == Bindings().end()) {
+        return paramScope_->FindLocal(name, options);
+    }
+    return res->second;
 }
 
 template <typename T, typename... Args>

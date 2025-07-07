@@ -91,7 +91,7 @@
             "endColumn": 13,
             "problem": "SwitchExpression",
             "suggest": "",
-            "rule": "The switch expression type must be of type char, byte, short, int, long, string or enum (arkts-switch-expr)",
+            "rule": "The switch expression type must be of type number, string or enum (arkts-switch-expr)",
             "severity": "ERROR"
         },
         {
@@ -635,16 +635,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 160,
-            "column": 24,
-            "endLine": 160,
-            "endColumn": 30,
-            "problem": "InvalidIdentifier",
-            "suggest": "",
-            "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
-            "severity": "ERROR"
-        },
-        {
             "line": 164,
             "column": 10,
             "endLine": 164,
@@ -843,6 +833,16 @@
             "suggest": "",
             "rule": "This keyword cannot be used as identifiers (arkts-invalid-identifier)",
             "severity": "ERROR"
+        },
+        {
+          "line": 210,
+          "column": 9,
+          "endLine": 210,
+          "endColumn": 15,
+          "problem": "VariableMissingInitializer",
+          "suggest": "",
+          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+          "severity": "ERROR"
         },
         {
             "line": 214,

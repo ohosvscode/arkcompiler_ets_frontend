@@ -112,14 +112,23 @@ checker::Type *ETSTuple::GetType(checker::ETSChecker *const checker)
 
     ArenaVector<checker::Type *> typeList(checker->ProgramAllocator()->Adapter());
 
+    bool isTypeError = false;
     for (auto *const typeAnnotation : GetTupleTypeAnnotationsList()) {
         auto *const checkedType = typeAnnotation->GetType(checker);
+        if (!isTypeError && checkedType->IsTypeError()) {
+            isTypeError = true;
+        }
         typeList.emplace_back(checkedType);
+    }
+
+    if (isTypeError) {
+        return SetTsType(checker->GlobalTypeError());
     }
 
     auto *tupleType = checker->ProgramAllocator()->New<checker::ETSTupleType>(checker, typeList);
 
     if (IsReadonlyType()) {
+        ES2PANDA_ASSERT(checker->GetReadonlyType(tupleType));
         tupleType = checker->GetReadonlyType(tupleType)->AsETSTupleType();
     }
 
@@ -130,6 +139,7 @@ checker::Type *ETSTuple::GetType(checker::ETSChecker *const checker)
 ETSTuple *ETSTuple::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
     auto *const clone = allocator->New<ETSTuple>(allocator, size_);
+    ES2PANDA_ASSERT(clone != nullptr);
 
     clone->AddModifier(flags_);
 
@@ -146,7 +156,9 @@ ETSTuple *ETSTuple::Clone(ArenaAllocator *const allocator, AstNode *const parent
     if (!Annotations().empty()) {
         ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
         for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
+            auto *const annotationClone = annotationUsage->Clone(allocator, nullptr);
+            ES2PANDA_ASSERT(annotationClone != nullptr);
+            annotationUsages.push_back(annotationClone->AsAnnotationUsage());
         }
         clone->SetAnnotations(std::move(annotationUsages));
     }

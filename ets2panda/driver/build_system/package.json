@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Compile ArkTS 2.0 source code into bytecode, encompassing UI transformations.",
   "private": true,
+  "engines": {
+    "node": ">=14.0.0"
+  },
   "main": "dist/index.js",
   "scripts": {
     "clean": "rimraf dist",
@@ -41,6 +44,8 @@
     "mixed_hap:run": "npm run mixed_hap:gen_decl && npm run mixed_hap:gen_abc",
 
     "demo_hap:gen_abc": "npm run build && node ./dist/entry.js test/demo_hap/build_config.json",
+
+    "interop_sdk": "npm run build && node ./dist/entry.js test/e2e/demo_interop_sdk/build_config.json",
 
     "ut_test": "jest test/ut",
     "plugin_test": "jest --testMatch='<rootDir>/test/plugin/**/*.test.ts'",

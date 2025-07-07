@@ -15,6 +15,4 @@
 
 export function foo1() {}
 function foo2() {}
-export overload foo {foo1, /* @@ label1 */foo2}
-
-/* @@@ label1 Error TypeError: Overload alias is exported, then overload functions must also be exported. */
+export overload foo {foo1, foo2}

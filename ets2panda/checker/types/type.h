@@ -79,12 +79,20 @@ public:
     /* CC-OFFNXT(G.PRE.02) name part*/                                                      \
     typeName *As##typeName()                                                                \
     {                                                                                       \
+        if (IsTypeError()) {                                                                \
+            LOG(INFO, ES2PANDA) << "Erroneous cast to '" << #typeName << "' type.";         \
+            throw std::exception();                                                         \
+        }                                                                                   \
         ES2PANDA_ASSERT(Is##typeName());                                                    \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
         return reinterpret_cast<typeName *>(this); /* CC-OFF(G.PRE.02) name part*/          \
     }                                                                                       \
     const typeName *As##typeName() const                                                    \
     {                                                                                       \
+        if (IsTypeError()) {                                                                \
+            LOG(INFO, ES2PANDA) << "Erroneous cast to '" << #typeName << "' type.";         \
+            throw std::exception();                                                         \
+        }                                                                                   \
         ES2PANDA_ASSERT(Is##typeName());                                                    \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
         return reinterpret_cast<const typeName *>(this);                                    \
@@ -93,6 +101,7 @@ public:
 #undef TYPE_AS_CASTS
 
     bool IsETSResizableArrayType() const;
+    bool IsETSReadonlyArrayType() const;
     bool IsETSStringType() const;
     bool IsETSCharType() const;
     bool IsETSBigIntType() const;
@@ -163,6 +172,11 @@ public:
     bool IsConstantType() const
     {
         return HasTypeFlag(checker::TypeFlag::CONSTANT);
+    }
+
+    bool IsAnyETSArrayOrTupleType() const
+    {
+        return IsETSArrayType() || IsETSResizableArrayType() || IsETSReadonlyArrayType() || IsETSTupleType();
     }
 
     Type *MaybeBaseTypeOfGradualType();

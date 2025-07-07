@@ -13,10 +13,7 @@
  * limitations under the License.
  */
 
-let GeneratedImportVar_1 = ESValue.load('./instantiated_js_obj_js');
-let Foo = GeneratedImportVar_1.getProperty('Foo');
-let Foo1 = GeneratedImportVar_1.getProperty('Foo1');
-
+import {Foo, Foo1} from "./instantiated_js_obj_js"
 class A {
     num: number = 1.0;
     constructor() {

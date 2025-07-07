@@ -136,6 +136,16 @@
         },
         {
             "line": 39,
+            "column": 26,
+            "endLine": 39,
+            "endColumn": 30,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 39,
             "column": 15,
             "endLine": 39,
             "endColumn": 22,
@@ -472,16 +482,6 @@
             "problem": "LimitedVoidType",
             "suggest": "",
             "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 91,
-            "column": 15,
-            "endLine": 91,
-            "endColumn": 37,
-            "problem": "AvoidUnionTypes",
-            "suggest": "",
-            "rule": "Avoid using union types (arkts-common-union-member-access)",
             "severity": "ERROR"
         },
         {
@@ -915,6 +915,16 @@
             "severity": "ERROR"
         },
         {
+          "line": 177,
+          "column": 5,
+          "endLine": 177,
+          "endColumn": 10,
+          "problem": "VariableMissingInitializer",
+          "suggest": "",
+          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+          "severity": "ERROR"
+        },
+        {
             "line": 177,
             "column": 12,
             "endLine": 177,
@@ -923,6 +933,16 @@
             "suggest": "",
             "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
             "severity": "ERROR"
+        },
+        {
+          "line": 180,
+          "column": 5,
+          "endLine": 180,
+          "endColumn": 10,
+          "problem": "VariableMissingInitializer",
+          "suggest": "",
+          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+          "severity": "ERROR"
         },
         {
             "line": 182,
@@ -965,6 +985,16 @@
             "severity": "ERROR"
         },
         {
+          "line": 208,
+          "column": 5,
+          "endLine": 208,
+          "endColumn": 7,
+          "problem": "VariableMissingInitializer",
+          "suggest": "",
+          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+          "severity": "ERROR"
+        },
+        {
             "line": 209,
             "column": 19,
             "endLine": 209,
@@ -995,9 +1025,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 234,
+            "line": 233,
             "column": 5,
-            "endLine": 234,
+            "endLine": 233,
             "endColumn": 7,
             "problem": "DeclWithDuplicateName",
             "suggest": "",
@@ -1005,9 +1035,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 234,
+            "line": 233,
             "column": 9,
-            "endLine": 234,
+            "endLine": 233,
             "endColumn": 13,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -1015,8 +1045,18 @@
             "severity": "ERROR"
         },
         {
-            "line": 234,
+            "line": 233,
             "column": 16,
+            "endLine": 233,
+            "endColumn": 21,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 234,
+            "column": 8,
             "endLine": 234,
             "endColumn": 21,
             "problem": "LimitedVoidType",
@@ -1025,19 +1065,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 235,
+            "line": 234,
             "column": 8,
-            "endLine": 235,
-            "endColumn": 21,
-            "problem": "LimitedVoidType",
-            "suggest": "",
-            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 235,
-            "column": 8,
-            "endLine": 235,
+            "endLine": 234,
             "endColumn": 12,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -1045,9 +1075,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 235,
+            "line": 234,
             "column": 24,
-            "endLine": 235,
+            "endLine": 234,
             "endColumn": 29,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -1055,9 +1085,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 236,
+            "line": 235,
             "column": 9,
-            "endLine": 236,
+            "endLine": 235,
             "endColumn": 22,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -1065,9 +1095,9 @@
             "severity": "ERROR"
         },
         {
-            "line": 236,
+            "line": 235,
             "column": 9,
-            "endLine": 236,
+            "endLine": 235,
             "endColumn": 13,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -1075,19 +1105,29 @@
             "severity": "ERROR"
         },
         {
-            "line": 265,
-            "column": 11,
-            "endLine": 265,
-            "endColumn": 15,
-            "problem": "SwitchExpression",
+            "line": 263,
+            "column": 10,
+            "endLine": 263,
+            "endColumn": 11,
+            "problem": "NumericSemantics",
             "suggest": "",
-            "rule": "The switch expression type must be of type char, byte, short, int, long, string or enum (arkts-switch-expr)",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
         {
-            "line": 285,
+            "line": 264,
+            "column": 10,
+            "endLine": 264,
+            "endColumn": 11,
+            "problem": "NumericSemantics",
+            "suggest": "",
+            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 280,
             "column": 8,
-            "endLine": 285,
+            "endLine": 280,
             "endColumn": 22,
             "problem": "LimitedVoidType",
             "suggest": "",
@@ -1095,10 +1135,120 @@
             "severity": "ERROR"
         },
         {
-            "line": 285,
+            "line": 280,
             "column": 18,
-            "endLine": 285,
+            "endLine": 280,
             "endColumn": 22,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 365,
+            "column": 9,
+            "endLine": 365,
+            "endColumn": 13,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 372,
+            "column": 35,
+            "endLine": 372,
+            "endColumn": 39,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 373,
+            "column": 36,
+            "endLine": 373,
+            "endColumn": 40,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 374,
+            "column": 36,
+            "endLine": 374,
+            "endColumn": 40,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 377,
+            "column": 23,
+            "endLine": 377,
+            "endColumn": 27,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 380,
+            "column": 39,
+            "endLine": 380,
+            "endColumn": 43,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 381,
+            "column": 50,
+            "endLine": 381,
+            "endColumn": 54,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 382,
+            "column": 38,
+            "endLine": 382,
+            "endColumn": 42,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 382,
+            "column": 23,
+            "endLine": 382,
+            "endColumn": 34,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 383,
+            "column": 29,
+            "endLine": 383,
+            "endColumn": 33,
+            "problem": "LimitedVoidType",
+            "suggest": "",
+            "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 384,
+            "column": 28,
+            "endLine": 384,
+            "endColumn": 32,
             "problem": "LimitedVoidType",
             "suggest": "",
             "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",

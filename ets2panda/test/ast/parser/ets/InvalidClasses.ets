@@ -104,6 +104,7 @@ interface I1 {
 /* @@? 47:21 Error TypeError: Return type of async function must be 'Promise'. */
 /* @@? 54:21 Error TypeError: Initializers are not allowed in ambient contexts: x */
 /* @@? 54:23 Error SyntaxError: Initializers are not allowed in ambient contexts. */
+/* @@? 58:1 Error TypeError: Unresolved reference declare */
 /* @@? 58:9 Error SyntaxError: Unexpected token 'native'. */
 /* @@? 58:16 Error SyntaxError: 'native' flags must be used for functions only at top-level. */
 /* @@? 58:22 Error TypeError: Native and Declare methods should have explicit return type. */
@@ -114,11 +115,12 @@ interface I1 {
 /* @@? 58:25 Error SyntaxError: Unexpected token '}'. */
 /* @@? 61:5 Error SyntaxError: Illegal start of CLASS expression. */
 /* @@? 62:9 Error SyntaxError: Local class or interface declaration members can not have access modifies. */
+/* @@? 65:5 Error SyntaxError: Illegal start of INTERFACE expression. */
 /* @@? 66:9 Error SyntaxError: Local class or interface declaration members can not have access modifies. */
 /* @@? 66:18 Error SyntaxError: Private interface methods must have body. */
 /* @@? 67:9 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 67:16 Error SyntaxError: Unexpected token, expected ','. */
 /* @@? 67:16 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 67:16 Error SyntaxError: Unexpected token, expected ','. */
 /* @@? 67:16 Error SyntaxError: Identifier expected. */
 /* @@? 67:24 Error SyntaxError: Private interface methods must have body. */
 /* @@? 72:5 Error SyntaxError: Unexpected token, expected 'private' or identifier. */

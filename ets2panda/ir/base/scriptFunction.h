@@ -18,7 +18,7 @@
 
 #include "checker/types/signature.h"
 #include "ir/annotationAllowed.h"
-#include "ir/jsDocAllowed.h"
+#include "ir/statements/annotationUsage.h"
 #include "ir/statements/returnStatement.h"
 #include "ir/astNode.h"
 #include "scriptFunctionSignature.h"
@@ -37,7 +37,7 @@ class TypeNode;
 class AnnotationUsage;
 class FunctionSignature;
 
-class ScriptFunction : public JsDocAllowed<AnnotationAllowed<AstNode>> {
+class ScriptFunction : public AnnotationAllowed<AstNode> {
 public:
     // Need to reduce the number of constructor parameters to pass OHOS CI code check
     struct ScriptFunctionData {
@@ -327,6 +327,21 @@ public:
         return GetHistoryNodeAs<ScriptFunction>()->preferredReturnType_;
     }
 
+    void SetAsyncPairMethod(ScriptFunction *asyncPairFunction)
+    {
+        this->GetOrCreateHistoryNodeAs<ScriptFunction>()->asyncPairFunction_ = asyncPairFunction;
+    }
+
+    [[nodiscard]] const ScriptFunction *AsyncPairMethod() const noexcept
+    {
+        return GetHistoryNodeAs<ScriptFunction>()->asyncPairFunction_;
+    }
+
+    [[nodiscard]] ScriptFunction *AsyncPairMethod() noexcept
+    {
+        return GetHistoryNodeAs<ScriptFunction>()->asyncPairFunction_;
+    }
+
     [[nodiscard]] ScriptFunction *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -376,6 +391,7 @@ private:
     checker::Type *preferredReturnType_ {};
     es2panda::Language lang_;
     ArenaVector<ReturnStatement *> returnStatements_;
+    ScriptFunction *asyncPairFunction_;
 };
 }  // namespace ark::es2panda::ir
 

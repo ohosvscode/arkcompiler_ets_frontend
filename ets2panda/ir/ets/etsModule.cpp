@@ -29,7 +29,7 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
             dumper->Add("export default ");
         }
 
-        if (IsDeclare()) {
+        if (IsDeclare() && !(parent_ != nullptr && parent_->IsDeclare())) {
             dumper->Add("declare ");
         }
 
@@ -57,7 +57,7 @@ void ETSModule::Dump(ir::SrcDumper *dumper) const
 ETSModule *ETSModule::Construct(ArenaAllocator *allocator)
 {
     ArenaVector<Statement *> statementList(allocator->Adapter());
-    return allocator->New<ETSModule>(allocator, std::move(statementList), nullptr, ModuleFlag::NONE, nullptr);
+    return allocator->New<ETSModule>(allocator, std::move(statementList), nullptr, ModuleFlag::NONE, lang_, nullptr);
 }
 
 void ETSModule::CopyTo(AstNode *other) const
@@ -69,7 +69,7 @@ void ETSModule::CopyTo(AstNode *other) const
     otherImpl->program_ = program_;
     otherImpl->globalClass_ = globalClass_;
 
-    JsDocAllowed<AnnotationAllowed<BlockStatement>>::CopyTo(other);
+    AnnotationAllowed<BlockStatement>::CopyTo(other);
 }
 
 }  // namespace ark::es2panda::ir

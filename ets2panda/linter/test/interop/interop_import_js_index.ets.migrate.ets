@@ -12,12 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-let GeneratedImportVar_2 = ESValue.load('./interop_import_js_index_js');
-let foo = GeneratedImportVar_2.getProperty('foo');
-let GeneratedImportVar_1 = ESValue.load('./interop_import_js_rules_js');
-let ff3 = GeneratedImportVar_1.getProperty('ff3');
-
+import { ff3 } from "./interop_import_js_rules_js"
+import {foo} from "./interop_import_js_index_js"
 let arr = foo.getProperty("arr")
 arr.getProperty(1.0)
 arr.setProperty(3.0, ESValue.wrap(4.0))
@@ -32,8 +28,8 @@ for (let i: number = 0.0; i < arr1.getProperty("length"); ++i) {
     console.log(arr1.getProperty(i).toNumber()+'');  //error
 }
 
-for (let element of arr1) {  //error
-  if (element == 8.0) {
+for (let tmp_1: number = 0.0; tmp_1 < arr1.getProperty('length').toNumber(); ++tmp_1) {  //error
+  if (arr1.getProperty(tmp_1).toNumber() == 8.0) {
     console.log("hi");
   }
 }

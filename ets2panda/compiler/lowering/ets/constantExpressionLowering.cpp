@@ -18,6 +18,7 @@
 #include <cstdint>
 
 #include "checker/ETSchecker.h"
+#include "checker/types/typeError.h"
 #include "compiler/lowering/util.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -244,7 +245,19 @@ template <typename From, typename To>
 static ir::AstNode *FloatingPointNumberLiteralCast(const ir::Literal *num, public_lib::Context *context)
 {
     if (sizeof(From) > sizeof(To)) {
-        // Constant narrowing floating point conversion is not permitted
+        // double -> float
+        auto doubleVal = GetVal<double>(num);
+        if (doubleVal < std::numeric_limits<float>::min() || doubleVal > std::numeric_limits<float>::max()) {
+            LogError(context, diagnostic::CONSTANT_VALUE_OUT_OF_RANGE, {}, num->Start());
+            return const_cast<ir::Literal *>(num);
+        }
+
+        auto floatVal = static_cast<float>(doubleVal);
+        if (static_cast<double>(floatVal) == doubleVal) {
+            auto parent = const_cast<ir::Literal *>(num)->Parent();
+            return CreateNumberLiteral(floatVal, parent, num->Range(), context->allocator);
+        }
+
         LogError(context, diagnostic::CONSTANT_FLOATING_POINT_COVERSION, {}, num->Start());
         return const_cast<ir::Literal *>(num);
     }
@@ -616,6 +629,9 @@ static TargetType PerformMultiplicativeOperation(TargetType leftNum, TargetType 
                 return std::numeric_limits<TargetType>::max();
             }
             if constexpr (std::is_integral_v<TargetType>) {
+                if (isIntegralDivideResOverflow()) {
+                    return 0;
+                }
                 return leftNum % rightNum;
             } else {
                 return std::fmod(leftNum, rightNum);
@@ -915,7 +931,7 @@ static ir::AstNode *HandleBitwiseLogicalExpression(const ir::BinaryExpression *e
         return HandleNumericBitwiseLogicalExpression(expr, context);
     }
 
-    if (!left->IsBooleanLiteral() && !right->IsBooleanLiteral()) {
+    if (!left->IsBooleanLiteral() || !right->IsBooleanLiteral()) {
         LogError(context, diagnostic::WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION, {}, expr->Start());
         return CreateErrorIdentifier(expr, context->allocator);
     }
@@ -1085,6 +1101,7 @@ static ir::AstNode *FoldLogicalUnaryExpression(const ir::UnaryExpression *unary,
 {
     auto resNode =
         util::NodeAllocator::Alloc<ir::BooleanLiteral>(allocator, !TestLiteral(unary->Argument()->AsLiteral()));
+    ES2PANDA_ASSERT(resNode != nullptr);
     resNode->SetParent(const_cast<ir::UnaryExpression *>(unary)->Parent());
     resNode->SetRange(unary->Range());
     return resNode;
@@ -1097,7 +1114,7 @@ static ir::AstNode *FoldUnaryExpression(const ir::UnaryExpression *unary, public
     }
 
     auto lit = unary->Argument()->AsLiteral();
-    if (lit->IsNumberLiteral() || lit->IsCharLiteral() || lit->IsBooleanLiteral()) {
+    if (lit->IsNumberLiteral() || lit->IsCharLiteral()) {
         return FoldUnaryNumericConstant(unary, context->allocator);
     }
 
@@ -1127,16 +1144,13 @@ static ir::AstNode *FoldTemplateLiteral(ir::TemplateLiteral *expr, ArenaAllocato
     auto quasis = expr->Quasis();
     auto expressions = expr->Expressions();
 
-    if (!quasis[0]->Raw().Empty()) {
-        result.Append(quasis[0]->Cooked());
-    }
-
-    auto const num = expressions.size();
-    std::size_t i = 0U;
-    while (i < num) {
-        result.Append(litToString(expressions[i]->AsLiteral()));
-        if (!quasis[++i]->Raw().Empty()) {
+    auto const num = std::max(expressions.size(), quasis.size());
+    for (std::size_t i = 0U; i < num; i++) {
+        if (i < quasis.size()) {
             result.Append(quasis[i]->Cooked());
+        }
+        if (i < expressions.size()) {
+            result.Append(litToString(expressions[i]->AsLiteral()));
         }
     }
 
@@ -1156,6 +1170,7 @@ static varbinder::Variable *ResolveIdentifier(const ir::Identifier *ident)
         varbinder::ResolveBindingOptions::ALL_DECLARATION | varbinder::ResolveBindingOptions::ALL_VARIABLES;
 
     varbinder::Scope *scope = NearestScope(ident);
+    ES2PANDA_ASSERT(scope != nullptr);
     auto *resolved = scope->Find(ident->Name(), option).variable;
     return resolved;
 }
@@ -1179,13 +1194,19 @@ static varbinder::Variable *ResolveMemberExpressionProperty(ir::MemberExpression
     if (decl->IsClassDecl()) {
         // NOTE(gogabr) : for some reason, ETSGLOBAL points to class declaration instead of definition.
         auto *declNode = decl->AsClassDecl()->Node();
-        auto *classDef = declNode->IsClassDefinition()    ? declNode->AsClassDefinition()
-                         : declNode->IsClassDeclaration() ? declNode->AsClassDeclaration()->Definition()
-                                                          : nullptr;
-        ES2PANDA_ASSERT(classDef != nullptr);
+        if (declNode->IsClassDefinition()) {
+            scope = declNode->AsClassDefinition()->Scope();
+        } else if (declNode->IsClassDeclaration()) {
+            auto *classDef = declNode->AsClassDeclaration()->Definition();
+            if (classDef != nullptr) {
+                // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
+                scope = classDef->Scope();
+            }
+        }
 
-        // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-        scope = classDef->Scope();
+        if (scope == nullptr) {
+            return nullptr;
+        }
     } else if (decl->IsEnumLiteralDecl()) {
         scope = decl->AsEnumLiteralDecl()->Node()->AsTSEnumDeclaration()->Scope();
     } else {
@@ -1248,6 +1269,11 @@ static bool IsInTSEnumMemberInit(const ir::AstNode *n)
 
 ir::AstNode *ConstantExpressionLowering::UnfoldResolvedReference(ir::AstNode *resolved, ir::AstNode *node)
 {
+    if (unfoldingSet_.count(resolved) > 0) {
+        return node;
+    }
+    unfoldingSet_.insert(resolved);
+
     ir::AstNode *resNode = nullptr;
     if (resolved->IsClassProperty()) {
         auto propVal = resolved->AsClassElement()->Value();
@@ -1270,7 +1296,9 @@ ir::AstNode *ConstantExpressionLowering::UnfoldResolvedReference(ir::AstNode *re
     }
 
     if (resNode != nullptr) {
-        return MaybeUnfold(resNode);
+        auto res = MaybeUnfold(resNode);
+        unfoldingSet_.erase(resolved);
+        return res;
     }
 
     // failed to unfold
@@ -1283,8 +1311,25 @@ ir::AstNode *ConstantExpressionLowering::MaybeUnfoldIdentifier(ir::Identifier *n
         return node;
     }
 
+    // Left-Hand-Side identifiers in UpdateExpression or BinaryExpression cannot be unfolded
+    if (node->Parent()->IsUpdateExpression() && node->Parent()->AsUpdateExpression()->Argument() == node) {
+        return node;
+    }
+
+    if (node->Parent()->IsAssignmentExpression() && node->Parent()->AsAssignmentExpression()->Left() == node) {
+        return node;
+    }
+
     auto *resolved = ResolveIdentifier(node);
     if (resolved == nullptr || !(resolved->Declaration()->IsConstDecl() || resolved->Declaration()->IsReadonlyDecl())) {
+        return node;
+    }
+
+    auto *parent = node->Parent();
+    while (parent != nullptr && (parent->IsMemberExpression() || parent->IsTSQualifiedName())) {
+        parent = parent->Parent();
+    }
+    if (parent != nullptr && (parent->IsETSTypeReferencePart() || parent->IsETSTypeReference())) {
         return node;
     }
     return UnfoldResolvedReference(resolved->Declaration()->Node(), node);
@@ -1352,6 +1397,9 @@ ir::AstNode *ConstantExpressionLowering::Fold(ir::AstNode *constantNode)
         if (node->IsBinaryExpression()) {
             auto binop = node->AsBinaryExpression();
             if (IsSupportedLiteral(binop->Left()) && IsSupportedLiteral(binop->Right())) {
+                ERROR_SANITY_CHECK(context_->diagnosticEngine,
+                                   binop->OperatorType() != lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING,
+                                   return node);
                 return FoldBinaryExpression(binop, context_);
             }
         }

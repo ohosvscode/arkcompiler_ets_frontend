@@ -118,27 +118,37 @@ std::string FormatStringFromArgs(const std::string &textStr,
     return ss.str();
 }
 
-FileDiagnostic CreateFileDiagnostic(es2panda_AstNode *node, lexer::SourceRange span, Diagnostic diagnostic,
+FileDiagnostic CreateFileDiagnostic(es2panda_AstNode *node, Range span, Diagnostic diagnostic,
                                     const std::vector<std::string> &args = std::vector<std::string>())
 {
     if (!args.empty()) {
         std::string newMessageStr = FormatStringFromArgs(diagnostic.message_, args);
         diagnostic.message_ = newMessageStr;
     }
-    FileDiagnostic fileDiagnostic(node, diagnostic, TransSourcePositionToPosition(span.start),
-                                  TransSourcePositionToPosition(span.end));
+    FileDiagnostic fileDiagnostic(node, diagnostic, span.start, span.end);
     return fileDiagnostic;
 }
 
-lexer::SourceRange GetErrorRangeForNode(ir::AstNode *node)
+Range GetErrorRangeForNode(ir::AstNode *node, es2panda_Context *context)
 {
-    return lexer::SourceRange(node->Start(), node->End());
+    auto ctx = reinterpret_cast<public_lib::Context *>(context);
+    // The line and col should start from 1 istead of 0
+    auto index = lexer::LineIndex(ctx->parserProgram->SourceCode());
+    auto sourceStartLocation = index.GetLocation(node->Range().start);
+    auto sourceEndLocation = index.GetLocation(node->Range().end);
+    Position posStart(sourceStartLocation.line, sourceStartLocation.col);
+    Position posEnd(sourceEndLocation.line, sourceEndLocation.col);
+    return Range(posStart, posEnd);
 }
 
-FileDiagnostic CreateDiagnosticForNode(es2panda_AstNode *node, Diagnostic diagnostic,
+FileDiagnostic CreateDiagnosticForNode(es2panda_AstNode *node, Diagnostic diagnostic, es2panda_Context *context,
                                        const std::vector<std::string> &args)
 {
-    auto span = GetErrorRangeForNode(reinterpret_cast<ir::AstNode *>(node));
+    auto span = diagnostic.range_;
+    // Only genereate range when original range is invalid
+    if (span.start.character_ <= 0 || span.end.character_ <= 0 || span.start.line_ <= 0 || span.end.line_ <= 0) {
+        span = GetErrorRangeForNode(reinterpret_cast<ir::AstNode *>(node), context);
+    }
     auto res = CreateFileDiagnostic(node, span, std::move(diagnostic), args);
     return res;
 }
@@ -622,6 +632,20 @@ std::pair<ir::AstNode *, util::StringView> GetDefinitionAtPositionImpl(es2panda_
     return res;
 }
 
+std::string GetImportFilePath(es2panda_Context *context, size_t pos)
+{
+    std::string res;
+    auto node = GetTouchingToken(context, pos, false);
+    if (node == nullptr) {
+        return res;
+    }
+    auto parent = node->Parent();
+    if (parent != nullptr && parent->IsETSImportDeclaration() && parent->AsETSImportDeclaration()->Source() == node) {
+        res = std::string(parent->AsETSImportDeclaration()->ImportMetadata().resolvedSource);
+    }
+    return res;
+}
+
 ArenaVector<ir::AstNode *> RemoveRefDuplicates(const ArenaVector<ir::AstNode *> &nodes, ArenaAllocator *allocator)
 {
     auto hashFunc = [](const ir::AstNode *node) {
@@ -697,6 +721,7 @@ HighlightSpanKind GetHightlightSpanKind(ir::AstNode *identifierDeclaration, ir::
 DocumentHighlights GetSemanticDocumentHighlights(es2panda_Context *context, size_t position)
 {
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
+    auto ast = ctx->parserProgram->Ast();
     std::string fileName(ctx->sourceFile->filePath);
     auto touchingToken = GetTouchingToken(context, position, false);
     if (!touchingToken->IsIdentifier()) {
@@ -706,13 +731,24 @@ DocumentHighlights GetSemanticDocumentHighlights(es2panda_Context *context, size
     if (decl == nullptr) {
         return DocumentHighlights(fileName, {});
     }
-    auto references = FindReferencesByName(ctx->parserProgram->Ast(), decl, touchingToken, ctx->allocator);
+    auto checkFunc = [&touchingToken](ir::AstNode *child) {
+        return child->IsIdentifier() && child->AsIdentifier()->Name() == touchingToken->AsIdentifier()->Name();
+    };
+    // Find the identifier's declaration. We consider the first found to be the identifier's declaration.
+    auto identifierDeclaration = decl->FindChild(checkFunc);
+    if (identifierDeclaration == nullptr) {
+        // If the identifier is not found in the declaration, we try to find it in the AST.
+        // This is needed for cases like `import {Foo as foo} from './a';` where
+        // `foo` is a alias for the imported `Foo` identifier.
+        identifierDeclaration = ast->FindChild(checkFunc);
+    }
+    if (identifierDeclaration == nullptr) {
+        return DocumentHighlights(fileName, {});
+    }
+
+    auto references = FindReferencesByName(ast, decl, touchingToken, ctx->allocator);
 
     auto highlightSpans = std::vector<HighlightSpan>();
-    // Find the identifier's declaration. We consider the first found to be the identifier's declaration.
-    ir::AstNode *identifierDeclaration = decl->FindChild([&touchingToken](ir::AstNode *child) {
-        return child->IsIdentifier() && child->AsIdentifier()->Name() == touchingToken->AsIdentifier()->Name();
-    });
     for (const auto &reference : references) {
         auto start = reference->Start().index;
         auto length = reference->AsIdentifier()->Name().Length();

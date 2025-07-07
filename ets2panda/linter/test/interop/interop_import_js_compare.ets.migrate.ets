@@ -14,11 +14,7 @@
  */
  
 
-let GeneratedImportVar_1 = ESValue.load('./interop_import_js_compare_js');
-let foo = GeneratedImportVar_1.getProperty('foo');
-let m = GeneratedImportVar_1.getProperty('m');
-let n = GeneratedImportVar_1.getProperty('n');
-
+import {foo, m, n} from "./interop_import_js_compare_js"
 let a = foo.getProperty("a")
 let b = foo.getProperty("b")
 a > b

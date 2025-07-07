@@ -51,8 +51,15 @@ DefinitionInfo GetDefinitionAtPosition(es2panda_Context *context, size_t positio
 {
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
     SetPhaseManager(ctx->phaseManager);
+    auto importFilePath = GetImportFilePath(context, position);
+    if (!importFilePath.empty()) {
+        return {importFilePath, 0, 0};
+    }
     auto declInfo = GetDefinitionAtPositionImpl(context, position);
     DefinitionInfo result {};
+    if (declInfo.first == nullptr) {
+        return result;
+    }
     auto node = declInfo.first;
     auto targetNode = declInfo.first->FindChild([&declInfo](ir::AstNode *childNode) {
         return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == declInfo.second;
@@ -346,7 +353,7 @@ DiagnosticReferences GetSuggestionDiagnostics(es2panda_Context *context)
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
     SetPhaseManager(ctx->phaseManager);
     auto ast = ctx->parserProgram->Ast();
-    auto vec = GetSuggestionDiagnosticsImpl(ast);
+    auto vec = GetSuggestionDiagnosticsImpl(ast, context);
     res.diagnostic.reserve(vec.size());
     for (const auto &diag : vec) {
         res.diagnostic.push_back(diag.diagnostic);
@@ -425,6 +432,14 @@ SignatureHelpItems GetSignatureHelpItems(es2panda_Context *context, size_t posit
     auto cancellationToken = ark::es2panda::lsp::CancellationToken(defaultTime, nullptr);
     return ark::es2panda::lsp::GetSignatureHelpItems(context, position, invokedReason, cancellationToken);
 }
+
+size_t GetOffsetByColAndLine(es2panda_Context *context, size_t line, size_t column)
+{
+    auto ctx = reinterpret_cast<public_lib::Context *>(context);
+    auto index = lexer::LineIndex(ctx->parserProgram->SourceCode());
+    return index.GetOffset(lexer::SourceLocation(line, column, ctx->parserProgram));
+}
+
 std::vector<CodeFixActionInfo> GetCodeFixesAtPosition(es2panda_Context *context, size_t startPosition,
                                                       size_t endPosition, std::vector<int> &errorCodes,
                                                       CodeFixOptions &codeFixOptions)
@@ -487,6 +502,7 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetTodoComments,
                     ProvideInlayHints,
                     GetSignatureHelpItems,
+                    GetOffsetByColAndLine,
                     GetCodeFixesAtPosition,
                     GetCombinedCodeFix,
                     GetNameOrDottedNameSpan};

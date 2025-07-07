@@ -99,12 +99,15 @@ bool ETSParser::IsETSParser() const noexcept
     return true;
 }
 
+bool ETSParser::IsValidIdentifierName(const lexer::Token &token) const noexcept
+{
+    return !token.IsPredefinedType() || util::Helpers::IsStdLib(GetProgram());
+}
+
 std::unique_ptr<lexer::Lexer> ETSParser::InitLexer(const SourceFile &sourceFile)
 {
     GetProgram()->SetSource(sourceFile);
-    GetContext().Status() |= ParserStatus::ALLOW_JS_DOC_START;
     auto lexer = std::make_unique<lexer::ETSLexer>(&GetContext(), DiagnosticEngine());
-    GetContext().Status() ^= ParserStatus::ALLOW_JS_DOC_START;
     SetLexer(lexer.get());
     return lexer;
 }
@@ -155,7 +158,7 @@ void ETSParser::ParseFileHeaderFlag(lexer::SourcePosition startLoc, ArenaVector<
 
     ir::Expression *fileHeaderFlag = ParseStringLiteral();
     auto *exprStatementNode = AllocNode<ir::ExpressionStatement>(fileHeaderFlag);
-
+    ES2PANDA_ASSERT(exprStatementNode != nullptr);
     exprStatementNode->SetRange({startLoc, fileHeaderFlag->End()});
     ConsumeSemicolon(exprStatementNode);
     if (statements != nullptr) {
@@ -180,8 +183,8 @@ ir::ETSModule *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
     etsnolintParser.ApplyETSNolintsToStatements(statements);
 
     auto ident = AllocNode<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, Allocator());
-    auto *etsModule =
-        AllocNode<ir::ETSModule>(Allocator(), std::move(statements), ident, ir::ModuleFlag::ETSSCRIPT, GetProgram());
+    auto *etsModule = AllocNode<ir::ETSModule>(Allocator(), std::move(statements), ident, ir::ModuleFlag::ETSSCRIPT,
+                                               GetContext().GetLanguage(), GetProgram());
     ES2PANDA_ASSERT(etsModule != nullptr);
     etsModule->SetRange({startLoc, Lexer()->GetToken().End()});
     return etsModule;
@@ -193,25 +196,21 @@ ir::ETSModule *ETSParser::ParseImportsAndReExportOnly(lexer::SourcePosition star
     ETSNolintParser etsnolintParser(this);
     etsnolintParser.CollectETSNolints();
 
-    if (Lexer()->TryEatTokenType(lexer::TokenType::JS_DOC_START)) {
-        // Note: Not Support JS_DOC for Import declaration now, just go on;
-        ParseJsDocInfos();
-    }
     auto imports = ParseImportDeclarations();
     statements.insert(statements.end(), imports.begin(), imports.end());
     etsnolintParser.ApplyETSNolintsToStatements(statements);
 
     auto ident = AllocNode<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, Allocator());
-    auto *etsModule =
-        AllocNode<ir::ETSModule>(Allocator(), std::move(statements), ident, ir::ModuleFlag::ETSSCRIPT, GetProgram());
+    auto *etsModule = AllocNode<ir::ETSModule>(Allocator(), std::move(statements), ident, ir::ModuleFlag::ETSSCRIPT,
+                                               GetContext().GetLanguage(), GetProgram());
     ES2PANDA_ASSERT(etsModule != nullptr);
     etsModule->SetRange({startLoc, Lexer()->GetToken().End()});
     return etsModule;
 }
 
-bool ETSParser::CheckDupAndReplace(Program *&oldProg, Program *newProg)
+bool ETSParser::CheckDupAndReplace(Program *&oldProg, Program *newProg) const
 {
-    if (!importPathManager_->ArkTSConfig()->UseUrl() && oldProg->FileName() == newProg->FileName() &&
+    if (oldProg->FileName() == newProg->FileName() &&
         oldProg->FileNameWithExtension() != newProg->FileNameWithExtension()) {
         bool oldIsDeclare = oldProg->FileNameWithExtension().Length() > newProg->FileNameWithExtension().Length();
         if (oldIsDeclare) {
@@ -236,7 +235,7 @@ void ETSParser::AddExternalSource(const std::vector<Program *> &programs)
         }
         bool found = false;
         auto &extProgs = extSources.at(name);
-        for (auto prog : extProgs) {
+        for (auto &prog : extProgs) {
             if (prog->SourceFilePath() == newProg->SourceFilePath()) {
                 found = true;
                 break;
@@ -297,7 +296,13 @@ void ETSParser::AddDirectImportsToDirectExternalSources(
     if (GetProgram()->DirectExternalSources().count(name) == 0) {
         GetProgram()->DirectExternalSources().try_emplace(name, Allocator()->Adapter());
     }
-    GetProgram()->DirectExternalSources().at(name).emplace_back(newProg);
+    auto &dirExternal = GetProgram()->DirectExternalSources().at(name);
+    for (auto &prog : dirExternal) {
+        if (CheckDupAndReplace(prog, newProg)) {
+            return;
+        }
+    }
+    dirExternal.emplace_back(newProg);
 }
 
 void ETSParser::ParseParseListElement(const util::ImportPathManager::ParseInfo &parseListElem, util::UString *extSrc,
@@ -306,6 +311,7 @@ void ETSParser::ParseParseListElement(const util::ImportPathManager::ParseInfo &
 {
     const auto &importData = parseListElem.importData;
     auto src = importData.HasSpecifiedDeclPath() ? importData.declPath : importData.resolvedSource;
+    ES2PANDA_ASSERT(extSrc != nullptr);
     SourceFile sf {src, extSrc->View().Utf8(), importData.resolvedSource, false, importData.HasSpecifiedDeclPath()};
     parser::Program *newProg = ParseSource(sf);
     ES2PANDA_ASSERT(newProg != nullptr);
@@ -321,8 +327,10 @@ void ETSParser::AddGenExtenralSourceToParseList(public_lib::Context *ctx)
     auto allocator = ctx->allocator;
     auto ident = allocator->New<ir::Identifier>(compiler::Signatures::ETS_GLOBAL, allocator);
     ArenaVector<ir::Statement *> stmts(allocator->Adapter());
-    auto etsModule = allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT,
-                                                   ctx->parserProgram);
+
+    auto etsModule =
+        allocator->New<ir::ETSModule>(allocator, std::move(stmts), ident, ir::ModuleFlag::ETSSCRIPT,
+                                      ctx->parser->AsETSParser()->GetContext().GetLanguage(), ctx->parserProgram);
     ctx->parserProgram->SetAst(etsModule);
     for (auto &sourceName : ctx->sourceFileNames) {
         util::ImportPathManager::ImportMetadata importData {util::ImportFlags::NONE};
@@ -690,8 +698,7 @@ ir::AstNode *ETSParser::ParseInnerRest(const ArenaVector<ir::AstNode *> &propert
     };
 
     if (InAmbientContext()) {
-        auto *property = HandleAmbientDeclaration(memberModifiers, parseClassMethod);
-        if (property != nullptr) {
+        if (auto *property = HandleAmbientDeclaration(memberModifiers, parseClassMethod); property != nullptr) {
             return property;
         }
     }
@@ -703,12 +710,25 @@ ir::AstNode *ETSParser::ParseInnerRest(const ArenaVector<ir::AstNode *> &propert
     }
 
     auto *memberName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::NO_OPTS);  // don't report error
-    if (memberName == nullptr) {                                                               // log error here
+    if (memberName == nullptr) {
+        auto tokenType = Lexer()->GetToken().Type();
+        if (Lexer()->TryEatTokenType(lexer::TokenType::KEYW_NEW) ||
+            Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
+            LogError(diagnostic::CALL_SIG_IN_OBJECT,
+                     {tokenType == lexer::TokenType::KEYW_NEW ? "Constructor" : "Call"});
+            auto *ident = AllocNode<ir::Identifier>("dummy", Allocator());
+            parseClassMethod(ident);
+            return AllocBrokenStatement(Lexer()->GetToken().Loc());
+        }  // log error here
         LogUnexpectedToken(Lexer()->GetToken());
         const auto &rangeToken = Lexer()->GetToken().Loc();
         Lexer()->NextToken();
         return AllocBrokenStatement(rangeToken);
     }
+    if (memberName->IsErrorPlaceHolder()) {
+        return AllocBrokenStatement(startLoc);
+    }
+    ThrowOptionalMethodErrorIfNeeded();
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS ||
         Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
@@ -738,7 +758,7 @@ ir::Statement *ETSParser::ParseTypeDeclarationAbstractFinal(bool allowStatic, ir
     }
 
     LogUnexpectedToken(Lexer()->GetToken());
-    return nullptr;
+    return AllocBrokenStatement(Lexer()->GetToken().Loc());
 }
 
 ir::Statement *ETSParser::ParseTypeDeclaration(bool allowStatic)
@@ -795,10 +815,6 @@ ir::TSTypeAliasDeclaration *ETSParser::ParseTypeAliasDeclaration()
     ES2PANDA_ASSERT(Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_TYPE);
 
     const auto start = Lexer()->Save();
-
-    auto newStatus = GetContext().Status();
-    newStatus &= ~ParserStatus::ALLOW_JS_DOC_START;
-    SavedParserContext savedContext(this, newStatus);
     lexer::SourcePosition typeStart = Lexer()->GetToken().Start();
     Lexer()->NextToken();  // eat type keyword
 
@@ -826,12 +842,20 @@ ir::TSTypeAliasDeclaration *ETSParser::ParseTypeAliasDeclaration()
 
     ExpectToken(lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
 
-    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR;
+    if (Lexer()->TryEatTokenFromKeywordType(lexer::TokenType::KEYW_NEW)) {
+        LogError(diagnostic::CONSTRUCTOR_FUNC_TYPE_NOT_SUPPORTED, {}, typeStart);
+        typeAliasDecl->SetTsTypeAnnotation(AllocBrokenType(typeStart));
+    }
+
+    TypeAnnotationParsingOptions options =
+        TypeAnnotationParsingOptions::REPORT_ERROR | TypeAnnotationParsingOptions::TYPE_ALIAS_CONTEXT;
     ir::TypeNode *typeAnnotation = ParseTypeAnnotation(&options);
     if (typeAnnotation == nullptr) {
         return nullptr;
     }
-    typeAliasDecl->SetTsTypeAnnotation(typeAnnotation);
+    if (typeAliasDecl->TypeAnnotation() == nullptr) {
+        typeAliasDecl->SetTsTypeAnnotation(typeAnnotation);
+    }
     typeAnnotation->SetParent(typeAliasDecl);
     typeAliasDecl->SetRange({typeStart, Lexer()->GetToken().End()});
     return typeAliasDecl;
@@ -1021,7 +1045,9 @@ ir::TypeNode *ETSParser::ParseTypeReference(TypeAnnotationParsingOptions *option
         }
 
         typeRefPart = AllocNode<ir::ETSTypeReferencePart>(typeName, typeParams, typeRefPart, Allocator());
-        typeRefPart->SetRange({partPos, Lexer()->GetToken().End()});
+        ES2PANDA_ASSERT(typeRefPart != nullptr);
+        auto endPos = typeParams == nullptr ? typeName->End() : typeParams->End();
+        typeRefPart->SetRange({partPos, endPos});
 
         if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {
             break;
@@ -1035,7 +1061,7 @@ ir::TypeNode *ETSParser::ParseTypeReference(TypeAnnotationParsingOptions *option
 
     auto *typeReference = AllocNode<ir::ETSTypeReference>(typeRefPart, Allocator());
     ES2PANDA_ASSERT(typeReference != nullptr);
-    typeReference->SetRange({startPos, Lexer()->GetToken().End()});
+    typeReference->SetRange({startPos, typeRefPart->End()});
     return typeReference;
 }
 
@@ -1065,7 +1091,7 @@ ir::TypeNode *ETSParser::ParseBaseTypeReference(TypeAnnotationParsingOptions *op
 
 ir::TypeNode *ETSParser::ParseLiteralIdent(TypeAnnotationParsingOptions *options)
 {
-    if (Lexer()->GetToken().IsDefinableTypeName()) {
+    if (Lexer()->GetToken().IsPredefinedType()) {
         return GetTypeAnnotationOfPrimitiveType(Lexer()->GetToken().KeywordType(), options);
     }
 
@@ -1103,17 +1129,52 @@ void ETSParser::ReportIfVarDeclaration(VariableParsingFlags flags)
     }
 }
 
+ir::Statement *ETSParser::CreateReExportDeclarationNode(ir::ETSImportDeclaration *reExportDeclaration,
+                                                        const lexer::SourcePosition &startLoc,
+                                                        const ir::ModifierFlags &modifiers)
+{
+    if (GetProgram()->AbsoluteName().Is(reExportDeclaration->ResolvedSource())) {
+        LogError(diagnostic::RE_EXPORTING_LOCAL_BINDINGS_IS_NOT_ALLOWED, {}, startLoc);
+        return AllocBrokenStatement(startLoc);
+    }
+    auto reExport = AllocNode<ir::ETSReExportDeclaration>(reExportDeclaration, std::vector<std::string>(),
+                                                          GetProgram()->AbsoluteName(), Allocator());
+    ES2PANDA_ASSERT(reExport != nullptr);
+    reExport->AddModifier(modifiers);
+    reExport->SetRange(reExportDeclaration->Range());
+    return reExport;
+}
+
+ir::Statement *ETSParser::ParseDefaultIfSingleExport(ir::ModifierFlags modifiers)
+{
+    auto tokenType = Lexer()->GetToken().Type();
+    if (tokenType != lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
+        return ParseSingleExport(modifiers);
+    }
+    auto savePos = Lexer()->Save();
+    Lexer()->NextToken();
+    auto isSelectiveExport = Lexer()->TryEatTokenType(lexer::TokenType::LITERAL_IDENT) &&
+                             (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA ||
+                              Lexer()->GetToken().Type() == lexer::TokenType::KEYW_AS ||
+                              Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE);
+    Lexer()->Rewind(savePos);
+    return !isSelectiveExport ? ParseSingleExport(modifiers) : nullptr;
+}
+
 ir::Statement *ETSParser::ParseExport(lexer::SourcePosition startLoc, ir::ModifierFlags modifiers)
 {
     const size_t exportDefaultMaxSize = 1;
     if (!InAmbientContext() && (GetContext().Status() & ParserStatus::IN_NAMESPACE) != 0) {
         LogError(diagnostic::EXPORT_IN_NAMESPACE);
     }
-    [[maybe_unused]] auto tokenType = Lexer()->GetToken().Type();
     // export a constant variable anonymously, as export default new A()
-    if ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0U && tokenType != lexer::TokenType::PUNCTUATOR_MULTIPLY &&
-        tokenType != lexer::TokenType::PUNCTUATOR_LEFT_BRACE && tokenType != lexer::TokenType::LITERAL_IDENT) {
-        return ParseSingleExport(modifiers);
+    if ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0U &&
+        Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_MULTIPLY &&
+        Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
+        auto exportedExpression = ParseDefaultIfSingleExport(modifiers);
+        if (exportedExpression != nullptr) {
+            return exportedExpression;
+        }
     }
 
     ArenaVector<ir::AstNode *> specifiers(Allocator()->Adapter());
@@ -1129,8 +1190,10 @@ ir::Statement *ETSParser::ParseExport(lexer::SourcePosition startLoc, ir::Modifi
             specifiers = util::Helpers::ConvertVector<ir::AstNode>(specs.result);
         } else {
             ArenaVector<ir::ExportSpecifier *> exports(Allocator()->Adapter());
+            auto endLoc = startLoc;
             for (auto spec : specs.result) {
                 exports.emplace_back(AllocNode<ir::ExportSpecifier>(spec->Local(), spec->Imported()));
+                endLoc = endLoc.index < spec->End().index ? spec->End() : endLoc;
             }
 
             if (specs.resultExportDefault.size() > exportDefaultMaxSize) {
@@ -1138,12 +1201,14 @@ ir::Statement *ETSParser::ParseExport(lexer::SourcePosition startLoc, ir::Modifi
             }
             for (auto spec : specs.resultExportDefault) {
                 exports.emplace_back(spec);
+                endLoc = endLoc.index < spec->End().index ? spec->End() : endLoc;
             }
 
             auto result = AllocNode<ir::ExportNamedDeclaration>(Allocator(), static_cast<ir::StringLiteral *>(nullptr),
                                                                 std::move(exports));
             ES2PANDA_ASSERT(result != nullptr);
             result->AddModifier(modifiers);
+            result->SetRange({startLoc, endLoc});
             return result;
         }
     } else {
@@ -1154,20 +1219,12 @@ ir::Statement *ETSParser::ParseExport(lexer::SourcePosition startLoc, ir::Modifi
     }
     // re-export directive
     auto *reExportDeclaration = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, ir::ImportKinds::ALL);
-    auto reExport = AllocNode<ir::ETSReExportDeclaration>(reExportDeclaration, std::vector<std::string>(),
-                                                          GetProgram()->AbsoluteName(), Allocator());
-    reExport->AddModifier(modifiers);
-    return reExport;
+    return CreateReExportDeclarationNode(reExportDeclaration, startLoc, modifiers);
 }
 
 ir::ETSPackageDeclaration *ETSParser::ParsePackageDeclaration()
 {
     auto startLoc = Lexer()->GetToken().Start();
-    auto savedPos = Lexer()->Save();
-    if (Lexer()->TryEatTokenType(lexer::TokenType::JS_DOC_START)) {
-        // Note: Not Support JS_DOC for Package declaration now, just go on;
-        ParseJsDocInfos();
-    }
 
     if (!Lexer()->TryEatTokenType(lexer::TokenType::KEYW_PACKAGE)) {
         // NOTE(vpukhov): the *unnamed* modules are to be removed entirely
@@ -1175,7 +1232,6 @@ ir::ETSPackageDeclaration *ETSParser::ParsePackageDeclaration()
         util::StringView moduleName =
             isUnnamed ? "" : importPathManager_->FormModuleName(GetProgram()->SourceFile(), startLoc);
         GetProgram()->SetPackageInfo(moduleName, util::ModuleKind::MODULE);
-        Lexer()->Rewind(savedPos);
         return nullptr;
     }
 
@@ -1206,6 +1262,7 @@ ir::ETSImportDeclaration *ETSParser::ParseImportPathBuildImport(ArenaVector<ir::
         LogExpectedToken(lexer::TokenType::LITERAL_STRING);
         // Try to create DUMMY import source as error placeholder
         auto errorLiteral = AllocNode<ir::StringLiteral>(ERROR_LITERAL);
+        ES2PANDA_ASSERT(errorLiteral != nullptr);
         errorLiteral->SetRange(Lexer()->GetToken().Loc());
         auto *const importDeclaration = AllocNode<ir::ETSImportDeclaration>(
             errorLiteral, util::ImportPathManager::ImportMetadata {}, std::move(specifiers), importKind);
@@ -1217,6 +1274,7 @@ ir::ETSImportDeclaration *ETSParser::ParseImportPathBuildImport(ArenaVector<ir::
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING);
     auto pathToResolve = Lexer()->GetToken().Ident();
     auto *importPathStringLiteral = AllocNode<ir::StringLiteral>(pathToResolve);
+    ES2PANDA_ASSERT(importPathStringLiteral != nullptr);
     importPathStringLiteral->SetRange(Lexer()->GetToken().Loc());
     Lexer()->NextToken();
     auto importFlags = (GetContext().Status() & parser::ParserStatus::IN_DEFAULT_IMPORTS) != 0U
@@ -1245,15 +1303,6 @@ ir::ETSImportDeclaration *ETSParser::BuildImportDeclaration(ir::ImportKinds impo
         std::move(specifiers), importKind);
 }
 
-lexer::LexerPosition ETSParser::HandleJsDocLikeComments()
-{
-    auto savedPos = Lexer()->Save();
-    if (Lexer()->TryEatTokenType(lexer::TokenType::JS_DOC_START)) {
-        ParseJsDocInfos();
-    }
-    return savedPos;
-}
-
 ArenaVector<ir::Statement *> ETSParser::ParseETSInitModuleStatements()
 {
     std::vector<std::string> userPaths;
@@ -1266,9 +1315,9 @@ ArenaVector<ir::Statement *> ETSParser::ParseETSInitModuleStatements()
 
 ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseImportDeclarations()
 {
-    auto savedPos = HandleJsDocLikeComments();
     std::vector<std::string> userPaths;
     ArenaVector<ir::ETSImportDeclaration *> statements(Allocator()->Adapter());
+
     while (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_IMPORT) {
         auto startLoc = Lexer()->GetToken().Start();
         Lexer()->NextToken();  // eat import
@@ -1280,9 +1329,6 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseImportDeclarations()
         ArenaVector<ir::AstNode *> defaultSpecifiers(Allocator()->Adapter());
 
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_MULTIPLY) {
-            if (importKind == ir::ImportKinds::TYPES) {
-                LogError(diagnostic::TYPE_IMPORT_MISSING_SELECTIVE_BINDING);
-            }
             ParseNameSpaceSpecifier(&specifiers);
         } else if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
             auto specs = ParseNamedSpecifiers();
@@ -1294,6 +1340,7 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseImportDeclarations()
         auto pos = Lexer()->Save();
         if (!specifiers.empty()) {
             auto *const importDecl = ParseImportPathBuildImport(std::move(specifiers), true, startLoc, importKind);
+            ES2PANDA_ASSERT(importDecl != nullptr);
             statements.push_back(importDecl->AsETSImportDeclaration());
         }
 
@@ -1307,11 +1354,8 @@ ArenaVector<ir::ETSImportDeclaration *> ETSParser::ParseImportDeclarations()
                 statements.push_back(importDeclDefault->AsETSImportDeclaration());
             }
         }
-
-        savedPos = HandleJsDocLikeComments();
     }
 
-    Lexer()->Rewind(savedPos);
     std::sort(statements.begin(), statements.end(), [](const auto *s1, const auto *s2) -> bool {
         return s1->Specifiers()[0]->IsImportNamespaceSpecifier() && !s2->Specifiers()[0]->IsImportNamespaceSpecifier();
     });
@@ -1348,6 +1392,10 @@ ir::ExportNamedDeclaration *ETSParser::ParseSingleExport(ir::ModifierFlags modif
         return ParseSingleExportForAnonymousConst(modifiers);
     }
 
+    if (token.KeywordType() == lexer::TokenType::KEYW_AS) {
+        LogError(diagnostic::ERROR_ARKTS_NO_UMD, {}, token.Start());
+        return nullptr;
+    }
     if (token.Type() != lexer::TokenType::LITERAL_IDENT) {
         LogError(diagnostic::EXPORT_NON_DECLARATION, {}, token.Start());
         return nullptr;
@@ -1361,8 +1409,10 @@ ir::ExportNamedDeclaration *ETSParser::ParseSingleExport(ir::ModifierFlags modif
     ArenaVector<ir::ExportSpecifier *> exports(Allocator()->Adapter());
 
     exports.emplace_back(AllocNode<ir::ExportSpecifier>(exported, ParseNamedExport(&token)));
+    exports.back()->SetRange(exported->Range());
     auto result = AllocNode<ir::ExportNamedDeclaration>(Allocator(), static_cast<ir::StringLiteral *>(nullptr),
                                                         std::move(exports));
+    result->SetRange(exported->Range());
     ES2PANDA_ASSERT(result != nullptr);
     result->AddModifier(modifiers);
     ConsumeSemicolon(result);
@@ -1480,6 +1530,12 @@ SpecifiersInfo ETSParser::ParseNamedSpecifiers()
     ArenaVector<ir::ImportDefaultSpecifier *> resultDefault(Allocator()->Adapter());
     ArenaVector<ir::ExportSpecifier *> resultExportDefault(Allocator()->Adapter());
 
+    auto token = Lexer()->GetToken();
+    if (token.Ident() == (lexer::TokenToString(lexer::TokenType::KEYW_IMPORT)) &&
+        token.Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
+        LogError(diagnostic::ERROR_ARKTS_NO_SIDE_EFFECT_IMPORT);
+    }
+
     ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::KEYWORD_TO_IDENT,
         [this, &result, &resultDefault, &resultExportDefault, &fileName]() {
@@ -1534,6 +1590,10 @@ void ETSParser::ParseNameSpaceSpecifier(ArenaVector<ir::AstNode *> *specifiers, 
 
 ir::AstNode *ETSParser::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *specifiers)
 {
+    if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_STRING) {
+        LogError(diagnostic::ERROR_ARKTS_NO_SIDE_EFFECT_IMPORT);
+        return nullptr;
+    }
     if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
         LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
     }
@@ -1566,6 +1626,7 @@ ir::AstNode *ETSParser::ParseImportDefaultSpecifier(ArenaVector<ir::AstNode *> *
     }
 
     auto *specifier = AllocNode<ir::ImportDefaultSpecifier>(imported);
+    ES2PANDA_ASSERT(specifier != nullptr);
     specifier->SetRange({imported->Start(), imported->End()});
     specifiers->push_back(specifier);
 
@@ -1586,6 +1647,7 @@ ir::AnnotatedExpression *ETSParser::GetAnnotatedExpressionFromParam()
     switch (Lexer()->GetToken().Type()) {
         case lexer::TokenType::LITERAL_IDENT: {
             parameter = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
+            ES2PANDA_ASSERT(parameter != nullptr);
             if (parameter->AsIdentifier()->Decorators().empty()) {
                 parameter->SetRange(Lexer()->GetToken().Loc());
             } else {
@@ -1608,6 +1670,7 @@ ir::AnnotatedExpression *ETSParser::GetAnnotatedExpressionFromParam()
             restIdent->SetRange(Lexer()->GetToken().Loc());
 
             parameter = AllocNode<ir::SpreadElement>(ir::AstNodeType::REST_ELEMENT, Allocator(), restIdent);
+            ES2PANDA_ASSERT(parameter != nullptr);
             parameter->SetRange({startLoc, Lexer()->GetToken().End()});
             break;
         }
@@ -1629,7 +1692,7 @@ ir::Expression *ETSParser::ParseFunctionParameterAnnotations()
     auto annotations = ParseAnnotations(false);
     auto savePos = Lexer()->GetToken().Start();
     ir::Expression *result = ParseFunctionParameter();
-    if (result != nullptr) {
+    if (result != nullptr && !result->IsBrokenExpression()) {
         ApplyAnnotationsToNode(result, std::move(annotations), savePos);
     }
     return result;
@@ -1732,8 +1795,11 @@ ir::Expression *ETSParser::ParseFunctionParameter()
         typeAnnotation->SetParent(paramIdent);
         paramIdent->SetTsTypeAnnotation(typeAnnotation);
         paramIdent->SetEnd(typeAnnotation->End());
-    } else if (!isArrow && !isOptional) {
+    }
+
+    if ((!isArrow || isOptional) && paramIdent->TypeAnnotation() == nullptr) {
         LogError(diagnostic::EXPLICIT_PARAM_TYPE);
+        paramIdent->SetTsTypeAnnotation(AllocBrokenType(Lexer()->GetToken().Loc()));
     }
 
     return ParseFunctionParameterExpression(paramIdent, isOptional);
@@ -1869,8 +1935,10 @@ void ETSParser::ParseCatchParamTypeAnnotation([[maybe_unused]] ir::AnnotatedExpr
 
 ir::Statement *ETSParser::ParseImportDeclaration([[maybe_unused]] StatementParsingFlags flags)
 {
+    bool isError = false;
     if ((flags & StatementParsingFlags::GLOBAL) == 0) {
         LogError(diagnostic::IMPORT_TOP_LEVEL);
+        isError = true;
     }
 
     char32_t nextChar = Lexer()->Lookahead();
@@ -1897,7 +1965,7 @@ ir::Statement *ETSParser::ParseImportDeclaration([[maybe_unused]] StatementParsi
         importDeclaration = ParseImportPathBuildImport(std::move(specifiers), false, startLoc, ir::ImportKinds::ALL);
     }
 
-    return importDeclaration;
+    return isError ? AllocBrokenStatement(startLoc) : importDeclaration;
 }
 
 ir::Statement *ETSParser::ParseExportDeclaration([[maybe_unused]] StatementParsingFlags flags)
@@ -1910,8 +1978,9 @@ ir::Expression *ETSParser::ParseExpressionOrTypeAnnotation(lexer::TokenType type
                                                            [[maybe_unused]] ExpressionParseFlags flags)
 {
     if (type == lexer::TokenType::KEYW_INSTANCEOF) {
-        TypeAnnotationParsingOptions options =
-            TypeAnnotationParsingOptions::REPORT_ERROR | TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW;
+        TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR |
+                                               TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW |
+                                               TypeAnnotationParsingOptions::INSTANCEOF;
 
         if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_NULL) {
             auto *typeAnnotation = AllocNode<ir::NullLiteral>();
@@ -2027,15 +2096,19 @@ ir::AstNode *ETSParser::ParseAmbientSignature(const lexer::SourcePosition &start
     }
 
     // eat ":"
-    if (Lexer()->NextToken(); Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_NUMBER) {
+    if (Lexer()->NextToken(); Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_NUMBER &&
+                              Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_INT) {
         // ambient_indexer_3.ets
         LogError(diagnostic::INDEX_TYPE_NOT_NUMBER);
 
         Lexer()->GetToken().SetTokenType(lexer::TokenType::KEYW_NUMBER);
     }
 
+    TypeAnnotationParsingOptions typAnotationOptions = TypeAnnotationParsingOptions::NO_OPTS;
+    auto typeAnno = ParseTypeAnnotation(&typAnotationOptions);
+
     // eat indexType
-    if (Lexer()->NextToken(); Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
+    if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_SQUARE_BRACKET) {
         // ambient_indexer_7.ets
         LogError(diagnostic::EXPECTED_BRACKETS_IN_INDEX);
 
@@ -2046,26 +2119,24 @@ ir::AstNode *ETSParser::ParseAmbientSignature(const lexer::SourcePosition &start
     if (Lexer()->NextToken(); Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COLON) {
         // ambient_indexer_4.ets
         LogError(diagnostic::INDEX_MISSING_TYPE);
-
-        Lexer()->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_COLON);
     }
 
-    // eat ":"
-    if (Lexer()->NextToken(); Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        // ambient_indexer_5.ets
+    if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON)) {
+        LogError(diagnostic::EXPECTED_PARAM_GOT_PARAM, {":", TokenToString(Lexer()->GetToken().Type())});
+    }
+
+    TypeAnnotationParsingOptions options =
+        TypeAnnotationParsingOptions::RETURN_TYPE | TypeAnnotationParsingOptions::REPORT_ERROR;
+    auto *returnType = ParseTypeAnnotation(&options);
+    if (returnType->IsBrokenTypeNode()) {
         LogError(diagnostic::INDEX_MISSING_IDENTIFIER);
-
-        Lexer()->GetToken().SetTokenType(lexer::TokenType::LITERAL_IDENT);
-        Lexer()->GetToken().SetTokenStr(ERROR_LITERAL);
+        return AllocBrokenStatement({startPos, Lexer()->GetToken().End()});
     }
-    auto const returnType = AllocNode<ir::ETSTypeReferencePart>(
-        AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator()), Allocator());
 
     auto dummyNode = AllocNode<ir::DummyNode>(compiler::Signatures::AMBIENT_INDEXER, indexName, returnType,
-                                              ir::DummyNodeFlag::INDEXER);
+                                              ir::DummyNodeFlag::INDEXER, typeAnno);
     ES2PANDA_ASSERT(dummyNode != nullptr);
     dummyNode->SetRange({startPos, Lexer()->GetToken().End()});
-    Lexer()->NextToken();  // eat return type
     return dummyNode;
 }
 
@@ -2095,15 +2166,11 @@ ir::TSTypeParameter *ETSParser::ParseTypeParameter([[maybe_unused]] TypeAnnotati
     }
     auto saveLoc = Lexer()->GetToken().Start();
     auto *paramIdent = ExpectIdentifier(false, false, *options);
-    if (paramIdent == nullptr) {
-        return nullptr;
-    }
 
     ir::TypeNode *constraint = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
         Lexer()->NextToken();
-        TypeAnnotationParsingOptions newOptions =
-            TypeAnnotationParsingOptions::REPORT_ERROR | TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE;
+        TypeAnnotationParsingOptions newOptions = TypeAnnotationParsingOptions::REPORT_ERROR;
         constraint = ParseTypeAnnotation(&newOptions);
     }
 
@@ -2116,7 +2183,6 @@ ir::TSTypeParameter *ETSParser::ParseTypeParameter([[maybe_unused]] TypeAnnotati
 
     auto *typeParam =
         AllocNode<ir::TSTypeParameter>(paramIdent, constraint, defaultType, varianceModifier, Allocator());
-    ES2PANDA_ASSERT(typeParam);
 
     ES2PANDA_ASSERT(typeParam != nullptr);
     ApplyAnnotationsToNode(typeParam, std::move(annotations), saveLoc);
@@ -2187,8 +2253,9 @@ void ETSParser::CheckDeclare()
 
 void ETSParser::ValidateOverloadDeclarationModifiers(ir::ModifierFlags modifiers)
 {
-    ir::ModifierFlags allowModifiers =
-        ir::ModifierFlags::STATIC | ir::ModifierFlags::ASYNC | ir::ModifierFlags::ACCESS | ir::ModifierFlags::EXPORTED;
+    ir::ModifierFlags allowModifiers = ir::ModifierFlags::STATIC | ir::ModifierFlags::ASYNC |
+                                       ir::ModifierFlags::ACCESS | ir::ModifierFlags::EXPORTED |
+                                       ir::ModifierFlags::DECLARE;
     if ((modifiers & ~allowModifiers) != 0) {
         LogError(diagnostic::OVERLOAD_MODIFIERS);
     }
@@ -2206,6 +2273,7 @@ bool ETSParser::ParseOverloadListElement(ArenaVector<ir::Expression *> &overload
     while (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {
         if (Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
             LogExpectedToken(lexer::TokenType::LITERAL_IDENT);
+            return false;
         }
         auto *identNode = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
         identNode->SetRange(Lexer()->GetToken().Loc());
@@ -2266,7 +2334,7 @@ ir::FunctionDeclaration *ETSParser::ParseFunctionDeclaration(bool canBeAnonymous
 
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::KEYW_FUNCTION);
     Lexer()->NextToken();
-    auto newStatus = ParserStatus::NEED_RETURN_TYPE | ParserStatus::ALLOW_SUPER | ParserStatus::ALLOW_JS_DOC_START;
+    auto newStatus = ParserStatus::NEED_RETURN_TYPE | ParserStatus::ALLOW_SUPER;
 
     if ((modifiers & ir::ModifierFlags::ASYNC) != 0) {
         newStatus |= ParserStatus::ASYNC_FUNCTION;
@@ -2303,6 +2371,7 @@ ir::FunctionDeclaration *ETSParser::ParseFunctionDeclaration(bool canBeAnonymous
         Lexer()->NextToken();
     }
 
+    ES2PANDA_ASSERT(funcDecl != nullptr);
     funcDecl->SetRange(func->Range());
     func->AddModifier(modifiers);
     func->SetStart(startLoc);
@@ -2349,6 +2418,7 @@ ir::FunctionDeclaration *ETSParser::ParseAccessorWithReceiver(ir::ModifierFlags 
     func->SetIdent(funcIdentNode);
 
     auto *funcDecl = AllocNode<ir::FunctionDeclaration>(Allocator(), func);
+    ES2PANDA_ASSERT(funcDecl != nullptr);
     funcDecl->SetRange(func->Range());
     func->AddModifier(modifiers);
     func->SetStart(startLoc);

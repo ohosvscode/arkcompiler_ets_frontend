@@ -15,6 +15,7 @@ compiler/ets/generic_arrayaslist.ets
 compiler/ets/returnTypeGenericArray.ets
 parser/ets/ambient_indexer_1.ets
 parser/ets/ambient_indexer_6.ets
+ast/parser/ets/ambient_indexer_11.ets
 parser/ets/array_creation_expression.ets
 parser/ets/labeledDoWhileStatement.ets
 parser/ets/labeledForStatement.ets
@@ -39,6 +40,12 @@ runtime/ets/type_param_in_union.ets
 runtime/ets/StringFasta.ets
 runtime/ets/struct-identifier.ets
 runtime/ets/struct-init2.ets
+runtime/ets/too_many_call_expr.ets
+runtime/ets/too_many_async.ets
+runtime/ets/too_many_await.ets
+runtime/ets/too_many_left_brace.ets
+runtime/ets/too_many_left_square_brackets.ets
+runtime/ets/too_many_new_expr.ets
 ast/compiler/ets/DeclareIndexerTest.ets
 ast/parser/ets/import_tests/import_class_with_static_field/import_class_with_static_field.ets
 

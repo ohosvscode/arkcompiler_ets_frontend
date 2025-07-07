@@ -19,6 +19,7 @@
 #include "ir/ets/etsTuple.h"
 #include "ir/ets/etsUnionType.h"
 #include "ir/statements/annotationDeclaration.h"
+#include "ir/brokenTypeNode.h"
 
 namespace ark::es2panda::parser {
 
@@ -56,26 +57,32 @@ ir::Expression *ETSParser::ParseAnnotationName()
         }
     };
     auto save = Lexer()->Save();
+    ir::Identifier *ident = nullptr;
     Lexer()->NextToken();
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_PERIOD_PERIOD_PERIOD) {
         Lexer()->Rewind(save);
         expr = ExpectIdentifier();
         ES2PANDA_ASSERT(expr != nullptr);
-        setAnnotation(expr->AsIdentifier());
-        return expr;
-    }
-    Lexer()->Rewind(save);
-    if (Lexer()->Lookahead() == '.') {
-        auto opt = TypeAnnotationParsingOptions::NO_OPTS;
-        expr = ParseTypeReference(&opt);
-        ES2PANDA_ASSERT(expr != nullptr);
-        setAnnotation(expr->AsETSTypeReference()->Part()->GetIdent());
+        ident = expr->AsIdentifier();
     } else {
-        expr = ExpectIdentifier();
-        ES2PANDA_ASSERT(expr != nullptr);
-        setAnnotation(expr->AsIdentifier());
+        Lexer()->Rewind(save);
+        if (Lexer()->Lookahead() == '.') {
+            auto opt = TypeAnnotationParsingOptions::NO_OPTS;
+            expr = ParseTypeReference(&opt);
+            ES2PANDA_ASSERT(expr != nullptr);
+            ident = expr->AsETSTypeReference()->Part()->GetIdent();
+        } else {
+            expr = ExpectIdentifier();
+            ES2PANDA_ASSERT(expr != nullptr);
+            ident = expr->AsIdentifier();
+        }
     }
 
+    if (ident->IsBrokenExpression()) {
+        LogError(diagnostic::INVALID_ANNOTATION_NAME, {}, expr->Start());
+    }
+
+    setAnnotation(ident);
     return expr;
 }
 
@@ -132,6 +139,7 @@ ArenaVector<ir::AstNode *> ETSParser::ParseAnnotationProperties(ir::ModifierFlag
         }
 
         auto *fieldName = ExpectIdentifier();
+        ES2PANDA_ASSERT(fieldName != nullptr);
         if (fieldName->IsErrorPlaceHolder()) {
             //  Try to recover from error: simplest strategy: only one step ahead.
             //  Probably we can seek for identifier till the enclosing right brace (staring after the next comma?)
@@ -194,6 +202,8 @@ ir::AstNode *ETSParser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::M
     if (typeAnnotation == nullptr && (memberModifiers & ir::ModifierFlags::ANNOTATION_DECLARATION) != 0 &&
         !fieldName->IsErrorPlaceHolder()) {
         LogError(diagnostic::MISSING_TYPE_ANNOTATION, {fieldName->Name().Mutf8()}, Lexer()->GetToken().Start());
+        typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
+        typeAnnotation->SetRange({endLoc, endLoc});
     }
 
     if (typeAnnotation != nullptr) {
@@ -216,6 +226,7 @@ ir::AstNode *ETSParser::ParseAnnotationProperty(ir::Identifier *fieldName, ir::M
 
     if (initializer != nullptr && !ValidAnnotationValue(initializer)) {
         LogError(diagnostic::INVALID_VAL_ANNOTATION_FIELD, {}, savePos);
+        initializer = AllocBrokenExpression(savePos);
     }
 
     memberModifiers |= ir::ModifierFlags::PUBLIC;
@@ -365,14 +376,14 @@ void ETSParser::ApplyAnnotationsToSpecificNodeType(ir::AstNode *node, ArenaVecto
     }
 }
 
-static lexer::SourcePosition GetExpressionEndLoc(ir::Expression *expr)
+static lexer::SourcePosition GetAnnotationExpressionEndLoc(ir::Expression *expr)
 {
     ES2PANDA_ASSERT(expr != nullptr);
     if (expr->IsIdentifier()) {
         return expr->AsIdentifier()->End();
     }
-    auto *part = expr->AsETSTypeReference()->Part();
-    return part->Name()->AsTSQualifiedName()->Right()->End();
+
+    return expr->AsETSTypeReference()->Part()->GetIdent()->End();
 }
 
 ir::AnnotationUsage *ETSParser::ParseAnnotationUsage()
@@ -384,13 +395,14 @@ ir::AnnotationUsage *ETSParser::ParseAnnotationUsage()
     ArenaVector<ir::AstNode *> properties(Allocator()->Adapter());
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS &&
-        !IsArrowFunctionExpressionStart() && IsAnnotationUsageStart(GetExpressionEndLoc(expr))) {
+        !IsArrowFunctionExpressionStart() && IsAnnotationUsageStart(GetAnnotationExpressionEndLoc(expr))) {
         Lexer()->NextToken();  // eat '('
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_BRACE) {
             properties = ParseAnnotationProperties(flags);
         } else if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
             // handle single field annotation
             auto *singleParamName = AllocNode<ir::Identifier>(compiler::Signatures::ANNOTATION_KEY_VALUE, Allocator());
+            ES2PANDA_ASSERT(singleParamName != nullptr);
             singleParamName->SetRange({Lexer()->GetToken().Start(), Lexer()->GetToken().End()});
 
             const auto savePos = Lexer()->GetToken().Start();
@@ -401,17 +413,26 @@ ir::AnnotationUsage *ETSParser::ParseAnnotationUsage()
 
             auto *singleParam = AllocNode<ir::ClassProperty>(singleParamName, initializer, nullptr,
                                                              ir::ModifierFlags::ANNOTATION_USAGE, Allocator(), false);
+            ES2PANDA_ASSERT(singleParam != nullptr);
             singleParam->SetRange(
                 {singleParamName->Start(), initializer != nullptr ? initializer->End() : singleParamName->End()});
             properties.push_back(singleParam);
         }
+
+        auto *annotationUsage = AllocNode<ir::AnnotationUsage>(expr, std::move(properties));
+        annotationUsage->AddModifier(flags);
+        annotationUsage->SetRange({startLoc, Lexer()->GetToken().End()});
+
         ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS, true);  // eat ')'
+
+        return annotationUsage;
     }
 
     auto *annotationUsage = AllocNode<ir::AnnotationUsage>(expr, std::move(properties));
     ES2PANDA_ASSERT(annotationUsage != nullptr);
     annotationUsage->AddModifier(flags);
-    annotationUsage->SetRange({startLoc, Lexer()->GetToken().End()});
+    annotationUsage->SetRange({startLoc, GetAnnotationExpressionEndLoc(expr)});
+
     return annotationUsage;
 }
 

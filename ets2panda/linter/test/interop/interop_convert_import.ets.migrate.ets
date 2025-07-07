@@ -14,15 +14,7 @@
  */
  'use static'
 
- let GeneratedImportVar_1 = ESValue.load('./interop_convert_import_js.js');
-let foo = GeneratedImportVar_1.getProperty('foo');
-let foo2 = GeneratedImportVar_1.getProperty('foo2');
-let foo3 = GeneratedImportVar_1.getProperty('foo3');
-let foo4 = GeneratedImportVar_1.getProperty('foo4');
-let array_val = GeneratedImportVar_1.getProperty('array_val');
-let null_val = GeneratedImportVar_1.getProperty('null_val');
-let undefined_val = GeneratedImportVar_1.getProperty('undefined_val');
-
+ import {foo, foo2, foo3, foo4, array_val, null_val, undefined_val} from "./interop_convert_import_js.js"
 
  let a: number = foo.getProperty("num").toNumber()
  let a1: boolean = foo2.getProperty("bool").toBoolean()

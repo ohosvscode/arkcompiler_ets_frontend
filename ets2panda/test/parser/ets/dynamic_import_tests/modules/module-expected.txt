@@ -78,7 +78,7 @@
                   },
                   "end": {
                     "line": 19,
-                    "column": 16,
+                    "column": 15,
                     "program": "module.ets"
                   }
                 }
@@ -91,7 +91,7 @@
                 },
                 "end": {
                   "line": 19,
-                  "column": 16,
+                  "column": 15,
                   "program": "module.ets"
                 }
               }
@@ -106,7 +106,7 @@
               },
               "end": {
                 "line": 19,
-                "column": 16,
+                "column": 15,
                 "program": "module.ets"
               }
             }
@@ -373,7 +373,7 @@
                                 },
                                 "end": {
                                   "line": 23,
-                                  "column": 40,
+                                  "column": 39,
                                   "program": "module.ets"
                                 }
                               }
@@ -386,7 +386,7 @@
                               },
                               "end": {
                                 "line": 23,
-                                "column": 40,
+                                "column": 39,
                                 "program": "module.ets"
                               }
                             }
@@ -400,7 +400,7 @@
                             },
                             "end": {
                               "line": 23,
-                              "column": 40,
+                              "column": 39,
                               "program": "module.ets"
                             }
                           }
@@ -413,7 +413,7 @@
                           },
                           "end": {
                             "line": 23,
-                            "column": 40,
+                            "column": 39,
                             "program": "module.ets"
                           }
                         }
@@ -602,7 +602,7 @@
                       },
                       "end": {
                         "line": 25,
-                        "column": 28,
+                        "column": 27,
                         "program": "module.ets"
                       }
                     }
@@ -615,7 +615,7 @@
                     },
                     "end": {
                       "line": 25,
-                      "column": 28,
+                      "column": 27,
                       "program": "module.ets"
                     }
                   }
@@ -894,7 +894,7 @@
                       },
                       "end": {
                         "line": 27,
-                        "column": 38,
+                        "column": 37,
                         "program": "module.ets"
                       }
                     }
@@ -907,7 +907,7 @@
                     },
                     "end": {
                       "line": 27,
-                      "column": 38,
+                      "column": 37,
                       "program": "module.ets"
                     }
                   }
@@ -1215,8 +1215,8 @@
                         "program": "module.ets"
                       },
                       "end": {
-                        "line": 31,
-                        "column": 7,
+                        "line": 30,
+                        "column": 13,
                         "program": "module.ets"
                       }
                     }
@@ -1228,8 +1228,8 @@
                       "program": "module.ets"
                     },
                     "end": {
-                      "line": 31,
-                      "column": 7,
+                      "line": 30,
+                      "column": 13,
                       "program": "module.ets"
                     }
                   }
@@ -1241,8 +1241,8 @@
                     "program": "module.ets"
                   },
                   "end": {
-                    "line": 31,
-                    "column": 7,
+                    "line": 30,
+                    "column": 13,
                     "program": "module.ets"
                   }
                 }
@@ -1254,8 +1254,8 @@
                   "program": "module.ets"
                 },
                 "end": {
-                  "line": 31,
-                  "column": 7,
+                  "line": 30,
+                  "column": 13,
                   "program": "module.ets"
                 }
               }
@@ -1343,8 +1343,8 @@
                                   "program": "module.ets"
                                 },
                                 "end": {
-                                  "line": 31,
-                                  "column": 7,
+                                  "line": 30,
+                                  "column": 13,
                                   "program": "module.ets"
                                 }
                               }
@@ -1356,8 +1356,8 @@
                                 "program": "module.ets"
                               },
                               "end": {
-                                "line": 31,
-                                "column": 7,
+                                "line": 30,
+                                "column": 13,
                                 "program": "module.ets"
                               }
                             }
@@ -1397,8 +1397,8 @@
                         "program": "module.ets"
                       },
                       "end": {
-                        "line": 31,
-                        "column": 7,
+                        "line": 30,
+                        "column": 13,
                         "program": "module.ets"
                       }
                     }
@@ -1410,8 +1410,8 @@
                       "program": "module.ets"
                     },
                     "end": {
-                      "line": 31,
-                      "column": 7,
+                      "line": 30,
+                      "column": 13,
                       "program": "module.ets"
                     }
                   }
@@ -1425,8 +1425,8 @@
                     "program": "module.ets"
                   },
                   "end": {
-                    "line": 31,
-                    "column": 7,
+                    "line": 30,
+                    "column": 13,
                     "program": "module.ets"
                   }
                 }
@@ -1440,8 +1440,8 @@
                 "program": "module.ets"
               },
               "end": {
-                "line": 31,
-                "column": 7,
+                "line": 30,
+                "column": 13,
                 "program": "module.ets"
               }
             }
@@ -1529,7 +1529,7 @@
                             },
                             "end": {
                               "line": 31,
-                              "column": 18,
+                              "column": 17,
                               "program": "module.ets"
                             }
                           }
@@ -1542,7 +1542,7 @@
                           },
                           "end": {
                             "line": 31,
-                            "column": 18,
+                            "column": 17,
                             "program": "module.ets"
                           }
                         }
@@ -1556,7 +1556,7 @@
                         },
                         "end": {
                           "line": 31,
-                          "column": 18,
+                          "column": 17,
                           "program": "module.ets"
                         }
                       }
@@ -1569,7 +1569,7 @@
                       },
                       "end": {
                         "line": 31,
-                        "column": 18,
+                        "column": 17,
                         "program": "module.ets"
                       }
                     }
@@ -1594,7 +1594,7 @@
                 "loc": {
                   "start": {
                     "line": 31,
-                    "column": 7,
+                    "column": 5,
                     "program": "module.ets"
                   },
                   "end": {
@@ -1607,7 +1607,7 @@
               "loc": {
                 "start": {
                   "line": 31,
-                  "column": 7,
+                  "column": 5,
                   "program": "module.ets"
                 },
                 "end": {
@@ -1758,7 +1758,7 @@
                       },
                       "end": {
                         "line": 32,
-                        "column": 27,
+                        "column": 26,
                         "program": "module.ets"
                       }
                     }
@@ -1771,7 +1771,7 @@
                     },
                     "end": {
                       "line": 32,
-                      "column": 27,
+                      "column": 26,
                       "program": "module.ets"
                     }
                   }
@@ -1780,12 +1780,12 @@
                 "loc": {
                   "start": {
                     "line": 32,
-                    "column": 7,
+                    "column": 5,
                     "program": "module.ets"
                   },
                   "end": {
                     "line": 32,
-                    "column": 27,
+                    "column": 26,
                     "program": "module.ets"
                   }
                 }
@@ -1793,12 +1793,12 @@
               "loc": {
                 "start": {
                   "line": 32,
-                  "column": 7,
+                  "column": 5,
                   "program": "module.ets"
                 },
                 "end": {
                   "line": 32,
-                  "column": 27,
+                  "column": 26,
                   "program": "module.ets"
                 }
               }
@@ -1857,8 +1857,8 @@
           "program": "module.ets"
         },
         "end": {
-          "line": 35,
-          "column": 7,
+          "line": 33,
+          "column": 2,
           "program": "module.ets"
         }
       }
@@ -2105,8 +2105,8 @@
             "program": "module.ets"
           },
           "end": {
-            "line": 37,
-            "column": 2,
+            "line": 39,
+            "column": 7,
             "program": "module.ets"
           }
         }
@@ -2118,8 +2118,393 @@
           "program": "module.ets"
         },
         "end": {
-          "line": 37,
-          "column": 2,
+          "line": 39,
+          "column": 7,
+          "program": "module.ets"
+        }
+      }
+    },
+    {
+      "type": "ClassDeclaration",
+      "definition": {
+        "id": {
+          "type": "Identifier",
+          "name": "C",
+          "decorators": [],
+          "loc": {
+            "start": {
+              "line": 39,
+              "column": 22,
+              "program": "module.ets"
+            },
+            "end": {
+              "line": 39,
+              "column": 23,
+              "program": "module.ets"
+            }
+          }
+        },
+        "superClass": null,
+        "implements": [],
+        "body": [
+          {
+            "type": "ClassProperty",
+            "key": {
+              "type": "Identifier",
+              "name": "s",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 40,
+                  "column": 5,
+                  "program": "module.ets"
+                },
+                "end": {
+                  "line": 40,
+                  "column": 6,
+                  "program": "module.ets"
+                }
+              }
+            },
+            "accessibility": "public",
+            "static": false,
+            "readonly": false,
+            "declare": true,
+            "optional": false,
+            "computed": false,
+            "typeAnnotation": {
+              "type": "ETSTypeReference",
+              "part": {
+                "type": "ETSTypeReferencePart",
+                "name": {
+                  "type": "Identifier",
+                  "name": "string",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 40,
+                      "column": 7,
+                      "program": "module.ets"
+                    },
+                    "end": {
+                      "line": 40,
+                      "column": 13,
+                      "program": "module.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 40,
+                    "column": 7,
+                    "program": "module.ets"
+                  },
+                  "end": {
+                    "line": 40,
+                    "column": 13,
+                    "program": "module.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 40,
+                  "column": 7,
+                  "program": "module.ets"
+                },
+                "end": {
+                  "line": 40,
+                  "column": 13,
+                  "program": "module.ets"
+                }
+              }
+            },
+            "definite": false,
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 40,
+                "column": 5,
+                "program": "module.ets"
+              },
+              "end": {
+                "line": 40,
+                "column": 13,
+                "program": "module.ets"
+              }
+            }
+          },
+          {
+            "type": "MethodDefinition",
+            "key": {
+              "type": "Identifier",
+              "name": "constructor",
+              "decorators": [],
+              "loc": {
+                "start": {
+                  "line": 39,
+                  "column": 25,
+                  "program": "module.ets"
+                },
+                "end": {
+                  "line": 39,
+                  "column": 25,
+                  "program": "module.ets"
+                }
+              }
+            },
+            "kind": "constructor",
+            "static": false,
+            "optional": false,
+            "computed": false,
+            "value": {
+              "type": "FunctionExpression",
+              "function": {
+                "type": "ScriptFunction",
+                "id": {
+                  "type": "Identifier",
+                  "name": "constructor",
+                  "decorators": [],
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 25,
+                      "program": "module.ets"
+                    },
+                    "end": {
+                      "line": 39,
+                      "column": 25,
+                      "program": "module.ets"
+                    }
+                  }
+                },
+                "generator": false,
+                "async": false,
+                "expression": false,
+                "params": [],
+                "body": {
+                  "type": "BlockStatement",
+                  "statements": [],
+                  "loc": {
+                    "start": {
+                      "line": 39,
+                      "column": 25,
+                      "program": "module.ets"
+                    },
+                    "end": {
+                      "line": 39,
+                      "column": 25,
+                      "program": "module.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 39,
+                    "column": 25,
+                    "program": "module.ets"
+                  },
+                  "end": {
+                    "line": 39,
+                    "column": 25,
+                    "program": "module.ets"
+                  }
+                }
+              },
+              "loc": {
+                "start": {
+                  "line": 39,
+                  "column": 25,
+                  "program": "module.ets"
+                },
+                "end": {
+                  "line": 39,
+                  "column": 25,
+                  "program": "module.ets"
+                }
+              }
+            },
+            "overloads": [],
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              },
+              "end": {
+                "line": 1,
+                "column": 1,
+                "program": null
+              }
+            }
+          }
+        ],
+        "loc": {
+          "start": {
+            "line": 39,
+            "column": 24,
+            "program": "module.ets"
+          },
+          "end": {
+            "line": 43,
+            "column": 7,
+            "program": "module.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 39,
+          "column": 16,
+          "program": "module.ets"
+        },
+        "end": {
+          "line": 43,
+          "column": 7,
+          "program": "module.ets"
+        }
+      }
+    },
+    {
+      "type": "TSTypeAliasDeclaration",
+      "id": {
+        "type": "Identifier",
+        "name": "requiredC",
+        "decorators": [],
+        "loc": {
+          "start": {
+            "line": 43,
+            "column": 21,
+            "program": "module.ets"
+          },
+          "end": {
+            "line": 43,
+            "column": 30,
+            "program": "module.ets"
+          }
+        }
+      },
+      "typeAnnotation": {
+        "type": "ETSTypeReference",
+        "part": {
+          "type": "ETSTypeReferencePart",
+          "name": {
+            "type": "Identifier",
+            "name": "Required",
+            "decorators": [],
+            "loc": {
+              "start": {
+                "line": 43,
+                "column": 33,
+                "program": "module.ets"
+              },
+              "end": {
+                "line": 43,
+                "column": 41,
+                "program": "module.ets"
+              }
+            }
+          },
+          "typeParams": {
+            "type": "TSTypeParameterInstantiation",
+            "params": [
+              {
+                "type": "ETSTypeReference",
+                "part": {
+                  "type": "ETSTypeReferencePart",
+                  "name": {
+                    "type": "Identifier",
+                    "name": "C",
+                    "decorators": [],
+                    "loc": {
+                      "start": {
+                        "line": 43,
+                        "column": 42,
+                        "program": "module.ets"
+                      },
+                      "end": {
+                        "line": 43,
+                        "column": 43,
+                        "program": "module.ets"
+                      }
+                    }
+                  },
+                  "loc": {
+                    "start": {
+                      "line": 43,
+                      "column": 42,
+                      "program": "module.ets"
+                    },
+                    "end": {
+                      "line": 43,
+                      "column": 43,
+                      "program": "module.ets"
+                    }
+                  }
+                },
+                "loc": {
+                  "start": {
+                    "line": 43,
+                    "column": 42,
+                    "program": "module.ets"
+                  },
+                  "end": {
+                    "line": 43,
+                    "column": 43,
+                    "program": "module.ets"
+                  }
+                }
+              }
+            ],
+            "loc": {
+              "start": {
+                "line": 43,
+                "column": 41,
+                "program": "module.ets"
+              },
+              "end": {
+                "line": 43,
+                "column": 44,
+                "program": "module.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 43,
+              "column": 33,
+              "program": "module.ets"
+            },
+            "end": {
+              "line": 43,
+              "column": 44,
+              "program": "module.ets"
+            }
+          }
+        },
+        "loc": {
+          "start": {
+            "line": 43,
+            "column": 33,
+            "program": "module.ets"
+          },
+          "end": {
+            "line": 43,
+            "column": 44,
+            "program": "module.ets"
+          }
+        }
+      },
+      "loc": {
+        "start": {
+          "line": 43,
+          "column": 16,
+          "program": "module.ets"
+        },
+        "end": {
+          "line": 43,
+          "column": 44,
           "program": "module.ets"
         }
       }
@@ -2230,7 +2615,7 @@
                             },
                             "end": {
                               "line": 16,
-                              "column": 34,
+                              "column": 33,
                               "program": "module.ets"
                             }
                           }
@@ -2243,7 +2628,7 @@
                           },
                           "end": {
                             "line": 16,
-                            "column": 34,
+                            "column": 33,
                             "program": "module.ets"
                           }
                         }
@@ -2257,7 +2642,7 @@
                         },
                         "end": {
                           "line": 16,
-                          "column": 34,
+                          "column": 33,
                           "program": "module.ets"
                         }
                       }
@@ -2270,7 +2655,7 @@
                       },
                       "end": {
                         "line": 16,
-                        "column": 34,
+                        "column": 33,
                         "program": "module.ets"
                       }
                     }
@@ -2416,7 +2801,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 44,
+                              "column": 43,
                               "program": "module.ets"
                             }
                           }
@@ -2429,7 +2814,7 @@
                           },
                           "end": {
                             "line": 17,
-                            "column": 44,
+                            "column": 43,
                             "program": "module.ets"
                           }
                         }
@@ -2443,7 +2828,7 @@
                         },
                         "end": {
                           "line": 17,
-                          "column": 44,
+                          "column": 43,
                           "program": "module.ets"
                         }
                       }
@@ -2456,7 +2841,7 @@
                       },
                       "end": {
                         "line": 17,
-                        "column": 44,
+                        "column": 43,
                         "program": "module.ets"
                       }
                     }
@@ -2706,8 +3091,8 @@
       "program": "module.ets"
     },
     "end": {
-      "line": 37,
-      "column": 2,
+      "line": 43,
+      "column": 44,
       "program": "module.ets"
     }
   }

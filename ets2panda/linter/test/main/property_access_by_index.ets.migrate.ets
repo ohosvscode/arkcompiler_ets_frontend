@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 import {OhosInterface} from './oh_modules/ohos_lib';
+import { BitVector } from "@arkts.collections";
+
 
 // #14071
 class A {
@@ -50,8 +52,8 @@ function fobject2(o: Object) {
   o['k']
 }
 
-let array1: number[] = [0.0, 1.0]
-let array2: number[] = [1.0, 2.0, 3.0, 4.0, 5.0]
+let array1: number[] = [0.0,1.0]
+let array2: number[] = [1.0,2.0,3.0,4.0,5.0]
 let array3: number[] = [1.0,2.0,3.0,4.0,5.0]
 let array4: Array<number> = [1.0,2.0,3.0,4.0,5.0]
 let array5 = new Array(10.0)

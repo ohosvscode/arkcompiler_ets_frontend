@@ -54,13 +54,14 @@ enum class ETSObjectFlags : std::uint64_t {
     BUILTIN_FLOAT = 1U << 30U,
     BUILTIN_DOUBLE = 1U << 31U,
     BUILTIN_ARRAY = 1ULL << 32U,
+    BUILTIN_READONLY_ARRAY = 1ULL << 33U,
 
-    INT_ENUM_OBJECT = 1ULL << 33U,
-    STRING_ENUM_OBJECT = 1ULL << 34U,
+    INT_ENUM_OBJECT = 1ULL << 34U,
+    STRING_ENUM_OBJECT = 1ULL << 35U,
 
-    EXTENSION_FUNCTION = 1ULL << 35U,
-    FUNCTIONAL_REFERENCE = 1ULL << 36U,
-    LAZY_IMPORT_OBJECT = 1ULL << 37U,
+    EXTENSION_FUNCTION = 1ULL << 36U,
+    FUNCTIONAL_REFERENCE = 1ULL << 37U,
+    LAZY_IMPORT_OBJECT = 1ULL << 38U,
 
     ENUM_OBJECT = INT_ENUM_OBJECT | STRING_ENUM_OBJECT,
 
@@ -100,6 +101,7 @@ enum class PropertySearchFlags : std::uint32_t {
     DISALLOW_SYNTHETIC_METHOD_CREATION = 1U << 10U,
     IS_SETTER = 1U << 11U,
     IS_GETTER = 1U << 12U,
+    IGNORE_OVERLOAD = 1U << 13U,
 
     SEARCH_INSTANCE = SEARCH_INSTANCE_FIELD | SEARCH_INSTANCE_METHOD | SEARCH_INSTANCE_DECL,
     SEARCH_STATIC = SEARCH_STATIC_FIELD | SEARCH_STATIC_METHOD | SEARCH_STATIC_DECL,
@@ -119,12 +121,6 @@ enum class PropertyType {
     STATIC_DECL,
     COUNT,
 };
-
-/* Invoke method name in functional interfaces */
-inline std::string FunctionalInterfaceInvokeName(size_t arity, bool hasRest)
-{
-    return (hasRest ? "invokeR" : "invoke") + std::to_string(arity);
-}
 
 }  // namespace ark::es2panda::checker
 

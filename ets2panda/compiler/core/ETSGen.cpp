@@ -15,11 +15,13 @@
 
 #include "ETSGen-inl.h"
 
+#include "compiler/core/codeGen.h"
 #include "compiler/core/regScope.h"
 #include "generated/isa.h"
 #include "generated/signatures.h"
 #include "ir/base/scriptFunction.h"
 #include "ir/base/classDefinition.h"
+#include "ir/expression.h"
 #include "ir/statement.h"
 #include "ir/expressions/assignmentExpression.h"
 #include "ir/expressions/identifier.h"
@@ -34,6 +36,8 @@
 #include "compiler/base/lreference.h"
 #include "compiler/base/catchTable.h"
 #include "compiler/core/dynamicContext.h"
+#include "macros.h"
+#include "util/es2pandaMacros.h"
 #include "varbinder/ETSBinder.h"
 #include "varbinder/variable.h"
 #include "checker/types/type.h"
@@ -591,17 +595,19 @@ void ETSGen::ReturnAcc(const ir::AstNode *node)
     }
 }
 
-static bool IsNullUnsafeObjectType(checker::Type const *type)
+bool ETSGen::IsNullUnsafeObjectType(checker::Type const *type) const
 {
     ES2PANDA_ASSERT(type != nullptr);
-    return type->IsETSObjectType() && type->AsETSObjectType()->IsGlobalETSObjectType();
+    auto const checker = const_cast<checker::ETSChecker *>(Checker());
+    return checker->Relation()->IsSupertypeOf(checker->GetApparentType(type), checker->GlobalETSObjectType());
 }
 
 // Implemented on top of the runtime type system, do not relax checks, do not introduce new types
-void ETSGen::TestIsInstanceConstituent(const ir::AstNode *const node, std::tuple<Label *, Label *> label,
-                                       checker::Type const *target, bool acceptNull)
+void ETSGen::TestIsInstanceType(const ir::AstNode *const node, std::tuple<Label *, Label *> label,
+                                checker::Type const *target, const VReg srcReg, bool acceptNull)
 {
     auto [ifTrue, ifFalse] = label;
+    LoadAccumulator(node, srcReg);
 
     switch (checker::ETSChecker::ETSType(target)) {
         case checker::TypeFlag::ETS_UNDEFINED:
@@ -629,6 +635,15 @@ void ETSGen::TestIsInstanceConstituent(const ir::AstNode *const node, std::tuple
             BranchIfTrue(node, ifTrue);
             break;
         }
+        case checker::TypeFlag::ETS_UNION: {
+            if (!target->PossiblyETSNull() && IsNullUnsafeObjectType(target)) {
+                BranchIfNull(node, ifFalse);
+            }
+            LoadAccumulator(node, srcReg);
+            InternalIsInstance(node, target);
+            BranchIfTrue(node, ifTrue);
+            break;
+        }
         default:
             ES2PANDA_UNREACHABLE();  // other types must not appear here
     }
@@ -641,26 +656,17 @@ void ETSGen::BranchIfIsInstance(const ir::AstNode *const node, const VReg srcReg
 {
     ES2PANDA_ASSERT(target == Checker()->GetApparentType(target));
     auto ifFalse = AllocLabel();
-
     if (!target->PossiblyETSUndefined()) {
         LoadAccumulator(node, srcReg);
         BranchIfUndefined(node, ifFalse);
+    } else if (target->IsETSUnionType()) {
+        LoadAccumulator(node, srcReg);
+        BranchIfUndefined(node, ifTrue);
     }
 
-    auto const checkType = [this, srcReg, ifTrue, ifFalse, acceptNull = target->PossiblyETSNull()](
-                               const ir::AstNode *const n, checker::Type const *t) {
-        LoadAccumulator(n, srcReg);
-        // #21835: type-alias in ApparentType
-        t = t->IsETSTypeAliasType() ? t->AsETSTypeAliasType()->GetTargetType() : t;
-        TestIsInstanceConstituent(n, std::tie(ifTrue, ifFalse), t, acceptNull);
-    };
-
-    if (target->IsETSUnionType()) {
-        for (auto *ct : target->AsETSUnionType()->ConstituentTypes()) {
-            checkType(node, ct);
-        }
-    } else if (!target->IsETSNeverType()) {
-        checkType(node, target);
+    if (!target->IsETSNeverType()) {
+        ES2PANDA_ASSERT(!target->IsETSTypeAliasType());
+        TestIsInstanceType(node, std::tie(ifTrue, ifFalse), target, srcReg, target->PossiblyETSNull());
     }
 
     SetLabel(node, ifFalse);
@@ -671,7 +677,7 @@ void ETSGen::BranchIfIsInstance(const ir::AstNode *const node, const VReg srcReg
 void ETSGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const checker::Type *target)
 {
     target = Checker()->GetApparentType(target);
-    ES2PANDA_ASSERT(target->IsETSReferenceType() && GetAccumulatorType() != nullptr);
+    ES2PANDA_ASSERT(target != nullptr && target->IsETSReferenceType() && GetAccumulatorType() != nullptr);
 
     if (target->IsETSAnyType()) {  // should be IsSupertypeOf(target, source)
         LoadAccumulatorBoolean(node, true);
@@ -698,8 +704,8 @@ void ETSGen::IsInstance(const ir::AstNode *const node, const VReg srcReg, const 
 // isinstance can only be used for Object and [] types, ensure source is not null!
 void ETSGen::InternalIsInstance(const ir::AstNode *node, const es2panda::checker::Type *target)
 {
-    ES2PANDA_ASSERT(target->IsETSObjectType() || target->IsETSArrayType());
-    if (!IsNullUnsafeObjectType(target)) {
+    ES2PANDA_ASSERT(target->IsETSObjectType() || target->IsETSArrayType() || target->IsETSUnionType());
+    if (!IsNullUnsafeObjectType(target) || (target->IsETSUnionType() && !IsNullUnsafeObjectType(target))) {
         EmitIsInstance(node, ToAssemblerType(target));
         SetAccumulatorType(Checker()->GlobalETSBooleanType());
     } else {
@@ -710,8 +716,9 @@ void ETSGen::InternalIsInstance(const ir::AstNode *node, const es2panda::checker
 // checkcast can only be used for Object and [] types, ensure source is not nullish!
 void ETSGen::InternalCheckCast(const ir::AstNode *node, const es2panda::checker::Type *target)
 {
-    ES2PANDA_ASSERT(target->IsETSObjectType() || target->IsETSArrayType() || target->IsETSTupleType());
-    if (!IsNullUnsafeObjectType(target)) {
+    ES2PANDA_ASSERT(target->IsETSObjectType() || target->IsETSArrayType() || target->IsETSTupleType() ||
+                    target->IsETSUnionType());
+    if (!IsNullUnsafeObjectType(target) || (target->IsETSUnionType() && !IsNullUnsafeObjectType(target))) {
         EmitCheckCast(node, ToAssemblerType(target));
     }
     SetAccumulatorType(target);
@@ -720,6 +727,7 @@ void ETSGen::InternalCheckCast(const ir::AstNode *node, const es2panda::checker:
 // Handle checkcast for interop if it is 1.2 type.
 void ETSGen::EmitAnyCheckCast(const ir::AstNode *node, const checker::Type *target)
 {
+    ES2PANDA_ASSERT(target != nullptr);
     if (!target->IsETSAnyType() &&
         (target->IsETSObjectType() || target->IsETSArrayType() || target->IsETSTupleType())) {
         InternalCheckCast(node, target);
@@ -774,6 +782,7 @@ void ETSGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::T
     }
 
     target = Checker()->GetApparentType(target);
+    ES2PANDA_ASSERT(target != nullptr);
     ES2PANDA_ASSERT(target->IsETSReferenceType());
 
     if (target->IsETSAnyType()) {  // should be IsSupertypeOf(target, source)
@@ -810,6 +819,7 @@ void ETSGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *un
         CheckedReferenceNarrowing(node, Checker()->MaybeBoxType(target));
         // Because on previous step accumulator type may be set in CheckerReferenceNarrowing to boxed counterpart of
         // target We need to apply unbox conversion if needed to avoid RTE
+        ES2PANDA_ASSERT(GetAccumulatorType() != nullptr);
         if (target->IsETSPrimitiveType() && GetAccumulatorType()->IsETSUnboxableObject()) {
             ApplyConversion(node, target);
         }
@@ -817,13 +827,20 @@ void ETSGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *un
     SetAccumulatorType(target);
 }
 
-void ETSGen::EmitFailedTypeCastException(const ir::AstNode *node, const VReg src, checker::Type const *target)
+void ETSGen::EmitFailedTypeCastException(const ir::AstNode *node, const VReg src, checker::Type const *target,
+                                         bool isUndef)
 {
     const RegScope rs(this);
     const auto errorReg = AllocReg();
 
+    if (isUndef) {
+        Sa().Emit<Movi>(node, errorReg, 1.0);
+    } else {
+        Sa().Emit<Movi>(node, errorReg, 0.0);
+    }
+    SetVRegType(errorReg, Checker()->GlobalETSBooleanType());
     LoadAccumulatorString(node, util::UString(target->ToString(), Allocator()).View());
-    Ra().Emit<CallAccShort, 1>(node, Signatures::BUILTIN_RUNTIME_FAILED_TYPE_CAST_EXCEPTION, src, 1);
+    Ra().Emit<CallAcc, 2U>(node, Signatures::BUILTIN_RUNTIME_FAILED_TYPE_CAST_EXCEPTION, src, errorReg, dummyReg_, 1);
     StoreAccumulator(node, errorReg);
     EmitThrow(node, errorReg);
     SetAccumulatorType(nullptr);
@@ -1276,6 +1293,7 @@ void ETSGen::CastToInt(const ir::AstNode *node)
 
 void ETSGen::CastToReftype(const ir::AstNode *const node, const checker::Type *const targetType, const bool unchecked)
 {
+    ES2PANDA_ASSERT(GetAccumulatorType() != nullptr);
     ES2PANDA_ASSERT(GetAccumulatorType()->IsETSReferenceType());
 
     if (!unchecked) {
@@ -1961,6 +1979,7 @@ static std::optional<std::pair<checker::Type const *, util::StringView>> SelectL
     ES2PANDA_ASSERT(alhs != nullptr && arhs != nullptr);
     alhs = alhs->IsETSStringType() ? checker->GlobalBuiltinETSStringType() : alhs;
     arhs = arhs->IsETSStringType() ? checker->GlobalBuiltinETSStringType() : arhs;
+    ES2PANDA_ASSERT(alhs != nullptr && arhs != nullptr);
     if (!alhs->IsETSObjectType() || !arhs->IsETSObjectType()) {
         return std::nullopt;
     }
@@ -2294,6 +2313,77 @@ void ETSGen::UpdateBigInt(const ir::Expression *node, VReg arg, lexer::TokenType
     }
 }
 
+void ETSGen::ConcatStrings(const ir::BinaryExpression *node, VReg lhs)
+{
+    ES2PANDA_ASSERT(node->OperationType()->IsETSStringType());
+    node->CompileOperands(this, lhs);
+    RegScope rs(this);
+    auto rhs = AllocReg();
+    StoreAccumulator(node->Right(), rhs);
+
+    ToString(node->Left(), lhs);
+    StoreAccumulator(node->Left(), lhs);
+
+    ToString(node->Right(), rhs);
+    StoreAccumulator(node->Right(), rhs);
+
+    ES2PANDA_ASSERT(GetVRegType(lhs)->IsETSStringType());
+    ES2PANDA_ASSERT(GetVRegType(rhs)->IsETSStringType());
+    CallExact(node, Signatures::BUILTIN_STRING_BUILDER_CONCAT_STRING, lhs, rhs);
+    SetAccumulatorType(node->TsType());
+}
+
+void ETSGen::ToString(const ir::Expression *node, VReg arg)
+{
+    const auto regType = GetVRegType(arg);
+    if (regType->IsETSReferenceType()) {
+        if (regType->PossiblyETSUndefined()) {
+            const auto ifUndefined = AllocLabel();
+            const auto end = AllocLabel();
+            LoadAccumulator(node, arg);
+            BranchIfUndefined(node, ifUndefined);
+            CallVirtual(node, Signatures::BUILTIN_OBJECT_TO_STRING, arg);
+            SetAccumulatorType(Checker()->GlobalBuiltinETSStringType());
+            JumpTo(node, end);
+
+            SetLabel(node, ifUndefined);
+            LoadAccumulatorString(node, "undefined");
+
+            SetLabel(node, end);
+            return;
+        }
+        if (regType->IsETSStringType()) {
+            LoadAccumulator(node, arg);
+        } else {
+            CallVirtual(node, Signatures::BUILTIN_OBJECT_TO_STRING, arg);
+            SetAccumulatorType(Checker()->GlobalBuiltinETSStringType());
+        }
+        return;
+    }
+
+    using TSign = std::pair<checker::TypeFlag, std::string_view>;
+    constexpr std::array TO_STRING_METHODS {
+        TSign {checker::TypeFlag::ETS_BOOLEAN, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_BOOLEAN},
+        TSign {checker::TypeFlag::CHAR, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_CHAR},
+        TSign {checker::TypeFlag::SHORT, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_INT},
+        TSign {checker::TypeFlag::BYTE, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_INT},
+        TSign {checker::TypeFlag::INT, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_INT},
+        TSign {checker::TypeFlag::LONG, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_LONG},
+        TSign {checker::TypeFlag::FLOAT, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_FLOAT},
+        TSign {checker::TypeFlag::DOUBLE, Signatures::BUILTIN_STRING_BUILDER_TO_STRING_DOUBLE},
+    };
+
+    const auto typeFlag = checker::ETSChecker::ETSType(regType);
+    const auto iter = std::find_if(TO_STRING_METHODS.begin(), TO_STRING_METHODS.end(),
+                                   [typeFlag](TSign p) { return p.first == typeFlag; });
+    if (iter != TO_STRING_METHODS.end()) {
+        CallExact(node, iter->second, arg);
+        SetAccumulatorType(Checker()->GlobalBuiltinETSStringType());
+        return;
+    }
+    ES2PANDA_UNREACHABLE();
+}
+
 void ETSGen::StringBuilderAppend(const ir::AstNode *node, VReg builder)
 {
     RegScope rs(this);
@@ -2369,7 +2459,17 @@ void ETSGen::StringBuilder(const ir::Expression *const left, const ir::Expressio
     StringBuilderAppend(right, builder);
 }
 
-void ETSGen::BuildString(const ir::Expression *node)
+void ETSGen::BuildString(const ir::BinaryExpression *node, VReg lhs)
+{
+    // #26986 use concat instead of append
+    if (Context()->config->options->IsEtsStringsConcat()) {
+        ConcatStrings(node, lhs);
+        return;
+    }
+    CreateStringBuilder(node);
+}
+
+void ETSGen::CreateStringBuilder(const ir::Expression *node)
 {
     RegScope rs(this);
 
@@ -2409,6 +2509,16 @@ void ETSGen::CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VR
 
 void ETSGen::BuildTemplateString(const ir::TemplateLiteral *node)
 {
+    // #26986 use concat instead of append
+    if (Context()->config->options->IsEtsStringsConcat()) {
+        ConcatTemplateString(node);
+    } else {
+        AppendTemplateString(node);
+    }
+}
+
+void ETSGen::AppendTemplateString(const ir::TemplateLiteral *node)
+{
     RegScope rs(this);
 
     Ra().Emit<InitobjShort, 0>(node, Signatures::BUILTIN_STRING_BUILDER_CTOR, dummyReg_, dummyReg_);
@@ -2416,21 +2526,17 @@ void ETSGen::BuildTemplateString(const ir::TemplateLiteral *node)
 
     auto builder = AllocReg();
     StoreAccumulator(node, builder);
-
     // Just to reduce extra nested level(s):
     auto const appendExpressions = [this, &builder](ArenaVector<ir::Expression *> const &expressions,
                                                     ArenaVector<ir::TemplateElement *> const &quasis) -> void {
-        auto const num = expressions.size();
-        std::size_t i = 0U;
-
-        while (i < num) {
+        ES2PANDA_ASSERT(quasis.size() == expressions.size() + 1);
+        for (size_t i = 0; i < expressions.size();) {
             StringBuilderAppend(expressions[i], builder);
             if (!quasis[++i]->Raw().Empty()) {
                 StringBuilderAppend(quasis[i], builder);
             }
         }
     };
-
     if (auto const &quasis = node->Quasis(); !quasis.empty()) {
         if (!quasis[0]->Raw().Empty()) {
             StringBuilderAppend(quasis[0], builder);
@@ -2440,9 +2546,56 @@ void ETSGen::BuildTemplateString(const ir::TemplateLiteral *node)
             appendExpressions(expressions, quasis);
         }
     }
-
     CallExact(node, Signatures::BUILTIN_STRING_BUILDER_TO_STRING, builder);
+    SetAccumulatorType(node->TsType());
+}
 
+void ETSGen::ConcatTemplateString(const ir::TemplateLiteral *node)
+{
+    const auto &quasis = node->Quasis();
+    const auto &expressions = node->Expressions();
+    if (quasis.empty()) {
+        LoadAccumulatorString(node, "");
+        return;
+    }
+    ES2PANDA_ASSERT(quasis.size() == expressions.size() + 1);
+    const RegScope rs {this};
+    const auto result = AllocReg();
+    const auto reg = AllocReg();
+    // collect expressions
+    std::vector<const ir::Expression *> buffer {};
+    buffer.reserve(quasis.size() + expressions.size());
+    if (!quasis[0]->Raw().Empty()) {
+        buffer.push_back(quasis[0]);
+    }
+    for (size_t i = 0; i < expressions.size(); ++i) {
+        buffer.push_back(expressions[i]);
+        if (!quasis[i + 1]->Raw().Empty()) {
+            buffer.push_back(quasis[i + 1]);
+        }
+    }
+    // concat buffered expressions
+    if (buffer.empty()) {
+        LoadAccumulatorString(node, "");
+        return;
+    }
+    const auto node2str = [this, reg](const ir::Expression *expr) {
+        expr->Compile(this);
+        StoreAccumulator(expr, reg);
+        ToString(expr, reg);
+        ES2PANDA_ASSERT(GetAccumulatorType()->IsETSStringType());
+    };
+    auto iter = buffer.begin();
+    node2str(*iter);
+    StoreAccumulator(node, result);
+    for (++iter; iter != buffer.end(); ++iter) {
+        node2str(*iter);
+        StoreAccumulator(*iter, reg);
+        CallExact(node, Signatures::BUILTIN_STRING_BUILDER_CONCAT_STRING, result, reg);
+        SetAccumulatorType(Checker()->GlobalBuiltinETSStringType());
+        StoreAccumulator(node, result);
+    }
+    LoadAccumulator(node, result);
     SetAccumulatorType(node->TsType());
 }
 
@@ -2465,7 +2618,6 @@ void ETSGen::NewArray(const ir::AstNode *const node, const VReg arr, const VReg 
 void ETSGen::LoadResizableArrayLength(const ir::AstNode *node)
 {
     Ra().Emit<CallAccShort, 0>(node, Signatures::BUILTIN_ARRAY_LENGTH, dummyReg_, 0);
-    Sa().Emit<F64toi32>(node);
     SetAccumulatorType(Checker()->GlobalIntType());
 }
 

@@ -17,6 +17,7 @@
 
 #include "isolatedDeclgenChecker.h"
 #include "checker/types/ets/etsTupleType.h"
+#include "compiler/lowering/phase.h"
 #include "generated/diagnostic.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -27,13 +28,11 @@
 #include "ir/ets/etsUnionType.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
-#include "ir/module/importSpecifier.h"
-#include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
-#include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
+#include "compiler/lowering/util.h"
 
 #define DEBUG_PRINT 0
 
@@ -52,8 +51,8 @@ bool TSDeclGen::Generate()
         return false;
     }
     CollectIndirectExportDependencies();
+    CollectGlueCodeImportSet();
     GenDeclarations();
-    GenOtherDeclarations();
     return true;
 }
 
@@ -70,7 +69,71 @@ bool TSDeclGen::GenGlobalDescriptor()
     OutEndlTs();
     OutTs("ETSGLOBAL.", compiler::Signatures::INIT_METHOD, "();");
     OutEndlTs();
+    OutTs("export {};");
+    OutEndlTs();
     return true;
+}
+
+void TSDeclGen::CollectGlueCodeImportSet()
+{
+    for (auto *globalStatement : program_->Ast()->Statements()) {
+        if (globalStatement->IsETSImportDeclaration()) {
+            auto importDeclaration = globalStatement->AsETSImportDeclaration();
+            if (importDeclaration->IsPureDynamic()) {
+                return;
+            }
+            const auto &specifiers = importDeclaration->Specifiers();
+            if (specifiers.empty()) {
+                return;
+            }
+            const auto specifierFirst = specifiers[0];
+            if (importDeclaration->IsTypeKind()) {
+                continue;
+            }
+            if (specifierFirst->IsImportDefaultSpecifier()) {
+                CollectDefaultImport(specifierFirst);
+            } else if (specifierFirst->IsImportSpecifier()) {
+                CollectNamedImports(specifiers);
+            }
+        }
+    }
+}
+
+void TSDeclGen::CollectDefaultImport(const ir::AstNode *specifier)
+{
+    auto importDefaultSpecifier = specifier->AsImportDefaultSpecifier();
+    auto variable = importDefaultSpecifier->Local()->Variable();
+    const auto local = importDefaultSpecifier->Local()->Name().Mutf8();
+    bool isTypeDeclaration = false;
+    if (variable != nullptr && variable->Declaration() != nullptr && variable->Declaration()->Node() != nullptr) {
+        auto *node = variable->Declaration()->Node();
+        isTypeDeclaration = node->IsTSTypeAliasDeclaration() || node->IsTSInterfaceDeclaration();
+    }
+    if (!isTypeDeclaration) {
+        glueCodeImportSet_.insert(local);
+    }
+}
+
+void TSDeclGen::CollectNamedImports(const ArenaVector<ir::AstNode *> &specifiers)
+{
+    if (specifiers.empty()) {
+        return;
+    }
+    for (auto *specifier : specifiers) {
+        if (!specifier->IsImportSpecifier()) {
+            continue;
+        }
+        auto importSpecifier = specifier->AsImportSpecifier();
+        auto variable = importSpecifier->Imported()->Variable();
+        bool isTypeDeclaration = false;
+        if (variable != nullptr && variable->Declaration() != nullptr && variable->Declaration()->Node() != nullptr) {
+            auto *node = variable->Declaration()->Node();
+            isTypeDeclaration = node->IsTSTypeAliasDeclaration() || node->IsTSInterfaceDeclaration();
+        }
+        if (!isTypeDeclaration) {
+            glueCodeImportSet_.insert(importSpecifier->Local()->Name().Mutf8());
+        }
+    }
 }
 
 void TSDeclGen::CollectIndirectExportDependencies()
@@ -80,6 +143,8 @@ void TSDeclGen::CollectIndirectExportDependencies()
             ProcessTypeAliasDependencies(stmt->AsTSTypeAliasDeclaration());
         } else if (stmt->IsClassDeclaration()) {
             ProcessClassDependencies(stmt->AsClassDeclaration());
+        } else if (stmt->IsTSInterfaceDeclaration()) {
+            ProcessInterfaceDependencies(stmt->AsTSInterfaceDeclaration());
         }
     }
 }
@@ -148,12 +213,15 @@ void TSDeclGen::ProcessClassDependencies(const ir::ClassDeclaration *classDecl)
     if (!classDef->IsExported() && !classDef->IsDefaultExported()) {
         return;
     }
-    state_.super = classDef->Super();
 
+    state_.super = classDef->Super();
     if (state_.super != nullptr) {
         AddSuperType(state_.super);
     }
-    ProcessInterfacesDependencies(classDef->TsType()->AsETSObjectType()->Interfaces());
+
+    if (classDef->TsType() != nullptr && classDef->TsType()->IsETSObjectType()) {
+        ProcessInterfacesDependencies(classDef->TsType()->AsETSObjectType()->Interfaces());
+    }
 
     if (classDef->TypeParams() != nullptr) {
         GenSeparated(
@@ -210,8 +278,62 @@ void TSDeclGen::ProcessClassMethodDependencies(const ir::MethodDefinition *metho
     AddSuperType(sig->ReturnType());
 }
 
+void TSDeclGen::ProcessInterfaceDependencies(const ir::TSInterfaceDeclaration *interfaceDecl)
+{
+    if (interfaceDecl->Id()->Name().Mutf8().find('#') != std::string::npos) {
+        return;
+    }
+
+    if (!interfaceDecl->IsExported() && !interfaceDecl->IsExportedType()) {
+        return;
+    }
+
+    if (interfaceDecl->TsType() != nullptr && interfaceDecl->TsType()->IsETSObjectType()) {
+        ProcessInterfacesDependencies(interfaceDecl->TsType()->AsETSObjectType()->Interfaces());
+    }
+
+    if (interfaceDecl->TypeParams() != nullptr) {
+        GenSeparated(
+            interfaceDecl->TypeParams()->Params(),
+            [this](ir::TSTypeParameter *param) {
+                if (param->Constraint() == nullptr) {
+                    return;
+                }
+                AddSuperType(param->Constraint());
+            },
+            "");
+    }
+
+    ProcessInterfacePropDependencies(interfaceDecl);
+}
+
+void TSDeclGen::ProcessInterfacePropDependencies(const ir::TSInterfaceDeclaration *interfaceDecl)
+{
+    for (const auto *prop : interfaceDecl->Body()->Body()) {
+        if (prop->IsMethodDefinition()) {
+            ProcessInterfaceMethodDependencies(prop->AsMethodDefinition());
+        }
+    }
+}
+
+void TSDeclGen::ProcessInterfaceMethodDependencies(const ir::MethodDefinition *methodDef)
+{
+    auto methDefFunc = methodDef->Function();
+    if (methDefFunc == nullptr) {
+        return;
+    }
+    auto sig = methDefFunc->Signature();
+    GenSeparated(
+        sig->Params(), [this](varbinder::LocalVariable *param) { AddSuperType(param->TsType()); }, "");
+
+    AddSuperType(sig->ReturnType());
+}
+
 void TSDeclGen::AddSuperType(const ir::Expression *super)
 {
+    if (super->TsType() == nullptr) {
+        return;
+    }
     const auto superType = checker::ETSChecker::ETSType(super->TsType());
     if (superType == checker::TypeFlag::ETS_OBJECT) {
         auto objectType = super->TsType()->AsETSObjectType();
@@ -257,7 +379,10 @@ void TSDeclGen::GenDeclarations()
     for (auto *globalStatement : program_->Ast()->Statements()) {
         ResetState();
         ResetClassNode();
-        if (globalStatement->IsClassDeclaration()) {
+        const auto jsdoc = compiler::JsdocStringFromDeclaration(globalStatement);
+        if (jsdoc.Utf8().find(NON_INTEROP_FLAG) != std::string_view::npos) {
+            continue;
+        } else if (globalStatement->IsClassDeclaration()) {
             GenClassDeclaration(globalStatement->AsClassDeclaration());
         } else if (globalStatement->IsTSInterfaceDeclaration()) {
             GenInterfaceDeclaration(globalStatement->AsTSInterfaceDeclaration());
@@ -269,17 +394,12 @@ void TSDeclGen::GenDeclarations()
     }
 }
 
-void TSDeclGen::GenOtherDeclarations()
+void TSDeclGen::GenExportNamedDeclarations()
 {
-    const std::string recordKey = "Record";
-    const std::string recordStr = R"(
-// generated for static Record
-type Record<K extends keyof any, T> = {
-    [P in K]: T;
-};
-)";
-    if (indirectDependencyObjects_.find(recordKey) != indirectDependencyObjects_.end()) {
-        OutDts(recordStr);
+    for (auto *globalStatement : program_->Ast()->Statements()) {
+        if (globalStatement->IsExportNamedDeclaration()) {
+            GenExportNamedDeclaration(globalStatement->AsExportNamedDeclaration());
+        }
     }
 }
 
@@ -290,6 +410,11 @@ void TSDeclGen::GenImportDeclarations()
             GenImportDeclaration(globalStatement->AsETSImportDeclaration());
         }
     }
+}
+
+void TSDeclGen::GenImportRecordDeclarations(const std::string &source)
+{
+    OutDts("import type { Record } from \"", source, "\";\n");
 }
 
 template <class T, class CB>
@@ -357,14 +482,6 @@ void TSDeclGen::GenType(const checker::Type *checkerType)
     importSet_.insert(checkerType->ToString());
 
     if (HandleBasicTypes(checkerType)) {
-        return;
-    }
-    if (checkerType->HasTypeFlag(checker::TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC)) {
-        OutDts("number");
-        return;
-    }
-    if (checkerType->IsETSStringEnumType()) {
-        OutDts("string");
         return;
     }
 
@@ -437,7 +554,7 @@ bool TSDeclGen::HandleETSSpecificTypes(const checker::Type *checkerType)
             GenTupleType(checkerType->AsETSTupleType());
             return true;
         case checker::TypeFlag::ETS_ANY:
-            OutDts("any");
+            OutDts("ESObject");
             return true;
         default:
             LogError(diagnostic::UNSUPPORTED_TYPE, {GetDebugTypeName(checkerType)});
@@ -482,22 +599,18 @@ void TSDeclGen::GenLiteral(const ir::Literal *literal)
         const auto number = literal->AsNumberLiteral()->Number();
         if (number.IsInt()) {
             OutDts(std::to_string(number.GetInt()));
-            OutTs(std::to_string(number.GetInt()));
             return;
         }
         if (number.IsLong()) {
             OutDts(std::to_string(number.GetLong()));
-            OutTs(std::to_string(number.GetLong()));
             return;
         }
         if (number.IsFloat()) {
             OutDts(std::to_string(number.GetFloat()));
-            OutTs(std::to_string(number.GetFloat()));
             return;
         }
         if (number.IsDouble()) {
             OutDts(std::to_string(number.GetDouble()));
-            OutTs(std::to_string(number.GetDouble()));
             return;
         }
         LogError(diagnostic::UNEXPECTED_NUMBER_LITERAL_TYPE, {}, literal->Start());
@@ -505,7 +618,6 @@ void TSDeclGen::GenLiteral(const ir::Literal *literal)
         const auto string = literal->AsStringLiteral()->ToString();
         importSet_.insert(string);
         OutDts("\"" + string + "\"");
-        OutTs("\"" + string + "\"");
     } else if (literal->IsBooleanLiteral()) {
         OutDts(literal->AsBooleanLiteral()->ToString());
     } else {
@@ -602,7 +714,7 @@ void TSDeclGen::ProcessFuncParameter(varbinder::LocalVariable *param)
         ProcessTypeAnnotationType(typeAnnotation, paramType);
         return;
     }
-    OutDts("any");
+    OutDts("ESObject");
 }
 
 void TSDeclGen::ProcessFuncParameters(const checker::Signature *sig)
@@ -614,10 +726,12 @@ void TSDeclGen::GenFunctionType(const checker::ETSFunctionType *etsFunctionType,
 {
     const bool isConstructor = methodDef != nullptr ? methodDef->IsConstructor() : false;
     const bool isSetter = methodDef != nullptr ? methodDef->Kind() == ir::MethodDefinitionKind::SET : false;
+    const bool isStatic = methodDef != nullptr ? methodDef->IsStatic() : false;
     // CC-OFFNXT(G.FMT.14-CPP) project code style
     const auto *sig = GetFuncSignature(etsFunctionType, methodDef);
+    ES2PANDA_ASSERT(sig != nullptr);
     if (sig->HasFunction()) {
-        GenTypeParameters(sig->Function()->TypeParams());
+        GenTypeParameters(sig->Function()->TypeParams(), isStatic, sig->Owner()->AsETSObjectType());
         const auto *funcBody = sig->Function()->Body();
         if (funcBody != nullptr && funcBody->IsBlockStatement() &&
             !funcBody->AsBlockStatement()->Statements().empty()) {
@@ -798,7 +912,8 @@ void TSDeclGen::HandleTypeArgument(checker::Type *arg, const std::string &typeSt
     if (typeStr == "Promise" && arg != nullptr && arg->HasTypeFlag(checker::TypeFlag::ETS_UNDEFINED)) {
         OutDts("void");
     } else if (arg != nullptr) {
-        if (!state_.currentTypeAliasName.empty() && !arg->HasTypeFlag(checker::TypeFlag::ETS_TYPE_PARAMETER)) {
+        if (!state_.currentTypeAliasName.empty() && !arg->HasTypeFlag(checker::TypeFlag::ETS_TYPE_PARAMETER) &&
+            (arg->IsETSObjectType() && !arg->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_TYPE))) {
             OutDts(state_.currentTypeAliasName);
             if (state_.currentTypeParams != nullptr) {
                 importSet_.insert(state_.currentTypeParams->Params()[0]->Name()->Name().Mutf8());
@@ -820,7 +935,7 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     std::string typeStr = objectType->Name().Mutf8();
     if (objectType->Name().Empty()) {
         LogWarning(diagnostic::EMPTY_TYPE_NAME);
-        OutDts("any");
+        OutDts("ESObject");
     } else {
         if (typeStr == "Exception" || typeStr == "NullPointerError") {
             OutDts("Error");
@@ -843,7 +958,8 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     OutDts(">");
 }
 
-void TSDeclGen::GenTypeParameters(const ir::TSTypeParameterDeclaration *typeParams)
+void TSDeclGen::GenTypeParameters(const ir::TSTypeParameterDeclaration *typeParams, bool isStatic,
+                                  const checker::ETSObjectType *ownerObj)
 {
     if (typeParams != nullptr) {
         OutDts("<");
@@ -861,6 +977,21 @@ void TSDeclGen::GenTypeParameters(const ir::TSTypeParameterDeclaration *typePara
                                                   : GenType(defaultType->TsType());
             }
         });
+        OutDts(">");
+        return;
+    }
+    if (ownerObj == nullptr || !isStatic) {
+        return;
+    }
+    auto typeArguments = ownerObj->TypeArguments();
+    if (!typeArguments.empty()) {
+        OutDts("<");
+        for (auto arg : typeArguments) {
+            OutDts(arg->ToString());
+            if (arg != typeArguments.back()) {
+                OutDts(",");
+            }
+        }
         OutDts(">");
     }
 }
@@ -1003,6 +1134,7 @@ void TSDeclGen::GenAnnotationProperties(const ir::AnnotationUsage *anno)
     OutEndlDts();
     for (auto *prop : properties) {
         ProcessIndent();
+        ES2PANDA_ASSERT(prop->AsClassProperty()->Id() != nullptr);
         OutDts(prop->AsClassProperty()->Id()->Name());
         OutDts(": ");
         if (prop->AsClassProperty()->Value() != nullptr) {
@@ -1028,6 +1160,16 @@ void TSDeclGen::GenAnnotationPropertyValue(ir::Expression *propValue)
     } else {
         GenType(propValue->Check(checker_));
     }
+}
+
+void TSDeclGen::GenExportNamedDeclaration(const ir::ExportNamedDeclaration *exportDeclaration)
+{
+    DebugPrint("GenExportNamedDeclaration");
+    const auto &specifiers = exportDeclaration->Specifiers();
+    if (specifiers.empty()) {
+        return;
+    }
+    GenNamedExports(exportDeclaration, specifiers);
 }
 
 void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDeclaration)
@@ -1067,17 +1209,20 @@ void TSDeclGen::GenNamespaceImport(const ir::AstNode *specifier, const std::stri
 
 void TSDeclGen::GenDefaultImport(const ir::AstNode *specifier, const std::string &source, bool isTypeKind)
 {
-    const auto local = specifier->AsImportDefaultSpecifier()->Local()->Name();
-    if (specifier->AsImportDefaultSpecifier()->Local()->Variable() &&
-        specifier->AsImportDefaultSpecifier()->Local()->Variable()->Declaration() &&
-        specifier->AsImportDefaultSpecifier()->Local()->Variable()->Declaration()->Node() &&
-        specifier->AsImportDefaultSpecifier()->Local()->Variable()->Declaration()->Node()->IsTSInterfaceDeclaration()) {
-        OutTs("import type ", local, " from \"", source, "\";");
-    } else {
-        OutTs(isTypeKind ? "import type " : "import ", local, " from \"", source, "\";");
+    auto importDefaultSpecifier = specifier->AsImportDefaultSpecifier();
+    auto variable = importDefaultSpecifier->Local()->Variable();
+    const auto local = importDefaultSpecifier->Local()->Name().Mutf8();
+    bool isTypeDeclaration = false;
+    if (variable != nullptr && variable->Declaration() != nullptr && variable->Declaration()->Node() != nullptr) {
+        auto *node = variable->Declaration()->Node();
+        isTypeDeclaration = node->IsTSTypeAliasDeclaration() || node->IsTSInterfaceDeclaration();
     }
-    OutEndlTs();
-    if (importSet_.find(local.Mutf8()) == importSet_.end()) {
+    if (!isTypeKind && !isTypeDeclaration) {
+        OutTs("import ", local, " from \"", source, "\";");
+        OutEndlTs();
+    }
+
+    if (importSet_.find(local) == importSet_.end()) {
         return;
     }
     OutDts(isTypeKind ? "import type " : "import ", local, " from \"", source, "\";");
@@ -1094,8 +1239,9 @@ void TSDeclGen::GenNamedImports(const ir::ETSImportDeclaration *importDeclaratio
     std::vector<ir::AstNode *> normalSpecifiers;
     SeparateInterfaceSpecifiers(specifiers, interfaceSpecifiers, normalSpecifiers);
 
-    GenTsImportStatement(interfaceSpecifiers, importDeclaration, true);
-    GenTsImportStatement(normalSpecifiers, importDeclaration);
+    if (!isTypeKind) {
+        GenTsImportStatement(normalSpecifiers, importDeclaration);
+    }
 
     auto importSpecifiers = FilterValidImportSpecifiers(specifiers);
     GenDtsImportStatement(importSpecifiers, importDeclaration, isTypeKind);
@@ -1139,6 +1285,47 @@ void TSDeclGen::GenDtsImportStatement(std::vector<ir::AstNode *> &specifiers,
     OutDts(" } from \"", source, "\";\n");
 }
 
+void TSDeclGen::GenNamedExports(const ir::ExportNamedDeclaration *exportDeclaration,
+                                const ArenaVector<ir::ExportSpecifier *> &specifiers)
+{
+    auto exportSpecifiers = FilterValidExportSpecifiers(specifiers);
+    if (exportSpecifiers.empty()) {
+        return;
+    }
+    if ((exportDeclaration->Modifiers() & (ir::ModifierFlags::DEFAULT_EXPORT)) != 0U) {
+        const auto local = specifiers[0]->Local()->Name().Mutf8();
+        importSet_.insert(local);
+        OutDts("export default ", local, ";\n");
+        if (glueCodeImportSet_.find(local) != glueCodeImportSet_.end()) {
+            OutTs("export default ", local, ";\n");
+        }
+        return;
+    }
+
+    if ((exportDeclaration->Modifiers() & (ir::ModifierFlags::EXPORT_TYPE)) != 0U) {
+        OutDts("export type { ");
+    } else {
+        OutDts("export { ");
+    }
+
+    GenSeparated(
+        exportSpecifiers, [this](ir::AstNode *specifier) { GenSingleNamedExport(specifier); }, ", ");
+    OutDts(" };\n");
+
+    if ((exportDeclaration->Modifiers() & (ir::ModifierFlags::EXPORT_TYPE)) != 0U) {
+        return;
+    }
+    auto guleCodeExportSpecifiers = FilterGlueCodeExportSpecifiers(exportSpecifiers);
+    if (guleCodeExportSpecifiers.empty()) {
+        return;
+    }
+    OutTs("export { ");
+    GenSeparated(
+        guleCodeExportSpecifiers, [this](ir::AstNode *specifier) { GenSingleNamedExport(specifier, true); }, ", ", true,
+        false);
+    OutTs(" };\n");
+}
+
 void TSDeclGen::GenSingleNamedImport(ir::AstNode *specifier, const ir::ETSImportDeclaration *importDeclaration,
                                      bool isGlueCode)
 {
@@ -1152,6 +1339,43 @@ void TSDeclGen::GenSingleNamedImport(ir::AstNode *specifier, const ir::ETSImport
     } else {
         isGlueCode ? OutTs(local) : OutDts(local);
     }
+}
+
+void TSDeclGen::GenSingleNamedExport(ir::AstNode *specifier, bool isGlueCode)
+{
+    const auto local = specifier->AsExportSpecifier()->Local()->Name().Mutf8();
+    const auto imported = specifier->AsExportSpecifier()->Exported()->Name().Mutf8();
+    if (local != imported) {
+        importSet_.insert(imported);
+        isGlueCode ? OutTs(imported, " as ", local) : OutDts(imported, " as ", local);
+    } else {
+        importSet_.insert(imported);
+        isGlueCode ? OutTs(local) : OutDts(local);
+    }
+}
+
+std::vector<ir::AstNode *> TSDeclGen::FilterValidExportSpecifiers(const ArenaVector<ir::ExportSpecifier *> &specifiers)
+{
+    std::vector<ir::AstNode *> exportSpecifiers;
+    for (auto specifier : specifiers) {
+        const auto local = specifier->AsExportSpecifier()->Local()->Name().Mutf8();
+        if (exportSet_.find(local) == exportSet_.end()) {
+            exportSpecifiers.push_back(specifier);
+        }
+    }
+    return exportSpecifiers;
+}
+
+std::vector<ir::AstNode *> TSDeclGen::FilterGlueCodeExportSpecifiers(const std::vector<ir::AstNode *> &specifiers)
+{
+    std::vector<ir::AstNode *> glueCodeExportSpecifiers;
+    for (auto specifier : specifiers) {
+        const auto local = specifier->AsExportSpecifier()->Local()->Name().Mutf8();
+        if (glueCodeImportSet_.find(local) != glueCodeImportSet_.end()) {
+            glueCodeExportSpecifiers.push_back(specifier);
+        }
+    }
+    return glueCodeExportSpecifiers;
 }
 
 std::vector<ir::AstNode *> TSDeclGen::FilterValidImportSpecifiers(const ArenaVector<ir::AstNode *> &specifiers)
@@ -1189,8 +1413,9 @@ void TSDeclGen::GenReExportDeclaration(const ir::ETSReExportDeclaration *reExpor
 
     GenDtsReExportStatement(specifiers, importDeclaration, isTypeKind);
 
-    GenTsReExportStatement(interfaceSpecifiers, importDeclaration, true);
-    GenTsReExportStatement(normalSpecifiers, importDeclaration);
+    if (!isTypeKind) {
+        GenTsReExportStatement(normalSpecifiers, importDeclaration);
+    }
 }
 
 bool TSDeclGen::GenNamespaceReExportDeclaration(const ir::AstNode *specifier,
@@ -1217,10 +1442,14 @@ void TSDeclGen::SeparateInterfaceSpecifiers(const ArenaVector<ir::AstNode *> &sp
         if (!specifier->IsImportSpecifier()) {
             continue;
         }
-        if (specifier->AsImportSpecifier()->Imported()->Variable() &&
-            specifier->AsImportSpecifier()->Imported()->Variable()->Declaration() &&
-            specifier->AsImportSpecifier()->Imported()->Variable()->Declaration()->Node() &&
-            specifier->AsImportSpecifier()->Imported()->Variable()->Declaration()->Node()->IsTSInterfaceDeclaration()) {
+        auto importSpecifier = specifier->AsImportSpecifier();
+        auto variable = importSpecifier->Imported()->Variable();
+        bool isTypeDeclaration = false;
+        if (variable != nullptr && variable->Declaration() != nullptr && variable->Declaration()->Node() != nullptr) {
+            auto *node = variable->Declaration()->Node();
+            isTypeDeclaration = node->IsTSTypeAliasDeclaration() || node->IsTSInterfaceDeclaration();
+        }
+        if (isTypeDeclaration) {
             interfaceSpecifiers.push_back(specifier);
         } else {
             normalSpecifiers.push_back(specifier);
@@ -1307,6 +1536,13 @@ bool TSDeclGen::ProcessTSQualifiedName(const ir::ETSTypeReference *typeReference
         typeReference->Part()->Name()->AsTSQualifiedName()->Name() != nullptr) {
         const auto qualifiedName = typeReference->Part()->Name()->AsTSQualifiedName()->Name().Mutf8();
         std::istringstream stream(qualifiedName);
+        std::string firstSegment;
+        if (std::getline(stream, firstSegment, '.') && stdlibNamespaceList_.count(firstSegment) != 0U) {
+            OutDts("ESObject");
+            return true;
+        }
+        importSet_.insert(firstSegment);
+        indirectDependencyObjects_.insert(firstSegment);
         std::string segment;
         while (std::getline(stream, segment, '.')) {
             importSet_.insert(segment);
@@ -1322,6 +1558,10 @@ void TSDeclGen::ProcessETSTypeReferenceType(const ir::ETSTypeReference *typeRefe
 {
     auto typePart = typeReference->Part();
     auto partName = typePart->GetIdent()->Name().Mutf8();
+    if (partName == "Type" || partName == "Function0") {
+        OutDts("ESObject");
+        return;
+    }
     importSet_.insert(partName);
     if (typePart->TypeParams() != nullptr && typePart->TypeParams()->IsTSTypeParameterInstantiation()) {
         indirectDependencyObjects_.insert(partName);
@@ -1372,7 +1612,7 @@ bool TSDeclGen::ProcessTypeAnnotationSpecificTypes(const checker::Type *checkerT
             OutDts(checkerType->ToString());
             return true;
         case checker::TypeFlag::ETS_ANY:
-            OutDts("any");
+            OutDts("ESObject");
             return true;
         default:
             return false;
@@ -1508,6 +1748,7 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     if (classNode_.isIndirect || state_.inNamespace || typeAlias->IsDefaultExported()) {
         OutDts("type ", name);
     } else {
+        exportSet_.insert(name);
         OutDts("export type ", name);
     }
     GenTypeParameters(typeAlias->TypeParams());
@@ -1516,6 +1757,7 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     OutDts(";");
     OutEndlDts();
     if (typeAlias->IsDefaultExported()) {
+        exportSet_.insert(name);
         OutDts("export default ", name, ";");
         OutEndlDts();
     }
@@ -1531,12 +1773,10 @@ void TSDeclGen::GenEnumDeclaration(const ir::ClassProperty *enumMember)
     ProcessIndent();
 
     OutDts(GetKeyIdent(enumMember->Key())->Name());
-    OutTs(GetKeyIdent(enumMember->Key())->Name());
 
     const auto *init = originEnumMember->Init();
     if (init != nullptr) {
         OutDts(" = ");
-        OutTs(" = ");
         if (!init->IsLiteral()) {
             LogError(diagnostic::NOT_LITERAL_ENUM_INITIALIZER, {}, init->Start());
         }
@@ -1544,8 +1784,6 @@ void TSDeclGen::GenEnumDeclaration(const ir::ClassProperty *enumMember)
         GenLiteral(init->AsLiteral());
     }
 
-    OutTs(",");
-    OutEndlTs();
     OutDts(",");
     OutEndlDts();
 }
@@ -1565,9 +1803,19 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
     if (classNode_.isIndirect) {
         OutDts(state_.isInterfaceInNamespace ? "interface " : "declare interface ", interfaceName);
     } else if (!interfaceDecl->IsDefaultExported()) {
-        OutDts(state_.isInterfaceInNamespace ? "interface " : "export declare interface ", interfaceName);
+        if (state_.isInterfaceInNamespace) {
+            OutDts("interface ", interfaceName);
+        } else {
+            exportSet_.insert(interfaceName);
+            OutDts("export declare interface ", interfaceName);
+        }
     } else {
-        OutDts(state_.isInterfaceInNamespace ? "interface " : "export default interface ", interfaceName);
+        if (state_.isInterfaceInNamespace) {
+            OutDts("interface ", interfaceName);
+        } else {
+            exportSet_.insert(interfaceName);
+            OutDts("export default interface ", interfaceName);
+        }
     }
 
     GenTypeParameters(interfaceDecl->TypeParams());
@@ -1593,14 +1841,72 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
 
 void TSDeclGen::ProcessInterfaceBody(const ir::TSInterfaceBody *body)
 {
-    std::unordered_set<std::string> processedMethods;
     for (auto *prop : body->Body()) {
         if (prop->IsMethodDefinition()) {
-            ProcessMethodDefinition(prop->AsMethodDefinition(), processedMethods);
-        } else if (prop->IsClassProperty()) {
-            GenPropDeclaration(prop->AsClassProperty());
+            ProcessInterfaceMethodDefinition(prop->AsMethodDefinition());
         }
     }
+}
+
+void TSDeclGen::ProcessInterfaceMethodDefinition(const ir::MethodDefinition *methodDef)
+{
+    if (GenInterfaceProp(methodDef)) {
+        return;
+    }
+
+    if (methodDef->IsGetter() || methodDef->IsSetter()) {
+        GenMethodDeclaration(methodDef);
+    }
+    if (!methodDef->Overloads().empty()) {
+        for (const auto *overloadMethd : methodDef->Overloads()) {
+            if (overloadMethd->IsGetter() || overloadMethd->IsSetter()) {
+                GenMethodDeclaration(overloadMethd);
+            }
+        }
+        return;
+    }
+    if (!methodDef->IsGetter() && !methodDef->IsSetter()) {
+        GenMethodDeclaration(methodDef);
+    }
+}
+
+bool TSDeclGen::GenInterfaceProp(const ir::MethodDefinition *methodDef)
+{
+    if (!methodDef->IsGetter()) {
+        return false;
+    }
+    if (methodDef->OriginalNode() == nullptr) {
+        return false;
+    }
+    if (!methodDef->OriginalNode()->IsClassProperty()) {
+        return false;
+    }
+
+    const auto methodName = GetKeyIdent(methodDef->Key())->Name().Mutf8();
+    const auto classProp = methodDef->OriginalNode()->AsClassProperty();
+    bool isReadOnly = classProp->IsReadonly();
+    bool isOptional = classProp->IsOptionalDeclaration();
+    ProcessIndent();
+    if (isReadOnly) {
+        OutDts("readonly ");
+    }
+    OutDts(methodName);
+    if (isOptional) {
+        OutDts("?");
+    }
+    OutDts(": ");
+    if (methodDef->TsType()->IsETSFunctionType()) {
+        const auto *sig = GetFuncSignature(methodDef->TsType()->AsETSFunctionType(), methodDef);
+        ProcessFunctionReturnType(sig);
+        OutDts(";");
+        OutEndlDts();
+        return true;
+    }
+    ES2PANDA_ASSERT(methodDef->Function() != nullptr);
+    GenType(methodDef->Function()->Signature()->ReturnType());
+    OutDts(";");
+    OutEndlDts();
+    return true;
 }
 
 void TSDeclGen::ProcessMethodDefinition(const ir::MethodDefinition *methodDef,
@@ -1657,7 +1963,12 @@ void TSDeclGen::EmitDeclarationPrefix(const ir::ClassDefinition *classDef, const
     if (classDef->IsDefaultExported()) {
         OutDts(classNode_.indentLevel > 1 ? typeName : "declare " + typeName, className);
     } else if (classDef->IsExported() || declgenOptions_.exportAll) {
-        OutDts(classNode_.indentLevel > 1 ? typeName : "export declare " + typeName, className);
+        if (classNode_.indentLevel > 1) {
+            OutDts(typeName, className);
+        } else {
+            exportSet_.insert(std::string(className));
+            OutDts("export declare " + typeName, className);
+        }
     } else {
         OutDts(classNode_.indentLevel > 1 ? typeName : "declare " + typeName, className);
     }
@@ -1667,10 +1978,11 @@ void TSDeclGen::EmitClassDeclaration(const ir::ClassDefinition *classDef, const 
 {
     if (classDef->IsNamespaceTransformed()) {
         EmitDeclarationPrefix(classDef, "namespace ", className);
-        OutTs("export namespace ", className, " {");
+        classDef->IsDefaultExported() ? OutTs("namespace ", className, " {")
+                                      : OutTs("export namespace ", className, " {");
+        OutEndlTs();
     } else if (classDef->IsEnumTransformed()) {
         EmitDeclarationPrefix(classDef, "enum ", className);
-        OutTs("export const enum ", className, " {");
     } else if (classDef->IsFromStruct()) {
         EmitDeclarationPrefix(classDef, "struct ", className);
     } else if (classDef->IsAbstract()) {
@@ -1678,7 +1990,6 @@ void TSDeclGen::EmitClassDeclaration(const ir::ClassDefinition *classDef, const 
     } else {
         EmitDeclarationPrefix(classDef, "class ", className);
     }
-    OutEndlTs();
 }
 
 std::string TSDeclGen::GetIndent() const
@@ -1701,15 +2012,17 @@ void TSDeclGen::GenPartName(std::string &partName)
     } else if (partName == "Exception" || partName == "NullPointerError") {
         partName = "Error";
     } else if (partName == "Any") {
-        partName = "any";
+        partName = "ESObject";
+    } else if (partName == "Floating" || partName == "Integral") {
+        partName = "number";
     }
 }
 
 void TSDeclGen::ProcessIndent()
 {
-    if (state_.isInterfaceInNamespace) {
+    if (state_.isInterfaceInNamespace || state_.inEnum) {
         OutDts(GetIndent());
-    } else if (classNode_.hasNestedClass || state_.inNamespace || state_.inEnum) {
+    } else if (classNode_.hasNestedClass || state_.inNamespace) {
         auto indent = GetIndent();
         OutDts(indent);
         OutTs(indent);
@@ -1739,14 +2052,14 @@ void TSDeclGen::HandleClassDeclarationTypeInfo(const ir::ClassDefinition *classD
         HandleClassInherit(super);
     }
 
-    const auto &interfaces = classDef->TsType()->AsETSObjectType()->Interfaces();
-    if (!interfaces.empty()) {
-        OutDts(" implements ");
-        ES2PANDA_ASSERT(classDef->TsType()->IsETSObjectType());
-        GenSeparated(interfaces, [this](checker::ETSObjectType *interface) { GenType(interface); });
-    } else if (!classDef->Implements().empty()) {
+    if (!classDef->Implements().empty()) {
         OutDts(" implements ");
         GenSeparated(classDef->Implements(), [this](ir::TSClassImplements *impl) { HandleClassInherit(impl->Expr()); });
+    } else if (classDef->TsType() != nullptr && classDef->TsType()->IsETSObjectType() &&
+               !classDef->TsType()->AsETSObjectType()->Interfaces().empty()) {
+        OutDts(" implements ");
+        const auto &interfaces = classDef->TsType()->AsETSObjectType()->Interfaces();
+        GenSeparated(interfaces, [this](checker::ETSObjectType *interface) { GenType(interface); });
     }
 
     OutDts(" {");
@@ -1764,7 +2077,7 @@ void TSDeclGen::HandleClassInherit(const ir::Expression *expr)
 
 void TSDeclGen::EmitClassGlueCode(const ir::ClassDefinition *classDef, const std::string &className)
 {
-    if (classNode_.isIndirect) {
+    if (classNode_.isIndirect || classDef->IsExportedType()) {
         return;
     }
     const std::string exportPrefix = classDef->Parent()->IsDefaultExported() ? "const " : "export const ";
@@ -1804,7 +2117,10 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
     state_.inClass = true;
     std::unordered_set<std::string> processedMethods;
     for (const auto *prop : classDef->Body()) {
-        if (classDef->IsEnumTransformed()) {
+        const auto jsdoc = compiler::JsdocStringFromDeclaration(prop);
+        if (jsdoc.Utf8().find(NON_INTEROP_FLAG) != std::string_view::npos) {
+            continue;
+        } else if (classDef->IsEnumTransformed()) {
             if (prop->IsClassProperty()) {
                 state_.inEnum = true;
                 GenPropDeclaration(prop->AsClassProperty());
@@ -1837,7 +2153,9 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
             GenClassDeclaration(prop->AsClassDeclaration());
         }
     }
-    ProcessMethodsFromInterfaces(processedMethods, classDef->TsType()->AsETSObjectType()->Interfaces());
+    if (classDef->TsType() != nullptr && classDef->TsType()->IsETSObjectType()) {
+        ProcessMethodsFromInterfaces(processedMethods, classDef->TsType()->AsETSObjectType()->Interfaces());
+    }
 }
 
 void TSDeclGen::CloseClassBlock(const bool isDts)
@@ -1867,7 +2185,7 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     }
     if (!state_.inGlobalClass && ShouldEmitDeclarationSymbol(classDef->Ident())) {
         HandleClassDeclarationTypeInfo(classDef, className);
-        if (!classDef->IsNamespaceTransformed() && !classDef->IsEnumTransformed()) {
+        if (!classDef->IsNamespaceTransformed()) {
             EmitClassGlueCode(classDef, className);
         }
         ProcessClassBody(classDef);
@@ -1882,14 +2200,21 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
             return;
         }
         ES2PANDA_ASSERT(classNode_.indentLevel != static_cast<decltype(classNode_.indentLevel)>(-1));
-        if (!state_.isClassInNamespace || state_.inEnum) {
-            state_.inEnum = false;
+        if (!state_.isClassInNamespace) {
             CloseClassBlock(false);
+        }
+        if (state_.inEnum) {
+            state_.inEnum = false;
         }
     }
     if (classDef->IsDefaultExported()) {
+        exportSet_.insert(className);
         OutDts("export default ", className, ";");
         OutEndlDts();
+        if (classDef->IsNamespaceTransformed()) {
+            OutTs("export default ", className, ";");
+            OutEndlTs();
+        }
     }
 }
 
@@ -1897,12 +2222,12 @@ bool TSDeclGen::ShouldSkipMethodDeclaration(const ir::MethodDefinition *methodDe
 {
     const auto methodIdent = GetKeyIdent(methodDef->Key());
     const auto methodName = methodIdent->Name().Mutf8();
-    if (methodName.find('#') != std::string::npos || methodName.find("$asyncimpl") != std::string::npos ||
+    if (methodName.find('#') != std::string::npos || methodName.find("%%async-") != std::string::npos ||
         (!state_.inGlobalClass && (methodName == compiler::Signatures::INIT_METHOD ||
                                    methodName == compiler::Signatures::INITIALIZER_BLOCK_INIT))) {
         return true;
     }
-    if (methodDef->IsPrivate() && !methodDef->IsConstructor()) {
+    if (methodDef->IsPrivate() && (methodDef->IsConstructor() || state_.inInterface)) {
         return true;
     }
     if (methodName == compiler::Signatures::INIT_METHOD) {
@@ -1944,7 +2269,10 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
         return;
     }
     const auto methodIdent = GetKeyIdent(methodDef->Key());
-    const auto methodName = methodIdent->Name().Mutf8();
+    auto methodName = methodIdent->Name().Mutf8();
+    if (methodName.compare("$_iterator") == 0) {
+        methodName = "[Symbol.iterator]";
+    }
     if (GenMethodDeclarationPrefix(methodDef, methodIdent, methodName)) {
         return;
     }
@@ -1954,6 +2282,7 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     OutEndlDts();
 
     if (methodDef->IsDefaultExported()) {
+        exportSet_.insert(methodName);
         OutDts("export default ", methodName, ";");
         OutEndlDts();
     }
@@ -1969,6 +2298,7 @@ bool TSDeclGen::GenMethodDeclarationPrefix(const ir::MethodDefinition *methodDef
         if (methodDef->IsDefaultExported()) {
             OutDts("declare function ");
         } else {
+            exportSet_.insert(methodName);
             OutDts("export declare function ");
         }
     } else {
@@ -1985,6 +2315,7 @@ bool TSDeclGen::GenMethodDeclarationPrefix(const ir::MethodDefinition *methodDef
     }
     EmitMethodGlueCode(methodName, methodIdent);
 
+    ES2PANDA_ASSERT(methodDef->Function() != nullptr);
     if (methodDef->Function()->IsAbstract() && !state_.inInterface &&
         !(methodDef->Parent()->IsTSInterfaceBody() ||
           (methodDef->BaseOverloadMethod() != nullptr &&
@@ -2018,8 +2349,10 @@ void TSDeclGen::GenMethodSignature(const ir::MethodDefinition *methodDef, const 
 
         if (methodDef->TsType() == nullptr) {
             LogWarning(diagnostic::UNTYPED_METHOD, {methodName}, methodIdent->Start());
-            OutDts(": any");
-        } else {
+            OutDts(": ESObject");
+            return;
+        }
+        if (methodDef->TsType()->IsETSFunctionType()) {
             GenFunctionType(methodDef->TsType()->AsETSFunctionType(), methodDef);
         }
     }
@@ -2117,7 +2450,7 @@ void TSDeclGen::ProcessClassPropDeclaration(const ir::ClassProperty *classProp)
         OutDts(propName);
         OutDts(": ");
         if (!state_.inNamespace) {
-            classProp->IsStatic() ? OutDts("any") : GenType(classProp->TsType());
+            classProp->IsStatic() ? OutDts("ESObject") : GenType(classProp->TsType());
         } else {
             ProcessClassPropertyType(classProp);
         }
@@ -2139,10 +2472,14 @@ void TSDeclGen::GenPropAccessor(const ir::ClassProperty *classProp, const std::s
 
     const auto propName = GetKeyIdent(classProp->Key())->Name().Mutf8();
     OutDts(accessorKind, propName, accessorKind == "set " ? "(value: " : "(): ");
-    if (classProp->TypeAnnotation() != nullptr) {
-        ProcessTypeAnnotationType(classProp->TypeAnnotation(), classProp->TsType());
+    auto typeAnnotation = classProp->TypeAnnotation();
+    auto tsType = classProp->TsType();
+    if (tsType != nullptr && tsType->IsETSTypeParameter()) {
+        OutDts("ESObject");
+    } else if (typeAnnotation != nullptr) {
+        ProcessTypeAnnotationType(typeAnnotation, tsType);
     } else {
-        GenType(classProp->TsType());
+        GenType(tsType);
     }
     OutDts(accessorKind == "set " ? ");" : ";");
     OutEndlDts();
@@ -2155,13 +2492,18 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
     }
 
     const auto symbol = GetKeyIdent(globalVar->Key());
-    const auto varName = symbol->Name().Mutf8();
+    auto varName = symbol->Name().Mutf8();
+    const std::string prefix = "gensym%%_";
+    if (varName.rfind(prefix, 0) == 0) {
+        varName = varName.substr(prefix.size());
+    }
     const bool isConst = globalVar->IsConst();
     const bool isDefaultExported = globalVar->IsDefaultExported();
     DebugPrint("GenGlobalVarDeclaration: " + varName);
 
     GenAnnotations(globalVar);
 
+    exportSet_.insert(varName);
     if (isDefaultExported) {
         OutDts(isConst ? "declare const " : "declare let ", varName, ": ");
     } else {
@@ -2201,14 +2543,7 @@ bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::p
     TSDeclGen declBuilder(checker, &isolatedDeclgenChecker, program);
     declBuilder.SetDeclgenOptions(declgenOptions);
 
-    if ((declBuilder.GetDeclgenOptions().outputDeclEts.empty() && !declBuilder.GetDeclgenOptions().outputEts.empty()) ||
-        (!declBuilder.GetDeclgenOptions().outputDeclEts.empty() && declBuilder.GetDeclgenOptions().outputEts.empty())) {
-        checker->DiagnosticEngine().LogDiagnostic(diagnostic::GENERATE_DYNAMIC_DECLARATIONS,
-                                                  util::DiagnosticMessageParams {});
-        return false;
-    }
-    if (declBuilder.GetDeclgenOptions().outputDeclEts.empty() && declBuilder.GetDeclgenOptions().outputEts.empty()) {
-        checker->DiagnosticEngine().LogDiagnostic(diagnostic::MISSING_OUTPUT_FILE, util::DiagnosticMessageParams {""});
+    if (!ValidateDeclgenOptions(declBuilder.GetDeclgenOptions(), checker)) {
         return false;
     }
 
@@ -2222,28 +2557,65 @@ bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::p
     declBuilder.ResetTsOutput();
     declBuilder.ResetDtsOutput();
 
+    auto afterCheckerId = compiler::GetPhaseManager()->CurrentPhaseId().minor;
+    int32_t firstPhaseId = -1;
+    compiler::GetPhaseManager()->SetCurrentPhaseIdWithoutReCheck(firstPhaseId);
+    declBuilder.GenExportNamedDeclarations();
+
+    std::string exportOutputEts = declBuilder.GetTsOutput();
+    std::string exportOutputDEts = declBuilder.GetDtsOutput();
+
+    declBuilder.ResetTsOutput();
+    declBuilder.ResetDtsOutput();
+
+    compiler::GetPhaseManager()->SetCurrentPhaseIdWithoutReCheck(afterCheckerId);
     declBuilder.GenImportDeclarations();
 
     std::string importOutputEts = declBuilder.GetTsOutput();
     std::string importOutputDEts = declBuilder.GetDtsOutput();
 
-    std::string combineEts = importOutputEts + outputEts;
-    std::string combinedDEts = importOutputDEts + outputDEts;
+    std::string combineEts = importOutputEts + outputEts + exportOutputEts;
+    std::string combinedDEts = importOutputDEts + outputDEts + exportOutputDEts;
 
-    if (!declBuilder.GetDeclgenOptions().outputDeclEts.empty()) {
-        auto outDtsPath = declBuilder.GetDeclgenOptions().outputDeclEts;
-        if (!WriteToFile(outDtsPath, combinedDEts, checker)) {
+    if (!declBuilder.GetDeclgenOptions().recordFile.empty()) {
+        declBuilder.ResetDtsOutput();
+        declBuilder.GenImportRecordDeclarations(declBuilder.GetDeclgenOptions().recordFile);
+        std::string recordImportOutputDEts = declBuilder.GetDtsOutput();
+        combinedDEts = recordImportOutputDEts + combinedDEts;
+    }
+
+    return WriteOutputFiles(declBuilder.GetDeclgenOptions(), combineEts, combinedDEts, checker);
+}
+
+bool ValidateDeclgenOptions(const DeclgenOptions &options, checker::ETSChecker *checker)
+{
+    if ((options.outputDeclEts.empty() && !options.outputEts.empty()) ||
+        (!options.outputDeclEts.empty() && options.outputEts.empty())) {
+        checker->DiagnosticEngine().LogDiagnostic(diagnostic::GENERATE_DYNAMIC_DECLARATIONS,
+                                                  util::DiagnosticMessageParams {});
+        return false;
+    }
+    if (options.outputDeclEts.empty() && options.outputEts.empty()) {
+        checker->DiagnosticEngine().LogDiagnostic(diagnostic::MISSING_OUTPUT_FILE, util::DiagnosticMessageParams {""});
+        return false;
+    }
+    return true;
+}
+
+bool WriteOutputFiles(const DeclgenOptions &options, const std::string &combinedEts, const std::string &combinedDEts,
+                      checker::ETSChecker *checker)
+{
+    if (!options.outputDeclEts.empty()) {
+        if (!WriteToFile(options.outputDeclEts, combinedDEts, checker)) {
             return false;
         }
     }
 
-    if (!declBuilder.GetDeclgenOptions().outputEts.empty()) {
-        auto outTsPath = declBuilder.GetDeclgenOptions().outputEts;
-        if (!WriteToFile(outTsPath, combineEts, checker)) {
+    if (!options.outputEts.empty()) {
+        if (!WriteToFile(options.outputEts, combinedEts, checker)) {
             return false;
         }
     }
-
     return true;
 }
 }  // namespace ark::es2panda::declgen_ets2ts

@@ -734,17 +734,6 @@
             "endLine": 92,
             "endColumn": 10,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1996,
-                    "end": 1997,
-                    "replacementText": "1.0",
-                    "line": 92,
-                    "column": 9,
-                    "endLine": 92,
-                    "endColumn": 10
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -776,17 +765,6 @@
             "endLine": 97,
             "endColumn": 11,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2040,
-                    "end": 2041,
-                    "replacementText": "1.0",
-                    "line": 97,
-                    "column": 10,
-                    "endLine": 97,
-                    "endColumn": 11
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -818,17 +796,6 @@
             "endLine": 98,
             "endColumn": 14,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2055,
-                    "end": 2056,
-                    "replacementText": "1.0",
-                    "line": 98,
-                    "column": 13,
-                    "endLine": 98,
-                    "endColumn": 14
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -869,17 +836,6 @@
             "endLine": 102,
             "endColumn": 11,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2095,
-                    "end": 2096,
-                    "replacementText": "1.0",
-                    "line": 102,
-                    "column": 10,
-                    "endLine": 102,
-                    "endColumn": 11
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -920,17 +876,6 @@
             "endLine": 103,
             "endColumn": 14,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2110,
-                    "end": 2111,
-                    "replacementText": "1.0",
-                    "line": 103,
-                    "column": 13,
-                    "endLine": 103,
-                    "endColumn": 14
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -943,9 +888,9 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2119,
-                    "end": 2145,
-                    "replacementText": "case17: number = Direction17[\"\\\\\"]",
+                    "start": 2125,
+                    "end": 2125,
+                    "replacementText": ": number",
                     "line": 105,
                     "column": 5,
                     "endLine": 105,
@@ -974,9 +919,9 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2150,
-                    "end": 2180,
-                    "replacementText": "case172: number = Direction17[\"__x5c\"]",
+                    "start": 2157,
+                    "end": 2157,
+                    "replacementText": ": number",
                     "line": 106,
                     "column": 5,
                     "endLine": 106,
@@ -1033,17 +978,6 @@
             "endLine": 109,
             "endColumn": 9,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2214,
-                    "end": 2215,
-                    "replacementText": "1.0",
-                    "line": 109,
-                    "column": 8,
-                    "endLine": 109,
-                    "endColumn": 9
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -1075,17 +1009,6 @@
             "endLine": 112,
             "endColumn": 10,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 2252,
-                    "end": 2253,
-                    "replacementText": "1.0",
-                    "line": 112,
-                    "column": 9,
-                    "endLine": 112,
-                    "endColumn": 10
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -1205,6 +1128,16 @@
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
         },
+        {
+            "line": 136,
+            "column": 3,
+            "endLine": 136,
+            "endColumn": 15,
+            "problem": "ObjectLiteralKeyType",
+            "suggest": "",
+            "rule": "Use string-literal keys with Record (arkts-obj-literal-key-type)",
+            "severity": "ERROR"
+          },
         {
             "line": 135,
             "column": 37,
@@ -1461,6 +1394,66 @@
             ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 163,
+            "column": 11,
+            "endLine": 163,
+            "endColumn": 24,
+            "problem": "UnsupportPropNameFromValue",
+            "suggest": "",
+            "rule": "Enum cannot get member name by member value (arkts-enum-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 164,
+            "column": 11,
+            "endLine": 164,
+            "endColumn": 32,
+            "problem": "UnsupportPropNameFromValue",
+            "suggest": "",
+            "rule": "Enum cannot get member name by member value (arkts-enum-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 170,
+            "column": 3,
+            "endLine": 170,
+            "endColumn": 18,
+            "problem": "LiteralAsPropertyName",
+            "autofix": [
+                {
+                    "replacementText": "__2IN1",
+                    "start": 3173,
+                    "end": 3179,
+                    "line": 170,
+                    "column": 3,
+                    "endLine": 170,
+                    "endColumn": 18
+                },
+                {
+                    "replacementText": "DeviceTypes12.__2IN1",
+                    "start": 3228,
+                    "end": 3249,
+                    "line": 170,
+                    "column": 3,
+                    "endLine": 170,
+                    "endColumn": 18
+                }
+            ],
+            "suggest": "",
+            "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 174,
+            "column": 20,
+            "endLine": 174,
+            "endColumn": 41,
+            "problem": "UnsupportPropNameFromValue",
+            "suggest": "",
+            "rule": "Enum cannot get member name by member value (arkts-enum-no-props-by-index)",
             "severity": "ERROR"
         },
         {

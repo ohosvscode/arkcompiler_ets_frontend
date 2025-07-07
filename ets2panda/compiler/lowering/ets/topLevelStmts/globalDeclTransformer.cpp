@@ -75,10 +75,11 @@ void GlobalDeclTransformer::VisitFunctionDeclaration(ir::FunctionDeclaration *fu
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         allocator_, methodKind, funcDecl->Function()->Id()->Clone(allocator_, nullptr), funcExpr,
         funcDecl->Function()->Modifiers(), allocator_, false);
+    ES2PANDA_ASSERT(method != nullptr && method->Function() != nullptr);
     method->SetRange(funcDecl->Range());
     method->Function()->SetAnnotations(funcDecl->Annotations());
 
-    if (funcDecl->Function()->IsExported() && funcDecl->Function()->HasExportAlias()) {
+    if (funcDecl->Function()->HasExportAlias()) {
         method->AddAstNodeFlags(ir::AstNodeFlags::HAS_EXPORT_ALIAS);
     }
 
@@ -92,25 +93,29 @@ void GlobalDeclTransformer::VisitVariableDeclaration(ir::VariableDeclaration *va
         auto typeAnn = id->TypeAnnotation();
         id->SetTsTypeAnnotation(nullptr);
         auto modifiers = varDecl->Modifiers() | declarator->Modifiers();
-        bool needInitializeInStaticBlock = (declarator->Init() == nullptr) &&
-                                           (modifiers & ir::ModifierFlags::CONST) != 0 &&
-                                           currentModule_->AsETSModule()->Program()->IsPackage();
         auto *field = util::NodeAllocator::ForceSetParent<ir::ClassProperty>(
             allocator_, id->Clone(allocator_, nullptr), declarator->Init(), typeAnn, modifiers, allocator_, false);
-        field->SetInitInStaticBlock(needInitializeInStaticBlock);
+        ES2PANDA_ASSERT(field != nullptr);
+        if (declarator->Init() != nullptr) {
+            field->SetIsImmediateInit();
+        } else if ((modifiers & ir::ModifierFlags::CONST) != 0 &&
+                   currentModule_->AsETSModule()->Program()->IsPackage()) {
+            field->SetNeedInitInStaticBlock();
+        }
         field->SetRange(declarator->Range());
 
         if (!varDecl->Annotations().empty()) {
             ArenaVector<ir::AnnotationUsage *> propAnnotations(allocator_->Adapter());
             for (auto *annotationUsage : varDecl->Annotations()) {
                 ES2PANDA_ASSERT(annotationUsage != nullptr);
-                propAnnotations.push_back(annotationUsage->Clone(allocator_, field)->AsAnnotationUsage());
+                auto annotationUsageClone = annotationUsage->Clone(allocator_, field);
+                ES2PANDA_ASSERT(annotationUsageClone != nullptr);
+                propAnnotations.push_back(annotationUsageClone->AsAnnotationUsage());
             }
             field->SetAnnotations(std::move(propAnnotations));
         }
 
-        if ((varDecl->IsExported() || declarator->IsExported()) &&
-            (varDecl->HasExportAlias() || declarator->HasExportAlias())) {
+        if (varDecl->HasExportAlias() || declarator->HasExportAlias()) {
             field->AddAstNodeFlags(ir::AstNodeFlags::HAS_EXPORT_ALIAS);
         }
 
@@ -172,12 +177,14 @@ ir::Identifier *GlobalDeclTransformer::RefIdent(const util::StringView &name)
 ir::ExpressionStatement *GlobalDeclTransformer::InitTopLevelProperty(ir::ClassProperty *classProperty)
 {
     const auto initializer = classProperty->Value();
+    ES2PANDA_ASSERT(classProperty->Id() != nullptr);
     if (classProperty->IsConst() || initializer == nullptr) {
         classProperty->SetStart(classProperty->Id()->Start());
         return nullptr;
     }
 
     auto const ident = RefIdent(classProperty->Id()->Name());
+    ES2PANDA_ASSERT(ident != nullptr);
     ident->SetRange(classProperty->Id()->Range());
 
     initializer->SetParent(nullptr);
@@ -188,6 +195,7 @@ ir::ExpressionStatement *GlobalDeclTransformer::InitTopLevelProperty(ir::ClassPr
     assignmentExpression->SetTsType(initializer->TsType());
 
     auto expressionStatement = util::NodeAllocator::Alloc<ir::ExpressionStatement>(allocator_, assignmentExpression);
+    ES2PANDA_ASSERT(expressionStatement != nullptr);
     expressionStatement->SetRange(classProperty->Range());
 
     classProperty->SetRange({ident->Start(), initializer->End()});

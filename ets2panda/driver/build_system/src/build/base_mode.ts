@@ -30,16 +30,21 @@ import {
   ARKTSCONFIG_JSON_FILE,
   DEFAULT_WOKER_NUMS,
   DECL_ETS_SUFFIX,
+  DECL_TS_SUFFIX,
+  DEPENDENCY_INPUT_FILE,
   DEPENDENCY_JSON_FILE,
   LANGUAGE_VERSION,
   LINKER_INPUT_FILE,
   MERGED_ABC_FILE,
-  TS_SUFFIX,
-  DEPENDENCY_INPUT_FILE,
+  MERGED_INTERMEDIATE_FILE,
+  STATIC_RECORD_FILE,
+  STATIC_RECORD_FILE_CONTENT,
+  TS_SUFFIX
 } from '../pre_define';
 import {
   changeDeclgenFileExtension,
   changeFileExtension,
+  createFileIfNotExists,
   ensurePathExists,
   getFileHash,
   isMac
@@ -65,9 +70,13 @@ import {
   DependentModuleConfig,
   JobInfo,
   KPointer,
-  ModuleInfo
+  ModuleInfo,
+  ES2PANDA_MODE
 } from '../types';
-import { ArkTSConfigGenerator } from './generate_arktsconfig';
+import {
+  ArkTSConfig,
+  ArkTSConfigGenerator
+} from './generate_arktsconfig';
 import { SetupClusterOptions } from '../types';
 import { KitImportTransformer } from '../plugins/KitImportTransformer';
 
@@ -106,6 +115,7 @@ export abstract class BaseMode {
   public hasCleanWorker: boolean;
   public byteCodeHar: boolean;
   public es2pandaMode: number;
+  public skipDeclCheck: boolean;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -141,7 +151,8 @@ export abstract class BaseMode {
     this.isBuildConfigModified = buildConfig.isBuildConfigModified as boolean | undefined;
     this.hasCleanWorker = false;
     this.byteCodeHar = buildConfig.byteCodeHar as boolean;
-    this.es2pandaMode = buildConfig?.es2pandaMode ?? 0;
+    this.es2pandaMode = buildConfig?.es2pandaMode ?? ES2PANDA_MODE.RUN_PARALLEL;
+    this.skipDeclCheck = buildConfig?.skipDeclCheck as boolean ?? true;
   }
 
   public declgen(fileInfo: CompileFileInfo): void {
@@ -162,6 +173,18 @@ export abstract class BaseMode {
     const arkts: ArkTS = this.buildConfig.arkts;
     let errorStatus = false;
     try {
+      const staticRecordPath = path.join(
+        moduleInfo.declgenV1OutPath as string,
+        STATIC_RECORD_FILE
+      )
+      const declEtsOutputDir = path.dirname(declEtsOutputPath);
+      const staticRecordRelativePath = changeFileExtension(
+        path.relative(declEtsOutputDir, staticRecordPath).replaceAll(/\\/g, '\/'),
+        "",
+        DECL_TS_SUFFIX
+      );
+      createFileIfNotExists(staticRecordPath, STATIC_RECORD_FILE_CONTENT);
+
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create([
         '_',
@@ -171,16 +194,16 @@ export abstract class BaseMode {
         fileInfo.arktsConfigFile,
         fileInfo.filePath
       ]).peer;
-      arktsGlobal.compilerContext = arkts.Context.createFromString(source);
+      arktsGlobal.compilerContext = arkts.Context.createFromStringWithHistory(source);
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer, true);
+      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer, this.skipDeclCheck);
 
       let ast = arkts.EtsScript.fromContext();
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer, true);
+      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer, this.skipDeclCheck);
 
       ast = arkts.EtsScript.fromContext();
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
@@ -190,7 +213,8 @@ export abstract class BaseMode {
         declEtsOutputPath,
         etsOutputPath,
         false,
-        false
+        false,
+        staticRecordRelativePath
       ); // Generate 1.0 declaration files & 1.0 glue code
       this.logger.printInfo('declaration files generated');
     } catch (error) {
@@ -228,6 +252,7 @@ export abstract class BaseMode {
 
     if (this.isDebug) {
       ets2pandaCmd.push('--debug-info');
+      ets2pandaCmd.push('--opt-level=0');
     }
     ets2pandaCmd.push(fileInfo.filePath);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
@@ -249,7 +274,7 @@ export abstract class BaseMode {
         // if aliasConfig is set, transform aliasName@kit.xxx to default@ohos.xxx through the plugin
         this.logger.printInfo('Transforming import statements with alias config');
         let transformAst = new KitImportTransformer(arkts, arktsGlobal.compilerContext.program,
-                                                    this.buildConfig.buildSdkPath,this.buildConfig.aliasConfig).transform(ast);
+          this.buildConfig.buildSdkPath, this.buildConfig.aliasConfig).transform(ast);
         PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
       } else {
         PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
@@ -263,7 +288,7 @@ export abstract class BaseMode {
       if (this.hasMainModule && (this.byteCodeHar || this.moduleType === OHOS_MODULE_TYPE.SHARED)) {
         let filePathFromModuleRoot: string = path.relative(this.moduleRootPath, fileInfo.filePath);
         let declEtsOutputPath: string = changeFileExtension(
-          path.join(this.declgenV2OutPath as string, this.packageName, filePathFromModuleRoot),
+          path.join(this.declgenV2OutPath as string, filePathFromModuleRoot),
           DECL_ETS_SUFFIX
         );
         ensurePathExists(declEtsOutputPath);
@@ -301,6 +326,10 @@ export abstract class BaseMode {
   }
 
   public compileMultiFiles(filePaths: string[], moduleInfo: ModuleInfo): void {
+    const intermediateFilePath = path.resolve(this.cacheDir, MERGED_INTERMEDIATE_FILE);
+    this.abcFiles.clear();
+    this.abcFiles.add(intermediateFilePath);
+
     let ets2pandaCmd: string[] = [
       '_',
       '--extension',
@@ -308,12 +337,13 @@ export abstract class BaseMode {
       '--arktsconfig',
       moduleInfo.arktsConfigFile,
       '--output',
-      path.resolve(this.outputDir, MERGED_ABC_FILE),
+      intermediateFilePath,
       '--simultaneous'
     ];
-    ensurePathExists(path.resolve(this.outputDir, MERGED_ABC_FILE));
+    ensurePathExists(intermediateFilePath);
     if (this.isDebug) {
       ets2pandaCmd.push('--debug-info');
+      ets2pandaCmd.push('--opt-level=0');
     }
     ets2pandaCmd.push(this.buildConfig.compileFiles[0]);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
@@ -364,7 +394,7 @@ export abstract class BaseMode {
       linkerInputContent += abcFile + os.EOL;
     });
     fs.writeFileSync(linkerInputFile, linkerInputContent);
-
+    this.abcLinkerCmd.push('--strip-unused');
     this.abcLinkerCmd.push('--output');
     this.abcLinkerCmd.push('"' + this.mergedAbcFile + '"');
     this.abcLinkerCmd.push('--');
@@ -396,19 +426,6 @@ export abstract class BaseMode {
     const dynamicDepModules: Map<string, ModuleInfo> = new Map<string, ModuleInfo>();
     const staticDepModules: Map<string, ModuleInfo> = new Map<string, ModuleInfo>();
     this.collectDependencyModules(moduleInfo.packageName, moduleInfo, dynamicDepModules, staticDepModules);
-
-    if (moduleInfo.isMainModule) {
-      this.moduleInfos.forEach((module: ModuleInfo, packageName: string) => {
-        if (module.isMainModule) {
-          return;
-        }
-        this.collectDependencyModules(packageName, module, dynamicDepModules, staticDepModules);
-      });
-      if (moduleInfo.language === LANGUAGE_VERSION.ARKTS_HYBRID) {
-        dynamicDepModules.set(moduleInfo.packageName, moduleInfo);
-      }
-      return [dynamicDepModules, staticDepModules];
-    }
 
     if (moduleInfo.dependencies) {
       moduleInfo.dependencies.forEach((packageName: string) => {
@@ -444,10 +461,33 @@ export abstract class BaseMode {
   }
 
   protected generateArkTSConfigForModules(): void {
+    let taskList: ModuleInfo[] = [];
     this.moduleInfos.forEach((moduleInfo: ModuleInfo, moduleRootPath: string) => {
+      if (moduleInfo.dependenciesSet.size === 0) {
+        taskList.push(moduleInfo);
+      }
+
       ArkTSConfigGenerator.getInstance(this.buildConfig, this.moduleInfos)
-        .writeArkTSConfigFile(moduleInfo, this.enableDeclgenEts2Ts, this.buildConfig);
+        .generateArkTSConfigFile(moduleInfo, this.enableDeclgenEts2Ts);
     });
+
+    while (taskList.length > 0) {
+      const task = taskList.pop();
+      const arktsConfig = ArkTSConfigGenerator.getInstance().getArktsConfigPackageName(task!!.packageName)
+      task?.dependencies?.forEach(dependecyModule => {
+        arktsConfig?.mergeArktsConfig(
+          ArkTSConfigGenerator.getInstance().getArktsConfigPackageName(dependecyModule)
+        );
+      });
+      fs.writeFileSync(task!!.arktsConfigFile, JSON.stringify(arktsConfig!!.getCompilerOptions(), null, 2))
+      task?.dependentSet.forEach((dependentTask) => {
+        const dependentModule = this.moduleInfos.get(dependentTask);
+        dependentModule?.dependenciesSet.delete(task.packageName);
+        if (dependentModule?.dependenciesSet.size === 0) {
+          taskList.push(dependentModule);
+        }
+      });
+    }
   }
 
   private collectDepModuleInfos(): void {
@@ -455,6 +495,14 @@ export abstract class BaseMode {
       let [dynamicDepModules, staticDepModules] = this.getDependentModules(moduleInfo);
       moduleInfo.dynamicDepModuleInfos = dynamicDepModules;
       moduleInfo.staticDepModuleInfos = staticDepModules;
+
+      [...dynamicDepModules.keys(), ...staticDepModules.keys()].forEach(depName => {
+        moduleInfo.dependenciesSet.add(depName);
+      });
+      moduleInfo.dependenciesSet.delete(moduleInfo.packageName);
+      moduleInfo.dependencies?.forEach(moduleName => {
+        this.moduleInfos.get(moduleName)?.dependentSet.add(moduleInfo.packageName);
+      });
     });
   }
 
@@ -497,7 +545,9 @@ export abstract class BaseMode {
         declFilesPath: module.declFilesPath,
         dependencies: module.dependencies,
         byteCodeHar: module.byteCodeHar,
-        abcPath: module.abcPath
+        abcPath: module.abcPath,
+        dependenciesSet: new Set(module?.dependencies),
+        dependentSet: new Set(),
       };
       this.moduleInfos.set(module.packageName, moduleInfo);
     });
@@ -508,21 +558,24 @@ export abstract class BaseMode {
     const mainModuleInfo = this.dependentModuleList.find((module: DependentModuleConfig) => module.packageName === this.packageName);
     return {
       isMainModule: this.hasMainModule,
-      packageName: this.packageName,
-      moduleRootPath: this.moduleRootPath,
-      moduleType: this.moduleType,
+      packageName: mainModuleInfo?.packageName ?? this.packageName,
+      moduleRootPath: mainModuleInfo?.modulePath ?? this.moduleRootPath,
+      moduleType: mainModuleInfo?.moduleType ?? this.moduleType,
       sourceRoots: this.sourceRoots,
       entryFile: '',
       arktsConfigFile: path.resolve(this.cacheDir, this.packageName, ARKTSCONFIG_JSON_FILE),
       dynamicDepModuleInfos: new Map<string, ModuleInfo>(),
       staticDepModuleInfos: new Map<string, ModuleInfo>(),
       compileFileInfos: [],
-      declgenV1OutPath: this.declgenV1OutPath,
-      declgenV2OutPath: this.declgenV2OutPath,
-      declgenBridgeCodePath: this.declgenBridgeCodePath,
+      declgenV1OutPath: mainModuleInfo?.declgenV1OutPath ?? this.declgenV1OutPath,
+      declgenV2OutPath: mainModuleInfo?.declgenV2OutPath ?? this.declgenV2OutPath,
+      declgenBridgeCodePath: mainModuleInfo?.declgenBridgeCodePath ?? this.declgenBridgeCodePath,
       byteCodeHar: this.byteCodeHar,
       language: mainModuleInfo?.language ?? LANGUAGE_VERSION.ARKTS_1_2,
       declFilesPath: mainModuleInfo?.declFilesPath,
+      dependentSet: new Set(),
+      dependenciesSet: new Set(mainModuleInfo?.dependencies),
+      dependencies: mainModuleInfo?.dependencies ?? []
     };
   }
 
@@ -631,7 +684,7 @@ export abstract class BaseMode {
       }
     });
     this.collectAbcFileFromByteCodeHar();
-    
+
     while (queue.length > 0) {
       const currentFile = queue.shift()!;
       processed.add(currentFile);
@@ -693,10 +746,6 @@ export abstract class BaseMode {
 
   protected collectCompileFiles(): void {
     this.entryFiles.forEach((file: string) => {
-      // Skip the declaration files when compiling abc
-      if (file.endsWith(DECL_ETS_SUFFIX)) {
-        return;
-      }
       for (const [packageName, moduleInfo] of this.moduleInfos) {
         const relativePath = path.relative(moduleInfo.moduleRootPath, file);
         if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
@@ -763,7 +812,6 @@ export abstract class BaseMode {
   protected generateModuleInfos(): void {
     this.collectModuleInfos();
     this.generateArkTSConfigForModules();
-    this.generatedependencyFileMap();
     this.collectCompileFiles();
     this.saveHashCache();
   }
@@ -805,6 +853,8 @@ export abstract class BaseMode {
         this.logger.printErrorAndExit(logData);
       }
     }
+    
+    this.mergeAbcFiles();
   }
 
   // -- runParallell code begins --
@@ -880,7 +930,8 @@ export abstract class BaseMode {
   public async runParallel(): Promise<void> {
     this.generateModuleInfos();
 
-    if (!cluster.isPrimary) {
+    const isPrimary = cluster.isPrimary ?? cluster.isMaster; // Adapt to node-v14
+    if (!isPrimary) {
       return;
     }
 
@@ -906,7 +957,8 @@ export abstract class BaseMode {
     this.generateModuleInfos();
     this.generateArkTSConfigForModules();
 
-    if (!cluster.isPrimary) {
+    const isPrimary = cluster.isPrimary ?? cluster.isMaster;
+    if (!isPrimary) {
       return;
     }
 
@@ -1011,6 +1063,7 @@ export abstract class BaseMode {
     });
     return JSON.parse(jsonStr);
   }
+
   setupCluster(cluster: Cluster, options: SetupClusterOptions): void {
     const {
       clearExitListeners,
@@ -1021,8 +1074,8 @@ export abstract class BaseMode {
     if (clearExitListeners) {
       cluster.removeAllListeners('exit');
     }
-
-    cluster.setupPrimary({
+    const setupFn = cluster.setupPrimary ?? cluster.setupMaster; // Adapt to node-v14
+    setupFn({
       exec: execPath,
       execArgv: execArgs,
     });
@@ -1347,6 +1400,7 @@ export abstract class BaseMode {
 
       if (this.isDebug) {
         ets2pandaCmd.push('--debug-info');
+        ets2pandaCmd.push('--opt-level=0');
       }
       ets2pandaCmd.push(fileInfo.filePath);
 

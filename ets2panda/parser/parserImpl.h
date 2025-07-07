@@ -26,6 +26,7 @@
 #include "parser/program/program.h"
 #include "util/diagnosticEngine.h"
 #include "util/helpers.h"
+#include "util/recursiveGuard.h"
 
 namespace ark::es2panda::lexer {
 class RegExpParser;
@@ -63,7 +64,9 @@ enum class TypeAnnotationParsingOptions : uint32_t {
     ALLOW_DECLARATION_SITE_VARIANCE = 1U << 14U,
     DISALLOW_UNION = 1U << 15U,
     POTENTIAL_NEW_ARRAY = 1U << 16U,
-    ANNOTATION_NOT_ALLOW = 1U << 17U
+    ANNOTATION_NOT_ALLOW = 1U << 17U,
+    INSTANCEOF = 1U << 18U,
+    TYPE_ALIAS_CONTEXT = 1U << 19U
 };
 
 class ParserImpl {
@@ -79,6 +82,11 @@ public:
     [[nodiscard]] virtual bool IsETSParser() const noexcept
     {
         return false;
+    }
+
+    [[nodiscard]] virtual bool IsValidIdentifierName([[maybe_unused]] const lexer::Token &token) const noexcept
+    {
+        return true;
     }
 
     ETSParser *AsETSParser()
@@ -110,7 +118,7 @@ public:
         ctx_ = ctx;
     }
 
-    public_lib::Context *Context()
+    public_lib::Context *Context() const
     {
         return ctx_;
     }
@@ -127,7 +135,7 @@ protected:
 
     ir::VariableDeclaratorFlag GetFlag(VariableParsingFlags flags);
 
-    void ValidateAccessor(ExpressionParseFlags flags, lexer::TokenFlags currentTokenFlags);
+    void ValidateAccessor(ExpressionParseFlags flags);
     void CheckPropertyKeyAsyncModifier(ParserStatus *methodStatus);
     ir::Property *ParseShorthandProperty(const lexer::LexerPosition *startPos);
     void ParseGeneratorPropertyModifier(ExpressionParseFlags flags, ParserStatus *methodStatus);
@@ -140,7 +148,8 @@ protected:
     // ExpressionParser.Cpp
 
     ir::Expression *ParseKeywordExpression();
-    ir::Expression *ParseBinaryExpression(ir::Expression *left, const lexer::TokenType operatorType);
+    ir::Expression *ParseBinaryExpression(ir::Expression *left,
+                                          ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     void ValidateUpdateExpression(ir::Expression *returnExpression, bool isChainExpression);
     ir::Expression *ParseMemberExpression(bool ignoreCallExpression = false,
                                           ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
@@ -150,7 +159,7 @@ protected:
     void ValidateGroupedExpression(ir::Expression *lhsExpression);
     ir::Expression *ParseImportExpression();
     ir::Expression *ParseOptionalChain(ir::Expression *leftSideExpr);
-    ir::Expression *ParsePropertyKey(ExpressionParseFlags flags);
+    virtual ir::Expression *ParsePropertyKey(ExpressionParseFlags flags);
     void ValidateAssignmentTarget(ExpressionParseFlags flags, ir::Expression *node);
     void ValidateLvalueAssignmentTarget(ir::Expression *node);
     void ValidateArrowParameterBindings(const ir::Expression *node);
@@ -190,6 +199,7 @@ protected:
     friend class ETSNolintParser;
     friend class lexer::RegExpParser;
     friend class util::SourcePositionHelper;
+    friend class JsdocHelper;
 
     void LogExpectedToken(lexer::TokenType tokenType);
     void LogUnexpectedToken(lexer::TokenType tokenType);
@@ -241,6 +251,9 @@ protected:
         return false;
     }
 
+    void ParseIndexSignature();
+    void EatTypeAnnotation();
+    bool ParsePunctuatorGreaterThan(bool throwError = true);
     util::StringView ParseSymbolIteratorIdentifier() const noexcept;
     ir::Identifier *ExpectIdentifier(bool isReference = false, bool isUserDefinedType = false,
                                      TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR);
@@ -305,6 +318,8 @@ protected:
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Statement *ParseStructStatement(StatementParsingFlags flags, ir::ClassDefinitionModifiers modifiers,
                                                 ir::ModifierFlags modFlags = ir::ModifierFlags::NONE);
+    virtual ir::Statement *ParseInterfaceStatement(StatementParsingFlags flags);
+    virtual ir::Statement *ParseEnumStatement(StatementParsingFlags flags);
     ir::Statement *ParseStatementBasedOnTokenType(StatementParsingFlags flags);
     ir::Statement *ParseVarStatement();
     ir::Statement *ParseLetStatement(StatementParsingFlags flags);
@@ -570,6 +585,11 @@ protected:
                    const std::function<bool()> &parseElement, lexer::SourcePosition *sourceEnd = nullptr,
                    bool allowTrailingSep = false);
 
+    RecursiveContext &RecursiveCtx()
+    {
+        return recursiveCtx_;
+    }
+
 private:
     bool GetCanBeForInOf(ir::Expression *leftNode, ir::AstNode *initNode);
     Program *program_;
@@ -580,6 +600,7 @@ private:
     const util::Options *options_;
     util::DiagnosticEngine &diagnosticEngine_;
     public_lib::Context *ctx_ {nullptr};
+    RecursiveContext recursiveCtx_;
 };
 }  // namespace ark::es2panda::parser
 

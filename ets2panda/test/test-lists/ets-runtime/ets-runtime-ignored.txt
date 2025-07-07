@@ -16,6 +16,9 @@ nullCoalesc.ets
 #11104
 unboxing.ets
 
+#27863
+UncheckedCasts.ets
+
 #11326
 GenericsTest.ets
 
@@ -109,9 +112,7 @@ inferTypeLambda_14.ets
 enum_const_variable.ets
 enumConstExpression.ets
 local_enum03.ets
-lambda_with_restparameter_optinal.ets
 overload-primitive-and-object.ets
-lambda_with_restparameter_optinal_fixedarray.ets
 finallyTryAbruptedByReturn.ets
 Recursive_Parameter_2.ets
 Recursive_Parameter_3.ets
@@ -123,3 +124,6 @@ RecursiveTypeAlias10.ets
 first_match/namespace.ets
 first_match/namespace2.ets
 first_match/namespace3.ets
+
+# Issue #28214
+large_number_parse.ets

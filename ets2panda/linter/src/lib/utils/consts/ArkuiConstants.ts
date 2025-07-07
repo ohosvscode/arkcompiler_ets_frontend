@@ -20,14 +20,12 @@ export const INSTANCE_IDENTIFIER = 'instance';
 export const COMMON_METHOD_IDENTIFIER = 'CommonMethod';
 export const APPLY_STYLES_IDENTIFIER = 'applyStyles';
 export const STATE_STYLES = 'stateStyles';
-export const ARKUI_PACKAGE_NAME = '@kit.ArkUI';
 export const VALUE_IDENTIFIER = 'value';
 export const INDENT_STEP = 2;
 export const MAKE_OBSERVED = 'makeObserved';
-export const ARKUI_STATE_MANAGEMENT = '@ohos.arkui.StateManagement';
 export const NEW_PROP_DECORATOR_SUFFIX = 'Ref';
 
-export enum CustomDecoratorName {
+export enum CustomInterfaceName {
   Extend = 'Extend',
   LocalBuilder = 'LocalBuilder',
   Styles = 'Styles',
@@ -35,7 +33,11 @@ export enum CustomDecoratorName {
   Memo = 'Memo',
   Observed = 'Observed',
   CustomLayout = 'CustomLayout',
-  CustomStyles = 'CustomStyles'
+  CustomStyles = 'CustomStyles',
+  Repeat = 'Repeat',
+  WrappedBuilder = 'WrappedBuilder',
+  wrapBuilder = 'wrapBuilder',
+  BuilderNode = 'BuilderNode'
 }
 
 export enum StorageTypeName {
@@ -52,6 +54,11 @@ export enum PropDecoratorName {
 export enum PropFunctionName {
   Prop = 'prop',
   SetAndProp = 'setAndProp'
+}
+
+export enum BuilderNodeFunctionName {
+  Build = 'build',
+  Update = 'update'
 }
 
 export const observedDecoratorName: Set<string> = new Set([
@@ -88,3 +95,12 @@ export const GET_LOCAL_STORAGE_FUNC_NAME = '__get_local_storage__';
 export const PROVIDE_DECORATOR_NAME = 'Provide';
 export const PROVIDE_ALIAS_PROPERTY_NAME = 'alias';
 export const PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME = 'allowOverride';
+
+export const VIRTUAL_SCROLL_IDENTIFIER = 'virtualScroll';
+export const DISABLE_VIRTUAL_SCROLL_IDENTIFIER = 'disableVirtualScroll';
+
+export const ARKUI_MODULE = '@kit.ArkUI';
+export const STATE_MANAGEMENT_MODULE = '@ohos.arkui.StateManagement';
+
+export const BUILDERNODE_D_TS = 'BuilderNode.d.ts';
+export const NESTING_BUILDER_SUPPORTED = 'nestingBuilderSupported';

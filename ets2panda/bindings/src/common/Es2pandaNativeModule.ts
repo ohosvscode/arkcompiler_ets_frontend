@@ -74,12 +74,16 @@ export class Es2pandaNativeModule {
   _CreateContextFromString(config: KPtr, source: String, filename: String): KPtr {
     throw new Error('Not implemented');
   }
+  _CreateContextFromStringWithHistory(config: KPtr, source: String, filename: String): KPtr {
+    throw new Error('Not implemented');
+  }
   _GenerateTsDeclarationsFromContext(
     config: KPtr,
     outputDeclEts: String,
     outputEts: String,
     exportAll: KBoolean,
-    isolated: KBoolean
+    isolated: KBoolean,
+    recordFile: String
   ): KPtr {
     throw new Error('Not implemented');
   }
@@ -937,6 +941,10 @@ export class Es2pandaNativeModule {
   }
 
   _getSignatureHelpItems(context: KPtr, position: KInt): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getOffsetByColAndLine(context: KPtr, line: KInt, column: KInt): KInt {
     throw new Error('Not implemented');
   }
 

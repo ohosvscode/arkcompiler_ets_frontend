@@ -98,27 +98,27 @@ LiteralAsPropertyNameEnum.PrivateTwo;
 
 {
   const enum Direction {
-   __empty = 1.0,
+   __empty = 1,
   }
 }
 
 const enum Direction16 {
-  ___x5c = 1.0,
-  __x5c = 1.0,
+  ___x5c = 1,
+  __x5c = 1,
 }
 
 const enum Direction17 {
-  ___x5c = 1.0,
-  __x5c = 1.0,
+  ___x5c = 1,
+  __x5c = 1,
 }
 let case17: number = Direction17.___x5c
 let case172: number = Direction17.__x5c
 
 const enum Direction11 {
-__x21x21 = 1.0,
+__x21x21 = 1,
 }
 const enum Direction23 {
-aaa = 1.0,
+aaa = 1,
 }
 // ArkUI
 @Component
@@ -157,3 +157,28 @@ let compPropObj = {
   [2.0]: 'CompProp2', // Error in arkts 2.0
   [LiteralAsPropertyNameEnum.One]: 3.0 // Error in arkts 2.0
 };
+
+enum TEST {
+  A,
+  B,
+  C,
+}
+enum TEST2 {
+  A,
+  B,
+  C,
+}
+
+let de3 = TEST2[TEST.A] //error
+let de4 = TEST2[TEST.A| TEST.B] //error
+let de5 = TEST[TEST.C] //ok
+
+export enum DeviceTypes12 {
+  PHONE = 'phone',
+  TABLET = 'tablet',
+  __2IN1 = '2in1',
+}
+
+export class A{
+  public static a= DeviceTypes12.__2IN1
+}

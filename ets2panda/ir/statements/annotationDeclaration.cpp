@@ -153,8 +153,7 @@ Identifier *AnnotationDeclaration::GetBaseName() const
     if (Expr()->IsIdentifier()) {
         return GetHistoryNodeAs<AnnotationDeclaration>()->expr_->AsIdentifier();
     }
-    auto *part = Expr()->AsETSTypeReference()->Part();
-    return part->Name()->AsTSQualifiedName()->Right();
+    return expr_->AsETSTypeReference()->Part()->GetIdent();
 }
 AnnotationDeclaration *AnnotationDeclaration::Construct(ArenaAllocator *allocator)
 {

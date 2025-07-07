@@ -23,6 +23,10 @@ import {
 } from '../utils';
 import { PluginDriver } from '../plugins/plugins_driver';
 import {
+  API,
+  ARKTS,
+  COMPONENT,
+  KITS,
   KOALA_WRAPPER_PATH_FROM_SDK,
   PANDA_SDK_PATH_FROM_SDK,
   PROJECT_BUILD_CONFIG_FILE
@@ -103,7 +107,7 @@ function initPlatformSpecificConfig(buildConfig: BuildConfig): void {
     buildConfig.dependencyAnalyzerPath = path.join(pandaSdkPath, 'bin', 'dependency_analyzer');
   }
 
-  if (!fs.existsSync(buildConfig.abcLinkerPath as string)) {
+  if (!buildConfig.enableDeclgenEts2Ts && !fs.existsSync(buildConfig.abcLinkerPath as string)) {
     const logData: LogData = LogDataFactory.newInstance(
       ErrorCode.BUILDSYSTEM_ARK_LINK_NOT_FOUND_FAIL,
       'Ark_link not found in path.',
@@ -113,7 +117,7 @@ function initPlatformSpecificConfig(buildConfig: BuildConfig): void {
     logger.printError(logData);
   }
 
-  if (!buildConfig.frameworkMode && !fs.existsSync(buildConfig.dependencyAnalyzerPath as string)) {
+  if (!buildConfig.frameworkMode && !buildConfig.enableDeclgenEts2Ts && !fs.existsSync(buildConfig.dependencyAnalyzerPath as string)) {
     const logData: LogData = LogDataFactory.newInstance(
       ErrorCode.BUILDSYSTEM_Dependency_Analyzer_NOT_FOUND_FAIL,
       'Dependency_analyzer not found in path.',
@@ -148,14 +152,14 @@ function initKoalaWrapper(buildConfig: BuildConfig): void {
 
 function initAliasConfig(buildConfig: BuildConfig): void {
   buildConfig.aliasConfig = new Map();
-  buildConfig.aliasPaths = buildConfig.aliasPaths instanceof Map
-    ? buildConfig.aliasPaths
-    : new Map(Object.entries(buildConfig.aliasPaths || {}));
+  buildConfig.sdkAliasMap = buildConfig.sdkAliasMap instanceof Map
+    ? buildConfig.sdkAliasMap
+    : new Map(Object.entries(buildConfig.sdkAliasMap || {}));
 
-  if (buildConfig.aliasPaths.size === 0) {
+  if (buildConfig.sdkAliasMap.size === 0) {
     return;
   }
-  for (const [pkgName, filePath] of buildConfig.aliasPaths) {
+  for (const [pkgName, filePath] of buildConfig.sdkAliasMap) {
     const rawContent = fs.readFileSync(filePath, 'utf-8');
     const jsonData = JSON.parse(rawContent);
     const pkgAliasMap = new Map<string, AliasConfig>();
@@ -183,20 +187,47 @@ function initAliasConfig(buildConfig: BuildConfig): void {
 }
 
 function initInteropSDKInfo(buildConfig: BuildConfig): void {
-  buildConfig.interopSDKPaths = new Set();
+  buildConfig.interopSDKPaths = new Set<string>();
 
-  const dynamicInteroSDKBasePath =
-    process.env.dynamicInteroSDKBasePath ||
-    buildConfig.dynamicInteroSDKBasePath ||
-    path.resolve(buildConfig.buildSdkPath as string, "../ets1.1/build-tools/interop");
+  const basePaths = buildConfig.interopApiPaths?.length
+    ? buildConfig.interopApiPaths
+    : [path.resolve(buildConfig.buildSdkPath as string, "../ets1.1/build-tools/interop")];
 
-  const arktsPath = path.resolve(dynamicInteroSDKBasePath, './arkts');
-  const apiPath = path.resolve(dynamicInteroSDKBasePath, './api');
+  for (const basePath of basePaths) {
+    /**
+     * dynamic public api from 1.1
+     */
+    const arktsPath = path.resolve(basePath, ARKTS);
+    /**
+     * dynamic public api from 1.1
+     */
+    const apiPath = path.resolve(basePath, API);
+    /**
+     * a router file from 1.1, whicl will export * from manay api file
+     * and kit have not runtime_name,is alias for edit,
+     * and will be transformed before compile in 1.1
+     */
+    const kitsPath = path.resolve(basePath, KITS);
+    /**
+     * component is inner api for apiPath and artsPath
+     * bcs apiPath and artsPath is dynamic module,
+     * apiPath will depend component, we should also add component to dependenciesection,
+     * or it will fatal error
+     */
+    const component = path.resolve(basePath, COMPONENT);
 
-  if (fs.existsSync(arktsPath)) {
-    buildConfig.interopSDKPaths.add(arktsPath);
-  }
-  if (fs.existsSync(apiPath)) {
-    buildConfig.interopSDKPaths.add(apiPath);
+
+    if (fs.existsSync(arktsPath)) {
+      buildConfig.interopSDKPaths.add(arktsPath);
+    }
+    if (fs.existsSync(apiPath)) {
+      buildConfig.interopSDKPaths.add(apiPath);
+    }
+    if (fs.existsSync(kitsPath)) {
+      buildConfig.interopSDKPaths.add(kitsPath);
+    }
+    if (fs.existsSync(component)) {
+      buildConfig.interopSDKPaths.add(component);
+    }
   }
 }

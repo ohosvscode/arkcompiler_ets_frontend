@@ -110,12 +110,13 @@ void ScriptFunction::SetValueReturnStatements(ReturnStatement *returnStatements,
 }
 
 ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data)
-    : JsDocAllowed<AnnotationAllowed<AstNode>>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
+    : AnnotationAllowed<AstNode>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
       irSignature_(std::move(data.signature)),
       body_(data.body),
       funcFlags_(data.funcFlags),
       lang_(data.lang),
-      returnStatements_(allocator->Adapter())
+      returnStatements_(allocator->Adapter()),
+      asyncPairFunction_(nullptr)
 {
     for (auto *param : irSignature_.Params()) {
         param->SetParent(this);
@@ -132,12 +133,13 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
 }
 
 ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&data, AstNodeHistory *history)
-    : JsDocAllowed<AnnotationAllowed<AstNode>>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
+    : AnnotationAllowed<AstNode>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
       irSignature_(std::move(data.signature)),
       body_(data.body),
       funcFlags_(data.funcFlags),
       lang_(data.lang),
-      returnStatements_(allocator->Adapter())
+      returnStatements_(allocator->Adapter()),
+      asyncPairFunction_(nullptr)
 {
     for (auto *param : irSignature_.Params()) {
         param->SetParent(this);
@@ -185,8 +187,11 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     for (auto *param : Params()) {
         params.push_back(param->Clone(allocator, nullptr)->AsExpression());
     }
+    AnnotationUsage *clonedAnnotationUsage;
     for (auto *annotationUsage : Annotations()) {
-        annotationUsages.push_back(annotationUsage->Clone(allocator, nullptr)->AsAnnotationUsage());
+        clonedAnnotationUsage = annotationUsage->Clone(allocator, nullptr);
+        ES2PANDA_ASSERT(clonedAnnotationUsage != nullptr);
+        annotationUsages.push_back(clonedAnnotationUsage->AsAnnotationUsage());
     }
     auto *res = util::NodeAllocator::ForceSetParent<ScriptFunction>(
         allocator, allocator,
@@ -277,6 +282,10 @@ void ScriptFunction::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
     }
 
     if (IsConstructor()) {
+        return;
+    }
+
+    if (IsSetter()) {
         return;
     }
 
@@ -398,7 +407,7 @@ void ScriptFunction::CopyTo(AstNode *other) const
     otherImpl->lang_ = lang_;
     otherImpl->returnStatements_ = returnStatements_;
 
-    JsDocAllowed<AnnotationAllowed<AstNode>>::CopyTo(other);
+    AnnotationAllowed<AstNode>::CopyTo(other);
 }
 
 }  // namespace ark::es2panda::ir

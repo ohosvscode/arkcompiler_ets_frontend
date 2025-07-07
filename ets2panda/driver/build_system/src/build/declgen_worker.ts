@@ -18,11 +18,19 @@ import { BuildConfig } from '../types';
 import { Logger } from '../logger';
 import * as fs from 'fs';
 import * as path from 'path';
-import { changeFileExtension, ensurePathExists } from '../utils';
-import { 
-  DECL_ETS_SUFFIX, 
-  TS_SUFFIX,
-  KOALA_WRAPPER_PATH_FROM_SDK 
+import {
+  changeDeclgenFileExtension,
+  changeFileExtension,
+  createFileIfNotExists,
+  ensurePathExists
+} from '../utils';
+import {
+  DECL_ETS_SUFFIX,
+  DECL_TS_SUFFIX,
+  KOALA_WRAPPER_PATH_FROM_SDK,
+  STATIC_RECORD_FILE,
+  STATIC_RECORD_FILE_CONTENT,
+  TS_SUFFIX
 } from '../pre_define';
 import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
 
@@ -56,16 +64,28 @@ process.on('message', (message: {
         moduleInfo.packageName,
         filePathFromModuleRoot
       );
-      declEtsOutputPath = changeFileExtension(declEtsOutputPath, DECL_ETS_SUFFIX);
+      declEtsOutputPath = changeDeclgenFileExtension(declEtsOutputPath, DECL_ETS_SUFFIX);
       let etsOutputPath: string = path.join(
         moduleInfo.declgenBridgeCodePath as string,
         moduleInfo.packageName,
         filePathFromModuleRoot
       );
-      etsOutputPath = changeFileExtension(etsOutputPath, TS_SUFFIX);
+      etsOutputPath = changeDeclgenFileExtension(etsOutputPath, TS_SUFFIX);
 
       ensurePathExists(declEtsOutputPath);
       ensurePathExists(etsOutputPath);
+
+      const staticRecordPath = path.join(
+        moduleInfo.declgenV1OutPath as string,
+        STATIC_RECORD_FILE
+      )
+      const declEtsOutputDir = path.dirname(declEtsOutputPath);
+      const staticRecordRelativePath = changeFileExtension(
+        path.relative(declEtsOutputDir, staticRecordPath).replaceAll(/\\/g, '\/'),
+        "",
+        DECL_TS_SUFFIX
+      );
+      createFileIfNotExists(staticRecordPath, STATIC_RECORD_FILE_CONTENT);
 
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create([
@@ -76,16 +96,17 @@ process.on('message', (message: {
         fileInfo.arktsConfigFile,
         fileInfo.filePath
       ]).peer;
-      arktsGlobal.compilerContext = arkts.Context.createFromString(source);
+      arktsGlobal.compilerContext = arkts.Context.createFromStringWithHistory(source);
       pluginDriver.getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
+      const skipDeclCheck = buildConfig?.skipDeclCheck as boolean ?? true;
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer, true);
+      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer, skipDeclCheck);
 
       let ast = arkts.EtsScript.fromContext();
       pluginDriver.getPluginContext().setArkTSAst(ast);
       pluginDriver.runPluginHook(PluginHook.PARSED);
 
-      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer, true);
+      arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer, skipDeclCheck);
 
       ast = arkts.EtsScript.fromContext();
       pluginDriver.getPluginContext().setArkTSAst(ast);
@@ -95,7 +116,8 @@ process.on('message', (message: {
         declEtsOutputPath,
         etsOutputPath,
         false,
-        false
+        false,
+        staticRecordRelativePath
       ); // Generate 1.0 declaration files & 1.0 glue code
       logger.printInfo('declaration files generated');
 

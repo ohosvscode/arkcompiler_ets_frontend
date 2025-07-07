@@ -78,6 +78,10 @@ bool ETSChecker::CheckNonNullish(ir::Expression const *expr)
         return true;
     }
 
+    if (expr->TsType()->IsETSPartialTypeParameter()) {
+        return true;
+    }
+
     if (HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
         return false;
     }
@@ -89,7 +93,8 @@ bool ETSChecker::CheckNonNullish(ir::Expression const *expr)
 Type *ETSChecker::GetNonNullishType(Type *type)
 {
     if (type->IsGradualType()) {
-        return GetNonNullishType(type->AsGradualType()->GetBaseType());
+        return CreateGradualType(GetNonNullishType(type->AsGradualType()->GetBaseType()),
+                                 type->AsGradualType()->Language());
     }
     if (type->DefinitelyNotETSNullish()) {
         return type;
@@ -120,6 +125,10 @@ Type *ETSChecker::GetNonNullishType(Type *type)
 Type *ETSChecker::RemoveNullType(Type *const type)
 {
     if (type->IsETSAnyType() || type->DefinitelyNotETSNullish() || type->IsETSUndefinedType()) {
+        return type;
+    }
+
+    if (type->IsETSPartialTypeParameter()) {
         return type;
     }
 
@@ -156,6 +165,10 @@ Type *ETSChecker::RemoveUndefinedType(Type *const type)
         return type;
     }
 
+    if (type->IsETSPartialTypeParameter()) {
+        return type;
+    }
+
     if (type->IsETSUndefinedType()) {
         return GetGlobalTypesHolder()->GlobalETSNeverType();
     }
@@ -181,6 +194,11 @@ std::pair<Type *, Type *> ETSChecker::RemoveNullishTypes(Type *type)
 
     if (type->IsETSAnyType()) {
         return {type, type};
+    }
+
+    if (type->IsETSPartialTypeParameter()) {
+        return {GetGlobalTypesHolder()->GlobalETSNeverType(),
+                ProgramAllocator()->New<ETSNonNullishType>(type->AsETSPartialTypeParameter()->GetUnderlying())};
     }
 
     if (type->IsETSTypeParameter()) {
@@ -376,9 +394,6 @@ bool Type::IsETSMethodType() const
     if (type->IsETSTypeAliasType()) {  // NOTE(vpukhov): #20561
         return true;
     }
-    if (type->IsNeverType()) {  // NOTE(vpukhov): #20562 We use ets/never and ts/never simultaneously
-        ES2PANDA_UNREACHABLE();
-    }
     return type->HasTypeFlag(ETS_SANE_REFERENCE_TYPE);
 }
 
@@ -485,7 +500,7 @@ Type *ETSChecker::GetTypeOfSetterGetter(varbinder::Variable *const var)
     return propType->FindSetter()->Params()[0]->TsType();
 }
 
-ETSFunctionType *ETSChecker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
+Type *ETSChecker::CreateSyntheticTypeFromOverload(varbinder::Variable *const var)
 {
     auto *overloadDeclaration = var->Declaration()->Node()->AsOverloadDeclaration();
     std::vector<Signature *> signatures;
@@ -494,6 +509,10 @@ ETSFunctionType *ETSChecker::CreateSyntheticTypeFromOverload(varbinder::Variable
 
     for (auto *overloadFunction : overloadDeclaration->OverloadedList()) {
         Type *functionType = overloadFunction->Check(this);
+        if (functionType->IsTypeError()) {
+            overloadDeclaration->SetTsType(GetGlobalTypesHolder()->GlobalTypeError());
+            return GetGlobalTypesHolder()->GlobalTypeError();
+        }
         ES2PANDA_ASSERT(functionType->IsETSFunctionType());
         auto *signature = functionType->AsETSFunctionType()->CallSignatures().front();
         if (std::find(signatures.begin(), signatures.end(), signature) != signatures.end()) {
@@ -506,6 +525,9 @@ ETSFunctionType *ETSChecker::CreateSyntheticTypeFromOverload(varbinder::Variable
         syntheticFunctionType->AddCallSignature(s);
     }
 
+    syntheticFunctionType->SetVariable(var);
+    var->SetTsType(syntheticFunctionType);
+    overloadDeclaration->SetTsType(syntheticFunctionType);
     return syntheticFunctionType;
 }
 
@@ -563,7 +585,7 @@ static Type *GetTypeFromVarLikeVariableDeclaration(ETSChecker *checker, varbinde
         var->SetTsType(checker->GlobalTypeError());
         return checker->GlobalTypeError();
     }
-    return declNode->Check(checker);
+    return var->SetTsType(declNode->Check(checker));
 }
 
 Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
@@ -688,6 +710,7 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
         case ir::AstNodeType::METHOD_DEFINITION:
         case ir::AstNodeType::CLASS_DEFINITION:
             return GetTypeOfVariable(prop);
+        case ir::AstNodeType::OVERLOAD_DECLARATION:
         case ir::AstNodeType::TS_ENUM_DECLARATION:
             return nullptr;
         default:
@@ -719,8 +742,7 @@ Type *ETSChecker::ResolveUnionUncheckedType(ArenaVector<checker::Type *> &&appar
     auto *unionType = CreateETSUnionType(std::move(apparentTypes));
     ES2PANDA_ASSERT(unionType != nullptr);
     if (unionType->IsETSUnionType()) {
-        checker::Type *typeLUB = unionType->AsETSUnionType()->GetAssemblerLUB();
-        return typeLUB;
+        return unionType->AsETSUnionType();
     }
     // Is case of single apparent type, just return itself
     return unionType;
@@ -731,7 +753,15 @@ Type *ETSChecker::GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *member
     const auto &types = etsUnionType->ConstituentTypes();
     ArenaVector<checker::Type *> apparentTypes {ProgramAllocator()->Adapter()};
     const auto *prop = memberExpression->Property();
-    const auto &propertyName = prop->IsIdentifier() ? prop->AsIdentifier()->Name() : prop->AsStringLiteral()->Str();
+    util::StringView propertyName;
+    if (prop->IsIdentifier()) {
+        propertyName = prop->AsIdentifier()->Name();
+    } else if (prop->IsStringLiteral()) {
+        propertyName = prop->AsStringLiteral()->Str();
+    } else {
+        return GlobalTypeError();
+    }
+
     for (auto *type : types) {
         auto searchFlags = PropertySearchFlags::SEARCH_FIELD | PropertySearchFlags::SEARCH_METHOD |
                            PropertySearchFlags::SEARCH_IN_BASE;
@@ -972,6 +1002,7 @@ void ETSChecker::CheckAmbientAnnotation(ir::AnnotationDeclaration *annoImpl, ir:
 
     for (auto *prop : annoDecl->Properties()) {
         auto *field = prop->AsClassProperty();
+        ES2PANDA_ASSERT(field->Id() != nullptr);
         fieldMap[field->Id()->Name()] = field;
     }
 
@@ -1014,19 +1045,18 @@ void ETSChecker::CheckFunctionSignatureAnnotations(const ArenaVector<ir::Express
                                                    ir::TSTypeParameterDeclaration *typeParams,
                                                    ir::TypeNode *returnTypeAnnotation)
 {
-    if (typeParams != nullptr) {
-        for (auto *typeParam : typeParams->Params()) {
-            std::ignore = SetUpParameterType(typeParam);
-            CheckAnnotations(typeParam->Annotations());
-        }
-    }
-
     for (auto *param : params) {
         if (param->IsETSParameterExpression()) {
             CheckAnnotations(param->AsETSParameterExpression()->Annotations());
             if (param->AsETSParameterExpression()->TypeAnnotation() != nullptr) {
                 CheckAnnotations(param->AsETSParameterExpression()->TypeAnnotation()->Annotations());
             }
+        }
+    }
+
+    if (typeParams != nullptr) {
+        for (auto *typeParam : typeParams->Params()) {
+            CheckAnnotations(typeParam->Annotations());
         }
     }
 
@@ -1075,11 +1105,13 @@ void ETSChecker::ValidateThisUsage(const ir::TypeNode *returnTypeAnnotation)
     }
     if (returnTypeAnnotation->IsETSTypeReference() &&
         IsFixedArray(returnTypeAnnotation->AsETSTypeReference()->Part())) {
-        auto elementType = returnTypeAnnotation->AsETSTypeReference()->Part()->TypeParams()->Params()[0];
-        if (CheckAndLogInvalidThisUsage(elementType, diagnostic::NOT_ALLOWED_THIS_IN_ARRAY_TYPE)) {
-            return;
+        if (returnTypeAnnotation->AsETSTypeReference()->Part()->TypeParams() != nullptr) {
+            auto elementType = returnTypeAnnotation->AsETSTypeReference()->Part()->TypeParams()->Params()[0];
+            if (CheckAndLogInvalidThisUsage(elementType, diagnostic::NOT_ALLOWED_THIS_IN_ARRAY_TYPE)) {
+                return;
+            }
+            ValidateThisUsage(elementType);
         }
-        ValidateThisUsage(elementType);
         return;
     }
 }
@@ -1157,7 +1189,7 @@ void ETSChecker::HandleAnnotationRetention(ir::AnnotationUsage *anno, ir::Annota
 
 void ETSChecker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
 {
-    if (anno->GetBaseName()->Variable() == nullptr) {
+    if (anno->GetBaseName()->Variable() == nullptr || IsTypeError(anno->GetBaseName()->TsType())) {
         return;
     }
     ES2PANDA_ASSERT(anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration() != nullptr);
@@ -1177,7 +1209,8 @@ static auto IsNonArrayLiteral(ir::Expression *init)
         return true;
     }
 
-    if (init->TsType()->IsETSEnumType() && init->TsType()->AsETSEnumType()->NodeIsEnumLiteral(init)) {
+    if (init->TsType() != nullptr && init->TsType()->IsETSEnumType() &&
+        init->TsType()->AsETSEnumType()->NodeIsEnumLiteral(init)) {
         return true;
     }
     return false;
@@ -1232,6 +1265,12 @@ void ETSChecker::CheckAnnotationPropertyType(ir::ClassProperty *property)
         return;
     }
 
+    // Avoid outputting the same syntax and type errors.
+    if (property->Value()->IsBrokenExpression()) {
+        ES2PANDA_ASSERT(IsAnyError());
+        return;
+    }
+
     LogError(diagnostic::ANNOTATION_FIELD_NONLITERAL, {}, property->Value()->Start());
 }
 
@@ -1252,10 +1291,10 @@ void ETSChecker::CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util
 {
     for (auto *it : st->Properties()) {
         auto *param = it->AsClassProperty();
-        auto result = fieldMap.find(param->Id()->Name());
+        auto *id = param->Id();
+        ES2PANDA_ASSERT(id != nullptr);
+        auto result = fieldMap.find(id->Name());
         if (result == fieldMap.end()) {
-            auto *id = param->Id();
-            ES2PANDA_ASSERT(id != nullptr);
             LogError(diagnostic::ANNOT_PROP_UNDEFINED, {id->Name(), baseName}, param->Start());
             continue;
         }
@@ -1410,24 +1449,6 @@ void ETSChecker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *rela
     }
 }
 
-static ir::AstNode *DerefETSTypeReference(ir::AstNode *node)
-{
-    ES2PANDA_ASSERT(node->IsETSTypeReference());
-    do {
-        auto *name = node->AsETSTypeReference()->Part()->GetIdent();
-
-        ES2PANDA_ASSERT(name->IsIdentifier());
-        auto *var = name->AsIdentifier()->Variable();
-        ES2PANDA_ASSERT(var != nullptr);
-        auto *declNode = var->Declaration()->Node();
-        if (!declNode->IsTSTypeAliasDeclaration()) {
-            return declNode;
-        }
-        node = declNode->AsTSTypeAliasDeclaration()->TypeAnnotation();
-    } while (node->IsETSTypeReference());
-    return node;
-}
-
 // #22952: optional arrow leftovers
 bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction *lambda)
 {
@@ -1437,7 +1458,7 @@ bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction
         return false;
     }
     if (typeAnn->IsETSTypeReference() && !typeAnn->AsETSTypeReference()->TsType()->IsETSArrayType()) {
-        typeAnn = DerefETSTypeReference(typeAnn);
+        typeAnn = util::Helpers::DerefETSTypeReference(typeAnn);
     }
 
     if (!typeAnn->IsETSFunctionType()) {
@@ -1463,7 +1484,7 @@ bool ETSChecker::CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunction
                                   Type *const subParameterType)
 {
     if (typeAnnotation->IsETSTypeReference()) {
-        typeAnnotation = DerefETSTypeReference(typeAnnotation);
+        typeAnnotation = util::Helpers::DerefETSTypeReference(typeAnnotation);
     }
 
     if (!typeAnnotation->IsETSFunctionType()) {
@@ -1482,7 +1503,10 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::ETSParameterExpression *param,
                                            ir::ArrowFunctionExpression *const arrowFuncExpr, Type *const parameterType,
                                            TypeRelationFlag flags)
 {
-    auto *typeAnnotation = param->Ident()->TypeAnnotation();
+    ir::AstNode *typeAnnotation = param->Ident()->TypeAnnotation();
+    if (typeAnnotation->IsETSTypeReference()) {
+        typeAnnotation = util::Helpers::DerefETSTypeReference(typeAnnotation);
+    }
     auto checkInvocable = [&arrowFuncExpr, &parameterType, this](TypeRelationFlag functionFlags) {
         Type *const argumentType = arrowFuncExpr->Check(this);
         functionFlags |= TypeRelationFlag::NO_THROW;
@@ -1553,7 +1577,9 @@ bool ETSChecker::ResolveLambdaArgumentType(Signature *signature, ir::Expression 
     auto arrowFuncExpr = argument->AsArrowFunctionExpression();
     bool typeValid = true;
     ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-    if (!NeedTypeInference(lambda)) {
+    // Note: (Issue27688) if lambda is trailing lambda transferred, it must be in recheck.
+    // its type was cleared before the check, so here we need recheck it.
+    if (!NeedTypeInference(lambda) && !lambda->IsTrailingLambda()) {
         return typeValid;
     }
 
@@ -1591,6 +1617,9 @@ bool ETSChecker::ResolveLambdaArgumentType(Signature *signature, ir::Expression 
 
 bool ETSChecker::TrailingLambdaTypeInference(Signature *signature, const ArenaVector<ir::Expression *> &arguments)
 {
+    if (arguments.empty() || signature->GetSignatureInfo()->params.empty()) {
+        return false;
+    }
     ES2PANDA_ASSERT(arguments.back()->IsArrowFunctionExpression());
     const size_t lastParamPos = signature->GetSignatureInfo()->params.size() - 1;
     const size_t lastArgPos = arguments.size() - 1;
@@ -1667,11 +1696,6 @@ static bool CheckAccessModifierForOverloadDeclaration(ETSChecker *const checker,
                                                       const ir::ModifierFlags &overloadedMethodFlags,
                                                       const lexer::SourcePosition &pos)
 {
-    if ((overloadedMethodFlags & (ir::ModifierFlags::ABSTRACT)) != 0) {
-        checker->LogError(diagnostic::OVERLOAD_MODIFIERS_ABSTRACT, {}, pos);
-        return false;
-    }
-
     if (((overLoadAliasFlags ^ overloadedMethodFlags) & (ir::ModifierFlags::STATIC | ir::ModifierFlags::ASYNC)) != 0) {
         checker->LogError(diagnostic::OVERLOAD_SAME_ACCESS_MODIFIERS_STATIC_ASYNC, {}, pos);
         return false;
@@ -1682,11 +1706,6 @@ static bool CheckAccessModifierForOverloadDeclaration(ETSChecker *const checker,
         return false;
     }
 
-    if ((overLoadAliasFlags & ir::ModifierFlags::EXPORT) != 0 &&
-        (overloadedMethodFlags & ir::ModifierFlags::EXPORT) == 0) {
-        checker->LogError(diagnostic::OVERLOADED_NAME_MUST_ALSO_EXPORTED, {}, pos);
-        return false;
-    }
     return true;
 }
 
@@ -1755,6 +1774,11 @@ void ETSChecker::CheckFunctionOverloadDeclaration(ETSChecker *checker, ir::Overl
 
 void ETSChecker::CheckClassMethodOverloadDeclaration(ETSChecker *checker, ir::OverloadDeclaration *node) const
 {
+    PropertySearchFlags searchFlags =
+        PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES |
+        PropertySearchFlags::IS_GETTER | PropertySearchFlags::IGNORE_OVERLOAD |
+        (node->IsStatic() ? PropertySearchFlags::SEARCH_STATIC_METHOD : PropertySearchFlags::SEARCH_INSTANCE_METHOD);
+
     for (auto *overloadedName : node->OverloadedList()) {
         if (!overloadedName->IsIdentifier()) {
             overloadedName->SetTsType(checker->GlobalTypeError());
@@ -1765,10 +1789,15 @@ void ETSChecker::CheckClassMethodOverloadDeclaration(ETSChecker *checker, ir::Ov
         Type *classType = node->Parent()->AsClassDefinition()->TsType();
         ES2PANDA_ASSERT(classType->IsETSObjectType());
 
-        PropertySearchFlags searchFlags = PropertySearchFlags::SEARCH_METHOD | PropertySearchFlags::SEARCH_IN_BASE |
-                                          PropertySearchFlags::SEARCH_IN_INTERFACES | PropertySearchFlags::IS_GETTER;
         auto *variable =
             checker->ResolveOverloadReference(ident->AsIdentifier(), classType->AsETSObjectType(), searchFlags);
+
+        if (variable == nullptr &&
+            checker->ResolveOverloadReference(ident->AsIdentifier(), classType->AsETSObjectType(),
+                                              searchFlags | PropertySearchFlags::SEARCH_METHOD) != nullptr) {
+            checker->LogError(diagnostic::OVERLOAD_SAME_ACCESS_MODIFIERS_STATIC_ASYNC, {}, ident->Start());
+            continue;
+        }
         if (variable == nullptr) {
             checker->LogError(diagnostic::OVERLOADED_NAME_MUST_FUNCTION, {}, ident->Start());
             ident->SetTsType(checker->GlobalTypeError());
@@ -1786,6 +1815,10 @@ void ETSChecker::CheckClassMethodOverloadDeclaration(ETSChecker *checker, ir::Ov
 
 void ETSChecker::CheckInterfaceMethodOverloadDeclaration(ETSChecker *checker, ir::OverloadDeclaration *node) const
 {
+    PropertySearchFlags searchFlags =
+        PropertySearchFlags::SEARCH_IN_BASE | PropertySearchFlags::SEARCH_IN_INTERFACES |
+        PropertySearchFlags::IS_GETTER | PropertySearchFlags::IGNORE_OVERLOAD |
+        (node->IsStatic() ? PropertySearchFlags::SEARCH_STATIC_METHOD : PropertySearchFlags::SEARCH_INSTANCE_METHOD);
     for (auto *overloadedName : node->OverloadedList()) {
         if (!overloadedName->IsIdentifier()) {
             overloadedName->SetTsType(checker->GlobalTypeError());
@@ -1793,9 +1826,26 @@ void ETSChecker::CheckInterfaceMethodOverloadDeclaration(ETSChecker *checker, ir
         }
         ir::Identifier *ident = overloadedName->AsIdentifier();
 
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        Type *identType = checker->ResolveIdentifier(ident);
-        ident->SetTsType(identType);
+        Type *interfaceType = node->Parent()->Parent()->AsTSInterfaceDeclaration()->TsType();
+        ES2PANDA_ASSERT(interfaceType->IsETSObjectType());
+        auto *variable =
+            checker->ResolveOverloadReference(ident->AsIdentifier(), interfaceType->AsETSObjectType(), searchFlags);
+
+        if (variable == nullptr &&
+            checker->ResolveOverloadReference(ident->AsIdentifier(), interfaceType->AsETSObjectType(),
+                                              searchFlags | PropertySearchFlags::SEARCH_METHOD) != nullptr) {
+            checker->LogError(diagnostic::OVERLOAD_SAME_ACCESS_MODIFIERS_STATIC_ASYNC, {}, ident->Start());
+            continue;
+        }
+        if (variable == nullptr) {
+            checker->LogError(diagnostic::OVERLOADED_NAME_MUST_FUNCTION, {}, ident->Start());
+            ident->SetTsType(checker->GlobalTypeError());
+            continue;
+        }
+
+        ident->SetTsType(variable->TsType());
+        ident->SetVariable(variable);
+
         if (!CheckOverloadedName(checker, node, overloadedName)) {
             continue;
         }

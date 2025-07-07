@@ -12,11 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-let GeneratedImportVar_1 = ESValue.load('./binary_operation_js_obj_js');
-let foo = GeneratedImportVar_1.getProperty('foo');
-let m = GeneratedImportVar_1.getProperty('m');
-let n = GeneratedImportVar_1.getProperty('n');
-
+import {foo,m,n} from "./binary_operation_js_obj_js"
 let a = foo.getProperty("a")
 let b = foo.getProperty("b")
 a + b

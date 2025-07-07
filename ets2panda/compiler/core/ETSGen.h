@@ -94,8 +94,10 @@ public:
     void ReturnAcc(const ir::AstNode *node);
 
     void BranchIfIsInstance(const ir::AstNode *node, VReg srcReg, const checker::Type *target, Label *ifTrue);
+    void BranchIfIsInstanceUnion(const ir::AstNode *node, VReg srcReg, const checker::Type *target, Label *ifTrue);
     void IsInstance(const ir::AstNode *node, VReg srcReg, checker::Type const *target);
-    void EmitFailedTypeCastException(const ir::AstNode *node, VReg src, checker::Type const *target);
+    void EmitFailedTypeCastException(const ir::AstNode *node, const VReg src, checker::Type const *target,
+                                     bool isUndef = false);
 
     void EmitNullcheck([[maybe_unused]] const ir::AstNode *node)
     {
@@ -285,7 +287,9 @@ public:
     // Call, Construct
     void NewArray(const ir::AstNode *node, VReg arr, VReg dim, const checker::Type *arrType);
     void NewObject(const ir::AstNode *node, util::StringView name, VReg athis);
-    void BuildString(const ir::Expression *node);
+    void BuildString(const ir::BinaryExpression *node, VReg lhs);
+    void ConcatStrings(const ir::BinaryExpression *node, VReg lhs);
+    void ToString(const ir::Expression *node, VReg arg);
     void CallBigIntUnaryOperator(const ir::Expression *node, VReg arg, util::StringView signature);
     void CallBigIntBinaryOperator(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
     void CallBigIntBinaryComparison(const ir::Expression *node, VReg lhs, VReg rhs, util::StringView signature);
@@ -475,22 +479,27 @@ private:
     const VReg dummyReg_ = VReg::RegStart();
 
     void LoadConstantObject(const ir::Expression *node, const checker::Type *type);
+    void CreateStringBuilder(const ir::Expression *node);
     void StringBuilderAppend(const ir::AstNode *node, VReg builder);
     void AppendString(const ir::Expression *binExpr, VReg builder);
     void StringBuilder(const ir::Expression *left, const ir::Expression *right, VReg builder);
+    void AppendTemplateString(const ir::TemplateLiteral *node);
+    void ConcatTemplateString(const ir::TemplateLiteral *node);
     util::StringView FormClassPropReference(varbinder::Variable const *var);
     void UnaryMinus(const ir::AstNode *node);
     void UnaryTilde(const ir::AstNode *node);
 
     util::StringView ToAssemblerType(const es2panda::checker::Type *type) const;
-    void TestIsInstanceConstituent(const ir::AstNode *node, std::tuple<Label *, Label *> label,
-                                   checker::Type const *target, bool acceptNull);
+    void TestIsInstanceType(const ir::AstNode *const node, std::tuple<Label *, Label *> label,
+                            checker::Type const *target, const VReg srcReg, bool acceptNull);
     void CheckedReferenceNarrowingObject(const ir::AstNode *node, const checker::Type *target);
 
     template <bool IS_SRTICT = false>
     void HandleDefinitelyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse);
     template <bool IS_SRTICT = false>
     void HandlePossiblyNullishEquality(const ir::AstNode *node, VReg lhs, VReg rhs, Label *ifFalse, Label *ifTrue);
+
+    bool IsNullUnsafeObjectType(checker::Type const *type) const;
 
     void EmitIsNull([[maybe_unused]] const ir::AstNode *node)
     {

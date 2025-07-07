@@ -532,6 +532,7 @@ static bool IsInitialConstructor(const ir::AstNode *node)
     }
 
     const auto methodDef = node->AsMethodDefinition();
+    ES2PANDA_ASSERT(methodDef != nullptr);
     if (methodDef->Function()->Body() == nullptr || methodDef->Function()->IsExternal()) {
         return false;
     }
@@ -1453,11 +1454,15 @@ void AssignAnalyzer::CheckInit(const ir::AstNode *node)
         }
 
         if (declNode->Parent() != classDef_) {
-            // property of an other class
+            // property of another class
             return;
         }
 
         if (node->IsDefinite()) {
+            return;
+        }
+
+        if (declNode->AsClassProperty()->IsImmediateInit()) {
             return;
         }
     }

@@ -145,7 +145,7 @@ ir::Statement *TypedParser::ParsePotentialExpressionStatement(StatementParsingFl
 
     switch (Lexer()->GetToken().KeywordType()) {
         case lexer::TokenType::KEYW_TYPE: {
-            const auto maybeAlias = ParseTypeAliasDeclaration();
+            const auto maybeAlias = ParseTypeAliasStatement();
             if (maybeAlias != nullptr) {
                 return maybeAlias;
             }
@@ -196,6 +196,9 @@ ir::TSTypeAssertion *TypedParser::ParseTypeAssertion()
 
     Lexer()->NextToken();  // eat '>'
     ir::Expression *expression = ParseExpression();
+    if (expression == nullptr) {
+        return nullptr;
+    }
     auto *typeAssertion = AllocNode<ir::TSTypeAssertion>(typeAnnotation, expression);
     ES2PANDA_ASSERT(typeAssertion != nullptr);
     typeAssertion->SetRange({start, Lexer()->GetToken().End()});
@@ -231,7 +234,7 @@ ir::Statement *TypedParser::ParseNamespace([[maybe_unused]] ir::ModifierFlags fl
     return ParseModuleDeclaration();
 }
 
-ir::ArrowFunctionExpression *TypedParser::ParseGenericArrowFunction(bool isThrowError)
+ir::ArrowFunctionExpression *TypedParser::ParseGenericArrowFunction()
 {
     ArrowFunctionContext arrowFunctionContext(this, false);
 
@@ -242,10 +245,6 @@ ir::ArrowFunctionExpression *TypedParser::ParseGenericArrowFunction(bool isThrow
     ir::TSTypeParameterDeclaration *typeParamDecl = ParseTypeParameterDeclaration(&typeParamDeclOptions);
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
-        if (isThrowError) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM,
-                     {TokenToString(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS)});
-        }
         return nullptr;
     }
 
@@ -265,9 +264,6 @@ ir::ArrowFunctionExpression *TypedParser::ParseGenericArrowFunction(bool isThrow
     }
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_ARROW) {
-        if (isThrowError) {
-            LogError(diagnostic::UNEXPECTED_TOKEN_EXPECTED_PARAM, {TokenToString(lexer::TokenType::PUNCTUATOR_ARROW)});
-        }
         return nullptr;
     }
 
@@ -293,7 +289,7 @@ ir::TSModuleDeclaration *TypedParser::ParseAmbientExternalModuleDeclaration(cons
 
         name = AllocNode<ir::StringLiteral>(Lexer()->GetToken().String());
     }
-
+    ES2PANDA_ASSERT(name != nullptr);
     name->SetRange(Lexer()->GetToken().Loc());
 
     Lexer()->NextToken();
@@ -341,6 +337,7 @@ ir::TSModuleDeclaration *TypedParser::ParseModuleOrNamespaceDeclaration(const le
 
     auto *moduleDecl = AllocNode<ir::TSModuleDeclaration>(Allocator(), identNode, body,
                                                           ir::TSModuleDeclaration::ConstructorFlags {false, false});
+    ES2PANDA_ASSERT(moduleDecl != nullptr);
     moduleDecl->SetRange({startLoc, Lexer()->GetToken().End()});
 
     return moduleDecl;
@@ -439,6 +436,7 @@ ir::TypeNode *TypedParser::ParseInterfaceExtendsElement()
     }
 
     auto *typeReference = AllocNode<ir::TSTypeReference>(expr, typeParamInst, Allocator());
+    ES2PANDA_ASSERT(typeReference != nullptr);
     typeReference->SetRange({heritageStart, heritageEnd});
     return typeReference;
 }
@@ -506,6 +504,7 @@ ir::Statement *TypedParser::ParseInterfaceDeclaration(bool isStatic)
     auto members = ParseTypeLiteralOrInterface();
 
     auto *body = AllocNode<ir::TSInterfaceBody>(std::move(members));
+    ES2PANDA_ASSERT(body != nullptr);
     body->SetRange({bodyStart, Lexer()->GetToken().End()});
 
     const auto isExternal = IsExternal();
@@ -582,10 +581,6 @@ ArenaVector<ir::AstNode *> TypedParser::ParseTypeLiteralOrInterfaceBody()
         util::ErrorRecursionGuard infiniteLoopBlocker(Lexer());
 
         ir::AstNode *member = ParseTypeLiteralOrInterfaceMember();
-        if (member == nullptr) {
-            break;
-        }
-
         if (member->IsMethodDefinition() && member->AsMethodDefinition()->Function() != nullptr &&
             member->AsMethodDefinition()->Function()->IsOverload() &&
             member->AsMethodDefinition()->Function()->Body() != nullptr) {
@@ -602,10 +597,6 @@ ArenaVector<ir::AstNode *> TypedParser::ParseTypeLiteralOrInterfaceBody()
 
         if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_RIGHT_BRACE) {
             break;
-        }
-
-        if (Lexer()->GetToken().Type() == lexer::TokenType::JS_DOC_START) {
-            continue;
         }
 
         if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_COMMA &&
@@ -711,8 +702,9 @@ ir::TSEnumDeclaration *TypedParser::ParseEnumMembers(ir::Identifier *key, const 
         },
         &endLoc, true);
 
-    auto *enumDeclaration = AllocNode<ir::TSEnumDeclaration>(Allocator(), key, std::move(members),
-                                                             ir::TSEnumDeclaration::ConstructorFlags {isConst});
+    auto *enumDeclaration =
+        AllocNode<ir::TSEnumDeclaration>(Allocator(), key, std::move(members),
+                                         ir::TSEnumDeclaration::ConstructorFlags {isConst}, GetContext().GetLanguage());
     ES2PANDA_ASSERT(enumDeclaration != nullptr);
     enumDeclaration->SetRange({enumStart, endLoc});
 
@@ -774,7 +766,7 @@ ir::TSTypeParameter *TypedParser::ParseTypeParameter(TypeAnnotationParsingOption
     }
 
     auto *typeParam = AllocNode<ir::TSTypeParameter>(paramIdent, constraint, defaultType, Allocator());
-
+    ES2PANDA_ASSERT(typeParam != nullptr);
     typeParam->SetRange({startLoc, Lexer()->GetToken().End()});
 
     return typeParam;
@@ -1303,7 +1295,6 @@ ir::AstNode *TypedParser::ParseTypeParameterInstantiationImpl(TypeAnnotationPars
         TypeAnnotationParsingOptions tmpOptions = *options &= ~TypeAnnotationParsingOptions::IGNORE_FUNCTION_TYPE;
         // Need to parse correctly the cases like `x: T|C<T|U>`
         tmpOptions &= ~TypeAnnotationParsingOptions::DISALLOW_UNION;
-        tmpOptions |= TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW;
         ir::TypeNode *currentParam = ParseTypeAnnotation(&tmpOptions);
 
         if (currentParam == nullptr) {
@@ -1522,14 +1513,6 @@ ParserStatus TypedParser::ValidateArrowParameter(ir::Expression *expr, bool *see
 
             [[fallthrough]];
         }
-        case ir::AstNodeType::REST_ELEMENT: {
-            if (expr->AsRestElement()->IsOptional()) {
-                LogError(diagnostic::REST_PARAM_CANNOT_BE_OPTIONAL, {}, expr->Start());
-            }
-
-            ValidateArrowParameterBindings(expr->AsRestElement()->Argument());
-            return ParserStatus::HAS_COMPLEX_PARAM;
-        }
         case ir::AstNodeType::IDENTIFIER: {
             const util::StringView &identifier = expr->AsIdentifier()->Name();
             bool isOptional = expr->AsIdentifier()->IsOptional();
@@ -1559,6 +1542,11 @@ ParserStatus TypedParser::ValidateArrowParameter(ir::Expression *expr, bool *see
     }
     LogError(diagnostic::INSUFFICIENT_PARAM_IN_ARROW_FUN);
     return ParserStatus::NO_OPTS;
+}
+
+ir::Statement *TypedParser::ParseTypeAliasStatement()
+{
+    return ParseTypeAliasDeclaration();
 }
 
 }  // namespace ark::es2panda::parser

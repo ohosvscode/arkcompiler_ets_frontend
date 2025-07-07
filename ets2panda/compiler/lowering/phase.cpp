@@ -132,11 +132,9 @@ std::vector<Phase *> GetETSPhaseList()
         new PluginPhase {g_pluginsAfterCheck, ES2PANDA_STATE_CHECKED, &util::Plugin::AfterCheck},
         // new ConvertPrimitiveCastMethodCall,
         new DynamicImport,
-        new GradualTypeNarrowing,
         new AnnotationCopyPostLowering,
         new AsyncMethodLowering,
         new DeclareOverloadLowering,
-        new OverloadMappingLowering,
         new EnumPostCheckLoweringPhase,
         new SpreadConstructionPhase,
         new RestArgsLowering,
@@ -150,6 +148,7 @@ std::vector<Phase *> GetETSPhaseList()
         new RecordLowering,
         new ObjectIndexLowering,
         new ObjectIteratorLowering,
+        new OverloadMappingLowering,
         new LambdaConversionPhase,
         new UnionLowering,
         new ExpandBracketsPhase,
@@ -161,6 +160,7 @@ std::vector<Phase *> GetETSPhaseList()
         new OptionalArgumentsLowering, // #22952 could be moved to earlier phase
         new GenericBridgesPhase,
         new TypeFromLowering,
+        new GradualTypeNarrowing,
         new PrimitiveConversionPhase,
         new UnboxPhase,
         // pluginsAfterLowerings has to come at the very end, nothing should go after it

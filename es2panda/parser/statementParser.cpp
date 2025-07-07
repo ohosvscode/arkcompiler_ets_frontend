@@ -690,7 +690,7 @@ ir::ClassDeclaration *ParserImpl::ParseClassDeclaration(bool idRequired, ArenaVe
                                                         bool isAbstract, bool isExported, bool isAnnotation)
 {
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
-    ir::ClassDefinition *classDefinition = ParseClassDefinition(true, idRequired, isDeclare, isAbstract);
+    ir::ClassDefinition *classDefinition = ParseClassDefinition(true, idRequired, isDeclare, isAbstract, isAnnotation);
     if (isExported && !idRequired) {
         classDefinition->SetAsExportDefault();
     }
@@ -2610,6 +2610,10 @@ ir::ExportNamedDeclaration *ParserImpl::ParseExportNamedSpecifiers(const lexer::
         }
 
         lexer::Token localToken = lexer_->GetToken();
+        if (program_.IsEnableAnnotations() && CheckAnnotationPrefix(lexer_->GetToken().Ident())) {
+            localToken.SetIdent(lexer_->GetToken().Ident().Substr(std::strlen(ir::Annotation::annotationPrefix),
+                                                                  lexer_->GetToken().Ident().Length()));
+        }
         auto *local = AllocNode<ir::Identifier>(lexer_->GetToken().Ident());
         local->SetRange(lexer_->GetToken().Loc());
 
@@ -2990,6 +2994,10 @@ void ParserImpl::ParseNamedImportSpecifiers(ArenaVector<ir::AstNode *> *specifie
         }
 
         lexer::Token importedToken = lexer_->GetToken();
+        if (program_.IsEnableAnnotations() && CheckAnnotationPrefix(lexer_->GetToken().Ident())) {
+            importedToken.SetIdent(lexer_->GetToken().Ident().Substr(std::strlen(ir::Annotation::annotationPrefix),
+                                                                     lexer_->GetToken().Ident().Length()));
+        }
         auto *imported = AllocNode<ir::Identifier>(importedToken.Ident());
         ir::Identifier *local = nullptr;
         imported->SetRange(lexer_->GetToken().Loc());
@@ -3186,30 +3194,18 @@ ir::AstNode *ParserImpl::ParseImportSpecifiers(ArenaVector<ir::AstNode *> *speci
     return nullptr;
 }
 
-void ParserImpl::VerifySupportLazyImportVersion(bool isNamedImport)
+void ParserImpl::VerifySupportLazyImportVersion()
 {
-    if (isNamedImport) {
-        if (!util::Helpers::IsSupportLazyImportVersion(program_.TargetApiVersion(),
-            program_.GetTargetApiSubVersion())) {
-            std::string errMessage = "Current configuration does not support using lazy import. Lazy import can be "
-                "used in the beta3 version of API 12 or higher versions.\n"
-                "Solutions: > Check the compatibleSdkVersion and compatibleSdkVersionStage in build-profile.json5."
-                "> If compatibleSdkVersion is set to API 12, then compatibleSdkVersionStage needs to be configured "
-                "as beta3."
-                "> If you're running es2abc in commandline without IDE, please check whether target-api-version and "
-                "target-api-sub-version options are correctly configured.";
-            ThrowSyntaxError(errMessage);
-        }
-    } else {
-        if (!util::Helpers::IsSupportLazyImportDefaultVersion(program_.TargetApiVersion())) {
-            std::string errMessage = "Current configuration does not support using lazy import default."
-                "Lazy import can be used in the version of API 18 or higher versions.\n"
-                "Solutions: > Check the compatibleSdkVersion in build-profile.json5."
-                "> If compatibleSdkVersion is set to API 18."
-                "> If you're running es2abc in commandline without IDE, please check whether target-api-version "
-                "options are correctly configured.";
-            ThrowSyntaxError(errMessage);
-        }
+    if (!util::Helpers::IsSupportLazyImportVersion(program_.TargetApiVersion(),
+        program_.GetTargetApiSubVersion())) {
+        std::string errMessage = "Current configuration does not support using lazy import. Lazy import can be "
+            "used in the beta3 version of API 12 or higher versions.\n"
+            "Solutions: > Check the compatibleSdkVersion and compatibleSdkVersionStage in build-profile.json5."
+            "> If compatibleSdkVersion is set to API 12, then compatibleSdkVersionStage needs to be configured "
+            "as beta3."
+            "> If you're running es2abc in commandline without IDE, please check whether target-api-version and "
+            "target-api-sub-version options are correctly configured.";
+        ThrowSyntaxError(errMessage);
     }
 }
 
@@ -3246,7 +3242,7 @@ ir::Statement *ParserImpl::ParseImportDeclaration(StatementParsingFlags flags)
                         lexer_->GetToken().KeywordType() != lexer::TokenType::KEYW_TYPE) &&
                         lexer_->GetToken().KeywordType() != lexer::TokenType::KEYW_FROM;
         if (isNamedImport || isDefaultImport) {
-            VerifySupportLazyImportVersion(isNamedImport);
+            VerifySupportLazyImportVersion();
             isLazy = true;
         } else {
             lexer_->Rewind(savedPos);

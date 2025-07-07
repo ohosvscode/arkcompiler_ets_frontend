@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-
+import {unionVoidVal,undefinedFooFun,func3Void,fun4undefined,fun5String} from './limit_void_type2'
 // Example 1: Basic function
 function func1(): void { }
 let a: void = func1();
@@ -164,13 +164,13 @@ class A {
 }
 
 function f3(): undefined | Promise<void> { 
-return undefined;
+  return undefined;
 } // type `void` is not allowed in union type
 
 class B {
   m(): undefined | number { 
-return undefined;
-} // type `void` is not allowed in union type
+    return undefined;
+  } // type `void` is not allowed in union type
 }
 
 type ss = void;
@@ -220,8 +220,7 @@ function foocfe(a: number): string | undefined {
   if (a >= 0.0) {
     return "a >= 0";
   }
-
-return undefined;
+  return undefined;
 }
 
 function foocfe2(a: number): string | undefined {
@@ -243,8 +242,7 @@ function greet(hour: number): string | undefined {
   } else {
     return undefined;
   }
-
-return undefined;
+  return undefined;
 }
 
 function logOrReturn(flag: boolean): string | undefined {
@@ -257,17 +255,15 @@ function logOrReturn(flag: boolean): string | undefined {
 
 function justLogs(): string | undefined {
   console.log("Hello!");
-
-return undefined;
+  return undefined;
 }
 
 function getStatus(code: number): string | undefined {
   switch (code) {
-    case 1.0: return "OK";
-    case 2.0: return "Warning";
+    case 1: return "OK";
+    case 2: return "Warning";
   }
-
-return undefined;
+  return undefined;
 }
 
 function tryThing(): string | undefined {
@@ -276,8 +272,7 @@ function tryThing(): string | undefined {
   } catch (e) {
     console.error(e);
   }
-
-return undefined;
+  return undefined;
 }
 
 class A1 {
@@ -307,9 +302,8 @@ class A1 {
       // will return
       return undefined;
     }
-  
-return undefined;
-}
+    return undefined;
+  }
 
   test3(a: number): undefined | boolean {
     if (a > 0.0) {
@@ -322,8 +316,8 @@ return undefined;
   test4(): undefined | boolean {
     // will return
   
-return undefined;
-}
+    return undefined;
+  }
 }
 
 function test(a: number): boolean | undefined {
@@ -349,8 +343,7 @@ function test2(a: number): undefined | boolean {
     // will return
     return undefined;
   }
-
-return undefined;
+  return undefined;
 }
 
 function test3(a: number): undefined | boolean {
@@ -364,5 +357,28 @@ function test3(a: number): undefined | boolean {
 function test4(a: number): undefined | boolean {
   // will return
 
-return undefined;
+  return undefined;
 }
+
+let unionVoid = (()=>{
+  return undefined;
+})() as void;   //error
+function undefinedFoo(){
+  return undefined;
+}
+function unionFoo(): undefined | boolean{
+  return undefined;
+}
+let asVoidFun = undefinedFoo() as void;   //error
+let undefinedAsVoid = undefined as void;   //error
+let unionFooAsVoid = unionFoo() as void;  //error
+
+function func6() {
+  return undefined as void;   //error
+}
+
+let exportAsVoidFun = unionVoidVal as void;
+let exportUndefinedFooFun = undefinedFooFun() as void;   //error
+let exportfunc3Void = func3Void() as void;   //error
+console.log(fun5String() as void);
+typeof (fun4undefined() as void)   //error

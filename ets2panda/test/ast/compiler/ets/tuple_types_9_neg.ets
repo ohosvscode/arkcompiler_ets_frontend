@@ -24,4 +24,3 @@ function main(): void {
 /* @@? 18:29 Error SyntaxError: Unexpected token '...'. */
 /* @@? 18:32 Error SyntaxError: Unexpected token 'Int'. */
 /* @@? 18:37 Error SyntaxError: Unexpected token ']'. */
-/* @@@ label Error TypeError: Type '[Double, String, *ERROR_TYPE*]' cannot be assigned to type '[Double, String, Int]'  */

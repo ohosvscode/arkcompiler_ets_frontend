@@ -203,7 +203,7 @@ void MethodDefinition::DumpModifierPrefix(ir::SrcDumper *dumper) const
     if (IsNative()) {
         dumper->Add("native ");
     }
-    if (IsAsync()) {
+    if (IsAsync() && !dumper->IsDeclgen()) {
         dumper->Add("async ");
     }
     if (IsOverride()) {
@@ -301,7 +301,7 @@ bool MethodDefinition::FilterForDeclGen(ir::SrcDumper *dumper) const
 
     ES2PANDA_ASSERT(Id() != nullptr);
     auto name = Id()->Name().Mutf8();
-    if (name.find("$asyncimpl") != std::string::npos || name == compiler::Signatures::INITIALIZER_BLOCK_INIT ||
+    if (name.find("%%async") != std::string::npos || name == compiler::Signatures::INITIALIZER_BLOCK_INIT ||
         name == compiler::Signatures::INIT_METHOD) {
         return true;
     }
@@ -315,6 +315,10 @@ bool MethodDefinition::FilterForDeclGen(ir::SrcDumper *dumper) const
     }
 
     if (name == compiler::Signatures::GET_INDEX_METHOD || name == compiler::Signatures::SET_INDEX_METHOD) {
+        return true;
+    }
+
+    if (IsPrivate()) {
         return true;
     }
 

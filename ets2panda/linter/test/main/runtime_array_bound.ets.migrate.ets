@@ -161,7 +161,7 @@ function foo(i:number):number{
 arr1[(24)] = 23.0;
 arr1[+24] = 23.0;
 enum TE{
-  AA = 12.0
+  AA = 12
 }
 arr1[TE.AA] = 12.0;
 
@@ -281,3 +281,42 @@ function test7(config: Record<string, object>, name: string) {
 function getValue(): string {
   return '';
 }
+
+const arr: Record<string, string> = {};
+let keys: string[] = Object.keys(arr);
+let values: string[] = Object.values(arr);
+for (let i: number = 0.0; i < keys.length; i++) {
+  values[i as int];
+}
+
+const arr: Map<string, string> = new Map<string, string>();
+let keys: string[] = Object.keys(arr);
+let values: string[] = Object.values(arr);
+for (let i: number = 0.0; i < keys.length; i++) {
+  values[i as int];
+}
+
+let concatArray: ConcatArray<number> = new Array<number>(1.0, 2.0, 3.0);
+
+let tempNum: number = concatArray[5];
+
+
+for (let i: number = 0.0; i < concatArray.length; i++) {
+    concatArray[i as int]
+};
+
+if (concatArray.length > 10.0) {
+    concatArray[10]
+};
+
+class DummyClass {
+    public a1: Array<number> = new Array<number>();
+
+    foo() {
+        this.a1[123] = 123.0;
+    }
+}
+
+let dc = new DummyClass();
+
+dc.a1[123] = 1234.0;

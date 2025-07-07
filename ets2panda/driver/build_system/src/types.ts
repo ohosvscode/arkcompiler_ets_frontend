@@ -74,6 +74,7 @@ export interface ArkTS {
   };
   Context: {
     createFromString: Function;
+    createFromStringWithHistory: Function;
   };
   EtsScript: {
     fromContext: Function;
@@ -132,9 +133,9 @@ export interface PathConfig {
   abcLinkerPath?: string;
   dependencyAnalyzerPath?: string;
   sdkAliasConfigPaths?: string[];
-  aliasPaths: Map<string, string>;
+  sdkAliasMap: Map<string, string>;
   interopSDKPaths: Set<string>;
-  dynamicInteroSDKBasePath:string;
+  interopApiPaths:string[];
   projectRootPath: string;
 }
 
@@ -164,6 +165,7 @@ export interface DeclgenConfig {
   declgenV1OutPath?: string;
   declgenV2OutPath?: string;
   declgenBridgeCodePath?: string;
+  skipDeclCheck?: boolean;
 }
 
 export interface LoggerConfig {
@@ -226,6 +228,9 @@ export interface ModuleInfo {
   frameworkMode?: boolean;
   useEmptyPackage?: boolean;
   byteCodeHar: boolean;
+  //for topological order merging
+  dependenciesSet:Set<string>;
+  dependentSet:Set<string>;
 }
 
 export type SetupClusterOptions = {
@@ -294,5 +299,32 @@ export enum Es2pandaImportFlags {
 export enum ES2PANDA_MODE {
   RUN_PARALLEL = 0,
   RUN_CONCURRENT = 1,
-  RUN = 2
+  RUN = 2,
+  RUN_WITH_MUTIL = 3
+};
+
+export interface DynamicFileContext {
+  filePath: string;
+  fileName: string;
+  relativePath: string;
+  isExcludedDir: boolean;
+  dependencySection: Record<string, DependencyItem>;
+  prefix?: string;
+}
+
+export interface DependencyItem {
+  language: string,
+  path: string,
+  ohmUrl: string,
+  alias?:string[]
+}
+
+export interface ArkTSConfigObject {
+  compilerOptions: {
+    package: string,
+    baseUrl: string,
+    paths: Record<string, string[]>;
+    dependencies: Record<string, DependencyItem>;
+    useEmptyPackage?: boolean;
+  }
 };

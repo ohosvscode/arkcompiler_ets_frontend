@@ -6,7 +6,6 @@
     "diagnostics": [
       {
         "message": "Unexpected token 'add'.",
-        "source": "add",
         "range": {
           "start": {
             "line": 16,
@@ -19,7 +18,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -28,7 +27,6 @@
       },
       {
         "message": "Unexpected token, expected ',' or ')'.",
-        "source": "*ERROR_LITERAL*",
         "range": {
           "start": {
             "line": 16,
@@ -41,7 +39,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1229,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -50,7 +48,6 @@
       },
       {
         "message": "Unexpected token ':'.",
-        "source": "*ERROR_LITERAL*",
         "range": {
           "start": {
             "line": 16,
@@ -63,7 +60,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -72,7 +69,6 @@
       },
       {
         "message": "Unexpected token ':'.",
-        "source": "*ERROR_LITERAL*",
         "range": {
           "start": {
             "line": 16,
@@ -85,7 +81,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -94,7 +90,6 @@
       },
       {
         "message": "Unexpected token 'number'.",
-        "source": "number",
         "range": {
           "start": {
             "line": 16,
@@ -107,7 +102,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -116,7 +111,6 @@
       },
       {
         "message": "Unexpected token ','.",
-        "source": "*ERROR_LITERAL*",
         "range": {
           "start": {
             "line": 16,
@@ -129,7 +123,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -138,7 +132,6 @@
       },
       {
         "message": "Unexpected token ','.",
-        "source": "*ERROR_LITERAL*",
         "range": {
           "start": {
             "line": 16,
@@ -151,7 +144,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -160,20 +153,19 @@
       },
       {
         "message": "Unexpected token 'b'.",
-        "source": "",
         "range": {
           "start": {
             "line": 16,
-            "character": 24
+            "character": 1
           },
           "end": {
-            "line": 16,
-            "character": 24
+            "line": 20,
+            "character": 20
           }
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -182,7 +174,6 @@
       },
       {
         "message": "Label must be followed by a loop statement.",
-        "source": "",
         "range": {
           "start": {
             "line": 16,
@@ -195,7 +186,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1038,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -204,7 +195,6 @@
       },
       {
         "message": "Unexpected token ')'.",
-        "source": "*ERROR_LITERAL*",
         "range": {
           "start": {
             "line": 16,
@@ -217,7 +207,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -226,7 +216,6 @@
       },
       {
         "message": "Unexpected token ')'.",
-        "source": "*ERROR_LITERAL*",
         "range": {
           "start": {
             "line": 16,
@@ -239,7 +228,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -248,7 +237,6 @@
       },
       {
         "message": "Unexpected token '{'.",
-        "source": "{\n  return ((a) + (b));\n}",
         "range": {
           "start": {
             "line": 16,
@@ -261,7 +249,7 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1227,
         "data": 0,
         "severity": 1,
         "codeDescription": {
@@ -270,7 +258,6 @@
       },
       {
         "message": "return keyword should be used in function body.",
-        "source": "return ((a) + (b));",
         "range": {
           "start": {
             "line": 17,
@@ -283,7 +270,32 @@
         },
         "tags": [],
         "relatedInfo": [],
-        "code": 1,
+        "code": 1163,
+        "data": 0,
+        "severity": 1,
+        "codeDescription": {
+          "href": "test code description"
+        }
+      }
+    ]
+  },
+  "3": {
+    "diagnostics": [
+      {
+        "message": "Unexpected token, expected 'from'.",
+        "range": {
+          "start": {
+            "line": 16,
+            "character": 1
+          },
+          "end": {
+            "line": 16,
+            "character": 52
+          }
+        },
+        "tags": [],
+        "relatedInfo": [],
+        "code": 1228,
         "data": 0,
         "severity": 1,
         "codeDescription": {

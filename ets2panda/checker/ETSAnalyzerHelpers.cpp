@@ -15,6 +15,7 @@
 
 #include "ETSAnalyzerHelpers.h"
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
+#include "checker/types/typeError.h"
 
 namespace ark::es2panda::checker {
 
@@ -51,10 +52,13 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::ETSChecker *chec
 
     // check if there are class and interfaces' instance methods with the same name as extensions.
     auto *const methodVariable = objType->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(methodName);
-    if (methodVariable == nullptr) {
+    if (methodVariable == nullptr || methodVariable->TsType()->IsTypeError()) {
         return;
     }
 
+    if (methodVariable->TsType()->IsTypeError()) {
+        return;
+    }
     const auto *const funcType = methodVariable->TsType()->AsETSFunctionType();
     for (auto *funcSignature : funcType->CallSignatures()) {
         ES2PANDA_ASSERT(signature != nullptr);
@@ -213,7 +217,7 @@ void DoBodyTypeChecking(ETSChecker *checker, ir::MethodDefinition *node, ir::Scr
         checker->AddStatus(checker::CheckerStatus::IN_CONSTRUCTOR);
     }
 
-    if (node->IsExtensionMethod()) {
+    if (node->IsExtensionMethod() && scriptFunc->Signature() != nullptr) {
         CheckExtensionMethod(checker, scriptFunc, node);
     }
 
@@ -308,14 +312,10 @@ static bool HasIteratorInterface(ETSObjectType const *const objectType)
 }
 
 void CheckIteratorMethodReturnType(ETSChecker *checker, ir::ScriptFunction *scriptFunc,
-                                   const lexer::SourcePosition &position, const std::string &methodName)
+                                   const lexer::SourcePosition &position,
+                                   [[maybe_unused]] const std::string &methodName)
 {
     const auto *returnType = scriptFunc->Signature()->ReturnType()->MaybeBaseTypeOfGradualType();
-
-    if (returnType == nullptr) {
-        checker->LogError(diagnostic::MISSING_RETURN_TYPE_2, {util::StringView(methodName)}, position);
-        return;
-    }
 
     if (returnType->IsETSTypeParameter()) {
         returnType = checker->GetApparentType(returnType->AsETSTypeParameter()->GetConstraintType());
@@ -370,12 +370,6 @@ checker::Signature *ResolveCallExtensionFunction(checker::Type *functionType, ch
         auto *signature = checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start(), reportFlag);
         if (signature == nullptr) {
             expr->Arguments().erase(expr->Arguments().begin());
-            return nullptr;
-        }
-        if (!signature->HasSignatureFlag(SignatureFlags::EXTENSION_FUNCTION)) {
-            checker->LogError(diagnostic::PROPERTY_NONEXISTENT,
-                              {memberExpr->Property()->AsIdentifier()->Name(), memberExpr->ObjType()->Name()},
-                              memberExpr->Property()->Start());
             return nullptr;
         }
 
@@ -514,10 +508,7 @@ ArenaVector<checker::Signature *> GetUnionTypeSignatures(ETSChecker *checker, ch
 
 void ProcessExclamationMark(ETSChecker *checker, ir::UnaryExpression *expr, checker::Type *operandType)
 {
-    if (operandType == nullptr || operandType->IsTypeError()) {
-        expr->SetTsType(checker->GlobalTypeError());
-        return;
-    }
+    FORWARD_VALUE_ON_TYPE_ERROR(checker, operandType, expr, EMPTY_VALUE);
 
     expr->SetTsType(checker->GlobalETSBooleanBuiltinType());
 }
@@ -622,14 +613,6 @@ bool CheckReturnType(ETSChecker *checker, checker::Type *funcReturnType, checker
             checker->LogError(diagnostic::UNEXPECTED_VALUE_RETURN, {}, stArgument->Start());
             return false;
         }
-        if (!checker::AssignmentContext(checker->Relation(), stArgument, argumentType, funcReturnType,
-                                        stArgument->Start(), std::nullopt,
-                                        checker::TypeRelationFlag::DIRECT_RETURN | checker::TypeRelationFlag::NO_THROW)
-                 // CC-OFFNXT(G.FMT.02) project code style
-                 .IsAssignable()) {
-            checker->LogError(diagnostic::RETURN_TYPE_MISMATCH, {}, stArgument->Start());
-            return false;
-        }
         return true;
     }
 
@@ -660,6 +643,7 @@ checker::Type *InferReturnType(ETSChecker *checker, ir::ScriptFunction *containi
     //  First (or single) return statement in the function:
     auto *funcReturnType =
         stArgument == nullptr ? checker->GlobalVoidType() : checker->GetNonConstantType(stArgument->Check(checker));
+    ES2PANDA_ASSERT(funcReturnType != nullptr);
     if (funcReturnType->IsTypeError()) {
         containingFunc->Signature()->RemoveSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
         return funcReturnType;
@@ -672,22 +656,6 @@ checker::Type *InferReturnType(ETSChecker *checker, ir::ScriptFunction *containi
     return () => {}
     ```
     */
-    if (stArgument != nullptr && stArgument->IsArrowFunctionExpression()) {
-        auto arrowFunc = stArgument->AsArrowFunctionExpression();
-        auto typeAnnotation = arrowFunc->CreateTypeAnnotation(checker);
-
-        auto *argumentType = arrowFunc->TsType();
-        ES2PANDA_ASSERT(typeAnnotation != nullptr);
-        funcReturnType = typeAnnotation->GetType(checker);
-        if (!checker::AssignmentContext(checker->Relation(), arrowFunc, argumentType, funcReturnType,
-                                        stArgument->Start(), std::nullopt,
-                                        checker::TypeRelationFlag::DIRECT_RETURN | checker::TypeRelationFlag::NO_THROW)
-                 // CC-OFFNXT(G.FMT.02) project code style
-                 .IsAssignable()) {
-            checker->LogError(diagnostic::ARROW_TYPE_MISMATCH, {argumentType, funcReturnType}, stArgument->Start());
-            return checker->GlobalTypeError();
-        }
-    }
 
     containingFunc->Signature()->SetReturnType(funcReturnType);
     containingFunc->Signature()->RemoveSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
@@ -704,9 +672,7 @@ checker::Type *InferReturnType(ETSChecker *checker, ir::ScriptFunction *containi
 bool IsArrayExpressionValidInitializerForType(ETSChecker *checker, const Type *const arrayExprPreferredType)
 {
     const auto validForTarget = arrayExprPreferredType == nullptr  // preferred type will be inferred from elements
-                                || arrayExprPreferredType->IsETSArrayType()           // valid for fixed array type
-                                || arrayExprPreferredType->IsETSResizableArrayType()  // valid for resizable array type
-                                || arrayExprPreferredType->IsETSTupleType()           // valid for tuple type
+                                || arrayExprPreferredType->IsAnyETSArrayOrTupleType()  // valid for array or tuple types
                                 || checker->Relation()->IsSupertypeOf(arrayExprPreferredType,  // valid for 'Object'
                                                                       checker->GlobalETSObjectType());
 
@@ -800,8 +766,13 @@ void CheckAllConstPropertyInitialized(checker::ETSChecker *checker, ir::ETSModul
             continue;
         }
 
-        if (prop->AsClassProperty()->Key()->Variable()->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK) &&
-            !prop->AsClassProperty()->Key()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED)) {
+        auto *classProp = prop->AsClassProperty();
+        if (classProp->Key()->Variable() == nullptr) {
+            continue;
+        }
+
+        if (classProp->Key()->Variable()->HasFlag(varbinder::VariableFlags::INIT_IN_STATIC_BLOCK) &&
+            !classProp->Key()->Variable()->HasFlag(varbinder::VariableFlags::INITIALIZED)) {
             checker->LogError(diagnostic::MISSING_INIT_FOR_CONST_PACKAGE_PROP, {}, prop->Start());
         }
     }

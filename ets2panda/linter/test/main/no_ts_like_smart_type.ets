@@ -119,3 +119,116 @@ async function taskInfo():Promise<void> {//nopass
     }
   }
 }
+
+class A {
+    f(): number| null {
+        return 1
+    }
+}
+
+class B {
+    a?:A = new A()
+}
+let b = new B()
+if(b.a && b.a.f() !== null){ //Error
+    console.log('23')
+}
+
+if (b.a.f() !== null) { //Error
+  console.log('warn');
+}
+if (b.a?.f() !== null) {
+  console.log('ok');
+}
+function check(obj?: A) {
+  if (obj.f() !== null) { //Error
+    console.log('warn');
+  }
+}
+if ((b.a?.f() ?? 0) > 0) {
+  console.log('ok');
+}
+const val = b.a.f(); //Error
+
+
+function foo4(uri: string | number | boolean) : string {
+  return uri as string
+}
+
+class AA {
+  public static starUrl(url: string)  {
+    if (url?startsWith('http')) {
+      url = `https:/test?appid=2000?url=${foo4(url)}`;
+    }
+  }
+}
+
+
+function sleep<T = void>(ms: number): PromiseLike {
+  return new Promise(
+    (resolve: (value: T | PromiseLike) => void): number => setTimeout(resolve, ms)
+  );
+}
+
+type TypeA = (key: string) => string | undefined
+
+class ClassA {
+    static sA?: TypeA = undefined
+
+    static funA(key: string): string | undefined {
+        if (ClassA.sA) {
+            return ClassA.sA(key) //error
+        }
+        else {
+            return undefined;
+        }
+    }
+}
+
+class A {
+    b?: boolean
+
+    isRelease(): boolean {
+        if (this.b != undefined) {
+            return this.b //error
+        }
+    }
+}
+
+export class K {
+    _t:string
+    constructor(t:string) {
+        this._t = t;
+    }
+}
+
+export class P extends K {
+    constructor(t:string){
+        super(t)
+    }
+    toString(): string {
+        return this._t // legal
+    }
+}
+
+export class H {
+  protected _t:string
+  constructor(t:string) {
+      this._t = t;
+  }
+}
+
+export class T extends H {
+    constructor(t:string) {
+      super(t)
+    }
+}
+
+export class N extends T {
+    constructor(t:string){
+        super(t)
+    }
+    toString(): string {
+        return this._t // legal
+    }
+}

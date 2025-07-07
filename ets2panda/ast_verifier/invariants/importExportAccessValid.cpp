@@ -14,7 +14,7 @@
  */
 
 #include "importExportAccessValid.h"
-#include "../helpers.h"
+#include "ast_verifier/helpers.h"
 #include "ir/expressions/callExpression.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "ir/module/importSpecifier.h"
@@ -70,7 +70,7 @@ bool ImportExportAccessValid::ValidateExport(const varbinder::Variable *var)
     if (node == nullptr) {
         return false;
     }
-    return node->IsExported();
+    return node->IsExported() || node->HasExportAlias();
 }
 
 bool ImportExportAccessValid::InvariantImportExportMethod(const std::unordered_set<std::string> &importedVariables,

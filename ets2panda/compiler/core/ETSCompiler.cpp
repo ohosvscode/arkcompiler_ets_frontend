@@ -613,7 +613,7 @@ void ETSCompiler::Compile(const ir::BinaryExpression *expr) const
     compiler::VReg lhs = etsg->AllocReg();
 
     if (expr->OperatorType() == lexer::TokenType::PUNCTUATOR_PLUS && expr->OperationType()->IsETSStringType()) {
-        etsg->BuildString(expr);
+        etsg->BuildString(expr, lhs);
         return;
     }
 
@@ -649,6 +649,7 @@ static void ConvertRestArguments(checker::ETSChecker *const checker, const ir::C
                 elements.emplace_back(expr->Arguments()[i]);
             }
             auto *arrayExpression = checker->AllocNode<ir::ArrayExpression>(std::move(elements), checker->Allocator());
+            ES2PANDA_ASSERT(arrayExpression != nullptr);
             arrayExpression->SetParent(const_cast<ir::CallExpression *>(expr));
             auto restType = signature->RestVar()->TsType()->AsETSArrayType();
             arrayExpression->SetTsType(restType);
@@ -708,8 +709,7 @@ void ETSCompiler::CompileAny(const ir::CallExpression *expr, const ir::Expressio
     } else {
         etsg->CallAnyThis(expr, memberExpr->Property()->AsIdentifier(), expr->Arguments(), objReg);
     }
-    auto returnType = expr->Signature()->ReturnType();
-    etsg->EmitAnyCheckCast(expr, returnType);
+    etsg->EmitAnyCheckCast(expr, expr->TsType());
 }
 
 void ETSCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calleeReg,

@@ -49,13 +49,7 @@ void ETSFunctionType::Dump(ir::SrcDumper *dumper) const
     for (auto *anno : Annotations()) {
         anno->Dump(dumper);
     }
-    dumper->Add("(");
-    if (TypeParams() != nullptr) {
-        dumper->Add("<");
-        TypeParams()->Dump(dumper);
-        dumper->Add(">");
-    }
-    dumper->Add("(");
+    dumper->Add("((");
     for (auto *param : Params()) {
         param->Dump(dumper);
         if (param != Params().back()) {
@@ -63,6 +57,10 @@ void ETSFunctionType::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add(")");
+
+    if (TypeParams() != nullptr) {
+        TypeParams()->Dump(dumper);
+    }
 
     if (ReturnType() != nullptr) {
         dumper->Add("=> ");
@@ -137,6 +135,7 @@ ETSFunctionType *ETSFunctionType::Clone(ArenaAllocator *const allocator, AstNode
     if (!Annotations().empty()) {
         ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
         for (auto *annotationUsage : Annotations()) {
+            ES2PANDA_ASSERT(annotationUsage->Clone(allocator, clone));
             annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
         }
         clone->SetAnnotations(std::move(annotationUsages));

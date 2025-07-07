@@ -22,6 +22,11 @@ options:
   default: false
   description: Print this message and exit
 
+- name: version
+  type: bool
+  default: false
+  description: Print version and exit
+
 - name: arktsconfig
   type: std::string
   default: $ORIGIN/arktsconfig.json
@@ -73,11 +78,6 @@ options:
   type: bool
   default: false
   description: Print names of files that are part of compilation
-
-- name: parse-jsdoc
-  type: bool
-  default: false
-  description: Enable the ability to parse jsdoc
 
 # Compiler
 - name: dump-assembly
@@ -384,3 +384,9 @@ options:
   type: bool
   default: false
   description: compile all the files to abc in once.
+
+#26986
+- name: ets-strings-concat
+  type: bool
+  default: false
+  description: "(experimental) Use StringBuilder.concat instead of StringBuilder.append"

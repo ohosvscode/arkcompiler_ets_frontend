@@ -89,6 +89,7 @@ checker::Type *GetNumberIndexType(ArenaVector<checker::Type *> numberIndexTypes,
 
 static void SetMemberVarType(checker::Type *memberType, varbinder::LocalVariable *memberVar)
 {
+    ES2PANDA_ASSERT(memberType != nullptr);
     memberType->SetVariable(memberVar);
     memberVar->SetTsType(memberType);
 }
@@ -112,7 +113,7 @@ checker::Type *TSTupleType::GetType(checker::TSChecker *checker)
 
         auto *memberVar =
             varbinder::Scope::CreateVar(checker->Allocator(), memberIndex, varbinder::VariableFlags::PROPERTY, it);
-
+        ES2PANDA_ASSERT(memberVar != nullptr);
         checker::ElementFlags memberFlag;
         if (it->IsTSNamedTupleMember()) {
             auto *namedMember = it->AsTSNamedTupleMember();
