@@ -20,4 +20,4 @@ let c: C = /* @@ label */{
     33: 44,
 };
 
-/* @@@ label Error TypeError: key in class composite should be either identifier or string literal  */
+/* @@@ label Error TypeError: key in class composite should be identifier. */
