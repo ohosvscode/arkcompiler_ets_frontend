@@ -449,6 +449,11 @@ bool OpAssignmentLowering::PostconditionForModule([[maybe_unused]] public_lib::C
                                                   const parser::Program *program)
 {
     return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) {
+        // 跳过没有CHECKED标记的节点
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return false;
+        }
+        
         return (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->TsType() != nullptr &&
                 ast->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) ||
                ast->IsUpdateExpression();

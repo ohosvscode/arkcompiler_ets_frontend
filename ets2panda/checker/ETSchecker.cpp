@@ -371,24 +371,9 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
     auto *savedProgram = Program();
     SetProgram(program);
 
-    for (auto &[_, extPrograms] : program->ExternalSources()) {
-        (void)_;
-        for (auto *extProg : extPrograms) {
-            if (!extProg->IsASTLowered()) {
-                extProg->PushChecker(this);
-                auto *savedProgram2 = VarBinder()->AsETSBinder()->Program();
-                varbinder::RecordTableContext recordTableCtx(VarBinder()->AsETSBinder(), extProg);
-                VarBinder()->AsETSBinder()->SetProgram(extProg);
-                VarBinder()->AsETSBinder()->ResetTopScope(extProg->GlobalScope());
-                checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
-                AddStatus(checker::CheckerStatus::IN_EXTERNAL);
-                CheckProgram(extProg, VarBinder()->IsGenStdLib() || extProg->IsGenAbcForExternal());
-                VarBinder()->AsETSBinder()->SetProgram(savedProgram2);
-                VarBinder()->AsETSBinder()->ResetTopScope(savedProgram2->GlobalScope());
-            }
-        }
-    }
-
+    // Lazy checker: 不预先检查外部程序，依赖检查由类型引用时按需触发
+    // 外部程序的检查会在 GetTypeFromClassReference 和 GetTypeFromInterfaceReference 中按需进行
+    
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
     Program()->Ast()->Check(this);
@@ -402,6 +387,79 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
 
     SetProgram(savedProgram);
 }
+
+// // Lazy checker: 按需检查外部符号
+// void ETSChecker::CheckExternalSymbolOnDemand(ir::AstNode *symbolNode)
+// {
+//     if (symbolNode == nullptr) {
+//         return;
+//     }
+    
+//     parser::Program *declProgram = nullptr;
+    
+//     // 获取符号所在的程序并检查是否已被标记
+//     if (symbolNode->IsClassDeclaration()) {
+//         auto *classDecl = symbolNode->AsClassDeclaration();
+//         if (classDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+//             return; // 已被检查过
+//         }
+        
+//         // 安全获取程序
+//         auto *topStatement = classDecl->GetTopStatement();
+//         if (topStatement == nullptr || !topStatement->IsETSModule()) {
+//             return; // 无法获取程序
+//         }
+//         declProgram = topStatement->AsETSModule()->Program();
+//     } else if (symbolNode->IsTSInterfaceDeclaration()) {
+//         auto *interfaceDecl = symbolNode->AsTSInterfaceDeclaration();
+//         if (interfaceDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+//             return; // 已被检查过
+//         }
+        
+//         // 安全获取程序
+//         auto *topStatement = interfaceDecl->GetTopStatement();
+//         if (topStatement == nullptr || !topStatement->IsETSModule()) {
+//             return; // 无法获取程序
+//         }
+//         declProgram = topStatement->AsETSModule()->Program();
+//     }
+
+//     if (declProgram == nullptr) {
+//         return; // 无法获取程序信息
+//     }
+    
+//     auto *currentProgram = VarBinder()->Program();
+//     if (currentProgram == declProgram) {
+//         return; // 不是外部符号
+//     }
+    
+//     // 检查外部符号时，设置适当的上下文并调用完整的Check方法
+//     // Check方法内部会处理所有必要的步骤：
+//     // 1. 基本属性构建 (BuildBasicClassProperties/BuildBasicInterfaceProperties)
+//     // 2. 依赖关系建立 (GetInterfaces, GetSuperType)
+//     // 3. 成员解析 (ResolveDeclaredMembersOfObject)
+//     // 4. 方法签名构建 (BuildFunctionSignature)
+//     // 5. 完整检查和验证
+    
+//     auto *savedProgram = Program();
+//     SetProgram(declProgram);
+    
+//     // 设置外部检查上下文，避免无限递归
+//     checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
+//     AddStatus(checker::CheckerStatus::IN_EXTERNAL);
+    
+//     try {
+//         // 调用完整的Check方法，让其内部处理所有依赖关系建立
+//         symbolNode->Check(this);
+//     } catch (...) {
+//         // 如果检查失败，至少标记为已检查，避免重复尝试
+//         symbolNode->AddAstNodeFlags(ir::AstNodeFlags::CHECKED);
+//         SetProgram(savedProgram);
+//         throw;
+//     }
+    
+//     SetProgram(savedProgram);
+// }
 
 void ETSChecker::CheckWarnings(parser::Program *program, const util::Options &options)
 {

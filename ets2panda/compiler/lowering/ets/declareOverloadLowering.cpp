@@ -118,6 +118,11 @@ bool DeclareOverloadLowering::PerformForModule(public_lib::Context *ctx, parser:
 {
     // Note: Generate helper overload method
     auto const transformMethodDef = [ctx](ir::AstNode *ast) {
+        // Lazy checker: 跳过没有 CHECKED 标记的节点
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return ast;
+        }
+        
         if (ast->IsMethodDefinition() && ast->AsMethodDefinition()->GetOverloadInfo().needHelperOverload) {
             BuildOverloadHelperFunction(ctx, ast->AsMethodDefinition());
         }
@@ -126,6 +131,11 @@ bool DeclareOverloadLowering::PerformForModule(public_lib::Context *ctx, parser:
 
     // Note: Update signature for call expression
     auto const transformCallExpr = [ctx](ir::AstNode *ast) {
+        // Lazy checker: 跳过没有 CHECKED 标记的节点
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return ast;
+        }
+        
         if (!ast->IsCallExpression() || ast->AsCallExpression()->Signature() == nullptr) {
             return ast;
         }

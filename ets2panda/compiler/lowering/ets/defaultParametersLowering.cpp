@@ -130,6 +130,11 @@ bool DefaultParametersLowering::PostconditionForModule([[maybe_unused]] public_l
                                                        parser::Program const *program)
 {
     return !program->Ast()->IsAnyChild([ctx](ir::AstNode const *node) {
+        // 跳过没有CHECKED标记的节点
+        if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return false;
+        }
+        
         if (!node->IsScriptFunction()) {
             return false;
         }

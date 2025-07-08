@@ -122,6 +122,11 @@ bool OptionalLowering::PerformForModule(public_lib::Context *ctx, parser::Progra
 bool OptionalLowering::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx, const parser::Program *program)
 {
     return !program->Ast()->IsAnyChild([](const ir::AstNode *node) {
+        // 跳过没有CHECKED标记的节点
+        if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return false;
+        }
+        
         return node->IsChainExpression() || (node->IsMemberExpression() && node->AsMemberExpression()->IsOptional()) ||
                (node->IsCallExpression() && node->AsCallExpression()->IsOptional());
     });

@@ -29,8 +29,14 @@ std::string_view AmbientLowering::Name() const
 
 bool AmbientLowering::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx, const parser::Program *program)
 {
-    return !program->Ast()->IsAnyChild(
-        [](const ir::AstNode *node) -> bool { return node->IsDummyNode() && node->AsDummyNode()->IsDeclareIndexer(); });
+    return !program->Ast()->IsAnyChild([](const ir::AstNode *node) -> bool { 
+        // 跳过没有CHECKED标记的节点
+        if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return false;
+        }
+        
+        return node->IsDummyNode() && node->AsDummyNode()->IsDeclareIndexer(); 
+    });
 }
 
 bool AmbientLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)

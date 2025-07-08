@@ -575,6 +575,14 @@ Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             auto *classDef = var->Declaration()->Node()->AsClassDefinition();
             BuildBasicClassProperties(classDef);
             variableType = classDef->TsType();
+            
+            // Lazy checker: 如果是外部符号且没有被检查过，进行完整检查
+            if (var->IsExternal() && classDef->Parent()->IsClassDeclaration()) {
+                auto *classDecl = classDef->Parent()->AsClassDeclaration();
+                if (!classDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                    classDecl->Check(this);
+                }
+            }
             break;
         }
         case varbinder::DeclType::CONST:
@@ -598,9 +606,16 @@ Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             variableType = GetTypeFromTypeAliasReference(var);
             break;
 
-        case varbinder::DeclType::INTERFACE:
-            variableType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
+        case varbinder::DeclType::INTERFACE: {
+            auto *interfaceDecl = var->Declaration()->Node()->AsTSInterfaceDeclaration();
+            variableType = BuildBasicInterfaceProperties(interfaceDecl);
+            
+            // Lazy checker: 如果是外部符号且没有被检查过，进行完整检查
+            if (var->IsExternal() && !interfaceDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                interfaceDecl->Check(this);
+            }
             break;
+        }
 
         case varbinder::DeclType::ANNOTATIONUSAGE:
             [[fallthrough]];
@@ -623,6 +638,19 @@ Type *ETSChecker::GetTypeOfVariable(varbinder::Variable *const var)
 
     if (IsVariableGetterSetter(var)) {
         return GetTypeOfSetterGetter(var);
+    }
+
+    // Lazy checker: 对于外部符号，设置正确的上下文后获取类型
+    if (var->IsExternal() && !var->IsChecked()) {
+        // 为外部符号设置正确的上下文
+        checker::SavedCheckerContext savedContext(this, CheckerStatus::NO_OPTS);
+        checker::ScopeContext scopeCtx(this, var->GetScope());
+        IterateInVariableContext(var);
+
+        // GetTypeFromVariableDeclaration 会处理外部符号的完整检查
+        GetTypeFromVariableDeclaration(var);
+        
+        var->SetChecked(true);
     }
 
     if (var->TsType() != nullptr) {

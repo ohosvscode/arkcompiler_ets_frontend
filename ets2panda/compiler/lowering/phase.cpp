@@ -94,6 +94,22 @@ const static inline char *g_pluginsAfterBind = "plugins-after-bind";
 const static inline char *g_pluginsAfterCheck = "plugins-after-check";
 const static inline char *g_pluginsAfterLowering = "plugins-after-lowering";
 
+// 辅助函数检查程序中是否有被标记为CHECKED的语句
+static bool HasCheckedStatements(const parser::Program *program)
+{
+    if (program->Ast() == nullptr) {
+        return false;
+    }
+    
+    for (auto *stmt : program->Ast()->Statements()) {
+        if (stmt->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) long initialization list
 std::vector<Phase *> GetETSPhaseList()
 {
@@ -276,6 +292,11 @@ bool PhaseForDeclarations::Perform(public_lib::Context *ctx, parser::Program *pr
         (void)_;
         for (auto *extProg : extPrograms) {
             if (!extProg->IsASTLowered()) {
+                // 如果没有被标记CHECKED的外部符号且在ETS模式下，则跳过此外部程序
+                if (!HasCheckedStatements(extProg) && ctx->config->options->GetExtension() == ScriptExtension::ETS) {
+                    continue;
+                }
+                
                 result &= Perform(ctx, extProg);
             }
         }
@@ -338,6 +359,11 @@ bool PhaseForBodies::ProcessExternalPrograms(public_lib::Context *ctx, parser::P
         (void)_;
         for (auto *extProg : extPrograms) {
             if (!extProg->IsASTLowered()) {
+                // 如果没有被标记CHECKED的外部符号且在ETS模式下，则跳过此外部程序
+                if (!HasCheckedStatements(extProg) && ctx->config->options->GetExtension() == ScriptExtension::ETS) {
+                    continue;
+                }
+                
                 result &= Perform(ctx, extProg);
             }
         }
@@ -428,6 +454,7 @@ void PhaseManager::InitializePhases()
     }
 
     int id = 0;
+    checkerPhaseId_ = -1;  // 重置 checkerPhaseId
     for (auto phase : phases_) {
         // js side UI plugin needs an extra phaseID, which is different from c++ side plugin phase
         if (phase->Name() == std::string(g_pluginsAfterParse)) {
@@ -442,6 +469,12 @@ void PhaseManager::InitializePhases()
         if (phase->Name() == std::string(g_pluginsAfterLowering)) {
             jsPluginAfterLower_ = id++;
         }
+        
+        // 记录 CheckerPhase 的位置
+        if (phase->Name() == CheckerPhase::NAME) {
+            checkerPhaseId_ = id;
+        }
+        
         phase->id_ = id++;
     }
 }
@@ -475,6 +508,30 @@ std::vector<Phase *> PhaseManager::RecheckPhases()
 {
     ES2PANDA_ASSERT(IsInitialized());
     return GetSubPhases({ScopesInitPhase::NAME, ResolveIdentifiers::NAME, "CapturedVariables", CheckerPhase::NAME});
+}
+
+bool PhaseManager::IsAfterCheckerPhase() const
+{
+    // 如果找到了 CheckerPhase，并且当前阶段在它之后
+    return checkerPhaseId_ != -1 && curr_.minor > checkerPhaseId_;
+}
+
+bool Phase::ShouldProcessNode(ir::AstNode *node) const
+{
+    if (node == nullptr) {
+        return false;
+    }
+    
+    // 获取当前阶段管理器
+    PhaseManager *phaseManager = GetPhaseManager();
+    
+    // 如果当前在 CheckerPhase 之前，总是处理所有节点
+    if (!phaseManager->IsAfterCheckerPhase()) {
+        return true;
+    }
+    
+    // 如果在 CheckerPhase 之后，只处理带有 CHECKED 标志的节点
+    return node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED);
 }
 
 int32_t PhaseManager::GetCurrentMajor() const

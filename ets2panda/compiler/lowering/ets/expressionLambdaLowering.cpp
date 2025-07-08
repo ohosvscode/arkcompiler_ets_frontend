@@ -50,8 +50,13 @@ using AstNodePtr = ir::AstNode *;
 
 bool ExpressionLambdaConstructionPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
-    program->Ast()->TransformChildrenRecursively(
+    program->Ast()->TransformChildrenRecursivelyPreorder(
         [ctx](ir::AstNode *const node) -> AstNodePtr {
+            // 跳过没有CHECKED标记的节点
+            if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return node;
+            }
+            
             if (node->IsArrowFunctionExpression() &&
                 node->AsArrowFunctionExpression()->Function()->Body()->IsExpression()) {
                 return ConvertExpression(ctx, node->AsArrowFunctionExpression());
@@ -68,8 +73,14 @@ bool ExpressionLambdaConstructionPhase::PostconditionForModule([[maybe_unused]] 
                                                                const parser::Program *program)
 {
     return !program->Ast()->IsAnyChild([](const ir::AstNode *node) {
-        return node->IsArrowFunctionExpression() &&
-               node->AsArrowFunctionExpression()->Function()->Body()->IsExpression();
+        // 跳过没有CHECKED标记的节点
+        if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return false;
+        }
+        
+        bool isArrowFunction = node->IsArrowFunctionExpression() &&
+                               node->AsArrowFunctionExpression()->Function()->Body()->IsExpression();
+        return isArrowFunction;
     });
 }
 

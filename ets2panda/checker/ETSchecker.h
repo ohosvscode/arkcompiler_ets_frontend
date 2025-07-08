@@ -983,6 +983,9 @@ public:
             ArenaUnorderedSet<ETSObjectType *>>>>(ProgramAllocator()->Adapter());
         // clang-format on
     }
+    
+    // Lazy checker: 按需检查外部符号
+    //void CheckExternalSymbolOnDemand(ir::AstNode *symbolNode);
 
 private:
     std::pair<const ir::Identifier *, ir::TypeNode *> GetTargetIdentifierAndType(ir::Identifier *ident);

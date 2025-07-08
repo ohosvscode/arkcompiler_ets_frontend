@@ -3046,6 +3046,13 @@ checker::Type *ETSAnalyzer::Check(ir::ClassDeclaration *st) const
 {
     ETSChecker *checker = GetETSChecker();
     st->Definition()->Check(checker);
+    
+    // Set CHECKED flag and propagate it to all child nodes
+    st->AddAstNodeFlags(ir::AstNodeFlags::CHECKED);
+    st->IterateRecursively([](ir::AstNode *node) -> void {
+        node->AddAstNodeFlags(ir::AstNodeFlags::CHECKED);
+    });
+    
     return ReturnTypeForStatement(st);
 }
 
@@ -3774,6 +3781,13 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     for (auto *it : st->Body()->Body()) {
         it->Check(checker);
     }
+    
+    // Set CHECKED flag and propagate it to all child nodes
+    st->AddAstNodeFlags(ir::AstNodeFlags::CHECKED);
+    st->IterateRecursively([](ir::AstNode *node) -> void {
+        node->AddAstNodeFlags(ir::AstNodeFlags::CHECKED);
+    });
+    
     return st->TsType();
 }
 

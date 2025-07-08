@@ -311,6 +311,11 @@ bool DefaultParametersInConstructorLowering::PostconditionForModule([[maybe_unus
                                                                     parser::Program const *program)
 {
     return !program->Ast()->IsAnyChild([](ir::AstNode const *node) {
+        // 跳过没有CHECKED标记的节点
+        if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return false;
+        }
+        
         if (!node->IsMethodDefinition() || !node->AsMethodDefinition()->IsConstructor()) {
             return false;
         }
