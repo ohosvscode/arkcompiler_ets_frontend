@@ -141,6 +141,7 @@ ast/compiler/ets/FixedArray/annotation_tests/annotation_src.ets
 ast/compiler/ets/optionalClassProperty1.ets
 ast/parser/ets/for_of_02.ets
 ast/parser/ets/for_of_loop_variable.ets
+ast/parser/ets/invalid_type_reference.ets
 
 ast/compiler/ets/dynamic-field-declaration.ets
 ast/parser/ets/enum15.ets

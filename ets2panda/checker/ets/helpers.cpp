@@ -1861,7 +1861,10 @@ Type *ETSChecker::GetReferencedTypeBase(ir::Expression *name)
     }
 
     auto *const var = name->AsIdentifier()->Variable();
-    ES2PANDA_ASSERT(var != nullptr);
+
+    if (var == nullptr) {
+        return name->SetTsType(GlobalTypeError());
+    };
 
     if (var->TsType() != nullptr && var->TsType()->IsTypeError()) {
         return name->SetTsType(GlobalTypeError());
