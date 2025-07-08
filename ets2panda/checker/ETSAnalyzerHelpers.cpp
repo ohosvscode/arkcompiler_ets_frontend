@@ -15,6 +15,7 @@
 
 #include "ETSAnalyzerHelpers.h"
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::checker {
 
@@ -660,6 +661,7 @@ checker::Type *InferReturnType(ETSChecker *checker, ir::ScriptFunction *containi
     //  First (or single) return statement in the function:
     auto *funcReturnType =
         stArgument == nullptr ? checker->GlobalVoidType() : checker->GetNonConstantType(stArgument->Check(checker));
+    ES2PANDA_ASSERT(funcReturnType != nullptr);
     if (funcReturnType->IsTypeError()) {
         containingFunc->Signature()->RemoveSignatureFlag(checker::SignatureFlags::NEED_RETURN_TYPE);
         return funcReturnType;
