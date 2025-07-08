@@ -120,7 +120,10 @@ bool StringConstructorLowering::PerformForModule(public_lib::Context *const ctx,
 {
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [ctx](ir::AstNode *ast) -> ir::AstNode * {
+        [ctx, this](ir::AstNode *ast) -> ir::AstNode * {
+            if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsETSNewClassInstanceExpression()) {
                 return ReplaceStringConstructor(ctx, ast->AsETSNewClassInstanceExpression());
             }

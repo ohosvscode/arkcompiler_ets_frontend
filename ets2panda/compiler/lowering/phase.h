@@ -21,6 +21,41 @@
 #include "public/public.h"
 #include "phase_id.h"
 
+// 便于使用的宏：在阶段的 perform 函数中检查节点是否应该被处理
+// 
+// 使用说明：
+// 1. CheckerPhase 之前的阶段：总是处理所有节点，不需要检查
+// 2. CheckerPhase 之后的阶段：只处理带有 CHECKED 标志的节点
+//
+// 用法示例：
+// 在循环中使用 SKIP_IF_NOT_CHECKED：
+//   for (auto* node : nodes) {
+//       SKIP_IF_NOT_CHECKED(node);
+//       // 处理节点的代码...
+//   }
+//
+// 在 TransformChildrenRecursively 回调中使用 RETURN_IF_NOT_CHECKED：
+//   program->Ast()->TransformChildrenRecursively([this](ir::AstNode* node) {
+//       RETURN_IF_NOT_CHECKED(node);
+//       // 转换节点的代码...
+//       return node;
+//   });
+//
+#define SKIP_IF_NOT_CHECKED(node) \
+    do { \
+        if (!this->ShouldProcessNode(node)) { \
+            continue; \
+        } \
+    } while (0)
+
+// 用于返回的版本：如果节点不应该被处理则返回原节点
+#define RETURN_IF_NOT_CHECKED(node) \
+    do { \
+        if (!this->ShouldProcessNode(node)) { \
+            return (node); \
+        } \
+    } while (0)
+
 namespace ark::es2panda::compiler {
 
 class Phase {
@@ -45,10 +80,18 @@ public:
     }
     virtual bool Perform(public_lib::Context *ctx, parser::Program *program) = 0;
     virtual bool Postcondition([[maybe_unused]] public_lib::Context *ctx,
-                               [[maybe_unused]] const parser::Program *program)
+                              [[maybe_unused]] const parser::Program *program)
     {
         return true;
     }
+
+    // 辅助方法：检查 AST 节点是否应该被处理
+    // CheckerPhase 之前的阶段总是处理所有节点
+    // CheckerPhase 之后的阶段只处理带有 CHECKED 标志的节点
+    bool ShouldProcessNode(const ir::AstNode *node) const;
+
+    // 辅助方法：检查程序中是否有被标记为CHECKED的语句
+    bool HasCheckedStatements(const parser::Program *program) const;
 
 private:
     friend class PhaseManager;
@@ -193,6 +236,9 @@ public:
     int32_t GetCurrentMinor() const;
 
     std::vector<Phase *> GetSubPhases(const std::vector<std::string_view> &phaseNames);
+    // 检查当前阶段是否在 CheckerPhase 之后
+    bool IsAfterCheckerPhase() const;
+    bool IsAfterOrEqualCheckerPhase() const;
 
 private:
     void InitializePhases();
@@ -203,6 +249,7 @@ private:
     int32_t jsPluginAfterBind_ {0};
     int32_t jsPluginAfterCheck_ {0};
     int32_t jsPluginAfterLower_ {0};
+    int32_t checkerPhaseId_ {-1};  // CheckerPhase 在阶段列表中的位置
 
     ArenaAllocator *allocator_ {nullptr};
     public_lib::Context *context_ {nullptr};

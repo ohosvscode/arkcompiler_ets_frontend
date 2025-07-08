@@ -68,7 +68,7 @@ Identifier *Identifier::Clone(ArenaAllocator *const allocator, AstNode *const pa
     auto *const clone = allocator->New<Identifier>(Tag {}, *this, allocator);
     ES2PANDA_ASSERT(clone != nullptr);
 
-    clone->SetTsType(TsType());
+    clone->SetTsType(TsTypeChecker());
     if (parent != nullptr) {
         clone->SetParent(parent);
     }

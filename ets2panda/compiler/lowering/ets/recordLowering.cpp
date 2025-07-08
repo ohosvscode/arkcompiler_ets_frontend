@@ -69,6 +69,9 @@ bool RecordLowering::PerformForModule(public_lib::Context *ctx, parser::Program 
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this, ctx](ir::AstNode *ast) -> ir::AstNode * {
+            if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsObjectExpression()) {
                 return UpdateObjectExpression(ast->AsObjectExpression(), ctx);
             }

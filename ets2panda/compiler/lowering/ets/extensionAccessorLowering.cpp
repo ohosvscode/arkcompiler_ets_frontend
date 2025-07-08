@@ -133,7 +133,12 @@ bool ExtensionAccessorPhase::PerformForModule(public_lib::Context *ctx, parser::
 
     checker::ETSChecker *const checker = ctx->GetChecker()->AsETSChecker();
     program->Ast()->TransformChildrenRecursively(
-        [&checker](ir::AstNode *const node) -> AstNodePtr { return CheckAndReturnNode(checker, node); }, Name());
+        [&checker, this](ir::AstNode *const node) -> AstNodePtr { 
+            if (!Phase::ShouldProcessNode(node)) {
+                return node;
+            }
+            return CheckAndReturnNode(checker, node);
+        }, Name());
     return true;
 }
 

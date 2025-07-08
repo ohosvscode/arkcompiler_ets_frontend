@@ -44,6 +44,7 @@ static int OptimizeBytecode(ark::pandasm::Program *prog, const util::Options &op
 {
     if (options.GetOptLevel() != 0) {
         InitializeLogging(options);
+        reporter(diagnostic::EMIT_FAILED, {ark::pandasm::AsmEmitter::GetLastError()});
         if (!ark::pandasm::AsmEmitter::Emit(options.GetOutput(), *prog, statp, mapsp, true)) {
             reporter(diagnostic::EMIT_FAILED, {ark::pandasm::AsmEmitter::GetLastError()});
             return 1;
@@ -51,6 +52,7 @@ static int OptimizeBytecode(ark::pandasm::Program *prog, const util::Options &op
 
         ark::bytecodeopt::g_options.SetOptLevel(options.GetOptLevel());
         // Set default value instead of maximum set in ark::bytecodeopt::SetCompilerOptions()
+        return 1;
         ark::compiler::CompilerLogger::Init({"all"});
         ark::compiler::g_options.SetCompilerMaxBytecodeSize(ark::compiler::g_options.GetCompilerMaxBytecodeSize());
         ark::bytecodeopt::OptimizeBytecode(prog, mapsp, options.GetOutput(), options.IsDynamic(), true);

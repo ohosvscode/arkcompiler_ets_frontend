@@ -263,6 +263,10 @@ void ETSEmitter::GenAnnotation()
     }
 
     for (auto *classDecl : globalRecordTable->ClassDefinitions()) {
+        std::string className = classDecl->InternalName().Mutf8();
+        if (className == "escompat.Position") {
+            std::cout << 101112 << std::endl;
+        }
         GenClassRecord(classDecl, classDecl->IsDeclare());
     }
 
@@ -317,20 +321,30 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
         !recordTable->Program()->VarBinder()->IsGenStdLib() && !recordTable->Program()->IsGenAbcForExternal();
     const auto *varbinder = static_cast<const varbinder::ETSBinder *>(Context()->parserProgram->VarBinder());
     auto baseName = varbinder->GetRecordTable()->RecordName().Mutf8();
+
     for (auto *annoDecl : recordTable->AnnotationDeclarations()) {
-        auto newBaseName = GenerateMangledName(baseName, annoDecl->GetBaseName()->Name().Mutf8());
-        GenCustomAnnotationRecord(annoDecl, newBaseName, isExternalFromCompile || annoDecl->IsDeclare());
+	if (annoDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            auto newBaseName = GenerateMangledName(baseName, annoDecl->GetBaseName()->Name().Mutf8());
+            GenCustomAnnotationRecord(annoDecl, newBaseName, isExternalFromCompile || annoDecl->IsDeclare());
+	}
     }
 
     for (auto *classDecl : recordTable->ClassDefinitions()) {
-        GenClassRecord(classDecl, isExternalFromCompile || classDecl->IsDeclare());
+        if (classDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            GenClassRecord(classDecl, isExternalFromCompile || classDecl->IsDeclare());
+	}
     }
 
     for (auto *interfaceDecl : recordTable->InterfaceDeclarations()) {
-        GenInterfaceRecord(interfaceDecl, isExternalFromCompile || interfaceDecl->IsDeclare());
+        if (interfaceDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+           GenInterfaceRecord(interfaceDecl, isExternalFromCompile || interfaceDecl->IsDeclare());
+	}
     }
 
     for (auto *signature : recordTable->Signatures()) {
+	if (!signature->Node()->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            continue;
+        }
         auto scriptFunc = signature->Node()->AsScriptFunction();
         auto func = GenScriptFunction(scriptFunc, this);
 
@@ -503,7 +517,7 @@ void ETSEmitter::GenGlobalArrayRecord(const checker::ETSArrayType *arrayType, ch
 
 void ETSEmitter::GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceDecl, bool external)
 {
-    auto *baseType = interfaceDecl->TsType()->IsGradualType()
+    auto *baseType = interfaceDecl->TsTypeChecker()->IsGradualType()
                          ? interfaceDecl->TsType()->AsGradualType()->GetBaseType()->AsETSObjectType()
                          : interfaceDecl->TsType()->AsETSObjectType();
     auto interfaceRecord = pandasm::Record(interfaceDecl->InternalName().Mutf8(), Program()->lang);
@@ -521,6 +535,10 @@ void ETSEmitter::GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceD
     GenClassInheritedFields(baseType, interfaceRecord);
 
     for (const auto *prop : interfaceDecl->Body()->Body()) {
+        // We don't need this because if the interface is checked, the body is also checked.
+        //if (!prop->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+        //    continue;
+        //}
         if (prop->IsClassProperty()) {
             GenClassField(prop->AsClassProperty(), interfaceRecord, external);
         } else if (prop->IsMethodDefinition()) {
@@ -577,6 +595,11 @@ std::vector<pandasm::AnnotationData> ETSEmitter::GenAnnotations(const ir::ClassD
         parent = parent->Parent();
     }
 
+    std::string className = classDef->InternalName().Mutf8();
+    if (className.find("escompat.Position") != std::string::npos) {
+        std::cout << "in GenAnnotations:" << className << std::endl;
+    }
+
     auto classIdent = classDef->Ident()->Name().Mutf8();
     bool isConstruct = classIdent == Signatures::JSNEW_CLASS;
     if (isConstruct || classIdent == Signatures::JSCALL_CLASS) {
@@ -610,6 +633,10 @@ static uint32_t GetAccessFlags(const ir::ClassDefinition *classDef)
 
 void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool external)
 {
+    std::string className = classDef->InternalName().Mutf8();
+    if (className.find("escompat.Position") != std::string::npos) {
+        std::cout << "in GenClassRecord:" << className << std::endl;
+    }
     auto classRecord = pandasm::Record(classDef->InternalName().Mutf8(), Program()->lang);
     uint32_t accessFlags = GetAccessFlags(classDef);
     classRecord.metadata->SetAccessFlags(accessFlags);
@@ -953,6 +980,12 @@ pandasm::AnnotationData ETSEmitter::GenAnnotationModule(const ir::ClassDefinitio
 {
     std::vector<pandasm::ScalarValue> exportedClasses {};
 
+    std::string className = classDef->InternalName().Mutf8();
+    if (className.find("escompat.Position") != std::string::npos) {
+        std::cout << "in GenAnnotationModule:" << className << std::endl;
+    }
+
+
     for (auto cls : classDef->ExportedClasses()) {
         exportedClasses.emplace_back(pandasm::ScalarValue::Create<pandasm::Value::Type::RECORD>(
             pandasm::Type::FromName(cls->Definition()->InternalName().Utf8(), true)));
@@ -997,6 +1030,11 @@ pandasm::AnnotationData ETSEmitter::GenAnnotationSignature(const ir::ClassDefini
 {
     std::vector<pandasm::ScalarValue> parts {};
     const auto &typeParams = classDef->TypeParams()->Params();
+
+    std::string className = classDef->InternalName().Mutf8();
+    if (className.find("escompat.Position") != std::string::npos) {
+        std::cout << "in GenAnnotationSignature:" << className << std::endl;
+    }
 
     auto const addStringValue = [&parts](std::string_view str) {
         parts.emplace_back(pandasm::ScalarValue::Create<pandasm::Value::Type::STRING>(str));
@@ -1078,6 +1116,11 @@ pandasm::AnnotationData ETSEmitter::GenAnnotationEnclosingClass(std::string_view
 pandasm::AnnotationData ETSEmitter::GenAnnotationInnerClass(const ir::ClassDefinition *classDef,
                                                             const ir::AstNode *parent)
 {
+    std::string className = classDef->InternalName().Mutf8();
+    if (className.find("escompat.Position") != std::string::npos) {
+        std::cout << "in GenAnnotationInnerClass:" << className << std::endl;
+    }
+
     GenAnnotationRecord(Signatures::ETS_ANNOTATION_INNER_CLASS);
     pandasm::AnnotationData innerClass(Signatures::ETS_ANNOTATION_INNER_CLASS);
     const bool isAnonymous = (classDef->Modifiers() & ir::ClassDefinitionModifiers::ANONYMOUS) != 0;

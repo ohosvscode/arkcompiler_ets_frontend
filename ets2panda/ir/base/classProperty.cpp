@@ -305,7 +305,7 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
         value->SetParent(clone);
     }
     if (typeAnnotation != nullptr) {
-        typeAnnotation->SetTsType(typeAnnotation->TsType());
+        typeAnnotation->SetTsType(typeAnnotation->TsTypeChecker());
         typeAnnotation->SetParent(clone);
     }
 

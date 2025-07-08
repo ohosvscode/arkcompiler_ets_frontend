@@ -34,7 +34,10 @@ static void GeneratePartialDeclForExported(const public_lib::Context *const ctx,
 bool PartialExportClassGen::PerformForModule(public_lib::Context *const ctx, parser::Program *const program)
 {
     program->Ast()->TransformChildrenRecursively(
-        [ctx, program](ir::AstNode *const ast) {
+        [ctx, program, this](ir::AstNode *const ast) {
+	    if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if ((ast->IsClassDeclaration() || ast->IsTSInterfaceDeclaration()) &&
                 (ast->IsExported() || ast->IsDefaultExported())) {
                 auto *const savedProg = ctx->GetChecker()->VarBinder()->AsETSBinder()->Program();

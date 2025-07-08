@@ -215,7 +215,10 @@ bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *
     checker::ETSChecker *checker = ctx->GetChecker()->AsETSChecker();
 
     program->Ast()->TransformChildrenRecursively(
-        [ctx, checker](checker::AstNodePtr ast) -> checker::AstNodePtr {
+        [this, ctx, checker](checker::AstNodePtr ast) -> checker::AstNodePtr {
+	    if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsMemberExpression() && ast->AsMemberExpression()->Object()->TsType() != nullptr) {
                 auto *objType =
                     checker->GetApparentType(checker->GetNonNullishType(ast->AsMemberExpression()->Object()->TsType()));
@@ -235,7 +238,10 @@ bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *
 bool UnionLowering::PostconditionForModule(public_lib::Context *ctx, const parser::Program *program)
 {
     auto *checker = ctx->GetChecker()->AsETSChecker();
-    bool current = !program->Ast()->IsAnyChild([checker](ir::AstNode *ast) {
+    bool current = !program->Ast()->IsAnyChild([this, checker](ir::AstNode *ast) {
+        if (!Phase::ShouldProcessNode(ast)) {
+            return false;
+        }
         if (!ast->IsMemberExpression() || ast->AsMemberExpression()->Object()->TsType() == nullptr) {
             return false;
         }

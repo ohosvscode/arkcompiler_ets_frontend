@@ -369,7 +369,10 @@ bool SpreadConstructionPhase::PerformForModule(public_lib::Context *ctx, parser:
     varbinder::ETSBinder *const varbinder = checker->VarBinder()->AsETSBinder();
 
     program->Ast()->TransformChildrenRecursively(
-        [&checker, &varbinder, &ctx](ir::AstNode *const node) -> AstNodePtr {
+        [&checker, &varbinder, &ctx, this](ir::AstNode *const node) -> AstNodePtr {
+            if (!this->ShouldProcessNode(node)) {
+                return node;
+            }
             if (node->IsArrayExpression() &&
                 std::any_of(node->AsArrayExpression()->Elements().begin(), node->AsArrayExpression()->Elements().end(),
                             [](const auto *param) { return param->Type() == ir::AstNodeType::SPREAD_ELEMENT; })) {

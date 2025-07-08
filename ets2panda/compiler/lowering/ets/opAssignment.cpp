@@ -428,7 +428,10 @@ static ir::AstNode *HandleUpdate(public_lib::Context *ctx, ir::UpdateExpression 
 bool OpAssignmentLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     program->Ast()->TransformChildrenRecursively(
-        [ctx](ir::AstNode *ast) {
+        [ctx, this](ir::AstNode *ast) {
+            if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsAssignmentExpression() &&
                 ast->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
                 return HandleOpAssignment(ctx, ast->AsAssignmentExpression());
@@ -448,7 +451,12 @@ bool OpAssignmentLowering::PerformForModule(public_lib::Context *ctx, parser::Pr
 bool OpAssignmentLowering::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx,
                                                   const parser::Program *program)
 {
-    return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) {
+    return !program->Ast()->IsAnyChild([this](const ir::AstNode *ast) {
+        // 跳过没有CHECKED标记的节点
+        if (!Phase::ShouldProcessNode(ast)) {
+            return false;
+        }
+        
         return (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->TsType() != nullptr &&
                 ast->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) ||
                ast->IsUpdateExpression();

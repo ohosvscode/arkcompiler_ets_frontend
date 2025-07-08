@@ -114,8 +114,8 @@ checker::VerifiedType ETSTypeReference::Check(checker::ETSChecker *checker)
 }
 checker::Type *ETSTypeReference::GetType(checker::ETSChecker *checker)
 {
-    if (TsType() != nullptr) {
-        return TsType();
+    if (TsTypeChecker() != nullptr) {
+        return TsTypeChecker();
     }
     auto *type = Part()->GetType(checker);
     if (IsReadonlyType()) {

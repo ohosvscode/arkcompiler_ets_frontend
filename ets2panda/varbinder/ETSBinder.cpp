@@ -649,6 +649,7 @@ void ETSBinder::ImportAllForeignBindings(const varbinder::Scope::VariableMap &gl
             (var->AsLocalVariable()->Declaration()->Node()->IsExported())) {
             auto variable = Program()->GlobalClassScope()->FindLocal(bindingName, ResolveBindingOptions::ALL);
             if (variable == nullptr || var == variable) {
+	        var->AddFlag(VariableFlags::EXTERNAL);
                 InsertForeignBinding(bindingName, var);
                 continue;
             }
@@ -660,6 +661,7 @@ void ETSBinder::ImportAllForeignBindings(const varbinder::Scope::VariableMap &gl
 
             // It will be a redeclaration error, but the imported element has not been placed among the bindings yet
             if (TopScope()->FindLocal(bindingName, ResolveBindingOptions::ALL) == nullptr) {
+	        var->AddFlag(VariableFlags::EXTERNAL);
                 InsertForeignBinding(bindingName, var);
             }
 
@@ -675,12 +677,14 @@ void ETSBinder::ImportAllForeignBindings(const varbinder::Scope::VariableMap &gl
 
     for (const auto [bindingName, var] : importProgram->GlobalClassScope()->StaticMethodScope()->Bindings()) {
         if (!var->Declaration()->Node()->IsDefaultExported()) {
+	    var->AddFlag(VariableFlags::EXTERNAL);
             InsertForeignBinding(bindingName, var);
         }
     }
 
     for (const auto [bindingName, var] : importProgram->GlobalClassScope()->StaticFieldScope()->Bindings()) {
         if (!var->Declaration()->Node()->IsDefaultExported()) {
+	    var->AddFlag(VariableFlags::EXTERNAL);
             InsertForeignBinding(bindingName, var);
         }
     }
@@ -1028,6 +1032,7 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
         ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
         return false;
     }
+    var->AddFlag(VariableFlags::EXTERNAL);
 
     InsertOrAssignForeignBinding(localName, var);
     return true;
@@ -1052,6 +1057,7 @@ void ETSBinder::AddImportDefaultSpecifiersToTopBindings(Span<parser::Program *co
             if (var == nullptr) {
                 return;
             }
+	    var->AddFlag(VariableFlags::EXTERNAL);
             importDefaultSpecifier->Local()->SetVariable(var);
             InsertOrAssignForeignBinding(importDefaultSpecifier->Local()->Name(), var);
             return;
@@ -1059,6 +1065,7 @@ void ETSBinder::AddImportDefaultSpecifiersToTopBindings(Span<parser::Program *co
     }
 
     if (auto var = FindStaticBinding(records, import->Source()); var != nullptr) {
+        var->AddFlag(VariableFlags::EXTERNAL);
         importDefaultSpecifier->Local()->SetVariable(var);
         InsertForeignBinding(importDefaultSpecifier->Local()->Name(), var);
         return;

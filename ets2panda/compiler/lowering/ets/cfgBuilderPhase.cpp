@@ -37,6 +37,10 @@ bool CFGBuilderPhase::Perform(public_lib::Context *ctx, parser::Program *program
     compiler::CFG *cfg = program->GetCFG();
 
     program->Ast()->IterateRecursively([&](ir::AstNode *node) -> void {
+        if (!Phase::ShouldProcessNode(node)) {
+            return;
+        }
+        
         if (node->IsScriptFunction()) {
             cfg->Build(node->AsScriptFunction());
         }

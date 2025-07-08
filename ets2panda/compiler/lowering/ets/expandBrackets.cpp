@@ -155,6 +155,9 @@ bool ExpandBracketsPhase::PerformForModule(public_lib::Context *ctx, parser::Pro
 {
     program->Ast()->TransformChildrenRecursively(
         [this, ctx](checker::AstNodePtr const ast) -> checker::AstNodePtr {
+	    if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsETSNewArrayInstanceExpression()) {
                 return ProcessNewArrayInstanceExpression(ctx, ast->AsETSNewArrayInstanceExpression());
             }

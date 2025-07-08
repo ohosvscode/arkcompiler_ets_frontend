@@ -1801,7 +1801,7 @@ void ETSChecker::SetPropertiesForModuleObject(checker::ETSObjectType *moduleObjT
     if (!program->IsASTChecked()) {
         // NOTE: helps to avoid endless loop in case of recursive imports that uses all bindings
         program->SetASTChecked();
-        program->Ast()->Check(this);
+        //program->Ast()->Check(this); //TODO_Geng: do we need this? lazy checker
     }
     if (program->IsDeclForDynamicStaticInterop()) {
         BindingsModuleObjectAddProperty<checker::PropertyType::INSTANCE_DECL>(

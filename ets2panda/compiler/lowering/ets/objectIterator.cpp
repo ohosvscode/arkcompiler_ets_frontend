@@ -200,6 +200,9 @@ bool ObjectIteratorLowering::PerformForModule(public_lib::Context *ctx, parser::
         // clang-format off
         [this, ctx, &hasIterator](ir::AstNode *ast) -> ir::AstNode* {
             // clang-format on
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             if (ast->IsForOfStatement()) {
                 if (auto const *const exprType = ast->AsForOfStatement()->Right()->TsType();
                     hasIterator(exprType) || (exprType != nullptr && exprType->IsETSUnionType() &&

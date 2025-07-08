@@ -24,6 +24,10 @@ class InterfaceObjectLiteralLowering : public Phase {
 public:
     std::string_view Name() const override;
     bool Perform(public_lib::Context *ctx, parser::Program *program) override;
+
+private:
+    void TransfromInterfaceDecl(public_lib::Context *ctx, parser::Program *program);
+    void TransfromInterfaceLiteral(public_lib::Context *ctx, parser::Program *program);
 };
 
 }  // namespace ark::es2panda::compiler

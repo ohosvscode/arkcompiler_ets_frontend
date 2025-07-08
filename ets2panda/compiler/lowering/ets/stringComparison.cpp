@@ -114,6 +114,9 @@ bool StringComparisonLowering::PerformForModule(public_lib::Context *ctx, parser
     [[maybe_unused]] ArenaVector<ir::BinaryExpression *> foundNodes(checker->Allocator()->Adapter());
     // CC-OFFNXT(G.FMT.14-CPP) project code style
     program->Ast()->IterateRecursively([&foundNodes, this](ir::AstNode *ast) -> ir::AstNode * {
+        if (!Phase::ShouldProcessNode(ast)) {
+            return ast;
+        }
         if (IsStringComparison(ast)) {
             foundNodes.push_back(ast->AsBinaryExpression());
         }

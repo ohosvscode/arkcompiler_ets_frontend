@@ -465,6 +465,7 @@ libes2panda_sources = [
   "ir/ts/tsUnknownKeyword.cpp",
   "ir/ts/tsVoidKeyword.cpp",
   "ir/typeNode.cpp",
+  "ir/typed.cpp",
   "lexer/ASLexer.cpp",
   "lexer/ETSLexer.cpp",
   "lexer/TSLexer.cpp",

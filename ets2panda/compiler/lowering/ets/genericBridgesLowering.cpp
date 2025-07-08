@@ -349,6 +349,9 @@ bool GenericBridgesPhase::PerformForModule(public_lib::Context *ctx, parser::Pro
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this](ir::AstNode *ast) -> ir::AstNode * {
+            if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsClassDefinition()) {
                 return ProcessClassDefinition(ast->AsClassDefinition());
             }

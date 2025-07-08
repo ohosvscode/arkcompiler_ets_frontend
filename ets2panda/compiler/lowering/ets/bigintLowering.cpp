@@ -165,7 +165,10 @@ bool BigIntLowering::PerformForModule(public_lib::Context *const ctx, parser::Pr
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [ctx, checker](ir::AstNode *ast) -> ir::AstNode * {
+        [ctx, checker, this](ir::AstNode *ast) -> ir::AstNode * {
+            if (!this->ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsBigIntLiteral() && ast->Parent() != nullptr && ast->Parent()->IsClassProperty()) {
                 return CreateBigInt(ctx, ast->AsBigIntLiteral());
             }

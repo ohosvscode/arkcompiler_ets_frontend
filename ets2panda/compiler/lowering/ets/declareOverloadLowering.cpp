@@ -117,7 +117,10 @@ void UpdateCallSignature(public_lib::Context *ctx, ir::CallExpression *expr)
 bool DeclareOverloadLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     // Note: Generate helper overload method
-    auto const transformMethodDef = [ctx](ir::AstNode *ast) {
+    auto const transformMethodDef = [ctx, this](ir::AstNode *ast) {
+	if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+        }
         if (ast->IsMethodDefinition() && ast->AsMethodDefinition()->GetOverloadInfo().needHelperOverload) {
             BuildOverloadHelperFunction(ctx, ast->AsMethodDefinition());
         }
@@ -125,8 +128,8 @@ bool DeclareOverloadLowering::PerformForModule(public_lib::Context *ctx, parser:
     };
 
     // Note: Update signature for call expression
-    auto const transformCallExpr = [ctx](ir::AstNode *ast) {
-        if (!ast->IsCallExpression() || ast->AsCallExpression()->Signature() == nullptr) {
+    auto const transformCallExpr = [ctx, this](ir::AstNode *ast) {
+        if (!ast->IsCallExpression() || ast->AsCallExpression()->Signature() == nullptr || !Phase::ShouldProcessNode(ast)) {
             return ast;
         }
         if (ast->AsCallExpression()->Signature()->HasSignatureFlag(checker::SignatureFlags::DUPLICATE_ASM)) {
