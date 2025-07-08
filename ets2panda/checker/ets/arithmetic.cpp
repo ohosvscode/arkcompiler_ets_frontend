@@ -825,8 +825,6 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorInstanceOf(lexer::Sour
     }
 
     checker::Type *opType = GlobalETSObjectType();
-    RemoveStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
-
     return {GlobalETSBooleanBuiltinType(), opType};
 }
 
@@ -1192,10 +1190,6 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
         LogError(diagnostic::BINOP_UNEXPECTED_ERROR, {}, left->Start());
         auto rightType = right->Check(this);
         return {rightType, rightType};
-    }
-
-    if (operationType == lexer::TokenType::KEYW_INSTANCEOF) {
-        AddStatus(checker::CheckerStatus::IN_INSTANCEOF_CONTEXT);
     }
 
     Context().CheckTestSmartCastCondition(operationType);

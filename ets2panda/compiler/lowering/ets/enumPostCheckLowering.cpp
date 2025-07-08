@@ -158,8 +158,8 @@ static ir::CallExpression *CreateCallInstanceEnumExpression(public_lib::Context 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
     varBinder->ResolveReferencesForScopeWithContext(callExpr, nearestScope);
 
-    auto checkerCtx = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_CLASS,
-                                                   calleeClass->Definition()->TsType()->AsETSObjectType());
+    checker::EmptyContext checkerCtx(checker, checker::CheckerStatus::IN_CLASS,
+                                     calleeClass->Definition()->TsType()->AsETSObjectType());
     auto scopeCtx = checker::ScopeContext(checker, nearestScope);
 
     callExpr->Check(checker);
@@ -401,8 +401,7 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
                     node->AsExpression()->SetTsType(nullptr);  // force recheck
                 }
                 auto *parentClass = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION);
-                checker::SavedCheckerContext savedContext(checker_, checker_->Context().Status(),
-                                              parentClass->AsClassDefinition()->TsType()->AsETSObjectType());
+                checker::NarrowedContext savedContext(checker_, {}, parentClass->AsClassDefinition()->TsType()->AsETSObjectType());
                 node->RemoveAstNodeFlags(ir::AstNodeFlags::RECHECK);
                 node->Check(checker_);
                 if (node->IsExpression() && node->AsExpression()->TsType() != nullptr &&

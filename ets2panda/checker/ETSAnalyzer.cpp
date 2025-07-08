@@ -15,6 +15,7 @@
 
 #include "ETSAnalyzer.h"
 
+#include "checker.h"
 #include "checker/ETSchecker.h"
 #include "generated/diagnostic.h"
 #include "checker/types/globalTypesHolder.h"
@@ -117,13 +118,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
         st->TypeAnnotation()->Check(checker);
     }
 
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              checker->Context().ContainingClass(),
-                                              checker->Context().ContainingSignature());
-
-    if (st->IsStatic()) {
-        checker->AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
-    }
+    NarrowedContext savedContext {checker, st->IsStatic() ? CheckerStatus::IN_STATIC_CONTEXT : CheckerStatus::NO_OPTS};
 
     checker::Type *propertyType =
         checker->CheckVariableDeclaration(st->Id(), st->TypeAnnotation(), st->Value(), st->Modifiers());
@@ -156,9 +151,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassStaticBlock *st) const
         st->SetTsType(checker->BuildMethodType(func));
     }
     checker::ScopeContext scopeCtx(checker, func->Scope());
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              checker->Context().ContainingClass());
-    checker->AddStatus(checker::CheckerStatus::IN_STATIC_BLOCK | checker::CheckerStatus::IN_STATIC_CONTEXT);
+    NarrowedContext savedContext {checker, CheckerStatus::IN_STATIC_BLOCK | CheckerStatus::IN_STATIC_CONTEXT};
     func->Body()->Check(checker);
     return st->TsType();
 }
@@ -204,11 +197,33 @@ static checker::Type *CheckMethodDefinitionHelper(ETSChecker *checker, ir::Metho
     return node->TsType();
 }
 
-static bool IsInitializerBlockTransfer(std::string_view str)
-{
-    auto prefix = compiler::Signatures::INITIALIZER_BLOCK_INIT;
-    return str.size() >= prefix.size() && str.compare(0, prefix.size(), prefix) == 0;
-}
+struct EnterMethodContext : private NarrowedContext {
+    EnterMethodContext(ETSChecker *checker, const ir::ScriptFunction *scriptFunc)
+        : NarrowedContext {checker, FlagsFrom(scriptFunc)}
+    {
+    }
+
+private:
+    static CheckerStatus FlagsFrom(const ir::ScriptFunction *scriptFunc)
+    {
+        CheckerStatus flags {};
+        ES2PANDA_ASSERT(!(scriptFunc->IsGetter() && scriptFunc->IsSetter()));
+        if (scriptFunc->IsGetter() || scriptFunc->IsSetter()) {
+            flags |= scriptFunc->IsGetter() ? CheckerStatus::IN_GETTER : CheckerStatus::IN_SETTER;
+        }
+        if (IsInitializerBlockTransfer(scriptFunc)) {
+            flags |= CheckerStatus::IN_STATIC_BLOCK;
+        }
+        return flags;
+    }
+
+    static bool IsInitializerBlockTransfer(const ir::ScriptFunction *scriptFunc)
+    {
+        auto str = scriptFunc->Id()->Name().Utf8();
+        auto prefix = compiler::Signatures::INITIALIZER_BLOCK_INIT;
+        return str.size() >= prefix.size() && str.compare(0, prefix.size(), prefix) == 0;
+    }
+};
 
 checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 {
@@ -233,12 +248,6 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
         return ReturnTypeForStatement(node);
     }
 
-    ES2PANDA_ASSERT(!(scriptFunc->IsGetter() && scriptFunc->IsSetter()));
-    if (scriptFunc->IsGetter() || scriptFunc->IsSetter()) {
-        auto status = scriptFunc->IsGetter() ? CheckerStatus::IN_GETTER : CheckerStatus::IN_SETTER;
-        checker->AddStatus(status);
-    }
-
     // NOTE: aszilagyi. make it correctly check for open function not have body
     if (!scriptFunc->HasBody() && !(node->IsAbstract() || node->IsNative() || node->IsDeclare() ||
                                     checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
@@ -255,9 +264,7 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
         node->SetTsType(checker->BuildMethodSignature(node));
     }
 
-    if (IsInitializerBlockTransfer(scriptFunc->Id()->Name().Utf8())) {
-        checker->AddStatus(CheckerStatus::IN_STATIC_BLOCK);
-    }
+    EnterMethodContext(checker, scriptFunc);
 
     this->CheckMethodModifiers(node);
     HandleNativeAndAsyncMethods(checker, node);
@@ -1018,6 +1025,43 @@ void TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Type *pre
     }
 }
 
+struct EnterLambdaContext : private NarrowedContext {
+    EnterLambdaContext(ETSChecker *checker, ir::ArrowFunctionExpression *expr)
+        : NarrowedContext {checker, CheckerStatus::IN_LAMBDA, CaptureContainingClass(checker, expr)}
+    {
+        if (!expr->Parent()->IsCallExpression() || expr->Function()->IsAsyncFunc()) {
+            checker->Context().ClearSmartCasts();
+        }
+        checker->Context().SetContainingLambda(expr);
+    }
+
+private:
+    static const ETSObjectType *CaptureContainingClass(ETSChecker *checker, const ir::ArrowFunctionExpression *expr)
+    {
+        if (checker->HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD) && !expr->Function()->HasReceiver()) {
+            /*
+            example code:
+            ```
+                class A {
+                    prop:number
+                }
+                function method(this: A) {
+                    let a = () => {
+                        console.log(this.prop)
+                    }
+                }
+            ```
+            here the enclosing class of arrow function should be Class A
+            */
+            return checker->Scope()
+                ->Find(varbinder::VarBinder::MANDATORY_PARAM_THIS)
+                .variable->TsType()
+                ->AsETSObjectType();
+        }
+        return checker->Context().ContainingClass();
+    }
+};
+
 checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -1026,36 +1070,7 @@ checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
         return expr->TsType();
     }
     checker::ScopeContext scopeCtx(checker, expr->Function()->Scope());
-
-    if (checker->HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD) && !expr->Function()->HasReceiver()) {
-        /*
-        example code:
-        ```
-            class A {
-                prop:number
-            }
-            function method(this: A) {
-                let a = () => {
-                    console.log(this.prop)
-                }
-            }
-        ```
-        here the enclosing class of arrow function should be Class A
-        */
-        checker->Context().SetContainingClass(
-            checker->Scope()->Find(varbinder::VarBinder::MANDATORY_PARAM_THIS).variable->TsType()->AsETSObjectType());
-    }
-
-    auto lambdaSavedSmartCasts = checker->Context().CloneSmartCasts();
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              checker->Context().ContainingClass());
-
-    if (expr->Parent()->IsCallExpression() && !expr->Function()->IsAsyncFunc()) {
-        checker->Context().RestoreSmartCasts(lambdaSavedSmartCasts);
-    }
-
-    checker->AddStatus(checker::CheckerStatus::IN_LAMBDA);
-    checker->Context().SetContainingLambda(expr);
+    EnterLambdaContext savedContext(checker, expr);
 
     auto preferredType = expr->GetPreferredType();
     if (preferredType != nullptr) {
@@ -1574,22 +1589,27 @@ static void CheckCallee(ETSChecker *checker, ir::CallExpression *expr)
 }
 
 // Restore CheckerContext of the owner class if we want to perform checking
-static checker::SavedCheckerContext ReconstructOwnerClassContext(ETSChecker *checker, ETSObjectType *owner)
-{
-    if (owner == nullptr) {
-        return SavedCheckerContext(checker, CheckerStatus::NO_OPTS, nullptr);
+struct ReconstructOwnerClassContext : private EmptyContext {
+    ReconstructOwnerClassContext(ETSChecker *checker, const ETSObjectType *owner)
+        : EmptyContext {checker, StatusFrom(owner), owner}
+    {
     }
-    ES2PANDA_ASSERT(!owner->HasObjectFlag(ETSObjectFlags::ENUM));
-    CheckerStatus const status =
-        (owner->HasObjectFlag(ETSObjectFlags::CLASS) ? CheckerStatus::IN_CLASS : CheckerStatus::IN_INTERFACE) |
-        (owner->HasObjectFlag(ETSObjectFlags::ABSTRACT) ? CheckerStatus::IN_ABSTRACT : CheckerStatus::NO_OPTS) |
-        (owner->HasObjectFlag(ETSObjectFlags::INNER) ? CheckerStatus::INNER_CLASS : CheckerStatus::NO_OPTS) |
-        (owner->GetDeclNode()->IsClassDefinition() && owner->GetDeclNode()->AsClassDefinition()->IsLocal()
-             ? CheckerStatus::IN_LOCAL_CLASS
-             : CheckerStatus::NO_OPTS);
 
-    return SavedCheckerContext(checker, status, owner);
-}
+private:
+    static CheckerStatus StatusFrom(const ETSObjectType *owner)
+    {
+        if (owner == nullptr) {
+            return CheckerStatus::NO_OPTS;
+        }
+        ES2PANDA_ASSERT(!owner->HasObjectFlag(ETSObjectFlags::ENUM));
+        return (owner->HasObjectFlag(ETSObjectFlags::CLASS) ? CheckerStatus::IN_CLASS : CheckerStatus::IN_INTERFACE) |
+               (owner->HasObjectFlag(ETSObjectFlags::ABSTRACT) ? CheckerStatus::IN_ABSTRACT : CheckerStatus::NO_OPTS) |
+               (owner->HasObjectFlag(ETSObjectFlags::INNER) ? CheckerStatus::INNER_CLASS : CheckerStatus::NO_OPTS) |
+               (owner->GetDeclNode()->IsClassDefinition() && owner->GetDeclNode()->AsClassDefinition()->IsLocal()
+                    ? CheckerStatus::IN_LOCAL_CLASS
+                    : CheckerStatus::NO_OPTS);
+    }
+};
 
 checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr, checker::Type *calleeType) const
 {
@@ -1616,8 +1636,7 @@ checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr
         return checker->GlobalTypeError();
     }
 
-    auto owner = const_cast<ETSObjectType *>(util::Helpers::GetContainingObjectType(signature->Function()));
-    SavedCheckerContext savedCtx(ReconstructOwnerClassContext(checker, owner));
+    ReconstructOwnerClassContext savedCtx {checker, util::Helpers::GetContainingObjectType(signature->Function())};
 
     ir::AstNode *methodDef = signature->Function();
     while (!methodDef->IsMethodDefinition()) {
@@ -3761,7 +3780,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     st->SetTsType(stmtType);
 
     checker::ScopeContext scopeCtx(checker, st->Scope());
-    auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_INTERFACE, interfaceType);
+    EmptyContext savedContext(checker, CheckerStatus::IN_INTERFACE, interfaceType);
 
     for (auto *it : st->Body()->Body()) {
         it->Check(checker);
@@ -3885,7 +3904,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
 checker::Type *ETSAnalyzer::Check(ir::TSTypeAliasDeclaration *st) const
 {
     ETSChecker *checker = GetETSChecker();
-    auto checkerContext = SavedCheckerContext(checker, CheckerStatus::NO_OPTS, checker->Context().ContainingClass());
+    EmptyContext savedContext {checker, {}, checker->Context().ContainingClass()};
 
     checker->CheckAnnotations(st->Annotations());
 

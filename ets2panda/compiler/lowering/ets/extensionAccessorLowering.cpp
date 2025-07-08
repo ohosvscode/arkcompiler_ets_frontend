@@ -61,8 +61,7 @@ static void SwitchType(ir::MemberExpression *expr)
 
 static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberExpression *expr)
 {
-    checker::SavedCheckerContextStatus ccStatusHelper(&checker->Context(),
-                                                      checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK);
+    checker::NarrowedContext ccStatusHelper(checker, checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK);
     SwitchType(expr);
     auto oldParent = expr->Parent();
     if (IsAssignExprExtensionSetter(oldParent) && expr == oldParent->AsAssignmentExpression()->Left()) {
@@ -86,7 +85,7 @@ static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberE
         callExpr->AsCallExpression()->Arguments().emplace_back(rightExpr);
         if (!ResolveAssignmentExpressionToExtensionAccessorCall(assignExpr, expr)) {
             return;
-        };
+        }
         CheckLoweredNode(checker->VarBinder()->AsETSBinder(), checker, callExpr);
         return;
     }

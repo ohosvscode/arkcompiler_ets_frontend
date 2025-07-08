@@ -251,7 +251,6 @@ public:
     void AddImplementedSignature(std::vector<Signature *> *implementedSignatures, varbinder::LocalVariable *function,
                                  ETSFunctionType *it);
     void CheckInnerClassMembers(const ETSObjectType *classType);
-    void CheckLocalClass(ir::ClassDefinition *classDef, CheckerStatus &checkerStatus);
     void CheckClassDefinition(ir::ClassDefinition *classDef);
     void CheckClassElement(ir::ClassDefinition *classDef);
     void CheckClassAnnotations(ir::ClassDefinition *classDef);

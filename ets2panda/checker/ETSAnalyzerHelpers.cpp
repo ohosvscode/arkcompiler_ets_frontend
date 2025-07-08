@@ -186,6 +186,26 @@ static void CheckNativeConstructorBody(ETSChecker *checker, ir::MethodDefinition
     }
 }
 
+struct EnterMethodBodyContext : private NarrowedContext {
+    EnterMethodBodyContext(ETSChecker *checker, ir::MethodDefinition *method)
+    : NarrowedContext{checker, FlagsFrom(method, checker->Context().ContainingClass())} {
+        checker->Context().SetContainingSignature(checker->GetSignatureFromMethodDefinition(method));
+    }
+
+private: 
+    static CheckerStatus FlagsFrom(ir::MethodDefinition *method, const ETSObjectType *cls) {
+        CheckerStatus flags {};
+        if (method->IsStatic() && !method->IsConstructor() && !cls->HasObjectFlag(checker::ETSObjectFlags::GLOBAL)) {
+            flags |= CheckerStatus::IN_STATIC_CONTEXT;
+        }
+
+        if (method->IsConstructor()) {
+            flags |= CheckerStatus::IN_CONSTRUCTOR;
+        }
+        return flags;
+    }
+};
+
 void DoBodyTypeChecking(ETSChecker *checker, ir::MethodDefinition *node, ir::ScriptFunction *scriptFunc)
 {
     if (scriptFunc->HasBody()) {
@@ -197,19 +217,8 @@ void DoBodyTypeChecking(ETSChecker *checker, ir::MethodDefinition *node, ir::Scr
         return;
     }
 
-    checker::ScopeContext scopeCtx(checker, scriptFunc->Scope());
-    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
-                                              checker->Context().ContainingClass());
-    checker->Context().SetContainingSignature(checker->GetSignatureFromMethodDefinition(node));
-
-    if (node->IsStatic() && !node->IsConstructor() &&
-        !checker->Context().ContainingClass()->HasObjectFlag(checker::ETSObjectFlags::GLOBAL)) {
-        checker->AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
-    }
-
-    if (node->IsConstructor()) {
-        checker->AddStatus(checker::CheckerStatus::IN_CONSTRUCTOR);
-    }
+    ScopeContext scopeCtx(checker, scriptFunc->Scope());
+    EnterMethodBodyContext savedContext(checker, node);
 
     if (node->IsExtensionMethod()) {
         CheckExtensionMethod(checker, scriptFunc, node);
@@ -234,8 +243,6 @@ void DoBodyTypeChecking(ETSChecker *checker, ir::MethodDefinition *node, ir::Scr
             }
         }
     }
-
-    checker->Context().SetContainingSignature(nullptr);
 }
 
 void ComposeAsyncImplFuncReturnType(ETSChecker *checker, ir::ScriptFunction *scriptFunc)

@@ -71,7 +71,6 @@ function f7(a: (b: int = 0) => int): void {
 /* @@? 18:36 Error SyntaxError: Unexpected token ';'. */
 /* @@? 18:36 Error SyntaxError: Unexpected token, expected ')'. */
 /* @@? 19:12 Error TypeError: Bad operand type, the types of the operands must be same type. */
-/* @@? 19:25 Error Warning: Type parameter is erased from type 'A' when used in instanceof expression. */
 /* @@? 22:23 Error SyntaxError: Not enable default value with default undefined. */
 /* @@? 24:10 Error TypeError: Only abstract or native methods can't have body. */
 /* @@? 24:22 Error SyntaxError: You didn't set the value. */

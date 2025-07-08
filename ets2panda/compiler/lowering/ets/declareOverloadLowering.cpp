@@ -87,7 +87,7 @@ void BuildOverloadHelperFunction(public_lib::Context *ctx, ir::MethodDefinition 
     helperOverload->Function()->ClearFlag((ir::ScriptFunctionFlags::OVERLOAD));
     helperOverload->SetParent(method);
 
-    checker::SavedCheckerContext scc(checker, checker->Context().Status(), method->Function()->Signature()->Owner());
+    checker::NarrowedContext scc(checker, {}, method->Function()->Signature()->Owner());
     Rebind(ctx->phaseManager, varBinder, helperOverload);
     helperOverload->Function()->AddFlag((ir::ScriptFunctionFlags::OVERLOAD));
     auto funcScope = helperOverload->Function()->Scope();

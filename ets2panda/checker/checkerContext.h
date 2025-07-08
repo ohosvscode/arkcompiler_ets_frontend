@@ -64,7 +64,7 @@ enum class CheckerStatus : uint32_t {
     IGNORE_VISIBILITY = 1U << 14U,
     IN_EXTENSION_METHOD = 1U << 15U,
     IN_LOCAL_CLASS = 1U << 16U,
-    IN_INSTANCEOF_CONTEXT = 1U << 17U,
+    IN_INSTANCEOF_CONTEXT = 1U << 17U,  // NOTE(dkofanov): Deprecated, need to be removed. 
     IN_TEST_EXPRESSION = 1U << 18U,
     IN_LOOP = 1U << 19U,
     MEET_RETURN = 1U << 20U,
@@ -160,9 +160,9 @@ public:
         return containingSignature_;
     }
 
-    [[nodiscard]] CheckerStatus &Status() noexcept
+    void SetStatus(CheckerStatus newStatus)
     {
-        return status_;
+        status_ = newStatus;
     }
 
     void SetContainingSignature(Signature *containingSignature) noexcept
@@ -170,7 +170,7 @@ public:
         containingSignature_ = containingSignature;
     }
 
-    void SetContainingClass(ETSObjectType *containingClass) noexcept
+    void SetContainingClass(const ETSObjectType *containingClass) noexcept
     {
         containingClass_ = containingClass;
     }
@@ -265,7 +265,6 @@ public:
     void OnBreakStatement(ir::BreakStatement const *breakStatement);
     void AddBreakSmartCasts(ir::Statement const *targetStatement, SmartCastArray &&smartCasts);
     void CombineBreakSmartCasts(ir::Statement const *targetStatement);
-    friend class SavedCheckerContextStatus;
 
 private:
     Checker *parent_;
@@ -293,27 +292,6 @@ private:
     void CheckAssignments(ir::AstNode const *node, ReassignedVariableMap &changedVariables) const noexcept;
 };
 
-class SavedCheckerContextStatus final {
-public:
-    explicit SavedCheckerContextStatus(CheckerContext *context, CheckerStatus status)
-        : context_(context), storedStatus_(status), preStatus_(context_->status_)
-    {
-        context_->status_ = context_->status_ | storedStatus_;
-    }
-
-    ~SavedCheckerContextStatus()
-    {
-        context_->status_ = preStatus_;
-    }
-
-    NO_COPY_SEMANTIC(SavedCheckerContextStatus);
-    DEFAULT_MOVE_SEMANTIC(SavedCheckerContextStatus);
-
-private:
-    CheckerContext *context_;
-    CheckerStatus storedStatus_;
-    CheckerStatus preStatus_;
-};
 }  // namespace ark::es2panda::checker
 
 #endif

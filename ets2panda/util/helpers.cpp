@@ -718,35 +718,9 @@ varbinder::Scope *Helpers::NearestScope(const ir::AstNode *ast)
     return ast == nullptr ? nullptr : ast->Scope();
 }
 
-checker::ETSObjectType const *Helpers::ContainingClass(const ir::AstNode *ast)
-{
-    while (ast != nullptr && !ast->IsClassDefinition()) {
-        ast = ast->Parent();
-    }
-
-    return ast == nullptr ? nullptr : ast->AsClassDefinition()->TsType()->AsETSObjectType();
-}
-
 bool CheckTypeRelation(checker::ETSChecker *checker, checker::Type *super, checker::Type *sub)
 {
     return checker->Relation()->IsSupertypeOf(super, sub);
-}
-
-void Helpers::CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
-{
-    auto *scope = util::Helpers::NearestScope(node);
-    varBinder->ResolveReferencesForScopeWithContext(node, scope);
-
-    auto *containingClass = ContainingClass(node);
-    checker::CheckerStatus newStatus =
-        (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
-    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
-        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
-    }
-    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
-    auto scopeCtx = checker::ScopeContext(checker, scope);
-
-    node->Check(checker);
 }
 
 bool Helpers::IsNumericGlobalBuiltIn(checker::Type *type, checker::ETSChecker *checker)

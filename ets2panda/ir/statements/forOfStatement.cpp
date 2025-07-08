@@ -210,7 +210,7 @@ bool ForOfStatement::CheckReturnTypeOfIteratorMethod(checker::ETSChecker *checke
         signature->Function()->HasBody() && signature->Function()->Body()->IsBlockStatement()) {
         for (auto *const it : signature->Function()->Body()->AsBlockStatement()->Statements()) {
             if (it->IsReturnStatement()) {
-                checker::SavedCheckerContext savedContext(checker, checker::CheckerStatus::IN_CLASS, sourceType);
+                checker::EmptyContext savedContext(checker, checker::CheckerStatus::IN_CLASS, sourceType);
                 it->AsReturnStatement()->Check(checker);
                 break;
             }

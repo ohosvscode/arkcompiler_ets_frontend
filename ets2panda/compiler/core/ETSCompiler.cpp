@@ -22,6 +22,7 @@
 #include "compiler/core/targetTypeContext.h"
 #include "compiler/core/vReg.h"
 #include "compiler/function/functionBuilder.h"
+#include "compiler/lowering/util.h"
 #include "checker/ETSchecker.h"
 #include "checker/types/ets/etsTupleType.h"
 #include "ETSGen-inl.h"
@@ -687,7 +688,7 @@ bool IsCastCall(checker::Signature *signature)
     ES2PANDA_ASSERT(signature->HasSignatureFlag(checker::SignatureFlags::STATIC));
     auto *func = signature->Function();
     return (func->Parent()->Parent()->IsMethodDefinition() && IsCastCallName(func->Id()->Name()) &&
-            util::Helpers::ContainingClass(func)->AsETSObjectType()->IsBoxedPrimitive() &&
+            ContainingClass(func)->IsBoxedPrimitive() &&
             (signature->Params().size() == 1) && signature->Params()[0]->TsType()->IsETSPrimitiveType());
 }
 

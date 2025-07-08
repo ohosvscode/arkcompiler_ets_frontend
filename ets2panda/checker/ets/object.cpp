@@ -475,13 +475,9 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
         type = Program()->IsDeclForDynamicStaticInterop() ? CreateGradualType(interfaceType) : interfaceType;
     }
 
-    // Save before we mess with savedContext.
-    bool builtinsInitialized = HasStatus(CheckerStatus::BUILTINS_INITIALIZED);
-
     auto *enclosingClass = Context().ContainingClass();
     interfaceType->SetEnclosingType(enclosingClass);
-    CheckerStatus newStatus = CheckerStatus::IN_INTERFACE;
-    auto savedContext = checker::SavedCheckerContext(this, newStatus, interfaceType);
+    EmptyContext savedContext {this, CheckerStatus::IN_INTERFACE, interfaceType};
     ConstraintCheckScope ctScope(this);
     if (interfaceDecl->TypeParams() != nullptr) {
         interfaceType->AddTypeFlag(TypeFlag::GENERIC);
@@ -495,7 +491,7 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
     // Skip this check if the builtins are not initialized.
     // They will be initialized in different order,
     // and it is possible that the FunctionType interface is not yet created.
-    if (builtinsInitialized) {
+    if (HasStatus(CheckerStatus::BUILTINS_INITIALIZED)) {
         CheckInterfaceFunctions(interfaceType);
     }
 
@@ -542,14 +538,13 @@ Type *ETSChecker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
 
     auto *enclosingClass = Context().ContainingClass();
     classType->SetEnclosingType(enclosingClass);
-    CheckerStatus newStatus = CheckerStatus::IN_CLASS;
 
+    auto newFlags = CheckerStatus::IN_CLASS;
     if (classDef->IsInner()) {
-        newStatus |= CheckerStatus::INNER_CLASS;
+        newFlags |= CheckerStatus::INNER_CLASS;
         classType->AddObjectFlag(checker::ETSObjectFlags::INNER);
     }
-
-    auto savedContext = checker::SavedCheckerContext(this, newStatus, classType);
+    EmptyContext savedContext {this, newFlags, classType};
 
     if (!classType->HasObjectFlag(ETSObjectFlags::RESOLVED_SUPER)) {
         GetSuperType(classType);
@@ -686,24 +681,19 @@ void ETSChecker::ResolveDeclaredMembersOfObject(const Type *type)
     if (objectType->IsGeneric() && objectType != objectType->GetOriginalBaseType()) {
         const auto *baseType = objectType->GetOriginalBaseType();
         auto *baseDeclNode = baseType->GetDeclNode();
-        checker::CheckerStatus baseStatus = baseDeclNode->IsTSInterfaceDeclaration()
-                                                ? checker::CheckerStatus::IN_INTERFACE
-                                                : checker::CheckerStatus::IN_CLASS;
-        auto baseScope = baseDeclNode->IsTSInterfaceDeclaration() ? baseDeclNode->AsTSInterfaceDeclaration()->Scope()
-                                                                  : baseDeclNode->AsClassDefinition()->Scope();
-        auto savedContext = checker::SavedCheckerContext(this, baseStatus, baseType);
-        checker::ScopeContext scopeCtx(this, baseScope);
+        const bool isInterface = baseDeclNode->IsTSInterfaceDeclaration();
+        EmptyContext savedContext {this, isInterface ? CheckerStatus::IN_INTERFACE : CheckerStatus::IN_CLASS,
+                                      baseType};
+        ScopeContext scopeCtx(this, isInterface ? baseDeclNode->AsTSInterfaceDeclaration()->Scope()
+                                                : baseDeclNode->AsClassDefinition()->Scope());
         ResolveDeclaredMembersOfObject(baseType);
         return;
     }
 
-    checker::CheckerStatus status =
-        declNode->IsTSInterfaceDeclaration() ? checker::CheckerStatus::IN_INTERFACE : checker::CheckerStatus::IN_CLASS;
-    auto *scope = declNode->IsTSInterfaceDeclaration() ? declNode->AsTSInterfaceDeclaration()->Scope()
-                                                       : declNode->AsClassDefinition()->Scope();
-    auto savedContext = checker::SavedCheckerContext(this, status, objectType);
-    checker::ScopeContext scopeCtx(this, scope);
-
+    const bool isInterface = declNode->IsTSInterfaceDeclaration();
+    auto *scope = isInterface ? declNode->AsTSInterfaceDeclaration()->Scope() : declNode->AsClassDefinition()->Scope();
+    EmptyContext savedContext(this, isInterface ? CheckerStatus::IN_INTERFACE : CheckerStatus::IN_CLASS, objectType);
+    ScopeContext scopeCtx(this, scope);
     ResolveDeclaredDeclsOfObject(this, objectType, scope->AsClassScope());
     ResolveDeclaredFieldsOfObject(this, objectType, scope->AsClassScope());
     ResolveDeclaredMethodsOfObject(this, objectType, scope->AsClassScope());
@@ -1219,23 +1209,56 @@ void ETSChecker::AddImplementedSignature(std::vector<Signature *> *implementedSi
     }
 }
 
-void ETSChecker::CheckLocalClass(ir::ClassDefinition *classDef, CheckerStatus &checkerStatus)
-{
-    if (!classDef->IsLocal()) {
-        return;
+struct EnterClassBodyContext : private EmptyContext {
+    EnterClassBodyContext(ETSChecker *checker, ir::ClassDefinition *classDef, ETSObjectType *classType)
+        : EmptyContext(checker, SetupContextFlags(checker, classDef, classType), classType)
+    {
     }
-    checkerStatus |= CheckerStatus::IN_LOCAL_CLASS;
-    if (!classDef->Parent()->Parent()->IsBlockStatement()) {
-        LogError(diagnostic::LOCAL_CLASS_INVALID_CTX, {}, classDef->Start());
+
+private:
+    CheckerStatus SetupContextFlags(ETSChecker *checker, ir::ClassDefinition *classDef, ETSObjectType *classType)
+    {
+        if (checker->Context().ContainingClass() != classType) {
+            classType->SetEnclosingType(checker->Context().ContainingClass());
+        }
+
+        auto flags = CheckerStatus::IN_CLASS;
+        if (classDef->IsInner()) {
+            flags |= CheckerStatus::INNER_CLASS;
+            classType->AddObjectFlag(ETSObjectFlags::INNER);
+        }
+        if (classDef->IsModule()) {
+            classType->AddObjectFlag(ETSObjectFlags::GLOBAL);
+        } else if (classDef->IsLocal()) {
+            flags |= CheckerStatus::IN_LOCAL_CLASS;
+            CheckLocalClass(checker, classDef);
+        }
+
+        if (classDef->IsAbstract()) {
+            flags |= CheckerStatus::IN_ABSTRACT;
+            classType->AddObjectFlag(ETSObjectFlags::ABSTRACT);
+        }
+
+        if (classDef->IsStatic() && !classType->HasObjectFlag(ETSObjectFlags::GLOBAL)) {
+            flags |= CheckerStatus::IN_STATIC_CONTEXT;
+        }
+        return flags;
     }
-    // NOTE(dkofanov): Related to spec 17.9.3 expecting CTE (native methods in local classes).
-    // Actually, if I'm not mistaken, the only reason to forbid this is problematic binding of native method to the
-    // mangled local class method, which is not really a reason for such restrictions. The spec should be revisited in
-    // the future.
-    if (classDef->HasNativeMethod()) {
-        LogError(diagnostic::LOCAL_CLASS_NATIVE_METHOD, {classDef->Ident()->Name()}, classDef->Start());
+
+    static void CheckLocalClass(ETSChecker *checker, ir::ClassDefinition *classDef)
+    {
+        if (!classDef->Parent()->Parent()->IsBlockStatement()) {
+            checker->LogError(diagnostic::LOCAL_CLASS_INVALID_CTX, {}, classDef->Start());
+        }
+        // NOTE(dkofanov): Related to spec 17.9.3 expecting CTE (native methods in local classes).
+        // It seems that the only reason to forbid this is problematic binding of native method to the
+        // mangled local class method, which is not really a reason for such restrictions. The spec should be revisited
+        // in the future.
+        if (classDef->HasNativeMethod()) {
+            checker->LogError(diagnostic::LOCAL_CLASS_NATIVE_METHOD, {classDef->Ident()->Name()}, classDef->Start());
+        }
     }
-}
+};
 
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
@@ -1256,33 +1279,10 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         classType->SuperType()->GetDeclNode()->Check(this);
     }
 
-    auto newStatus = checker::CheckerStatus::IN_CLASS;
-    if (Context().ContainingClass() != classType) {
-        classType->SetEnclosingType(Context().ContainingClass());
-    }
-
-    if (classDef->IsInner()) {
-        newStatus |= CheckerStatus::INNER_CLASS;
-        classType->AddObjectFlag(checker::ETSObjectFlags::INNER);
-    }
-
-    classDef->IsModule() ? classType->AddObjectFlag(checker::ETSObjectFlags::GLOBAL)
-                         : CheckLocalClass(classDef, newStatus);
-
+    EnterClassBodyContext savedContext {this, classDef, classType};
     checker::ScopeContext scopeCtx(this, classDef->Scope());
-    auto savedContext = SavedCheckerContext(this, newStatus, classType);
 
     ResolveDeclaredMembersOfObject(classType);
-
-    if (classDef->IsAbstract()) {
-        AddStatus(checker::CheckerStatus::IN_ABSTRACT);
-        classType->AddObjectFlag(checker::ETSObjectFlags::ABSTRACT);
-    }
-
-    if (classDef->IsStatic() && !Context().ContainingClass()->HasObjectFlag(ETSObjectFlags::GLOBAL)) {
-        AddStatus(checker::CheckerStatus::IN_STATIC_CONTEXT);
-    }
-
     // NOTE(gogabr): temporary, until we have proper bridges, see #16485
     // Don't check overriding for synthetic functional classes.
     if ((static_cast<ir::AstNode *>(classDef)->Modifiers() & ir::ModifierFlags::FUNCTIONAL) == 0) {

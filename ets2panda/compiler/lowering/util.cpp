@@ -235,6 +235,30 @@ void HandleExternalProgram(varbinder::ETSBinder *newVarbinder, parser::Program *
     }
 }
 
+struct ReconstructContextForRecheck : private checker::EmptyContext {
+    ReconstructContextForRecheck(checker::ETSChecker *checker, ir::AstNode *node) :
+        ReconstructContextForRecheck{checker, util::Helpers::GetContainingClassDefinition(node)} {}
+
+private:
+    ReconstructContextForRecheck(checker::ETSChecker *checker, const ir::ClassDefinition *containingClass) :
+        EmptyContext{checker, StatusFrom(checker, containingClass), TypeFrom(containingClass)} {
+    }
+
+    static checker::CheckerStatus StatusFrom(checker::ETSChecker *checker, const ir::ClassDefinition *containingClass)
+    {   
+        ES2PANDA_ASSERT((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) == 0);
+        // NOTE(gogabr): should determine checker status more finely.
+        return (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
+    }
+
+    static const checker::ETSObjectType *TypeFrom(const ir::ClassDefinition *containingClass) {
+        return containingClass == nullptr ? nullptr
+                        : containingClass->TsType()->IsGradualType()
+                            ? containingClass->TsType()->AsGradualType()->GetBaseType()->AsETSObjectType()
+                            : containingClass->TsType()->AsETSObjectType();
+    }
+};
+
 // Rerun varbinder and checker on the node.
 void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checker::ETSChecker *checker,
              ir::AstNode *node)
@@ -278,14 +302,7 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
 
     auto *scope = Rebind(phaseManager, varBinder, node);
 
-    // NOTE(gogabr: should determine checker status more finely.
-    auto *containingClass = ContainingClass(node);
-    checker::CheckerStatus newStatus =
-        (containingClass == nullptr) ? checker::CheckerStatus::NO_OPTS : checker::CheckerStatus::IN_CLASS;
-    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
-        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
-    }
-    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, containingClass);
+    ReconstructContextForRecheck checkerCtx {checker, node};
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     node->Check(checker);
@@ -344,6 +361,43 @@ void BindLoweredNode(varbinder::ETSBinder *varBinder, ir::AstNode *node)
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 }
 
+struct ReconstructContextForLoweredNodeChecking : private checker::EmptyContext {
+    ReconstructContextForLoweredNodeChecking(checker::ETSChecker *checker, const ir::AstNode *node) :
+        ReconstructContextForLoweredNodeChecking{checker, util::Helpers::GetContainingClassDefinition(node)} {}
+
+private:
+    ReconstructContextForLoweredNodeChecking(checker::ETSChecker *checker, const ir::ClassDefinition *containingClass) :
+        EmptyContext{checker, StatusFrom(checker, containingClass), TypeFrom(containingClass)} {
+    }
+
+    static checker::CheckerStatus StatusFrom(checker::ETSChecker *checker, const ir::ClassDefinition *containingClass)
+    {   
+        checker::CheckerStatus newStatus {};
+        if (containingClass != nullptr) {
+            if (containingClass->IsAbstract()) {
+                newStatus |= checker::CheckerStatus::IN_ABSTRACT;
+            } else {
+                newStatus |= checker::CheckerStatus::IN_CLASS;
+            }
+        }
+
+        // This flag shouldn't be so special.
+        if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
+            newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
+        }
+        return newStatus;
+    }
+
+    static const checker::ETSObjectType *TypeFrom(const ir::ClassDefinition *containingClass) {
+        return containingClass == nullptr ? nullptr
+                        : containingClass->TsType()->IsGradualType()
+                            ? containingClass->TsType()->AsGradualType()->GetBaseType()->AsETSObjectType()
+                            : containingClass->TsType()->AsETSObjectType();
+    }
+
+
+};
+
 // Note: run varbinder and checker on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)
 void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *checker, ir::AstNode *node)
 {
@@ -352,26 +406,7 @@ void CheckLoweredNode(varbinder::ETSBinder *varBinder, checker::ETSChecker *chec
     auto *scope = NearestScope(node);
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 
-    checker::CheckerStatus newStatus = checker::CheckerStatus::NO_OPTS;
-    auto *containingClass = util::Helpers::GetContainingClassDefinition(node);
-
-    if (containingClass != nullptr) {
-        if (containingClass->IsAbstract()) {
-            newStatus = checker::CheckerStatus::IN_ABSTRACT;
-        } else {
-            newStatus = checker::CheckerStatus::IN_CLASS;
-        }
-    }
-
-    if ((checker->Context().Status() & checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK) != 0) {
-        newStatus |= checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK;
-    }
-
-    auto classType = containingClass == nullptr ? nullptr
-                     : containingClass->TsType()->IsGradualType()
-                         ? containingClass->TsType()->AsGradualType()->GetBaseType()->AsETSObjectType()
-                         : containingClass->TsType()->AsETSObjectType();
-    auto checkerCtx = checker::SavedCheckerContext(checker, newStatus, classType);
+    ReconstructContextForLoweredNodeChecking checkerCtx {checker, node};
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     node->Check(checker);

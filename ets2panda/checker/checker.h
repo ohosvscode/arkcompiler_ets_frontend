@@ -93,12 +93,13 @@ public:
 
     void RemoveStatus(CheckerStatus status) noexcept
     {
-        context_.Status() &= ~status;
+        ES2PANDA_ASSERT(!IsETSChecker());  // Flags should be erased via SavedCheckerContext.
+        context_.SetStatus(static_cast<CheckerStatus>(context_.Status() & ~status));
     }
 
     void AddStatus(CheckerStatus status) noexcept
     {
-        context_.Status() |= status;
+        context_.SetStatus(static_cast<CheckerStatus>(context_.Status() | status));
     }
 
     [[nodiscard]] TypeRelation *Relation() const noexcept
@@ -212,6 +213,7 @@ public:
     friend class ScopeContext;
     friend class TypeStackElement;
     friend class NamedTypeStackElement;
+    template <bool CTX_BEING_NARROWED>
     friend class SavedCheckerContext;
     friend class NamedTypeStackElement;
 
@@ -390,41 +392,59 @@ private:
     parser::Program *prevProgram_;
 };
 
-class SavedCheckerContext {
-public:
-    explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus)
-        : SavedCheckerContext(checker, newStatus, nullptr)
-    {
-    }
-
-    explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ETSObjectType *containingClass)
-        : SavedCheckerContext(checker, newStatus, containingClass, nullptr)
-    {
-    }
-
-    explicit SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ETSObjectType *containingClass,
-                                 Signature *containingSignature)
+template <bool CTX_BEING_NARROWED = true>
+struct SavedCheckerContext {
+protected:
+    SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ETSObjectType *containingClass)
         : checker_(checker), prev_(checker->context_)
     {
-        const bool inExternal = checker->HasStatus(CheckerStatus::IN_EXTERNAL);
-        checker_->context_ = CheckerContext(checker, newStatus, containingClass, containingSignature);
-        if (inExternal) {
-            // handled here instead of at call sites to make things more foolproof
-            checker_->context_.Status() |= CheckerStatus::IN_EXTERNAL;
+        if constexpr (CTX_BEING_NARROWED) {
+            // Check new context is narrower (i.e. has more flags).
+            ES2PANDA_ASSERT(All(newStatus, checker_->context_.Status()));
+            ES2PANDA_ASSERT((containingClass != nullptr) || prev_.ContainingClass() == nullptr);
+            checker_->context_.SetStatus(newStatus);
+            checker_->context_.SetContainingClass(containingClass);
+        } else {
+            // Implicitly copy 'sticky' flags:
+            newStatus |= static_cast<CheckerStatus>(prev_.Status() & STICKY_FLAGS);
+            checker_->context_ = CheckerContext(checker, newStatus, containingClass);
         }
     }
 
-    NO_COPY_SEMANTIC(SavedCheckerContext);
-    DEFAULT_MOVE_SEMANTIC(SavedCheckerContext);
-
     ~SavedCheckerContext()
     {
-        checker_->context_ = prev_;
+        checker_->context_ = std::move(prev_);
     }
+
+    NO_COPY_SEMANTIC(SavedCheckerContext);
+    NO_MOVE_SEMANTIC(SavedCheckerContext);
+
+private:
+    static constexpr auto STICKY_FLAGS = CheckerStatus::BUILTINS_INITIALIZED;
 
 private:
     Checker *checker_;
     CheckerContext prev_;
+};
+
+struct NarrowedContext : private SavedCheckerContext<> {
+    NarrowedContext(Checker *checker, CheckerStatus flagsExtension)
+        : NarrowedContext(checker, flagsExtension, checker->Context().ContainingClass())
+    {
+    }
+
+    NarrowedContext(Checker *checker, CheckerStatus flagsExtension, const ETSObjectType *containingClass)
+        : SavedCheckerContext(checker, checker->Context().Status() | flagsExtension, containingClass)
+    {
+    }
+};
+
+struct EmptyContext : private SavedCheckerContext<false> {
+    EmptyContext(Checker *checker, CheckerStatus flags = CheckerStatus::NO_OPTS,
+                 const ETSObjectType *containingClass = nullptr)
+        : SavedCheckerContext(checker, flags, containingClass)
+    {
+    }
 };
 
 // VerifiedType is used to check return type from Expresssion not equal nullptr

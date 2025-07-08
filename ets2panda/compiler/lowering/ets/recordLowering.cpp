@@ -215,7 +215,7 @@ ir::Expression *RecordLowering::UpdateObjectExpression(ir::ObjectExpression *exp
     CheckLiteralsCompleteness(keySet, expr, ctx);
 
     auto *const scope = NearestScope(expr);
-    checker::SavedCheckerContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
+    checker::EmptyContext scc {checker, checker::CheckerStatus::IGNORE_VISIBILITY};
     auto expressionCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(checker->VarBinder(), scope);
 
     // Create Block Expression

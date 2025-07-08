@@ -101,11 +101,10 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     varBinder->AsETSBinder()->ResolveReferencesForScopeWithContext(bridgeMethod, scope);
 
     auto *checker = context_->GetChecker()->AsETSChecker();
-    auto const checkerCtx =
-        checker::SavedCheckerContext(checker,
-                                     checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY |
-                                         checker::CheckerStatus::IN_BRIDGE_TEST,
-                                     classDefinition->TsType()->AsETSObjectType());
+    checker::EmptyContext checkerCtx = {checker,
+                                        checker::CheckerStatus::IN_CLASS | checker::CheckerStatus::IGNORE_VISIBILITY |
+                                            checker::CheckerStatus::IN_BRIDGE_TEST,
+                                        classDefinition->TsType()->AsETSObjectType()};
     auto scopeCtx = checker::ScopeContext(checker, scope);
 
     //  Note: we need to create and set function/method type here because the general method `BuildMethodSignature(...)`
@@ -137,9 +136,8 @@ void GenericBridgesPhase::ProcessScriptFunction(ir::ClassDefinition const *const
 
     auto const overrides = [checker, relation, classDefinition](checker::Signature const *source,
                                                                 checker::Signature const *target) -> bool {
-        checker::SavedCheckerContext const checkerCtx(
-            checker, checker->Context().Status() | checker::CheckerStatus::IN_BRIDGE_TEST,
-            classDefinition->TsType()->AsETSObjectType());
+        checker::NarrowedContext const checkerCtx(checker, checker::CheckerStatus::IN_BRIDGE_TEST,
+                                                  classDefinition->TsType()->AsETSObjectType());
         checker::SavedTypeRelationFlagsContext const savedFlags(relation, checker::TypeRelationFlag::BRIDGE_CHECK);
         return relation->SignatureIsSupertypeOf(const_cast<checker::Signature *>(source),
                                                 const_cast<checker::Signature *>(target));

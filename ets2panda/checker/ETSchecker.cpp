@@ -380,8 +380,7 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
                 varbinder::RecordTableContext recordTableCtx(VarBinder()->AsETSBinder(), extProg);
                 VarBinder()->AsETSBinder()->SetProgram(extProg);
                 VarBinder()->AsETSBinder()->ResetTopScope(extProg->GlobalScope());
-                checker::SavedCheckerContext savedContext(this, Context().Status(), Context().ContainingClass());
-                AddStatus(checker::CheckerStatus::IN_EXTERNAL);
+                NarrowedContext savedContext {this, CheckerStatus::IN_EXTERNAL};
                 CheckProgram(extProg, VarBinder()->IsGenStdLib() || extProg->IsGenAbcForExternal());
                 VarBinder()->AsETSBinder()->SetProgram(savedProgram2);
                 VarBinder()->AsETSBinder()->ResetTopScope(savedProgram2->GlobalScope());
