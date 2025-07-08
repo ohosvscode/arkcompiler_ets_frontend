@@ -377,6 +377,8 @@ bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::Type *sour
             rc = true;
             if (!(*it)->IsETSTypeParameter()) {
                 it = unionTypes.erase(it);
+            } else {
+                ++it;
             }
             continue;
         }

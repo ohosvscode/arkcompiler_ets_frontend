@@ -22,6 +22,7 @@
 #include "checker/types/ets/etsEnumType.h"
 #include "compiler/lowering/phase.h"
 #include "ir/statements/annotationDeclaration.h"
+#include "util/es2pandaMacros.h"
 
 namespace ark::es2panda::checker {
 
@@ -235,6 +236,7 @@ varbinder::LocalVariable *ETSObjectType::CreateSyntheticVarFromEverySignature(co
     varbinder::LocalVariable *res = allocator_->New<varbinder::LocalVariable>(varianceFlag);
 
     ETSFunctionType *funcType = CreateMethodTypeForProp(name);
+    ES2PANDA_ASSERT(funcType != nullptr);
     for (auto &s : signatures) {
         funcType->AddCallSignature(s);
     }
