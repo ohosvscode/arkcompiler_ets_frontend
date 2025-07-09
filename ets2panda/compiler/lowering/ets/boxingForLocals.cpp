@@ -362,6 +362,9 @@ bool BoxingForLocals::PerformForModule(public_lib::Context *ctx, parser::Program
     parser::SavedFormattingFileName savedFormattingName(ctx->parser->AsETSParser(), "boxing-for-lambdas");
 
     std::function<void(ir::AstNode *)> searchForFunctions = [&](ir::AstNode *ast) {
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return;
+            }
         if (ast->IsScriptFunction()) {
             HandleScriptFunction(ctx, ast->AsScriptFunction());  // no recursion
             RefineSourceRanges(ast);
