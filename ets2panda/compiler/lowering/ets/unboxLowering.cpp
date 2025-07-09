@@ -1474,6 +1474,9 @@ bool UnboxPhase::PerformForModule(public_lib::Context *ctx, parser::Program *pro
     NormalizeAllTypes(&uctx, program->Ast());
 
     program->Ast()->IterateRecursivelyPostorder([&uctx](ir::AstNode *ast) {
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return;
+        }
         if (ast->IsClassProperty() || ast->IsScriptFunction() || ast->IsVariableDeclarator()) {
             HandleDeclarationNode(&uctx, ast);
         } else if (ast->IsForOfStatement()) {
