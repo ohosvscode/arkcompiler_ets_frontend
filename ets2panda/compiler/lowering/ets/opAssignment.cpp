@@ -429,6 +429,9 @@ bool OpAssignmentLowering::PerformForModule(public_lib::Context *ctx, parser::Pr
 {
     program->Ast()->TransformChildrenRecursively(
         [ctx](ir::AstNode *ast) {
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             if (ast->IsAssignmentExpression() &&
                 ast->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) {
                 return HandleOpAssignment(ctx, ast->AsAssignmentExpression());
