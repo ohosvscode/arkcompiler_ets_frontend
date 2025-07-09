@@ -211,6 +211,9 @@ bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *
 
     program->Ast()->TransformChildrenRecursively(
         [ctx, checker](checker::AstNodePtr ast) -> checker::AstNodePtr {
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             if (ast->IsMemberExpression() && ast->AsMemberExpression()->Object()->TsType() != nullptr) {
                 auto *objType =
                     checker->GetApparentType(checker->GetNonNullishType(ast->AsMemberExpression()->Object()->TsType()));
