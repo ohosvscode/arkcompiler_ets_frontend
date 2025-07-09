@@ -90,6 +90,9 @@ public:
     // CheckerPhase 之后的阶段只处理带有 CHECKED 标志的节点
     bool ShouldProcessNode(ir::AstNode *node) const;
 
+    // 辅助方法：检查程序中是否有被标记为CHECKED的语句
+    bool HasCheckedStatements(const parser::Program *program) const;
+
 private:
     friend class PhaseManager;
     int32_t id_ {INVALID_PHASE_ID};

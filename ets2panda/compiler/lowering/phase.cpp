@@ -94,22 +94,6 @@ const static inline char *g_pluginsAfterBind = "plugins-after-bind";
 const static inline char *g_pluginsAfterCheck = "plugins-after-check";
 const static inline char *g_pluginsAfterLowering = "plugins-after-lowering";
 
-// 辅助函数检查程序中是否有被标记为CHECKED的语句
-static bool HasCheckedStatements(const parser::Program *program)
-{
-    if (program->Ast() == nullptr) {
-        return false;
-    }
-    
-    for (auto *stmt : program->Ast()->Statements()) {
-        if (stmt->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
-            return true;
-        }
-    }
-    
-    return false;
-}
-
 // CC-OFFNXT(huge_method, G.FUN.01-CPP) long initialization list
 std::vector<Phase *> GetETSPhaseList()
 {
@@ -293,7 +277,7 @@ bool PhaseForDeclarations::Perform(public_lib::Context *ctx, parser::Program *pr
         for (auto *extProg : extPrograms) {
             if (!extProg->IsASTLowered()) {
                 // 如果没有被标记CHECKED的外部符号且在ETS模式下，则跳过此外部程序
-                if (!HasCheckedStatements(extProg) && ctx->config->options->GetExtension() == ScriptExtension::ETS) {
+                if (!this->HasCheckedStatements(extProg) && ctx->config->options->GetExtension() == ScriptExtension::ETS) {
                     continue;
                 }
                 
@@ -359,8 +343,7 @@ bool PhaseForBodies::ProcessExternalPrograms(public_lib::Context *ctx, parser::P
         (void)_;
         for (auto *extProg : extPrograms) {
             if (!extProg->IsASTLowered()) {
-                // 如果没有被标记CHECKED的外部符号且在ETS模式下，则跳过此外部程序
-                if (!HasCheckedStatements(extProg) && ctx->config->options->GetExtension() == ScriptExtension::ETS) {
+                if (ctx->config->options->GetExtension() == ScriptExtension::ETS) {
                     continue;
                 }
                 
@@ -532,6 +515,31 @@ bool Phase::ShouldProcessNode(ir::AstNode *node) const
     
     // 如果在 CheckerPhase 之后，只处理带有 CHECKED 标志的节点
     return node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED);
+}
+// TODO: 这个函数可以优化，只check顶层的class declaration和interface declaration
+bool Phase::HasCheckedStatements(const parser::Program *program) const
+{
+    if (program->Ast() == nullptr) {
+        return false;
+    }
+    
+    // 获取当前阶段管理器
+    PhaseManager *phaseManager = GetPhaseManager();
+    
+    // 如果当前在 CheckerPhase 之前，总是处理所有语句
+    // 因为CHECKED标志是在CheckerPhase中设置的
+    if (!phaseManager->IsAfterCheckerPhase()) {
+        return true;
+    }
+    
+    // 如果在 CheckerPhase 之后，只有当存在CHECKED标志的语句时才处理
+    for (auto *stmt : program->Ast()->Statements()) {
+        if (stmt->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return true;
+        }
+    }
+    
+    return false;
 }
 
 int32_t PhaseManager::GetCurrentMajor() const
