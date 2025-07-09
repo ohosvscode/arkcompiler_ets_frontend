@@ -243,6 +243,16 @@
             "suggest": "",
             "rule": "Smart type differences (arkts-no-ts-like-smart-type)",
             "severity": "ERROR"
+        },
+        {
+            "line": 124,
+            "column": 10,
+            "endLine": 126,
+            "endColumn": 4,
+            "problem": "GenericCallNoTypeArgs",
+            "suggest": "",
+            "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
         }
     ]
 }
