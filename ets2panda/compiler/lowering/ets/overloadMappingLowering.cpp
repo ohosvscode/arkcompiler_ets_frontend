@@ -70,6 +70,9 @@ bool OverloadMappingLowering::PerformForModule(public_lib::Context *ctx, parser:
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *const node) -> AstNodePtr {
+            if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return node;
+            }
             if (node->IsCallExpression() && IsOverloadDeclarationCall(node->AsCallExpression()->Callee())) {
                 return MethodMapping(ctx, node->AsCallExpression());
             }
