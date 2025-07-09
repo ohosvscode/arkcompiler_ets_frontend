@@ -20,4 +20,3 @@ class A{}
 }
 
 /* @@@ label Error SyntaxError: Invalid value for annotation field, expected a constant literal.  */
-/* @@? 19:43 Error TypeError: Type 'A' cannot be assigned to type 'String' */

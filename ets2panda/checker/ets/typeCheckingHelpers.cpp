@@ -1137,7 +1137,7 @@ void ETSChecker::CheckAnnotationPropertyType(ir::ClassProperty *property)
     // so here is an additional check to the enumeration type.
     if (property->Value() != nullptr &&
         ((property->Value()->IsMemberExpression() && !property->TsType()->IsETSEnumType()) ||
-         property->Value()->IsIdentifier())) {
+         (property->Value()->IsIdentifier() && !property->Value()->IsBrokenExpression()))) {
         LogError(diagnostic::ANNOTATION_FIELD_NONLITERAL, {}, property->Value()->Start());
     }
 }
