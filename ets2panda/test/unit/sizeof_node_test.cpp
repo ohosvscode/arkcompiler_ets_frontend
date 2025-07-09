@@ -190,7 +190,8 @@ size_t SizeOfNodeTest::SizeOf<ClassElement>()
         sizeof(node->value_) +
         sizeof(node->decorators_) +
         Align(sizeof(node->isComputed_)) +
-        sizeof(node->enumMember_);
+        sizeof(node->enumMember_) +
+        sizeof(node->accessModifierPos_);
     // clang-format on
 }
 
