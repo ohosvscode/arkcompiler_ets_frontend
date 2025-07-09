@@ -2117,10 +2117,15 @@ std::string ETSChecker::GetStringFromIdentifierValue(checker::Type *caseType) co
     }
 }
 
-bool IsConstantMemberOrIdentifierExpression(ir::Expression *expression, bool checkForConst = false)
+bool IsConstantMemberOrIdentifierExpression([[maybe_unused]] ETSChecker *checker, ir::Expression *expression,
+                                            bool checkForConst = false)
 {
     varbinder::Variable *var = nullptr;
     if (expression->IsIdentifier()) {
+        if (expression->TsType()->IsTypeError()) {
+            ES2PANDA_ASSERT(checker->IsAnyError());
+            return false;
+        }
         var = expression->AsIdentifier()->Variable();
     } else if (expression->IsMemberExpression()) {
         var = expression->AsMemberExpression()->PropVar();
@@ -2183,7 +2188,7 @@ void ETSChecker::CheckItemCasesConstant(ArenaVector<ir::SwitchCaseStatement *> c
         }
 
         if (caseTest->IsIdentifier() || caseTest->IsMemberExpression()) {
-            if (!IsConstantMemberOrIdentifierExpression(caseTest)) {
+            if (!IsConstantMemberOrIdentifierExpression(this, caseTest)) {
                 LogError(diagnostic::NOT_CONSTANT, {}, it->Start());
                 continue;
             }
@@ -2275,7 +2280,7 @@ bool ETSChecker::CompareIdentifiersValuesAreDifferent(ir::Expression *compareVal
         return true;
     }
 
-    if (IsConstantMemberOrIdentifierExpression(compareValue)) {
+    if (IsConstantMemberOrIdentifierExpression(this, compareValue)) {
         const auto compareCaseValue = GetStringFromIdentifierValue(compareCaseType);
         return caseValue != compareCaseValue;
     }
@@ -2288,7 +2293,7 @@ void ETSChecker::CheckIdentifierSwitchCase(ir::Expression *currentCase, ir::Expr
 {
     currentCase->Check(this);
 
-    if (!IsConstantMemberOrIdentifierExpression(currentCase, true)) {
+    if (!IsConstantMemberOrIdentifierExpression(this, currentCase, true)) {
         return;
     }
 
