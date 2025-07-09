@@ -64,6 +64,9 @@ bool OptionalArgumentsLowering::PerformForModule(public_lib::Context *ctx, parse
     program->Ast()->TransformChildrenRecursivelyPreorder(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *const node) -> ir::AstNode * {
+            if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return node;
+            }
             if (node->IsCallExpression()) {
                 auto callExpr = node->AsCallExpression();
                 if (callExpr->Signature() == nullptr) {
