@@ -241,6 +241,9 @@ bool DynamicImport::PerformForModule(public_lib::Context *ctx, parser::Program *
 
     program->Ast()->TransformChildrenRecursively(
         [ctx, &varMap](ir::AstNode *node) -> AstNodePtr {
+            if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return node;
+            }
             if (node->IsIdentifier() && node->AsIdentifier()->Variable() != nullptr) {
                 return TransformIdentifier(node->AsIdentifier(), ctx, varMap);
             }
