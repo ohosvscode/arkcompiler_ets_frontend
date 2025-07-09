@@ -477,7 +477,7 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
 
     auto *enclosingClass = Context().ContainingClass();
     interfaceType->SetEnclosingType(enclosingClass);
-    EmptyContext savedContext {this, CheckerStatus::IN_INTERFACE, interfaceType};
+    Guard<EmptyContext> savedContext {this, CheckerStatus::IN_INTERFACE, interfaceType};
     ConstraintCheckScope ctScope(this);
     if (interfaceDecl->TypeParams() != nullptr) {
         interfaceType->AddTypeFlag(TypeFlag::GENERIC);
@@ -544,7 +544,7 @@ Type *ETSChecker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
         newFlags |= CheckerStatus::INNER_CLASS;
         classType->AddObjectFlag(checker::ETSObjectFlags::INNER);
     }
-    EmptyContext savedContext {this, newFlags, classType};
+    Guard<EmptyContext> savedContext {this, newFlags, classType};
 
     if (!classType->HasObjectFlag(ETSObjectFlags::RESOLVED_SUPER)) {
         GetSuperType(classType);
@@ -682,7 +682,7 @@ void ETSChecker::ResolveDeclaredMembersOfObject(const Type *type)
         const auto *baseType = objectType->GetOriginalBaseType();
         auto *baseDeclNode = baseType->GetDeclNode();
         const bool isInterface = baseDeclNode->IsTSInterfaceDeclaration();
-        EmptyContext savedContext {this, isInterface ? CheckerStatus::IN_INTERFACE : CheckerStatus::IN_CLASS,
+        Guard<EmptyContext> savedContext {this, isInterface ? CheckerStatus::IN_INTERFACE : CheckerStatus::IN_CLASS,
                                       baseType};
         ScopeContext scopeCtx(this, isInterface ? baseDeclNode->AsTSInterfaceDeclaration()->Scope()
                                                 : baseDeclNode->AsClassDefinition()->Scope());
@@ -692,7 +692,7 @@ void ETSChecker::ResolveDeclaredMembersOfObject(const Type *type)
 
     const bool isInterface = declNode->IsTSInterfaceDeclaration();
     auto *scope = isInterface ? declNode->AsTSInterfaceDeclaration()->Scope() : declNode->AsClassDefinition()->Scope();
-    EmptyContext savedContext(this, isInterface ? CheckerStatus::IN_INTERFACE : CheckerStatus::IN_CLASS, objectType);
+    Guard<EmptyContext> savedContext(this, isInterface ? CheckerStatus::IN_INTERFACE : CheckerStatus::IN_CLASS, objectType);
     ScopeContext scopeCtx(this, scope);
     ResolveDeclaredDeclsOfObject(this, objectType, scope->AsClassScope());
     ResolveDeclaredFieldsOfObject(this, objectType, scope->AsClassScope());
@@ -1209,13 +1209,15 @@ void ETSChecker::AddImplementedSignature(std::vector<Signature *> *implementedSi
     }
 }
 
-struct EnterClassBodyContext : private EmptyContext {
-    EnterClassBodyContext(ETSChecker *checker, ir::ClassDefinition *classDef, ETSObjectType *classType)
+class ClassBodyContext : private EmptyContext {
+    template <typename GuardCtor>
+    friend class Guard;
+
+    ClassBodyContext(ETSChecker *checker, ir::ClassDefinition *classDef, ETSObjectType *classType)
         : EmptyContext(checker, SetupContextFlags(checker, classDef, classType), classType)
     {
     }
 
-private:
     CheckerStatus SetupContextFlags(ETSChecker *checker, ir::ClassDefinition *classDef, ETSObjectType *classType)
     {
         if (checker->Context().ContainingClass() != classType) {
@@ -1279,7 +1281,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         classType->SuperType()->GetDeclNode()->Check(this);
     }
 
-    EnterClassBodyContext savedContext {this, classDef, classType};
+    Guard<ClassBodyContext> savedContext {this, classDef, classType};
     checker::ScopeContext scopeCtx(this, classDef->Scope());
 
     ResolveDeclaredMembersOfObject(classType);

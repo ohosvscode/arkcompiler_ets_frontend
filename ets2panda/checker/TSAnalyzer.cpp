@@ -379,7 +379,7 @@ checker::Type *TSAnalyzer::Check(ir::AssignmentExpression *expr) const
 {
     TSChecker *checker = GetTSChecker();
     if (expr->Left()->IsArrayPattern()) {
-        EmptyContext savedContext(checker, CheckerStatus::FORCE_TUPLE);
+        Guard<EmptyContext> savedContext(checker, CheckerStatus::FORCE_TUPLE);
         auto destructuringContext =
             checker::ArrayDestructuringContext({checker, expr->Left(), true, true, nullptr, expr->Right()});
         destructuringContext.Start();
@@ -387,7 +387,7 @@ checker::Type *TSAnalyzer::Check(ir::AssignmentExpression *expr) const
     }
 
     if (expr->Left()->IsObjectPattern()) {
-        EmptyContext savedContext(checker, CheckerStatus::FORCE_TUPLE);
+        Guard<EmptyContext> savedContext(checker, CheckerStatus::FORCE_TUPLE);
         auto destructuringContext =
             checker::ObjectDestructuringContext({checker, expr->Left(), true, true, nullptr, expr->Right()});
         destructuringContext.Start();
@@ -1378,7 +1378,7 @@ checker::Type *TSAnalyzer::Check(ir::VariableDeclarator *st) const
     }
 
     if (st->Id()->IsArrayPattern()) {
-        EmptyContext savedContext(checker, CheckerStatus::FORCE_TUPLE);
+        Guard<EmptyContext> savedContext(checker, CheckerStatus::FORCE_TUPLE);
         checker::ArrayDestructuringContext({checker, st->Id(), false,
                                             st->Id()->AsArrayPattern()->TypeAnnotation() == nullptr,
                                             st->Id()->AsArrayPattern()->TypeAnnotation(), st->Init()})
@@ -1389,7 +1389,7 @@ checker::Type *TSAnalyzer::Check(ir::VariableDeclarator *st) const
     }
 
     ES2PANDA_ASSERT(st->Id()->IsObjectPattern());
-    EmptyContext savedContext(checker, CheckerStatus::FORCE_TUPLE);
+    Guard<EmptyContext> savedContext(checker, CheckerStatus::FORCE_TUPLE);
     checker::ObjectDestructuringContext({checker, st->Id(), false,
                                          st->Id()->AsObjectPattern()->TypeAnnotation() == nullptr,
                                          st->Id()->AsObjectPattern()->TypeAnnotation(), st->Init()})
@@ -1476,7 +1476,7 @@ checker::Type *TSAnalyzer::Check(ir::TSAsExpression *expr) const
 {
     TSChecker *checker = GetTSChecker();
     if (expr->IsConst()) {
-        EmptyContext context(checker, CheckerStatus::IN_CONST_CONTEXT);
+        Guard<EmptyContext> context(checker, CheckerStatus::IN_CONST_CONTEXT);
         checker::Type *exprType = expr->Expr()->Check(checker);
 
         if (!IsValidConstAssertionArgument(checker, expr->Expr())) {
@@ -1489,7 +1489,7 @@ checker::Type *TSAnalyzer::Check(ir::TSAsExpression *expr) const
         return exprType;
     }
 
-    EmptyContext context(checker, CheckerStatus::NO_OPTS);
+    Guard<EmptyContext> context(checker, CheckerStatus::NO_OPTS);
 
     expr->TypeAnnotation()->Check(checker);
     checker::Type *exprType = checker->GetBaseTypeOfLiteralType(expr->Expr()->Check(checker));

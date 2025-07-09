@@ -64,7 +64,7 @@ enum class CheckerStatus : uint32_t {
     IGNORE_VISIBILITY = 1U << 14U,
     IN_EXTENSION_METHOD = 1U << 15U,
     IN_LOCAL_CLASS = 1U << 16U,
-    IN_INSTANCEOF_CONTEXT = 1U << 17U,  // NOTE(dkofanov): Deprecated, need to be removed. 
+    IN_INSTANCEOF_CONTEXT = 1U << 17U,
     IN_TEST_EXPRESSION = 1U << 18U,
     IN_LOOP = 1U << 19U,
     MEET_RETURN = 1U << 20U,
@@ -290,6 +290,9 @@ private:
     [[nodiscard]] std::optional<SmartCastTuple> ResolveSmartCastTypes();
     [[nodiscard]] bool CheckTestOrSmartCastCondition(SmartCastTuple const &types);
     void CheckAssignments(ir::AstNode const *node, ReassignedVariableMap &changedVariables) const noexcept;
+
+    template <bool CTX_BEING_NARROWED>
+    friend class SavedCheckerContext;
 };
 
 }  // namespace ark::es2panda::checker

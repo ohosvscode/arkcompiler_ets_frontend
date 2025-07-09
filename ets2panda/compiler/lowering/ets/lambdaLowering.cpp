@@ -309,8 +309,8 @@ static ir::MethodDefinition *SetUpCalleeMethod(public_lib::Context *ctx, LambdaI
     varbinder::BoundContext bctx {varBinder->GetRecordTable(), calleeClass->Definition(), true};
     varBinder->ResolveReferencesForScopeWithContext(func, funcScope);
 
-    checker::EmptyContext checkerCtx {ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
-                                      calleeClass->Definition()->TsType()->AsETSObjectType()};
+    checker::Guard<checker::EmptyContext> checkerCtx {ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
+                                                      calleeClass->Definition()->TsType()->AsETSObjectType()};
     method->Check(ctx->GetChecker()->AsETSChecker());
 
     return method;
@@ -958,8 +958,8 @@ static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Cont
 
     checker::Type *objectType =
         info->calleeClass != nullptr ? info->calleeClass->Definition()->TsType() : info->calleeInterface->TsType();
-    checker::EmptyContext checkerCtx {ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
-                                      objectType->AsETSObjectType()};
+    checker::Guard<checker::EmptyContext> checkerCtx {ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
+                                                      objectType->AsETSObjectType()};
     auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
     newExpr->Check(checker);
 
@@ -1060,8 +1060,8 @@ static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ct
 
     auto [enclosingClass, _] = FindEnclosingClassAndFunction(parent);
 
-    checker::EmptyContext checkerCtx {ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
-                                      enclosingClass->Definition()->TsType()->AsETSObjectType()};
+    checker::Guard<checker::EmptyContext> checkerCtx {ctx->GetChecker(), checker::CheckerStatus::IN_CLASS,
+                                                      enclosingClass->Definition()->TsType()->AsETSObjectType()};
     auto scopeCtx = checker::ScopeContext(ctx->GetChecker(), nearestScope);
     lambda->Check(ctx->GetChecker()->AsETSChecker());
 

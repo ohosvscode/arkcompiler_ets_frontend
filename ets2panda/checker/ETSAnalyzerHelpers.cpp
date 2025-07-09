@@ -186,13 +186,15 @@ static void CheckNativeConstructorBody(ETSChecker *checker, ir::MethodDefinition
     }
 }
 
-struct EnterMethodBodyContext : private NarrowedContext {
-    EnterMethodBodyContext(ETSChecker *checker, ir::MethodDefinition *method)
+class MethodBodyContext : private NarrowedContext {
+    template <typename GuardCtor>
+    friend class Guard;
+
+    MethodBodyContext(ETSChecker *checker, ir::MethodDefinition *method)
     : NarrowedContext{checker, FlagsFrom(method, checker->Context().ContainingClass())} {
         checker->Context().SetContainingSignature(checker->GetSignatureFromMethodDefinition(method));
     }
 
-private: 
     static CheckerStatus FlagsFrom(ir::MethodDefinition *method, const ETSObjectType *cls) {
         CheckerStatus flags {};
         if (method->IsStatic() && !method->IsConstructor() && !cls->HasObjectFlag(checker::ETSObjectFlags::GLOBAL)) {
@@ -218,7 +220,7 @@ void DoBodyTypeChecking(ETSChecker *checker, ir::MethodDefinition *node, ir::Scr
     }
 
     ScopeContext scopeCtx(checker, scriptFunc->Scope());
-    EnterMethodBodyContext savedContext(checker, node);
+    Guard<MethodBodyContext> savedContext(checker, node);
 
     if (node->IsExtensionMethod()) {
         CheckExtensionMethod(checker, scriptFunc, node);
@@ -772,16 +774,6 @@ checker::Type *ProcessReturnStatements(ETSChecker *checker, ir::ScriptFunction *
         relation->SetFlags(checker::TypeRelationFlag::NONE);
     }
     return funcReturnType;
-}
-
-bool CheckReturnTypeNecessity(ir::MethodDefinition *node)
-{
-    bool needReturnType = true;
-    auto *scriptFunc = node->Function();
-    needReturnType &= (node->IsNative() || node->IsDeclare());
-    needReturnType &= !node->IsConstructor();
-    needReturnType &= !scriptFunc->IsSetter();
-    return needReturnType;
 }
 
 void CheckAllConstPropertyInitialized(checker::ETSChecker *checker, ir::ETSModule *pkg)

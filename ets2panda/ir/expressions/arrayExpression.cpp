@@ -243,14 +243,14 @@ checker::Type *CheckAssignmentPattern(Expression *it, checker::TSChecker *checke
         bindingVar->SetTsType(initializerType);
         elementType = initializerType;
     } else if (assignmentPattern->Left()->IsArrayPattern()) {
-        checker::EmptyContext savedContext {checker, checker::CheckerStatus::FORCE_TUPLE};
+        checker::Guard<checker::EmptyContext> savedContext {checker, checker::CheckerStatus::FORCE_TUPLE};
         auto destructuringContext = checker::ArrayDestructuringContext(
             {checker, assignmentPattern->Left()->AsArrayPattern(), false, true, nullptr, assignmentPattern->Right()});
         destructuringContext.Start();
         elementType = destructuringContext.InferredType();
     } else {
         ES2PANDA_ASSERT(assignmentPattern->Left()->IsObjectPattern());
-        checker::EmptyContext savedContext {checker, checker::CheckerStatus::FORCE_TUPLE};
+        checker::Guard<checker::EmptyContext> savedContext {checker, checker::CheckerStatus::FORCE_TUPLE};
         auto destructuringContext = checker::ObjectDestructuringContext(
             {checker, assignmentPattern->Left()->AsObjectPattern(), false, true, nullptr, assignmentPattern->Right()});
         destructuringContext.Start();

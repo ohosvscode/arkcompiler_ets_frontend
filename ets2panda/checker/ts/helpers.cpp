@@ -322,7 +322,7 @@ Type *TSChecker::GetUnaryResultType(Type *operandType)
 
 void TSChecker::ElaborateElementwise(Type *targetType, ir::Expression *sourceNode, const lexer::SourcePosition &pos)
 {
-    EmptyContext savedContext {this, CheckerStatus::FORCE_TUPLE | CheckerStatus::KEEP_LITERAL_TYPE};
+    Guard<EmptyContext> savedContext {this, CheckerStatus::FORCE_TUPLE | CheckerStatus::KEEP_LITERAL_TYPE};
 
     Type *sourceType = CheckTypeCached(sourceNode);
 

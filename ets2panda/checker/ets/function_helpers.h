@@ -75,7 +75,7 @@ static void InferUntilFail(Signature const *const signature, const ArenaVector<i
     bool anyChange = true;
     size_t lastSubsititutionSize = 0;
 
-    NarrowedContext ctx {checker, checker::CheckerStatus::IN_TYPE_INFER};
+    Guard<NarrowedContext> ctx {checker, checker::CheckerStatus::IN_TYPE_INFER};
     // some ets lib files require type infer from arg index 0,1,... , not fit to build graph
     while (anyChange && substitution->size() < sigParams.size()) {
         anyChange = false;

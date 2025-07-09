@@ -61,7 +61,6 @@ bool IsArrayExpressionValidInitializerForType(ETSChecker *checker, const Type *a
 void CastPossibleTupleOnRHS(ETSChecker *checker, ir::AssignmentExpression *expr);
 checker::Type *ProcessReturnStatements(ETSChecker *checker, ir::ScriptFunction *containingFunc, ir::ReturnStatement *st,
                                        ir::Expression *stArgument);
-bool CheckReturnTypeNecessity(ir::MethodDefinition *node);
 
 void CheckAllConstPropertyInitialized(checker::ETSChecker *checker, ir::ETSModule *pkg);
 

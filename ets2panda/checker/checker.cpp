@@ -20,6 +20,22 @@
 #include "checker/types/ts/unionType.h"
 
 namespace ark::es2panda::checker {
+
+template <>
+SavedCheckerContext<true>::~SavedCheckerContext()
+{
+    SmartCastTestMap accumulatedTestSmartCasts(actual_->testSmartCasts_.get_allocator());
+    accumulatedTestSmartCasts = std::move(actual_->testSmartCasts_);
+    *actual_ = std::move(prev_);
+    actual_->testSmartCasts_ = std::move(accumulatedTestSmartCasts);
+}
+
+template <>
+SavedCheckerContext<false>::~SavedCheckerContext()
+{
+    *actual_ = std::move(prev_);
+}
+
 Checker::Checker(ThreadSafeArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine,
                  ThreadSafeArenaAllocator *programAllocator)
     : allocator_(allocator),

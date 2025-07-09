@@ -363,7 +363,7 @@ bool ObjectExpression::CheckAssignmentPattern(Property *prop, varbinder::Variabl
     }
 
     if (assignmentPattern->Left()->IsArrayPattern()) {
-        checker::EmptyContext savedContext {checker, checker::CheckerStatus::FORCE_TUPLE};
+        checker::Guard<checker::EmptyContext> savedContext {checker, checker::CheckerStatus::FORCE_TUPLE};
         auto destructuringContext = checker::ArrayDestructuringContext(
             {checker, assignmentPattern->Left()->AsArrayPattern(), false, true, nullptr, assignmentPattern->Right()});
 
@@ -378,7 +378,7 @@ bool ObjectExpression::CheckAssignmentPattern(Property *prop, varbinder::Variabl
     }
 
     ES2PANDA_ASSERT(assignmentPattern->Left()->IsObjectPattern());
-    checker::EmptyContext savedContext {checker, checker::CheckerStatus::FORCE_TUPLE};
+    checker::Guard<checker::EmptyContext> savedContext {checker, checker::CheckerStatus::FORCE_TUPLE};
     auto destructuringContext = checker::ObjectDestructuringContext(
         {checker, assignmentPattern->Left()->AsObjectPattern(), false, true, nullptr, assignmentPattern->Right()});
 

@@ -61,7 +61,7 @@ static void SwitchType(ir::MemberExpression *expr)
 
 static void TryHandleExtensionAccessor(checker::ETSChecker *checker, ir::MemberExpression *expr)
 {
-    checker::NarrowedContext ccStatusHelper(checker, checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK);
+    checker::Guard<checker::NarrowedContext> ccStatusHelper(checker, checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK);
     SwitchType(expr);
     auto oldParent = expr->Parent();
     if (IsAssignExprExtensionSetter(oldParent) && expr == oldParent->AsAssignmentExpression()->Left()) {

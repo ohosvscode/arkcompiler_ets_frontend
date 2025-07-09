@@ -394,27 +394,32 @@ private:
 
 template <bool CTX_BEING_NARROWED = true>
 struct SavedCheckerContext {
-protected:
-    SavedCheckerContext(Checker *checker, CheckerStatus newStatus, const ETSObjectType *containingClass)
-        : checker_(checker), prev_(checker->context_)
+public:
+    struct ManagableContextArgs {
+        static constexpr bool BEING_NARROWED = CTX_BEING_NARROWED;
+        Checker *checker_;
+        CheckerStatus flags_;
+        const ETSObjectType *containingClass_;
+    };
+
+private:
+    SavedCheckerContext(ManagableContextArgs args)
+        : actual_(&args.checker_->context_), prev_(args.checker_->context_)
     {
         if constexpr (CTX_BEING_NARROWED) {
             // Check new context is narrower (i.e. has more flags).
-            ES2PANDA_ASSERT(All(newStatus, checker_->context_.Status()));
-            ES2PANDA_ASSERT((containingClass != nullptr) || prev_.ContainingClass() == nullptr);
-            checker_->context_.SetStatus(newStatus);
-            checker_->context_.SetContainingClass(containingClass);
+            ES2PANDA_ASSERT(All(args.flags_, actual_->Status()));
+            ES2PANDA_ASSERT((args.containingClass_ != nullptr) || prev_.ContainingClass() == nullptr);
+            actual_->SetStatus(args.flags_);
+            actual_->SetContainingClass(args.containingClass_);
         } else {
             // Implicitly copy 'sticky' flags:
-            newStatus |= static_cast<CheckerStatus>(prev_.Status() & STICKY_FLAGS);
-            checker_->context_ = CheckerContext(checker, newStatus, containingClass);
+            args.flags_ |= static_cast<CheckerStatus>(prev_.Status() & STICKY_FLAGS);
+            *actual_ = CheckerContext(args.checker_, args.flags_, args.containingClass_);
         }
     }
 
-    ~SavedCheckerContext()
-    {
-        checker_->context_ = std::move(prev_);
-    }
+    ~SavedCheckerContext();
 
     NO_COPY_SEMANTIC(SavedCheckerContext);
     NO_MOVE_SEMANTIC(SavedCheckerContext);
@@ -423,28 +428,65 @@ private:
     static constexpr auto STICKY_FLAGS = CheckerStatus::BUILTINS_INITIALIZED;
 
 private:
-    Checker *checker_;
+    CheckerContext *actual_;
     CheckerContext prev_;
+
+    template <typename GuardCtor>
+    friend class Guard;
 };
 
-struct NarrowedContext : private SavedCheckerContext<> {
+
+class NarrowedContext : private SavedCheckerContext<true>::ManagableContextArgs {
+    template <typename GuardCtor>
+    friend class Guard;
+
     NarrowedContext(Checker *checker, CheckerStatus flagsExtension)
         : NarrowedContext(checker, flagsExtension, checker->Context().ContainingClass())
     {
     }
 
-    NarrowedContext(Checker *checker, CheckerStatus flagsExtension, const ETSObjectType *containingClass)
-        : SavedCheckerContext(checker, checker->Context().Status() | flagsExtension, containingClass)
+    NarrowedContext(Checker *checker, const ETSObjectType *containingClass)
+        : NarrowedContext(checker, {}, containingClass)
     {
     }
+
+    NarrowedContext(Checker *checker, CheckerStatus flagsExtension, const ETSObjectType *containingClass)
+        : ManagableContextArgs{checker, checker->Context().Status() | flagsExtension, containingClass}
+    {
+    }
+
+    // A list of custom 'NarrowedContext's:
+    friend class MethodContext;
+    friend class MethodBodyContext;
+    friend class LambdaContext;
+
 };
 
-struct EmptyContext : private SavedCheckerContext<false> {
+class EmptyContext : private SavedCheckerContext<false>::ManagableContextArgs {
+    template <typename GuardCtor>
+    friend class Guard;
+
     EmptyContext(Checker *checker, CheckerStatus flags = CheckerStatus::NO_OPTS,
                  const ETSObjectType *containingClass = nullptr)
-        : SavedCheckerContext(checker, flags, containingClass)
+            : ManagableContextArgs{checker, flags, containingClass}
     {
     }
+
+    // A list of custom 'EmptyContext's:
+    friend class ClassBodyContext;
+    friend class OwnerClassContext;
+    friend class NodeRecheckContext;
+    friend class LoweredNodeCheckContext;
+};
+
+template <typename GuardCtor>
+class Guard {
+public:
+    template <typename... Args>
+    [[nodiscard]] Guard(Args &&...args) : ctx_{GuardCtor{std::forward<Args>(args)...}} {}
+
+private:
+    SavedCheckerContext<GuardCtor::BEING_NARROWED> ctx_;
 };
 
 // VerifiedType is used to check return type from Expresssion not equal nullptr

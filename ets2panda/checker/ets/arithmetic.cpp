@@ -1192,6 +1192,9 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperator(ir::Expression *left,
         return {rightType, rightType};
     }
 
+    Guard<NarrowedContext> savedContext {
+        this, operationType == lexer::TokenType::KEYW_INSTANCEOF ? CheckerStatus::IN_INSTANCEOF_CONTEXT : CheckerStatus::NO_OPTS};
+
     Context().CheckTestSmartCastCondition(operationType);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     checker::Type *rightType = right->Check(this);

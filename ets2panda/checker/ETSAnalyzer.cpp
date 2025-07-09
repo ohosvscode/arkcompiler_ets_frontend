@@ -118,7 +118,8 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
         st->TypeAnnotation()->Check(checker);
     }
 
-    NarrowedContext savedContext {checker, st->IsStatic() ? CheckerStatus::IN_STATIC_CONTEXT : CheckerStatus::NO_OPTS};
+    Guard<NarrowedContext> savedContext {checker,
+                                         st->IsStatic() ? CheckerStatus::IN_STATIC_CONTEXT : CheckerStatus::NO_OPTS};
 
     checker::Type *propertyType =
         checker->CheckVariableDeclaration(st->Id(), st->TypeAnnotation(), st->Value(), st->Modifiers());
@@ -151,7 +152,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassStaticBlock *st) const
         st->SetTsType(checker->BuildMethodType(func));
     }
     checker::ScopeContext scopeCtx(checker, func->Scope());
-    NarrowedContext savedContext {checker, CheckerStatus::IN_STATIC_BLOCK | CheckerStatus::IN_STATIC_CONTEXT};
+    Guard<NarrowedContext> savedContext {checker, CheckerStatus::IN_STATIC_BLOCK | CheckerStatus::IN_STATIC_CONTEXT};
     func->Body()->Check(checker);
     return st->TsType();
 }
@@ -197,8 +198,8 @@ static checker::Type *CheckMethodDefinitionHelper(ETSChecker *checker, ir::Metho
     return node->TsType();
 }
 
-struct EnterMethodContext : private NarrowedContext {
-    EnterMethodContext(ETSChecker *checker, const ir::ScriptFunction *scriptFunc)
+struct MethodContext : private NarrowedContext {
+    MethodContext(ETSChecker *checker, const ir::ScriptFunction *scriptFunc)
         : NarrowedContext {checker, FlagsFrom(scriptFunc)}
     {
     }
@@ -225,6 +226,16 @@ private:
     }
 };
 
+static bool CheckReturnTypeNecessity(ir::MethodDefinition *node)
+{
+    bool needReturnType = true;
+    auto *scriptFunc = node->Function();
+    needReturnType &= (node->IsNative() || node->IsDeclare());
+    needReturnType &= !node->IsConstructor();
+    needReturnType &= !scriptFunc->IsSetter();
+    return needReturnType;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -248,6 +259,8 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
         return ReturnTypeForStatement(node);
     }
 
+    MethodContext(checker, scriptFunc);
+
     // NOTE: aszilagyi. make it correctly check for open function not have body
     if (!scriptFunc->HasBody() && !(node->IsAbstract() || node->IsNative() || node->IsDeclare() ||
                                     checker->HasStatus(checker::CheckerStatus::IN_INTERFACE))) {
@@ -263,8 +276,6 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
     if (node->TsType() == nullptr) {
         node->SetTsType(checker->BuildMethodSignature(node));
     }
-
-    EnterMethodContext(checker, scriptFunc);
 
     this->CheckMethodModifiers(node);
     HandleNativeAndAsyncMethods(checker, node);
@@ -1025,8 +1036,11 @@ void TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Type *pre
     }
 }
 
-struct EnterLambdaContext : private NarrowedContext {
-    EnterLambdaContext(ETSChecker *checker, ir::ArrowFunctionExpression *expr)
+class LambdaContext : private NarrowedContext {
+    template <typename GuardCtor>
+    friend class Guard;
+
+    LambdaContext(ETSChecker *checker, ir::ArrowFunctionExpression *expr)
         : NarrowedContext {checker, CheckerStatus::IN_LAMBDA, CaptureContainingClass(checker, expr)}
     {
         if (!expr->Parent()->IsCallExpression() || expr->Function()->IsAsyncFunc()) {
@@ -1035,7 +1049,6 @@ struct EnterLambdaContext : private NarrowedContext {
         checker->Context().SetContainingLambda(expr);
     }
 
-private:
     static const ETSObjectType *CaptureContainingClass(ETSChecker *checker, const ir::ArrowFunctionExpression *expr)
     {
         if (checker->HasStatus(checker::CheckerStatus::IN_EXTENSION_METHOD) && !expr->Function()->HasReceiver()) {
@@ -1070,7 +1083,7 @@ checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
         return expr->TsType();
     }
     checker::ScopeContext scopeCtx(checker, expr->Function()->Scope());
-    EnterLambdaContext savedContext(checker, expr);
+    Guard<LambdaContext> savedContext(checker, expr);
 
     auto preferredType = expr->GetPreferredType();
     if (preferredType != nullptr) {
@@ -1589,13 +1602,15 @@ static void CheckCallee(ETSChecker *checker, ir::CallExpression *expr)
 }
 
 // Restore CheckerContext of the owner class if we want to perform checking
-struct ReconstructOwnerClassContext : private EmptyContext {
-    ReconstructOwnerClassContext(ETSChecker *checker, const ETSObjectType *owner)
+class OwnerClassContext : private EmptyContext {
+    template <typename GuardCtor>
+    friend class Guard;
+
+    OwnerClassContext(ETSChecker *checker, const ETSObjectType *owner)
         : EmptyContext {checker, StatusFrom(owner), owner}
     {
     }
 
-private:
     static CheckerStatus StatusFrom(const ETSObjectType *owner)
     {
         if (owner == nullptr) {
@@ -1636,7 +1651,7 @@ checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr
         return checker->GlobalTypeError();
     }
 
-    ReconstructOwnerClassContext savedCtx {checker, util::Helpers::GetContainingObjectType(signature->Function())};
+    Guard<OwnerClassContext> savedCtx {checker, util::Helpers::GetContainingObjectType(signature->Function())};
 
     ir::AstNode *methodDef = signature->Function();
     while (!methodDef->IsMethodDefinition()) {
@@ -3780,7 +3795,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     st->SetTsType(stmtType);
 
     checker::ScopeContext scopeCtx(checker, st->Scope());
-    EmptyContext savedContext(checker, CheckerStatus::IN_INTERFACE, interfaceType);
+    Guard<EmptyContext> savedContext(checker, CheckerStatus::IN_INTERFACE, interfaceType);
 
     for (auto *it : st->Body()->Body()) {
         it->Check(checker);
@@ -3904,7 +3919,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
 checker::Type *ETSAnalyzer::Check(ir::TSTypeAliasDeclaration *st) const
 {
     ETSChecker *checker = GetETSChecker();
-    EmptyContext savedContext {checker, {}, checker->Context().ContainingClass()};
+    Guard<EmptyContext> savedContext {checker};
 
     checker->CheckAnnotations(st->Annotations());
 

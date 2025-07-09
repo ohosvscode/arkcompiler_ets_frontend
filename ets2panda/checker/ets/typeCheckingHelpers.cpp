@@ -619,7 +619,7 @@ Type *ETSChecker::GetTypeOfVariable(varbinder::Variable *const var)
         return var->TsType();
     }
 
-    EmptyContext savedContext(this);
+    Guard<EmptyContext> savedContext(this);
     checker::ScopeContext scopeCtx(this, var->GetScope());
     IterateInVariableContext(var);
 
@@ -830,7 +830,7 @@ Type *ETSChecker::GetTypeFromInterfaceReference(varbinder::Variable *var)
     }
 
     // Reconstruct context to check the interface. Should be more precise. 
-    EmptyContext savedCtx {this};
+    Guard<EmptyContext> savedCtx {this};
 
     auto *interfaceType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
     var->SetTsType(interfaceType);
@@ -846,7 +846,7 @@ Type *ETSChecker::GetTypeFromClassReference(varbinder::Variable *var)
     auto classDef = var->Declaration()->Node()->AsClassDefinition();
 
     // Reconstruct context to check the class. Should be more precise.
-    EmptyContext savedCtx {this};
+    Guard<EmptyContext> savedCtx {this};
 
     auto *classType = BuildBasicClassProperties(classDef);
     var->SetTsType(classType);

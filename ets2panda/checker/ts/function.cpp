@@ -225,7 +225,7 @@ ReturnedVariable TSChecker::CheckFunctionAssignmentPatternParameter(ir::Assignme
     Type *paramType = nullptr;
     std::stringstream ss;
 
-    EmptyContext savedContext {this, CheckerStatus::FORCE_TUPLE | CheckerStatus::IN_PARAMETER};
+    Guard<EmptyContext> savedContext {this, CheckerStatus::FORCE_TUPLE | CheckerStatus::IN_PARAMETER};
 
     if (param->Left()->IsArrayPattern()) {
         ir::ArrayExpression *arrayPattern = param->Left()->AsArrayPattern();
@@ -278,7 +278,7 @@ std::tuple<varbinder::LocalVariable *, varbinder::LocalVariable *, bool> TSCheck
         }
         case ir::AstNodeType::OBJECT_PATTERN: {
             ES2PANDA_ASSERT(param->Argument()->IsObjectPattern());
-            EmptyContext savedContext {this, CheckerStatus::FORCE_TUPLE};
+            Guard<EmptyContext> savedContext {this, CheckerStatus::FORCE_TUPLE};
             auto destructuringContext =
                 ObjectDestructuringContext({this, param->Argument(), false, false, nullptr, nullptr});
             destructuringContext.SetInferredType(restType);
@@ -287,7 +287,7 @@ std::tuple<varbinder::LocalVariable *, varbinder::LocalVariable *, bool> TSCheck
             return {nullptr, nullptr, false};
         }
         case ir::AstNodeType::ARRAY_PATTERN: {
-            EmptyContext savedContext {this, CheckerStatus::FORCE_TUPLE};
+            Guard<EmptyContext> savedContext {this, CheckerStatus::FORCE_TUPLE};
             auto destructuringContext =
                 ArrayDestructuringContext({this, param->Argument(), false, false, nullptr, nullptr});
             destructuringContext.SetInferredType(restType);
@@ -311,7 +311,7 @@ std::tuple<varbinder::LocalVariable *, varbinder::LocalVariable *, bool> TSCheck
         varbinder::Scope::CreateVar(Allocator(), pn.View(), varbinder::VariableFlags::NONE, param);
 
     if (param->TypeAnnotation() != nullptr) {
-        NarrowedContext savedContext {this, CheckerStatus::FORCE_TUPLE};
+        Guard<NarrowedContext> savedContext {this, CheckerStatus::FORCE_TUPLE};
         auto destructuringContext =
             ArrayDestructuringContext({this, param->AsArrayPattern(), false, false, param->TypeAnnotation(), nullptr});
         destructuringContext.Start();
@@ -333,7 +333,7 @@ std::tuple<varbinder::LocalVariable *, varbinder::LocalVariable *, bool> TSCheck
         varbinder::Scope::CreateVar(Allocator(), pn.View(), varbinder::VariableFlags::NONE, param);
 
     if (param->TypeAnnotation() != nullptr) {
-        EmptyContext savedContext {this, CheckerStatus::FORCE_TUPLE};
+        Guard<EmptyContext> savedContext {this, CheckerStatus::FORCE_TUPLE};
         auto destructuringContext = ObjectDestructuringContext(
             {this, param->AsObjectPattern(), false, false, param->TypeAnnotation(), nullptr});
         destructuringContext.Start();

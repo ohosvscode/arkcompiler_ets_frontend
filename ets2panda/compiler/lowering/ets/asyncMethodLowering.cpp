@@ -189,7 +189,7 @@ void HandleMethod(checker::ETSChecker *checker, ir::MethodDefinition *node)
 
 void UpdateClassDefintion(checker::ETSChecker *checker, ir::ClassDefinition *classDef)
 {
-    checker::NarrowedContext savedContext(checker, {}, classDef->TsType()->AsETSObjectType());
+    checker::Guard<checker::NarrowedContext> savedContext(checker, classDef->TsType()->AsETSObjectType());
     for (auto *it : classDef->Body()) {
         if (it->IsMethodDefinition()) {
             HandleMethod(checker, it->AsMethodDefinition());

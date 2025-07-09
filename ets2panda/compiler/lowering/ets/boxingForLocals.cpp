@@ -168,7 +168,7 @@ static void HandleFunctionParam(public_lib::Context *ctx, ir::ETSParameterExpres
     bodyStmts.insert(bodyStmts.begin(), newDeclaration);
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    checker::EmptyContext savedContext {checker};
+    checker::Guard<checker::EmptyContext> savedContext {checker};
     auto scopeContext = checker::ScopeContext(checker, scope);
 
     newDeclaration->Check(checker);
@@ -221,7 +221,7 @@ static ir::AstNode *HandleVariableDeclarator(public_lib::Context *ctx, ir::Varia
     scope->InsertBinding(newVar->Name(), newVar);
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    checker::EmptyContext savedContext {checker};
+    checker::Guard<checker::EmptyContext> savedContext {checker};
     auto scopeContext = checker::ScopeContext(checker, scope);
 
     newDeclarator->Check(checker);
@@ -303,7 +303,7 @@ static ir::AstNode *HandleAssignment(public_lib::Context *ctx, ir::AssignmentExp
     // NOTE(gogabr) -- The `get` and `set` properties remain without variable; this is OK for the current checker, but
     // may need adjustment later.
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
-    checker::EmptyContext savedContext {checker};
+    checker::Guard<checker::EmptyContext> savedContext {checker};
     auto scopeContext = checker::ScopeContext(checker, scope);
 
     varBinder->ResolveReferencesForScopeWithContext(res, scope);
