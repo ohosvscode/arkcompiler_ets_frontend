@@ -35,6 +35,9 @@ bool PartialExportClassGen::PerformForModule(public_lib::Context *const ctx, par
 {
     program->Ast()->TransformChildrenRecursively(
         [ctx, program](ir::AstNode *const ast) {
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             if ((ast->IsClassDeclaration() || ast->IsTSInterfaceDeclaration()) &&
                 (ast->IsExported() || ast->IsDefaultExported())) {
                 auto *const savedProg = ctx->GetChecker()->VarBinder()->AsETSBinder()->Program();
