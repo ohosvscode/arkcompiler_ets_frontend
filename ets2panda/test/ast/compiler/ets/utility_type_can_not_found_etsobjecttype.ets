@@ -25,5 +25,5 @@ class X<T extends BaseObject> {
   }
 }
 
-/* @@? 16:34 Error TypeError: Cannot find type 'any'. */
+/* @@? 16:34 Error SyntaxError: 'any' and 'unknown' types are not supported. Specify types explicitly. */
 /* @@? 23:14 Error TypeError: Target type for class composite needs to be an object type, found 'T' */

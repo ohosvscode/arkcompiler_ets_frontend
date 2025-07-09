@@ -57,6 +57,10 @@ syntax:
   id: 28
   message: "Annotations are not allowed on this type of declaration."
 
+- name: ANY_UNKNOWN_TYPES
+  id: 102460
+  message: "'any' and 'unknown' types are not supported. Specify types explicitly."
+
 - name: ASSIGN_TO_ARGS_INVALID
   id: 57
   message: "Assigning to 'arguments' in strict mode is invalid."
@@ -496,6 +500,10 @@ syntax:
 - name: INTERFACE_MEMBER_INIT_NOT_ALLOWED
   id: 180
   message: "Interface member initialization is prohibited."
+
+- name: INTERSECTION_TYPES
+  id: 145527
+  message: "Intersection types are not supported, use inheritance instead!"
 
 - name: INVALIDE_CHAR_CLASS
   id: 79
