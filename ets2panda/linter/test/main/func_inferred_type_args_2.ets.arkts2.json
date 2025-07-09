@@ -136,16 +136,6 @@
         },
         {
             "line": 27,
-            "column": 10,
-            "endLine": 27,
-            "endColumn": 23,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 27,
             "column": 39,
             "endLine": 27,
             "endColumn": 48,
@@ -276,12 +266,12 @@
         },
         {
             "line": 52,
-            "column": 10,
+            "column": 14,
             "endLine": 52,
-            "endColumn": 19,
-            "problem": "StructuralIdentity",
+            "endColumn": 17,
+            "problem": "ConstructorIfaceFromSdk",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Construct signatures are not supported in interfaces.(sdk-ctor-signatures-iface)",
             "severity": "ERROR"
         },
         {
@@ -296,12 +286,12 @@
         },
         {
             "line": 56,
-            "column": 10,
+            "column": 14,
             "endLine": 56,
-            "endColumn": 19,
-            "problem": "StructuralIdentity",
+            "endColumn": 17,
+            "problem": "ConstructorIfaceFromSdk",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Construct signatures are not supported in interfaces.(sdk-ctor-signatures-iface)",
             "severity": "ERROR"
         },
         {
@@ -336,12 +326,12 @@
         },
         {
             "line": 69,
-            "column": 12,
+            "column": 16,
             "endLine": 69,
-            "endColumn": 21,
-            "problem": "StructuralIdentity",
+            "endColumn": 19,
+            "problem": "ConstructorIfaceFromSdk",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Construct signatures are not supported in interfaces.(sdk-ctor-signatures-iface)",
             "severity": "ERROR"
         },
         {
@@ -356,12 +346,12 @@
         },
         {
             "line": 73,
-            "column": 12,
+            "column": 16,
             "endLine": 73,
-            "endColumn": 21,
-            "problem": "StructuralIdentity",
+            "endColumn": 19,
+            "problem": "ConstructorIfaceFromSdk",
             "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
+            "rule": "Construct signatures are not supported in interfaces.(sdk-ctor-signatures-iface)",
             "severity": "ERROR"
         },
         {

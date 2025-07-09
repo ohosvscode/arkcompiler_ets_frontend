@@ -2055,7 +2055,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.handleTsInterop(tsLhsExpr, () => {
           this.checkUsageOfTsTypes(leftOperandType, tsBinaryExpr);
         });
-        this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
+        if (!this.options.arkts2) {
+          this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
+        } else if (TsUtils.hasGenericParameters(leftOperandType)) {
+          this.checkAssignmentMatching(tsBinaryExpr, leftOperandType, tsRhsExpr);
+        }
         this.checkFunctionTypeCompatible(typeNode, tsRhsExpr);
         this.handleEsObjectAssignment(tsBinaryExpr, typeNode, tsRhsExpr);
         this.handleSdkGlobalApi(tsBinaryExpr);
@@ -2519,11 +2523,19 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.checkVarDeclForDuplicateNames(tsVarDecl.name);
 
     if (tsVarDecl.type && tsVarDecl.initializer) {
-      this.checkAssignmentMatching(
-        tsVarDecl,
-        this.tsTypeChecker.getTypeAtLocation(tsVarDecl.type),
-        tsVarDecl.initializer
-      );
+      if (!this.options.arkts2) {
+        this.checkAssignmentMatching(
+          tsVarDecl,
+          this.tsTypeChecker.getTypeAtLocation(tsVarDecl.type),
+          tsVarDecl.initializer
+        );
+      } else if (TsUtils.hasGenericParameters(this.tsTypeChecker.getTypeAtLocation(tsVarDecl.type))) {
+        this.checkAssignmentMatching(
+          tsVarDecl,
+          this.tsTypeChecker.getTypeAtLocation(tsVarDecl.type),
+          tsVarDecl.initializer
+        );
+      }
       this.checkFunctionTypeCompatible(tsVarDecl.type, tsVarDecl.initializer);
     }
     this.handleEsValueDeclaration(tsVarDecl);
@@ -4579,9 +4591,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     return false;
   }
 
-  private checkRestrictedAPICall(node: ts.CallExpression): void {
-    if (TypeScriptLinter.isReflectAPICall(node)) {
-      this.incrementCounters(node.parent, FaultID.InteropCallReflect);
+  private checkRestrictedAPICall(node: ts.Node): void {
+    if (ts.isCallExpression(node)) {
+      if (TypeScriptLinter.isReflectAPICall(node)) {
+        this.incrementCounters(node.parent, FaultID.InteropCallReflect);
+      }
     }
   }
 
@@ -4891,7 +4905,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         if (!tsParamType) {
           continue;
         }
-        this.checkAssignmentMatching(tsArg, tsParamType, tsArg);
+        if (!this.options.arkts2) {
+          this.checkAssignmentMatching(tsArg, tsParamType, tsArg);
+        } else if (TsUtils.hasGenericParameters(tsArgType)) {
+          this.checkAssignmentMatching(tsArg, tsParamType, tsArg);
+        }
       }
     }
   }

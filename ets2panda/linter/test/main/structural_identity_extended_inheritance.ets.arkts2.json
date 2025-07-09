@@ -175,26 +175,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 73,
-            "column": 1,
-            "endLine": 73,
-            "endColumn": 8,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 74,
-            "column": 1,
-            "endLine": 74,
-            "endColumn": 8,
-            "problem": "StructuralIdentity",
-            "suggest": "",
-            "rule": "Structural typing is not supported (arkts-no-structural-typing)",
-            "severity": "ERROR"
-        },
-        {
             "line": 66,
             "column": 3,
             "endLine": 66,
