@@ -321,15 +321,15 @@ public:
     ETSResizableArrayType *CreateETSResizableArrayType(Type *element);
     ETSArrayType *CreateETSArrayType(Type *elementType, bool isCachePolluting = false);
     Type *CreateGradualType(Type *baseType, Language lang = Language(Language::Id::JS));
-    Type *CreateETSUnionType(Span<Type *const> constituentTypes);
+    Type *CreateETSUnionType(Span<Type *const> constituentTypes, bool enableSubtyping = false);
     template <size_t N>
-    Type *CreateETSUnionType(Type *const (&arr)[N])  // NOLINT(modernize-avoid-c-arrays)
+    Type *CreateETSUnionType(Type *const (&arr)[N], bool enableSubtyping = false)  // NOLINT(modernize-avoid-c-arrays)
     {
-        return CreateETSUnionType(Span(arr));
+        return CreateETSUnionType(Span(arr), enableSubtyping);
     }
-    Type *CreateETSUnionType(ArenaVector<Type *> &&constituentTypes)
+    Type *CreateETSUnionType(ArenaVector<Type *> &&constituentTypes, bool enableSubtyping = false)
     {
-        return CreateETSUnionType(Span<Type *const>(constituentTypes));
+        return CreateETSUnionType(Span<Type *const>(constituentTypes), enableSubtyping);
     }
     Type *CreateUnionFromKeyofType(ETSObjectType *const type);
     void ProcessTypeMembers(ETSObjectType *type, ArenaVector<Type *> &literals);
@@ -353,6 +353,7 @@ public:
     Signature *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func);
     Signature *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff, bool hasReceiver);
     SignatureInfo *CreateSignatureInfo();
+    Type* MaybeGetAssemblyTypeFromUnion(Type* type);
 
     // Arithmetic
     bool CheckBinaryOperatorForBigInt(Type *left, Type *right, lexer::TokenType op);

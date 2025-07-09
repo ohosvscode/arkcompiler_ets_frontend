@@ -20,6 +20,7 @@
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "util/options.h"
+#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::compiler {
 
@@ -1213,6 +1214,7 @@ static ir::AstNode *InsertInvokeCall(public_lib::Context *ctx, ir::CallExpressio
     auto *oldCallee = call->Callee();
     auto *oldType = checker->GetApparentType(oldCallee->TsType());
     size_t arity = call->Arguments().size();
+    oldType = checker->MaybeGetAssemblyTypeFromUnion(oldType);
     auto *ifaceType = oldType->IsETSObjectType()
                           ? oldType->AsETSObjectType()
                           : oldType->AsETSFunctionType()->ArrowToFunctionalInterfaceDesiredArity(checker, arity);
@@ -1347,6 +1349,7 @@ static ir::AstNode *LowerTypeNodeIfNeeded(public_lib::Context *ctx, ir::AstNode 
     auto allocator = ctx->allocator;
     auto checker = ctx->GetChecker()->AsETSChecker();
 
+    type = checker->MaybeGetAssemblyTypeFromUnion(type);
     auto newTypeNode =
         allocator->New<ir::OpaqueTypeNode>(type->AsETSFunctionType()->ArrowToFunctionalInterface(checker), allocator);
     newTypeNode->SetParent(node->Parent());

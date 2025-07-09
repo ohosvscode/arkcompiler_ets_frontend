@@ -352,7 +352,13 @@ bool Type::PossiblyETSValueTypedExceptNullish() const
 bool Type::IsETSArrowType() const
 {
     // Arrow types (in form `(p: A) => B`) will be isolated from Methods
-    return IsETSFunctionType() && !IsETSMethodType();
+    bool res = IsETSFunctionType() && !IsETSMethodType();
+    if (!IsETSUnionType()) {
+        return res;
+    }
+    auto subtypingType = AsETSUnionType()->GetMaybeSubtypingAssmblerType();
+    res |= (subtypingType != nullptr && subtypingType->IsETSFunctionType() && !subtypingType->IsETSMethodType());
+    return res;
 }
 
 bool Type::IsETSMethodType() const

@@ -98,6 +98,7 @@ void ETSUnionType::CanonicalizedAssemblerType(ETSChecker *checker)
     }
 
     ES2PANDA_ASSERT(constituentTypes_.size() > 1);
+
     bool hasNull = false;
     for (auto *type : constituentTypes_) {
         ES2PANDA_ASSERT(!type->IsETSUnionType());
@@ -128,6 +129,8 @@ void ETSUnionType::CanonicalizedAssemblerType(ETSChecker *checker)
     if (assemblerConstituentTypes_.size() == 1) {
         return;
     }
+
+    LinearizeAndEraseIdentical(checker->Relation(),assemblerConstituentTypes_, true);
 
     std::sort(assemblerConstituentTypes_.begin(), assemblerConstituentTypes_.end(),
               [](Type *a, Type *b) { return GetAssemblerTypeString(a) < GetAssemblerTypeString(b); });
@@ -245,21 +248,32 @@ void ETSUnionType::CastTarget(TypeRelation *relation, Type *source)
     RelationTarget(relation, source, relFn);
 }
 
-static std::optional<Type *> TryMergeTypes(TypeRelation *relation, Type *const t1, Type *const t2)
+[[maybe_unused]] static std::optional<Type *> TryMergeTypes(TypeRelation *relation, Type *const t1, Type *const t2,
+                                                            bool enableSubtyping = false)
 {
     auto *const checker = relation->GetChecker()->AsETSChecker();
     auto *const never = checker->GetGlobalTypesHolder()->GlobalETSNeverType();
 
-    if (relation->IsSupertypeOf(t1, t2) || t2 == never) {
+    if (enableSubtyping) {
+        if (relation->IsSupertypeOf(t1, t2) || t2 == never) {
+            return t1;
+        }
+        if (relation->IsSupertypeOf(t2, t1) || t1 == never) {
+            return t2;
+        }
+        return std::nullopt;
+    }
+    if (relation->IsIdenticalTo(t1, t2) || t2 == never) {
         return t1;
     }
-    if (relation->IsSupertypeOf(t2, t1) || t1 == never) {
+    if (relation->IsIdenticalTo(t2, t1) || t1 == never) {
         return t2;
     }
     return std::nullopt;
 }
 
-void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types)
+void ETSUnionType::LinearizeAndEraseIdentical([[maybe_unused]] TypeRelation *relation, ArenaVector<Type *> &types,
+                                              bool enableSubtyping = false)
 {
     // Linearize
     std::size_t const initialSz = types.size();
@@ -282,7 +296,7 @@ void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVecto
     for (auto cmpIt = types.begin(); cmpIt != types.end(); ++cmpIt) {
         auto it = std::next(cmpIt);
         while (it != types.end()) {
-            if (auto merged = TryMergeTypes(relation, *cmpIt, *it); !merged) {
+            if (auto merged = TryMergeTypes(relation, *cmpIt, *it, enableSubtyping); !merged) {
                 ++it;
             } else if (*merged == *cmpIt) {
                 it = types.erase(it);
@@ -294,13 +308,13 @@ void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVecto
     }
 }
 
-void ETSUnionType::NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types)
+void ETSUnionType::NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types, bool enableSubtyping = false)
 {
     if (types.size() == 1U) {
         return;
     }
 
-    LinearizeAndEraseIdentical(relation, types);
+    LinearizeAndEraseIdentical(relation, types, enableSubtyping);
 }
 
 Type *ETSUnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)

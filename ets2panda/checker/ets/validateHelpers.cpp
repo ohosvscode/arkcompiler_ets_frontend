@@ -51,8 +51,10 @@ void ETSChecker::ValidatePropertyAccess(varbinder::Variable *var, ETSObjectType 
     }
 }
 
-void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *const type)
+void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, Type *type)
 {
+
+    type = MaybeGetAssemblyTypeFromUnion(type);
     if (ident->Variable()->HasFlag(varbinder::VariableFlags::CLASS_OR_INTERFACE) &&
         ident->Parent()->AsCallExpression()->Callee() != ident) {
         std::ignore =

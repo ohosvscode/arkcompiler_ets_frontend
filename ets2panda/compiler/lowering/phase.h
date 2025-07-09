@@ -132,6 +132,11 @@ public:
         return curr_;
     }
 
+    bool HasAstLowered() const
+    {
+        return CurrentPhaseId().minor>=phases_.back()->id_;
+    }
+
     void SetCurrentPhaseId(int32_t phaseId)
     {
         if (phaseId == curr_.minor) {

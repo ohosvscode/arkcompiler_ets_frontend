@@ -761,6 +761,17 @@ Type *ETSChecker::TypeError(varbinder::Variable *var, const diagnostic::Diagnost
     return var->TsType();
 }
 
+Type* ETSChecker::MaybeGetAssemblyTypeFromUnion(Type *type)
+{
+    if (type->IsETSUnionType()) {
+        auto subtypingType = type->AsETSUnionType()->GetMaybeSubtypingAssmblerType();
+        if (subtypingType!=nullptr) {
+            return subtypingType;
+        }
+    }
+    return type;
+}
+
 void ETSChecker::HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr)
 {
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)

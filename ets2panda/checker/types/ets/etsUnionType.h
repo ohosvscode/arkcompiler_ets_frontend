@@ -50,13 +50,21 @@ public:
 
     [[nodiscard]] bool IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept;
 
-    static void NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types);
+    static void NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types, bool enableSubtyping);
 
     [[nodiscard]] ArenaVector<Type *> GetNonConstantTypes(ETSChecker *checker) const noexcept;
 
     const util::StringView &GetAssemblerType() const
     {
         return assemblerTypeCache_;
+    }
+
+    Type *GetMaybeSubtypingAssmblerType() const
+    {
+        if (assemblerConstituentTypes_.size() == 1) {
+            return assemblerConstituentTypes_.front();
+        }
+        return nullptr;
     }
 
     template <class UnaryPredicate>
@@ -96,7 +104,7 @@ private:
     template <typename RelFN>
     void RelationTarget(TypeRelation *relation, Type *source, RelFN const &relFn);
 
-    static void LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types);
+    static void LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types, bool enableSubtyping);
     [[nodiscard]] static bool ExtractType(ETSChecker *checker, checker::Type *source,
                                           ArenaVector<Type *> &unionTypes) noexcept;
 

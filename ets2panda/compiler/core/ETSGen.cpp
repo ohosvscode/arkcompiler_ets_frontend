@@ -614,6 +614,7 @@ void ETSGen::TestIsInstanceType(const ir::AstNode *const node, std::tuple<Label 
             BranchIfNull(node, ifTrue);
             break;
         case checker::TypeFlag::ETS_OBJECT:
+        case checker::TypeFlag::ETS_ANY:
             if (!IsNullUnsafeObjectType(target)) {
                 EmitIsInstance(node, ToAssemblerType(target));
                 BranchIfTrue(node, ifTrue);

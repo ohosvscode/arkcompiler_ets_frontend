@@ -151,7 +151,7 @@ Type *ETSChecker::CreateGradualType(Type *type, Language const lang)
     return ProgramAllocator()->New<GradualType>(type);
 }
 
-Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
+Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes, bool enableSubtyping)
 {
     if (constituentTypes.empty()) {
         return nullptr;
@@ -160,7 +160,7 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
     ArenaVector<Type *> newConstituentTypes(ProgramAllocator()->Adapter());
     newConstituentTypes.assign(constituentTypes.begin(), constituentTypes.end());
 
-    ETSUnionType::NormalizeTypes(Relation(), newConstituentTypes);
+    ETSUnionType::NormalizeTypes(Relation(), newConstituentTypes, enableSubtyping);
     if (newConstituentTypes.size() == 1) {
         return newConstituentTypes[0];
     }

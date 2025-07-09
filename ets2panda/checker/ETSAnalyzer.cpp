@@ -1254,6 +1254,7 @@ static checker::Type *HandleSubstitution(ETSChecker *checker, ir::AssignmentExpr
                (leftType->IsETSArrowType() || leftType->IsETSUnionType())) {
         if (auto *preferredType = GetAppropriatePreferredType(leftType, [](Type *tp) { return tp->IsETSArrowType(); });
             preferredType != nullptr) {
+            preferredType = checker->MaybeGetAssemblyTypeFromUnion(preferredType);
             checker->TryInferTypeForLambdaTypeAlias(expr->Right()->AsArrowFunctionExpression(),
                                                     preferredType->AsETSFunctionType());
         }
@@ -1520,6 +1521,8 @@ Type *ETSAnalyzer::GetReturnType(ir::CallExpression *expr, Type *calleeType) con
         return checker->GlobalTypeError();
     }
 
+    calleeType = checker->MaybeGetAssemblyTypeFromUnion(calleeType);
+
     if (!calleeType->IsETSFunctionType() && !expr->IsETSConstructorCall() &&
         !calleeType->IsETSExtensionFuncHelperType()) {
         checker->LogError(diagnostic::NO_CALL_SIGNATURE, {calleeType}, expr->Start());
@@ -1674,7 +1677,6 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     if (tse.HasTypeError()) {
         return checker->GlobalTypeError();
     }
-
     checker::Type *const returnType = GetCallExpressionReturnType(expr, calleeType);
     expr->SetTsType(returnType);
     if (returnType->IsTypeError()) {
@@ -3642,7 +3644,6 @@ checker::Type *ETSAnalyzer::Check(ir::VariableDeclarator *st) const
 checker::Type *ETSAnalyzer::Check(ir::VariableDeclaration *st) const
 {
     ETSChecker *checker = GetETSChecker();
-
     checker->CheckAnnotations(st->Annotations());
 
     for (auto *it : st->Declarators()) {
