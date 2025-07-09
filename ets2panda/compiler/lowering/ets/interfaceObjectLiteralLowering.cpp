@@ -441,7 +441,7 @@ static void TransfromInterfaceLiteral(public_lib::Context *ctx, parser::Program 
 {
     program->Ast()->IterateRecursivelyPostorder([ctx](ir::AstNode *ast) -> void {
         if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
-                return;
+            return;
         }
         if (!ast->IsObjectExpression()) {
             return;
