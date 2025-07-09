@@ -260,6 +260,7 @@ public:
     LiteralBuffer *NewLiteralBuffer();
     int32_t AddLiteralBuffer(LiteralBuffer *buf);
     int32_t AddLexicalVarNamesForDebugInfo(ArenaMap<uint32_t, std::pair<util::StringView, int>> &lexicalVars);
+    int32_t AddSendableVarNamesForDebugInfo(ArenaMap<uint32_t, std::pair<util::StringView, int>> &sendableVars);
 
     void InitializeLexEnv(const ir::AstNode *node);
     void CopyFunctionArguments(const ir::AstNode *node);
@@ -430,9 +431,11 @@ public:
     void PopLexEnv(const ir::AstNode *node);
     void GenDebugger(const ir::AstNode *node);
     void NewLexicalEnv(const ir::AstNode *node, uint32_t num, binder::VariableScope *scope);
+    void NewSendableVarEnv(const ir::AstNode *node, uint32_t num, binder::VariableScope *scope);
     void NewLexEnv(const ir::AstNode *node, uint32_t num);
     void NewSendableEnv(const ir::AstNode *node, uint32_t num);
     void NewLexEnvWithScopeInfo(const ir::AstNode *node, uint32_t num, int32_t scopeInfoIdx);
+    void NewSendableEnvWithScopeInfo(const ir::AstNode *node, uint32_t num, int32_t scopeInfoIdx);
     void LoadLexicalVar(const ir::AstNode *node, uint32_t level, uint32_t slot);
     void LoadSendableVar(const ir::AstNode *node, uint32_t level, uint32_t slot);
     void LoadLexicalVar(const ir::AstNode *node, uint32_t level, uint32_t slot, const util::StringView &name);

@@ -1,0 +1,66 @@
+slotNum = 0x0
+.language ECMAScript
+.function any .SendableClass(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	lda.str use sendable
+	lda v2
+	return
+}
+
+slotNum = 0xb
+.language ECMAScript
+.function any .func_main_0(any a0, any a1, any a2) {
+	newlexenvwithname 0x1, _2
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	definefunc 0x0, .test, 0x0
+	sta v3
+	ldhole
+	sta v7
+	defineclasswithbuffer 0x1, .SendableClass, _1, 0x0, v7
+	sta v5
+	sta v6
+	lda v5
+	ldobjbyname 0x2, prototype
+	sta v8
+	lda v5
+	sta v5
+	lda v5
+	stlexvar 0x0, 0x0
+	ldlexvar 0x0, 0x0
+	throw.undefinedifholewithname SendableClass
+	sta v5
+	lda.str A
+	stobjbyname 0x4, probA, v5
+	tryldglobalbyname 0x6, print
+	sta v5
+	lda v3
+	sta v6
+	lda v6
+	callarg0 0x7
+	sta v6
+	lda v5
+	callarg1 0x9, v6
+	ldundefined
+	returnundefined
+}
+
+slotNum = 0x2
+.language ECMAScript
+.function any .test(any a0, any a1, any a2) {
+	mov v0, a0
+	mov v1, a1
+	mov v2, a2
+	ldlexvar 0x0, 0x0
+	throw.undefinedifholewithname SendableClass
+	sta v5
+	newobjrange 0x0, 0x1, v5
+	sta v3
+	lda.str test
+	return
+}
+
+
