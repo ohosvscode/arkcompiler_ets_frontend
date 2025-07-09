@@ -424,6 +424,9 @@ static bool CheckAbstractClassShouldGenerateAnonClass(ir::ClassDefinition *class
 static void TransfromInterfaceDecl(public_lib::Context *ctx, parser::Program *program)
 {
     program->Ast()->IterateRecursivelyPostorder([ctx, program](ir::AstNode *ast) -> void {
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return;
+            }
         if (ast->IsTSInterfaceDeclaration() && CheckInterfaceShouldGenerateAnonClass(ast->AsTSInterfaceDeclaration())) {
             GenerateAnonClassTypeFromInterface(ctx, ast->AsTSInterfaceDeclaration());
         } else if (ast->IsClassDefinition() && ast != program->GlobalClass() &&
@@ -437,6 +440,9 @@ static void TransfromInterfaceDecl(public_lib::Context *ctx, parser::Program *pr
 static void TransfromInterfaceLiteral(public_lib::Context *ctx, parser::Program *program)
 {
     program->Ast()->IterateRecursivelyPostorder([ctx](ir::AstNode *ast) -> void {
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return;
+        }
         if (!ast->IsObjectExpression()) {
             return;
         }

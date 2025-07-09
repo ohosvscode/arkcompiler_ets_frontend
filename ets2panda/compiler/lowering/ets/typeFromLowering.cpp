@@ -157,6 +157,9 @@ bool TypeFromLowering::PerformForModule(public_lib::Context *ctx, parser::Progra
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *ast) -> AstNodePtr {
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             if (ast->IsCallExpression() && IsTypeFrom(ast->AsCallExpression()->Callee())) {
                 return ReplaceTypeFrom(ctx, ast->AsCallExpression());
             }

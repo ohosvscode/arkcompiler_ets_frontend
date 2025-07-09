@@ -77,6 +77,9 @@ bool SetterLowering::PerformForModule(public_lib::Context *ctx, parser::Program 
 {
     program->Ast()->TransformChildrenRecursively(
         [ctx](ir::AstNode *const node) {
+            if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return node;
+            }
             if (!node->IsAssignmentExpression() || !IsSetterCall(node->AsAssignmentExpression()->Left())) {
                 return node;
             }

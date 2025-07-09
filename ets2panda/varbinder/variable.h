@@ -131,7 +131,14 @@ public:
     {
         return HasFlag(VariableFlags::LEXICAL_BOUND);
     }
-
+    [[nodiscard]] bool IsChecked() const noexcept
+    {
+        return isChecked_.load(std::memory_order_seq_cst);
+    }
+    void SetChecked(bool checked) {
+        isChecked_.store(checked, std::memory_order_seq_cst);
+    }
+    [[nodiscard]] bool IsExternal() const noexcept;
     [[nodiscard]] const util::StringView &Name() const;
     virtual void SetLexical(Scope *scope) = 0;
 
@@ -147,6 +154,7 @@ protected:
 private:
     checker::Type *tsType_ {};
     Scope *scope_ {};
+    std::atomic<bool> isChecked_ {false}; //should be atomic in multithreading case
 };
 
 class LocalVariable : public Variable {

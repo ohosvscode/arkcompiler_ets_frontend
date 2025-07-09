@@ -362,6 +362,9 @@ bool BoxingForLocals::PerformForModule(public_lib::Context *ctx, parser::Program
     parser::SavedFormattingFileName savedFormattingName(ctx->parser->AsETSParser(), "boxing-for-lambdas");
 
     std::function<void(ir::AstNode *)> searchForFunctions = [&](ir::AstNode *ast) {
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return;
+            }
         if (ast->IsScriptFunction()) {
             HandleScriptFunction(ctx, ast->AsScriptFunction());  // no recursion
             RefineSourceRanges(ast);
@@ -376,6 +379,11 @@ bool BoxingForLocals::PerformForModule(public_lib::Context *ctx, parser::Program
 bool BoxingForLocals::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx, parser::Program const *program)
 {
     return !program->Ast()->IsAnyChild([](const ir::AstNode *node) {
+        // 跳过没有CHECKED标记的节点
+        if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return false;
+        }
+        
         if (node->IsAssignmentExpression() && node->AsAssignmentExpression()->Left()->IsIdentifier()) {
             auto asExpr = node->AsAssignmentExpression();
             auto var = asExpr->Left()->AsIdentifier()->Variable();

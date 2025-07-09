@@ -1367,12 +1367,22 @@ bool LambdaConversionPhase::PerformForModule(public_lib::Context *ctx, parser::P
     }
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
-        [ctx](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); }, Name());
+        [ctx, this](ir::AstNode *node) { 
+            // 使用统一的节点处理检查
+            RETURN_IF_NOT_CHECKED(node);
+            return BuildLambdaClassWhenNeeded(ctx, node); 
+        }, Name());
 
     program->Ast()->TransformChildrenRecursivelyPreorder(
-        [ctx](ir::AstNode *node) { return LowerTypeNodeIfNeeded(ctx, node); }, Name());
+        [ctx, this](ir::AstNode *node) { 
+            // 使用统一的节点处理检查
+            RETURN_IF_NOT_CHECKED(node);
+            return LowerTypeNodeIfNeeded(ctx, node); 
+        }, Name());
 
-    auto insertInvokeIfNeeded = [ctx](ir::AstNode *node) {
+    auto insertInvokeIfNeeded = [ctx, this](ir::AstNode *node) {
+        // 使用统一的节点处理检查
+        RETURN_IF_NOT_CHECKED(node);
         if (node->IsCallExpression() &&
             !IsFunctionOrMethodCall(ctx->GetChecker()->AsETSChecker(), node->AsCallExpression()) &&
             !IsRedirectingConstructorCall(node->AsCallExpression())) {
@@ -1390,7 +1400,14 @@ bool LambdaConversionPhase::PerformForModule(public_lib::Context *ctx, parser::P
 bool LambdaConversionPhase::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx,
                                                    parser::Program const *program)
 {
-    return !program->Ast()->IsAnyChild([](ir::AstNode const *node) { return node->IsArrowFunctionExpression(); });
+    return !program->Ast()->IsAnyChild([this](ir::AstNode const *node) { 
+        // 使用统一的节点处理检查
+        if (!this->ShouldProcessNode(const_cast<ir::AstNode*>(node))) {
+            return false;
+        }
+        
+        return node->IsArrowFunctionExpression(); 
+    });
 }
 
 }  // namespace ark::es2panda::compiler

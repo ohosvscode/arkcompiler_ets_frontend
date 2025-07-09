@@ -22,6 +22,19 @@
 
 namespace ark::es2panda::varbinder {
 
+bool Variable::IsExternal() const noexcept
+{
+    if (decl_ == nullptr) {
+        return false;
+    }
+        
+    if (decl_->IsImportDecl()) {
+        return true;
+    }
+
+    return HasFlag(VariableFlags::EXTERNAL);
+}
+
 LocalVariable::LocalVariable(Decl *decl, VariableFlags flags) : Variable(decl, flags)
 {
     if (decl->IsConstDecl() || decl->IsReadonlyDecl()) {

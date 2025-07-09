@@ -64,6 +64,9 @@ bool OptionalArgumentsLowering::PerformForModule(public_lib::Context *ctx, parse
     program->Ast()->TransformChildrenRecursivelyPreorder(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *const node) -> ir::AstNode * {
+            if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return node;
+            }
             if (node->IsCallExpression()) {
                 auto callExpr = node->AsCallExpression();
                 if (callExpr->Signature() == nullptr) {
@@ -89,6 +92,11 @@ bool OptionalArgumentsLowering::PostconditionForModule([[maybe_unused]] public_l
                                                        parser::Program const *program)
 {
     return !program->Ast()->IsAnyChild([](ir::AstNode const *node) {
+        // 跳过没有CHECKED标记的节点
+        if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return false;
+        }
+        
         if (!node->IsScriptFunction()) {
             return false;
         }

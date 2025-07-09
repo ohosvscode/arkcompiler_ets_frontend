@@ -104,6 +104,9 @@ bool PrimitiveConversionPhase::PerformForModule(public_lib::Context *ctx, parser
     program->Ast()->TransformChildrenRecursively(
         // clang-format off
         [&](ir::AstNode *ast) -> ir::AstNode* {
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             if (ast->IsCallExpression()) {
                 return ConvertCallIfNeeded(ctx, ast->AsCallExpression());
             }

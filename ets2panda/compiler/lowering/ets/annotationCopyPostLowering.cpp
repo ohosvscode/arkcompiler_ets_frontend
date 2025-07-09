@@ -54,6 +54,9 @@ bool AnnotationCopyPostLowering::PerformForModule([[maybe_unused]] public_lib::C
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *ast) {
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             if (ast->IsAnnotationUsage()) {
                 DoCopyAnnotationProperties(ctx, ast->AsAnnotationUsage());
             }

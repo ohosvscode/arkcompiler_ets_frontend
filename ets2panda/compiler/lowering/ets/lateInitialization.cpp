@@ -88,6 +88,9 @@ bool LateInitializationConvert::PerformForModule(public_lib::Context *ctx, parse
 {
     program->Ast()->TransformChildrenRecursively(
         [ctx](ir::AstNode *node) -> AstNodePtr {
+            if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return node;
+            }
             if (node->IsMemberExpression()) {
                 auto property = node->AsMemberExpression()->Property();
                 if (!(property->IsIdentifier() && property->AsIdentifier()->Variable() != nullptr)) {
@@ -105,6 +108,9 @@ bool LateInitializationConvert::PerformForModule(public_lib::Context *ctx, parse
 
     program->Ast()->TransformChildrenRecursively(
         [ctx](ir::AstNode *node) -> AstNodePtr {
+            if (!node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return node;
+            }
             if (node->IsClassProperty() && node->IsDefinite()) {
                 return TransformerClassProperty(ctx, node->AsClassProperty());
             }

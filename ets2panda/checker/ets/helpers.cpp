@@ -1788,13 +1788,18 @@ void ETSChecker::SetPropertiesForModuleObject(checker::ETSObjectType *moduleObjT
 {
     parser::Program *program =
         SelectEntryOrExternalProgram(static_cast<varbinder::ETSBinder *>(VarBinder()), importPath);
-    // Check imported properties before assigning them to module object
+    
     ES2PANDA_ASSERT(program != nullptr);
-    if (!program->IsASTChecked()) {
+    
+    // Lazy checker: 使用专门的标记防止递归导入，但不影响AST检查状态
+    // 这里我们检查AST_CHECK_PROCESSED标记来防止递归导入处理，而不是AST_CHECKED
+    if (!program->GetFlag(parser::ProgramFlags::AST_CHECK_PROCESSED)) {
         // NOTE: helps to avoid endless loop in case of recursive imports that uses all bindings
-        program->SetASTChecked();
-        program->Ast()->Check(this);
+        program->SetFlag(parser::ProgramFlags::AST_CHECK_PROCESSED);
+        // Lazy checker: 不进行全程序检查，外部符号会在按需时检查
+        // 移除: program->Ast()->Check(this);
     }
+    
     if (program->IsDeclForDynamicStaticInterop()) {
         BindingsModuleObjectAddProperty<checker::PropertyType::INSTANCE_DECL>(
             moduleObjType, importDecl, program->GlobalClassScope()->StaticFieldScope()->Bindings(), importPath);

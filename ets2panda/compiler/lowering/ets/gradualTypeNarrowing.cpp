@@ -123,6 +123,9 @@ bool GradualTypeNarrowing::PerformForModule(public_lib::Context *ctx, parser::Pr
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this](ir::AstNode *ast) -> checker::AstNodePtr {
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             if (ast->IsETSTypeReference()) {
                 return ProcessGradualTypeNode(ast->AsETSTypeReference());
             }
@@ -131,6 +134,9 @@ bool GradualTypeNarrowing::PerformForModule(public_lib::Context *ctx, parser::Pr
         Name());
 
     program->Ast()->IterateRecursively([this](ir::AstNode *ast) {
+        if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return;
+        }
         if (ast->IsTyped()) {
             NarrowGradualType(ast);
         }

@@ -396,6 +396,9 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // clang-format off
         [this](ir::AstNode *const node) -> ir::AstNode* {
+            // 使用统一的节点处理检查
+            RETURN_IF_NOT_CHECKED(node);
+            
             if (node->HasAstNodeFlags(ir::AstNodeFlags::RECHECK)) {
                 if (node->IsExpression()) {
                     node->AsExpression()->SetTsType(nullptr);  // force recheck
