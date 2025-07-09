@@ -329,6 +329,9 @@ bool ObjectLiteralLowering::PerformForModule(public_lib::Context *ctx, parser::P
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [ctx](ir::AstNode *ast) -> ir::AstNode * {
+            if (!ast->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                return ast;
+            }
             // Skip processing invalid and dynamic objects
             if (ast->IsObjectExpression()) {
                 auto *exprType = ast->AsObjectExpression()->TsType();
