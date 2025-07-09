@@ -26,6 +26,12 @@ bool DeclGenPhase::PerformForModule(public_lib::Context *ctx, parser::Program *p
         return true;
     }
 
+    // 只处理有CHECKED标志的AST节点
+    // 如果程序中没有被标记为CHECKED的语句，则跳过声明生成
+    if (!this->HasCheckedStatements(program)) {
+        return true;
+    }
+
     checker_ = ctx->GetChecker()->AsETSChecker();
     phaseManager_ = ctx->phaseManager;
 
