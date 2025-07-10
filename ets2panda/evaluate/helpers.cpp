@@ -47,7 +47,7 @@ ir::TypeNode *PrimitiveToTypeNode(panda_file::Type::TypeId typeId, checker::ETSC
         case panda_file::Type::TypeId::I8:
             irType = ir::PrimitiveType::BYTE;
             break;
-        case panda_file::Type::TypeId::U16:
+        case panda_file::Type::TypeId::U32:
             irType = ir::PrimitiveType::CHAR;
             break;
         case panda_file::Type::TypeId::I16:

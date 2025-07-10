@@ -21,7 +21,7 @@
 namespace ark::es2panda::checker {
 class CharType : public Type {
 public:
-    using UType = char16_t;
+    using UType = char32_t;
 
     CharType() : Type(TypeFlag::CHAR) {}
     explicit CharType(UType value) : Type(TypeFlag::CHAR | TypeFlag::CONSTANT), value_(value) {}

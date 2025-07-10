@@ -221,7 +221,7 @@ public:
 
     void LoadAccumulatorPoison(const ir::AstNode *node, const checker::Type *type);
 
-    void LoadAccumulatorChar(const ir::AstNode *node, char16_t value);
+    void LoadAccumulatorChar(const ir::AstNode *node, char32_t value);
 
     void ApplyConversion(const ir::AstNode *node)
     {

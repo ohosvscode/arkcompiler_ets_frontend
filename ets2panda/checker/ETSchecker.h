@@ -317,7 +317,7 @@ public:
     IntType *CreateIntType(int32_t value);
     LongType *CreateLongType(int64_t value);
     ShortType *CreateShortType(int16_t value);
-    CharType *CreateCharType(char16_t value);
+    CharType *CreateCharType(char32_t value);
     ETSBigIntType *CreateETSBigIntLiteralType(util::StringView value);
     ETSStringType *CreateETSStringLiteralType(util::StringView value);
     ETSResizableArrayType *CreateETSMultiDimResizableArrayType(Type *element, size_t dimSize);

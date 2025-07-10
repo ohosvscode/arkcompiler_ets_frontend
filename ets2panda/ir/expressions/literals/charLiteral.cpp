@@ -73,7 +73,7 @@ CharLiteral *CharLiteral::Clone(ArenaAllocator *const allocator, AstNode *const 
 
 std::string CharLiteral::ToString() const
 {
-    std::string utf8Str = util::Helpers::UTF16toUTF8(char_);
+    std::string utf8Str = util::Helpers::UTF32toUTF8(char_);
     if (UNLIKELY(utf8Str.empty())) {
         return std::to_string(char_);
     }

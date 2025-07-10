@@ -64,9 +64,9 @@ public:
         return flags_;
     }
 
-    char16_t Utf16() const
+    char32_t Utf32() const
     {
-        return c16_;
+        return c32_;
     }
 
     void SetTokenType(TokenType type)
@@ -158,7 +158,7 @@ private:
     SourceRange loc_ {};
     Number number_ {};
     util::StringView src_ {};
-    char16_t c16_ {};
+    char32_t c32_ {};
 };
 }  // namespace ark::es2panda::lexer
 

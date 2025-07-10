@@ -912,7 +912,7 @@ ir::CharLiteral *ParserImpl::ParseCharLiteral()
 {
     ES2PANDA_ASSERT(lexer_->GetToken().Type() == lexer::TokenType::LITERAL_CHAR);
 
-    auto *charNode = AllocNode<ir::CharLiteral>(lexer_->GetToken().Utf16());
+    auto *charNode = AllocNode<ir::CharLiteral>(lexer_->GetToken().Utf32());
     ES2PANDA_ASSERT(charNode != nullptr);
     charNode->SetRange(lexer_->GetToken().Loc());
 

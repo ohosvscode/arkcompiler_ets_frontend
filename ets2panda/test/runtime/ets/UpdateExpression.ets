@@ -84,9 +84,9 @@ function main(): void {
     arktest.assertEQ(Byte.toInt(++b), -128)
     arktest.assertEQ(Byte.toInt(--b), 127)
 
-    let c: char = 65535;
-    arktest.assertEQ(Char.toInt(++c), 0)
-    arktest.assertEQ(Char.toInt(--c), 65535)
+    let c: char = 4294967295;
+    arktest.assertEQ(Char.toLong(++c), 0)
+    arktest.assertEQ(Char.toLong(--c), 4294967295)
 
     let s: short = 32767;
     arktest.assertEQ(Short.toInt(++s), -32768)

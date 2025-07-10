@@ -130,3 +130,6 @@ large_number_parse.ets
 
 # Issue #28914
 non_null_number_as_index.ets
+
+# bytecode optimizer generate incorrect bytecode for some u32 instr
+fieldImplicitCasting.ets

@@ -407,7 +407,7 @@ static pandasm::ScalarValue CreateScalarValue(ir::Literal const *literal, checke
         }
         case checker::TypeFlag::CHAR: {
             ES2PANDA_ASSERT(literal->IsCharLiteral());
-            return pandasm::ScalarValue::Create<pandasm::Value::Type::U16>(literal->AsCharLiteral()->Char());
+            return pandasm::ScalarValue::Create<pandasm::Value::Type::U32>(literal->AsCharLiteral()->Char());
         }
         case checker::TypeFlag::ETS_OBJECT: {
             ES2PANDA_ASSERT(literal->IsStringLiteral());
