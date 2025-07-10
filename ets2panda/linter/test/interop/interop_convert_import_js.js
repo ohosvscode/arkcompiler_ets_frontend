@@ -20,3 +20,5 @@ export let foo4 = {big:  123n}
 export let array_val = [1, 2, 3];
 export let null_val = null;
 export let undefined_val = undefined;
+export let num_val = 123;
+export let true_val = true;

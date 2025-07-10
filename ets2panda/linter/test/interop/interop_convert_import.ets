@@ -21,6 +21,21 @@
  let a2: string = foo3.str  as string
  let a3: bigint = foo4.big  as bigint
 
+let a4: number = num_val as number;
+
+function testfunc(): boolean {
+    return num_val as number === 123;
+}
+
+function testfunc2(): boolean {
+    return true_val as boolean === true;
+}
+
+function testfunc3(): boolean {
+    let a: number = foo.name as number
+    return num_val as number === 123
+}
+
 test_helper.test(() => {
 return (array_val as Array).toString() === new Array(1, 2, 3).toString();// 扫描出 arkts-interop-js2s-convert-js-type - no pass
 }, "array_val as Array === [1, 2, 3]");

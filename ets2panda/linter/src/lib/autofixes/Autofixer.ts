@@ -4443,23 +4443,25 @@ export class Autofixer {
     if (!castMethod) {
       return undefined;
     }
+    let propertyCall;
     const express = expression.expression;
-    if (!ts.isPropertyAccessExpression(express)) {
+    if (ts.isPropertyAccessExpression(express)) {
+      const propertyAccess = ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(express.expression, ts.factory.createIdentifier(GET_PROPERTY)),
+        undefined,
+        [ts.factory.createStringLiteral(express.name.getText())]
+      );
+      propertyCall = ts.factory.createPropertyAccessExpression(propertyAccess, ts.factory.createIdentifier(castMethod));
+    } else if (ts.isIdentifier(express)) {
+      propertyCall = ts.factory.createPropertyAccessExpression(
+        ts.factory.createIdentifier(express.getText()),
+        ts.factory.createIdentifier(castMethod)
+      );
+    } else {
       return undefined;
     }
 
-    const propertyAccess = ts.factory.createCallExpression(
-      ts.factory.createPropertyAccessExpression(express.expression, ts.factory.createIdentifier(GET_PROPERTY)),
-      undefined,
-      [ts.factory.createStringLiteral(express.name.getText())]
-    );
-
-    const finalCall = ts.factory.createCallExpression(
-      ts.factory.createPropertyAccessExpression(propertyAccess, ts.factory.createIdentifier(castMethod)),
-      undefined,
-      []
-    );
-
+    const finalCall = ts.factory.createCallExpression(propertyCall, undefined, []);
     const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, finalCall, expression.getSourceFile());
 
     return [
