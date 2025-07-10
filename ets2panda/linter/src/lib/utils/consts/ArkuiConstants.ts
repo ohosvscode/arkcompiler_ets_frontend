@@ -26,6 +26,8 @@ export const INDENT_STEP = 2;
 export const MAKE_OBSERVED = 'makeObserved';
 export const ARKUI_STATE_MANAGEMENT = '@ohos.arkui.StateManagement';
 export const NEW_PROP_DECORATOR_SUFFIX = 'Ref';
+export const PERSIST_PROP_FUNC_NAME = 'persistProp';
+export const PERSIST_PROP_ARG_COUNT = 2;
 
 export enum CustomDecoratorName {
   Extend = 'Extend',
@@ -40,7 +42,8 @@ export enum CustomDecoratorName {
 
 export enum StorageTypeName {
   LocalStorage = 'LocalStorage',
-  AppStorage = 'AppStorage'
+  AppStorage = 'AppStorage',
+  PersistentStorage = 'PersistentStorage'
 }
 
 export enum PropDecoratorName {
@@ -76,6 +79,74 @@ export const skipImportDecoratorName: Set<string> = new Set([
   'Prop',
   'StorageProp',
   'LocalStorageProp'
+]);
+
+export const serializationTypeFlags: Set<number> = new Set([
+  4,
+  8,
+  16,
+  128,
+  256,
+  512,
+  32768,
+  65536
+]);
+
+export const serializationTypeName: Set<string> = new Set([
+  'Date',
+  'number',
+  'boolean',
+  'string',
+  'undefined',
+  'null',
+  'Date[]',
+  'number[]',
+  'boolean[]',
+  'string[]',
+  'undefined[]',
+  'null[]',
+  'Set<Date>',
+  'Set<number>',
+  'Set<boolean>',
+  'Set<string>',
+  'Set<undefined>',
+  'Set<null>',
+  'Map<Date, Date>',
+  'Map<Date, number>',
+  'Map<Date, boolean>',
+  'Map<Date, string>',
+  'Map<Date, undefined>',
+  'Map<Date, null>',
+  'Map<number, Date>',
+  'Map<number, number>',
+  'Map<number, boolean>',
+  'Map<number, string>',
+  'Map<number, undefined>',
+  'Map<number, null>',
+  'Map<boolean, Date>',
+  'Map<boolean, number>',
+  'Map<boolean, boolean>',
+  'Map<boolean, string>',
+  'Map<boolean, undefined>',
+  'Map<boolean, null>',
+  'Map<string, Date>',
+  'Map<string, number>',
+  'Map<string, boolean>',
+  'Map<string, string>',
+  'Map<string, undefined>',
+  'Map<string, null>',
+  'Map<undefined, Date>',
+  'Map<undefined, number>',
+  'Map<undefined, boolean>',
+  'Map<undefined, string>',
+  'Map<undefined, undefined>',
+  'Map<undefined, null>',
+  'Map<null, Date>',
+  'Map<null, number>',
+  'Map<null, boolean>',
+  'Map<null, string>',
+  'Map<null, undefined>',
+  'Map<null, null>'
 ]);
 
 export const customLayoutFunctionName: Set<string> = new Set(['onMeasureSize', 'onPlaceChildren']);
