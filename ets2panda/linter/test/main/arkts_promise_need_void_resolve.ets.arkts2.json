@@ -16,6 +16,16 @@
     "result": [
         {
             "line": 17,
+            "column": 31,
+            "endLine": 17,
+            "endColumn": 58,
+            "problem": "IncompationbleFunctionType",
+            "suggest": "",
+            "rule": "Stricter assignments into variables of function type (arkts-incompatible-function-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 17,
             "column": 40,
             "endLine": 17,
             "endColumn": 50,

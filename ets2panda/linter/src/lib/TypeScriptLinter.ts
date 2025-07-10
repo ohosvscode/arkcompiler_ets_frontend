@@ -5080,7 +5080,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleSharedArrayBuffer(tsNewExpr);
     this.handleSdkGlobalApi(tsNewExpr);
     this.checkCreatingPrimitiveTypes(tsNewExpr);
-
+    this.checkPromiseReturnType(tsNewExpr);
     if (this.options.advancedClassChecks || this.options.arkts2) {
       const calleeExpr = tsNewExpr.expression;
       const calleeType = this.tsTypeChecker.getTypeAtLocation(calleeExpr);
@@ -5108,6 +5108,35 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleSendableGenericTypes(tsNewExpr);
     this.handleInstantiatedJsObject(tsNewExpr, sym);
     this.handlePromiseNeedVoidResolve(tsNewExpr);
+  }
+
+  private checkPromiseReturnType(newExpr: ts.NewExpression): void {
+    if (!ts.isIdentifier(newExpr.expression)) { return };
+    if (newExpr.expression.text !== 'Promise') { return };
+
+    const callback = newExpr.arguments?.[0];
+    if (!callback || !ts.isFunctionLike(callback)) { return };
+
+    const callbackReturnType = this.tsTypeChecker.getTypeAtLocation(callback);
+    const callSignatures = callbackReturnType.getCallSignatures();
+    if (callSignatures.length === 0) { return };
+
+    const actualReturnType = callSignatures[0].getReturnType();
+
+    const voidType = this.tsTypeChecker.getTypeAtLocation(
+      ts.factory.createVoidZero());
+    if (!this.areTypesEqual(actualReturnType, voidType)) {
+      this.incrementCounters(callback, FaultID.IncompationbleFunctionType);
+    }
+  }
+
+  private areTypesEqual(type1: ts.Type, type2: ts.Type): boolean {
+    if (type1.flags !== type2.flags) { return false };
+
+    const type1Str = this.tsTypeChecker.typeToString(type1);
+    const type2Str = this.tsTypeChecker.typeToString(type2);
+
+    return type1Str === type2Str;
   }
 
   handlePromiseNeedVoidResolve(newExpr: ts.NewExpression): void {
