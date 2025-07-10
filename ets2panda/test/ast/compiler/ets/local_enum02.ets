@@ -19,11 +19,8 @@ function main() {
 
     {
       enum Foo {Baz, Bar}
-      arktest.assertEQ(Foo.Bar as int, 1)
+      arktest.assertEQ(Foo.Bar, 1)
     }
 
-    arktest.assertEQ(Foo.Bar as int, 0)
+    arktest.assertEQ(Foo.Bar, 0)
 }
-
-/* @@? 21:7 Error SyntaxError: Illegal start of ENUM expression.  */
-/* @@? 22:24 Warning Warning: Enum cast is deprecated. Cast support from 'Foo' to 'Int' will be removed. */
