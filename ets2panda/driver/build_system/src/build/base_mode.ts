@@ -111,7 +111,7 @@ export abstract class BaseMode {
   public byteCodeHar: boolean;
   public es2pandaMode: number;
   public skipDeclCheck: boolean;
-  public dumpPerf: boolean = false;
+  public dumpPerf: boolean = true;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
