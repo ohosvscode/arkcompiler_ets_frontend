@@ -119,6 +119,9 @@ static pandasm::Type PandasmTypeWithRank(checker::Type const *type, uint32_t ran
 
 static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc, ETSEmitter *emitter, bool external)
 {
+    if (scriptFunc == (void *)0x7fffec0d7280) {
+        std::cout << "123";
+    }
     auto *funcScope = scriptFunc->Scope();
     auto *paramScope = funcScope->ParamScope();
 
@@ -133,8 +136,9 @@ static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc,
         }
 
         std::string typeName = var->TsType()->ToAssemblerTypeWithRank();
-        std::string mapName = emitter->Program()->mapTable.find(typeName) != emitter->Program()->mapTable.end() ?
-                              emitter->Program()->mapTable[typeName] : typeName;
+        std::string mapName = emitter->Program()->mapTable.find(typeName) != emitter->Program()->mapTable.end()
+                                  ? emitter->Program()->mapTable[typeName]
+                                  : typeName;
         emitter->Program()->usedRecordName.try_emplace(mapName);
         func.params.back().GetOrCreateMetadata().SetAnnotations(emitter->GenCustomAnnotations(
             var->Declaration()->Node()->AsETSParameterExpression()->Annotations(), var->Name().Mutf8(), external));
@@ -145,8 +149,9 @@ static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc,
         func.returnType = pandasm::Type(Signatures::PRIMITIVE_VOID, 0);
     } else {
         std::string typeName = scriptFunc->Signature()->ReturnType()->ToAssemblerTypeWithRank();
-        std::string mapName = emitter->Program()->mapTable.find(typeName) != emitter->Program()->mapTable.end() ?
-                              emitter->Program()->mapTable[typeName] : typeName;
+        std::string mapName = emitter->Program()->mapTable.find(typeName) != emitter->Program()->mapTable.end()
+                                  ? emitter->Program()->mapTable[typeName]
+                                  : typeName;
         emitter->Program()->usedRecordName.try_emplace(mapName);
         func.returnType = PandasmTypeWithRank(scriptFunc->Signature()->ReturnType());
     }
@@ -270,7 +275,6 @@ void ETSEmitter::GenExternalRecords()
         }
         GenExternalRecord(recordTable, extProg);
     }
-  
 }
 
 void ETSEmitter::GenAnnotation()
@@ -300,7 +304,8 @@ void ETSEmitter::GenAnnotation()
 
     for (auto *signature : globalRecordTable->Signatures()) {
         auto *scriptFunc = signature->Node()->AsScriptFunction();
-        auto func = GenScriptFunction(scriptFunc, this, scriptFunc->IsDeclare());
+        auto func = GenScriptFunction(
+            scriptFunc, this, scriptFunc->IsDeclare());
         if (scriptFunc->IsDeclare()) {
             func.metadata->SetAttribute(Signatures::EXTERNAL);
         }
@@ -364,10 +369,10 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
     for (auto *signature : recordTable->Signatures()) {
         auto scriptFunc = signature->Node()->AsScriptFunction();
         auto ownerName = scriptFunc->Signature()->Owner()->AssemblerName().Mutf8();
-        auto funcName =  scriptFunc->Scope()->InternalName().Mutf8();
+        auto funcName = scriptFunc->Scope()->InternalName().Mutf8();
 
         if (!isExternalFromCompile || (usedName.find(ownerName) != usedName.end() &&
-            usedName[ownerName].find(funcName) != usedName[ownerName].end())) {
+                                       usedName[ownerName].find(funcName) != usedName[ownerName].end())) {
             auto func = GenScriptFunction(scriptFunc, this, isExternalFromCompile);
             if (isExternalFromCompile || scriptFunc->IsDeclare()) {
                 func.metadata->SetAttribute(Signatures::EXTERNAL);
@@ -493,12 +498,12 @@ void ETSEmitter::GenInterfaceMethodDefinition(const ir::MethodDefinition *method
 void ETSEmitter::GenExternalClassOrInterfaceField(const ir::ClassProperty *prop, bool external)
 {
     std::string typeName = prop->TsType()->ToAssemblerTypeWithRank();
-    std::string mapName = Program()->mapTable.find(typeName) != Program()->mapTable.end() ?
-                          Program()->mapTable[typeName] : typeName;
+    std::string mapName =
+        Program()->mapTable.find(typeName) != Program()->mapTable.end() ? Program()->mapTable[typeName] : typeName;
     if (Program()->usedRecordName.find(mapName) != Program()->usedRecordName.end()) {
         return;
     }
-    //fix var == null problem
+    // fix var == null problem
     auto var = prop->TsType()->Variable();
     if (var == nullptr) {
         return;
@@ -521,10 +526,12 @@ void ETSEmitter::GenClassField(const ir::ClassProperty *prop, pandasm::Record &c
     field.type = PandasmTypeWithRank(prop->TsType());
 
     std::string typeName = prop->TsType()->ToAssemblerTypeWithRank();
-    std::string mapName = Program()->mapTable.find(typeName) != Program()->mapTable.end() ?
-                          Program()->mapTable[typeName] : typeName;
+    std::string mapName =
+        Program()->mapTable.find(typeName) != Program()->mapTable.end() ? Program()->mapTable[typeName] : typeName;
 
-    // Program()->usedRecordName.try_emplace(mapName);
+    // if (!external) {
+    Program()->usedRecordName.try_emplace(mapName);
+    // }
     if (external && Program()->recordTable.find(mapName) == Program()->recordTable.end()) {
         GenExternalClassOrInterfaceField(prop, external);
     }
@@ -544,7 +551,8 @@ void ETSEmitter::GenClassField(const ir::ClassProperty *prop, pandasm::Record &c
     classRecord.fieldList.emplace_back(std::move(field));
 }
 
-void ETSEmitter::GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord, bool external)
+void ETSEmitter::GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord,
+                                         bool external)
 {
     std::vector<const varbinder::LocalVariable *> foreignProps = baseType->ForeignProperties();
 
@@ -590,7 +598,8 @@ void ETSEmitter::GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceD
         accessFlags |= ACC_STATIC;
     }
 
-    interfaceRecord.metadata->SetAnnotations(GenCustomAnnotations(interfaceDecl->Annotations(), interfaceRecord.name, external));
+    interfaceRecord.metadata->SetAnnotations(
+        GenCustomAnnotations(interfaceDecl->Annotations(), interfaceRecord.name, external));
     interfaceRecord.metadata->SetAccessFlags(accessFlags);
     interfaceRecord.sourceFile = std::string {Context()->parserProgram->VarBinder()->Program()->RelativeFilePath()};
     if (!external) {
@@ -607,7 +616,8 @@ void ETSEmitter::GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceD
         if (prop->IsClassProperty()) {
             auto &usedName = Program()->usedRecordName;
             auto propName = prop->AsClassProperty()->Id()->Name().Mutf8();
-            if (external && (usedName[interfaceRecord.name].find(propName) == usedName[interfaceRecord.name].end())) {
+            if ((interfaceDecl->IsDeclare() || external) &&
+                (usedName[interfaceRecord.name].find(propName) == usedName[interfaceRecord.name].end())) {
                 continue;
             }
             GenClassField(prop->AsClassProperty(), interfaceRecord, external);
@@ -712,7 +722,8 @@ void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool extern
             continue;
         }
         auto propName = prop->AsClassProperty()->Id()->Name().Mutf8();
-        if (external && (usedName[classRecord.name].find(propName) == usedName[classRecord.name].end())) {
+        if ((classDef->IsDeclare() || external) &&
+            (usedName[classRecord.name].find(propName) == usedName[classRecord.name].end())) {
             continue;
         }
 
@@ -934,8 +945,8 @@ void ETSEmitter::GenCustomAnnotationProp(const ir::ClassProperty *prop, std::str
     field.type = PandasmTypeWithRank(type);
 
     std::string typeName = prop->TsType()->ToAssemblerTypeWithRank();
-    std::string mapName = Program()->mapTable.find(typeName) != Program()->mapTable.end() ?
-                          Program()->mapTable[typeName] : typeName;
+    std::string mapName =
+        Program()->mapTable.find(typeName) != Program()->mapTable.end() ? Program()->mapTable[typeName] : typeName;
     usedName.try_emplace(mapName);
     field.metadata->SetAccessFlags(TranslateModifierFlags(prop->Modifiers()));
 
