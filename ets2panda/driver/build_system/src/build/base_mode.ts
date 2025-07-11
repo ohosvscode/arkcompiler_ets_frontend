@@ -58,7 +58,8 @@ import {
   CompileFileInfo,
   DependencyFileConfig,
   DependentModuleConfig,
-  ModuleInfo
+  ModuleInfo,
+  ES2PANDA_MODE
 } from '../types';
 import { ArkTSConfigGenerator } from './generate_arktsconfig';
 import { SetupClusterOptions } from '../types';
@@ -95,6 +96,7 @@ export abstract class BaseMode {
   public dependencyFileMap: DependencyFileConfig | null;
   public isBuildConfigModified: boolean | undefined;
   public byteCodeHar: boolean;
+  public es2pandaMode: number;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -128,6 +130,7 @@ export abstract class BaseMode {
     this.dependencyFileMap = null;
     this.isBuildConfigModified = buildConfig.isBuildConfigModified as boolean | undefined;
     this.byteCodeHar = buildConfig.byteCodeHar as boolean;
+    this.es2pandaMode = buildConfig?.es2pandaMode ?? ES2PANDA_MODE.RUN;
   }
 
   public declgen(fileInfo: CompileFileInfo): void {
