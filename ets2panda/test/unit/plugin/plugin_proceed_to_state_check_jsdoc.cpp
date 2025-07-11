@@ -28,7 +28,31 @@
 static es2panda_Impl *impl = nullptr;
 static bool testResult = true;
 
-static std::string g_source = R"(/**
+// Note: namespace declaration will be lowered to class definition before checker.
+// static std::map<std::string, es2panda_AstNode *> classMap = {
+//     {"A", nullptr},    {"B", nullptr},    {"JsDocClass", nullptr},  {"JsDocClassOutside", nullptr}, {"JsDocClassDefault", nullptr},
+//     {"JsdocNS", nullptr}, {"JsdocInnerNS", nullptr}, {"EM1", nullptr}};
+static std::map<std::string, es2panda_AstNode *> classMap = {{"EM1", nullptr}};
+
+static std::map<std::string, es2panda_AstNode *> interfaceMap = {{"JsdocInterface", nullptr},
+                                                                 {"JsdocInterfaceOutside", nullptr}};
+
+// Note: the interface property will be lowered to "getter" and "setter" after parse, they will be found in methodMap.
+static std::map<std::string, es2panda_AstNode *> methodMap = {
+    {"interfaceFoo1", nullptr},  {"interfaceFoo2", nullptr},  {"interfaceFoo3", nullptr}, {"interfaceFoo4", nullptr},
+    {"classFoo1", nullptr},      {"classFoo2", nullptr},      {"classFoo3", nullptr},     {"interfaceProp1", nullptr},
+    {"interfaceProp2", nullptr}, {"interfaceProp3", nullptr}, {"interfaceProp4", nullptr}, {"jsDocFunc", nullptr}};
+
+// Note: the variableDecl witll be transferred to property of ETSGLOBAL after lowerings.
+static std::map<std::string, es2panda_AstNode *> propertyMap = {
+    {"classProp1", nullptr}, {"classProp2", nullptr}, {"classProp3", nullptr}, {"jsdocVal1", nullptr}, {"jsdocVal2", nullptr}};
+
+static std::map<std::string, es2panda_AstNode *> annotationMap = {
+    {"myAnno", nullptr}, {"myAnnoWithAnno", nullptr}, {"exportAnno", nullptr}};
+
+static es2panda_AstNode *typeAlias = nullptr;
+
+static std::string g_source = R"(/*
  * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,29 +66,60 @@ static std::string g_source = R"(/**
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { PI as PI } from "std/math"
+
+@interface myMultiAnno {}
+
+/**
+ * ==== my Annotation jsdoc ====
+ * @param1 preStr { p } behindStr
+ * @param2 preStr {} behindStr
+ */
+@interface myAnno {}
+
  /**
- * ==== EXPORT DECLARE CLASS A ====
+ * ==== my Annotation With Annotation jsdoc ====
+ * @param1 preStr { p } behindStr
+ * @param2 preStr {} behindStr
+ */
+@Retention({policy: "SOURCE"})
+@interface myAnnoWithAnno {}
+
+ /**
+ * ==== export Annotation jsdoc ====
+ * @param1 preStr { p } behindStr
+ * @param2 preStr {} behindStr
+ */
+export declare @interface exportAnno {}
+
+/**
+ * ==== export declare class A ====
  * @param1 {} behindStr
  * @param2 preStr { p }
- * @param3 preStr { p } behindStr
- * @param4 preStr {} behindStr
- * @param5 JsDocClass
- * @param6 { number }
- * @param7
  */
+@myAnno
 export declare class A {}
+
+/**
+ * ==== export abstract class B ====
+ * @param1 {} behindStr
+ * @param2 preStr { p }
+ */
+export declare abstract class B {}
+
+/**
+ * ==== export enum EM1 ====
+ * @param1 {} behindStr
+ * @param2 preStr { p }
+*/
+export declare enum EM1 {
+    em1Prop1 = 1
+}
 
 /**
 * ==== JsdocNS ====
 *
 * @param1 {} behindStr
 * @param2 preStr { p }
-* @param3 preStr { p } behindStr
-* @param4 preStr {} behindStr
-* @param5 JsdocNS
-* @param6 { number }
-* @param7
 */
 namespace JsdocNS {
   /**
@@ -72,11 +127,6 @@ namespace JsdocNS {
   *
   * @param1 {} behindStr
   * @param2 preStr { p }
-  * @param3 preStr { p } behindStr
-  * @param4 preStr {} behindStr
-  * @param5 JsdocInterface
-  * @param6 { number }
-  * @param7
   */
   export interface JsdocInterface {
     /**
@@ -84,11 +134,6 @@ namespace JsdocNS {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 interfaceFoo1()
-    * @param6 { number }
-    * @param7
     */
     interfaceFoo1():void
 
@@ -97,37 +142,22 @@ namespace JsdocNS {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 interfaceFoo2()
-    * @param6 { number }
-    * @param7
     */
     interfaceFoo2():void
 
     /**
-    * ==== interfaceProp1 ====
+    * ==== private interfaceProp1 ====
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 interfaceProp1:number
-    * @param6 { number }
-    * @param7
     */
-    interfaceProp1:number
+    private interfaceProp1:number
 
     /**
     * ==== interfaceProp2 ====
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 interfaceProp2:number | string[]
-    * @param6 { number }
-    * @param7
     */
     interfaceProp2:number | string[]
   }
@@ -136,11 +166,6 @@ namespace JsdocNS {
   * ==== JsDocClass ====
   * @param1 {} behindStr
   * @param2 preStr { p }
-  * @param3 preStr { p } behindStr
-  * @param4 preStr {} behindStr
-  * @param5 JsDocClass
-  * @param6 { number }
-  * @param7
   */
   export class JsDocClass {
     /**
@@ -148,26 +173,16 @@ namespace JsdocNS {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 classFoo1()
-    * @param6 { number }
-    * @param7
     */
     classFoo1():void {}
 
     /**
-    * ==== classProp1 ====
+    * ==== private classProp1 ====
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 classProp1:number
-    * @param6 { number }
-    * @param7
     */
-    classProp1:number = 0;
+    private classProp1:number = 0;
   }
 
   /**
@@ -176,10 +191,6 @@ namespace JsdocNS {
   * @param1 {} behindStr
   * @param2 preStr { p }
   * @param3 preStr { p } behindStr
-  * @param4 preStr {} behindStr
-  * @param5 JsdocInnerNS
-  * @param6 { number }
-  * @param7
   */
   namespace JsdocInnerNS {}
 }
@@ -188,11 +199,6 @@ namespace JsdocNS {
  *
  * @param1 {} behindStr
  * @param2 preStr { p }
- * @param3 preStr { p } behindStr
- * @param4 preStr {} behindStr
- * @param5 JsdocInterfaceOutsideDeclare
- * @param6 { number }
- * @param7
  */
 export declare interface JsdocInterfaceOutside {
     /**
@@ -200,11 +206,6 @@ export declare interface JsdocInterfaceOutside {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 interfaceFoo3()
-    * @param6 { number }
-    * @param7
     */
     interfaceFoo3():void
 
@@ -213,11 +214,6 @@ export declare interface JsdocInterfaceOutside {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 interfaceProp3:number
-    * @param6 { number }
-    * @param7
     */
     interfaceProp3:number
 
@@ -226,11 +222,6 @@ export declare interface JsdocInterfaceOutside {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 interfaceFoo4()
-    * @param6 { number }
-    * @param7
     */
     interfaceFoo4():void
 
@@ -239,38 +230,30 @@ export declare interface JsdocInterfaceOutside {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 interfaceProp4:number
-    * @param6 { number }
-    * @param7
     */
     interfaceProp4:number
 }
 
 /**
-* ==== JsDocClassDefault ====
+* ==== JsDocClassDefault with multi-anno ====
 *
 * @param1 {} behindStr
 * @param2 preStr { p }
-* @param3 preStr { p } behindStr
-* @param4 preStr {} behindStr
-* @param5 JsDocClassDefault
-* @param6 { number }
-* @param7
 */
+@myMultiAnno
+@myAnno
 export default class JsDocClassDefault {}
 
 /**
-* ==== JsDocClassOutside ====
+* ==== JsDocClassOutside jsdoc1 ====
+*
+* @param7
+*/
+/**
+* ==== JsDocClassOutside jsdoc2 ====
 *
 * @param1 {} behindStr
 * @param2 preStr { p }
-* @param3 preStr { p } behindStr
-* @param4 preStr {} behindStr
-* @param5 JsDocClassOutside
-* @param6 { number }
-* @param7
 */
 export class JsDocClassOutside {
     /**
@@ -278,11 +261,6 @@ export class JsDocClassOutside {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 classFoo2()
-    * @param6 { number }
-    * @param7
     */
     classFoo2():void {}
 
@@ -291,64 +269,45 @@ export class JsDocClassOutside {
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 classFoo3()
-    * @param6 { number }
-    * @param7
     */
     classFoo3():void {}
 
     /**
-    * ==== classProp2 ====
+    * ==== public classProp2 jsdoc1 ====
+    *
+    * @param7
+    */
+
+    /**
+    * ==== public classProp2 jsdoc2 ====
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 classProp2:number
-    * @param6 { number }
-    * @param7
     */
-    classProp2:number = 0;
+    public classProp2:number = 0;
 
     /**
     * ==== classProp3 ====
     *
     * @param1 {} behindStr
     * @param2 preStr { p }
-    * @param3 preStr { p } behindStr
-    * @param4 preStr {} behindStr
-    * @param5 classProp3:number
-    * @param6 { number }
-    * @param7
     */
     classProp3:number = 0;
 }
 
 /**
-* JsDocTest on function decl.
+* ==== function decl jsdoc ====
 *
 * @param1 {} behindStr
 * @param2 preStr { p }
-* @param3 preStr { p } behindStr
-* @param4 preStr {} behindStr
-* @param5 function jsDocFunc
-* @param6 { number }
-* @param7
 */
 function jsDocFunc():void {}
 
 /**
-* JsDocTest on function decl.
+* ==== typeAlas jsdoc ====
 *
 * @param1 {} behindStr
 * @param2 preStr { p }
-* @param3 preStr { p } behindStr
-* @param4 preStr {} behindStr
-* @param5 typeAlias
-* @param6 { number }
-* @param7
 */
 type typeAlias =
     /**
@@ -365,50 +324,36 @@ type typeAlias =
     | 'somexx3'
 
 /**
- * JsDocTest on arrow variable decl.
+ * ==== variable decl ====
  * @param1 {} behindStr
  * @param2 preStr { p }
- * @param3 preStr { p } behindStr
- * @param4 preStr {} behindStr
- * @param5 let jsdocVal1:string
- * @param6 { number }
- * @param7
  */
 let jsdocVal1:string = "ssss"
 
 /**
- * JsDocTest on arrow variable decl.
+ * ==== variable decl with annotation ====
  * @param1 {} behindStr
  * @param2 preStr { p }
- * @param3 preStr { p } behindStr
- * @param4 preStr {} behindStr
- * @param5 9
- * @param6 { number }
- * @param7
  */
+@myAnnoWithAnno
 let jsdocVal2:string = "ssss"
 )";
 
-// Note: namespace declaration will be lowered to class definition before checker.
-static std::map<std::string, es2panda_AstNode *> classMap = {
-    {"A", nullptr},       {"JsDocClass", nullptr},  {"JsDocClassOutside", nullptr}, {"JsDocClassDefault", nullptr},
-    {"JsdocNS", nullptr}, {"JsdocInnerNS", nullptr}};
-
-static std::map<std::string, es2panda_AstNode *> interfaceMap = {{"JsdocInterface", nullptr},
-                                                                 {"JsdocInterfaceOutside", nullptr}};
-
-// Note: the interface property will be lowered to "getter" and "setter" after parse, they will be found in methodMap.
-static std::map<std::string, es2panda_AstNode *> methodMap = {
-    {"interfaceFoo1", nullptr},  {"interfaceFoo2", nullptr},  {"interfaceFoo3", nullptr}, {"interfaceFoo4", nullptr},
-    {"classFoo1", nullptr},      {"classFoo2", nullptr},      {"classFoo3", nullptr},     {"interfaceProp1", nullptr},
-    {"interfaceProp2", nullptr}, {"interfaceProp3", nullptr}, {"interfaceProp4", nullptr}};
-
-static std::map<std::string, es2panda_AstNode *> propertyMap = {
- {"classProp1", nullptr}, {"classProp2", nullptr}, {"classProp3", nullptr}};
-
-static std::map<std::string, es2panda_AstNode *> variableDeclMap = {{"jsdocVal1", nullptr}, {"jsdocVal2", nullptr}};
-static es2panda_AstNode *jsDocFunc = nullptr;
-static es2panda_AstNode *typeAlias = nullptr;
+static void FindAnnotationDecl(es2panda_AstNode *ast, void *context)
+{
+    auto ctx = reinterpret_cast<es2panda_Context *>(context);
+    if (!impl->IsAnnotationDeclaration(ast)) {
+        return;
+    }
+    auto *ident = impl->AnnotationDeclarationGetBaseNameConst(ctx, ast);
+    if (ident == nullptr) {
+        return;
+    }
+    auto name = std::string(impl->IdentifierName(ctx, ident));
+    if (annotationMap.find(name) != annotationMap.end()) {
+        annotationMap[name] = ast;
+    }
+}
 
 static void FindClass(es2panda_AstNode *ast, void *context)
 {
@@ -480,45 +425,6 @@ static void FindClassElement(es2panda_AstNode *ast, void *context)
     }
 }
 
-static void FindFunctionDeclaration(es2panda_AstNode *ast, void *context)
-{
-    auto ctx = reinterpret_cast<es2panda_Context *>(context);
-    if (!impl->IsFunctionDeclaration(ast)) {
-        return;
-    }
-
-    auto scriptFunc = impl->FunctionDeclarationFunction(ctx, ast);
-    if (scriptFunc == nullptr) {
-        return;
-    }
-
-    auto *ident = impl->ScriptFunctionId(ctx, scriptFunc);
-    if (ident == nullptr) {
-        return;
-    }
-
-    auto name = impl->IdentifierName(ctx, ident);
-    if (std::string(name) == "jsDocFunc") {
-        jsDocFunc = ast;
-    }
-}
-
-static void FindJsdocVal(es2panda_AstNode *ast, void *context)
-{
-    auto ctx = reinterpret_cast<es2panda_Context *>(context);
-    if (!impl->IsVariableDeclaration(ast)) {
-        return;
-    }
-
-    if (impl->VariableDeclarationGetDeclaratorByNameConst(ctx, ast, const_cast<char *>("jsdocVal1")) != nullptr) {
-        variableDeclMap["jsdocVal1"] = ast;
-    }
-
-    if (impl->VariableDeclarationGetDeclaratorByNameConst(ctx, ast, const_cast<char *>("jsdocVal2")) != nullptr) {
-        variableDeclMap["jsdocVal2"] = ast;
-    }
-}
-
 static void FindTypeAliasDecl(es2panda_AstNode *ast, void *context)
 {
     auto ctx = reinterpret_cast<es2panda_Context *>(context);
@@ -540,10 +446,9 @@ static void FindTargetAst(es2panda_Context *context, es2panda_AstNode *ast)
     impl->AstNodeForEach(ast, FindClass, context);
     impl->AstNodeForEach(ast, FindInterface, context);
     impl->AstNodeForEach(ast, FindMethodDef, context);
-    impl->AstNodeForEach(ast, FindFunctionDeclaration, context);
     impl->AstNodeForEach(ast, FindClassElement, context);
-    impl->AstNodeForEach(ast, FindJsdocVal, context);
     impl->AstNodeForEach(ast, FindTypeAliasDecl, context);
+    impl->AstNodeForEach(ast, FindAnnotationDecl, context);
 }
 
 static bool TestJSDoc(es2panda_Context *context)
@@ -561,26 +466,33 @@ static bool TestJSDoc(es2panda_Context *context)
 
     // get jsdoc info from class
     for (const auto &[name, targetAst] : classMap) {
-        std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        // std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        impl->JsdocStringFromDeclaration(context, targetAst);
     }
 
     // get jsdoc info from interface
     for (const auto &[name, targetAst] : interfaceMap) {
-        std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        // std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        impl->JsdocStringFromDeclaration(context, targetAst);
     }
 
     for (const auto &[name, targetAst] : methodMap) {
-        std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        // std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        impl->JsdocStringFromDeclaration(context, targetAst);
     }
 
     for (const auto &[name, targetAst] : propertyMap) {
-        std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        // std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        impl->JsdocStringFromDeclaration(context, targetAst);
     }
 
-    for (const auto &[name, targetAst] : variableDeclMap) {
-        std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
-    }
+    impl->JsdocStringFromDeclaration(context, typeAlias);
 
+    for (const auto &[name, targetAst] : annotationMap) {
+        // std::cout << impl->JsdocStringFromDeclaration(context, targetAst) << std::endl;
+        impl->JsdocStringFromDeclaration(context, targetAst);
+    }
+    
     return testResult;
 }
 

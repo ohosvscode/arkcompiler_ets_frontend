@@ -348,7 +348,11 @@ std::string GetLicenseFromRootNode(const ir::AstNode *node)
 std::string JsdocStringFromDeclaration(const ir::AstNode *node)
 {
     std::unique_ptr<parser::JsdocHelper> jsdocGetter = std::make_unique<parser::JsdocHelper>(node);
-    return jsdocGetter->GetJsdocBackward();
+    std::cout << "[[xsx stub]] jsdoc helper init ok" << std::endl;
+    auto res = jsdocGetter->GetJsdocBackward();
+    std::cout << "[[xsx stub]] get js doc res:" << res << std::endl;
+    std::cout << std::endl;
+    return res;
 }
 
 // Note: run varbinder on the new node generated in lowering phases (without ClearTypesVariablesAndScopes)

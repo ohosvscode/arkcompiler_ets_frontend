@@ -14,8 +14,10 @@
  */
 
 #include "JsdocHelper.h"
-
 #include <ir/ets/etsModule.h>
+#include "lexer/lexer.h"
+#include "ir/ets/etsTuple.h"
+#include "ir/statements/annotationDeclaration.h"
 
 namespace ark::es2panda::parser {
 static constexpr std::string_view JSDOC_END = "*/";
@@ -27,7 +29,20 @@ static constexpr std::string_view EMPTY_LICENSE = "Empty License";
 static constexpr size_t START_POS = 0;
 static constexpr size_t COLLECT_CURRENT_POS = 1;
 
-static constexpr std::string_view POTENTIAL_PREFIX[] = {"declare", "default", "export"};
+static constexpr std::string_view POTENTIAL_PREFIX[] = {"@",        "let",     "const",  "async",  "readonly",
+                                                        "abstract", "native",  "static", "public", "private",
+                                                        "declare",  "default", "export"};
+
+// Note: Potential annotation allowed node need to collect jsdoc.
+static const std::unordered_set<ir::AstNodeType> ANNOTATION_ALLOWED_NODE = {ir::AstNodeType::METHOD_DEFINITION,
+                                                                            ir::AstNodeType::CLASS_DECLARATION,
+                                                                            ir::AstNodeType::FUNCTION_DECLARATION,
+                                                                            ir::AstNodeType::TS_INTERFACE_DECLARATION,
+                                                                            ir::AstNodeType::CLASS_PROPERTY,
+                                                                            ir::AstNodeType::VARIABLE_DECLARATION,
+                                                                            ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION,
+                                                                            ir::AstNodeType::ARROW_FUNCTION_EXPRESSION,
+                                                                            ir::AstNodeType::ANNOTATION_DECLARATION};
 
 std::string JsdocHelper::GetLicenseStringFromStart()
 {
@@ -62,29 +77,74 @@ std::string JsdocHelper::GetLicenseStringFromStart()
     return SourceView(START_POS, Iterator().Index()).Mutf8();
 }
 
-void JsdocHelper::HandlePotentialPrefix()
+static const ArenaVector<ir::AnnotationUsage *> &GetAstAnnotationUsage(const ir::AstNode *node)
 {
-    Iterator().Reset(node_->Start().index);
-    BackwardAndSkipSpace(1);
+    switch (node->Type()) {
+        case ir::AstNodeType::METHOD_DEFINITION: {
+            auto *func = node->AsMethodDefinition()->Function();
+            ES2PANDA_ASSERT(func != nullptr);
+            return func->Annotations();
+        }
+        case ir::AstNodeType::CLASS_DECLARATION:
+            return node->AsClassDeclaration()->Definition()->Annotations();
+        case ir::AstNodeType::FUNCTION_DECLARATION:
+            return node->AsFunctionDeclaration()->Annotations();
+        case ir::AstNodeType::TS_INTERFACE_DECLARATION:
+            return node->AsTSInterfaceDeclaration()->Annotations();
+        case ir::AstNodeType::CLASS_PROPERTY:
+            return node->AsClassProperty()->Annotations();
+        case ir::AstNodeType::VARIABLE_DECLARATION:
+            return node->AsVariableDeclaration()->Annotations();
+        case ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION:
+            return node->AsTSTypeAliasDeclaration()->Annotations();
+        case ir::AstNodeType::ETS_PARAMETER_EXPRESSION:
+            return node->AsETSParameterExpression()->Annotations();
+        case ir::AstNodeType::ARROW_FUNCTION_EXPRESSION:
+            return node->AsArrowFunctionExpression()->Annotations();
+        case ir::AstNodeType::ANNOTATION_DECLARATION:
+            return node->AsAnnotationDeclaration()->Annotations();
+        default:
+            UNREACHABLE();
+    }
+}
+
+static void HandlePotentialPrefix(parser::JsdocHelper *jsdocHelper)
+{
+    jsdocHelper->Iterator().Reset(jsdocHelper->Node()->Start().index);
+    jsdocHelper->BackwardAndSkipSpace(1);
     for (auto prefix : POTENTIAL_PREFIX) {
-        auto currentSourceView = SourceView(START_POS, Iterator().Index() + COLLECT_CURRENT_POS);
-        if (currentSourceView.EndsWith(prefix)) {
-            BackwardAndSkipSpace(prefix.length());
+        auto currentSv =
+            jsdocHelper->SourceView(START_POS, jsdocHelper->Iterator().Index() + COLLECT_CURRENT_POS);
+        if (currentSv.EndsWith(prefix)) {
+            jsdocHelper->BackwardAndSkipSpace(prefix.length());
         }
     }
 }
 
-std::string JsdocHelper::GetJsdocBackward()
+static void HandlePotentialPrefixOrAnnotationUsage(parser::JsdocHelper *jsdocHelper)
 {
-    HandlePotentialPrefix();
-    auto currentSourceView = SourceView(START_POS, Iterator().Index() + COLLECT_CURRENT_POS);
-    if (!currentSourceView.EndsWith(JSDOC_END)) {
-        return std::string(EMPTY_JSDOC);
+    if (ANNOTATION_ALLOWED_NODE.count(jsdocHelper->Node()->Type()) == 0) {
+        HandlePotentialPrefix(jsdocHelper);
+        return;
     }
-    size_t jsdocEndPos = Iterator().Index() + COLLECT_CURRENT_POS;
-    BackwardAndSkipSpace(JSDOC_END.length());
 
-    do {
+    auto const &annoUsage = GetAstAnnotationUsage(jsdocHelper->Node());
+    if (annoUsage.empty()) {
+        HandlePotentialPrefix(jsdocHelper);
+        return;
+    }
+
+    // Note: eat current iter.
+    jsdocHelper->Iterator().Reset(annoUsage[0]->Range().start.index - 1);
+    if (jsdocHelper->Iterator().Index() != START_POS) {
+        // Note: eat token `@`
+        jsdocHelper->BackwardAndSkipSpace(1);
+    }
+}
+
+void JsdocHelper::BackWardUntilJsdocStart()
+{
+    while (true) {
         const char32_t cp = PeekBackWard();
         switch (cp) {
             case util::StringView::Iterator::INVALID_CP: {
@@ -108,7 +168,32 @@ std::string JsdocHelper::GetJsdocBackward()
             }
         }
         break;
-    } while (true);
-    return SourceView(Iterator().Index(), jsdocEndPos).Mutf8();
+    }
+}
+
+std::string JsdocHelper::GetJsdocBackward()
+{
+    HandlePotentialPrefixOrAnnotationUsage(this);
+    size_t jsdocEndPos = Iterator().Index() + COLLECT_CURRENT_POS;
+    size_t backwardPos = jsdocEndPos;
+    while (true) {
+        auto currentSourceView = SourceView(START_POS, Iterator().Index() + COLLECT_CURRENT_POS);
+        if (!currentSourceView.EndsWith(JSDOC_END)) {
+            break;
+        }
+        BackwardAndSkipSpace(JSDOC_END.length());
+        BackWardUntilJsdocStart();
+        backwardPos = Iterator().Index();
+        if (Iterator().Index() == START_POS) {
+            break;
+        }
+
+        BackwardAndSkipSpace(1);
+    }
+
+    if (backwardPos == jsdocEndPos) {
+        return std::string(EMPTY_JSDOC);
+    }
+    return SourceView(backwardPos, jsdocEndPos).Mutf8();
 }
 }  // namespace ark::es2panda::parser

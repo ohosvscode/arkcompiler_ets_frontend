@@ -48,6 +48,11 @@ public:
     std::string GetJsdocBackward();
     std::string GetLicenseStringFromStart();
 
+    const ir::AstNode *Node()
+    {
+        return node_;
+    }
+
     util::StringView::Iterator &Iterator()
     {
         return iter_;
@@ -176,7 +181,7 @@ private:
         }
     }
 
-    void HandlePotentialPrefix();
+    void BackWardUntilJsdocStart();
 
     const ir::AstNode *root_ {};
     const parser::Program *program_ {};

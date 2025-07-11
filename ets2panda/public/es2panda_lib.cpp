@@ -1140,6 +1140,7 @@ extern "C" char *JsdocStringFromDeclaration([[maybe_unused]] es2panda_Context *c
 {
     auto E2pNode = reinterpret_cast<const ir::AstNode *>(node);
     auto *allocator = reinterpret_cast<Context *>(ctx)->allocator;
+    std::cout << "[[xsx stub]] before run into the Api" << std::endl;
     return StdStringToCString(allocator, std::string(compiler::JsdocStringFromDeclaration(E2pNode)));
 }
 
