@@ -1158,10 +1158,10 @@ void ETSChecker::HandleAnnotationRetention(ir::AnnotationUsage *anno, ir::Annota
 
 void ETSChecker::CheckStandardAnnotation(ir::AnnotationUsage *anno)
 {
-    if (anno->GetBaseName()->Variable() == nullptr || IsTypeError(anno->GetBaseName()->TsType())) {
-        return;
-    }
+    ES2PANDA_AST_SANITY_CHECK(anno->GetBaseName()->Variable() != nullptr && !IsTypeError(anno->GetBaseName()->TsType()),
+                              return );
     ES2PANDA_ASSERT(anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration() != nullptr);
+
     auto *annoDecl = anno->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
     auto annoName = annoDecl->InternalName().Mutf8();
     if (annoName.rfind(compiler::Signatures::STD_ANNOTATIONS) != 0) {
@@ -1203,10 +1203,7 @@ static auto IsValidAnnotationPropInitializer(ir::Expression *init)
 
 static bool ValidateAnnotationPropertyType(checker::Type *type, ETSChecker *checker)
 {
-    if (type == nullptr || type->IsTypeError()) {
-        ES2PANDA_ASSERT(checker->IsAnyError());
-        return false;
-    }
+    ES2PANDA_AST_SANITY_CHECK_OUTER(checker, type != nullptr && !type->IsTypeError(), return false);
 
     if (type->IsETSArrayType() || type->IsETSResizableArrayType()) {
         return ValidateAnnotationPropertyType(checker->GetElementTypeOfArray(type), checker);
@@ -1800,10 +1797,8 @@ void ETSChecker::CheckConstructorOverloadDeclaration(ETSChecker *checker, ir::Ov
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         Type *identType = checker->ResolveIdentifier(ident->AsIdentifier());
         ident->SetTsType(identType);
-        if (identType->IsTypeError()) {
-            continue;
-        }
 
+        ES2PANDA_TYPE_CHECK_NO_ERROR(identType, continue);
         ES2PANDA_ASSERT(identType->IsETSFunctionType());
         const size_t singleSignatureSize = 1;
         if (identType->AsETSFunctionType()->CallSignatures().size() > singleSignatureSize) {

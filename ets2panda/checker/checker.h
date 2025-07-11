@@ -217,6 +217,11 @@ public:
 
     varbinder::VarBinder *VarBinder() const;
 
+    util::DiagnosticEngine const &DiagnosticEngine() const
+    {
+        return diagnosticEngine_;
+    }
+
     util::DiagnosticEngine &DiagnosticEngine()
     {
         return diagnosticEngine_;
@@ -230,7 +235,7 @@ public:
     // NOTE: required only for evaluate.
     void Initialize(varbinder::VarBinder *varbinder);
 
-    [[nodiscard]] bool IsAnyError();
+    [[nodiscard]] bool IsAnyError() const;
 
     virtual void CleanUp();
 
@@ -518,6 +523,31 @@ private:
     util::DiagnosticType diagnosticKind_;
     bool isLogError_;
 };
+
+// Santiy checking macros. Should always be true on a valid AST.
+// May fail on broken AST; in that case, `whatIfFail` is executed.
+
+// To invoke from outside code, such as static functions
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define ES2PANDA_AST_SANITY_CHECK_OUTER(checker, test, whatIfFail) \
+    if (!(test)) {                                                 \
+        ES2PANDA_ASSERT((checker)->IsAnyError());                  \
+        whatIfFail;                                                \
+    }
+
+// To invoke from checker's methods
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define ES2PANDA_AST_SANITY_CHECK(test, whatIfFail) ES2PANDA_AST_SANITY_CHECK_OUTER(this, test, whatIfFail)
+
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, type, whatIfFail) \
+    if ((type)->IsTypeError()) {                                      \
+        ES2PANDA_ASSERT((checker)->IsAnyError());                     \
+        whatIfFail;                                                   \
+    }
+
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define ES2PANDA_TYPE_CHECK_NO_ERROR(type, whatIfFail) ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(this, type, whatIfFail)
 
 }  // namespace ark::es2panda::checker
 

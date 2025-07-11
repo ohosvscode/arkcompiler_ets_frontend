@@ -159,7 +159,7 @@ checker::SemanticAnalyzer *Checker::GetAnalyzer() const
     return analyzer_;
 }
 
-bool Checker::IsAnyError()
+bool Checker::IsAnyError() const
 {
     return DiagnosticEngine().IsAnyError();
 }

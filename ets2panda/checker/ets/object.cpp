@@ -964,14 +964,13 @@ void ETSChecker::CheckInterfaceFunctions(ETSObjectType *classType)
 
     for (auto *const &interface : interfaces) {
         for (auto *const &prop : interface->Methods()) {
+            ES2PANDA_TYPE_CHECK_NO_ERROR(prop->TsType(), continue);
+
             if (prop->Declaration()->Node()->IsOverloadDeclaration()) {
                 continue;
             }
 
             ir::MethodDefinition *node = prop->Declaration()->Node()->AsMethodDefinition();
-            if (prop->TsType()->IsTypeError()) {
-                continue;
-            }
             auto *funcType = prop->TsType()->AsETSFunctionType();
             CallRedeclarationCheckForCorrectSignature(node, funcType, similarSignatures, classType, this);
             for (auto *const &overload : node->Overloads()) {
@@ -1259,9 +1258,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         classDef->SetTsType(GlobalTypeError());
     }
 
-    if (classDef->TsType()->IsTypeError()) {
-        return;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR(classDef->TsType(), return );
 
     auto *classType = classDef->TsType()->MaybeBaseTypeOfGradualType()->AsETSObjectType();
     if (classType->SuperType() != nullptr) {
@@ -1603,9 +1600,7 @@ void ETSChecker::CheckInnerClassMembers(const ETSObjectType *classType)
 bool ETSChecker::ValidateArrayIndex(ir::Expression *const expr, bool relaxed)
 {
     auto const expressionType = expr->Check(this)->MaybeBaseTypeOfGradualType();
-    if (expressionType->IsTypeError()) {
-        return false;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR(expressionType, return true);
 
     if (!expressionType->IsETSObjectType() ||
         (!expressionType->AsETSObjectType()->HasObjectFlag(relaxed ? ETSObjectFlags::BUILTIN_ARRAY_NUMERIC

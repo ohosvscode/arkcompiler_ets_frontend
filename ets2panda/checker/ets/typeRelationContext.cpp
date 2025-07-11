@@ -74,10 +74,10 @@ void InstantiationContext::InstantiateType(ETSObjectType *type, ir::TSTypeParame
         for (auto *const it : typeArgs->Params()) {
             auto *paramType = it->GetType(checker_);
             ES2PANDA_ASSERT(paramType != nullptr);
-            if (paramType->IsTypeError()) {
+            ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker_, paramType, {
                 result_ = paramType;
                 return;
-            }
+            });
             ES2PANDA_ASSERT(!paramType->IsETSPrimitiveType());
             typeArgTypes.push_back(paramType);
         }
@@ -117,12 +117,12 @@ static void CheckInstantiationConstraints(ETSChecker *checker, ArenaVector<Type 
         }
         auto typeParam = type->AsETSTypeParameter();
         auto typeArg = typeParam->Substitute(relation, substitution);
+
+        ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, typeArg, continue);
         if (typeArg->IsWildcardType()) {
             continue;
         }
-        if (typeArg->IsTypeError()) {
-            continue;
-        }
+
         // NOTE(vpukhov): #19701 void refactoring
         ES2PANDA_ASSERT(typeArg->IsETSReferenceType() || typeArg->IsETSVoidType());
         auto maybeIrrelevantTypeArg = typeArg->IsETSVoidType() ? checker->GlobalETSUndefinedType() : typeArg;

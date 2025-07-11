@@ -925,10 +925,7 @@ Type *ETSChecker::CheckBinaryOperatorNullishCoalescing(ir::Expression *left, ir:
     }
     leftType = GetNonNullishType(leftType);
     ES2PANDA_ASSERT(leftType != nullptr);
-    if (leftType->IsTypeError()) {
-        ES2PANDA_ASSERT(IsAnyError());
-        return GlobalTypeError();
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR(leftType, return GlobalTypeError());
 
     auto *rightType = MaybeBoxType(right->TsType());
     if (IsTypeIdenticalTo(leftType, rightType)) {
