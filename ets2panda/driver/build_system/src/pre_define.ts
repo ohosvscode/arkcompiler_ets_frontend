@@ -19,6 +19,7 @@ export const LINKER_INPUT_FILE: string = 'fileInfo.txt';
 export const DEPENDENCY_INPUT_FILE: string = 'dependencyFileInfo.txt';
 export const DEPENDENCY_JSON_FILE: string = 'dependency.json';
 export const PROJECT_BUILD_CONFIG_FILE: string = 'projectionConfig.json';
+export const STATIC_RECORD_FILE: string = 'RECORD.d.ts';
 
 export const DECL_ETS_SUFFIX: string = '.d.ets';
 export const ETS_SUFFIX: string = '.ets';
@@ -46,3 +47,9 @@ export const NATIVE_MODULE: Set<string> = new Set(
   ['system.app', 'ohos.app', 'system.router', 'system.curves', 'ohos.curves', 'system.matrix4', 'ohos.matrix4']);
 
 export const ARKTS_MODULE_NAME: string = 'arkts';
+
+export const STATIC_RECORD_FILE_CONTENT: string = `// generated for static Record
+export type Record<K extends keyof any, T> = {
+  [P in K]: T;
+};
+`;
