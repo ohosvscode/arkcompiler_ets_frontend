@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_PARSER_INCLUDE_AST_CLASS_ELEMENT_H
 #define ES2PANDA_PARSER_INCLUDE_AST_CLASS_ELEMENT_H
 
+#include <optional>
 #include "ir/statement.h"
 #include "ir/typed.h"
 
@@ -91,6 +92,20 @@ public:
 
     void SetOrigEnumMember(ir::TSEnumMember *enumMember);
 
+    [[nodiscard]] const lexer::SourcePosition *AccessModifierSourcePos() const
+    {
+        if (accessModifierPos_.has_value()) {
+            return &(accessModifierPos_.value());
+        }
+
+        return nullptr;
+    }
+
+    void SetAccessModifierSourcePos(std::optional<lexer::SourcePosition> accessModifierPos) noexcept
+    {
+        accessModifierPos_ = accessModifierPos;
+    }
+
     [[nodiscard]] bool IsPrivateElement() const noexcept;
 
     [[nodiscard]] const ArenaVector<Decorator *> &Decorators() const noexcept
@@ -144,6 +159,7 @@ protected:
     ArenaVector<Decorator *> decorators_;
     bool isComputed_;
     TSEnumMember *enumMember_ {};
+    std::optional<lexer::SourcePosition> accessModifierPos_;
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 }  // namespace ark::es2panda::ir

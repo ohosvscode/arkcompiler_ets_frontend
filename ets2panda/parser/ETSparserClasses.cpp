@@ -15,6 +15,7 @@
 
 #include "ETSparser.h"
 #include "ETSNolintParser.h"
+#include <optional>
 #include <utility>
 #include <tuple>
 #include "util/es2pandaMacros.h"
@@ -186,15 +187,17 @@ void ETSParser::ReportAccessModifierError(const lexer::Token &token)
     }
 }
 
-std::tuple<ir::ModifierFlags, bool, bool> ETSParser::ParseClassMemberAccessModifiers()
+using ParseClassMemberAccessModifierResult =
+    std::tuple<std::optional<lexer::SourcePosition>, ir::ModifierFlags, bool, bool>;
+ParseClassMemberAccessModifierResult ETSParser::ParseClassMemberAccessModifiers()
 {
     if (!IsClassMemberAccessModifier(Lexer()->GetToken().Type())) {
-        return {ir::ModifierFlags::PUBLIC, false, true};
+        return {std::nullopt, ir::ModifierFlags::PUBLIC, false, true};
     }
 
     char32_t nextCp = Lexer()->Lookahead();
     if (nextCp == lexer::LEX_CHAR_EQUALS || nextCp == lexer::LEX_CHAR_COLON || nextCp == lexer::LEX_CHAR_LEFT_PAREN) {
-        return {ir::ModifierFlags::NONE, false, false};
+        return {std::nullopt, ir::ModifierFlags::NONE, false, false};
     }
 
     ir::ModifierFlags accessFlag = ir::ModifierFlags::NONE;
@@ -218,7 +221,7 @@ std::tuple<ir::ModifierFlags, bool, bool> ETSParser::ParseClassMemberAccessModif
             Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
             if (Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_PROTECTED) {
                 ReportAccessModifierError(token);
-                return {ir::ModifierFlags::INTERNAL, true, false};
+                return {std::nullopt, ir::ModifierFlags::INTERNAL, true, false};
             }
             accessFlag = ir::ModifierFlags::INTERNAL_PROTECTED;
             break;
@@ -227,6 +230,7 @@ std::tuple<ir::ModifierFlags, bool, bool> ETSParser::ParseClassMemberAccessModif
             ES2PANDA_UNREACHABLE();
         }
     }
+    auto accessModifierPos = std::optional<lexer::SourcePosition>(token.Loc().start);
 
     ReportAccessModifierError(token);
 
@@ -237,7 +241,7 @@ std::tuple<ir::ModifierFlags, bool, bool> ETSParser::ParseClassMemberAccessModif
     }
 
     Lexer()->NextToken(lexer::NextTokenFlags::KEYWORD_TO_IDENT);
-    return {accessFlag, true, false};
+    return {accessModifierPos, accessFlag, true, false};
 }
 
 static bool IsClassFieldModifier(lexer::TokenType type)
@@ -663,15 +667,16 @@ void ETSParser::UpdateMemberModifiers(ir::ModifierFlags &memberModifiers, bool &
     }
 }
 
-std::tuple<bool, bool, bool> ETSParser::HandleClassElementModifiers(ir::ModifierFlags &memberModifiers)
+std::tuple<std::optional<lexer::SourcePosition>, bool, bool, bool> ETSParser::HandleClassElementModifiers(
+    ir::ModifierFlags &memberModifiers)
 {
-    auto [modifierFlags, isStepToken, isDefault] = ParseClassMemberAccessModifiers();
+    auto [accessModifierPos, modifierFlags, isStepToken, isDefault] = ParseClassMemberAccessModifiers();
     memberModifiers |= modifierFlags;
 
     bool seenStatic = false;
     UpdateMemberModifiers(memberModifiers, seenStatic);
 
-    return {seenStatic, isStepToken, isDefault};
+    return {accessModifierPos, seenStatic, isStepToken, isDefault};
 }
 
 ir::AstNode *ETSParser::ParseClassElementHelper(
@@ -717,6 +722,21 @@ ir::AstNode *ETSParser::ParseClassElementHelper(
     return result;
 }
 
+void SetAccessModifierSourceLocClassElement(ir::AstNode *result, std::optional<lexer::SourcePosition> accessModifierPos)
+{
+    if (result == nullptr) {
+        return;
+    }
+    if (result->IsTSInterfaceBody()) {
+        for (auto *node : result->AsTSInterfaceBody()->Body()) {
+            SetAccessModifierSourceLocClassElement(node, accessModifierPos);
+        }
+    } else if (result->IsMethodDefinition() || result->IsClassProperty() || result->IsClassStaticBlock() ||
+               result->IsOverloadDeclaration()) {
+        result->AsClassElement()->SetAccessModifierSourcePos(accessModifierPos);
+    }
+}
+
 ir::AstNode *ETSParser::ParseClassElement(const ArenaVector<ir::AstNode *> &properties,
                                           ir::ClassDefinitionModifiers modifiers,
                                           [[maybe_unused]] ir::ModifierFlags flags)
@@ -745,11 +765,12 @@ ir::AstNode *ETSParser::ParseClassElement(const ArenaVector<ir::AstNode *> &prop
         return ParseClassStaticBlock();
     }
 
-    auto [seenStatic, isStepToken, isDefault] = HandleClassElementModifiers(memberModifiers);
+    auto [accessModifierPos, seenStatic, isStepToken, isDefault] = HandleClassElementModifiers(memberModifiers);
     auto delcStartLoc = Lexer()->GetToken().Start();
     ir::AstNode *result = ParseClassElementHelper(properties, std::make_tuple(modifiers, memberModifiers, flags),
                                                   std::make_tuple(seenStatic, isStepToken, isDefault),
                                                   std::make_tuple(startLoc, savedPos));
+    SetAccessModifierSourceLocClassElement(result, accessModifierPos);
     ApplyJsDocInfoToClassElement(result, std::move(jsDocInformation));
     ApplyAnnotationsToClassElement(result, std::move(annotations), delcStartLoc);
     return result;

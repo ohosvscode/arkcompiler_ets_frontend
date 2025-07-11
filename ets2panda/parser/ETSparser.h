@@ -238,7 +238,7 @@ private:
     ir::OverloadDeclaration *ParseInterfaceOverload(ir::ModifierFlags modifiers);
     ir::MethodDefinition *ParseInterfaceMethod(ir::ModifierFlags flags, ir::MethodDefinitionKind methodKind);
     void ReportAccessModifierError(const lexer::Token &token);
-    std::tuple<ir::ModifierFlags, bool, bool> ParseClassMemberAccessModifiers();
+    std::tuple<std::optional<lexer::SourcePosition>, ir::ModifierFlags, bool, bool> ParseClassMemberAccessModifiers();
     ir::ModifierFlags ParseClassFieldModifiers(bool seenStatic);
     ir::ModifierFlags ParseClassMethodModifierFlag();
     ir::ModifierFlags ParseClassMethodModifiers(bool seenStatic);
@@ -359,7 +359,8 @@ private:
         std::tuple<bool, bool, bool> elementFlag, std::tuple<lexer::SourcePosition, lexer::LexerPosition> posInfo);
     ir::AstNode *ParseClassElement(const ArenaVector<ir::AstNode *> &properties, ir::ClassDefinitionModifiers modifiers,
                                    ir::ModifierFlags flags) override;
-    std::tuple<bool, bool, bool> HandleClassElementModifiers(ir::ModifierFlags &memberModifiers);
+    std::tuple<std::optional<lexer::SourcePosition>, bool, bool, bool> HandleClassElementModifiers(
+        ir::ModifierFlags &memberModifiers);
     void UpdateMemberModifiers(ir::ModifierFlags &memberModifiers, bool &seenStatic);
     ir::ModifierFlags ParseMemberAccessModifiers();
     template <bool IS_USAGE>
