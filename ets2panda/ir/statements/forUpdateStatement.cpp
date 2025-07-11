@@ -127,9 +127,9 @@ checker::VerifiedType ForUpdateStatement::Check(checker::ETSChecker *checker)
 
 ForUpdateStatement *ForUpdateStatement::Clone(ArenaAllocator *const allocator, AstNode *const parent)
 {
-    auto *const init = init_->Clone(allocator, nullptr);
-    auto *const test = test_->Clone(allocator, nullptr)->AsExpression();
-    auto *const update = update_->Clone(allocator, nullptr)->AsExpression();
+    auto *const init = init_ == nullptr ? nullptr : init_->Clone(allocator, nullptr);
+    auto *const test = test_ == nullptr ? nullptr : test_->Clone(allocator, nullptr)->AsExpression();
+    auto *const update = update_ == nullptr ? nullptr : update_->Clone(allocator, nullptr)->AsExpression();
     auto *const body = body_->Clone(allocator, nullptr)->AsStatement();
     auto *const clone = util::NodeAllocator::ForceSetParent<ForUpdateStatement>(allocator, init, test, update, body);
 
