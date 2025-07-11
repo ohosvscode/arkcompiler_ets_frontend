@@ -72,6 +72,7 @@
 #include "compiler/lowering/ets/unboxLowering.h"
 #include "compiler/lowering/ets/unionLowering.h"
 #include "compiler/lowering/ets/typeFromLowering.h"
+#include "compiler/lowering/ets/fieldOverridingLowering.h"
 #include "compiler/lowering/plugin_phase.h"
 #include "compiler/lowering/resolveIdentifiers.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -133,6 +134,7 @@ std::vector<Phase *> GetETSPhaseList()
         // new ConvertPrimitiveCastMethodCall,
         new DynamicImport,
         new GradualTypeNarrowing,
+        new FieldOverriding,
         new AnnotationCopyPostLowering,
         new AsyncMethodLowering,
         new DeclareOverloadLowering,

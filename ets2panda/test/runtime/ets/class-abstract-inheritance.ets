@@ -60,7 +60,7 @@ function main(): void {
   arktest.assertEQ(b.get_super_str(), "A")
   arktest.assertEQ(c.str, "C")
   arktest.assertEQ(c.get_str(), "C")
-  arktest.assertEQ(c.get_super_str(), "A")
+  arktest.assertEQ(c.get_super_str(), "C")
 
   arktest.assertEQ((b as B).str, "A")
   arktest.assertEQ((b as A).str, "A")
@@ -68,11 +68,11 @@ function main(): void {
   arktest.assertEQ((b as B).get_super_str(), "A")
 
   arktest.assertEQ((c as C).str, "C")
-  arktest.assertEQ((c as B).str, "A")
-  arktest.assertEQ((c as A).str, "A")
+  arktest.assertEQ((c as B).str, "C")
+  arktest.assertEQ((c as A).str, "C")
 
   arktest.assertEQ((c as C).get_str(), "C")
-  arktest.assertEQ((c as C).get_super_str(), "A")
+  arktest.assertEQ((c as C).get_super_str(), "C")
   arktest.assertEQ((c as B).get_str(), "C")
-  arktest.assertEQ((c as B).get_super_str(), "A")
+  arktest.assertEQ((c as B).get_super_str(), "C")
 }
