@@ -86,6 +86,10 @@ static public_lib::Context::CodeGenCb MakeCompileJob()
         ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
         AstCompiler astcompiler;
         compiler::SetPhaseManager(context->phaseManager);
+        // std::cout<< scope->InternalName()<<std::endl;
+        // if (scope->InternalName()=="escompat.Array.from:std.core.Object;escompat.Array;") {
+        //     std::cout<<"123";
+        // }
         CodeGen cg(&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
         FunctionEmitter funcEmitter(&cg, programElement);
         funcEmitter.Generate();

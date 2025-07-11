@@ -714,6 +714,16 @@ const GlobalArraySignatureMap &ETSChecker::GlobalArrayTypes() const
     return globalArraySignatures_;
 }
 
+const ArenaSet<util::StringView> &ETSChecker::UnionAssemblerTypes() const
+{
+    return unionAssemblerTypes_;
+}
+
+ArenaSet<util::StringView> &ETSChecker::UnionAssemblerTypes()
+{
+    return unionAssemblerTypes_;
+}
+
 Type *ETSChecker::GlobalTypeError() const
 {
     return GetGlobalTypesHolder()->GlobalTypeError();
@@ -749,6 +759,17 @@ Type *ETSChecker::TypeError(varbinder::Variable *var, const diagnostic::Diagnost
     LogError(diagKind, list, at);
     var->SetTsType(GlobalTypeError());
     return var->TsType();
+}
+
+Type* ETSChecker::MaybeGetAssemblyTypeFromUnion(Type *type)
+{
+    if (type->IsETSUnionType()) {
+        auto subtypingType = type->AsETSUnionType()->GetMaybeSubtypingAssmblerType();
+        if (subtypingType!=nullptr) {
+            return subtypingType;
+        }
+    }
+    return type;
 }
 
 void ETSChecker::HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr)

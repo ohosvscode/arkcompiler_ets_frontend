@@ -93,6 +93,7 @@ public:
           invokeToArrowSignatures_(Allocator()->Adapter()),
           arrowToFuncInterfaces_(Allocator()->Adapter()),
           globalArraySignatures_(Allocator()->Adapter()),
+          unionAssemblerTypes_(Allocator()->Adapter()),
           dynamicIntrinsics_ {DynamicCallIntrinsicsMap {Allocator()->Adapter()},
                               DynamicCallIntrinsicsMap {Allocator()->Adapter()}},
           dynamicClasses_ {DynamicClassIntrinsicsMap(Allocator()->Adapter()),
@@ -173,6 +174,9 @@ public:
 
     GlobalArraySignatureMap &GlobalArrayTypes();
     const GlobalArraySignatureMap &GlobalArrayTypes() const;
+
+    const ArenaSet<util::StringView> &UnionAssemblerTypes() const;
+    ArenaSet<util::StringView> &UnionAssemblerTypes();
 
     Type *GlobalTypeError() const;
     [[nodiscard]] Type *InvalidateType(ir::Typed<ir::AstNode> *node);
@@ -318,15 +322,15 @@ public:
     ETSResizableArrayType *CreateETSResizableArrayType(Type *element);
     ETSArrayType *CreateETSArrayType(Type *elementType, bool isCachePolluting = false);
     Type *CreateGradualType(Type *baseType, Language lang = Language(Language::Id::JS));
-    Type *CreateETSUnionType(Span<Type *const> constituentTypes);
+    Type *CreateETSUnionType(Span<Type *const> constituentTypes, bool enableSubtyping = false);
     template <size_t N>
-    Type *CreateETSUnionType(Type *const (&arr)[N])  // NOLINT(modernize-avoid-c-arrays)
+    Type *CreateETSUnionType(Type *const (&arr)[N], bool enableSubtyping = false)  // NOLINT(modernize-avoid-c-arrays)
     {
-        return CreateETSUnionType(Span(arr));
+        return CreateETSUnionType(Span(arr), enableSubtyping);
     }
-    Type *CreateETSUnionType(ArenaVector<Type *> &&constituentTypes)
+    Type *CreateETSUnionType(ArenaVector<Type *> &&constituentTypes, bool enableSubtyping = false)
     {
-        return CreateETSUnionType(Span<Type *const>(constituentTypes));
+        return CreateETSUnionType(Span<Type *const>(constituentTypes), enableSubtyping);
     }
     Type *CreateUnionFromKeyofType(ETSObjectType *const type);
     void ProcessTypeMembers(ETSObjectType *type, ArenaVector<Type *> &literals);
@@ -350,6 +354,7 @@ public:
     Signature *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunction *func);
     Signature *CreateSignature(SignatureInfo *info, Type *returnType, ir::ScriptFunctionFlags sff, bool hasReceiver);
     SignatureInfo *CreateSignatureInfo();
+    Type* MaybeGetAssemblyTypeFromUnion(Type* type);
 
     // Arithmetic
     bool CheckBinaryOperatorForBigInt(Type *left, Type *right, lexer::TokenType op);
@@ -513,6 +518,8 @@ public:
     void SearchAmongMostSpecificTypes(Type *&mostSpecificType, Signature *&prevSig,
                                       std::tuple<const lexer::SourcePosition &, size_t, Signature *> info,
                                       bool lookForClassType);
+    void CheckAmbiguousCall(Type *&mostSpecificType, Type *sigType, Signature *prevSig, Signature *sig,
+                            const lexer::SourcePosition &pos);
     void CollectSuitableSignaturesForTypeInference(size_t paramIdx, ArenaVector<Signature *> &signatures,
                                                    ArenaMultiMap<size_t, Signature *> &bestSignaturesForParameter,
                                                    const ArenaVector<ir::Expression *> &arguments);
@@ -940,6 +947,7 @@ public:
         pendingConstraintCheckRecords_.clear();
         constraintCheckScopesCount_ = 0;
         globalArraySignatures_.clear();
+        unionAssemblerTypes_.clear();
         GetCachedComputedAbstracts()->clear();
         for (auto &dynamicCallIntrinsicsMap : dynamicIntrinsics_) {
             dynamicCallIntrinsicsMap.clear();
@@ -1099,6 +1107,7 @@ private:
     FunctionInterfaceMap arrowToFuncInterfaces_;
     size_t constraintCheckScopesCount_ {0};
     GlobalArraySignatureMap globalArraySignatures_;
+    ArenaSet<util::StringView> unionAssemblerTypes_;
     ComputedAbstracts *cachedComputedAbstracts_ {nullptr};
     // NOTE(aleksisch): Extract dynamic from checker to separate class
     std::array<DynamicCallIntrinsicsMap, 2U> dynamicIntrinsics_;

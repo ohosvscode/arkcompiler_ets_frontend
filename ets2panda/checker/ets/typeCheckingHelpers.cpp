@@ -353,7 +353,13 @@ bool Type::PossiblyETSValueTypedExceptNullish() const
 bool Type::IsETSArrowType() const
 {
     // Arrow types (in form `(p: A) => B`) will be isolated from Methods
-    return IsETSFunctionType() && !IsETSMethodType();
+    bool res = IsETSFunctionType() && !IsETSMethodType();
+    if (!IsETSUnionType()) {
+        return res;
+    }
+    auto subtypingType = AsETSUnionType()->GetMaybeSubtypingAssmblerType();
+    res |= (subtypingType != nullptr && subtypingType->IsETSFunctionType() && !subtypingType->IsETSMethodType());
+    return res;
 }
 
 bool Type::IsETSMethodType() const
@@ -720,8 +726,7 @@ Type *ETSChecker::ResolveUnionUncheckedType(ArenaVector<checker::Type *> &&appar
     auto *unionType = CreateETSUnionType(std::move(apparentTypes));
     ES2PANDA_ASSERT(unionType != nullptr);
     if (unionType->IsETSUnionType()) {
-        checker::Type *typeLUB = unionType->AsETSUnionType()->GetAssemblerLUB();
-        return typeLUB;
+        return unionType->AsETSUnionType();
     }
     // Is case of single apparent type, just return itself
     return unionType;

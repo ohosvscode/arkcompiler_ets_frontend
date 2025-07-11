@@ -575,17 +575,21 @@ checker::Type *ETSChecker::CheckArrayElements(ir::ArrayExpression *init)
     auto const isNumericLiteral = [this](checker::Type *&ct) {
         auto const rc =
             ct->IsConstantType() && Relation()->IsSupertypeOf(GetGlobalTypesHolder()->GlobalNumericBuiltinType(), ct);
-        ct = GetNonConstantType(ct);
         return rc;
     };
     auto const isChar = [this](checker::Type *ct) {
         return Relation()->IsSupertypeOf(GetGlobalTypesHolder()->GlobalCharBuiltinType(), ct);
     };
-    auto const elementType = std::all_of(elementTypes.begin(), elementTypes.end(), isNumericLiteral)
-                                 ? std::all_of(elementTypes.begin(), elementTypes.end(), isChar)
-                                       ? GlobalCharBuiltinType()
-                                       : GlobalDoubleBuiltinType()
-                                 : CreateETSUnionType(std::move(elementTypes));
+    auto elementType = std::all_of(elementTypes.begin(), elementTypes.end(), isNumericLiteral)
+                           ? std::all_of(elementTypes.begin(), elementTypes.end(), isChar) ? GlobalCharBuiltinType()
+                                                                                           : GlobalDoubleBuiltinType()
+                           : nullptr;
+    if (elementType == nullptr) {
+        for (auto &it : elementTypes) {
+            it = GetNonConstantType(it);
+        }
+        elementType = CreateETSUnionType(std::move(elementTypes));
+    }
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CreateETSResizableArrayType(elementType);

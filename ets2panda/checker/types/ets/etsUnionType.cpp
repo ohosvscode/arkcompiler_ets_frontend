@@ -34,19 +34,116 @@ void ETSUnionType::ToString(std::stringstream &ss, bool precise) const
 
 void ETSUnionType::ToAssemblerType(std::stringstream &ss) const
 {
-    assemblerLub_->ToAssemblerTypeWithRank(ss);
+    ss << GetAssemblerType();
 }
 
 void ETSUnionType::ToDebugInfoType(std::stringstream &ss) const
 {
-    assemblerLub_->ToDebugInfoType(ss);
+    if (assemblerConstituentTypes_.size() == 1) {
+        assemblerConstituentTypes_[0]->ToDebugInfoType(ss);
+        return;
+    }
+    ss << "{U";
+    // NOLINTNEXTLINE(modernize-loop-convert)
+    for (size_t idx = 0; idx < assemblerConstituentTypes_.size(); idx++) {
+        assemblerConstituentTypes_[idx]->ToDebugInfoType(ss);
+        if (idx != assemblerConstituentTypes_.size() - 1) {
+            ss << ",";
+        }
+    }
+    ss << "}";
+}
+
+static std::string GetAssemblerTypeString(Type *type)
+{
+    std::stringstream ss;
+    type->ToAssemblerTypeWithRank(ss);
+    return ss.str();
+}
+
+void ETSUnionType::InitAssemblerTypeCache(ETSChecker *checker)
+{
+    ES2PANDA_ASSERT(!assemblerConstituentTypes_.empty());
+    std::stringstream ss;
+    if (assemblerConstituentTypes_.size() == 1) {
+        assemblerConstituentTypes_[0]->ToAssemblerTypeWithRank(ss);
+    } else {
+        ss << "{U";
+        for (size_t idx = 0; idx < assemblerConstituentTypes_.size(); idx++) {
+            if (idx != 0) {
+                ss << ",";
+            }
+            if (assemblerConstituentTypes_[idx]->IsETSNullType()) {
+                ss << compiler::Signatures::NULL_ASSEMBLY_TYPE;
+                continue;
+            }
+            assemblerConstituentTypes_[idx]->ToAssemblerTypeWithRank(ss);
+        }
+        ss << "}";
+    }
+    assemblerTypeCache_ = util::UString(ss.str(), checker->ProgramAllocator()).View();
+}
+
+void ETSUnionType::CanonicalizedAssemblerType(ETSChecker *checker)
+{
+    auto *const apparent = checker->GetApparentType(this);
+    if (!apparent->IsETSUnionType()) {
+        assemblerConstituentTypes_.push_back(apparent);
+        return;
+    }
+    if (apparent != this) {
+        const auto &types = apparent->AsETSUnionType()->GetAssemblerTypes();
+        assemblerConstituentTypes_.insert(assemblerConstituentTypes_.begin(), types.begin(), types.end());
+        return;
+    }
+
+    ES2PANDA_ASSERT(constituentTypes_.size() > 1);
+
+    bool hasNull = false;
+    for (auto *type : constituentTypes_) {
+        ES2PANDA_ASSERT(!type->IsETSUnionType());
+        if (type->IsETSUndefinedType() || type->IsETSVoidType()) {
+            continue;
+        }
+        if (type->IsETSNullType() && !hasNull) {
+            hasNull = true;
+            assemblerConstituentTypes_.push_back(type);
+            continue;
+        }
+        if (type->IsTypeError()) {
+            assemblerConstituentTypes_.clear();
+            assemblerConstituentTypes_.push_back(checker->GlobalTypeError());
+            return;
+        }
+        auto found =
+            std::find_if(assemblerConstituentTypes_.begin(), assemblerConstituentTypes_.end(),
+                         [&type](Type *t) { return GetAssemblerTypeString(type) == GetAssemblerTypeString(t); });
+        if (found == assemblerConstituentTypes_.end()) {
+            assemblerConstituentTypes_.push_back(type);
+        }
+    }
+    if (assemblerConstituentTypes_.empty()) {
+        assemblerConstituentTypes_.push_back(checker->GlobalETSObjectType());
+        return;
+    }
+    if (assemblerConstituentTypes_.size() == 1) {
+        return;
+    }
+
+    LinearizeAndEraseIdentical(checker->Relation(),assemblerConstituentTypes_, true);
+
+    std::sort(assemblerConstituentTypes_.begin(), assemblerConstituentTypes_.end(),
+              [](Type *a, Type *b) { return GetAssemblerTypeString(a) < GetAssemblerTypeString(b); });
 }
 
 ETSUnionType::ETSUnionType(ETSChecker *checker, ArenaVector<Type *> &&constituentTypes)
-    : Type(TypeFlag::ETS_UNION), constituentTypes_(std::move(constituentTypes))
+    : Type(TypeFlag::ETS_UNION),
+      constituentTypes_(std::move(constituentTypes)),
+      assemblerConstituentTypes_(checker->ProgramAllocator()->Adapter())
 {
     ES2PANDA_ASSERT(constituentTypes_.size() > 1);
-    assemblerLub_ = ComputeAssemblerLUB(checker, this);
+    CanonicalizedAssemblerType(checker);
+    InitAssemblerTypeCache(checker);
 }
 
 bool ETSUnionType::EachTypeRelatedToSomeType(TypeRelation *relation, ETSUnionType *source, ETSUnionType *target)
@@ -59,50 +156,6 @@ bool ETSUnionType::TypeRelatedToSomeType(TypeRelation *relation, Type *source, E
 {
     return std::any_of(target->constituentTypes_.begin(), target->constituentTypes_.end(),
                        [relation, source](auto *t) { return relation->IsIdenticalTo(source, t); });
-}
-
-// This function computes effective runtime representation of union type
-Type *ETSUnionType::ComputeAssemblerLUB(ETSChecker *checker, ETSUnionType *un)
-{
-    auto *const apparent = checker->GetApparentType(un);
-    ES2PANDA_ASSERT(apparent != nullptr);
-    if (!apparent->IsETSUnionType()) {
-        return apparent;
-    }
-    if (apparent != un) {
-        return apparent->AsETSUnionType()->assemblerLub_;
-    }
-    un = apparent->AsETSUnionType();
-
-    Type *lub = nullptr;
-    for (auto *t : un->ConstituentTypes()) {
-        if (t->IsTypeError()) {
-            return checker->GlobalTypeError();
-        }
-        // NOTE(vpukhov): #19701 void refactoring
-        ES2PANDA_ASSERT(t->IsETSReferenceType() || t->IsETSVoidType());
-        t = t->IsETSVoidType() ? checker->GlobalETSUndefinedType() : t;
-
-        if (lub == nullptr || lub->IsETSUndefinedType()) {
-            lub = t;
-            continue;
-        }
-        if (lub == t || t->IsETSUndefinedType()) {
-            continue;
-        }
-        if (t->IsETSNullType()) {
-            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
-        }
-        if (t->IsETSObjectType() && lub->IsETSObjectType()) {
-            lub = checker->GetClosestCommonAncestor(lub->AsETSObjectType(), t->AsETSObjectType());
-        } else if (t->IsETSArrayType() && lub->IsETSArrayType()) {
-            // NOTE: can compute "common(lub, t)[]"
-            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
-        } else {
-            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
-        }
-    }
-    return checker->GetNonConstantType(lub);
 }
 
 void ETSUnionType::Identical(TypeRelation *relation, Type *other)
@@ -195,21 +248,32 @@ void ETSUnionType::CastTarget(TypeRelation *relation, Type *source)
     RelationTarget(relation, source, relFn);
 }
 
-static std::optional<Type *> TryMergeTypes(TypeRelation *relation, Type *const t1, Type *const t2)
+[[maybe_unused]] static std::optional<Type *> TryMergeTypes(TypeRelation *relation, Type *const t1, Type *const t2,
+                                                            bool enableSubtyping = false)
 {
     auto *const checker = relation->GetChecker()->AsETSChecker();
     auto *const never = checker->GetGlobalTypesHolder()->GlobalETSNeverType();
 
-    if (relation->IsSupertypeOf(t1, t2) || t2 == never) {
+    if (enableSubtyping) {
+        if (relation->IsSupertypeOf(t1, t2) || t2 == never) {
+            return t1;
+        }
+        if (relation->IsSupertypeOf(t2, t1) || t1 == never) {
+            return t2;
+        }
+        return std::nullopt;
+    }
+    if (relation->IsIdenticalTo(t1, t2) || t2 == never) {
         return t1;
     }
-    if (relation->IsSupertypeOf(t2, t1) || t1 == never) {
+    if (relation->IsIdenticalTo(t2, t1) || t1 == never) {
         return t2;
     }
     return std::nullopt;
 }
 
-void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types)
+void ETSUnionType::LinearizeAndEraseIdentical([[maybe_unused]] TypeRelation *relation, ArenaVector<Type *> &types,
+                                              bool enableSubtyping = false)
 {
     // Linearize
     std::size_t const initialSz = types.size();
@@ -232,7 +296,7 @@ void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVecto
     for (auto cmpIt = types.begin(); cmpIt != types.end(); ++cmpIt) {
         auto it = std::next(cmpIt);
         while (it != types.end()) {
-            if (auto merged = TryMergeTypes(relation, *cmpIt, *it); !merged) {
+            if (auto merged = TryMergeTypes(relation, *cmpIt, *it, enableSubtyping); !merged) {
                 ++it;
             } else if (*merged == *cmpIt) {
                 it = types.erase(it);
@@ -244,13 +308,13 @@ void ETSUnionType::LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVecto
     }
 }
 
-void ETSUnionType::NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types)
+void ETSUnionType::NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types, bool enableSubtyping = false)
 {
     if (types.size() == 1U) {
         return;
     }
 
-    LinearizeAndEraseIdentical(relation, types);
+    LinearizeAndEraseIdentical(relation, types, enableSubtyping);
 }
 
 Type *ETSUnionType::Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes)

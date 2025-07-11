@@ -50,14 +50,21 @@ public:
 
     [[nodiscard]] bool IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept;
 
-    static void NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types);
+    static void NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types, bool enableSubtyping);
 
     [[nodiscard]] ArenaVector<Type *> GetNonConstantTypes(ETSChecker *checker) const noexcept;
 
-    // Do not use it anywhere except codegen
-    Type *GetAssemblerLUB() const noexcept
+    const util::StringView &GetAssemblerType() const
     {
-        return assemblerLub_;
+        return assemblerTypeCache_;
+    }
+
+    Type *GetMaybeSubtypingAssmblerType() const
+    {
+        if (assemblerConstituentTypes_.size() == 1) {
+            return assemblerConstituentTypes_.front();
+        }
+        return nullptr;
     }
 
     template <class UnaryPredicate>
@@ -97,7 +104,7 @@ private:
     template <typename RelFN>
     void RelationTarget(TypeRelation *relation, Type *source, RelFN const &relFn);
 
-    static void LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types);
+    static void LinearizeAndEraseIdentical(TypeRelation *relation, ArenaVector<Type *> &types, bool enableSubtyping);
     [[nodiscard]] static bool ExtractType(ETSChecker *checker, checker::Type *source,
                                           ArenaVector<Type *> &unionTypes) noexcept;
 
@@ -105,10 +112,17 @@ private:
         checker::ETSChecker *checker, checker::ETSObjectType *sourceType,
         std::map<std::uint32_t, checker::ETSObjectType *> &numericTypes) const noexcept;
 
-    static Type *ComputeAssemblerLUB(ETSChecker *checker, ETSUnionType *un);
+    void CanonicalizedAssemblerType(ETSChecker *checker);
+    void InitAssemblerTypeCache(ETSChecker *checker);
+
+    const ArenaVector<Type *> &GetAssemblerTypes() const
+    {
+        return assemblerConstituentTypes_;
+    }
 
     ArenaVector<Type *> const constituentTypes_;
-    Type *assemblerLub_ {nullptr};
+    ArenaVector<Type *> assemblerConstituentTypes_;
+    util::StringView assemblerTypeCache_;
 };
 }  // namespace ark::es2panda::checker
 
