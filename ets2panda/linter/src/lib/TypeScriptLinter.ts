@@ -2077,7 +2077,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleObjectLiteralAssignmentToClass(tsBinaryExpr);
     this.handleAssignmentNotsLikeSmartType(tsBinaryExpr);
   }
-  
+
   private handleNumericPublicStatic(node: ts.PropertyDeclaration): void {
     if (!this.options.arkts2) {
       return;
@@ -7267,7 +7267,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         return;
       }
       if (parent.name.text === ARKTSUTILS_LOCKS_MEMBER) {
-        this.incrementCounters(node, FaultID.LimitedStdLibNoImportConcurrency);
+        const autofix = this.autofixer?.fixConcurrencyLock(parent);
+        this.incrementCounters(node, FaultID.LimitedStdLibNoImportConcurrency, autofix);
       }
     };
 
