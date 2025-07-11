@@ -29,6 +29,7 @@
 #include "types/type.h"
 #include "checker/types/typeError.h"
 #include "util/es2pandaMacros.h"
+#include "util/perfMetrics.h"
 
 #include <unordered_set>
 
@@ -44,6 +45,7 @@ ETSChecker *ETSAnalyzer::GetETSChecker() const
 // from base folder
 checker::Type *ETSAnalyzer::Check(ir::CatchClause *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-CatchClause");
     ETSChecker *checker = GetETSChecker();
     checker::Type *exceptionType = checker->GlobalTypeError();
 
@@ -83,6 +85,7 @@ checker::Type *ETSAnalyzer::Check(ir::CatchClause *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::ClassDefinition *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ClassDefinition");
     ETSChecker *checker = GetETSChecker();
 
     if (node->TsType() == nullptr) {
@@ -98,6 +101,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassDefinition *node) const
 
 checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ClassProperty");
     if (st->TsType() != nullptr) {
         return st->TsType();
     }
@@ -150,6 +154,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::ClassStaticBlock *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-StaticBlock");
     ETSChecker *checker = GetETSChecker();
 
     if (checker->HasStatus(checker::CheckerStatus::INNER_CLASS)) {
@@ -218,6 +223,7 @@ static bool IsInitializerBlockTransfer(std::string_view str)
 
 checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-MethodDefinition");
     ETSChecker *checker = GetETSChecker();
     auto *scriptFunc = node->Function();
 
@@ -366,6 +372,7 @@ static void CheckOverloadSameNameMethod(ETSChecker *const checker, ir::OverloadD
 
 checker::Type *ETSAnalyzer::Check(ir::OverloadDeclaration *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-OverloadDeclaration");
     ETSChecker *checker = GetETSChecker();
     ES2PANDA_ASSERT(node != nullptr);
     ES2PANDA_ASSERT(node->Key());
@@ -394,12 +401,14 @@ checker::Type *ETSAnalyzer::Check(ir::OverloadDeclaration *node) const
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::Property *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-Property");
     ETSChecker *checker = GetETSChecker();
     return checker->GlobalTypeError();
 }
 
 checker::Type *ETSAnalyzer::Check(ir::SpreadElement *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-SpreadElement");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -429,6 +438,7 @@ checker::Type *ETSAnalyzer::Check(ir::SpreadElement *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::TemplateElement *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-SpreadElement");
     ETSChecker *checker = GetETSChecker();
     expr->SetTsType(checker->CreateETSStringLiteralType(expr->Raw()));
     return expr->TsType();
@@ -436,6 +446,7 @@ checker::Type *ETSAnalyzer::Check(ir::TemplateElement *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::ETSClassLiteral *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSClassLiteral");
     ETSChecker *checker = GetETSChecker();
     auto *const literal = expr->Expr();
 
@@ -462,6 +473,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSClassLiteral *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::ETSFunctionType *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSFunctionType");
     if (node->TsType() != nullptr) {
         return node->TsType();
     }
@@ -538,6 +550,7 @@ static bool NeedCreateETSResizableArrayType(ETSChecker *checker, Type *type)
 
 checker::Type *ETSAnalyzer::Check(ir::ETSNewArrayInstanceExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSNewArrayInstanceExpression");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -602,6 +615,7 @@ static checker::Type *CheckInstantiatedNewType(ETSChecker *checker, ir::ETSNewCl
 
 checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSNewClassInstanceExpression");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -630,6 +644,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::ETSNewMultiDimArrayInstanceExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSNewMultiDimArrayInstanceExpression");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -662,11 +677,13 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewMultiDimArrayInstanceExpression *exp
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSPackageDeclaration *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSPackageDeclaration");
     return ReturnTypeForStatement(st);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ETSParameterExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSParameterExpression");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -687,12 +704,14 @@ checker::Type *ETSAnalyzer::Check(ir::ETSParameterExpression *expr) const
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSPrimitiveType *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSPrimitiveType");
     ETSChecker *checker = GetETSChecker();
     return node->GetType(checker);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ETSStructDeclaration *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSStructDeclaration");
     ETSChecker *checker = GetETSChecker();
     node->Definition()->Check(checker);
     return ReturnTypeForStatement(node);
@@ -700,6 +719,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSStructDeclaration *node) const
 
 checker::Type *ETSAnalyzer::Check(ir::ETSTypeReference *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSTypeReference");
     ETSChecker *checker = GetETSChecker();
     checker->CheckAnnotations(node->Annotations());
     return node->GetType(checker);
@@ -707,12 +727,14 @@ checker::Type *ETSAnalyzer::Check(ir::ETSTypeReference *node) const
 
 checker::Type *ETSAnalyzer::Check(ir::ETSTypeReferencePart *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSTypeReferencePart");
     ETSChecker *checker = GetETSChecker();
     return node->GetType(checker);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ETSNonNullishTypeNode *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSNonNullishTypeNode");
     if (node->TsType() != nullptr) {
         return node->TsType();
     }
@@ -722,6 +744,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNonNullishTypeNode *node) const
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSNullType *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSNullType");
     ETSChecker *checker = GetETSChecker();
     checker->CheckAnnotations(node->Annotations());
     return node->SetTsType(checker->GlobalETSNullType());
@@ -729,6 +752,7 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSNullType *node) const
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSUndefinedType *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSUndefinedType");
     ETSChecker *checker = GetETSChecker();
     checker->CheckAnnotations(node->Annotations());
     return node->SetTsType(checker->GlobalETSUndefinedType());
@@ -736,12 +760,14 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSUndefinedType *node) c
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::ETSNeverType *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSNeverType");
     ETSChecker *checker = GetETSChecker();
     return checker->GlobalETSNeverType();
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ETSStringLiteralType *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSStringLiteralType");
     ETSChecker *checker = GetETSChecker();
     checker->CheckAnnotations(node->Annotations());
     return node->GetType(checker);
@@ -749,6 +775,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSStringLiteralType *node) const
 
 checker::Type *ETSAnalyzer::Check(ir::ETSKeyofType *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSKeyofType");
     ETSChecker *checker = GetETSChecker();
     return node->GetType(checker);
 }
@@ -968,6 +995,7 @@ static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(
 
 checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ArrayExpression");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -1036,6 +1064,7 @@ void TryInferPreferredType(ir::ArrowFunctionExpression *expr, checker::Type *pre
 
 checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ArrowFunctionExpession");
     ETSChecker *checker = GetETSChecker();
     checker->CheckAnnotations(expr->Annotations());
     if (expr->TsType() != nullptr) {
@@ -1231,6 +1260,7 @@ bool ETSAnalyzer::SetAssignmentExpressionTarget(ir::AssignmentExpression *const 
 
 checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-AssignmentExpression");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -1359,6 +1389,7 @@ static bool IsPromiseType(checker::Type *type, ETSChecker *checker)
 
 checker::Type *ETSAnalyzer::Check(ir::AwaitExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-AwaitExpression");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -1420,6 +1451,7 @@ checker::Type *ETSAnalyzer::UnwrapPromiseType(checker::Type *type) const
 
 checker::Type *ETSAnalyzer::Check(ir::BinaryExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-BinaryExpression");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -1461,6 +1493,7 @@ checker::Type *ETSAnalyzer::Check(ir::BinaryExpression *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::BlockExpression *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-BlockExpression");
     if (st->TsType() != nullptr) {
         return st->TsType();
     }
@@ -1711,6 +1744,7 @@ static void CheckOverloadCall(ETSChecker *checker, ir::CallExpression *expr)
 
 checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-CallExpression");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -1799,6 +1833,7 @@ static Type *BiggerNumericType(ETSChecker *checker, Type *t1, Type *t2)
 
 checker::Type *ETSAnalyzer::Check(ir::ConditionalExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ConditionalExpression");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -1902,6 +1937,7 @@ static Type *TransformTypeForMethodReference(ETSChecker *checker, ir::Expression
 
 checker::Type *ETSAnalyzer::Check(ir::Identifier *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-Identifier");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -2760,6 +2796,7 @@ static checker::Type *ComputeTypeOfType(ETSChecker *checker, checker::Type *argT
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TypeofExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TypeofExpression");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -2772,6 +2809,7 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::TypeofExpression *expr) c
 
 checker::Type *ETSAnalyzer::Check(ir::UnaryExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-UnaryExpression");
     ETSChecker *checker = GetETSChecker();
 
     if (expr->TsType() != nullptr) {
@@ -2822,6 +2860,7 @@ checker::Type *ETSAnalyzer::Check(ir::UnaryExpression *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::UpdateExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-UpdateExpression");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() != nullptr) {
         return expr->TsType();
@@ -2868,6 +2907,7 @@ checker::Type *ETSAnalyzer::Check(ir::UpdateExpression *expr) const
 // compile methods for LITERAL EXPRESSIONS in alphabetical order
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::BigIntLiteral *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-BigIntLiteral");
     ETSChecker *checker = GetETSChecker();
     expr->SetTsType(checker->CreateETSBigIntLiteralType(expr->Str()));
     return expr->TsType();
@@ -2875,6 +2915,7 @@ checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::BigIntLiteral *expr) cons
 
 checker::Type *ETSAnalyzer::Check(ir::BooleanLiteral *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-BooleanLiteral");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() == nullptr) {
         auto type = checker->GlobalETSBooleanBuiltinType()->Clone(GetChecker());
@@ -2886,6 +2927,7 @@ checker::Type *ETSAnalyzer::Check(ir::BooleanLiteral *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::CharLiteral *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-CharLiteral");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() == nullptr) {
         auto type = checker->GlobalCharBuiltinType()->Clone(GetChecker());
@@ -2897,6 +2939,7 @@ checker::Type *ETSAnalyzer::Check(ir::CharLiteral *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::NullLiteral *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-NullLiteral");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() == nullptr) {
         expr->SetTsType(checker->GlobalETSNullType());
@@ -2942,6 +2985,7 @@ static bool CheckIfLiteralValueIsAppropriate(ETSChecker *checker, Type *type, ir
 
 checker::Type *ETSAnalyzer::Check(ir::NumberLiteral *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-NumberLiteral");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -2976,6 +3020,7 @@ checker::Type *ETSAnalyzer::Check(ir::NumberLiteral *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::StringLiteral *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-StringLiteral");
     ETSChecker *checker = GetETSChecker();
     if (expr->TsType() == nullptr) {
         expr->SetTsType(checker->CreateETSStringLiteralType(expr->Str()));
@@ -2985,6 +3030,7 @@ checker::Type *ETSAnalyzer::Check(ir::StringLiteral *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::ETSIntrinsicNode *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ETSIntrinsicNode");
     ETSChecker *checker = GetETSChecker();
     for (auto *arg : node->Arguments()) {
         arg->Check(checker);
@@ -3004,6 +3050,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSIntrinsicNode *node) const
 
 checker::Type *ETSAnalyzer::Check(ir::ImportDeclaration *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ImportDeclaration");
     ETSChecker *checker = GetETSChecker();
     checker::Type *type = nullptr;
     for (auto *spec : st->Specifiers()) {
@@ -3017,6 +3064,7 @@ checker::Type *ETSAnalyzer::Check(ir::ImportDeclaration *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::ImportNamespaceSpecifier *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ImportNamespaceSpecifier");
     ETSChecker *checker = GetETSChecker();
     if (st->Local()->Name().Empty()) {
         return ReturnTypeForStatement(st);
@@ -3047,11 +3095,13 @@ checker::Type *ETSAnalyzer::Check(ir::ImportNamespaceSpecifier *st) const
 // compile methods for STATEMENTS in alphabetical order
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::AssertStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-AssertStement");
     ES2PANDA_UNREACHABLE();
 }
 
 checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-BlockStement");
     ETSChecker *checker = GetETSChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
@@ -3103,6 +3153,7 @@ checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::BreakStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-BreakStatement");
     ETSChecker *checker = GetETSChecker();
 
     if (!st->HasTarget()) {
@@ -3120,6 +3171,7 @@ checker::Type *ETSAnalyzer::Check(ir::BreakStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::ClassDeclaration *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ClassDeclaration");
     ETSChecker *checker = GetETSChecker();
     st->Definition()->Check(checker);
     return ReturnTypeForStatement(st);
@@ -3127,6 +3179,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassDeclaration *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::AnnotationDeclaration *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-AnnotationDeclaration");
     if (st->Expr()->TsType() != nullptr) {
         return ReturnTypeForStatement(st);
     }
@@ -3174,6 +3227,7 @@ static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassP
 
 checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-AnnotationUsage");
     if (st->Expr()->TsType() != nullptr) {
         return ReturnTypeForStatement(st);
     }
@@ -3219,6 +3273,7 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::ContinueStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ContinueStatement");
     ETSChecker *checker = GetETSChecker();
 
     if (!st->HasTarget()) {
@@ -3249,6 +3304,7 @@ checker::Type *ETSAnalyzer::Check(ir::ContinueStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::DoWhileStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-DoWhileStatement");
     ETSChecker *checker = GetETSChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
@@ -3264,11 +3320,13 @@ checker::Type *ETSAnalyzer::Check(ir::DoWhileStatement *st) const
 
 checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::EmptyStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-EmptyStatement");
     return ReturnTypeForStatement(st);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ExpressionStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ExpressionStatement");
     ETSChecker *checker = GetETSChecker();
     return st->GetExpression()->Check(checker);
 }
@@ -3308,6 +3366,7 @@ static bool ValidateAndProcessIteratorType(ETSChecker *checker, Type *elemType, 
 
 checker::Type *ETSAnalyzer::Check(ir::ForOfStatement *const st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ForOfStatement");
     ETSChecker *checker = GetETSChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
@@ -3344,6 +3403,7 @@ checker::Type *ETSAnalyzer::Check(ir::ForOfStatement *const st) const
 
 checker::Type *ETSAnalyzer::Check(ir::ForUpdateStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ForUpdateStatement");
     ETSChecker *checker = GetETSChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
@@ -3370,6 +3430,7 @@ checker::Type *ETSAnalyzer::Check(ir::ForUpdateStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::IfStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-IfStatement");
     ETSChecker *const checker = GetETSChecker();
 
     SmartCastArray smartCasts = checker->Context().EnterTestExpression();
@@ -3423,6 +3484,7 @@ checker::Type *ETSAnalyzer::Check(ir::IfStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::LabelledStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-LabeledStatement");
     ETSChecker *checker = GetETSChecker();
     st->body_->Check(checker);
     return ReturnTypeForStatement(st);
@@ -3541,6 +3603,7 @@ checker::Type *ETSAnalyzer::GetFunctionReturnType(ir::ReturnStatement *st, ir::S
 
 checker::Type *ETSAnalyzer::Check(ir::ReturnStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ReturnStatement");
     ETSChecker *checker = GetETSChecker();
 
     ir::AstNode *ancestor = util::Helpers::FindAncestorGivenByType(st, ir::AstNodeType::SCRIPT_FUNCTION);
@@ -3575,6 +3638,7 @@ checker::Type *ETSAnalyzer::Check(ir::ReturnStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::SwitchStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-SwitchStatement");
     ETSChecker *checker = GetETSChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
     checker::SavedTypeRelationFlagsContext savedTypeRelationFlagCtx(checker->Relation(),
@@ -3622,6 +3686,7 @@ checker::Type *ETSAnalyzer::Check(ir::SwitchStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::ThrowStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-ThrowStatement");
     ETSChecker *checker = GetETSChecker();
     const auto *arg = st->argument_;
     checker::Type *argType = st->argument_->Check(checker);
@@ -3644,6 +3709,7 @@ checker::Type *ETSAnalyzer::Check(ir::ThrowStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::TryStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TryStatement");
     ETSChecker *checker = GetETSChecker();
     std::vector<checker::ETSObjectType *> exceptions {};
 
@@ -3687,6 +3753,7 @@ checker::Type *ETSAnalyzer::Check(ir::TryStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::VariableDeclarator *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-VariableDeclarator");
     if (st->TsType() != nullptr) {
         return st->TsType();
     }
@@ -3733,6 +3800,7 @@ checker::Type *ETSAnalyzer::Check(ir::VariableDeclarator *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::VariableDeclaration *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-VariableDeclaration");
     ETSChecker *checker = GetETSChecker();
 
     checker->CheckAnnotations(st->Annotations());
@@ -3746,6 +3814,7 @@ checker::Type *ETSAnalyzer::Check(ir::VariableDeclaration *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::WhileStatement *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-WhileStatement");
     ETSChecker *checker = GetETSChecker();
     checker::ScopeContext scopeCtx(checker, st->Scope());
 
@@ -3772,6 +3841,7 @@ checker::Type *ETSAnalyzer::Check(ir::WhileStatement *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::TSArrayType *node) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TSArrayType");
     ETSChecker *checker = GetETSChecker();
     checker->CheckAnnotations(node->Annotations());
     node->elementType_->Check(checker);
@@ -3784,6 +3854,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSArrayType *node) const
 
 checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TSAsExpression");
     ETSChecker *checker = GetETSChecker();
 
     if (expr->TsType() != nullptr) {
@@ -3829,12 +3900,15 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::TSEnumDeclaration *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TSEnumDeclaration");
+
     // Some invalid TSEnumDeclaration will not be transformed to class.
     return ReturnTypeForStatement(st);
 }
 
 checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TSInterfaceDeclaration");
     if (st->TsType() != nullptr) {
         return st->TsType();
     }
@@ -3865,6 +3939,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
 
 checker::Type *ETSAnalyzer::Check(ir::TSNonNullExpression *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TSNonNullExpression");
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
@@ -3945,6 +4020,7 @@ static varbinder::Variable *FindNameForImportNamespace(ETSChecker *checker, util
 
 checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TSQualifiedName");
     ETSChecker *checker = GetETSChecker();
     checker::Type *baseType = expr->Left()->Check(checker)->MaybeBaseTypeOfGradualType();
     if (baseType->IsETSObjectType()) {
@@ -3978,6 +4054,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSQualifiedName *expr) const
 
 checker::Type *ETSAnalyzer::Check(ir::TSTypeAliasDeclaration *st) const
 {
+    ES2PANDA_PERF_SCOPE("@Check-TSTypeAliasDeclaration");
     ETSChecker *checker = GetETSChecker();
     auto checkerContext = SavedCheckerContext(checker, CheckerStatus::NO_OPTS, checker->Context().ContainingClass());
 
