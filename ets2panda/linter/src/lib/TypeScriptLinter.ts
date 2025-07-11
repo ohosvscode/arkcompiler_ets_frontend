@@ -1426,10 +1426,43 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       TsUtils.isAnyType(baseType) ||
       TsUtils.isUnknownType(baseType) ||
       this.tsUtils.isStdFunctionType(baseType) ||
-      typeString === 'symbol'
+      typeString === 'symbol' ||
+      this.isMixedEnum(baseType)
     ) {
       this.incrementCounters(node, FaultID.InteropDirectAccessToTSTypes);
     }
+  }
+
+  private isMixedEnum(type: ts.Type): boolean {
+    const symbol = type.getSymbol();
+    if (!symbol) {
+      return false;
+    }
+
+    const declarations = symbol.getDeclarations();
+    if (!declarations) {
+      return false;
+    }
+
+    for (const decl of declarations) {
+      if (ts.isEnumDeclaration(decl)) {
+        const initializerTypes = new Set<string>();
+
+        for (const member of decl.members) {
+          if (member.initializer) {
+            const memberType = this.tsTypeChecker.getTypeAtLocation(member.initializer);
+            const baseTypeStr = this.tsTypeChecker.typeToString(this.tsTypeChecker.getBaseTypeOfLiteralType(memberType));
+            initializerTypes.add(baseTypeStr);
+          }
+        }
+
+        if (initializerTypes.size > 1) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 
   checkUnionTypes(propertyAccessNode: ts.PropertyAccessExpression): void {
