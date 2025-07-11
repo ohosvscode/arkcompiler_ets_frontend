@@ -20,6 +20,7 @@
 #include "checker/checker.h"
 #include "checker/ETSAnalyzer.h"
 #include "checker/types/gradualType.h"
+#include "util/perfMetrics.h"
 
 namespace ark::es2panda::compiler {
 
@@ -271,12 +272,14 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
         }
 
         for (auto *phase : phaseManager->RecheckPhases()) {
+            ES2PANDA_PERF_EVENT_SCOPE("@Recheck-Prog-" + std::string(phase->Name()));
             phase->Apply(ctx, program);
         }
         phaseManager->SetCurrentPhaseIdToAfterCheck();
         return;
     }
 
+    ES2PANDA_PERF_SCOPE("@Recheck-Prog-None");
     auto *scope = Rebind(phaseManager, varBinder, node);
 
     // NOTE(gogabr: should determine checker status more finely.
