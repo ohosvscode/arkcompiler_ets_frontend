@@ -113,6 +113,10 @@ semantic:
   id: 12
   message: "Invalid value for annotation field, expected a constant literal."
 
+- name: ANNOTATION_INSTANTIATION
+  id: 396
+  message: "{} is an annotation therefore cannot be instantiated."
+
 - name: ANNOTATION_ON_LAMBDA_LOCAL_TYPE
   id: 5
   message: Annotations without 'SOURCE' cannot be used on lambda expressions, local declarations, or types.
@@ -798,6 +802,11 @@ semantic:
 - name: INVALID_RETURN_FUNC_EXPR
   id: 149
   message: "Invalid return function expression"
+
+- name: INVALID_RETURN_VALUE
+  id: 397
+  message: "A function whose declared type is neither 'void' nor 'any' must return a value."
+  code_fix_ids: [FixAddFunctionReturnStatement]
 
 - name: INVALID_SPREAD_IN_TUPLE
   id: 55
