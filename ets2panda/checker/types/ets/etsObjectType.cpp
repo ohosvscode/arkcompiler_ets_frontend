@@ -81,6 +81,24 @@ varbinder::LocalVariable *ETSObjectType::SearchFieldsDecls(util::StringView name
     return res;
 }
 
+static bool CheckIfInterfaceNoMethod(const ETSObjectType *type, const varbinder::LocalVariable *var)
+{
+    // If type is set NoInstanceMethod flag, it must be established from Readonly or Required object
+    if (!type->NoInstanceMethod() || var == nullptr) {
+        return false;
+    }
+
+    // Only filter function types, regular member objects are not filtered
+    auto *funcType = var->TsType();
+    if (funcType == nullptr || !funcType->IsETSFunctionType()) {
+        return false;
+    }
+
+    // In interface, memberType will create get and set function. These function are not filtered
+    return funcType->AsETSFunctionType()->FindGetter() == nullptr &&
+           funcType->AsETSFunctionType()->FindSetter() == nullptr;
+}
+
 varbinder::LocalVariable *ETSObjectType::GetProperty(util::StringView name, PropertySearchFlags flags) const
 {
     // CC-OFFNXT(G.FMT.14-CPP) project code style
@@ -117,7 +135,8 @@ varbinder::LocalVariable *ETSObjectType::GetProperty(util::StringView name, Prop
     if (((flags & PropertySearchFlags::SEARCH_INSTANCE) != 0 || (flags & PropertySearchFlags::SEARCH_STATIC) == 0) &&
         (flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
         for (auto *interface : interfaces_) {
-            if (auto res = interface->GetProperty(name, flags); res != nullptr) {
+            if (auto res = interface->GetProperty(name, flags);
+                (res != nullptr && !CheckIfInterfaceNoMethod(this, res))) {
                 return res;
             }
         }
@@ -380,6 +399,9 @@ varbinder::LocalVariable *ETSObjectType::CollectSignaturesForSyntheticType(std::
 
     if ((flags & PropertySearchFlags::SEARCH_IN_INTERFACES) != 0) {
         for (auto *interface : Interfaces()) {
+            if (NoInstanceMethod()) {
+                flags &= ~PropertySearchFlags::SEARCH_INSTANCE_METHOD;
+            }
             interface->CollectSignaturesForSyntheticType(signatures, name, flags, overloadDeclarationCall);
         }
     }
@@ -1111,6 +1133,7 @@ Type *ETSObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *
     copiedType->propertiesInstantiated_ = false;
     copiedType->relation_ = relation;
     copiedType->effectiveSubstitution_ = nullptr;
+    copiedType->SetNoInstanceMethod(NoInstanceMethod());
 
     relation->DecreaseTypeRecursionCount(base);
 
@@ -1242,6 +1265,9 @@ void ETSObjectType::UpdateTypeProperties(PropertyProcesser const &func)
             SuperType()
                 ->Instantiate(allocator_, relation_, relation_->GetChecker()->GetGlobalTypesHolder())
                 ->AsETSObjectType();
+        if (NoInstanceMethod()) {
+            superProp->SetNoInstanceMethod(true);
+        }
         superProp->UpdateTypeProperties(func);
         SetSuperType(superProp);
     }
@@ -1391,6 +1417,54 @@ ETSChecker *ETSObjectType::GetETSChecker()
     return relation_->GetChecker()->AsETSChecker();
 }
 
+static bool CheckMethodPropertyMember(const util::StringView &propName, const ir::ScriptFunction *funcDecl)
+{
+    if (propName.Mutf8().find(compiler::Signatures::PROPERTY, 0) == std::string::npos) {
+        return false;
+    }
+
+    if (funcDecl->Id() == nullptr) {
+        return false;
+    }
+
+    std::string name = propName.Mutf8().substr(compiler::Signatures::PROPERTY.size());
+    return name == funcDecl->Id()->Name().Mutf8();
+}
+
+static bool ShouldSkipMethodProp(const ETSObjectType *type, const varbinder::LocalVariable *prop)
+{
+    // If type is set NoInstanceMethod flag, it must be established from Readonly or Required object
+    // If type is Array, its $_get function should not be skipped, so return false
+    if (!type->NoInstanceMethod() || type->IsETSResizableArrayType()) {
+        return false;
+    }
+
+    // Ensure prop's Declaration is a method and has its function
+    if (prop == nullptr || prop->Declaration() == nullptr || prop->Declaration()->Node() == nullptr ||
+        !prop->Declaration()->Node()->IsMethodDefinition() ||
+        prop->Declaration()->Node()->AsMethodDefinition()->Function() == nullptr) {
+        return false;
+    }
+
+    // In interface, memberType will create get and set function. These function are not filtered
+    auto *funcDecl = prop->Declaration()->Node()->AsMethodDefinition()->Function();
+    if (type->HasObjectFlag(ETSObjectFlags::INTERFACE) && (funcDecl->IsGetter() || funcDecl->IsSetter())) {
+        return false;
+    }
+
+    // If object implements interface, properties defined by interface will be parsed into getter and setter functions
+    // If property's name is "i", the function's name in object is "<property>i"
+    // We will match the function's name without "<property>" prefix here. If matched, we will not skip this function
+    for (auto const &[_, p] : type->GetBaseType()->InstanceFields()) {
+        (void)_;
+        if (CheckMethodPropertyMember(p->Name(), funcDecl) && (funcDecl->IsGetter() || funcDecl->IsSetter())) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 void ETSObjectType::InstantiateProperties() const
 {
     ES2PANDA_ASSERT(relation_ != nullptr);
@@ -1428,6 +1502,9 @@ void ETSObjectType::InstantiateProperties() const
     for (auto const &[_, prop] : baseType_->InstanceMethods()) {
         (void)_;
         auto *copiedProp = CopyPropertyWithTypeArguments(prop, relation_, &subst);
+        if (ShouldSkipMethodProp(this, copiedProp)) {
+            continue;
+        }
         properties_[static_cast<size_t>(PropertyType::INSTANCE_METHOD)].emplace(prop->Name(), copiedProp);
     }
 

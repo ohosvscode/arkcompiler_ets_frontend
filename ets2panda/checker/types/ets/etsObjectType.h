@@ -403,6 +403,16 @@ public:
         return propertiesInstantiated_;
     }
 
+    void SetNoInstanceMethod(bool noInstanceMethod)
+    {
+        noInstanceMethod_ = noInstanceMethod;
+    }
+
+    bool NoInstanceMethod() const
+    {
+        return noInstanceMethod_;
+    }
+
 protected:
     virtual ETSFunctionType *CreateMethodTypeForProp(util::StringView name) const;
 
@@ -481,6 +491,7 @@ private:
     mutable bool propertiesInstantiated_ = false;
     mutable ArenaVector<Signature *> constructSignatures_;
     mutable PropertyHolder properties_;
+    mutable bool noInstanceMethod_ = false;
 };
 }  // namespace ark::es2panda::checker
 

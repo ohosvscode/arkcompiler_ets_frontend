@@ -999,8 +999,9 @@ Type *ETSChecker::GetReadonlyType(Type *type)
     }
 
     if (type->IsETSObjectType()) {
-        type->AsETSObjectType()->InstanceFields();
         auto *clonedType = type->Clone(this)->AsETSObjectType();
+        clonedType->AsETSObjectType()->SetNoInstanceMethod(true);
+        clonedType->AsETSObjectType()->InstanceFields();
         MakePropertiesReadonly(clonedType);
         return clonedType;
     }
@@ -1065,11 +1066,11 @@ Type *ETSChecker::HandleRequiredType(Type *typeToBeRequired)
         return CreateETSUnionType(std::move(unionTypes));
     }
 
+    typeToBeRequired = typeToBeRequired->Clone(this);
     if (typeToBeRequired->IsETSObjectType()) {
+        typeToBeRequired->AsETSObjectType()->SetNoInstanceMethod(true);
         typeToBeRequired->AsETSObjectType()->InstanceFields();  // call to instantiate properties
     }
-
-    typeToBeRequired = typeToBeRequired->Clone(this);
 
     MakePropertiesNonNullish(typeToBeRequired->AsETSObjectType());
 
@@ -1091,6 +1092,9 @@ void ETSChecker::MakePropertiesNonNullish(ETSObjectType *const classType)
 
     if (classType->SuperType() != nullptr) {
         auto *const superRequired = classType->SuperType()->Clone(this)->AsETSObjectType();
+        if (classType->NoInstanceMethod()) {
+            superRequired->SetNoInstanceMethod(true);
+        }
         MakePropertiesNonNullish(superRequired);
         classType->SetSuperType(superRequired);
     }
