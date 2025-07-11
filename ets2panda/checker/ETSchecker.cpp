@@ -391,7 +391,10 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
 
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
-    Program()->Ast()->Check(this);
+    {
+        ES2PANDA_PERF_SCOPE("@Check-AST");
+        Program()->Ast()->Check(this);
+    }
 
     if (runAnalysis && !IsAnyError()) {
         AliveAnalyzer aliveAnalyzer(Program()->Ast(), this);
