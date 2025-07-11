@@ -338,6 +338,8 @@ private:
     // NOLINTNEXTLINE(google-default-arguments)
     ir::Statement *ParseStructStatement(StatementParsingFlags flags, ir::ClassDefinitionModifiers modifiers,
                                         ir::ModifierFlags modFlags = ir::ModifierFlags::NONE) override;
+    // NOLINTNEXTLINE(google-default-arguments)
+    ir::Statement *ParseInterfaceStatement(StatementParsingFlags flags) override;
     ir::AstNode *ParseClassElementHelper(
         const ArenaVector<ir::AstNode *> &properties,
         std::tuple<ir::ClassDefinitionModifiers, ir::ModifierFlags, ir::ModifierFlags> modifierInfo,
