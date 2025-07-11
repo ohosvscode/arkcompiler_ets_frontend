@@ -35,6 +35,8 @@ def copy_files(source_path, dest_path, is_file=False):
         raise Exception("Copy files failed. Error: " + str(err)) from err
 
 
+
+
 def run_cmd(cmd, execution_path=None):
     if (cmd and cmd[0].strip().endswith('npm')):
         cmd.append('--registry')
