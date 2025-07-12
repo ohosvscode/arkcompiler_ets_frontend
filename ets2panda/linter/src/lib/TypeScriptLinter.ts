@@ -4618,6 +4618,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   private handleCallExpressionForUI(node: ts.CallExpression): void {
     this.handleStateStyles(node);
     this.handleCallExpressionForRepeat(node);
+    this.handleCallExpressionForWrappedBuilder(node);
   }
 
   handleNoTsLikeFunctionCall(callExpr: ts.CallExpression): void {
@@ -5278,7 +5279,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handleNewExpression(node: ts.Node): void {
     const tsNewExpr = node as ts.NewExpression;
-
+    this.handleNewExpressionForWrappedBuilder(tsNewExpr);
     this.checkForInterfaceInitialization(tsNewExpr);
     this.handleSharedArrayBuffer(tsNewExpr);
     this.handleSdkGlobalApi(tsNewExpr);
@@ -5656,12 +5657,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private handleTypeReference(node: ts.Node): void {
     const typeRef = node as ts.TypeReferenceNode;
-
     this.handleBuiltinCtorCallSignature(typeRef);
     this.handleSharedArrayBuffer(typeRef);
     this.handleSdkGlobalApi(typeRef);
-
     this.handleSdkConstructorIface(typeRef);
+    this.handleTypeReferenceForWrappedBuilder(typeRef);
 
     const isESValue = TsUtils.isEsValueType(typeRef);
     const isPossiblyValidContext = TsUtils.isEsValuePossiblyAllowed(typeRef);
@@ -11590,5 +11590,33 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     const autofix = this.autofixer?.fixRepeat(stmt);
     this.incrementCounters(node, FaultID.RepeatDisableVirtualScroll, autofix);
+  }
+
+  private handleTypeReferenceForWrappedBuilder(node: ts.TypeReferenceNode): void {
+    this.handleNodeForWrappedBuilder(node.typeName, CustomInterfaceName.WrappedBuilder);
+  }
+
+  private handleNewExpressionForWrappedBuilder(node: ts.NewExpression): void {
+    this.handleNodeForWrappedBuilder(node.expression, CustomInterfaceName.WrappedBuilder);
+  }
+
+  private handleCallExpressionForWrappedBuilder(node: ts.CallExpression): void {
+    this.handleNodeForWrappedBuilder(node.expression, CustomInterfaceName.wrapBuilder);
+  }
+
+  private handleNodeForWrappedBuilder(node: ts.Node, nodeName: string): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    if (
+      !ts.isIdentifier(node) ||
+      node.getText() !== nodeName ||
+      this.isDeclarationInSameFile(node)
+    ) {
+      return;
+    }
+
+    this.incrementCounters(node, FaultID.WrappedBuilderGenericNeedArrowFunc);
   }
 }
