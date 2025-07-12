@@ -547,9 +547,8 @@ checker::Type *ETSChecker::CheckArrayElements(ir::ArrayExpression *init)
     ArenaVector<checker::Type *> elementTypes(ProgramAllocator()->Adapter());
     for (auto *elementNode : init->AsArrayExpression()->Elements()) {
         Type *elementType = elementNode->Check(this);
-        if (elementType->IsTypeError()) {
-            return elementType;
-        }
+
+        ES2PANDA_TYPE_CHECK_NO_ERROR(elementType, return elementType);
 
         if (elementNode->IsSpreadElement() && elementType->IsETSTupleType()) {
             for (auto *typeFromTuple : elementType->AsETSTupleType()->GetTupleTypesList()) {
@@ -1113,9 +1112,7 @@ checker::Type *ETSChecker::ResolveSmartType(checker::Type *sourceType, checker::
     ES2PANDA_ASSERT(!targetType->IsETSPrimitiveType() && !sourceType->IsETSPrimitiveType());
 
     //  For left-hand invalid variable set smart type to right-hand type.
-    if (targetType->IsTypeError()) {
-        return sourceType;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR(targetType, return sourceType);
 
     //  For type parameter, null or undefined source type return it as is.
     if (sourceType->IsETSTypeParameter() || sourceType->DefinitelyETSNullish()) {
@@ -3035,7 +3032,9 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
 
     SetupGetterSetterFlags(originalProp, classType, getter, setter, HasStatus(CheckerStatus::IN_EXTERNAL));
 
-    if (setter != nullptr && !setter->TsType()->IsTypeError()) {
+    if (setter != nullptr) {
+        ES2PANDA_TYPE_CHECK_NO_ERROR(setter->TsType(), return );
+
         getter->Variable()->TsType()->AsETSFunctionType()->AddCallSignature(
             setter->TsType()->AsETSFunctionType()->CallSignatures()[0]);
         getter->AddOverload(setter);
@@ -3122,9 +3121,8 @@ void ETSChecker::ImportNamespaceObjectTypeAddReExportType(ir::ETSImportDeclarati
             continue;
         }
         auto *reExportType = GetImportSpecifierObjectType(item->GetETSImportDeclarations(), ident);
-        if (reExportType->IsTypeError()) {
-            continue;
-        }
+        ES2PANDA_TYPE_CHECK_NO_ERROR(reExportType, continue);
+
         ES2PANDA_ASSERT(lastObjectType != nullptr);
         lastObjectType->AddReExports(reExportType->AsETSObjectType());
         for (auto node : importDecl->Specifiers()) {

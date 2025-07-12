@@ -264,9 +264,8 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
     HandleNativeAndAsyncMethods(checker, node);
     DoBodyTypeChecking(checker, node, scriptFunc);
     CheckPredefinedMethodReturnType(checker, scriptFunc);
-    if (node->TsType()->IsTypeError()) {
-        return node->TsType();
-    }
+
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, node->TsType(), return node->TsType());
 
     return CheckMethodDefinitionHelper(checker, node);
 }
@@ -556,9 +555,8 @@ static checker::Type *CheckInstantiatedNewType(ETSChecker *checker, ir::ETSNewCl
 {
     checker::Type *res = expr->GetTypeRef()->Check(checker);
     auto calleeType = res->MaybeBaseTypeOfGradualType();
-    if (calleeType->IsTypeError()) {
-        return checker->InvalidateType(expr->GetTypeRef());
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, calleeType, return checker->InvalidateType(expr->GetTypeRef()));
+
     if (calleeType->IsETSUnionType()) {
         return checker->TypeError(expr->GetTypeRef(), diagnostic::UNION_NONCONSTRUCTIBLE, expr->Start());
     }
@@ -594,11 +592,11 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
+
     ETSChecker *checker = GetETSChecker();
     auto *calleeType = CheckInstantiatedNewType(checker, expr);
-    if (calleeType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, calleeType, return checker->InvalidateType(expr));
+
     auto *calleeObj = calleeType->MaybeBaseTypeOfGradualType()->AsETSObjectType();
     expr->SetTsType(calleeType);
 
@@ -753,11 +751,7 @@ static void AddSpreadElementTypes(ETSChecker *checker, ir::SpreadElement *const 
                                   ArenaVector<std::pair<Type *, ir::Expression *>> &elementTypes)
 {
     Type *const spreadType = element->Check(checker);
-
-    if (spreadType->IsTypeError()) {
-        // error recovery
-        return;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, spreadType, return );
 
     Type *const spreadArgumentType = element->Argument()->TsType()->MaybeBaseTypeOfGradualType();
 
@@ -831,10 +825,7 @@ static bool CheckElement(ETSChecker *checker, Type *const preferredType,
                          ArenaVector<std::pair<Type *, ir::Expression *>> arrayExprElementTypes, std::size_t idx)
 {
     auto [elementType, currentElement] = arrayExprElementTypes[idx];
-
-    if (elementType->IsTypeError()) {
-        return true;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, elementType, return true);
 
     Type *targetType = nullptr;
 
@@ -1222,17 +1213,17 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
     }
 
     auto [rightType, relationNode] = CheckAssignmentExprOperatorType(expr, leftType);
-    if (rightType->IsTypeError()) {
-        return expr->SetTsType(leftType);
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, rightType, return expr->SetTsType(leftType));
 
     CastPossibleTupleOnRHS(checker, expr);
+
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, leftType, return expr->SetTsType(rightType));
 
     checker::Type *smartType = rightType;
     auto isLazyImportObject =
         leftType->MaybeBaseTypeOfGradualType()->IsETSObjectType() &&
         leftType->MaybeBaseTypeOfGradualType()->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::LAZY_IMPORT_OBJECT);
-    if (!leftType->IsTypeError() && !isLazyImportObject) {
+    if (!isLazyImportObject) {
         if (const auto ctx = checker::AssignmentContext(checker->Relation(), relationNode, rightType, leftType,
                                                         expr->Right()->Start(),
                                                         {{diagnostic::INVALID_ASSIGNMNENT, {rightType, leftType}}});
@@ -1515,10 +1506,7 @@ static ETSObjectType *GetCallExpressionCalleeObject(ETSChecker *checker, ir::Cal
 Type *ETSAnalyzer::GetReturnType(ir::CallExpression *expr, Type *calleeType) const
 {
     ETSChecker *checker = GetETSChecker();
-
-    if (calleeType->IsTypeError()) {
-        return checker->GlobalTypeError();
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, calleeType, return calleeType);
 
     if (!calleeType->IsETSFunctionType() && !expr->IsETSConstructorCall() &&
         !calleeType->IsETSExtensionFuncHelperType()) {
@@ -1602,10 +1590,7 @@ checker::Type *ETSAnalyzer::GetCallExpressionReturnType(ir::CallExpression *expr
 {
     ETSChecker *checker = GetETSChecker();
     checker::Type *returnType = GetReturnType(expr, calleeType);
-
-    if (returnType->IsTypeError()) {
-        return checker->GlobalTypeError();
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, returnType, return checker->GlobalTypeError());
 
     auto *const signature = expr->Signature();
     if (signature->RestVar() != nullptr && signature->RestVar()->TsType()->IsETSArrayType()) {
@@ -1658,9 +1643,7 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
 
     auto *oldCallee = expr->Callee();
     checker::Type *calleeType = checker->GetApparentType(expr->Callee()->Check(checker));
-    if (calleeType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, calleeType, return checker->InvalidateType(expr));
 
     if (expr->Callee() != oldCallee) {
         // If it is a static invoke, the callee will be transformed from an identifier to a member expression
@@ -1678,9 +1661,8 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
 
     checker::Type *const returnType = GetCallExpressionReturnType(expr, calleeType);
     expr->SetTsType(returnType);
-    if (returnType->IsTypeError()) {
-        return returnType;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, returnType, return returnType);
+
     if (calleeType->IsETSArrowType()) {
         expr->SetUncheckedType(checker->GuaranteedTypeForUncheckedCast(
             checker->GlobalETSAnyType(), checker->MaybeBoxType(expr->Signature()->ReturnType())));
@@ -1691,11 +1673,6 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     if (expr->UncheckedType() != nullptr) {
         ES2PANDA_ASSERT(expr->UncheckedType()->IsETSReferenceType());
         checker->ComputeApparentType(returnType);
-    }
-
-    if (returnType->IsTypeError()) {
-        expr->SetTsType(returnType);
-        return expr->TsType();
     }
 
     CheckVoidTypeExpression(checker, expr);
@@ -1907,9 +1884,7 @@ static void TypeErrorOnMissingProperty(ir::MemberExpression *expr, checker::Type
 checker::Type *ETSAnalyzer::ResolveMemberExpressionByBaseType(ETSChecker *checker, checker::Type *baseType,
                                                               ir::MemberExpression *expr) const
 {
-    if (baseType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, baseType, return checker->InvalidateType(expr));
 
     if (baseType->IsGradualType()) {
         return ResolveMemberExpressionByBaseType(checker, baseType->AsGradualType()->GetBaseType(), expr);
@@ -2759,9 +2734,7 @@ checker::Type *ETSAnalyzer::Check(ir::UpdateExpression *expr) const
     }
 
     checker::Type *operandType = expr->argument_->Check(checker);
-    if (operandType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, operandType, return checker->InvalidateType(expr));
 
     if (expr->Argument()->IsIdentifier()) {
         checker->ValidateUnaryOperatorOperand(expr->Argument()->AsIdentifier()->Variable());
@@ -3180,9 +3153,7 @@ checker::Type *ETSAnalyzer::Check(ir::ExpressionStatement *st) const
 static bool ValidateAndProcessIteratorType(ETSChecker *checker, Type *elemType, ir::ForOfStatement *const st)
 {
     checker::Type *iterType = GetIteratorType(checker, elemType, st->Left());
-    if (iterType->IsTypeError()) {
-        return false;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, iterType, return false);
 
     const auto ident = st->Left()->IsVariableDeclaration()
                            ? st->Left()->AsVariableDeclaration()->Declarators().front()->Id()->AsIdentifier()
@@ -3701,16 +3672,12 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
 
     checker->CheckAnnotations(expr->TypeAnnotation()->Annotations());
     auto *const targetType = expr->TypeAnnotation()->AsTypeNode()->GetType(checker);
-    if (targetType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, targetType, return checker->InvalidateType(expr));
 
     expr->Expr()->SetPreferredType(targetType);
 
     auto const sourceType = expr->Expr()->Check(checker);
-    if (sourceType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, sourceType, return checker->InvalidateType(expr));
 
     if (sourceType->DefinitelyETSNullish() && !targetType->PossiblyETSNullish()) {
         return expr->SetTsType(checker->TypeError(expr, diagnostic::NULLISH_CAST_TO_NONNULLISH, expr->Start()));
@@ -3755,10 +3722,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     ETSChecker *checker = GetETSChecker();
     auto *stmtType = checker->BuildBasicInterfaceProperties(st);
     ES2PANDA_ASSERT(stmtType != nullptr);
-
-    if (stmtType->IsTypeError()) {
-        return st->SetTsType(stmtType);
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR_OUTER(checker, stmtType, return st->SetTsType(stmtType));
 
     auto *interfaceType = stmtType->IsGradualType() ? stmtType->AsGradualType()->GetBaseType()->AsETSObjectType()
                                                     : stmtType->AsETSObjectType();

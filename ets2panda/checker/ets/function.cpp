@@ -65,12 +65,11 @@ namespace ark::es2panda::checker {
 bool ETSChecker::IsCompatibleTypeArgument(ETSTypeParameter *typeParam, Type *typeArgument,
                                           const Substitution *substitution)
 {
+    ES2PANDA_TYPE_CHECK_NO_ERROR(typeArgument, return true);
     if (typeArgument->IsWildcardType()) {
         return true;
     }
-    if (typeArgument->IsTypeError()) {
-        return true;
-    }
+
     // NOTE(vpukhov): #19701 void refactoring
     if (typeArgument->IsETSVoidType()) {
         typeArgument = GlobalETSUndefinedType();

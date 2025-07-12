@@ -51,10 +51,7 @@ Type *ETSChecker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstan
     }
 
     Type *baseType = possiblyTypeParam.value()->Check(this);
-
-    if (baseType->IsTypeError()) {
-        return baseType;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR(baseType, return baseType);
 
     if (!baseType->IsETSReferenceType()) {
         LogError(diagnostic::UTIL_TYPE_OF_NONREFERENCE, {}, typeParams->Start());
@@ -120,9 +117,7 @@ static T *CloneNodeIfNotNullptr(T *node, ArenaAllocator *allocator)
 Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
 {
     ES2PANDA_ASSERT(typeToBePartial->IsETSReferenceType());
-    if (typeToBePartial->IsTypeError()) {
-        return typeToBePartial;
-    }
+    ES2PANDA_TYPE_CHECK_NO_ERROR(typeToBePartial, return typeToBePartial);
 
     if (typeToBePartial->IsETSAnyType()) {
         return typeToBePartial;
@@ -895,9 +890,8 @@ Type *ETSChecker::CreatePartialTypeClassDef(ir::ClassDefinition *const partialCl
             LogError(diagnostic::CYCLIC_CLASS_SUPER_TYPE, {}, classDef->Start());
             return partialType;
         }
-        if (partialSuper->IsTypeError()) {
-            return partialType;
-        }
+        ES2PANDA_TYPE_CHECK_NO_ERROR(partialSuper, return partialType);
+
         partialType->SetSuperType(partialSuper->AsETSObjectType());
     }
 
