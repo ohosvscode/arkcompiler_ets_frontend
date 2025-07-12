@@ -295,18 +295,18 @@ void ETSEmitter::GenAnnotation()
     }
 
     for (auto *classDecl : globalRecordTable->ClassDefinitions()) {
-        GenClassRecord(classDecl, classDecl->IsDeclare());
+        GenClassRecord(classDecl, classDecl->IsDeclare(), true);
     }
 
     for (auto *interfaceDecl : globalRecordTable->InterfaceDeclarations()) {
-        GenInterfaceRecord(interfaceDecl, interfaceDecl->IsDeclare());
+        GenInterfaceRecord(interfaceDecl, interfaceDecl->IsDeclare(), true);
     }
 
     for (auto *signature : globalRecordTable->Signatures()) {
         auto *scriptFunc = signature->Node()->AsScriptFunction();
-        auto func = GenScriptFunction(
-            scriptFunc, this, scriptFunc->IsDeclare());
-        if (scriptFunc->IsDeclare()) {
+        auto isDeclare = scriptFunc->IsDeclare() || scriptFunc->Signature()->Owner()->GetDeclNode()->IsDeclare();
+        auto func = GenScriptFunction(scriptFunc, this, isDeclare);
+        if (isDeclare) {
             func.metadata->SetAttribute(Signatures::EXTERNAL);
         }
         if (scriptFunc->IsAsyncFunc()) {
@@ -518,7 +518,8 @@ void ETSEmitter::GenExternalClassOrInterfaceField(const ir::ClassProperty *prop,
     }
 }
 
-void ETSEmitter::GenClassField(const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external)
+void ETSEmitter::GenClassField(const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external,
+                               bool inMainFile)
 {
     auto field = pandasm::Field(Program()->lang);
     ES2PANDA_ASSERT(prop->Id() != nullptr);
@@ -530,9 +531,11 @@ void ETSEmitter::GenClassField(const ir::ClassProperty *prop, pandasm::Record &c
         Program()->mapTable.find(typeName) != Program()->mapTable.end() ? Program()->mapTable[typeName] : typeName;
 
     // if (!external) {
-    Program()->usedRecordName.try_emplace(mapName);
+    if (!inMainFile) {
+        Program()->usedRecordName.try_emplace(mapName);
+    }
     // }
-    if (external && Program()->recordTable.find(mapName) == Program()->recordTable.end()) {
+    if (!inMainFile && external && Program()->recordTable.find(mapName) == Program()->recordTable.end()) {
         GenExternalClassOrInterfaceField(prop, external);
     }
 
@@ -586,7 +589,7 @@ void ETSEmitter::GenGlobalArrayRecord(const checker::ETSArrayType *arrayType, ch
     Program()->arrayTypes.emplace(PandasmTypeWithRank(arrayType));
 }
 
-void ETSEmitter::GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceDecl, bool external)
+void ETSEmitter::GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceDecl, bool external, bool inMainFile)
 {
     auto *baseType = interfaceDecl->TsType()->IsGradualType()
                          ? interfaceDecl->TsType()->AsGradualType()->GetBaseType()->AsETSObjectType()
@@ -616,11 +619,11 @@ void ETSEmitter::GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceD
         if (prop->IsClassProperty()) {
             auto &usedName = Program()->usedRecordName;
             auto propName = prop->AsClassProperty()->Id()->Name().Mutf8();
-            if ((interfaceDecl->IsDeclare() || external) &&
+            if (!inMainFile && external &&
                 (usedName[interfaceRecord.name].find(propName) == usedName[interfaceRecord.name].end())) {
                 continue;
             }
-            GenClassField(prop->AsClassProperty(), interfaceRecord, external);
+            GenClassField(prop->AsClassProperty(), interfaceRecord, external, true);
         } else if (prop->IsMethodDefinition()) {
             GenInterfaceMethodDefinition(prop->AsMethodDefinition(), external);
             for (auto *overload : prop->AsMethodDefinition()->Overloads()) {
@@ -706,7 +709,7 @@ static uint32_t GetAccessFlags(const ir::ClassDefinition *classDef)
     return accessFlags;
 }
 
-void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool external)
+void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool external, bool inMainFile)
 {
     auto classRecord = pandasm::Record(classDef->InternalName().Mutf8(), Program()->lang);
     auto &usedName = Program()->usedRecordName;
@@ -722,12 +725,12 @@ void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool extern
             continue;
         }
         auto propName = prop->AsClassProperty()->Id()->Name().Mutf8();
-        if ((classDef->IsDeclare() || external) &&
+        if (!inMainFile && external &&
             (usedName[classRecord.name].find(propName) == usedName[classRecord.name].end())) {
             continue;
         }
 
-        GenClassField(prop->AsClassProperty(), classRecord, external);
+        GenClassField(prop->AsClassProperty(), classRecord, external, true);
     }
 
     if (external) {
