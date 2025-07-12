@@ -118,27 +118,31 @@ std::string FormatStringFromArgs(const std::string &textStr,
     return ss.str();
 }
 
-FileDiagnostic CreateFileDiagnostic(es2panda_AstNode *node, lexer::SourceRange span, Diagnostic diagnostic,
+FileDiagnostic CreateFileDiagnostic(es2panda_AstNode *node, Range span, Diagnostic diagnostic,
                                     const std::vector<std::string> &args = std::vector<std::string>())
 {
     if (!args.empty()) {
         std::string newMessageStr = FormatStringFromArgs(diagnostic.message_, args);
         diagnostic.message_ = newMessageStr;
     }
-    FileDiagnostic fileDiagnostic(node, diagnostic, TransSourcePositionToPosition(span.start),
-                                  TransSourcePositionToPosition(span.end));
+    FileDiagnostic fileDiagnostic(node, diagnostic, span.start, span.end);
     return fileDiagnostic;
 }
 
-lexer::SourceRange GetErrorRangeForNode(ir::AstNode *node)
+Range GetErrorRangeForNode(ir::AstNode *node)
 {
-    return lexer::SourceRange(node->Start(), node->End());
+    auto start = Position(node->Start().line + 1, node->Start().index + 1);
+    auto end = Position(node->End().line + 1, node->End().index + 1);
+    return Range(start, end);
 }
 
 FileDiagnostic CreateDiagnosticForNode(es2panda_AstNode *node, Diagnostic diagnostic,
                                        const std::vector<std::string> &args)
 {
-    auto span = GetErrorRangeForNode(reinterpret_cast<ir::AstNode *>(node));
+    auto span = diagnostic.range_;
+    if (span.start.character_ == 0 || span.end.character_ == 0 || span.start.line_ == 0 || span.end.line_ == 0) {
+        span = GetErrorRangeForNode(reinterpret_cast<ir::AstNode *>(node));
+    }
     auto res = CreateFileDiagnostic(node, span, std::move(diagnostic), args);
     return res;
 }

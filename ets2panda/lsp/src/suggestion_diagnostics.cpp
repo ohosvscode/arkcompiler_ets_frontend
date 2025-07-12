@@ -44,8 +44,11 @@ void Check(ir::AstNode *node, std::vector<FileDiagnostic> &diag, std::unordered_
         AddConvertToAsyncFunctionDiagnostics(node, diag, visitedFunc);
     }
 
-    node->FindChild([&diag, &visitedFunc](ir::AstNode *childNode) {
-        Check(childNode, diag, visitedFunc);
+    node->FindChild([&diag, &visitedFunc, &node](ir::AstNode *childNode) {
+        // It should only Check direct child node istead of all child and grandchild node, according to tsc
+        if (childNode->Parent() == node) {
+            Check(childNode, diag, visitedFunc);
+        }
         return false;
     });
 }
@@ -63,8 +66,8 @@ void AddConvertToAsyncFunctionDiagnostics(ir::AstNode *node, std::vector<FileDia
                                           std::unordered_map<std::string, bool> &visitedFunc)
 {
     if (IsConvertibleFunction(node, visitedFunc) && (visitedFunc.count(GetKeyFromNode(node)) == 0)) {
-        Position posStart(node->Range().start.line, node->Range().start.index);
-        Position posEnd(node->Range().end.line, node->Range().end.index);
+        Position posStart(node->Range().start.line + 1, node->Range().start.index + 1);
+        Position posEnd(node->Range().end.line + 1, node->Range().end.index + 1);
         Range range(posStart, posEnd);
         const std::string message = "This_may_be_converted_to_an_async_function";
         Diagnostic diagnostic(range, {}, {}, DiagnosticSeverity::Hint, 0, message, {}, {}, {});
