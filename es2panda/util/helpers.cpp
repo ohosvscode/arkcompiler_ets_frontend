@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,6 +15,7 @@
 
 #include "helpers.h"
 
+#include <abc2program/common/abc_file_utils.h>
 #include <ir/base/classDefinition.h>
 #include <ir/base/property.h>
 #include <ir/base/scriptFunction.h>
@@ -31,6 +32,7 @@
 #include <ir/statements/expressionStatement.h>
 #include <ir/statements/variableDeclarator.h>
 #include <ir/ts/tsParameterProperty.h>
+#include <util/commonUtil.h>
 #include <util/concurrent.h>
 
 #ifdef ENABLE_BYTECODE_OPT
@@ -675,10 +677,9 @@ static std::string GetTempOutputName(const std::string &inputFile)
 
 void Helpers::AnalysisProgram(panda::pandasm::Program *prog, const std::string &inputFile)
 {
+#ifdef PANDA_WITH_BYTECODE_OPTIMIZER
     std::map<std::string, size_t> stat;
     std::map<std::string, size_t> *statp = &stat;
-
-#ifdef PANDA_WITH_BYTECODE_OPTIMIZER
     auto tempOutput = GetTempOutputName(inputFile);
     bool exists = false;
     auto mapsp = &panda::bytecodeopt::BytecodeAnalysisResults::GetOrCreateBytecodeMaps(tempOutput, exists);
@@ -699,11 +700,11 @@ void Helpers::AnalysisProgram(panda::pandasm::Program *prog, const std::string &
 
 void Helpers::OptimizeProgram(panda::pandasm::Program *prog, const std::string &inputFile)
 {
-    std::map<std::string, size_t> stat;
-    std::map<std::string, size_t> *statp = &stat;
     auto tempOutput = GetTempOutputName(inputFile);
 
 #ifdef PANDA_WITH_BYTECODE_OPTIMIZER
+    std::map<std::string, size_t> stat;
+    std::map<std::string, size_t> *statp = &stat;
     const uint32_t COMPONENT_MASK = panda::Logger::Component::ASSEMBLER |
                                     panda::Logger::Component::BYTECODE_OPTIMIZER |
                                     panda::Logger::Component::COMPILER;
@@ -958,13 +959,41 @@ bool Helpers::BelongingToRecords(const std::string &name, const std::unordered_s
     return retainRecordSet.find(recordName) != retainRecordSet.end();
 }
 
+bool Helpers::IsInnerAnnotationRecordName(const std::string &name)
+{
+    return name == panda::abc2program::CONCURRENT_MODULE_REQUEST_RECORD_NAME ||
+           name == panda::abc2program::SLOT_NUMBER_RECORD_NAME ||
+           name == panda::abc2program::EXPECTED_PROPERTY_COUNT_RECORD_NAME;
+}
+
+std::string Helpers::RemoveRecordSuffixAnnotationName(const std::string &name)
+{
+    auto pos = name.rfind(util::DOT_SEPARATOR);
+    if (pos == std::string::npos) {
+        return name;
+    }
+    return name.substr(0, pos);
+}
+
 void Helpers::RemoveProgramsRedundantData(std::map<std::string, panda::es2panda::util::ProgramCache*> &progsInfo,
     const std::map<std::string, std::unordered_set<std::string>> &resolvedDepsRelation)
 {
     auto progInfoIter = progsInfo.begin();
     while (progInfoIter != progsInfo.end()) {
+        auto name = progInfoIter->first;
+        auto &program = progInfoIter->second->program;
+        /**
+         * The record name of a user-defined annotation is the annotation name concatenated with the record name of the
+         * file where it is declared. In order to preserve the annotated record, it is necessary to remove the
+         * concatenated annotation name from the record name before perform dependency matching.
+         */
+        if (!util::RecordNotGeneratedFromBytecode(name) &&
+            (program.record_table.begin()->second.metadata->GetAccessFlags() & ACC_ANNOTATION) != 0 &&
+            !IsInnerAnnotationRecordName(program.record_table.begin()->first)) {
+            name = RemoveRecordSuffixAnnotationName(name);
+        }
         // remove redundant sourcefiles and bytecodefile data which are not dependant in compilation
-        if (resolvedDepsRelation.find(progInfoIter->first) == resolvedDepsRelation.end()) {
+        if (resolvedDepsRelation.find(name) == resolvedDepsRelation.end()) {
             progInfoIter = progsInfo.erase(progInfoIter);
             continue;
         }
@@ -986,9 +1015,14 @@ bool Helpers::IsSupportLazyImportVersion(int apiVersion, std::string subApiVersi
            (subApiVersion == SUB_API_VERSION_1 || subApiVersion == SUB_API_VERSION_2)));
 }
 
-bool Helpers::IsSupportLazyImportDefaultVersion(int apiVersion)
+bool Helpers::IsEnableExpectedPropertyCountApiVersion(int apiVersion)
 {
-    return !(apiVersion < LAZY_IMPORT_DEFAULT_MIN_SUPPORTED_API_VERSION);
+    return !(apiVersion < ENABLE_EXPECTED_PROPERTY_COUNT_MIN_SUPPORTED_API_VERSION);
+}
+
+bool Helpers::IsSupportAnnotationVersion(int apiVersion)
+{
+    return !(apiVersion < ANNOTATION_SUPPORTED_API_VERSION);
 }
 
 }  // namespace panda::es2panda::util
