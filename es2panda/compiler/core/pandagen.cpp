@@ -105,7 +105,8 @@ void PandaGen::SetInSendable()
 
 size_t PandaGen::GetExpectedPropertyCount() const
 {
-    if (rootNode_->IsProgram()) {
+    if (rootNode_->IsProgram() ||
+        !util::Helpers::IsEnableExpectedPropertyCountApiVersion(context_->Binder()->Program()->TargetApiVersion())) {
         return 0;
     }
 
@@ -1267,6 +1268,15 @@ void PandaGen::ValidateClassDirectReturn(const ir::AstNode *node)
     BranchIfStrictNotUndefined(node, notUndefined);
     GetThis(func);
     ThrowIfSuperNotCorrectCall(func, 0);
+
+    auto *iter = dynamicContext_;
+    while (iter) {
+        if (iter->Type() == DynamicContextType::LEX_ENV) {
+            auto *envContext = static_cast<LexEnvContext *>(iter);
+            envContext->HandleForUpdateDirectReturnContext();
+        }
+        iter = iter->Prev();
+    }
     Branch(node, condEnd);
 
     SetLabel(node, notUndefined);
