@@ -1063,8 +1063,15 @@ static void TryAddValueOfFlagToStringEnumOperand(ir::Expression *op, const ir::E
 
 static void TryAddValueOfFlagToIntEnumOperand(ir::Expression *op, const ir::Expression *otherOp)
 {
+    if (op == nullptr || otherOp == nullptr) {
+        return;
+    }
     auto type = op->TsType();
     auto otherType = otherOp->TsType();
+    if (type == nullptr || otherType == nullptr) {
+        return;
+    }
+
     if (type->IsETSIntEnumType() &&
         ((otherType->IsETSObjectType() && otherType->AsETSObjectType()->IsBoxedPrimitive()) ||
          otherType->IsETSIntEnumType())) {
