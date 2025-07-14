@@ -1082,6 +1082,13 @@ checker::Type *ETSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
     }
     auto *signature = expr->Function()->Signature();
 
+    if (expr->Parent()->IsClassProperty()) {
+        auto *catchVar = expr->Parent()->AsClassProperty()->AsClassElement()->Key()->AsIdentifier()->Variable();
+        if (catchVar!= nullptr && catchVar->TsType() == nullptr) {
+            catchVar->SetTsType(checker->CreateETSArrowType(signature));
+        }
+    }
+
     checker->Context().SetContainingSignature(signature);
     expr->Function()->Body()->Check(checker);
 
