@@ -33,6 +33,7 @@ Program::Program(ArenaAllocator *allocator, varbinder::VarBinder *varbinder)
     : allocator_(allocator),
       externalSources_(allocator_->Adapter()),
       directExternalSources_(allocator_->Adapter()),
+      directExternalSourcesInfoForAll_(allocator_->Adapter()),
       extension_(varbinder != nullptr ? varbinder->Extension() : ScriptExtension::INVALID),
       etsnolintCollection_(allocator_->Adapter()),
       cfg_(allocator_->New<compiler::CFG>(allocator_)),
