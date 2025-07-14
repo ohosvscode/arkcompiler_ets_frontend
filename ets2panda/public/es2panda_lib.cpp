@@ -1032,7 +1032,11 @@ extern "C" bool IsAnyError(es2panda_Context *context)
 
 extern "C" size_t SourcePositionIndex([[maybe_unused]] es2panda_Context *context, es2panda_SourcePosition *position)
 {
-    return reinterpret_cast<lexer::SourcePosition *>(position)->index;
+    auto es2pandaPosition = reinterpret_cast<lexer::SourcePosition *>(position);
+    if (es2pandaPosition->Program() == nullptr) {
+        return es2pandaPosition->index;
+    }
+    return es2pandaPosition->ToLocation().col;
 }
 
 extern "C" size_t SourcePositionLine([[maybe_unused]] es2panda_Context *context, es2panda_SourcePosition *position)
