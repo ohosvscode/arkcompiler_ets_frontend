@@ -437,6 +437,12 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
     if ((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0) {
         commonArity = commonArity - 1;
     }
+
+    // Note: When the script is abnormal, the variable is redefined.
+    // This causes the TsType of the variable originally used as a function parameter to be modified to null.
+    if (commonArity > 0 && substitutedSig->Params()[0]->TsType() == nullptr) {
+        return false;
+    }
     for (size_t index = 0; index < commonArity; ++index) {
         auto &argument = arguments[index];
 
