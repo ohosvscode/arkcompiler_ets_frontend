@@ -142,6 +142,14 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
         return HandleUnionForPartialType(typeToBePartial->AsETSUnionType());
     }
 
+    if (typeToBePartial->AsETSObjectType() == nullptr) {
+        return GlobalTypeError();
+    }
+
+    if (typeToBePartial->Variable() == nullptr) {
+        return GlobalTypeError();
+    }
+
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
                                   typeToBePartial->Variable()->Declaration()->Node());
