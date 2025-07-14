@@ -18,3 +18,4 @@ class C {
 }
 
 /* @@@ label Error SyntaxError: Variance modifier is not allowed here.  */
+/* @@? 17:35 Error SyntaxError: Constructor should not have type parameters. */
