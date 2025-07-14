@@ -137,7 +137,7 @@ util::StringView FunctionEmitter::SourceCode() const
     return cg_->VarBinder()->Program()->SourceCode();
 }
 
-static Format MatchFormat(const IRNode *node, const Formats &formats)
+static Format MatchFormat(const IRNode *node, const Formats &formats, uint32_t regNum)
 {
     std::array<const VReg *, IRNode::MAX_REG_OPERAND> regs {};
     auto regCnt = node->Registers(&regs);
@@ -155,7 +155,8 @@ static Format MatchFormat(const IRNode *node, const Formats &formats)
             }
         }
 
-        if (std::all_of(registers.begin(), registers.end(), [limit](const VReg *reg) { return reg->IsValid(limit); })) {
+        auto isValidCallback = [limit, regNum](const VReg *reg) { return reg->IsRegOrParamValid(limit, regNum); };
+        if (std::all_of(registers.begin(), registers.end(), isValidCallback)) {
             return format;
         }
     }
@@ -164,7 +165,7 @@ static Format MatchFormat(const IRNode *node, const Formats &formats)
     return *iter;
 }
 
-static size_t GetIRNodeWholeLength(const IRNode *node)
+static size_t GetIRNodeWholeLength(const IRNode *node, uint32_t regNum)
 {
     Formats formats = node->GetFormats();
     if (formats.empty()) {
@@ -172,7 +173,7 @@ static size_t GetIRNodeWholeLength(const IRNode *node)
     }
 
     size_t len = 1;
-    const auto format = MatchFormat(node, formats);
+    const auto format = MatchFormat(node, formats, regNum);
 
     for (auto fi : format.GetFormatItem()) {
         len += fi.BitWidth() / 8U;
@@ -213,7 +214,7 @@ void FunctionEmitter::GenInstructionDebugInfo(const IRNode *ins, pandasm::Ins *p
     pandaIns->insDebug.SetLineNumber(nodeRange.start.line + 1U);
 
     if (cg_->IsDebug()) {
-        size_t insLen = GetIRNodeWholeLength(ins);
+        size_t insLen = GetIRNodeWholeLength(ins, cg_->GetRegsNum());
         if (insLen != 0) {
             pandaIns->insDebug.SetBoundLeft(offset_);
             pandaIns->insDebug.SetBoundRight(offset_ + insLen);

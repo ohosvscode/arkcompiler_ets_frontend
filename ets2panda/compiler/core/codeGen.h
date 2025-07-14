@@ -92,6 +92,8 @@ public:
     NO_COPY_SEMANTIC(CodeGen);
     NO_MOVE_SEMANTIC(CodeGen);
 
+    virtual IRNode *AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, OperandType type) = 0;
+
     [[nodiscard]] virtual IRNode *AllocMov(const ir::AstNode *node, VReg vd, VReg vs) = 0;
     [[nodiscard]] virtual IRNode *AllocMov(const ir::AstNode *node, OutVReg vd, VReg vs) = 0;
 
@@ -154,10 +156,36 @@ public:
 
     compiler::AstCompiler *GetAstCompiler() const;
 
+    const ArenaVector<IRNode *> &GetInsns() const noexcept
+    {
+        return insns_;
+    }
+
+    void SetInsns(const ArenaVector<IRNode *> &insns)
+    {
+        insns_ = insns;
+    }
+
+    void AddSpillRegsToUsedRegs(VReg::Index spillRegs)
+    {
+        ES2PANDA_ASSERT(totalRegs_ >= spillRegs);
+        totalRegs_ -= spillRegs;
+        ES2PANDA_ASSERT(usedRegs_ >= spillRegs);
+        usedRegs_ -= spillRegs;
+    }
+
+    uint32_t GetRegsNum() const
+    {
+        uint32_t min = std::min(totalRegs_, usedRegs_);
+        ES2PANDA_ASSERT(min <= VReg::REG_START);
+        return static_cast<uint32_t>(VReg::REG_START - min);
+    }
+
+    [[nodiscard]] RegAllocator &Ra() noexcept;
+
 protected:
     [[nodiscard]] SimpleAllocator &Sa() noexcept;
     [[nodiscard]] const SimpleAllocator &Sa() const noexcept;
-    [[nodiscard]] RegAllocator &Ra() noexcept;
     [[nodiscard]] const RegAllocator &Ra() const noexcept;
     [[nodiscard]] RangeRegAllocator &Rra() noexcept;
     [[nodiscard]] const RangeRegAllocator &Rra() const noexcept;

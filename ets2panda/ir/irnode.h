@@ -144,6 +144,9 @@ public:
     }
 
     static constexpr auto MAX_REG_OPERAND = 5;
+    virtual OperandType GetOperandRegType([[maybe_unused]] size_t idx) const = 0;
+    virtual uint32_t GetRegLimit() const noexcept = 0;
+    virtual OperandKind GetOperandRegKind(size_t idx) const = 0;
 
     virtual Formats GetFormats() const = 0;
     virtual size_t Registers([[maybe_unused]] std::array<VReg *, MAX_REG_OPERAND> *regs) = 0;
@@ -151,9 +154,29 @@ public:
     virtual size_t OutRegisters([[maybe_unused]] std::array<OutVReg, MAX_REG_OPERAND> *regs) const = 0;
     virtual void Transform(ark::pandasm::Ins *ins, [[maybe_unused]] ProgramElement *programElement,
                            [[maybe_unused]] uint32_t totalRegs) const = 0;
+    // for non-range ins, realRegCount_ is the number of non-dummy regs contained in the ins
+    // for range ins, realRegCount_ is the number of regs contained in the ins and range regs
+    uint32_t GetRealRegCount() const
+    {
+        return realRegCount_;
+    }
+    void SetRealRegCount(uint32_t s)
+    {
+        realRegCount_ = s;
+    }
+    bool IsRangeInst() const
+    {
+        return isRange_;
+    }
+    void SetIsRangeInst()
+    {
+        isRange_ = true;
+    }
 
 private:
     const ir::AstNode *node_;
+    uint32_t realRegCount_ = 0;
+    bool isRange_ = false;
 };
 }  // namespace ark::es2panda::compiler
 

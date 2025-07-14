@@ -50,6 +50,7 @@ public:
     void LoadAccumulator(const ir::AstNode *node, VReg vreg);
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, VReg vd, VReg vs) override;
     [[nodiscard]] IRNode *AllocMov(const ir::AstNode *node, OutVReg vd, VReg vs) override;
+    [[nodiscard]] IRNode *AllocSpillMov(const ir::AstNode *node, VReg vd, VReg vs, OperandType type) override;
     void MoveVreg(const ir::AstNode *node, VReg vd, VReg vs);
 
     [[nodiscard]] checker::Type const *TypeForVar(varbinder::Variable const *var) const noexcept override;
@@ -327,7 +328,7 @@ public:
 
     void EmitAnyIsInstance(const ir::AstNode *node, VReg objReg)
     {
-        Sa().Emit<AnyIsinstance>(node, objReg);
+        Ra().Emit<AnyIsinstance>(node, objReg);
     }
 
     void CallExact(const ir::AstNode *node, checker::Signature *signature,

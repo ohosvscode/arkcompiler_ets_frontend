@@ -84,28 +84,6 @@ const RegSpiller &RegAllocatorBase::Spiller() const noexcept
     return *spiller_;
 }
 
-std::pair<bool, std::size_t> RegAllocatorBase::RegIndicesValid(const IRNode *const ins, const Span<VReg *> &registers)
-{
-    const auto &formats = ins->GetFormats();
-    std::size_t limit = 0;
-
-    for (const auto &format : formats) {
-        for (const auto &formatItem : format.GetFormatItem()) {
-            if (formatItem.IsVReg()) {
-                limit = 1U << formatItem.BitWidth();
-                break;
-            }
-        }
-
-        if (std::all_of(registers.begin(), registers.end(),
-                        [limit](const VReg *const reg) { return reg->IsValid(limit); })) {
-            return {true, limit};
-        }
-    }
-
-    return {false, limit};
-}
-
 VReg RegAllocatorBase::Spill(IRNode *const ins, const VReg reg) const
 {
     const auto [spill_info, origin_type] = spiller_->New();
@@ -142,65 +120,149 @@ void RegAllocatorBase::Restore(const IRNode *const ins) const
 
 RegAllocator::RegAllocator(CodeGen *const cg, RegSpiller *const spiller) noexcept : RegAllocatorBase(cg, spiller) {}
 
-void RegAllocator::Run(IRNode *const ins, const int32_t spillMax)
+static bool IsInsAllRegsValid(IRNode *ins, const Span<VReg *> &registers, uint32_t regsNum)
+{
+    const auto limit = ins->GetRegLimit();
+    return std::all_of(registers.begin(), registers.end(),
+                       [limit, regsNum](const VReg *reg) { return reg->IsRegOrParamValid(limit, regsNum); });
+}
+
+void RegAllocator::Run(IRNode *const ins, uint32_t realRegCount)
 {
     ES2PANDA_ASSERT(Spiller().Restored());
     ES2PANDA_ASSERT(ins != nullptr);
     std::array<VReg *, IRNode::MAX_REG_OPERAND> regs {};
     const auto regCnt = ins->Registers(&regs);
-    const auto registers =
-        Span<VReg *>(regs.data(), regs.data() + (spillMax == std::numeric_limits<int32_t>::max() ? regCnt : spillMax));
+    auto realRegCnt = std::min(realRegCount, static_cast<uint32_t>(regCnt));
+    if (realRegCnt > 0) {
+        const auto registers = Span<VReg *>(regs.data(), regs.data() + realRegCnt);
+        Spiller().UpdateSpillRegCount(realRegCnt);
 
-    std::array<OutVReg, IRNode::MAX_REG_OPERAND> dstRegs {};
-    ins->OutRegisters(&dstRegs);
+        if (!Spiller().HasSpill() && !IsInsAllRegsValid(ins, registers, GetCodeGen().GetRegsNum())) {
+            Spiller().SetHasSpill();
+        }
+    }
+    ins->SetRealRegCount(realRegCnt);
+    PushBack(ins);
+}
 
-    const auto [indices_valid, limit] = RegIndicesValid(ins, registers);
-    if (indices_valid) {
-        PushBack(ins);
+bool RegAllocator::CheckFinalInsNeedSpill()
+{
+    const auto &insns = GetCodeGen().GetInsns();
+    return std::all_of(insns.begin(), insns.end(), [this](IRNode *ins) {
+        uint32_t checkRegCnt = 0;
+        if (!ins->IsRangeInst()) {
+            checkRegCnt = ins->GetRealRegCount();
+        } else {
+            std::array<VReg *, IRNode::MAX_REG_OPERAND> regs {};
+            checkRegCnt = ins->Registers(&regs);
+        }
+        if (checkRegCnt == 0) {
+            return true;
+        }
+        std::array<VReg *, IRNode::MAX_REG_OPERAND> regs {};
+        ins->Registers(&regs);
+        const auto registers = Span<VReg *>(regs.data(), regs.data() + checkRegCnt);
+        return IsInsAllRegsValid(ins, registers, GetCodeGen().TotalRegsNum());
+    });
+}
+
+void RegAllocator::AdjustInsRegWhenHasSpill()
+{
+    const auto spillRegCount = Spiller().GetSpillRegCount();
+    if (spillRegCount == 0 ||
+        // here we need to check again because during allocation,
+        // used regs is changing and parameter regs may become invalid
+        (!Spiller().HasSpill() && CheckFinalInsNeedSpill())) {
+        Spiller().ResetSpill();
         return;
     }
+    ES2PANDA_ASSERT(spillRegCount + GetCodeGen().GetRegsNum() < VReg::REG_MAX);
+    GetCodeGen().AddSpillRegsToUsedRegs(spillRegCount);
 
-    const auto rs = Spiller().Start(GetCodeGen());
+    ArenaVector<IRNode *> newInsns(GetCodeGen().Allocator()->Adapter());
+    auto &insns = GetCodeGen().GetInsns();
+    const auto funcRegsNum = GetCodeGen().GetRegsNum();
+    for (auto *ins : insns) {
+        std::array<VReg *, IRNode::MAX_REG_OPERAND> regs {};
+        auto regCnt = ins->Registers(&regs);
+        if (regCnt == 0) {  // skip ins without regs
+            newInsns.push_back(ins);
+            continue;
+        }
+        // min is for excluding dummy regs
+        auto registersSize = std::min(regCnt, static_cast<size_t>(ins->GetRealRegCount()));
+        auto registers = Span<VReg *>(regs.data(), regs.data() + registersSize);
+        for (auto *reg : registers) {
+            ES2PANDA_ASSERT(reg != nullptr);
+            if (!reg->IsParameter()) {
+                reg->SetIndex(reg->GetIndex() - spillRegCount);
+            }
+        }
 
-    std::unordered_set<VReg> validRegs;
-    for (auto *const reg : registers) {
-        if (!reg->IsValid(limit)) {
+        if (IsInsAllRegsValid(ins, registers, funcRegsNum)) {
+            // current ins has no spill, continue iterating
+            newInsns.push_back(ins);
             continue;
         }
 
-        validRegs.insert(*reg);
+        // current ins has spill
+        if (ins->IsRangeInst()) {
+            AdjustRangeInsSpill(ins, newInsns);
+        } else {
+            AdjustInsSpill(registers, ins, newInsns);
+        }
     }
+    GetCodeGen().SetInsns(newInsns);
+    Spiller().ResetSpill();
+}
 
-    std::vector<IRNode *> dstMoves;
-    size_t i = 0;
-    for (auto *const reg : registers) {
-        auto dstInfo = dstRegs[i++];
-        if (reg->IsValid(limit)) {
+class DstRegSpillInfo {
+public:
+    VReg vd;
+    VReg vs;
+    OperandType type;
+    DstRegSpillInfo(VReg d, VReg s, OperandType t) : vd(d), vs(s), type(t) {}
+};
+
+void RegAllocator::AdjustInsSpill(const Span<VReg *> &registers, IRNode *ins, ArenaVector<IRNode *> &newInsns)
+{
+    VReg::Index spillIndex = VReg::REG_START;
+    std::vector<DstRegSpillInfo> dstRegSpills;
+    const auto realRegCount = ins->GetRealRegCount();
+
+    uint32_t idx = 0;
+    const auto limit = ins->GetRegLimit();
+    for (auto *reg : registers) {
+        if (idx >= realRegCount) {
+            break;
+        }
+        if (reg->IsRegOrParamValid(limit, GetCodeGen().GetRegsNum())) {
+            idx++;
             continue;
         }
 
-        Spiller().Adjust(validRegs);
-
-        auto r = Spill(ins, *reg);
-
-        if (dstInfo.reg != nullptr) {
-            dstMoves.push_back(GetCodeGen().AllocMov(ins->Node(), dstInfo, r));
+        const auto &originReg = *reg;
+        VReg spillReg(spillIndex);
+        auto opType = ins->GetOperandRegType(idx);
+        auto kind = ins->GetOperandRegKind(idx);
+        if (kind == OperandKind::SRC_VREG || kind == OperandKind::SRC_DST_VREG) {
+            auto *mov = GetCodeGen().AllocSpillMov(ins->Node(), spillReg, originReg, opType);
+            newInsns.push_back(mov);
         }
-
-        *reg = r;
+        if (kind == OperandKind::DST_VREG || kind == OperandKind::SRC_DST_VREG) {
+            dstRegSpills.emplace_back(originReg, spillReg, opType);
+        }
+        reg->SetIndex(spillIndex--);
+        idx++;
     }
 
-    PushBack(ins);
+    newInsns.push_back(ins);
 
-    for (auto *mov : dstMoves) {
-        PushBack(mov);
+    for (auto spill : dstRegSpills) {
+        auto *mov = GetCodeGen().AllocSpillMov(ins->Node(), spill.vd, spill.vs, spill.type);
+        newInsns.push_back(mov);
     }
-
-    while (!Spiller().Restored()) {
-        Restore(ins);
-    }
-
-    Spiller().Finalize();
 }
 
 // RangeRegAllocator
@@ -210,47 +272,62 @@ RangeRegAllocator::RangeRegAllocator(CodeGen *const cg, RegSpiller *const spille
 {
 }
 
-void RangeRegAllocator::Run(IRNode *const ins, VReg rangeStart, const std::size_t argCount)
+void RangeRegAllocator::Run(IRNode *const ins, [[maybe_unused]] VReg rangeStart, const std::size_t argCount)
 {
     ES2PANDA_ASSERT(Spiller().Restored());
     ES2PANDA_ASSERT(ins != nullptr);
-    const auto rangeEnd = rangeStart + argCount;
-
     std::array<VReg *, IRNode::MAX_REG_OPERAND> regs {};
     const auto regCnt = ins->Registers(&regs);
+    ES2PANDA_ASSERT(regCnt > 0);
     const auto registers = Span<VReg *>(regs.data(), regs.data() + regCnt);
-    if (RegIndicesValid(ins, registers).first) {
-        PushBack(ins);
-        return;
+    const auto realRegCount = regCnt + argCount - 1;  // minus 1: because of double counting for start range reg
+    Spiller().UpdateSpillRegCount(realRegCount);
+    if (!Spiller().HasSpill() && !IsInsAllRegsValid(ins, registers, GetCodeGen().GetRegsNum())) {
+        Spiller().SetHasSpill();
     }
-
-    const auto rs = Spiller().Start(GetCodeGen());
-
-    auto regIter = registers.begin();
-    const auto regIterEnd = regIter + registers.size() - 1;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-
-    while (regIter != regIterEnd) {
-        auto *const reg = *regIter;
-
-        *reg = Spill(ins, *reg);
-        regIter++;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-    }
-
-    auto *const regStartReg = *regIter;
-    auto reg = rangeStart++;
-    *regStartReg = Spill(ins, reg);
-
-    while (rangeStart != rangeEnd) {
-        reg = rangeStart++;
-        Spill(ins, reg);
-    }
-
+    ins->SetRealRegCount(realRegCount);
     PushBack(ins);
+}
 
-    while (!Spiller().Restored()) {
-        Restore(ins);
+void RegAllocator::AdjustRangeInsSpill(IRNode *ins, ArenaVector<IRNode *> &newInsns)
+{
+    const auto realRegCount = ins->GetRealRegCount();
+    std::array<VReg *, IRNode::MAX_REG_OPERAND> regs {};
+    const auto regCnt = ins->Registers(&regs);
+    ES2PANDA_ASSERT(regCnt >= 1);
+    const uint32_t insLastRegIdx = regCnt - 1;
+    VReg::Index spillIndex = VReg::REG_START;
+    const auto startRegIndex = regs[insLastRegIdx]->GetIndex();  // the last reg is the range start reg
+    const auto funcRegsNum = GetCodeGen().GetRegsNum();
+    const auto limit = ins->GetRegLimit();
+    for (uint32_t idx = 0; idx < realRegCount; ++idx) {
+        VReg::Index regIndex;
+        if (idx <= insLastRegIdx) {
+            // regs[0] ~ regs[insLastRegIdx]: if not suits for limit, then need to
+            // record reg for spill, and update reg with spillIndex
+            auto *currentReg = regs[idx];
+            if (!currentReg->IsRegOrParamValid(limit, funcRegsNum)) {
+                regIndex = currentReg->GetIndex();
+                currentReg->SetIndex(spillIndex);
+            } else if (idx < insLastRegIdx) {
+                continue;  // no need to spill current reg
+            } else {
+                ES2PANDA_ASSERT(idx == insLastRegIdx);
+                ES2PANDA_ASSERT(currentReg->IsRegOrParamValid(limit, funcRegsNum));
+                // if range start reg suits for limit, no need to spill all range regs
+                break;
+            }
+        } else {
+            // obtain range reg index from the start reg
+            regIndex = startRegIndex + (insLastRegIdx - idx);
+        }
+        // do spill
+        VReg spillReg(spillIndex);
+        const auto originReg = VReg(regIndex);
+        auto *mov = GetCodeGen().AllocSpillMov(ins->Node(), spillReg, originReg, ins->GetOperandRegType(idx));
+        newInsns.push_back(mov);
+        spillIndex--;
     }
-
-    Spiller().Finalize();
+    newInsns.push_back(ins);
 }
 }  // namespace ark::es2panda::compiler
