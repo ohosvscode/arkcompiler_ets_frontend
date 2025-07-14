@@ -206,6 +206,11 @@ public:
         return externalSources_;
     }
 
+    DirectExternalSource &DirectExternalSourcesInfoForAll()
+    {
+        return directExternalSourcesInfoForAll_;
+    }
+
     DirectExternalSource &DirectExternalSources()
     {
         return directExternalSources_;
@@ -381,6 +386,7 @@ private:
     util::StringView relativeFilePath_ {};
     ExternalSource externalSources_;
     DirectExternalSource directExternalSources_;
+    DirectExternalSource directExternalSourcesInfoForAll_;
     ScriptKind kind_ {};
     bool isASTlowered_ {};
     bool genAbcForExternalSource_ {false};

@@ -115,7 +115,7 @@ void Path::InitializeAbsoluteParentFolder()
     }
 
     size_t position = absolutePath_.Mutf8().find_last_of(PATH_DELIMITER);
-
+    position = position == std::string::npos ? 0 : position;
     absoluteParentFolder_ = absolutePath_.Substr(0, position);
 }
 
@@ -126,7 +126,7 @@ void Path::InitializeParentFolder()
     }
 
     size_t position = path_.Mutf8().find_last_of(PATH_DELIMITER);
-
+    position = position == std::string::npos ? 0 : position;
     parentFolder_ = path_.Substr(0, position);
 }
 
