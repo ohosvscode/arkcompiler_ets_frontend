@@ -727,3 +727,4 @@
     }
   }
 }
+Warning: Unreachable statement. [lambda_infer_type_arrow_expression.ets:19:9]

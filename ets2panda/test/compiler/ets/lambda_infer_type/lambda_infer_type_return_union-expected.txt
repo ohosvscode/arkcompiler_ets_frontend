@@ -664,3 +664,4 @@
     }
   }
 }
+Warning: Unreachable statement. [lambda_infer_type_return_union.ets:21:3]

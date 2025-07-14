@@ -39,3 +39,7 @@ let a = foo() {
     }
     return 1
 }
+
+/* @@? 33:9 Warning Warning: Unreachable statement. */
+/* @@? 36:5 Warning Warning: Unreachable statement. */
+/* @@? 40:5 Warning Warning: Unreachable statement. */

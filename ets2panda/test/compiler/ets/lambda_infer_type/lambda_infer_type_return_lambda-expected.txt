@@ -606,3 +606,6 @@
     }
   }
 }
+Warning: Unreachable statement. [lambda_infer_type_return_lambda.ets:21:9]
+Warning: Unreachable statement. [lambda_infer_type_return_lambda.ets:23:5]
+Warning: Unreachable statement. [lambda_infer_type_return_lambda.ets:24:5]
