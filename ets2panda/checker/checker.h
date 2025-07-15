@@ -240,6 +240,9 @@ public:
     }
 
     bool IsDeclForDynamicStaticInterop() const;
+    parser::Program *GetProgram(){
+        return program_;
+    }
 
 protected:
     parser::Program *Program() const;
