@@ -757,7 +757,7 @@ void ETSCompiler::Compile(const ir::CallExpression *expr) const
     auto const callee = expr->Callee();
     checker::Signature *const signature = expr->Signature();
 
-    ES2PANDA_ASSERT(!callee->TsType()->IsETSArrowType());  // should have been lowered
+    ES2PANDA_ASSERT(!callee->TsType()->IsETSArrowType() || expr->IsDynamicCall());  // should have been lowered
 
     bool const isStatic = signature->HasSignatureFlag(checker::SignatureFlags::STATIC);
 
