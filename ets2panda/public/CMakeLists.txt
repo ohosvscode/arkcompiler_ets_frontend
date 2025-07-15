@@ -162,6 +162,7 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/ets/etsPackageDeclaration.h
     ${ES2PANDA_ROOT}/ir/expressions/literals/regExpLiteral.h
     ${ES2PANDA_ROOT}/ir/ets/etsNewArrayInstanceExpression.h
+    ${ES2PANDA_ROOT}/ir/ets/etsNewFixedArrayInstanceExpression.h
     ${ES2PANDA_ROOT}/checker/types/ets/etsVoidType.h
     ${ES2PANDA_ROOT}/ir/base/metaProperty.h
     ${ES2PANDA_ROOT}/checker/types/type.h
@@ -445,6 +446,7 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsStructDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsModuleBlock.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ets/etsNewArrayInstanceExpression.yaml
+    ${LIBGEN_DIR}/gen/headers/ir/ets/etsNewFixedArrayInstanceExpression.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/loopStatement.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/annotationDeclaration.yaml
     ${LIBGEN_DIR}/gen/headers/ir/statements/annotationUsage.yaml

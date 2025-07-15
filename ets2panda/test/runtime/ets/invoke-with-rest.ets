@@ -16,7 +16,7 @@
 class A<T> {
     x: FixedArray<NullishType>
     constructor(x: T) {
-        this.x = new NullishType[1]
+        this.x = new FixedArray<NullishType>(1)
         this.x[0] = x as NullishType
     }
 

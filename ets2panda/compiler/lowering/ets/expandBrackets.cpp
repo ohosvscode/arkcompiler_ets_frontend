@@ -37,8 +37,8 @@ static constexpr char const CAST_NEW_DIMENSION_EXPRESSION[] = "(@@I1).toInt()";
 static constexpr char const CAST_OLD_DIMENSION_EXPRESSION[] = "(@@E1).toInt()";
 // NOLINTEND(modernize-avoid-c-arrays)
 
-ir::Expression *ExpandBracketsPhase::ProcessNewArrayInstanceExpression(
-    public_lib::Context *ctx, ir::ETSNewArrayInstanceExpression *newInstanceExpression) const
+ir::Expression *ExpandBracketsPhase::ProcessNewFixedArrayInstanceExpression(
+    public_lib::Context *ctx, ir::ETSNewFixedArrayInstanceExpression *newInstanceExpression) const
 {
     auto *const parser = ctx->parser->AsETSParser();
     ES2PANDA_ASSERT(parser != nullptr);
@@ -155,8 +155,8 @@ bool ExpandBracketsPhase::PerformForModule(public_lib::Context *ctx, parser::Pro
 {
     program->Ast()->TransformChildrenRecursively(
         [this, ctx](checker::AstNodePtr const ast) -> checker::AstNodePtr {
-            if (ast->IsETSNewArrayInstanceExpression()) {
-                return ProcessNewArrayInstanceExpression(ctx, ast->AsETSNewArrayInstanceExpression());
+            if (ast->IsETSNewFixedArrayInstanceExpression()) {
+                return ProcessNewFixedArrayInstanceExpression(ctx, ast->AsETSNewFixedArrayInstanceExpression());
             }
 
             if (ast->IsETSNewMultiDimArrayInstanceExpression()) {

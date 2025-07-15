@@ -104,6 +104,11 @@ checker::Type *TSAnalyzer::Check([[maybe_unused]] ir::ETSNewArrayInstanceExpress
     ES2PANDA_UNREACHABLE();
 }
 
+checker::Type *TSAnalyzer::Check([[maybe_unused]] ir::ETSNewFixedArrayInstanceExpression *expr) const
+{
+    ES2PANDA_UNREACHABLE();
+}
+
 checker::Type *TSAnalyzer::Check([[maybe_unused]] ir::ETSNewClassInstanceExpression *expr) const
 {
     ES2PANDA_UNREACHABLE();

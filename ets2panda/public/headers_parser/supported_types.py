@@ -91,6 +91,7 @@ ast_nodes_supported = [
     "ETSUnionType",
     "ETSKeyofType",
     "ETSNewArrayInstanceExpression",
+    "ETSNewFixedArrayInstanceExpression",
     "ETSNewMultiDimArrayInstanceExpression",
     "ETSNewClassInstanceExpression",
     "ETSImportDeclaration",

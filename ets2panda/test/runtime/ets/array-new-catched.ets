@@ -19,7 +19,7 @@ function baz(): number {
   function main(): void {
     let catched = false;
     try {
-        let a:FixedArray<int> = new int[baz()]
+        let a: FixedArray<int> = new FixedArray<int>(baz())
     } catch (e: TypeError) {
         catched = true
     }

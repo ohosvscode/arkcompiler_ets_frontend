@@ -47,6 +47,7 @@
 #include "ir/base/methodDefinition.h"
 #include "ir/ets/etsNewClassInstanceExpression.h"
 #include "ir/ets/etsNewArrayInstanceExpression.h"
+#include "ir/ets/etsNewFixedArrayInstanceExpression.h"
 #include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
 #include "parser/ETSparser.h"
 #include "parser/context/parserContext.h"

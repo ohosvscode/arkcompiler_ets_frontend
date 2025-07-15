@@ -1230,7 +1230,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
         }
     }
 
-    void VisitETSNewArrayInstanceExpression(ir::ETSNewArrayInstanceExpression *nexpr) override
+    void VisitETSNewFixedArrayInstanceExpression(ir::ETSNewFixedArrayInstanceExpression *nexpr) override
     {
         auto unboxedType = MaybeRecursivelyUnboxType(uctx_, nexpr->TsType());
         nexpr->SetTsType(unboxedType);

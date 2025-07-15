@@ -764,6 +764,10 @@ static bool SetPreferredTypeForExpression(ETSChecker *checker, ir::Identifier *i
     if (init->IsETSNewArrayInstanceExpression() && annotationType != nullptr) {
         init->SetPreferredType(annotationType);
     }
+
+    if (init->IsETSNewFixedArrayInstanceExpression() && annotationType != nullptr) {
+        init->SetPreferredType(annotationType);
+    }
     if (init->IsETSNewMultiDimArrayInstanceExpression() && annotationType != nullptr) {
         init->SetPreferredType(annotationType);
     }
@@ -791,6 +795,9 @@ bool ETSChecker::CheckInit(ir::Identifier *ident, ir::TypeNode *typeAnnotation, 
         } else if (init->IsETSNewArrayInstanceExpression()) {
             annotationType = init->AsETSNewArrayInstanceExpression()->TypeReference()->GetType(this);
             annotationType = CreateETSResizableArrayType(annotationType);
+        } else if (init->IsETSNewFixedArrayInstanceExpression()) {
+            annotationType = init->AsETSNewFixedArrayInstanceExpression()->TypeReference()->GetType(this);
+            annotationType = CreateETSArrayType(annotationType);
         } else if (init->IsETSNewMultiDimArrayInstanceExpression()) {
             auto multiArray = init->AsETSNewMultiDimArrayInstanceExpression();
             annotationType = multiArray->TypeReference()->GetType(this);

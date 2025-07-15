@@ -15,7 +15,7 @@
 
 class A {
     public static fun(): FixedArray<int> {
-        return new int[10];
+        return new FixedArray<int>(10);
     }
 }
 

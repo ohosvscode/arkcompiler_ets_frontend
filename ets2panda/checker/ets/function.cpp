@@ -454,6 +454,9 @@ static void ClearPreferredTypeForArray(checker::ETSChecker *checker, ir::Express
         argument->AsETSNewMultiDimArrayInstanceExpression()->CleanCheckInformation();
         argument->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(checker, paramType,
                                                                                               flags);
+    } else if (argument->IsETSNewFixedArrayInstanceExpression()) {
+        argument->AsETSNewFixedArrayInstanceExpression()->CleanCheckInformation();
+        argument->AsETSNewFixedArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(checker, paramType, flags);
     } else {
         return;
     }
@@ -2800,6 +2803,10 @@ bool ETSChecker::SetPreferredTypeBeforeValidate(Signature *substitutedSig, ir::E
 
     if (argument->IsETSNewArrayInstanceExpression()) {
         argument->AsETSNewArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
+    }
+
+    if (argument->IsETSNewFixedArrayInstanceExpression()) {
+        argument->AsETSNewFixedArrayInstanceExpression()->SetPreferredTypeBasedOnFuncParam(this, paramType, flags);
     }
 
     if (argument->IsETSNewMultiDimArrayInstanceExpression()) {

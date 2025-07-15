@@ -30,9 +30,8 @@ public:
     bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
 
 private:
-    ir::Expression *ProcessNewArrayInstanceExpression(public_lib::Context *ctx,
-                                                      ir::ETSNewArrayInstanceExpression *newInstanceExpression) const;
-
+    ir::Expression *ProcessNewFixedArrayInstanceExpression(
+        public_lib::Context *ctx, ir::ETSNewFixedArrayInstanceExpression *newInstanceExpression) const;
     ir::Expression *ProcessNewMultiDimArrayInstanceExpression(
         public_lib::Context *ctx, ir::ETSNewMultiDimArrayInstanceExpression *newInstanceExpression) const;
 

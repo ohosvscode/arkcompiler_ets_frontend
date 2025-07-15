@@ -42,6 +42,7 @@
 #include "ir/ets/etsImportDeclaration.h"
 #include "ir/ets/etsKeyofType.h"
 #include "ir/ets/etsNewArrayInstanceExpression.h"
+#include "ir/ets/etsNewFixedArrayInstanceExpression.h"
 #include "ir/ets/etsNewClassInstanceExpression.h"
 #include "ir/ets/etsNewMultiDimArrayInstanceExpression.h"
 #include "ir/ets/etsPackageDeclaration.h"

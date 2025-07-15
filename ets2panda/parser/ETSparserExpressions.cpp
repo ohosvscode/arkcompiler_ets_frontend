@@ -711,6 +711,22 @@ ir::Expression *ETSParser::ParseNewExpression()
     auto typeReference = ParseTypeAnnotation(&options);
     ES2PANDA_ASSERT(typeReference != nullptr);
 
+    if (IsFixedArrayTypeNode(typeReference)) {
+        if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
+            Lexer()->NextToken();
+            ir::Expression *dimension = ParseExpression();
+            auto endLoc = Lexer()->GetToken().End();
+            ExpectToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
+            if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
+                auto *typeParams = typeReference->AsETSTypeReference()->Part()->TypeParams();
+                typeReference = typeParams == nullptr ? typeReference : typeParams->Params().front();
+                auto *arrInstance = AllocNode<ir::ETSNewFixedArrayInstanceExpression>(typeReference, dimension);
+                arrInstance->SetRange({start, endLoc});
+                return arrInstance;
+            }
+        }
+    }
+
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_SQUARE_BRACKET) {
         Lexer()->NextToken();
         ir::Expression *dimension = ParseExpression();
