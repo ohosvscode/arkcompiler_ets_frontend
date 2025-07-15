@@ -374,7 +374,7 @@ Signature *ETSChecker::ValidateParameterlessConstructor(Signature *signature, co
 // #22952: remove optional arrow leftovers
 bool ETSChecker::CheckOptionalLambdaFunction(ir::Expression *argument, Signature *substitutedSig, std::size_t index)
 {
-    if (argument->IsArrowFunctionExpression()) {
+    if (argument->IsArrowFunctionExpression() && substitutedSig->HasFunction()) {
         auto *const arrowFuncExpr = argument->AsArrowFunctionExpression();
 
         if (ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
