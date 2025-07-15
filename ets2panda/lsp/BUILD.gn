@@ -35,7 +35,10 @@ group("lsp_packages") {
     deps = [ ":libes2panda_lsp" ]
   }
   if (bindings_build_enable) {
-    deps = [ "../bindings:ts_bindings" ]
+    deps = [
+      "../bindings:ts_bindings",
+      "../bindings:public"
+    ]
   }
 }
 
