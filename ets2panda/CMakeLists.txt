@@ -516,6 +516,7 @@ set(ES2PANDA_LIB_SRC
   parser/expressionTSParser.cpp
   parser/ASparser.cpp
   parser/JSparser.cpp
+  parser/JsdocHelper.cpp
   parser/parserImpl.cpp
   parser/ETSFormattedParser.cpp
   parser/ETSparser.cpp

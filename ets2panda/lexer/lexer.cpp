@@ -122,6 +122,11 @@ LexerPosition Lexer::Save() const
     return pos_;
 }
 
+void Lexer::Reset(size_t offset)
+{
+    pos_.iterator_.Reset(offset);
+}
+
 void Lexer::BackwardToken(TokenType type, size_t offset)
 {
     pos_.token_.type_ = type;

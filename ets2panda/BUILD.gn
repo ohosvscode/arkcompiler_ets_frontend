@@ -478,6 +478,7 @@ libes2panda_sources = [
   "parser/ETSparserStatements.cpp",
   "parser/ETSparserTypes.cpp",
   "parser/JSparser.cpp",
+  "parser/JsdocHelper.cpp",
   "parser/TSparser.cpp",
   "parser/ThrowingTypedParser.cpp",
   "parser/TypedParser.cpp",
