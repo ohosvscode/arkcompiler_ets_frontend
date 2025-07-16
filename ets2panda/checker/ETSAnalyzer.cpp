@@ -785,7 +785,8 @@ static bool ValidArrayExprSizeForTupleSize(ETSChecker *checker, Type *possibleTu
                                                  possibleTupleType->AsETSTupleType());
 }
 
-static ArenaVector<std::pair<Type *, ir::Expression *>> GetElementTypes(ETSChecker *checker, ir::ArrayExpression *expr)
+static ArenaVector<std::pair<Type *, ir::Expression *>> GetElementTypes(ETSChecker *checker, ir::ArrayExpression *expr,
+                                                                        bool setPreferredType = true)
 {
     ArenaVector<std::pair<Type *, ir::Expression *>> elementTypes(checker->ProgramAllocator()->Adapter());
 
@@ -812,7 +813,10 @@ static ArenaVector<std::pair<Type *, ir::Expression *>> GetElementTypes(ETSCheck
             elemPreferredType = exprTupleType->GetTypeAtIndex(idx);
         }
 
-        element->SetPreferredType(elemPreferredType);
+        if (setPreferredType) {
+            element->SetPreferredType(elemPreferredType);
+        }
+
         elementTypes.emplace_back(element->Check(checker), element);
     }
 
@@ -829,7 +833,8 @@ static Type *GetArrayElementType(ETSChecker *checker, Type *preferredType)
 }
 
 static bool CheckElement(ETSChecker *checker, Type *const preferredType,
-                         ArenaVector<std::pair<Type *, ir::Expression *>> arrayExprElementTypes, std::size_t idx)
+                         ArenaVector<std::pair<Type *, ir::Expression *>> arrayExprElementTypes, std::size_t idx,
+                         bool isThrowError = true)
 {
     auto [elementType, currentElement] = arrayExprElementTypes[idx];
 
@@ -871,8 +876,10 @@ static bool CheckElement(ETSChecker *checker, Type *const preferredType,
     auto ctx = AssignmentContext(checker->Relation(), currentElement, elementType, targetType, currentElement->Start(),
                                  {}, TypeRelationFlag::NO_THROW);
     if (!ctx.IsAssignable()) {
-        checker->LogError(diagnostic::ARRAY_ELEMENT_INIT_TYPE_INCOMPAT, {idx, elementType, targetType},
-                          currentElement->Start());
+        if (isThrowError) {
+            checker->LogError(diagnostic::ARRAY_ELEMENT_INIT_TYPE_INCOMPAT, {idx, elementType, targetType},
+                              currentElement->Start());
+        }
         return false;
     }
 
@@ -897,6 +904,10 @@ static Type *InferPreferredTypeFromElements(ETSChecker *checker, ir::ArrayExpres
         }
 
         arrayExpressionElementTypes.emplace_back(elementType);
+    }
+
+    if (arrayExpressionElementTypes.empty()) {
+        return nullptr;
     }
 
     // NOTE (smartin): fix union type normalization. Currently for primitive types like a 'char | char' type, it will be
@@ -959,6 +970,92 @@ static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(
         }
     }
     return preferredType;
+}
+
+static bool IsPossibleArrayExpressionType(Type const *type)
+{
+    return type->IsETSArrayType() || type->IsETSTupleType() || type->IsETSResizableArrayType();
+}
+
+
+static Type *GetArrayExprUnionPreferredType(ETSChecker *checker, ir::Expression *expr, const ArenaVector<Type *> &types)
+{
+    if (types.empty()) {
+        return nullptr;
+    }
+
+    if (types.size() == 1) {
+        return types[0];
+    }
+
+    if (!expr->IsArrayExpression()) {
+        return nullptr;
+    }
+
+    auto arrayExpr = expr->AsArrayExpression();
+    auto inferredPreferredType = InferPreferredTypeFromElements(checker, arrayExpr);
+    if (inferredPreferredType == nullptr) {
+        return nullptr;
+    }
+
+    bool isIdenticalType = false;
+    for (checker::Type *type : types) {
+        if (checker->Relation()->IsIdenticalTo(type, inferredPreferredType)) {
+            isIdenticalType = true;
+            break;
+        }
+    }
+    if (isIdenticalType) {
+        return inferredPreferredType;
+    }
+
+    ArenaVector<checker::Type *> availableTypes(checker->Allocator()->Adapter());
+    const ArenaVector<std::pair<Type *, ir::Expression *>> arrayExprElements =
+        GetElementTypes(checker, arrayExpr, false);
+    for (checker::Type *type : types) {
+        bool isAssignable = true;
+        for (std::size_t idx = 0; idx < arrayExprElements.size(); ++idx) {
+            isAssignable = CheckElement(checker, type, arrayExprElements, idx, false);
+            if (!isAssignable) {
+                break;
+            }
+        }
+        if (isAssignable) {
+            availableTypes.push_back(type);
+        }
+    }
+
+    if (availableTypes.size() == 1) {
+        return availableTypes[0];
+    }
+    return nullptr;
+}
+
+void ETSAnalyzer::GetUnionPreferredType(ir::Expression *expr, Type *originalType) const
+{
+    if (originalType == nullptr || !originalType->IsETSUnionType()) {
+        return;
+    }
+    ETSChecker *checker = GetETSChecker();
+    checker::Type *preferredType = nullptr;
+    ArenaVector<Type *> availableTypes(checker->Allocator()->Adapter());
+    for (auto &type : originalType->AsETSUnionType()->ConstituentTypes()) {
+        if (IsPossibleArrayExpressionType(type)) {
+            availableTypes.push_back(type);
+        }
+    }
+
+    preferredType = GetArrayExprUnionPreferredType(checker, expr, availableTypes);
+
+    if (expr->IsArrayExpression()) {
+        expr->AsArrayExpression()->SetPreferredType(preferredType);
+    } else if (expr->IsETSNewArrayInstanceExpression()) {
+        expr->AsETSNewArrayInstanceExpression()->SetPreferredType(preferredType);
+    } else if (expr->IsETSNewMultiDimArrayInstanceExpression()) {
+        expr->AsETSNewMultiDimArrayInstanceExpression()->SetPreferredType(preferredType);
+    } else {
+        ES2PANDA_UNREACHABLE();
+    }
 }
 
 checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
