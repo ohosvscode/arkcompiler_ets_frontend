@@ -1598,9 +1598,11 @@ static bool AppendSignatureInfoParam(ETSChecker *checker, SignatureInfo *sigInfo
 
         return checker->GlobalTypeError();
     }());
-    if (variable == nullptr) {  // #23134
+    if (variable == nullptr ||
+        (!checker->HasStatus(checker::CheckerStatus::IN_TYPE_INFER) && variable->TsType()->IsTypeError())) {  // #23134
         return false;
     }
+
     if (param->IsRestParameter()) {
         return true;
     }
