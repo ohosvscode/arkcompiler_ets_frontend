@@ -63,11 +63,36 @@ public:
     explicit Number(util::StringView str, double num) noexcept : str_(str), num_(num) {}
     explicit Number(uint8_t num) noexcept : Number(static_cast<int8_t>(num)) {}
     explicit Number(int8_t num) noexcept : num_(num) {}
-    explicit Number(uint16_t num) noexcept : Number(static_cast<int16_t>(num)) {}
+    explicit Number(uint16_t num) noexcept
+    {
+        const int32_t temp = static_cast<int32_t>(num);
+        if (temp <= std::numeric_limits<int16_t>::max() && temp >= std::numeric_limits<int16_t>::min()) {
+            num_ = static_cast<int16_t>(temp);
+        } else {
+            num_ = static_cast<int32_t>(temp);
+        }
+    }
     explicit Number(int16_t num) noexcept : num_(num) {}
-    explicit Number(uint32_t num) noexcept : Number(static_cast<int32_t>(num)) {}
+    explicit Number(uint32_t num) noexcept
+    {
+        const int64_t temp = static_cast<int64_t>(num);
+        if (temp <= std::numeric_limits<int32_t>::max() && temp >= std::numeric_limits<int32_t>::min()) {
+            num_ = static_cast<int32_t>(temp);
+        } else {
+            num_ = temp;
+        }
+    }
     explicit Number(int32_t num) noexcept : num_(num) {}
-    explicit Number(uint64_t num) noexcept : Number(static_cast<int64_t>(num)) {}
+    explicit Number(uint64_t num) noexcept
+    {
+        const double temp = static_cast<double>(num);
+        if (temp <= static_cast<double>(std::numeric_limits<int64_t>::max()) &&
+            temp >= static_cast<double>(std::numeric_limits<int64_t>::min())) {
+            num_ = static_cast<int64_t>(num);
+        } else {
+            num_ = static_cast<double>(num);
+        }
+    }
     explicit Number(int64_t num) noexcept : num_(num) {}
     explicit Number(float num) noexcept : num_(num) {}
     explicit Number(double num) noexcept : num_(num) {}
