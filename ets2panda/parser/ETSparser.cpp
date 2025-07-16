@@ -143,7 +143,55 @@ void ETSParser::ParseProgram(ScriptKind kind)
 #ifndef ENABLE_ISOLATED_DECLGEN
     AddExternalSource(ParseSources(true));
 #endif
+
+    FillDirectExternalSourceInfo(GetProgram());
     GetProgram()->SetAst(script);
+}
+
+static std::pair<const util::StringView, std::vector<Program *, ArenaAllocatorAdapter<Program *>>>
+FindExternalSourceIterator(Program *prog, std::string_view resolvedSource, ArenaAllocator *allocator)
+{
+    auto resolvedSourceRealString = os::GetAbsolutePath(resolvedSource);
+    std::string_view resolvedSourceReal(resolvedSourceRealString);
+    if (resolvedSourceReal == prog->AbsoluteName().Mutf8()) {
+        ArenaVector<Program *> res(allocator->Adapter());
+        res.emplace_back(prog);
+        return std::make_pair(prog->ModuleName(), std::move(res));
+    }
+    auto &externalSource = prog->ExternalSources();
+
+    for (auto &it : externalSource) {
+        for (auto *extProg : it.second) {
+            if (extProg->AbsoluteName() == resolvedSourceReal ||
+                extProg->SourceFile().GetAbsoluteParentFolder() == resolvedSourceReal) {
+                return it;
+            }
+        }
+    }
+    UNREACHABLE();
+}
+
+void ETSParser::FillDirectExternalSourceInfo(Program *prog)
+{
+    prog->DirectExternalSourcesInfoForAll() = prog->DirectExternalSources();
+    auto processExternalProgram = [this, prog](Program *extProg) {
+        auto &programImportsInfo = importPathManager_->ProgramImports();
+        auto importDeclsIt = programImportsInfo.find(extProg);
+        ES2PANDA_ASSERT(importDeclsIt != programImportsInfo.end());
+        auto &importDecls = importDeclsIt->second;
+        for (auto importDecl : importDecls) {
+            [[maybe_unused]] auto &importMetaData = importDecl->ImportMetadata();
+            auto [key, value] = FindExternalSourceIterator(prog, importMetaData.resolvedSource, Allocator());
+            extProg->DirectExternalSourcesInfoForAll().emplace(key, value);
+        }
+    };
+
+    for (auto &[_, extPrograms] : prog->ExternalSources()) {
+        (void)_;
+        for (auto *extProg : extPrograms) {
+            processExternalProgram(extProg);
+        }
+    }
 }
 
 void ETSParser::ParseFileHeaderFlag(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> *statements)
@@ -184,6 +232,7 @@ ir::ETSModule *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
                                                GetContext().GetLanguage(), GetProgram());
     ES2PANDA_ASSERT(etsModule != nullptr);
     etsModule->SetRange({startLoc, Lexer()->GetToken().End()});
+    GetImportPathManager()->ProgramImports().emplace(GetProgram(), imports);
     return etsModule;
 }
 
@@ -2086,7 +2135,8 @@ ir::AstNode *ETSParser::ParseAmbientSignature(const lexer::SourcePosition &start
     }
 
     // eat ":"
-    if (Lexer()->NextToken(); Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_NUMBER) {
+    if (Lexer()->NextToken(); Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_NUMBER &&
+                              Lexer()->GetToken().KeywordType() != lexer::TokenType::KEYW_INT) {
         // ambient_indexer_3.ets
         LogError(diagnostic::INDEX_TYPE_NOT_NUMBER);
 

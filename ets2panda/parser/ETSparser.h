@@ -69,6 +69,7 @@ public:
 
     void AddDirectImportsToDirectExternalSources(const ArenaVector<util::StringView> &directImportsFromMainSource,
                                                  parser::Program *newProg) const;
+    void FillDirectExternalSourceInfo(Program* prog);
     bool CheckDupAndReplace(Program *&oldProg, Program *newProg);
     ArenaVector<ir::ETSImportDeclaration *> ParseDefaultSources(std::string_view srcFile, std::string_view importSrc);
     lexer::LexerPosition HandleJsDocLikeComments();
@@ -282,6 +283,7 @@ private:
     void ReportIfVarDeclaration(VariableParsingFlags flags) override;
     ir::TypeNode *ParsePotentialFunctionalType(TypeAnnotationParsingOptions *options,
                                                ir::TSTypeParameterDeclaration *typeParamDecl = nullptr);
+    std::pair<ir::TypeNode *, bool> ParseNonNullableType(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromArrowFunction(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromParentheses(
