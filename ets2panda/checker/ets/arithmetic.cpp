@@ -170,7 +170,12 @@ static Type *BinaryGetPromotedType(ETSChecker *checker, Type *left, Type *right,
 {
     Type *const unboxedL = TryConvertToPrimitiveType(checker, left);
     Type *const unboxedR = TryConvertToPrimitiveType(checker, right);
+
     if (unboxedL == nullptr || unboxedR == nullptr) {
+        return nullptr;
+    }
+
+    if (left->IsETSEnumType() || left->IsETSEnumType()) {
         return nullptr;
     }
 
@@ -184,9 +189,6 @@ static Type *BinaryGetPromotedType(ETSChecker *checker, Type *left, Type *right,
     }
 
     if (!bothBoxed) {
-        if (unboxedL->IsETSEnumType() || unboxedR->IsETSEnumType()) {
-            return nullptr;
-        }
         if (!typeL->IsETSPrimitiveType()) {
             typeL = checker->MaybeUnboxType(typeL);
         }
@@ -288,7 +290,7 @@ static bool TypeIsAppropriateForArithmetic(const checker::Type *type, ETSChecker
 static checker::Type *CheckBinaryOperatorForIntEnums(ETSChecker *checker, checker::Type *const leftType,
                                                      checker::Type *const rightType)
 {
-    if (!leftType->IsETSEnumType() && !rightType->IsETSEnumType()) {
+    if (!leftType->IsETSEnumType() || !rightType->IsETSEnumType()) {
         return nullptr;
     }
     if (TypeIsAppropriateForArithmetic(leftType, checker) && TypeIsAppropriateForArithmetic(rightType, checker)) {
@@ -643,11 +645,6 @@ bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, che
         }
     }
 
-    if (FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalNumericBuiltinType()) &&
-        (leftType->IsETSEnumType() || rightType->IsETSEnumType())) {
-        return true;
-    }
-
     // 7.24.5 Enumeration Relational Operators
     return leftType->IsETSEnumType() == rightType->IsETSEnumType();
 }
@@ -751,10 +748,6 @@ static bool NonNumericTypesAreAppropriateForComparison(ETSChecker *checker, Type
         (leftType->IsETSStringType() && rightType->IsETSStringEnumType())) {
         return true;
     }
-    if ((leftType->IsETSPrimitiveType() && rightType->IsETSIntEnumType()) ||
-        (leftType->IsETSIntEnumType() && rightType->IsETSPrimitiveType())) {
-        return true;
-    }
     return false;
 }
 
@@ -780,7 +773,6 @@ std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorLessGreater(ir::Expres
     }
 
     auto const promotedType = BinaryGetPromotedType(this, leftType, rightType, !isEqualOp);
-
     if (leftType->IsETSUnionType() || rightType->IsETSUnionType()) {
         return {GlobalETSBooleanBuiltinType(),
                 CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)})};
