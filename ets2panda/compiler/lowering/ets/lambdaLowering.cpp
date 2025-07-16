@@ -14,6 +14,7 @@
  */
 
 #include "lambdaLowering.h"
+#include <iostream>
 #include <sstream>
 
 #include "checker/ets/typeRelationContext.h"
@@ -1013,7 +1014,11 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     auto *callee = CreateCallee(ctx, lambda, &info);
     auto *lambdaType = lambda->TsType()->AsETSFunctionType();
     auto *lambdaClass = CreateLambdaClass(ctx, lambdaType, callee, &info);
-    return CreateConstructorCall(ctx, lambda, lambdaClass, &info);
+
+    auto *ctorCall = CreateConstructorCall(ctx, lambda, lambdaClass, &info);
+
+    ctorCall->SetTsType(lambda->TsType());
+    return ctorCall;
 }
 
 static ir::ScriptFunction *GetWrappingLambdaParentFunction(public_lib::Context *ctx, ir::Expression *funcRef,
@@ -1075,6 +1080,8 @@ static ir::ArrowFunctionExpression *CreateWrappingLambda(public_lib::Context *ct
     auto *lambda = util::NodeAllocator::ForceSetParent<ir::ArrowFunctionExpression>(allocator, func, allocator);
     ES2PANDA_ASSERT(lambda);
     lambda->SetParent(parent);
+
+    lambda->SetTsType(funcRef->TsType());
 
     auto *nearestScope = NearestScope(lambda);
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, nearestScope);
@@ -1153,7 +1160,12 @@ static ir::AstNode *ConvertFunctionReference(public_lib::Context *ctx, ir::Expre
         // Direct reference to method will be impossible from the lambda class, so replace func ref with a lambda
         // that will translate to a proxy method
         auto *lam = CreateWrappingLambda(ctx, funcRef);
-        return lam == nullptr ? funcRef : ConvertLambda(ctx, lam);
+        auto node = lam == nullptr ? funcRef : ConvertLambda(ctx, lam);
+        if (funcRef->TsType() != nullptr && node->IsExpression()) {
+            node->AsExpression()->SetTsType(funcRef->TsType());
+        }
+
+        return node;
     }
 
     LambdaInfo info = GenerateLambdaInfoForFunctionReference(ctx, funcRef, method);
@@ -1303,7 +1315,6 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
     if (node->IsArrowFunctionExpression()) {
         return ConvertLambda(ctx, node->AsArrowFunctionExpression());
     }
-
     if (node->IsIdentifier()) {
         auto *id = node->AsIdentifier();
         auto *var = id->Variable();

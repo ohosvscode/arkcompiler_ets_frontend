@@ -14,6 +14,7 @@
  */
 
 #include "ETSCompiler.h"
+#include <iostream>
 
 #include "compiler/base/catchTable.h"
 #include "compiler/base/condition.h"
@@ -757,7 +758,13 @@ void ETSCompiler::Compile(const ir::CallExpression *expr) const
     auto const callee = expr->Callee();
     checker::Signature *const signature = expr->Signature();
 
-    ES2PANDA_ASSERT(!callee->TsType()->IsETSArrowType());  // should have been lowered
+    // std::cout << "call expression" << expr->DumpJSON() << std::endl;
+    // std::cout << "callee " << callee->DumpJSON() << std::endl;
+    if (callee->TsType()->IsETSArrowType()) {
+        std::cout << "CRASH: Callee still has ETSArrowType → " << callee->DumpEtsSrc() << std::endl;
+    }
+
+    ES2PANDA_ASSERT(!callee->TsType()->IsETSArrowType());  // should have been lowered //
 
     bool const isStatic = signature->HasSignatureFlag(checker::SignatureFlags::STATIC);
 
