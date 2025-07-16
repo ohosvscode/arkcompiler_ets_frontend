@@ -785,6 +785,10 @@ export abstract class BaseMode {
   public async run(): Promise<void> {
     this.generateModuleInfos();
 
+    if (!this.hasNeedCompleFiles()) {
+      return;
+    }
+
     const compilePromises: Promise<void>[] = [];
     let moduleToFile = new Map<string, string[]>();
     this.compileFiles.forEach((fileInfo: CompileFileInfo, file: string) => {
@@ -878,8 +882,16 @@ export abstract class BaseMode {
     }
   }
 
+  private hasNeedCompleFiles(): boolean {
+    return this.compileFiles.size > 0 ? true : false;
+  }
+
   public async runParallel(): Promise<void> {
     this.generateModuleInfos();
+
+    if (!this.hasNeedCompleFiles()) {
+      return;
+    }
 
     if (!cluster.isPrimary) {
       return;
