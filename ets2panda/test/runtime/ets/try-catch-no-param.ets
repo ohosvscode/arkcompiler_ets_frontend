@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-class TestException extends Exception {}
+class TestException extends Error {}
 
 let catchCode = 0;
 
@@ -27,7 +27,7 @@ function main(): void {
     arktest.assertEQ(catchCode, 1)
 
     try {
-        throw new Exception();
+        throw new Error();
     } catch (e) {
         catchCode = 2;
     }

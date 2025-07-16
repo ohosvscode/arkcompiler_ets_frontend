@@ -19,7 +19,7 @@ function assert_o(v: Object | null | undefined) { arktest.assertTrue(v !== null 
 function assert_npe(f: () => void) {
     try {
         f();
-    } catch (e: NullPointerError) {
+    } catch (e) {
         return;
     }
     arktest.assertTrue(false,  "npe was not thrown")

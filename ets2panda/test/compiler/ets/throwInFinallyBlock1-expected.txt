@@ -212,7 +212,7 @@
                                   "type": "ETSTypeReferencePart",
                                   "name": {
                                     "type": "Identifier",
-                                    "name": "Exception",
+                                    "name": "Error",
                                     "decorators": [],
                                     "loc": {
                                       "start": {
@@ -222,7 +222,7 @@
                                       },
                                       "end": {
                                         "line": 18,
-                                        "column": 24,
+                                        "column": 20,
                                         "program": "throwInFinallyBlock1.ets"
                                       }
                                     }
@@ -235,7 +235,7 @@
                                     },
                                     "end": {
                                       "line": 18,
-                                      "column": 25,
+                                      "column": 21,
                                       "program": "throwInFinallyBlock1.ets"
                                     }
                                   }
@@ -248,7 +248,7 @@
                                   },
                                   "end": {
                                     "line": 18,
-                                    "column": 25,
+                                    "column": 21,
                                     "program": "throwInFinallyBlock1.ets"
                                   }
                                 }
@@ -386,7 +386,7 @@
                                                   "type": "ETSTypeReferencePart",
                                                   "name": {
                                                     "type": "Identifier",
-                                                    "name": "Exception",
+                                                    "name": "Error",
                                                     "decorators": [],
                                                     "loc": {
                                                       "start": {
@@ -396,7 +396,7 @@
                                                       },
                                                       "end": {
                                                         "line": 24,
-                                                        "column": 28,
+                                                        "column": 24,
                                                         "program": "throwInFinallyBlock1.ets"
                                                       }
                                                     }
@@ -409,7 +409,7 @@
                                                     },
                                                     "end": {
                                                       "line": 24,
-                                                      "column": 29,
+                                                      "column": 25,
                                                       "program": "throwInFinallyBlock1.ets"
                                                     }
                                                   }
@@ -422,7 +422,7 @@
                                                   },
                                                   "end": {
                                                     "line": 24,
-                                                    "column": 29,
+                                                    "column": 25,
                                                     "program": "throwInFinallyBlock1.ets"
                                                   }
                                                 }
@@ -622,7 +622,7 @@
                                         "type": "ETSTypeReferencePart",
                                         "name": {
                                           "type": "Identifier",
-                                          "name": "Exception",
+                                          "name": "Error",
                                           "decorators": [],
                                           "loc": {
                                             "start": {
@@ -632,7 +632,7 @@
                                             },
                                             "end": {
                                               "line": 30,
-                                              "column": 26,
+                                              "column": 22,
                                               "program": "throwInFinallyBlock1.ets"
                                             }
                                           }
@@ -645,7 +645,7 @@
                                           },
                                           "end": {
                                             "line": 30,
-                                            "column": 27,
+                                            "column": 23,
                                             "program": "throwInFinallyBlock1.ets"
                                           }
                                         }
@@ -658,7 +658,7 @@
                                         },
                                         "end": {
                                           "line": 30,
-                                          "column": 27,
+                                          "column": 23,
                                           "program": "throwInFinallyBlock1.ets"
                                         }
                                       }
