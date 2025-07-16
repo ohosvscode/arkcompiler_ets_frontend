@@ -145,6 +145,15 @@ public:
         curr_.minor = phaseId;
     }
 
+    void SetCurrentPhaseIdWithoutReCheck(int32_t phaseId)
+    {
+        if (phaseId == curr_.minor) {
+            return;
+        }
+        prev_ = curr_;
+        curr_.minor = phaseId;
+    }
+
     ArenaAllocator *Allocator() const
     {
         return allocator_;

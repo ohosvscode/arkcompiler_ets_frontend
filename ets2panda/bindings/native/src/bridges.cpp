@@ -36,6 +36,15 @@ KNativePointer impl_CreateContextFromString(KNativePointer configPtr, KStringPtr
 }
 TS_INTEROP_3(CreateContextFromString, KNativePointer, KNativePointer, KStringPtr, KStringPtr)
 
+KNativePointer impl_CreateContextFromStringWithHistory(KNativePointer configPtr, KStringPtr &sourcePtr,
+                                                       KStringPtr &filenamePtr, KBoolean isEnableHistory)
+{
+    auto config = reinterpret_cast<es2panda_Config *>(configPtr);
+    return GetPublicImpl()->CreateContextFromStringWithHistory(config, sourcePtr.data(), filenamePtr.data(),
+                                                               isEnableHistory);
+}
+TS_INTEROP_4(CreateContextFromStringWithHistory, KNativePointer, KNativePointer, KStringPtr, KStringPtr, KBoolean)
+
 KInt impl_GenerateTsDeclarationsFromContext(KNativePointer contextPtr, KStringPtr &outputDeclEts, KStringPtr &outputEts,
                                             KBoolean exportAll, KBoolean isolated)
 {

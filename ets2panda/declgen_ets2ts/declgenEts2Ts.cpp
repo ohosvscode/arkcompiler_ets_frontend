@@ -17,6 +17,7 @@
 
 #include "isolatedDeclgenChecker.h"
 #include "checker/types/ets/etsTupleType.h"
+#include "compiler/lowering/phase.h"
 #include "generated/diagnostic.h"
 #include "ir/base/classProperty.h"
 #include "ir/base/methodDefinition.h"
@@ -27,10 +28,7 @@
 #include "ir/ets/etsUnionType.h"
 #include "ir/expressions/identifier.h"
 #include "ir/expressions/literals/numberLiteral.h"
-#include "ir/module/importSpecifier.h"
-#include "ir/statements/blockStatement.h"
 #include "ir/statements/classDeclaration.h"
-#include "ir/ts/tsEnumMember.h"
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
@@ -287,6 +285,15 @@ type Record<K extends keyof any, T> = {
 )";
     if (indirectDependencyObjects_.find(recordKey) != indirectDependencyObjects_.end()) {
         OutDts(recordStr);
+    }
+}
+
+void TSDeclGen::GenExportNamedDeclarations()
+{
+    for (auto *globalStatement : program_->Ast()->Statements()) {
+        if (globalStatement->IsExportNamedDeclaration()) {
+            GenExportNamedDeclaration(globalStatement->AsExportNamedDeclaration());
+        }
     }
 }
 
@@ -1032,6 +1039,18 @@ void TSDeclGen::GenAnnotationPropertyValue(ir::Expression *propValue)
     }
 }
 
+void TSDeclGen::GenExportNamedDeclaration(const ir::ExportNamedDeclaration *exportDeclaration)
+{
+    DebugPrint("GenExportNamedDeclaration");
+    const auto &specifiers = exportDeclaration->Specifiers();
+    if (specifiers.empty()) {
+        return;
+    }
+    GenNamedExports(exportDeclaration, specifiers);
+    OutEndlDts();
+    OutEndlTs();
+}
+
 void TSDeclGen::GenImportDeclaration(const ir::ETSImportDeclaration *importDeclaration)
 {
     DebugPrint("GenImportDeclaration");
@@ -1145,6 +1164,34 @@ void TSDeclGen::GenDtsImportStatement(std::vector<ir::AstNode *> &specifiers,
     OutDts(" } from \"", source, "\";\n");
 }
 
+
+void TSDeclGen::GenNamedExports(const ir::ExportNamedDeclaration *exportDeclaration,
+                                const ArenaVector<ir::ExportSpecifier *> &specifiers)
+{
+    auto exportSpecifiers = FilterValidExportSpecifiers(specifiers);
+    if (exportSpecifiers.empty()) {
+        return;
+    }
+    if ((exportDeclaration->Modifiers() & (ir::ModifierFlags::DEFAULT_EXPORT)) != 0U) {
+        const auto local = specifiers[0]->AsExportSpecifier()->Local()->Name().Mutf8();
+        importSet_.insert(local);
+        OutDts("export default ", local, ";");
+        OutTs("export default ", local, ";");
+        return;
+    }
+
+    OutDts("export ", "{ ");
+    OutTs("export ", "{ ");
+
+    GenSeparated(
+        exportSpecifiers,
+        [this](ir::AstNode *specifier) { GenSingleNamedExport(specifier); },
+        ", ", true);
+
+    OutDts(" };");
+    OutTs(" };");
+}
+
 void TSDeclGen::GenSingleNamedImport(ir::AstNode *specifier, const ir::ETSImportDeclaration *importDeclaration,
                                      bool isGlueCode)
 {
@@ -1158,6 +1205,31 @@ void TSDeclGen::GenSingleNamedImport(ir::AstNode *specifier, const ir::ETSImport
     } else {
         isGlueCode ? OutTs(local) : OutDts(local);
     }
+}
+
+void TSDeclGen::GenSingleNamedExport(ir::AstNode *specifier)
+{
+    const auto local = specifier->AsExportSpecifier()->Local()->Name().Mutf8();
+    const auto imported = specifier->AsExportSpecifier()->Exported()->Name().Mutf8();
+    if (local != imported) {
+        OutDts(imported, " as ", local);
+        OutTs(imported, " as ", local);
+    } else {
+        OutDts(local);
+        OutTs(local);
+    }
+}
+
+std::vector<ir::AstNode *> TSDeclGen::FilterValidExportSpecifiers(const ArenaVector<ir::ExportSpecifier *> &specifiers)
+{
+    std::vector<ir::AstNode *> exportSpecifiers;
+    for (auto specifier : specifiers) {
+        const auto local = specifier->Local()->Name().Mutf8();
+        if (importSet_.find(local) == importSet_.end()) {
+            exportSpecifiers.push_back(specifier);
+        }
+    }
+    return exportSpecifiers;
 }
 
 std::vector<ir::AstNode *> TSDeclGen::FilterValidImportSpecifiers(const ArenaVector<ir::AstNode *> &specifiers)
@@ -2286,13 +2358,22 @@ bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::p
     declBuilder.ResetTsOutput();
     declBuilder.ResetDtsOutput();
 
+    compiler::GetPhaseManager()->SetCurrentPhaseIdWithoutReCheck(1);
+    declBuilder.GenExportNamedDeclarations();
+
+    std::string exportOutputEts = declBuilder.GetTsOutput();
+    std::string exportOutputDEts = declBuilder.GetDtsOutput();
+
+    declBuilder.ResetTsOutput();
+    declBuilder.ResetDtsOutput();
+
     declBuilder.GenImportDeclarations();
 
     std::string importOutputEts = declBuilder.GetTsOutput();
     std::string importOutputDEts = declBuilder.GetDtsOutput();
 
-    std::string combineEts = importOutputEts + outputEts;
-    std::string combinedDEts = importOutputDEts + outputDEts;
+    std::string combineEts = importOutputEts + outputEts + exportOutputEts;
+    std::string combinedDEts = importOutputDEts + outputDEts + exportOutputDEts;
 
     if (!declBuilder.GetDeclgenOptions().outputDeclEts.empty()) {
         auto outDtsPath = declBuilder.GetDeclgenOptions().outputDeclEts;
