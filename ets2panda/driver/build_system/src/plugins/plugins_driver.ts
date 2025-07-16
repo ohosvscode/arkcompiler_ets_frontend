@@ -128,13 +128,16 @@ class PluginContext {
 export class PluginDriver {
   private static instance: PluginDriver | undefined;
   private sortedPlugins: Map<PluginHook, PluginExecutor[] | undefined>;
-  private allPlugins: Map<string, Plugins>;
+  private managedPlugins: Map<string, Plugins>;
+  private nativePlugins: Map<string, Plugins>;
   private context: PluginContext;
   private logger: Logger = Logger.getInstance();
+  public isNativePluginPresent: boolean = false;
 
   constructor() {
     this.sortedPlugins = new Map<PluginHook, PluginExecutor[] | undefined>();
-    this.allPlugins = new Map<string, Plugins>();
+    this.managedPlugins = new Map<string, Plugins>();
+    this.nativePlugins = new Map<string, Plugins>();
     this.context = new PluginContext();
   }
 
@@ -183,7 +186,12 @@ export class PluginDriver {
 
     pluginResults.forEach((plugin: RawPlugins) => {
       if (plugin.init !== undefined) {
-        this.allPlugins.set(plugin.name, plugin.init());
+        if (!plugin.name.endsWith(".so")) {
+          this.managedPlugins.set(plugin.name, plugin.init());
+        } else {
+          this.nativePlugins.set(plugin.name, plugin.init());
+          this.isNativePluginPresent = true;
+        }
       }
     });
 
@@ -209,7 +217,7 @@ export class PluginDriver {
     let normal: PluginExecutor[] = [];
     let post: PluginExecutor[] = [];
 
-    this.allPlugins.forEach((pluginObject: Plugins, name: string) => {
+    this.managedPlugins.forEach((pluginObject: Plugins, name: string) => {
       if (!(pluginObject[hook])) {
         return;
       }
