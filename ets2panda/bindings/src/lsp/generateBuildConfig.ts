@@ -160,7 +160,7 @@ function createMapEntryForPlugin(buildSdkPath: string, pluginName: string): stri
 
 function createPluginMap(buildSdkPath: string): Record<string, string> {
   let pluginMap: Record<string, string> = {};
-  const pluginList: string[] = ['ui-syntax-plugins', 'ui-plugins', 'memo-plugins'];
+  const pluginList: string[] = ['ui-plugins', 'memo-plugins'];
   for (const plugin of pluginList) {
     pluginMap[plugin] = createMapEntryForPlugin(buildSdkPath, plugin);
   }
