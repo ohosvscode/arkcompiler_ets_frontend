@@ -303,6 +303,8 @@ util::StringView ETSGen::FormClassPropReference(const checker::ETSObjectType *cl
     std::stringstream ss;
     ES2PANDA_ASSERT(classType != nullptr);
     ss << classType->AssemblerName().Mutf8() << Signatures::METHOD_SEPARATOR << name;
+    auto &usedName = Context()->emitter->Program()->usedRecordName;
+    usedName.try_emplace(classType->AssemblerName().Mutf8()).first->second.insert(name.Mutf8());
     return util::StringView(*ProgElement()->Strings().emplace(ss.str()).first);
 }
 
@@ -513,7 +515,7 @@ void ETSGen::CallRangeFillUndefined(const ir::AstNode *const node, checker::Sign
 void ETSGen::LoadUndefinedDynamic(const ir::AstNode *node, Language lang)
 {
     RegScope rs(this);
-    Ra().Emit<CallShort, 0>(node, Signatures::Dynamic::GetUndefinedBuiltin(lang), dummyReg_, dummyReg_);
+    Ra().Emit<CallShort, 0>(node, util::StringView(Signatures::Dynamic::GetUndefinedBuiltin(lang)), dummyReg_, dummyReg_);
     SetAccumulatorType(Checker()->GlobalBuiltinDynamicType(lang));
 }
 
@@ -524,7 +526,7 @@ void ETSGen::LoadThis(const ir::AstNode *node)
 
 void ETSGen::CreateBigIntObject(const ir::AstNode *node, VReg arg0, std::string_view signature)
 {
-    Ra().Emit<InitobjShort>(node, signature, arg0, dummyReg_);
+    Ra().Emit<InitobjShort>(node, util::StringView(signature), arg0, dummyReg_);
 }
 
 VReg ETSGen::GetThisReg() const
@@ -2342,7 +2344,7 @@ void ETSGen::StringBuilderAppend(const ir::AstNode *node, VReg builder)
             Label *ifUndefined = AllocLabel();
             Label *end = AllocLabel();
             BranchIfUndefined(node, ifUndefined);
-            Ra().Emit<CallVirtAccShort, 0>(node, Signatures::BUILTIN_OBJECT_TO_STRING, dummyReg_, 0);
+            Ra().Emit<CallVirtAccShort, 0>(node, util::StringView(Signatures::BUILTIN_OBJECT_TO_STRING), dummyReg_, 0);
             JumpTo(node, end);
 
             SetLabel(node, ifUndefined);
@@ -2350,7 +2352,7 @@ void ETSGen::StringBuilderAppend(const ir::AstNode *node, VReg builder)
 
             SetLabel(node, end);
         } else {
-            Ra().Emit<CallVirtAccShort, 0>(node, Signatures::BUILTIN_OBJECT_TO_STRING, dummyReg_, 0);
+            Ra().Emit<CallVirtAccShort, 0>(node, util::StringView(Signatures::BUILTIN_OBJECT_TO_STRING), dummyReg_, 0);
         }
     }
 
@@ -2390,7 +2392,7 @@ void ETSGen::BuildString(const ir::Expression *node)
 {
     RegScope rs(this);
 
-    Ra().Emit<InitobjShort, 0>(node, Signatures::BUILTIN_STRING_BUILDER_CTOR, dummyReg_, dummyReg_);
+    Ra().Emit<InitobjShort, 0>(node, util::StringView(Signatures::BUILTIN_STRING_BUILDER_CTOR), dummyReg_, dummyReg_);
     SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
 
     auto builder = AllocReg();
@@ -2428,7 +2430,7 @@ void ETSGen::BuildTemplateString(const ir::TemplateLiteral *node)
 {
     RegScope rs(this);
 
-    Ra().Emit<InitobjShort, 0>(node, Signatures::BUILTIN_STRING_BUILDER_CTOR, dummyReg_, dummyReg_);
+    Ra().Emit<InitobjShort, 0>(node, util::StringView(Signatures::BUILTIN_STRING_BUILDER_CTOR), dummyReg_, dummyReg_);
     SetAccumulatorType(Checker()->GlobalStringBuilderBuiltinType());
 
     auto builder = AllocReg();
@@ -2491,7 +2493,7 @@ void ETSGen::LoadResizableArrayElement(const ir::AstNode *node, const VReg arrOb
     auto *vRegType = GetVRegType(arrObj);
     ES2PANDA_ASSERT(vRegType != nullptr);
     auto *elementType = vRegType->AsETSResizableArrayType()->ElementType();
-    Ra().Emit<CallVirtShort>(node, Signatures::BUILTIN_ARRAY_GET_ELEMENT, arrObj, arrIndex);
+    Ra().Emit<CallVirtShort>(node, util::StringView(Signatures::BUILTIN_ARRAY_GET_ELEMENT), arrObj, arrIndex);
     SetAccumulatorType(elementType);
 }
 
@@ -2675,7 +2677,7 @@ void ETSGen::DoubleIsNaN(const ir::AstNode *node)
 
 void ETSGen::LoadStringChar(const ir::AstNode *node, const VReg stringObj, const VReg charIndex, bool needBox)
 {
-    Ra().Emit<CallShort>(node, Signatures::BUILTIN_STRING_CHAR_AT, stringObj, charIndex);
+    Ra().Emit<CallShort>(node, util::StringView(Signatures::BUILTIN_STRING_CHAR_AT), stringObj, charIndex);
     SetAccumulatorType(Checker()->GlobalCharType());
     if (needBox) {
         Ra().Emit<CallAccShort, 0>(node, Signatures::BUILTIN_CHAR_VALUE_OF, dummyReg_, 0);

@@ -20,6 +20,11 @@
 #include "compiler/core/regSpiller.h"
 #include "util/es2pandaMacros.h"
 
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
 namespace ark::es2panda::ir {
 class AstNode;
 }  // namespace ark::es2panda::ir
@@ -34,10 +39,47 @@ public:
     NO_MOVE_SEMANTIC(AllocatorBase);
     ~AllocatorBase() = default;
 
+    void HandleAndRecordName(std::string funcName)
+    {
+        auto className = funcName.substr(0, funcName.rfind('.', funcName.find(':')));
+        auto &usedName = GeUsedRecordName();
+        auto &mapTable = GeMapTable();
+        usedName[className].insert(funcName);
+
+        for(size_t start = funcName.find(':') + 1, end; start < funcName.size(); start = end + 1) {
+            if((end = funcName.find(';', start)) == std::string::npos){
+                break;
+            }
+            std::string str = funcName.substr(start, end - start);
+            if (mapTable.find(str) != mapTable.end()) {
+                usedName.try_emplace(mapTable[str]);
+            } else {
+                usedName.try_emplace(str);
+            }
+        }
+    }
+
+    void HandleArrayName(std::string arratName)
+    {
+        auto &mapTable = GeMapTable();
+        auto &usedName = GeUsedRecordName();
+        if (mapTable.find(arratName) != mapTable.end()) {
+            usedName.try_emplace(mapTable[arratName]);
+            return;
+        }
+
+        if (auto pos = arratName.find("["); pos != std::string::npos) {
+            usedName.try_emplace(arratName.substr(0, pos));
+            usedName.try_emplace("escompat.Array");
+        }
+    }
+
 protected:
     void PushBack(IRNode *ins) const;
     [[nodiscard]] CodeGen &GetCodeGen() noexcept;
     [[nodiscard]] const CodeGen &GetCodeGen() const noexcept;
+    std::unordered_map<std::string, std::unordered_set<std::string>> &GeUsedRecordName();
+    std::unordered_map<std::string, std::string> &GeMapTable();
 
     template <typename T, typename... Args>
     [[nodiscard]] T *Alloc(const ir::AstNode *const node, Args &&...args)
@@ -71,6 +113,20 @@ public:
     template <typename T, typename... Args>
     void Emit(const ir::AstNode *const node, Args &&...args)
     {
+        if constexpr (std::is_same_v<T, LdaType>) {
+            auto &&classRef = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            GeUsedRecordName().try_emplace(classRef.Mutf8());
+        } else if constexpr (std::is_same_v<T, Checkcast>) {
+            auto &&target = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            GeUsedRecordName().try_emplace(target.Mutf8());
+        } else if constexpr (std::is_same_v<T, Isinstance>) {
+            auto &&target = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            GeUsedRecordName().try_emplace(target.Mutf8());
+        } else if constexpr (std::is_same_v<T, LdaStr>) {
+            auto &&target = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            GeUsedRecordName().try_emplace(target.Mutf8());
+        }
+
         Add<T>(node, std::forward<Args>(args)...);
     }
 };
@@ -104,6 +160,44 @@ public:
     template <typename T, int32_t VALID_VREGS = std::numeric_limits<int32_t>::max(), typename... Args>
     void Emit(const ir::AstNode *const node, Args &&...args)
     {
+        if constexpr (std::is_same_v<T, InitobjShort>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, Initobj>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, CallAccShort>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(std::string(name));
+        } else if constexpr (std::is_same_v<T, CallVirtAccShort>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, Newobj>) {
+            auto &&name = std::get<1>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleArrayName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, Newarr>) {
+            auto &&name = std::get<2>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleArrayName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, CallVirtShort>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, CallShort>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, Call>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, CallVirt>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, EtsCallNameShort>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, EtsCallName>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        }
+
         auto *const ins = Alloc<T>(node, std::forward<Args>(args)...);
         Run(ins, VALID_VREGS);
     }
@@ -122,6 +216,20 @@ public:
     template <typename T, typename... Args>
     void Emit(const ir::AstNode *const node, const VReg rangeStart, const std::size_t argCount, Args &&...args)
     {
+        if constexpr (std::is_same_v<T, CallRange>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, CallVirtRange>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, EtsCallNameRange>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        } else if constexpr (std::is_same_v<T, InitobjRange>) {
+            auto &&name = std::get<0>(std::forward_as_tuple(std::forward<Args>(args)...));
+            HandleAndRecordName(name.Mutf8());
+        }
+
         auto *const ins = Alloc<T>(node, std::forward<Args>(args)...);
         Run(ins, rangeStart, argCount);
     }

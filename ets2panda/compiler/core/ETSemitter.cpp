@@ -114,7 +114,7 @@ static pandasm::Type PandasmTypeWithRank(checker::Type const *type, uint32_t ran
     return pandasm::Type(ss.str(), rank == 0 ? type->Rank() : rank);
 }
 
-static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc, ETSEmitter *emitter)
+static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc, ETSEmitter *emitter, bool external)
 {
     auto *funcScope = scriptFunc->Scope();
     auto *paramScope = funcScope->ParamScope();
@@ -128,13 +128,23 @@ static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc,
             !var->Declaration()->Node()->IsETSParameterExpression()) {
             continue;
         }
+
+        std::string typeName = var->TsType()->ToAssemblerTypeWithRank();
+        std::string mapName = emitter->Program()->mapTable.find(typeName) != emitter->Program()->mapTable.end() ?
+                              emitter->Program()->mapTable[typeName] : typeName;
+        emitter->Program()->usedRecordName.try_emplace(mapName);
         func.params.back().GetOrCreateMetadata().SetAnnotations(emitter->GenCustomAnnotations(
-            var->Declaration()->Node()->AsETSParameterExpression()->Annotations(), var->Name().Mutf8()));
+            var->Declaration()->Node()->AsETSParameterExpression()->Annotations(), var->Name().Mutf8(), external));
     }
 
     if (scriptFunc->IsConstructor() || scriptFunc->IsStaticBlock()) {
+        emitter->Program()->usedRecordName.try_emplace(std::string(Signatures::PRIMITIVE_VOID));
         func.returnType = pandasm::Type(Signatures::PRIMITIVE_VOID, 0);
     } else {
+        std::string typeName = scriptFunc->Signature()->ReturnType()->ToAssemblerTypeWithRank();
+        std::string mapName = emitter->Program()->mapTable.find(typeName) != emitter->Program()->mapTable.end() ?
+                              emitter->Program()->mapTable[typeName] : typeName;
+        emitter->Program()->usedRecordName.try_emplace(mapName);
         func.returnType = PandasmTypeWithRank(scriptFunc->Signature()->ReturnType());
     }
 
@@ -149,7 +159,7 @@ static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc,
     }
     func.metadata->SetAccessFlags(accessFlags);
     if (!scriptFunc->IsExternal()) {
-        func.metadata->SetAnnotations(emitter->GenCustomAnnotations(scriptFunc->Annotations(), func.name));
+        func.metadata->SetAnnotations(emitter->GenCustomAnnotations(scriptFunc->Annotations(), func.name, external));
     }
 
     if (scriptFunc->IsConstructor()) {
@@ -163,7 +173,7 @@ pandasm::Function *ETSFunctionEmitter::GenFunctionSignature()
 {
     auto *scriptFunc = Cg()->RootNode()->AsScriptFunction();
     auto *emitter = static_cast<ETSEmitter *>(Cg()->Context()->emitter);
-    auto func = GenScriptFunction(scriptFunc, emitter);
+    auto func = GenScriptFunction(scriptFunc, emitter, Cg()->RootNode()->AsScriptFunction()->IsExternal());
 
     if (Cg()->RootNode()->AsScriptFunction()->IsExternal()) {
         func.metadata->SetAttribute(Signatures::EXTERNAL);
@@ -246,9 +256,24 @@ void FilterForSimultaneous(varbinder::ETSBinder *varbinder)
                     functions.end());
 }
 
+void ETSEmitter::GenExternalRecords()
+{
+    const auto *varbinder = static_cast<varbinder::ETSBinder *>(Context()->parserProgram->VarBinder());
+
+    // std::unordered_set<ir::AstNode> used
+    for (auto [extProg, recordTable] : varbinder->GetExternalRecordTable()) {
+        if (recordTable == varbinder->GetRecordTable()) {
+            continue;
+        }
+        GenExternalRecord(recordTable, extProg);
+    }
+  
+}
+
 void ETSEmitter::GenAnnotation()
 {
     Program()->lang = EXTENSION;
+    Program()->AddMappingTable();
     auto *varbinder = static_cast<varbinder::ETSBinder *>(Context()->parserProgram->VarBinder());
 
     if (Context()->config->options->GetCompilationMode() == CompilationMode::GEN_ABC_FOR_EXTERNAL_SOURCE) {
@@ -272,7 +297,7 @@ void ETSEmitter::GenAnnotation()
 
     for (auto *signature : globalRecordTable->Signatures()) {
         auto *scriptFunc = signature->Node()->AsScriptFunction();
-        auto func = GenScriptFunction(scriptFunc, this);
+        auto func = GenScriptFunction(scriptFunc, this, scriptFunc->IsDeclare());
         if (scriptFunc->IsDeclare()) {
             func.metadata->SetAttribute(Signatures::EXTERNAL);
         }
@@ -282,13 +307,6 @@ void ETSEmitter::GenAnnotation()
             func.metadata->AddAnnotations(annotations);
         }
         Program()->AddToFunctionTable(std::move(func));
-    }
-
-    for (auto [extProg, recordTable] : varbinder->GetExternalRecordTable()) {
-        if (recordTable == varbinder->GetRecordTable()) {
-            continue;
-        }
-        GenExternalRecord(recordTable, extProg);
     }
 
     const auto *checker = static_cast<checker::ETSChecker *>(Context()->GetChecker());
@@ -316,40 +334,59 @@ void ETSEmitter::GenExternalRecord(varbinder::RecordTable *recordTable, const pa
     bool isExternalFromCompile =
         !recordTable->Program()->VarBinder()->IsGenStdLib() && !recordTable->Program()->IsGenAbcForExternal();
     const auto *varbinder = static_cast<const varbinder::ETSBinder *>(Context()->parserProgram->VarBinder());
+    auto &usedName = Program()->usedRecordName;
     auto baseName = varbinder->GetRecordTable()->RecordName().Mutf8();
     for (auto *annoDecl : recordTable->AnnotationDeclarations()) {
-        auto newBaseName = GenerateMangledName(baseName, annoDecl->GetBaseName()->Name().Mutf8());
-        GenCustomAnnotationRecord(annoDecl, newBaseName, isExternalFromCompile || annoDecl->IsDeclare());
+        if (!isExternalFromCompile || usedName.find(annoDecl->InternalName().Mutf8()) != usedName.end()) {
+            auto newBaseName = GenerateMangledName(baseName, annoDecl->GetBaseName()->Name().Mutf8());
+            GenCustomAnnotationRecord(annoDecl, newBaseName, isExternalFromCompile || annoDecl->IsDeclare());
+        }
     }
 
     for (auto *classDecl : recordTable->ClassDefinitions()) {
-        GenClassRecord(classDecl, isExternalFromCompile || classDecl->IsDeclare());
+        auto name = classDecl->InternalName().Mutf8();
+        if (Program()->recordTable.find(name) != Program()->recordTable.end()) {
+            continue;
+        }
+        if (!isExternalFromCompile || usedName.find(name) != usedName.end()) {
+            GenClassRecord(classDecl, isExternalFromCompile || classDecl->IsDeclare());
+        }
     }
 
     for (auto *interfaceDecl : recordTable->InterfaceDeclarations()) {
-        GenInterfaceRecord(interfaceDecl, isExternalFromCompile || interfaceDecl->IsDeclare());
+        auto name = interfaceDecl->InternalName().Mutf8();
+        if (Program()->recordTable.find(name) != Program()->recordTable.end()) {
+            continue;
+        }
+        if (!isExternalFromCompile || usedName.find(name) != usedName.end()) {
+            GenInterfaceRecord(interfaceDecl, isExternalFromCompile || interfaceDecl->IsDeclare());
+        }
     }
 
     for (auto *signature : recordTable->Signatures()) {
         auto scriptFunc = signature->Node()->AsScriptFunction();
-        auto func = GenScriptFunction(scriptFunc, this);
+        auto ownerName = scriptFunc->Signature()->Owner()->AssemblerName().Mutf8();
+        auto funcName =  scriptFunc->Scope()->InternalName().Mutf8();
 
-        if (isExternalFromCompile || scriptFunc->IsDeclare()) {
-            func.metadata->SetAttribute(Signatures::EXTERNAL);
-        }
+        if (!isExternalFromCompile || (usedName.find(ownerName) != usedName.end() &&
+            usedName[ownerName].find(funcName) != usedName[ownerName].end())) {
+            auto func = GenScriptFunction(scriptFunc, this, isExternalFromCompile);
+            if (isExternalFromCompile || scriptFunc->IsDeclare()) {
+                func.metadata->SetAttribute(Signatures::EXTERNAL);
+            }
 
-        if (extProg->IsGenAbcForExternal() && scriptFunc->IsAsyncFunc()) {
-            std::vector<pandasm::AnnotationData> annotations;
-            annotations.push_back(GenAnnotationAsync(scriptFunc));
-            func.metadata->AddAnnotations(annotations);
-        }
+            if (extProg->IsGenAbcForExternal() && scriptFunc->IsAsyncFunc()) {
+                std::vector<pandasm::AnnotationData> annotations;
+                annotations.push_back(GenAnnotationAsync(scriptFunc));
+                func.metadata->AddAnnotations(annotations);
+            }
 
-        if (func.metadata->IsForeign() && IsFromSelfHeadFile(func.name, Context()->parserProgram, extProg)) {
-            continue;
-        }
-
-        if (Program()->functionStaticTable.find(func.name) == Program()->functionStaticTable.cend()) {
-            Program()->AddToFunctionTable(std::move(func));
+            if (func.metadata->IsForeign() && IsFromSelfHeadFile(func.name, Context()->parserProgram, extProg)) {
+                continue;
+            }
+            if (Program()->functionStaticTable.find(func.name) == Program()->functionStaticTable.cend()) {
+                Program()->AddToFunctionTable(std::move(func));
+            }
         }
     }
 }
@@ -435,7 +472,13 @@ void ETSEmitter::EmitDefaultFieldValue(pandasm::Field &classField, const ir::Exp
 void ETSEmitter::GenInterfaceMethodDefinition(const ir::MethodDefinition *methodDef, bool external)
 {
     auto *scriptFunc = methodDef->Function();
-    auto func = GenScriptFunction(scriptFunc, this);
+    auto &usedName = Program()->usedRecordName;
+    auto ownerName = scriptFunc->Signature()->Owner()->AssemblerName().Mutf8();
+    auto funcName = scriptFunc->Scope()->InternalName().Mutf8();
+    if (external && (usedName[ownerName].find(funcName) == usedName[ownerName].end())) {
+        return;
+    }
+    auto func = GenScriptFunction(scriptFunc, this, external);
 
     if (external) {
         func.metadata->SetAttribute(Signatures::EXTERNAL);
@@ -449,16 +492,49 @@ void ETSEmitter::GenInterfaceMethodDefinition(const ir::MethodDefinition *method
     Program()->AddToFunctionTable(std::move(func));
 }
 
+void ETSEmitter::GenExternalClassOrInterfaceField(const ir::ClassProperty *prop, bool external)
+{
+    std::string typeName = prop->TsType()->ToAssemblerTypeWithRank();
+    std::string mapName = Program()->mapTable.find(typeName) != Program()->mapTable.end() ?
+                          Program()->mapTable[typeName] : typeName;
+    if (Program()->usedRecordName.find(mapName) != Program()->usedRecordName.end()) {
+        return;
+    }
+    //fix var == null problem
+    auto var = prop->TsType()->Variable();
+    if (var == nullptr) {
+        return;
+    }
+
+    auto *node = var->Declaration()->Node();
+    Program()->usedRecordName.try_emplace(mapName);
+    if (node->IsClassDefinition()) {
+        GenClassRecord(node->AsClassDefinition(), external);
+    } else if (node->IsTSInterfaceDeclaration()) {
+        GenInterfaceRecord(node->AsTSInterfaceDeclaration(), external);
+    }
+}
+
 void ETSEmitter::GenClassField(const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external)
 {
     auto field = pandasm::Field(Program()->lang);
     ES2PANDA_ASSERT(prop->Id() != nullptr);
     field.name = prop->Id()->Name().Mutf8();
     field.type = PandasmTypeWithRank(prop->TsType());
+
+    std::string typeName = prop->TsType()->ToAssemblerTypeWithRank();
+    std::string mapName = Program()->mapTable.find(typeName) != Program()->mapTable.end() ?
+                          Program()->mapTable[typeName] : typeName;
+
+    // Program()->usedRecordName.try_emplace(mapName);
+    if (external && Program()->recordTable.find(mapName) == Program()->recordTable.end()) {
+        GenExternalClassOrInterfaceField(prop, external);
+    }
+
     field.metadata->SetAccessFlags(TranslateModifierFlags(prop->Modifiers()));
 
     if (!external) {
-        field.metadata->SetAnnotations(GenCustomAnnotations(prop->Annotations(), field.name));
+        field.metadata->SetAnnotations(GenCustomAnnotations(prop->Annotations(), field.name, external));
     }
 
     if (external || prop->IsDeclare()) {
@@ -470,7 +546,7 @@ void ETSEmitter::GenClassField(const ir::ClassProperty *prop, pandasm::Record &c
     classRecord.fieldList.emplace_back(std::move(field));
 }
 
-void ETSEmitter::GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord)
+void ETSEmitter::GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord, bool external)
 {
     std::vector<const varbinder::LocalVariable *> foreignProps = baseType->ForeignProperties();
 
@@ -479,8 +555,11 @@ void ETSEmitter::GenClassInheritedFields(const checker::ETSObjectType *baseType,
         if (!declNode->IsClassProperty()) {
             continue;
         }
-
-        GenClassField(declNode->AsClassProperty(), classRecord, true);
+        auto &usedName = Program()->usedRecordName;
+        auto name = declNode->AsClassProperty()->Id()->Name().Mutf8();
+        if (!external || usedName[classRecord.name].find(name) != usedName[classRecord.name].end()) {
+            GenClassField(declNode->AsClassProperty(), classRecord, true);
+        }
     }
 }
 
@@ -513,15 +592,26 @@ void ETSEmitter::GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceD
         accessFlags |= ACC_STATIC;
     }
 
-    interfaceRecord.metadata->SetAnnotations(GenCustomAnnotations(interfaceDecl->Annotations(), interfaceRecord.name));
+    interfaceRecord.metadata->SetAnnotations(GenCustomAnnotations(interfaceDecl->Annotations(), interfaceRecord.name, external));
     interfaceRecord.metadata->SetAccessFlags(accessFlags);
     interfaceRecord.sourceFile = std::string {Context()->parserProgram->VarBinder()->Program()->RelativeFilePath()};
+    if (!external) {
+        if (interfaceDecl->Annotations().empty()) {
+            Program()->usedRecordName.try_emplace(std::string(Signatures::INTERFACE_OBJ_LITERAL));
+        }
+        Program()->usedRecordName.try_emplace(std::string(Signatures::BUILTIN_OBJECT));
+    }
     interfaceRecord.metadata->SetAttributeValue(Signatures::EXTENDS_ATTRIBUTE, Signatures::BUILTIN_OBJECT);
 
-    GenClassInheritedFields(baseType, interfaceRecord);
+    GenClassInheritedFields(baseType, interfaceRecord, external);
 
     for (const auto *prop : interfaceDecl->Body()->Body()) {
         if (prop->IsClassProperty()) {
+            auto &usedName = Program()->usedRecordName;
+            auto propName = prop->AsClassProperty()->Id()->Name().Mutf8();
+            if (external && (usedName[interfaceRecord.name].find(propName) == usedName[interfaceRecord.name].end())) {
+                continue;
+            }
             GenClassField(prop->AsClassProperty(), interfaceRecord, external);
         } else if (prop->IsMethodDefinition()) {
             GenInterfaceMethodDefinition(prop->AsMethodDefinition(), external);
@@ -611,15 +701,20 @@ static uint32_t GetAccessFlags(const ir::ClassDefinition *classDef)
 void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool external)
 {
     auto classRecord = pandasm::Record(classDef->InternalName().Mutf8(), Program()->lang);
+    auto &usedName = Program()->usedRecordName;
     uint32_t accessFlags = GetAccessFlags(classDef);
     classRecord.metadata->SetAccessFlags(accessFlags);
     classRecord.sourceFile = std::string {Context()->parserProgram->VarBinder()->Program()->RelativeFilePath()};
     auto *baseType = classDef->TsType()->IsGradualType()
                          ? classDef->TsType()->AsGradualType()->GetBaseType()->AsETSObjectType()
                          : classDef->TsType()->AsETSObjectType();
-    GenClassInheritedFields(baseType, classRecord);
+    GenClassInheritedFields(baseType, classRecord, external);
     for (const auto *prop : classDef->Body()) {
         if (!prop->IsClassProperty()) {
+            continue;
+        }
+        auto propName = prop->AsClassProperty()->Id()->Name().Mutf8();
+        if (external && (usedName[classRecord.name].find(propName) == usedName[classRecord.name].end())) {
             continue;
         }
 
@@ -633,11 +728,17 @@ void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool extern
     }
 
     if (baseType->SuperType() != nullptr) {
-        classRecord.metadata->SetAttributeValue(Signatures::EXTENDS_ATTRIBUTE,
-                                                baseType->SuperType()->AssemblerName().Mutf8());
+        std::string name = baseType->SuperType()->AssemblerName().Mutf8();
+        if (!external) {
+            usedName.try_emplace(baseType->SuperType()->AssemblerName().Mutf8());
+        }
+        classRecord.metadata->SetAttributeValue(Signatures::EXTENDS_ATTRIBUTE, name);
     } else {
         // NOTE: rtakacs. Replace the whole if block (below) with assert when lambda objects have super class.
         if (baseType->AssemblerName().Mutf8() != Signatures::BUILTIN_OBJECT) {
+            if (!external) {
+                usedName.try_emplace(std::string(Signatures::BUILTIN_OBJECT));
+            }
             classRecord.metadata->SetAttributeValue(Signatures::EXTENDS_ATTRIBUTE, Signatures::BUILTIN_OBJECT);
         }
     }
@@ -650,10 +751,13 @@ void ETSEmitter::GenClassRecord(const ir::ClassDefinition *classDef, bool extern
             continue;
         }
         std::string name = declNode->AsTSInterfaceDeclaration()->InternalName().Mutf8();
+        if (!external) {
+            usedName.try_emplace(name);
+        }
         classRecord.metadata->SetAttributeValue(Signatures::IMPLEMENTS_ATTRIBUTE, name);
     }
 
-    classRecord.metadata->SetAnnotations(GenCustomAnnotations(classDef->Annotations(), classRecord.name));
+    classRecord.metadata->SetAnnotations(GenCustomAnnotations(classDef->Annotations(), classRecord.name, external));
 
     std::vector<pandasm::AnnotationData> annotations = GenAnnotations(classDef);
     if (classDef->IsNamespaceTransformed() || classDef->IsGlobalInitialized()) {
@@ -820,11 +924,21 @@ void ETSEmitter::CreateLiteralArrayProp(const ir::ClassProperty *prop, std::stri
 void ETSEmitter::GenCustomAnnotationProp(const ir::ClassProperty *prop, std::string &baseName, pandasm::Record &record,
                                          bool external)
 {
+    auto &usedName = Program()->usedRecordName;
+    auto name = prop->Id()->Name().Mutf8();
+    if (external && usedName[record.name].find(name) == usedName[record.name].end()) {
+        return;
+    }
     auto field = pandasm::Field(Program()->lang);
     auto *type = prop->TsType();
     ES2PANDA_ASSERT(prop->Id() != nullptr);
     field.name = prop->Id()->Name().Mutf8();
     field.type = PandasmTypeWithRank(type);
+
+    std::string typeName = prop->TsType()->ToAssemblerTypeWithRank();
+    std::string mapName = Program()->mapTable.find(typeName) != Program()->mapTable.end() ?
+                          Program()->mapTable[typeName] : typeName;
+    usedName.try_emplace(mapName);
     field.metadata->SetAccessFlags(TranslateModifierFlags(prop->Modifiers()));
 
     if (external) {
@@ -936,7 +1050,7 @@ pandasm::AnnotationData ETSEmitter::GenCustomAnnotation(ir::AnnotationUsage *ann
 }
 
 std::vector<pandasm::AnnotationData> ETSEmitter::GenCustomAnnotations(
-    const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName)
+    const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName, bool external)
 {
     std::vector<pandasm::AnnotationData> annotations;
     for (auto *anno : annotationUsages) {
@@ -944,6 +1058,9 @@ std::vector<pandasm::AnnotationData> ETSEmitter::GenCustomAnnotations(
         if (!annoDecl->IsSourceRetention()) {
             auto newBaseName = GenerateMangledName(baseName, anno->GetBaseName()->Name().Mutf8());
             annotations.emplace_back(GenCustomAnnotation(anno, newBaseName));
+        }
+        if (!external) {
+            Program()->usedRecordName.try_emplace(annoDecl->InternalName().Mutf8());
         }
     }
     return annotations;

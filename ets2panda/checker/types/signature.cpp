@@ -26,6 +26,11 @@ util::StringView Signature::InternalName() const
     return internalName_.Empty() && func_ != nullptr ? func_->Scope()->InternalName() : internalName_;
 }
 
+util::StringView Signature::InternalName()
+{
+    return internalName_.Empty() && func_ != nullptr ? func_->Scope()->InternalName() : internalName_;
+}
+
 Signature *Signature::Substitute(TypeRelation *relation, const Substitution *substitution)
 {
     if (substitution == nullptr || substitution->empty()) {
