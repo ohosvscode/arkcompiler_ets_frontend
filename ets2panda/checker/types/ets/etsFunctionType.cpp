@@ -377,7 +377,7 @@ void ETSFunctionType::ToAssemblerType([[maybe_unused]] std::stringstream &ss) co
 // #22952: some function types are still in AST
 static std::string FunctionAssemblyTypeFromArity(uint32_t arity)
 {
-    return "std.core.Function" + std::to_string(arity);
+    return "std.core.functions.Function" + std::to_string(arity);
 }
 
 void ETSFunctionType::ToDebugInfoType([[maybe_unused]] std::stringstream &ss) const
