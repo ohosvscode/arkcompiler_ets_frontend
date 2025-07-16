@@ -42,6 +42,8 @@ import {
   ModuleInfo,
 } from '../types';
 import {
+  COMPONENT,
+  KITS,
   LANGUAGE_VERSION,
   SYSTEM_SDK_PATH_FROM_SDK,
   sdkConfigPrefix,
@@ -296,6 +298,7 @@ export class ArkTSConfigGenerator {
     ensurePathExists(moduleInfo.arktsConfigFile);
   }
 
+<<<<<<< HEAD
   private getOhmurl(file: string, moduleInfo: ModuleInfo): string {
     let unixFilePath: string = file.replace(/\\/g, '/');
     let ohmurl: string = moduleInfo.packageName + '/' + unixFilePath;
@@ -310,6 +313,25 @@ export class ArkTSConfigGenerator {
         console.error(`Module ${moduleInfo.packageName} depends on dynamic module ${depModuleInfo.packageName}, but
           decl file not found on path ${depModuleInfo.declFilesPath}`);
         return;
+=======
+  private processAlias(moduleInfo: ModuleInfo, dependencySection: Record<string, DependencyItem>): void {
+    this.dynamicSDKPaths.forEach(basePath => {
+      if(basePath.includes(KITS)){
+        return;
+      }
+      if (!fs.existsSync(basePath)) {
+        const logData: LogData = LogDataFactory.newInstance(
+          ErrorCode.BUILDSYSTEM_ALIAS_MODULE_PATH_NOT_EXIST,
+          `alias module ${basePath} not exist.`
+        );
+        this.logger.printErrorAndExit(logData);
+      }
+      if(basePath.includes(COMPONENT)){
+        this.traverseDependencies(basePath, '', false, dependencySection,'component/');
+      }else{
+        this.traverseDependencies(basePath, '', false, dependencySection);
+        this.traverseDependencies(basePath, '', false, dependencySection,'dynamic/');
+>>>>>>> 035ac45d22af6601e994d4634884f828c9df9571
       }
 
       const declFilesObject = JSON.parse(fs.readFileSync(depModuleInfo.declFilesPath, 'utf-8'));
@@ -388,8 +410,8 @@ export class ArkTSConfigGenerator {
         const isRuntimeAPI = path.basename(currentDir) === 'arkui' && item === 'runtime-api';
         const newRelativePath = isRuntimeAPI
           ? ''
-          : (relativePath ? `${relativePath}.${item}` : item);
-
+          : (relativePath ? `${relativePath}/${item}` : item);
+  
         this.traverseDependencies(
           path.resolve(currentDir, item),
           newRelativePath,
@@ -414,11 +436,12 @@ export class ArkTSConfigGenerator {
     baseName: string,
     relativePath: string,
     isExcludedDir: boolean,
-    prefix: string = ''
+    prefix: string = '',
+    separator: string = '.'
   ): string {
     return prefix + (isExcludedDir
       ? baseName
-      : (relativePath ? `${relativePath}.${baseName}` : baseName)
+      : (relativePath ? `${relativePath}${separator}${baseName}` : baseName)
     );
   }
 
@@ -431,13 +454,14 @@ export class ArkTSConfigGenerator {
       dependencySection,
       prefix = ''
     } = ctx;
-
-    if (!this.isValidAPIFile(fileName)) {
-      return;
+    let separator = '.'
+    if (!this.isValidAPIFile(fileName)){
+      separator = '/'
     }
-
+    
     const baseName = path.basename(fileName, '.d.ets');
-    const key = this.buildDynamicKey(baseName, relativePath, isExcludedDir, prefix);
+    const normalizedRelativePath = relativePath.replace(/\//g, separator);
+    const key = this.buildDynamicKey(baseName, normalizedRelativePath, isExcludedDir, prefix, separator);
 
     dependencySection[key] = {
       language: 'js',

@@ -12,8 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+export class A {
+  id?: string;
+  map?: Map<string, B>;
+}
 
-declare interface A {
-     [index :int]: string
- }
- /* @@? 17:14 Error SyntaxError: Index type must be number in index signature. */
+export default class B {}
+export class C {}

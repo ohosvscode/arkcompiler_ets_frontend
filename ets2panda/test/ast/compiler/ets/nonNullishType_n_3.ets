@@ -12,9 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-import { ArkTSUtils } from '../main/oh_modules/@kit.ArkTS';
 
-let lock1 = new ArkTSUtils.locks.AsyncLock(); 
+type unionType = Object | null
 
-let lock2 = new ArkTSUtils.locks.AsyncLock(); 
+function main(){
+  let a: NonNullable unionType;
+  a = null;
+}
+
+/* @@? 19:22 Error SyntaxError: Expected '<', got 'identification literal'. */
+/* @@? 19:31 Error SyntaxError: Expected '>', got ';'. */
+/* @@? 20:7 Error TypeError: Type 'null' cannot be assigned to type 'Object' */

@@ -283,6 +283,7 @@ private:
     void ReportIfVarDeclaration(VariableParsingFlags flags) override;
     ir::TypeNode *ParsePotentialFunctionalType(TypeAnnotationParsingOptions *options,
                                                ir::TSTypeParameterDeclaration *typeParamDecl = nullptr);
+    std::pair<ir::TypeNode *, bool> ParseNonNullableType(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromToken(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromArrowFunction(TypeAnnotationParsingOptions *options);
     std::pair<ir::TypeNode *, bool> GetTypeAnnotationFromParentheses(
@@ -302,6 +303,7 @@ private:
         ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS) override;
     ir::Statement *ParseTryStatement() override;
     ir::Statement *ParseDebuggerStatement() override;
+    ir::Statement *ParseDefaultIfSingleExport(ir::ModifierFlags modifiers);
     ir::Statement *ParseExport(lexer::SourcePosition startLoc, ir::ModifierFlags modifiers);
     ir::Statement *ParseImportDeclaration(StatementParsingFlags flags) override;
     ir::Statement *ParseExportDeclaration(StatementParsingFlags flags) override;
