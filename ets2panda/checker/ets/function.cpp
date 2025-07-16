@@ -1158,12 +1158,22 @@ ArenaMultiMap<size_t, Signature *> ETSChecker::GetSuitableSignaturesForParameter
         // NOTE: first we choose the some signature with possibly widest argumetns' types
         // Then we search for the most specific signature
         InitMostSpecificType(Relation(), signatures, mostSpecificType, prevSig, i);
+        bool hasEnumSignature = false;
+        arguments.at(i)->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        for (auto *sig : signatures) {
+            hasEnumSignature = GetParameterTypeOrRestAtIdx(this, sig, i)->IsETSEnumType();
+        }
+        if (hasEnumSignature) {
+            arguments.at(i)->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        }
+        Relation()->SetNode(arguments.at(i));
         for (auto *sig : signatures) {
             SearchAmongMostSpecificTypes(mostSpecificType, prevSig, std::make_tuple(pos, i, sig), true);
         }
         for (auto *sig : signatures) {
             SearchAmongMostSpecificTypes(mostSpecificType, prevSig, std::make_tuple(pos, i, sig), false);
         }
+        Relation()->SetNode(nullptr);
 
         for (auto *sig : signatures) {
             Type *sigType = GetParameterTypeOrRestAtIdx(this, sig, i);
@@ -2504,6 +2514,33 @@ size_t &ETSChecker::ConstraintCheckScopesCount()
     return constraintCheckScopesCount_;
 }
 
+static void GetGenericDepth(ETSObjectType *object, size_t &depth)
+{
+    // To check for generic type depth, such as comparing Array<Int> and Array<Array<Int>>,
+    // we iterate each type argument recursively. Array<Int> and Array<Array<Int>> should be considered
+    // two different types and their depths should be checked.
+    for (auto *arg : object->TypeArguments()) {
+        if (arg->IsETSObjectType() && !arg->AsETSObjectType()->TypeArguments().empty()) {
+            depth++;
+            GetGenericDepth(arg->AsETSObjectType(), depth);
+        }
+    }
+}
+
+static bool CheckTypeArguments(ETSObjectType *obj1, ETSObjectType *obj2)
+{
+    if (!(obj1->HasObjectFlag(ETSObjectFlags::BUILTIN_ARRAY) && obj2->HasObjectFlag(ETSObjectFlags::BUILTIN_ARRAY))) {
+        return true;
+    }
+
+    size_t depth1 = 0;
+    size_t depth2 = 0;
+    GetGenericDepth(obj1, depth1);
+    GetGenericDepth(obj2, depth2);
+
+    return depth1 == depth2;
+}
+
 bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature const *const sig2) noexcept
 {
     if (sig1->ReturnType()->ToAssemblerTypeWithRank() != sig2->ReturnType()->ToAssemblerTypeWithRank()) {
@@ -2515,6 +2552,12 @@ bool ETSChecker::HasSameAssemblySignature(Signature const *const sig1, Signature
     }
 
     for (size_t ix = 0U; ix < sig1->Params().size(); ++ix) {
+        if (sig1->Params()[ix]->TsType()->IsETSObjectType() && sig2->Params()[ix]->TsType()->IsETSObjectType()) {
+            if (!CheckTypeArguments(sig1->Params()[ix]->TsType()->AsETSObjectType(),
+                                    sig2->Params()[ix]->TsType()->AsETSObjectType())) {
+                return false;
+            }
+        }
         if (sig1->Params()[ix]->TsType()->ToAssemblerTypeWithRank() !=
             sig2->Params()[ix]->TsType()->ToAssemblerTypeWithRank()) {
             return false;
