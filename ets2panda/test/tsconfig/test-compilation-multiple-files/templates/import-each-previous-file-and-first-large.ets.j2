@@ -1,0 +1,59 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+{% if file_number > 1 -%}
+{# Importing all previous files #}
+{% for i in range(1, file_number) -%}
+import * as file_{{ i }} from './file_{{ i }}.ets';
+{% endfor -%}
+
+{# Separate import of the first file for special use #}
+import * as first_file from './file_1.ets';
+{% endif -%}
+
+export class Class{{ file_number }} {
+    constructor() {}
+    method() {}
+}
+
+{% if file_number > 1 -%}
+{# Using the methods from the first file #}
+function useFirstFileMethod() {
+    const inst = new first_file.Class1();
+    inst.method();
+}
+
+{# Using methods from all previous files #}
+function usePreviousClasses() {
+{% for i in range(1, file_number) -%}
+    const instance_{{ i }} = new file_{{ i }}.Class{{ i }}();
+    instance_{{ i }}.method();
+{% endfor -%}
+}
+{% endif -%}
+
+
+{% if file_number > 1 -%}
+usePreviousClasses();
+useFirstFileMethod();
+{% endif -%}
+
+{% if file_number == 1 -%}
+{# Generating 1000 methods for the first file only #}
+{% for i in range(1, 1001) -%}
+export function method_{{ i }}() {
+}
+{% endfor -%}
+{% endif -%}
