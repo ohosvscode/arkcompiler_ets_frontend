@@ -34,6 +34,9 @@ void IntType::AssignmentTarget(TypeRelation *relation, [[maybe_unused]] Type *so
 bool IntType::AssignmentSource(TypeRelation *relation, Type *target)
 {
     if (relation->InAssignmentContext()) {
+        if (relation->IsSupertypeOf(target, this)) {
+            return true;
+        }
         relation->GetChecker()->AsETSChecker()->CheckUnboxedTypeWidenable(relation, target, this);
         if (!relation->IsTrue()) {
             return false;

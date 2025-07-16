@@ -138,6 +138,10 @@ bool TypeRelation::IsAssignableTo(Type *source, Type *target)
             return false;
         }
 
+        if (source->IsETSObjectType() && target->HasTypeFlag(checker::TypeFlag::ETS_TYPE_PARAMETER)) {
+            return Result(true);
+        }
+
         result_ = RelationResult::FALSE;
         if (!source->AssignmentSource(this, target)) {
             target->AssignmentTarget(this, source);
@@ -253,9 +257,6 @@ bool TypeRelation::IsSupertypeOf(Type *super, Type *sub)
         return Result(true);
     }
     if (sub == nullptr) {
-        return false;
-    }
-    if (super->IsETSPrimitiveType() != sub->IsETSPrimitiveType()) {
         return false;
     }
 
