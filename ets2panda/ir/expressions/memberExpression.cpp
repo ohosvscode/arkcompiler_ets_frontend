@@ -254,12 +254,108 @@ checker::Type *MemberExpression::CheckUnionMember(checker::ETSChecker *checker, 
     return commonPropType;
 }
 
-static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type *objType)
+util::StringView FindTargetVariableName(ir::BlockExpression *block)
+{
+    for (auto *stmt : block->Statements()) {
+        if (!stmt->IsVariableDeclaration()) {
+            continue;
+        }
+        for (auto *decl : stmt->AsVariableDeclaration()->Declarators()) {
+            if (auto *id = decl->AsVariableDeclarator()->Id()) {
+                return id->AsIdentifier()->Name();
+            }
+        }
+    }
+    return "";
+}
+
+bool BlockContainsRecordKey(ir::Identifier *ident, const util::StringView &targetKey)
+{
+    if (ident == nullptr || ident->Variable() == nullptr || ident->Variable()->Declaration() == nullptr) {
+        return false;
+    }
+
+    auto *declNode = ident->Variable()->Declaration()->Node()->Parent();
+    if (declNode == nullptr || !declNode->IsVariableDeclarator()) {
+        return false;
+    }
+
+    auto *init = declNode->AsVariableDeclarator()->Init();
+    if (!init->IsBlockExpression()) {
+        return false;
+    }
+
+    auto targetName = FindTargetVariableName(init->AsBlockExpression());
+    if (targetName.Empty()) {
+        return false;
+    }
+
+    for (auto *stmt : init->AsBlockExpression()->Statements()) {
+        if (!stmt->IsExpressionStatement() || !stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() ||
+            !stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsMemberExpression()) {
+            continue;
+        }
+
+        auto *memberExpr =
+            stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->AsMemberExpression();
+        if (!memberExpr->Object()->IsIdentifier() || memberExpr->Object()->AsIdentifier()->Name() != targetName ||
+            !memberExpr->Property()->IsIdentifier()) {
+            continue;
+        }
+
+        if (!stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Arguments().empty()) {
+            auto *arg = stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Arguments()[0];
+            if (arg->IsStringLiteral() && arg->AsStringLiteral()->Str() == targetKey) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool AdjustReturnTypeToIncludeUndefined(ir::Expression *property)
+{
+    if (!property->Parent()->Parent()->IsCallExpression()) {
+        return false;
+    }
+
+    auto parentCall = property->Parent()->Parent()->AsCallExpression();
+    if (parentCall->Arguments().empty() || !parentCall->Callee()->IsMemberExpression()) {
+        return false;
+    }
+
+    auto *memberExpr = parentCall->Callee()->AsMemberExpression();
+    if (!parentCall->Arguments()[0]->IsStringLiteral()) {
+        return false;
+    }
+
+    auto memObj = memberExpr->Object();
+    while (memObj != nullptr) {
+        if (memObj->IsIdentifier()) {
+            break;
+        }
+        if (memObj->IsMemberExpression()) {
+            memObj = memObj->AsMemberExpression()->Object();
+        } else {
+            memObj = nullptr;
+        }
+    }
+
+    if (memObj == nullptr) {
+        return false;
+    }
+
+    return memObj->IsIdentifier() &&
+           !BlockContainsRecordKey(memObj->AsIdentifier(), parentCall->Arguments()[0]->AsStringLiteral()->Str());
+}
+
+static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type *objType, ir::Expression *property,
+                                             checker::ETSChecker *checker)
 {
     auto *recordKeyType = objType->AsETSObjectType()->TypeArguments()[0];
     auto *recordValueType = objType->AsETSObjectType()->TypeArguments()[1];
 
-    auto const isStringLiteralOrConstantUnion = [](checker::Type *recordKey) {
+    auto const isNarrowKey = [](checker::Type *recordKey) {
         if (recordKey->IsETSStringType() && recordKey->IsConstantType()) {
             return true;
         }
@@ -270,14 +366,25 @@ static checker::Type *AdjustRecordReturnType(checker::Type *type, checker::Type 
         return std::all_of(constituentTypes.begin(), constituentTypes.end(),
                            [](auto *it) { return it->IsETSStringType() && it->IsConstantType(); });
     };
-    if (isStringLiteralOrConstantUnion(recordKeyType)) {
-        if (type->IsETSUnionType()) {
-            return recordValueType;
-        }
+    auto const isStringOrNumberKey = [](checker::Type *recordKey) {
+        return recordKey->ToAssemblerName().str() == compiler::Signatures::BUILTIN_DOUBLE ||
+               recordKey->ToAssemblerName().str() == compiler::Signatures::BUILTIN_STRING;
+    };
+    if (!(isNarrowKey(recordKeyType) || (isStringOrNumberKey(recordKeyType) && recordValueType->IsETSArrowType()))) {
+        return type;
+    }
 
-        if (type->IsETSFunctionType() && type->AsETSFunctionType()->Name().Is(compiler::Signatures::GET_INDEX_METHOD)) {
-            type->AsETSFunctionType()->CallSignatures()[0]->SetReturnType(recordValueType);
+    if (type->IsETSUnionType() || type->IsETSArrowType()) {
+        return recordValueType;
+    }
+
+    if (type->IsETSFunctionType() && type->AsETSFunctionType()->Name().Is(compiler::Signatures::GET_INDEX_METHOD)) {
+        if (AdjustReturnTypeToIncludeUndefined(property) && !recordKeyType->IsETSUnionType()) {
+            type->AsETSFunctionType()->CallSignatures()[0]->SetReturnType(checker->CreateETSUnionType(
+                {type->AsETSFunctionType()->CallSignatures()[0]->ReturnType(), checker->GlobalETSUndefinedType()}));
+            return type;
         }
+        type->AsETSFunctionType()->CallSignatures()[0]->SetReturnType(recordValueType);
     }
 
     return type;
@@ -289,7 +396,7 @@ checker::Type *MemberExpression::AdjustType(checker::ETSChecker *checker, checke
     ES2PANDA_ASSERT(objType != nullptr);
     if (type != nullptr && objType->IsETSObjectType() &&
         objType->ToAssemblerName().str() == compiler::Signatures::BUILTIN_RECORD) {
-        type = AdjustRecordReturnType(type, objType);
+        type = AdjustRecordReturnType(type, objType, property_, checker);
     }
 
     if (PropVar() != nullptr) {  // access erased property type
@@ -405,7 +512,8 @@ checker::Type *MemberExpression::CheckIndexAccessMethod(checker::ETSChecker *che
 {
     checker::PropertySearchFlags searchFlag = checker::PropertySearchFlags::SEARCH_METHOD;
     searchFlag |= checker::PropertySearchFlags::SEARCH_IN_BASE | checker::PropertySearchFlags::SEARCH_IN_INTERFACES;
-    // NOTE(DZ) maybe we need to exclude static methods: search_flag &= ~(checker::PropertySearchFlags::SEARCH_STATIC);
+    // NOTE(DZ) maybe we need to exclude static methods: search_flag &=
+    // ~(checker::PropertySearchFlags::SEARCH_STATIC);
 
     if (objType_->HasTypeFlag(checker::TypeFlag::GENERIC)) {
         searchFlag |= checker::PropertySearchFlags::SEARCH_ALL;
