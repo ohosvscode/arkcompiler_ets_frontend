@@ -834,6 +834,7 @@ static bool CheckElement(ETSChecker *checker, Type *const preferredType,
     auto [elementType, currentElement] = arrayExprElementTypes[idx];
 
     if (elementType->IsTypeError()) {
+        checker->LogError(diagnostic::BINOP_UNEXPECTED_ERROR, currentElement->Start());
         return true;
     }
 
@@ -842,6 +843,7 @@ static bool CheckElement(ETSChecker *checker, Type *const preferredType,
     if (preferredType->IsETSTupleType()) {
         const auto *const tupleType = preferredType->AsETSTupleType();
         if (tupleType->GetTupleSize() != arrayExprElementTypes.size()) {
+            checker->LogError(diagnostic::TUPLE_SIZE_MISMATCH, {tupleType->GetTupleSize()}, currentElement->Start());
             return false;
         }
 
