@@ -22,4 +22,5 @@ function main(): void {
   let c = /* @@ label */a === b;
 }
 
+/* @@? 22:25 Error TypeError: Operator '===' cannot be applied to types 'A' and 'B'.  */
 /* @@@ label Node { "type": "BinaryExpression", "operator": "===" } */

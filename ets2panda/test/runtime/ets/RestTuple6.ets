@@ -18,11 +18,11 @@ class B<T> {}
 
 class C {
   foo<T, U>(...p: [A<T>, B<U>]): boolean {
-      return p[0] == p[1]
+      return p[0] as Object == p[1] as Object
   }
   
   moo<T, U>(a:int, ...p: [A<T>, B<U>]): boolean {
-      return p[0] == p[1]
+      return p[0] as Object == p[1] as Object
   }
 }
 

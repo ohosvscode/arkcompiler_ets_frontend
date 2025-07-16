@@ -380,6 +380,13 @@ static checker::Type *CheckBinaryOperatorPlusForEnums(ETSChecker *checker, check
     return nullptr;
 }
 
+bool ETSChecker::CheckIsComparableClasses(const checker::Type *const leftType, const checker::Type *const rightType)
+{
+    return (leftType->IsETSReferenceType() && !leftType->IsETSUnboxableObject()) &&
+           (rightType->IsETSReferenceType() && !rightType->IsETSUnboxableObject()) &&
+           !(leftType->IsETSTypeParameter() && rightType->IsETSTypeParameter());
+}
+
 checker::Type *ETSChecker::CheckBinaryOperatorPlus(
     std::tuple<ir::Expression *, ir::Expression *, lexer::TokenType, lexer::SourcePosition> op, bool isEqualOp,
     std::tuple<checker::Type *, checker::Type *, Type *, Type *> types)
@@ -629,6 +636,10 @@ bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, che
     // NOTE (mxlgv): Skip for generic. Required implementation of the specification section:
     // 7.25.6 Reference Equality Based on Actual Type (Type Parameter Equality Operators)
     if (leftType->HasTypeFlag(TypeFlag::GENERIC) || rightType->HasTypeFlag(TypeFlag::GENERIC)) {
+        if (CheckIsComparableClasses(leftType, rightType) &&
+            (leftType->HasTypeFlag(TypeFlag::ETS_OBJECT) || rightType->HasTypeFlag(TypeFlag::ETS_OBJECT))) {
+            return Relation()->IsComparableTo(rightType, leftType) || Relation()->IsCastableTo(rightType, leftType);
+        }
         return true;
     }
 
@@ -641,6 +652,8 @@ bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, che
             !Relation()->IsIdenticalTo(nonConstRhs, nonConstLhs)) {
             return false;
         }
+    } else if (CheckIsComparableClasses(leftType, rightType)) {
+        return Relation()->IsComparableTo(rightType, leftType) || Relation()->IsComparableTo(leftType, rightType);
     }
 
     if (FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalNumericBuiltinType()) &&

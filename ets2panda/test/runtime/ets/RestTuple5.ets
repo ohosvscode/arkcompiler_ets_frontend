@@ -17,11 +17,11 @@ class A<T> {}
 class B<T> {}
 
 function foo<T, U>(...p: [A<T>, B<U>]): boolean {
-  return p[0] == p[1]
+  return p[0] as Object == p[1] as Object
 }
   
 function moo<T, U>(a:int, ...p: [A<T>, B<U>]): boolean {
-  return p[0] == p[1]
+  return p[0] as Object == p[1] as Object
 }
 
 function main() {

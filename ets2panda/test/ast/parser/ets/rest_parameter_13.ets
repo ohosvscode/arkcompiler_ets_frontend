@@ -45,3 +45,5 @@ function main() {
 /* @@@ label3 Error TypeError: Expected 2 arguments, got 3. */
 /* @@@ label3 Error TypeError: No matching construct signature for rest_parameter_13.C(A<Long>, B<Error>, B<Error>) */
 /* @@? 34:37 Error TypeError: Type 'A<Long>' is not compatible with type 'Int' at index 1 */
+/* @@? 23:18 Error TypeError: Operator '==' cannot be applied to types 'A<T>' and 'B<U>'. */
+/* @@? 27:18 Error TypeError: Operator '==' cannot be applied to types 'A<T>' and 'B<U>'. */

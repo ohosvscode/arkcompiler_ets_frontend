@@ -20,11 +20,11 @@ class C<T, U> {
   public field : boolean
 
   constructor(...p: [A<T>, B<U>]) {
-    this.field = p[0] == p[1]
+    this.field = p[0] as Object == p[1] as Object
   }
   
   constructor(a: int, ...p: [A<T>, B<U>]) {
-    this.field = p[0] == p[1]
+    this.field = p[0] as Object == p[1] as Object
   }
 }
 
