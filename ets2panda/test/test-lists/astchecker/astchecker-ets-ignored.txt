@@ -90,13 +90,6 @@ ast/parser/ets/lambda-type-inference-neg2.ets
 # after the fix the test fails to detect another type error
 ast/parser/ets/unexpected_token_51.ets
 
-
-# Issue: #23134
-# Can't insert "/* TypeError: Postcondition check failed for DefaultParametersLowering */" test directive
-ast/parser/ets/InvalidExpressions.ets
-# falls to post-checker lowerings after type errors are detected!
-ast/parser/ets/lambdaWithWrongOptionalParameter.ets
-
 # Issue: #24253
 ast/compiler/ets/lambda_infer_type/lambda_param_type_cannot_be_determined.ets
 
