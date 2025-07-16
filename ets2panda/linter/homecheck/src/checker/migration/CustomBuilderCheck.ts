@@ -232,7 +232,7 @@ export class CustomBuilderCheck implements BaseChecker {
         const increaseSpaces = FixUtils.getIndentWidth(sourceFile, fixPosition.startLine);
         const space = ' ';
 
-        let res = `() => {${eol}`;
+        let res = `(): void => {${eol}`;
         const originalLineStrs = originalText.split(eol);
         res += `${space.repeat(startLineIndent + increaseSpaces)}${originalLineStrs[0]}${eol}`;
         for (let index = 1; index < originalLineStrs.length; index++) {
