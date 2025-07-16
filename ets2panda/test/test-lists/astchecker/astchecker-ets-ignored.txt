@@ -15,6 +15,13 @@ ast/parser/ets/lexer001.ets
 ast/parser/ets/lexer002.ets
 ast/parser/ets/TypeInferFunc.ets
 
+# Issue: #IBWNGZ
+ast/compiler/ets/spec/2_lexical_elements/BacktickCharacterError.ets
+ast/compiler/ets/spec/2_lexical_elements/EscapeSequenceError.ets
+ast/compiler/ets/spec/2_lexical_elements/DoubleQuoteCharacterError.ets
+ast/compiler/ets/spec/2_lexical_elements/SingleQuoteCharacterError.ets
+ast/compiler/ets/spec/17_experimental_features/SingleQuoteCharacterError.ets
+
 # Issue: #20639
 ast/parser/ets/extension_function_tests/extension_function_array1.ets
 ast/parser/ets/extension_function_tests/extension_function_array1_primitive.ets

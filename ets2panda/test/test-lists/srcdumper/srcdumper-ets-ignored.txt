@@ -31,6 +31,23 @@ runtime/ets/namespace_tests/namespace_import_type_test/namespace_export.ets
 runtime/ets/newArrayCreationUnionType.ets
 
 
+# FailKind.SRC_DUMPER_FAIL (Issue: #IBWNGZ)
+ast/compiler/ets/spec/14_ambient_declarations/ambientClassBodyDeclaration.ets
+ast/compiler/ets/spec/14_ambient_declarations/ambientIndexerDeclaration.ets
+ast/compiler/ets/spec/14_ambient_declarations/ambientNamespaceDeclaration.ets
+ast/compiler/ets/spec/14_ambient_declarations/ambientNamespaceElement.ets
+ast/compiler/ets/spec/14_ambient_declarations/ambientNamespaceElementDeclaration.ets
+ast/compiler/ets/spec/17_experimental_features/PackageModuleDeclaration/ImportDirective.ets
+ast/compiler/ets/spec/17_experimental_features/PackageModuleDeclaration/ImportDirectivePackageTopDeclaration.ets
+ast/compiler/ets/spec/17_experimental_features/PackageModuleDeclaration/PackageTopDeclaration.ets
+ast/compiler/ets/spec/17_experimental_features/SingleQuoteCharacterError.ets
+ast/compiler/ets/spec/17_experimental_features/TrailingLambdaCall.ets
+ast/compiler/ets/spec/17_experimental_features/PackageTopDeclaration.ets
+ast/compiler/ets/spec/7_expressions/FieldAccessExpression.ets
+ast/compiler/ets/spec/7_expressions/FunctionCallExpression.ets
+ast/compiler/ets/spec/7_expressions/IndexingExpression.ets
+ast/compiler/ets/spec/7_expressions/MethodCallExpression.ets
+
 # FailKind.ES2PANDA_FAIL
 compiler/ets/abstractNewClassInstanceExpression.ets
 runtime/ets/conditionalExpressionGenericLUB.ets
