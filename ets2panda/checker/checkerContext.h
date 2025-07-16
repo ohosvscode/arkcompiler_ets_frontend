@@ -47,19 +47,19 @@ using ENUMBITOPS_OPERATORS;
 
 enum class CheckerStatus : uint32_t {
     NO_OPTS = 0U,
-    FORCE_TUPLE = 1U << 0U,
-    IN_CONST_CONTEXT = 1U << 1U,
-    KEEP_LITERAL_TYPE = 1U << 2U,
-    IN_PARAMETER = 1U << 3U,
-    IN_CLASS = 1U << 4U,
-    IN_INTERFACE = 1U << 5U,
-    IN_ABSTRACT = 1U << 6U,
-    IN_STATIC_CONTEXT = 1U << 7U,
-    IN_CONSTRUCTOR = 1U << 8U,
-    IN_STATIC_BLOCK = 1U << 9U,
-    INNER_CLASS = 1U << 10U,
-    IN_ENUM = 1U << 11U,
-    BUILTINS_INITIALIZED = 1U << 12U,
+    BUILTINS_INITIALIZED = 1U << 0U,
+    FORCE_TUPLE = 1U << 1U,
+    IN_CONST_CONTEXT = 1U << 2U,
+    KEEP_LITERAL_TYPE = 1U << 3U,
+    IN_PARAMETER = 1U << 4U,
+    IN_CLASS = 1U << 5U,
+    IN_INTERFACE = 1U << 6U,
+    IN_ABSTRACT = 1U << 7U,
+    IN_STATIC_CONTEXT = 1U << 8U,
+    IN_CONSTRUCTOR = 1U << 9U,
+    IN_STATIC_BLOCK = 1U << 10U,
+    INNER_CLASS = 1U << 11U,
+    IN_ENUM = 1U << 12U,
     IN_LAMBDA = 1U << 13U,
     IGNORE_VISIBILITY = 1U << 14U,
     IN_EXTENSION_METHOD = 1U << 15U,
@@ -77,6 +77,9 @@ enum class CheckerStatus : uint32_t {
     IN_SETTER = 1U << 27U,
     IN_EXTENSION_ACCESSOR_CHECK = 1U << 28U,
     IN_TYPE_INFER = 1U << 29U,
+
+    // This status flag should never be removed once set.
+    STICKY_FLAGS = BUILTINS_INITIALIZED,
 };
 
 }  // namespace ark::es2panda::checker
@@ -150,6 +153,11 @@ public:
         return status_;
     }
 
+    [[nodiscard]] CheckerStatus &Status() noexcept
+    {
+        return status_;
+    }
+
     [[nodiscard]] ETSObjectType *ContainingClass() const noexcept
     {
         return const_cast<ETSObjectType *>(containingClass_);
@@ -158,11 +166,6 @@ public:
     [[nodiscard]] Signature *ContainingSignature() const noexcept
     {
         return containingSignature_;
-    }
-
-    [[nodiscard]] CheckerStatus &Status() noexcept
-    {
-        return status_;
     }
 
     void SetContainingSignature(Signature *containingSignature) noexcept
