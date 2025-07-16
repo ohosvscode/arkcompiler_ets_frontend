@@ -118,14 +118,16 @@ public:
     }
 
     virtual void GenAnnotation() = 0;
+    virtual void GenExternalRecords() = 0;
+
+    pandasm::Program *Program()
+    {
+        return prog_;
+    }
 
 protected:
     explicit Emitter(const public_lib::Context *context);
 
-    pandasm::Program *Program() const
-    {
-        return prog_;
-    }
 
     const public_lib::Context *Context() const
     {

@@ -79,8 +79,9 @@ public:
     NO_MOVE_SEMANTIC(ETSEmitter);
 
     void GenAnnotation() override;
+    void GenExternalRecords() override;
     std::vector<pandasm::AnnotationData> GenCustomAnnotations(
-        const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName);
+        const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName, bool external);
 
 private:
     using DynamicCallNamesMap = ArenaMap<const ArenaVector<util::StringView>, uint32_t>;
@@ -88,7 +89,7 @@ private:
     void GenExternalRecord(varbinder::RecordTable *recordTable, const parser::Program *extProg);
     void GenGlobalArrayRecord(const checker::ETSArrayType *arrayType, checker::Signature *signature);
     std::vector<pandasm::AnnotationData> GenAnnotations(const ir::ClassDefinition *classDef);
-    void GenClassRecord(const ir::ClassDefinition *classDef, bool external);
+    void GenClassRecord(const ir::ClassDefinition *classDef, bool external, bool inMainFile = false);
     pandasm::AnnotationElement ProcessArrayType(const ir::ClassProperty *prop, std::string &baseName,
                                                 const ir::Expression *init);
     pandasm::AnnotationElement GenCustomAnnotationElement(const ir::ClassProperty *prop, std::string &baseName);
@@ -102,12 +103,13 @@ private:
     void GenCustomAnnotationRecord(const ir::AnnotationDeclaration *annoDecl, std::string &baseName, bool external);
     void GenEnumRecord(const ir::TSEnumDeclaration *enumDecl, bool external);
     void GenAnnotationRecord(std::string_view recordNameView, bool isRuntime = false, bool isType = false);
-    void GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceDecl, bool external);
+    void GenInterfaceRecord(const ir::TSInterfaceDeclaration *interfaceDecl, bool external, bool inMainFile = false);
     void EmitDefaultFieldValue(pandasm::Field &classField, const ir::Expression *init);
-    void GenClassField(const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external);
+    void GenClassField(const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external, bool inMainFile = false);
+    void GenExternalClassOrInterfaceField(const ir::ClassProperty *prop, bool external);
 
     void GenInterfaceMethodDefinition(const ir::MethodDefinition *methodDef, bool external);
-    void GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord);
+    void GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord, bool external);
     pandasm::AnnotationData GenAnnotationSignature(const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationModule(const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationFunctionOverload(const ArenaVector<ir::AstNode *> &body);
