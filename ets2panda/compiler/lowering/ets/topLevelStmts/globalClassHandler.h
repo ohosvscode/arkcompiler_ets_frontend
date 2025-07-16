@@ -71,7 +71,7 @@ private:
      * @param init_statements statements which should be executed
      */
     void SetupGlobalMethods(ArenaVector<ir::Statement *> &&statements);
-    void AddStaticBlockToClass(ir::AstNode *node);
+    void AddStaticBlockToClass(ir::AstNode *node, bool needInsertStaticBlock = false);
     void CollectProgramGlobalClasses(ArenaVector<ir::ETSModule *> namespaces);
     ir::ClassDeclaration *TransformNamespace(ir::ETSModule *ns);
     ir::ClassDeclaration *CreateTransformedClass(ir::ETSModule *ns);
@@ -89,7 +89,7 @@ private:
     ArenaVector<ir::Statement *> TransformNamespaces(ArenaVector<ir::ETSModule *> &namespaces);
 
     ir::ClassDeclaration *CreateGlobalClass(const parser::Program *globalProgram);
-    ir::ClassStaticBlock *CreateStaticBlock(ir::ClassDefinition *classDef);
+    ir::ClassStaticBlock *CreateStaticBlock(ir::ClassDefinition *classDef, bool needInsertStaticBlock);
     ir::MethodDefinition *CreateGlobalMethod(std::string_view name, ArenaVector<ir::Statement *> &&statements);
     void AddInitCallToStaticBlock(ir::ClassDefinition *globalClass, ir::MethodDefinition *initMethod);
     void AddInitializerBlockToStaticBlock(ir::ClassDefinition *globalClass,
@@ -101,7 +101,8 @@ private:
 
     ArenaVector<ir::Statement *> FormInitMethodStatements(const ModuleDependencies *moduleDependencies,
                                                           ArenaVector<GlobalStmts> &&initStatements);
-
+    void InsertInitModuleCall(const ModuleDependencies *moduleDependencies);
+    ir::Statement *CreateInitModuleIntrisic(parser::Program *module);
     void FormDependentInitTriggers(ArenaVector<ir::Statement *> &statements,
                                    const ModuleDependencies *moduleDependencies);
 
