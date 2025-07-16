@@ -129,7 +129,10 @@ ForUpdateStatement *ForUpdateStatement::Clone(ArenaAllocator *const allocator, A
 {
     auto *const init = init_->Clone(allocator, nullptr);
     auto *const test = test_->Clone(allocator, nullptr)->AsExpression();
-    auto *const update = update_->Clone(allocator, nullptr)->AsExpression();
+    Expression *update = nullptr;
+    if (update_ != nullptr) {
+        update = update_->Clone(allocator, nullptr)->AsExpression();
+    }
     auto *const body = body_->Clone(allocator, nullptr)->AsStatement();
     auto *const clone = util::NodeAllocator::ForceSetParent<ForUpdateStatement>(allocator, init, test, update, body);
 
