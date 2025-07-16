@@ -15,12 +15,12 @@
 
 const b = 1 + 1 * 2
 const a = b + 10
-const c = 177.141513
+const c = 177
 enum Color {
     Red = b,
     Blue = a,
     Yellow,
-    Purple = c as int
+    Purple = c
 }
 
 function main() {
