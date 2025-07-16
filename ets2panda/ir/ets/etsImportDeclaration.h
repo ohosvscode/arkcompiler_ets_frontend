@@ -57,6 +57,11 @@ public:
         return es2panda::Language {ImportMetadata().lang};
     }
 
+    bool IsDynamic() const
+    {
+        return Language().isDynamic();
+    }
+
     std::string_view DeclPath() const
     {
         return ImportMetadata().declPath;
