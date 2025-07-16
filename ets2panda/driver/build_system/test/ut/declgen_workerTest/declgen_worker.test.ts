@@ -48,7 +48,19 @@ jest.mock('../../../src/logger', () => {
 jest.mock('../../../src/pre_define', () => ({
     DECL_ETS_SUFFIX: '.d.ets',
     TS_SUFFIX: '.ts',
-    KOALA_WRAPPER_PATH_FROM_SDK: 'koala'
+    KOALA_WRAPPER_PATH_FROM_SDK: 'koala',
+    RRCORD_COMPILE_NODE: {
+        SOURCE_NODE: 'source',
+        PARSE_NODE: 'parse',
+        PROGRAM_NODE: 'program',
+        UI1_NODE: 'ui1',
+        CHECK_NODE: 'checker',
+        UI2_NODE: 'ui2',
+        BIN_NODE: 'bin',
+        DECLGEN_NODE: 'declgen',
+        LOWER_NODE:  'lower',
+        END_NODE:  ''
+    }
 }));
 
 const fakeArkts = {

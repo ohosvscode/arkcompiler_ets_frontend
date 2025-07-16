@@ -18,6 +18,8 @@ import {
   BuildConfig,
   ES2PANDA_MODE
 } from '../types';
+import { RecordTimeMem } from '../record_time_mem'
+import { RECORD_COMPILE_TYPE } from '../pre_define'
 
 export class BuildMode extends BaseMode {
   constructor(buildConfig: BuildConfig) {
@@ -25,10 +27,12 @@ export class BuildMode extends BaseMode {
   }
 
   public async generateDeclaration(): Promise<void> {
+    RecordTimeMem.getInstance().setCompileType(RECORD_COMPILE_TYPE.DELC_TYPE);
     await super.generateDeclarationParallell();
   }
 
   public async run(): Promise<void> {
+    RecordTimeMem.getInstance().setCompileType(RECORD_COMPILE_TYPE.RUN_TYPE);
     if (this.es2pandaMode === ES2PANDA_MODE.RUN_PARALLEL) {
       // RUN_PARALLEL: Executes tasks using multiple processes
       await super.runParallel();

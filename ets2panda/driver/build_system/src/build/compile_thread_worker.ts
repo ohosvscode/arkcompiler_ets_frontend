@@ -23,7 +23,8 @@ import {
 } from '../utils';
 import {
   DECL_ETS_SUFFIX,
-  KOALA_WRAPPER_PATH_FROM_SDK
+  KOALA_WRAPPER_PATH_FROM_SDK,
+  RRCORD_COMPILE_NODE
 } from '../pre_define';
 import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
 import {
@@ -37,6 +38,7 @@ import {
   Logger
 } from '../logger';
 import { ErrorCode } from '../error_code';
+import { CompileSingleData } from '../record_time_mem';
 import { KitImportTransformer } from '../plugins/KitImportTransformer';
 
 const { workerId } = workerData;
@@ -52,6 +54,7 @@ function compileAbc(jobInfo: JobInfo): void {
   let errorStatus = false;
   try {
     let fileInfo = jobInfo.compileFileInfo;
+    let compileSingleData = new CompileSingleData(fileInfo.filePath, config.recordType);
     ensurePathExists(fileInfo.abcFilePath);
 
     const ets2pandaCmd = [
@@ -71,8 +74,9 @@ function compileAbc(jobInfo: JobInfo): void {
     let context = arkts.Context.createCacheContextFromFile(arkConfig, fileInfo.filePath, jobInfo.globalContextPtr, false).peer;
 
     PluginDriver.getInstance().getPluginContext().setContextPtr(context);
-
+    compileSingleData.record(RRCORD_COMPILE_NODE.PARSE_NODE);
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, context);
+    compileSingleData.record(RRCORD_COMPILE_NODE.UI1_NODE, RRCORD_COMPILE_NODE.PARSE_NODE);
     if (config.aliasConfig?.size > 0) {
       // if aliasConfig is set, transform aliasName@kit.xxx to default@ohos.xxx through the plugin
       let ast = arkts.EtsScript.fromContext();
@@ -81,10 +85,12 @@ function compileAbc(jobInfo: JobInfo): void {
       PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
     }
     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+    compileSingleData.record(RRCORD_COMPILE_NODE.CHECK_NODE, RRCORD_COMPILE_NODE.UI1_NODE);
 
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, context);
-
+    compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.CHECK_NODE);
     if (config.hasMainModule && (config.byteCodeHar || config.moduleType === OHOS_MODULE_TYPE.SHARED)) {
+      compileSingleData.record(RRCORD_COMPILE_NODE.DECLGEN_NODE);
       let filePathFromModuleRoot: string = path.relative(config.moduleRootPath, fileInfo.filePath);
       let declEtsOutputPath: string = changeFileExtension(
         path.join(config.declgenV2OutPath as string, config.packageName, filePathFromModuleRoot),
@@ -94,11 +100,15 @@ function compileAbc(jobInfo: JobInfo): void {
 
       // Generate 1.2 declaration files(a temporary solution while binary import not pushed)
       arkts.generateStaticDeclarationsFromContext(declEtsOutputPath);
+      compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.DECLGEN_NODE);
     }
 
+    compileSingleData.record(RRCORD_COMPILE_NODE.UI2_NODE);
     PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
-
+    compileSingleData.record(RRCORD_COMPILE_NODE.BIN_NODE, RRCORD_COMPILE_NODE.UI2_NODE);
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_BIN_GENERATED, context);
+    compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.BIN_NODE);
+    compileSingleData.writeSumSingle(path.dirname(fileInfo.abcFilePath));
   } catch (error) {
     errorStatus = true;
     if (error instanceof Error) {
@@ -130,6 +140,7 @@ function compileExternalProgram(jobInfo: JobInfo): void {
   let errorStatus = false;
   try {
     let fileInfo = jobInfo.compileFileInfo;
+    let compileSingleData = new CompileSingleData(fileInfo.filePath, config.recordType);
     const ets2pandaCmd = ['-', '--extension', 'ets', '--arktsconfig', fileInfo.arktsConfigFile];
 
     if (isDebug) {
@@ -144,15 +155,22 @@ function compileExternalProgram(jobInfo: JobInfo): void {
 
     PluginDriver.getInstance().getPluginContext().setContextPtr(context);
 
+    compileSingleData.record(RRCORD_COMPILE_NODE.PARSE_NODE);
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, context);
-
+    compileSingleData.record(RRCORD_COMPILE_NODE.UI1_NODE, RRCORD_COMPILE_NODE.PARSE_NODE);
     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
 
+    compileSingleData.record(RRCORD_COMPILE_NODE.CHECK_NODE, RRCORD_COMPILE_NODE.UI1_NODE);
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, context);
+    compileSingleData.record(RRCORD_COMPILE_NODE.UI2_NODE, RRCORD_COMPILE_NODE.CHECK_NODE);
 
     PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+    compileSingleData.record(RRCORD_COMPILE_NODE.LOWER_NODE, RRCORD_COMPILE_NODE.UI2_NODE);
 
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_LOWERED, context);
+    compileSingleData.record(RRCORD_COMPILE_NODE.END_NODE, RRCORD_COMPILE_NODE.LOWER_NODE);
+    let filePath = path.join(config.cachePath, fileInfo.packageName)
+    compileSingleData.writeSumSingle(filePath, '_external');
   } catch (error) {
     errorStatus = true;
     if (error instanceof Error) {

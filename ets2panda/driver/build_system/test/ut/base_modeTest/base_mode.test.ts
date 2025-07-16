@@ -14,7 +14,7 @@
  */
 
 import { BaseMode } from '../../../src/build/base_mode';
-import { BuildConfig, BUILD_TYPE, BUILD_MODE, OHOS_MODULE_TYPE, ModuleInfo, ES2PANDA_MODE } from '../../../src/types';
+import { BuildConfig, BUILD_TYPE, BUILD_MODE, OHOS_MODULE_TYPE, ModuleInfo, ES2PANDA_MODE, RECORD_TYPE } from '../../../src/types';
 import { BuildMode } from '../../../src/build/build_mode';
 import {
   ErrorCode,
@@ -22,6 +22,7 @@ import {
 import cluster, {
   Cluster,
 } from 'cluster';
+import { RecordTimeMem } from '../../../src/record_time_mem';
 
 interface Job {
   id: string;
@@ -62,6 +63,8 @@ jest.mock('os', () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   process.exit = jest.fn() as any;
+  RecordTimeMem.getInstance().initRecordType(RECORD_TYPE.ON_TYPE);
+  RecordTimeMem.getInstance().setCompileType("run");
 });
 
 beforeAll(() => {
@@ -1783,7 +1786,8 @@ function test_declgen_method() {
       Es2pandaContextState: { ES2PANDA_STATE_PARSED: 'parsed', ES2PANDA_STATE_CHECKED: 'checked' },
       generateTsDeclarationsFromContext: jest.fn(), destroyConfig: jest.fn()
     },
-    arktsGlobal: { es2panda: { _DestroyContext: jest.fn() } }
+    arktsGlobal: { es2panda: { _DestroyContext: jest.fn() } },
+    recordType: "ON"
   };
   const Logger = require('../../../src/logger').Logger;
   const PluginDriver = require('../../../src/plugins/plugins_driver').PluginDriver;
