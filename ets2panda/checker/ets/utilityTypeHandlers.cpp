@@ -124,7 +124,7 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
         return typeToBePartial;
     }
 
-    if (typeToBePartial->IsETSAnyType()) {
+    if (typeToBePartial->IsETSAnyType() || typeToBePartial->IsTypeError()) {
         return typeToBePartial;
     }
 
