@@ -226,6 +226,16 @@
         },
         {
             "line": 92,
+            "column": 29,
+            "endLine": 92,
+            "endColumn": 44,
+            "problem": "IncompationbleFunctionType",
+            "suggest": "",
+            "rule": "Stricter assignments into variables of function type (arkts-incompatible-function-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 92,
             "column": 16,
             "endLine": 92,
             "endColumn": 52,

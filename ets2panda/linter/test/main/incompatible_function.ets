@@ -80,3 +80,24 @@ type FuncTypeNoParams = () => void;
 let fNoParams: FuncTypeNoParams = () => {
     return 0;
 };
+
+function sleep(time: number): Promise {
+  return new Promise((resolve) => setTimeout(resolve, time));
+}
+sleep(100)
+
+const caseName = 'PromiseAnyTest0200';
+console.info(${caseName} test start);
+const startTime = Date.now();
+const promises: Promise[] = [];
+const totalPromises = 1000;
+const delay = 100;
+for (let i = 0; i < totalPromises; i++) {
+  promises.push(
+    new Promise((_, reject) =>
+    setTimeout(() => {
+      reject(new Error(Failure ${i}));
+    }, delay)
+    )
+  );
+}
