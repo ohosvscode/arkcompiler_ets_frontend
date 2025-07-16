@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-# Copyright (c) 2022-2024 Huawei Device Co., Ltd.
+# Copyright (c) 2022-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -141,8 +141,8 @@ def main():
 
     functional_log = command_runner(functional_test_run_command, TestTypes.NORMAL)
 
-    # Run Ets-cts test
-    ets_cts_test_run_command =  command_helper + ["--ets-cts"]
+    # Run arkts-cts test
+    ets_cts_test_run_command =  command_helper + ["--arkts-cts"]
 
     ets_cts_log = command_runner(ets_cts_test_run_command, TestTypes.NORMAL)
 
@@ -169,7 +169,7 @@ def main():
     print(f"\nFunctional test results:")
     print_summary(functional_log, ["Summary("])
 
-    print(f"\nEts-cts test results:")
+    print(f"\narkts-cts test results:")
     print_summary(ets_cts_log, ["New failures at", "Summary("])
 
     print(f"\nClang-format results:")
