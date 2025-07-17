@@ -368,12 +368,14 @@ void ETSChecker::SetDebugInfoPlugin(evaluate::ScopedDebugInfoPlugin *debugInfo)
 
 void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
 {
+    static std::ofstream out("sourceFilePath.txt", std::ios::app);
     auto *savedProgram = Program();
     SetProgram(program);
 
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;
         for (auto *extProg : extPrograms) {
+            out << extProg->SourceFilePath() << '\n';
             if (!extProg->IsASTLowered()) {
                 extProg->PushChecker(this);
                 auto *savedProgram2 = VarBinder()->AsETSBinder()->Program();
