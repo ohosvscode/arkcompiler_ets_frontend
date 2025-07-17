@@ -65,10 +65,6 @@ warning:
   id: 8
   message: "Implicit Unboxing to {}{}."
 
-- name: IMPROPER_NUMERIC_CAST
-  id: 29
-  message: "'As' expression for cast is deprecated for numeric types. Use explicit conversion function {}.to{}(...) instead."
-
 - name: INSTANCEOF_ERASED
   id: 15
   message: "Type parameter is erased from type '{}' when used in instanceof expression."
