@@ -25,7 +25,19 @@ interface TypeB {
 }
 
 function IfWithString(val: U) {
-    return /* @@ label */val['kind'] === 'B'
+    return val['kind'] === 'B'
 }
 
-/* @@@ label Error TypeError: Indexed access is not supported for such expression type. */
+(a ? delete arguments==({: false, Float64Array: []}) : [ArrayBuffer[false]])
+
+/* @@? 28:12 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 31:1 Error TypeError: Indexed access is not supported for such expression type. */
+/* @@? 31:2 Error TypeError: Unresolved reference a */
+/* @@? 31:6 Error TypeError: Unresolved reference delete */
+/* @@? 31:13 Error SyntaxError: Unexpected token. */
+/* @@? 31:13 Error TypeError: Unresolved reference arguments */
+/* @@? 31:24 Error TypeError: need to specify target type for class composite */
+/* @@? 31:26 Error SyntaxError: Unexpected token. */
+/* @@? 31:28 Error SyntaxError: Unexpected token. */
+/* @@? 31:54 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 31:76 Error SyntaxError: Unexpected token ')'. */
