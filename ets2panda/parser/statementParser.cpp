@@ -781,6 +781,12 @@ std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> ParserImpl::Par
     ir::Expression *rightNode = nullptr;
 
     if (lexer_->GetToken().IsForInOf()) {
+        if (initNode == nullptr || !initNode->IsVariableDeclaration()) {
+            return {forKind, rightNode, updateNode};
+        }
+        if (initNode->AsVariableDeclaration()->Declarators().empty()) {
+            return {forKind, rightNode, updateNode};
+        }
         const ir::VariableDeclarator *varDecl = initNode->AsVariableDeclaration()->Declarators().front();
 
         if (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_IN) {
@@ -874,6 +880,9 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
 std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> ParserImpl::ParseForInOf(
     ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool isAwait)
 {
+    if (lexer_ == nullptr || leftNode == nullptr) {
+        return {ForStatementKind::UPDATE, nullptr, nullptr, nullptr};
+    }
     ir::Expression *updateNode = nullptr;
     ir::Expression *rightNode = nullptr;
     if (lexer_->GetToken().IsForInOf()) {
