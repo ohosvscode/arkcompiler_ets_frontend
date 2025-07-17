@@ -803,6 +803,11 @@ semantic:
   id: 149
   message: "Invalid return function expression"
 
+- name: INVALID_RETURN_VALUE
+  id: 397
+  message: "A function whose declared type is neither 'void' nor 'any' must return a value."
+  code_fix_ids: [FixAddFunctionReturnStatement]
+
 - name: INVALID_SPREAD_IN_TUPLE
   id: 55
   message: "'{}' cannot be spread in tuple."
