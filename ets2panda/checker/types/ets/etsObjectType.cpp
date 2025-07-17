@@ -312,6 +312,9 @@ void ETSObjectType::AddSignatureFromOverload(std::vector<Signature *> &signature
         methodSignature.clear();
         util::StringView methodName =
             method->IsIdentifier() ? method->AsIdentifier()->Name() : method->AsTSQualifiedName()->Right()->Name();
+        if (methodName == overloadDeclaration->Id()->Name()) {
+            continue;
+        }
         CollectSignaturesForSyntheticType(methodSignature, methodName, flags, overloadDeclarationCall);
         if (!methodSignature.empty()) {
             signatures.emplace_back(methodSignature.front());
