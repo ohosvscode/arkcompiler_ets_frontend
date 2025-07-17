@@ -184,7 +184,6 @@ bool IsExpress(ir::AstNodeType type)
 bool IsStatement(ir::AstNodeType type)
 {
     switch (type) {
-        case ir::AstNodeType::ASSERT_STATEMENT:
         case ir::AstNodeType::CONTINUE_STATEMENT:
         case ir::AstNodeType::IF_STATEMENT:
         case ir::AstNodeType::DEBUGGER_STATEMENT:
