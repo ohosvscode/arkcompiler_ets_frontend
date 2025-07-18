@@ -546,7 +546,7 @@ std::map<lexer::TokenType, std::string_view> &GetBigintSignatures()
 
 static bool CompileBigInt(compiler::ETSGen *etsg, const ir::BinaryExpression *expr)
 {
-    if ((expr->Left()->TsType() == nullptr) || (expr->Right()->TsType() == nullptr)) {
+    if ((expr->Left()->TsTypeChecker() == nullptr) || (expr->Right()->TsTypeChecker() == nullptr)) {
         return false;
     }
 
@@ -938,7 +938,7 @@ void ETSCompiler::Compile(const ir::MemberExpression *expr) const
     etsg->StoreAccumulator(expr, objReg);
 
     auto ttctx = compiler::TargetTypeContext(etsg, expr->TsType());
-    ES2PANDA_ASSERT(expr->PropVar()->TsType() != nullptr);
+    ES2PANDA_ASSERT(expr->PropVar()->TsTypeChecker() != nullptr);
     const checker::Type *const variableType = expr->PropVar()->TsType();
     ES2PANDA_ASSERT(variableType != nullptr);
     if (variableType->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {

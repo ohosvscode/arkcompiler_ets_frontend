@@ -65,7 +65,7 @@ ir::Identifier *CreateNewArrayLengthStatement(public_lib::Context *ctx, ir::Arra
     const size_t normalElementCount = array->Elements().size() - spreadArrayIds.size();
     lengthString << "let @@I" << (argumentCount++) << " : int = " << normalElementCount << " + ";
     for (auto *const spaId : spreadArrayIds) {
-        if (spaId->TsType() != nullptr && spaId->TsType()->IsETSTupleType()) {
+        if (spaId->TsTypeChecker() != nullptr && spaId->TsType()->IsETSTupleType()) {
             lengthString << "(" << spaId->TsType()->AsETSTupleType()->GetTupleSize() << ") + ";
         } else {
             lengthString << "(@@I" << (argumentCount++) << ".length.toInt()) + ";

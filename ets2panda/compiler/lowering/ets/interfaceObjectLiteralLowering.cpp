@@ -223,7 +223,7 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSI
     }
 
     auto classBodyBuilder = [ctx, checker, ifaceNode](ArenaVector<ir::AstNode *> *classBody) {
-        if (ifaceNode->TsType() == nullptr) {
+        if (ifaceNode->TsTypeChecker() == nullptr) {
             ifaceNode->Check(checker);
         }
         ArenaVector<ReadonlyFieldHolder> readonlyFields(ctx->Allocator()->Adapter());
@@ -386,7 +386,7 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
 
 static bool CheckInterfaceShouldGenerateAnonClass(ir::TSInterfaceDeclaration *interfaceDecl)
 {
-    if (interfaceDecl->TsType() != nullptr && interfaceDecl->TsType()->IsGradualType()) {
+    if (interfaceDecl->TsTypeChecker() != nullptr && interfaceDecl->TsType()->IsGradualType()) {
         return false;
     }
     for (auto it : interfaceDecl->Body()->Body()) {

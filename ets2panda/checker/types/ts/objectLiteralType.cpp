@@ -60,7 +60,7 @@ void ObjectLiteralType::ToString(std::stringstream &ss, [[maybe_unused]] bool pr
             ss << ": ";
         }
 
-        if (it->TsType() != nullptr) {
+        if (it->TsTypeChecker() != nullptr) {
             it->TsType()->ToString(ss);
         } else {
             ss << "any";

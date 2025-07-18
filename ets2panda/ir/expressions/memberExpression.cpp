@@ -327,7 +327,7 @@ checker::Type *MemberExpression::SetAndAdjustType(checker::ETSChecker *checker, 
 
 std::optional<std::size_t> MemberExpression::GetTupleIndexValue() const
 {
-    if (object_->TsType() == nullptr || !object_->TsType()->IsETSTupleType() || !property_->IsNumberLiteral()) {
+    if (object_->TsTypeChecker() == nullptr || !object_->TsType()->IsETSTupleType() || !property_->IsNumberLiteral()) {
         return std::nullopt;
     }
     return property_->AsNumberLiteral()->Number().GetValueAndCastTo<std::size_t>();
@@ -485,7 +485,7 @@ checker::Type *MemberExpression::HandleComputedInGradualType(checker::ETSChecker
 checker::Type *MemberExpression::CheckComputed(checker::ETSChecker *checker, checker::Type *baseType)
 {
     if (baseType->IsETSObjectType() && baseType->AsETSObjectType()->GetDeclNode() != nullptr &&
-        baseType->AsETSObjectType()->GetDeclNode()->AsTyped()->TsType() != nullptr &&
+        baseType->AsETSObjectType()->GetDeclNode()->AsTyped()->TsTypeChecker() != nullptr &&
         baseType->AsETSObjectType()->GetDeclNode()->AsTyped()->TsType()->IsGradualType()) {
         SetObjectType(baseType->AsETSObjectType());
         return HandleComputedInGradualType(checker, baseType);

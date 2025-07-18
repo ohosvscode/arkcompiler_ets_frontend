@@ -155,7 +155,7 @@ void TSDeclGen::ProcessClassDependencies(const ir::ClassDeclaration *classDecl)
     if (state_.super != nullptr) {
         AddSuperType(state_.super);
     }
-    if (classDef->TsType() != nullptr && classDef->TsType()->IsETSObjectType()) {
+    if (classDef->TsTypeChecker() != nullptr && classDef->TsType()->IsETSObjectType()) {
         ProcessInterfacesDependencies(classDef->TsType()->AsETSObjectType()->Interfaces());
     }
 
@@ -216,7 +216,7 @@ void TSDeclGen::ProcessClassMethodDependencies(const ir::MethodDefinition *metho
 
 void TSDeclGen::AddSuperType(const ir::Expression *super)
 {
-    if (super->TsType() == nullptr) {
+    if (super->TsTypeChecker() == nullptr) {
         return;
     }
     const auto superType = checker::ETSChecker::ETSType(super->TsType());
@@ -1799,7 +1799,7 @@ void TSDeclGen::HandleClassDeclarationTypeInfo(const ir::ClassDefinition *classD
         HandleClassInherit(super);
     }
 
-    if (classDef->TsType() != nullptr && classDef->TsType()->IsETSObjectType() &&
+    if (classDef->TsTypeChecker() != nullptr && classDef->TsType()->IsETSObjectType() &&
         !classDef->TsType()->AsETSObjectType()->Interfaces().empty()) {
         OutDts(" implements ");
         const auto &interfaces = classDef->TsType()->AsETSObjectType()->Interfaces();
@@ -1897,7 +1897,7 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
             GenClassDeclaration(prop->AsClassDeclaration());
         }
     }
-    if (classDef->TsType() != nullptr && classDef->TsType()->IsETSObjectType()) {
+    if (classDef->TsTypeChecker() != nullptr && classDef->TsType()->IsETSObjectType()) {
         ProcessMethodsFromInterfaces(processedMethods, classDef->TsType()->AsETSObjectType()->Interfaces());
     }
 }
@@ -2080,7 +2080,7 @@ void TSDeclGen::GenMethodSignature(const ir::MethodDefinition *methodDef, const 
         DebugPrint("  GenMethodDeclaration: " + methodName);
         OutDts(methodName);
 
-        if (methodDef->TsType() == nullptr) {
+        if (methodDef->TsTypeChecker() == nullptr) {
             LogWarning(diagnostic::UNTYPED_METHOD, {methodName}, methodIdent->Start());
             OutDts(": ESObject");
             return;

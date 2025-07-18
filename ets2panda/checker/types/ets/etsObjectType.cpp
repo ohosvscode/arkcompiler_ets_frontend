@@ -729,7 +729,7 @@ ETSFunctionType *ETSObjectType::GetFunctionalInterfaceInvokeType() const
     std::string invokeName = checker->FunctionalInterfaceInvokeName(foundArity, hasRest);
     auto *invoke = GetProperty(util::StringView(invokeName),
                                PropertySearchFlags::SEARCH_INSTANCE_METHOD | PropertySearchFlags::SEARCH_IN_INTERFACES);
-    ES2PANDA_ASSERT(invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsETSFunctionType());
+    ES2PANDA_ASSERT(invoke != nullptr && invoke->TsTypeChecker() != nullptr && invoke->TsType()->IsETSFunctionType());
     return invoke->TsType()->AsETSFunctionType();
 }
 

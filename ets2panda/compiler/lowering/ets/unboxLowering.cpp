@@ -256,7 +256,7 @@ static void NormalizeAllTypes(UnboxContext *uctx, ir::AstNode *ast)
             }
             if (child->IsTyped()) {
                 child->AsTyped()->SetTsType(NormalizeType(uctx, child->AsTyped()->TsType()));
-                if (child->Variable() != nullptr && child->Variable()->TsType() != nullptr) {
+                if (child->Variable() != nullptr && child->Variable()->TsTypeChecker() != nullptr) {
                     child->Variable()->SetTsType(NormalizeType(uctx, child->Variable()->TsType()));
                 }
             }
@@ -1160,7 +1160,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
                     !mexpr->Object()->TsType()->IsETSAnyType()) {
                     HandleDeclarationNode(uctx_, mexpr->Property()->Variable()->Declaration()->Node());
                     propType = mexpr->Property()->Variable()->Declaration()->Node()->AsTyped()->TsType();
-                } else if (mexpr->Property()->Variable()->TsType() != nullptr) {
+                } else if (mexpr->Property()->Variable()->TsTypeChecker() != nullptr) {
                     propType = mexpr->Property()->Variable()->TsType();
                 } else {
                     propType = mexpr->Property()->TsType();
@@ -1290,7 +1290,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
     void HandleLiteral(ir::Literal *lit)
     {
-        if (lit->TsType() == nullptr) {
+        if (lit->TsTypeChecker() == nullptr) {
             return;
         }
         lit->SetTsType(uctx_->checker->MaybeUnboxType(lit->TsType()));
@@ -1312,7 +1312,7 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
     void HandleVariableRef(ir::Expression *expr)
     {
         auto *var = expr->Variable();
-        if (var == nullptr || var->TsType() == nullptr || expr->TsType() == nullptr ||
+        if (var == nullptr || var->TsTypeChecker() == nullptr || expr->TsTypeChecker() == nullptr ||
             var->Declaration() == nullptr) {  // lambda invoke function
             return;
         }

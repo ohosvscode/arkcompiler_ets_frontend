@@ -79,7 +79,7 @@ void DestructuringContext::SetInferredTypeForVariable(varbinder::Variable *var, 
         inferredType = checker_->GetBaseTypeOfLiteralType(inferredType);
     }
 
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         checker_->IsTypeIdenticalTo(var->TsType(), inferredType, diagnostic::DIFFERENT_SUBSEQ_DECL,
                                     {var->Name(), var->TsType(), inferredType}, loc);
         return;

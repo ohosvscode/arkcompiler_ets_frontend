@@ -527,7 +527,7 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
             auto *classDef = iter->AsClassDefinition();
             Type *containingClass {};
 
-            if (classDef->TsType() == nullptr) {
+            if (classDef->TsTypeChecker() == nullptr) {
                 containingClass = BuildBasicClassProperties(classDef)->MaybeBaseTypeOfGradualType();
                 ResolveDeclaredMembersOfObject(containingClass);
             } else {
@@ -546,7 +546,7 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
 
 static Type *GetTypeFromVarLikeVariableDeclaration(ETSChecker *checker, varbinder::Variable *const var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 
@@ -661,7 +661,7 @@ Type *ETSChecker::GetTypeOfVariable(varbinder::Variable *const var)
         GetTypeFromVariableDeclaration(var);
     }
 
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 
@@ -693,7 +693,7 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
         return nullptr;
     }
 
-    if (prop->TsType() != nullptr && prop->TsType()->IsTypeError()) {
+    if (prop->TsTypeChecker() != nullptr && prop->TsType()->IsTypeError()) {
         return nullptr;
     }
 
@@ -832,7 +832,7 @@ bool ETSChecker::IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *t
 
 Type *ETSChecker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 
@@ -875,7 +875,7 @@ Type *ETSChecker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
 
 Type *ETSChecker::GetTypeFromInterfaceReference(varbinder::Variable *var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 
@@ -892,7 +892,7 @@ Type *ETSChecker::GetTypeFromInterfaceReference(varbinder::Variable *var)
 
 Type *ETSChecker::GetTypeFromClassReference(varbinder::Variable *var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 

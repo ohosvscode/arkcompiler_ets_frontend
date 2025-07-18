@@ -74,7 +74,7 @@ bool ETSChecker::IsVariableStatic(const varbinder::Variable *var)
 
 bool ETSChecker::IsVariableGetterSetter(const varbinder::Variable *var)
 {
-    return var != nullptr && var->TsType() != nullptr && var->TsType()->HasTypeFlag(TypeFlag::GETTER_SETTER);
+    return var != nullptr && var->TsTypeChecker() != nullptr && var->TsType()->HasTypeFlag(TypeFlag::GETTER_SETTER);
 }
 
 bool ETSChecker::IsVariableOverloadDeclaration(const varbinder::Variable *var)
@@ -85,7 +85,7 @@ bool ETSChecker::IsVariableOverloadDeclaration(const varbinder::Variable *var)
 
 bool ETSChecker::IsVariableExtensionAccessor(const varbinder::Variable *var)
 {
-    return var != nullptr && var->TsType() != nullptr && var->TsType()->IsETSFunctionType() &&
+    return var != nullptr && var->TsTypeChecker() != nullptr && var->TsType()->IsETSFunctionType() &&
            var->TsType()->AsETSFunctionType()->IsExtensionAccessorType();
 }
 
@@ -153,7 +153,7 @@ void ETSChecker::WrongContextErrorClassifyByType(ir::Identifier *ident)
 void ETSChecker::NotResolvedError(ir::Identifier *const ident, const varbinder::Variable *classVar,
                                   const ETSObjectType *classType)
 {
-    if (classVar == nullptr || (classVar->TsType() != nullptr && classVar->TsType()->IsTypeError())) {
+    if (classVar == nullptr || (classVar->TsTypeChecker() != nullptr && classVar->TsType()->IsTypeError())) {
         LogUnresolvedReferenceError(ident);
         return;
     }
@@ -627,7 +627,7 @@ checker::Type *ETSChecker::FixOptionalVariableType(varbinder::Variable *const bi
 {
     if ((flags & ir::ModifierFlags::OPTIONAL) != 0) {
         ES2PANDA_ASSERT(bindingVar != nullptr);
-        auto *variableType = bindingVar->TsType() != nullptr ? bindingVar->TsType() : GlobalTypeError();
+        auto *variableType = bindingVar->TsTypeChecker() != nullptr ? bindingVar->TsType() : GlobalTypeError();
         bindingVar->SetTsType(
             !variableType->IsTypeError() ? CreateETSUnionType({GlobalETSUndefinedType(), variableType}) : variableType);
     }
@@ -982,7 +982,7 @@ static checker::Type *ResolveGetter(checker::ETSChecker *checker, ir::MemberExpr
     auto objType = expr->ObjType();
     auto searchName = objType->GetReExportAliasValue(expr->Property()->AsIdentifier()->Name());
     auto *prop = objType->GetProperty(searchName, flags);
-    if (prop == nullptr || prop->TsType() == nullptr ||
+    if (prop == nullptr || prop->TsTypeChecker() == nullptr ||
         !prop->TsType()->HasTypeFlag(checker::TypeFlag::GETTER_SETTER)) {
         return nullptr;
     }
@@ -1871,7 +1871,7 @@ Type *ETSChecker::GetReferencedTypeBase(ir::Expression *name)
     auto *const var = name->AsIdentifier()->Variable();
     ES2PANDA_ASSERT(var != nullptr);
 
-    if (var->TsType() != nullptr && var->TsType()->IsTypeError()) {
+    if (var->TsTypeChecker() != nullptr && var->TsType()->IsTypeError()) {
         return name->SetTsType(GlobalTypeError());
     }
 
@@ -2773,7 +2773,7 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     memberExpression->SetTsType(field->TsType());
     memberExpression->SetPropVar(field->Key()->Variable()->AsLocalVariable());
     memberExpression->SetRange(classDef->Range());
-    if (memberExpression->ObjType() == nullptr && classDef->TsType() != nullptr) {
+    if (memberExpression->ObjType() == nullptr && classDef->TsTypeChecker() != nullptr) {
         memberExpression->SetObjectType(classDef->TsType()->AsETSObjectType());
     }
 

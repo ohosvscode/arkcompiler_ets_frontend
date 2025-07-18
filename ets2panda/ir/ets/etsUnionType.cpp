@@ -90,8 +90,8 @@ static bool CheckConstituentTypesValid(ArenaVector<checker::Type *> const &const
 
 checker::Type *ETSUnionType::GetType(checker::ETSChecker *checker)
 {
-    if (TsType() != nullptr) {
-        return TsType();
+    if (TsTypeChecker() != nullptr) {
+        return TsTypeChecker();
     }
     checker->CheckAnnotations(Annotations());
 

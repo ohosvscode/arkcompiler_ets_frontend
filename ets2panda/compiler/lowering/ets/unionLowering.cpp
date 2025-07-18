@@ -127,7 +127,7 @@ static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedA
         auto boundCtx = varbinder::BoundContext(varbinder->AsETSBinder()->GetRecordTable(), accessClass, true);
         CheckLoweredNode(varbinder->AsETSBinder(), checker, method);
     }
-    ES2PANDA_ASSERT(method->Id() != nullptr && method->TsType() != nullptr);
+    ES2PANDA_ASSERT(method->Id() != nullptr && method->TsTypeChecker() != nullptr);
     return {method->Id()->Variable()->AsLocalVariable(),
             method->TsType()->AsETSFunctionType()->CallSignatures().front()};
 }
@@ -219,7 +219,7 @@ bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *
 	    if (!Phase::ShouldProcessNode(ast)) {
                 return ast;
             }
-            if (ast->IsMemberExpression() && ast->AsMemberExpression()->Object()->TsType() != nullptr) {
+            if (ast->IsMemberExpression() && ast->AsMemberExpression()->Object()->TsTypeChecker() != nullptr) {
                 auto *objType =
                     checker->GetApparentType(checker->GetNonNullishType(ast->AsMemberExpression()->Object()->TsType()));
                 if (objType->IsETSUnionType()) {
@@ -242,7 +242,7 @@ bool UnionLowering::PostconditionForModule(public_lib::Context *ctx, const parse
         if (!Phase::ShouldProcessNode(ast)) {
             return false;
         }
-        if (!ast->IsMemberExpression() || ast->AsMemberExpression()->Object()->TsType() == nullptr) {
+        if (!ast->IsMemberExpression() || ast->AsMemberExpression()->Object()->TsTypeChecker() == nullptr) {
             return false;
         }
         auto *objType =

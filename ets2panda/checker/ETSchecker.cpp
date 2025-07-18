@@ -291,10 +291,10 @@ void ETSChecker::InitializeBuiltins(varbinder::ETSBinder *varbinder)
         }
 
         if (var->HasFlag(varbinder::VariableFlags::BUILTIN_TYPE)) {
-            if (var->TsType() == nullptr) {
+            if (var->TsTypeChecker() == nullptr) {
                 InitializeBuiltin(var, name);
             } else {
-                GetGlobalTypesHolder()->InitializeBuiltin(name, var->TsType());
+                GetGlobalTypesHolder()->InitializeBuiltin(name, var->TsTypeChecker());
             }
         }
     }
@@ -513,11 +513,11 @@ void ETSChecker::CheckWarnings(parser::Program *program, const util::Options &op
 
 Type *ETSChecker::CheckTypeCached(ir::Expression *expr)
 {
-    if (expr->TsType() == nullptr) {
+    if (expr->TsTypeChecker() == nullptr) {
         expr->SetTsType(expr->Check(this));
     }
 
-    return expr->TsType();
+    return expr->TsTypeChecker();
 }
 
 bool ETSChecker::IsClassStaticMethod(checker::ETSObjectType *objType, checker::Signature *signature)

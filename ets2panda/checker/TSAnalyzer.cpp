@@ -62,7 +62,7 @@ checker::Type *TSAnalyzer::Check([[maybe_unused]] ir::MetaProperty *expr) const
 checker::Type *TSAnalyzer::Check(ir::TSIndexSignature *node) const
 {
     TSChecker *checker = GetTSChecker();
-    if (node->TsType() != nullptr) {
+    if (node->TsTypeChecker() != nullptr) {
         return node->TsType();
     }
 
@@ -137,7 +137,7 @@ checker::Type *TSAnalyzer::Check(ir::TSPropertySignature *node) const
 checker::Type *TSAnalyzer::Check(ir::TSSignatureDeclaration *node) const
 {
     TSChecker *checker = GetTSChecker();
-    if (node->TsType() != nullptr) {
+    if (node->TsTypeChecker() != nullptr) {
         return node->TsType();
     }
 
@@ -326,7 +326,7 @@ checker::Type *TSAnalyzer::Check(ir::ArrowFunctionExpression *expr) const
                                                                     expr->Function());
     checker::Type *funcType = checker->CreateFunctionTypeWithSignature(signature);
 
-    if (funcVar != nullptr && funcVar->TsType() == nullptr) {
+    if (funcVar != nullptr && funcVar->TsTypeChecker() == nullptr) {
         funcVar->SetTsType(funcType);
     }
     ES2PANDA_ASSERT(signature != nullptr);
@@ -569,7 +569,7 @@ checker::Type *TSAnalyzer::Check(ir::FunctionExpression *expr) const
                                                                     expr->Function());
     checker::Type *funcType = checker->CreateFunctionTypeWithSignature(signature);
 
-    if (funcVar != nullptr && funcVar->TsType() == nullptr) {
+    if (funcVar != nullptr && funcVar->TsTypeChecker() == nullptr) {
         funcVar->SetTsType(funcType);
     }
     ES2PANDA_ASSERT(signature != nullptr);
@@ -1210,7 +1210,7 @@ checker::Type *TSAnalyzer::Check(ir::FunctionDeclaration *st) const
 
     checker::ScopeContext scopeCtx(checker, st->Function()->Scope());
 
-    if (result.variable->TsType() == nullptr) {
+    if (result.variable->TsTypeChecker() == nullptr) {
         checker->InferFunctionDeclarationType(result.variable->Declaration()->AsFunctionDecl(), result.variable);
     }
 
@@ -1852,7 +1852,7 @@ checker::Type *TSAnalyzer::Check(ir::TSEnumDeclaration *st) const
     varbinder::Variable *enumVar = st->Key()->Variable();
     ES2PANDA_ASSERT(enumVar);
 
-    if (enumVar->TsType() == nullptr) {
+    if (enumVar->TsTypeChecker() == nullptr) {
         checker::ScopeContext scopeCtx(checker, st->Scope());
         checker::Type *enumType = InferType(checker, st->IsConst(), st);
         ES2PANDA_ASSERT(enumType != nullptr);
@@ -2083,7 +2083,7 @@ checker::Type *TSAnalyzer::Check(ir::TSTypeLiteral *node) const
 checker::Type *TSAnalyzer::Check(ir::TSTypeQuery *node) const
 {
     TSChecker *checker = GetTSChecker();
-    if (node->TsType() != nullptr) {
+    if (node->TsTypeChecker() != nullptr) {
         return node->TsType();
     }
 

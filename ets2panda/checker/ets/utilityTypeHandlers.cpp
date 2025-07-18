@@ -263,7 +263,7 @@ ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessor(ir::MethodDefin
         return CreateNullishProperty(prop, newClassDefinition);
     }
 
-    if (accessor->TsType() == nullptr) {
+    if (accessor->TsTypeChecker() == nullptr) {
         accessor->Parent()->Check(this);
     }
 
@@ -846,7 +846,7 @@ varbinder::Variable *ETSChecker::SearchNamesInMultiplePrograms(const std::set<co
                 continue;
             }
 
-            if (var->TsType() == nullptr) {
+            if (var->TsTypeChecker() == nullptr) {
                 var->Declaration()->Node()->Check(this);
             }
 

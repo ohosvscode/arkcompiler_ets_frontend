@@ -98,7 +98,7 @@ void ETSFunction::ExtendWithDefaultReturn(ETSGen *etsg, const ir::AstNode *node,
         return;
     }
 
-    if (scriptFunc->ReturnTypeAnnotation() != nullptr && scriptFunc->ReturnTypeAnnotation()->TsType() != nullptr &&
+    if (scriptFunc->ReturnTypeAnnotation() != nullptr && scriptFunc->ReturnTypeAnnotation()->TsTypeChecker() != nullptr &&
         scriptFunc->ReturnTypeAnnotation()->TsType()->IsETSAsyncFuncReturnType()) {
         etsg->LoadDefaultValue(node, scriptFunc->ReturnTypeAnnotation()->TsType());
     } else {

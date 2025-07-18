@@ -272,7 +272,7 @@ ir::AstNode *HandleOpAssignment(public_lib::Context *ctx, ir::AssignmentExpressi
 {
     auto *checker = ctx->GetChecker()->AsETSChecker();
 
-    if (assignment->TsType() == nullptr) {  // hasn't been through checker
+    if (assignment->TsTypeChecker() == nullptr) {  // hasn't been through checker
         return assignment;
     }
 
@@ -457,7 +457,7 @@ bool OpAssignmentLowering::PostconditionForModule([[maybe_unused]] public_lib::C
             return false;
         }
         
-        return (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->TsType() != nullptr &&
+        return (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->TsTypeChecker() != nullptr &&
                 ast->AsAssignmentExpression()->OperatorType() != lexer::TokenType::PUNCTUATOR_SUBSTITUTION) ||
                ast->IsUpdateExpression();
     });

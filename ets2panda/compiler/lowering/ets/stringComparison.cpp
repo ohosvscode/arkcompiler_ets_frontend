@@ -59,7 +59,7 @@ bool StringComparisonLowering::IsStringComparison(ir::AstNode *node)
             return false;
         }
 
-        if ((expr->Left()->TsType() == nullptr) || (expr->Right()->TsType() == nullptr)) {
+        if ((expr->Left()->TsTypeChecker() == nullptr) || (expr->Right()->TsTypeChecker() == nullptr)) {
             return false;
         }
 

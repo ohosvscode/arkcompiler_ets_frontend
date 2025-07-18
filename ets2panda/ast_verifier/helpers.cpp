@@ -51,7 +51,7 @@ bool IsBooleanType(const ir::AstNode *ast)
     }
 
     auto typedAst = static_cast<const ir::TypedAstNode *>(ast);
-    if (typedAst->TsType() == nullptr) {
+    if (typedAst->TsTypeChecker() == nullptr) {
         return false;
     }
 
@@ -75,7 +75,7 @@ bool IsValidTypeForBinaryOp(const ir::AstNode *ast, bool isBitwise)
     }
 
     auto typedAst = static_cast<const ir::TypedAstNode *>(ast);
-    if (typedAst->TsType() == nullptr) {
+    if (typedAst->TsTypeChecker() == nullptr) {
         return false;
     }
 
@@ -111,7 +111,7 @@ bool IsStringType(const ir::AstNode *ast)
     }
 
     auto typedAst = static_cast<const ir::TypedAstNode *>(ast);
-    if (typedAst->TsType() == nullptr) {
+    if (typedAst->TsTypeChecker() == nullptr) {
         return false;
     }
 
@@ -307,7 +307,7 @@ bool ValidateMethodAccess(const ir::MemberExpression *memberExpression, const ir
 {
     // NOTE: need to refactor: type of member expression object can be obtained via
     // me->ObjType() or me->Object()->TsType() and they may differ!!!!
-    if (memberExpression->Object()->TsType() != nullptr) {
+    if (memberExpression->Object()->TsTypeChecker() != nullptr) {
         // When calling enum methods member expression
         // object has ETSEnumType instead of ETSObjectType.
         const auto *const type = memberExpression->Object()->TsType();

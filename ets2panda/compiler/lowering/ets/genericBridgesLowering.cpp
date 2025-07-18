@@ -317,7 +317,7 @@ ir::ClassDefinition *GenericBridgesPhase::ProcessClassDefinition(ir::ClassDefini
     ProcessInterfaces(classDefinition, classDefinition->TsType()->AsETSObjectType()->Interfaces());
 
     //  Check if the base class is a generic class.
-    if (classDefinition->Super() == nullptr || classDefinition->Super()->TsType() == nullptr ||
+    if (classDefinition->Super() == nullptr || classDefinition->Super()->TsTypeChecker() == nullptr ||
         !classDefinition->Super()->TsType()->IsETSObjectType()) {
         return classDefinition;
     }

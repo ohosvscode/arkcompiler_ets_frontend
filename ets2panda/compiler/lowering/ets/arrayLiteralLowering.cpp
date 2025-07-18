@@ -80,7 +80,7 @@ static bool IsInAnnotationContext(ir::AstNode *node)
 
 ir::AstNode *ArrayLiteralLowering::TryTransformLiteralArrayToRefArray(ir::ArrayExpression *literalArray)
 {
-    auto literalArrayType = literalArray->TsType() != nullptr ? literalArray->TsType() : literalArray->PreferredType();
+    auto literalArrayType = literalArray->TsTypeChecker() != nullptr ? literalArray->TsType() : literalArray->PreferredType();
     if (literalArrayType->IsETSArrayType() || literalArrayType->IsETSTupleType() ||
         !literalArrayType->IsETSResizableArrayType() || IsInAnnotationContext(literalArray)) {
         return literalArray;

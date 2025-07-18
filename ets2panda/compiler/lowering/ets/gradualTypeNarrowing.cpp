@@ -79,14 +79,14 @@ void GradualTypeNarrowing::NarrowGradualType(ir::AstNode *node)
     auto typedNode = node->AsTyped();
     auto typeTransformFunc = [this](checker::Type *type) -> checker::TypePtr {
         if (type->IsGradualType() || (type->IsETSObjectType() && type->AsETSObjectType()->GetDeclNode() != nullptr &&
-                                      type->AsETSObjectType()->GetDeclNode()->AsTyped()->TsType() != nullptr &&
+                                      type->AsETSObjectType()->GetDeclNode()->AsTyped()->TsTypeChecker() != nullptr &&
                                       type->AsETSObjectType()->GetDeclNode()->AsTyped()->TsType()->IsGradualType())) {
             return this->checker_->GlobalETSRelaxedAnyType();
         }
         return type;
     };
 
-    if (typedNode->TsType() != nullptr) {
+    if (typedNode->TsTypeChecker() != nullptr) {
         typedNode->SetTsType(TransformType(typedNode->TsType(), typeTransformFunc));
     }
     if (typedNode->IsBinaryExpression()) {
@@ -95,7 +95,7 @@ void GradualTypeNarrowing::NarrowGradualType(ir::AstNode *node)
     }
 
     auto var = node->Variable();
-    if (var != nullptr && var->TsType() != nullptr) {
+    if (var != nullptr && var->TsTypeChecker() != nullptr) {
         var->SetTsType(TransformType(var->TsType(), typeTransformFunc));
     }
 }

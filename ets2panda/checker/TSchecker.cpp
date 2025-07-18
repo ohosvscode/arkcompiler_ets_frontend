@@ -46,7 +46,7 @@ bool TSChecker::StartChecker([[maybe_unused]] varbinder::VarBinder *varbinder, c
 
 Type *TSChecker::CheckTypeCached(ir::Expression *expr)
 {
-    if (expr->TsType() == nullptr) {
+    if (expr->TsTypeChecker() == nullptr) {
         expr->SetTsType(expr->Check(this));
     }
 

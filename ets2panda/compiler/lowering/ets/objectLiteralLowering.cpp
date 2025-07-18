@@ -257,7 +257,7 @@ static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::Ob
      *  })
      */
 
-    if (objExpr->TsType() == nullptr) {
+    if (objExpr->TsTypeChecker() == nullptr) {
         return objExpr;
     }
 
