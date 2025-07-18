@@ -67,4 +67,10 @@ Type *ETSBooleanType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[
 {
     return this;
 }
+
+bool ETSBooleanType::IsOverlapWith(TypeRelation *relation, Type *type)
+{
+    auto *const checker = relation->GetChecker()->AsETSChecker();
+    return relation->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType(), type);
+}
 }  // namespace ark::es2panda::checker

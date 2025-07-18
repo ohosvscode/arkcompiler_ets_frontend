@@ -73,6 +73,12 @@ Type *ETSNullType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[may
     return allocator->New<ETSNullType>();
 }
 
+bool ETSNullType::IsOverlapWith([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *type)
+{
+    // Equality expression is always allowed for *magic types*
+    return true;
+}
+
 void ETSUndefinedType::Identical(TypeRelation *relation, Type *other)
 {
     relation->Result(other->IsETSUndefinedType());
@@ -122,6 +128,12 @@ Type *ETSUndefinedType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, 
                                     [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return allocator->New<ETSUndefinedType>();
+}
+
+bool ETSUndefinedType::IsOverlapWith([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *type)
+{
+    // Equality expression is always allowed for *magic types*
+    return true;
 }
 
 }  // namespace ark::es2panda::checker

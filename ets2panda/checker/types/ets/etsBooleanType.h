@@ -30,6 +30,7 @@ public:
     bool AssignmentSource([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *target) override;
     void Cast(TypeRelation *relation, Type *target) override;
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
+    bool IsOverlapWith(TypeRelation *relation, Type *type) override;
 
     UType GetValue() const
     {

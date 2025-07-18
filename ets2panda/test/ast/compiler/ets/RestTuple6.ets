@@ -18,11 +18,11 @@ class B<T> {}
 
 class C {
   foo<T, U>(...p: [A<T>, B<U>]): boolean {
-      return p[0] == p[1]
+      return /* @@ label1 */p[0] == p[1]
   }
   
   moo<T, U>(a:int, ...p: [A<T>, B<U>]): boolean {
-      return p[0] == p[1]
+      return /* @@ label2 */p[0] == p[1]
   }
 }
 
@@ -41,3 +41,6 @@ function main() {
     arktest.assertTrue((new C()).foo<Long, Error>(new A<Long>, new B<Error>) == false)
     arktest.assertTrue((new C()).moo<Long, Error>(12, new A<Long>, new B<Error>) == false)
 }
+
+/* @@@ label1 Error TypeError: Operator '==' cannot be applied to types 'A<T>' and 'B<U>'. */
+/* @@@ label2 Error TypeError: Operator '==' cannot be applied to types 'A<T>' and 'B<U>'. */

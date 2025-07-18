@@ -19,9 +19,7 @@ function id<T>(v: Object): T {
 
 function main() {
     let s = id<"a"|"b"|"c">("d")
-    if (/* @@ label */s == "d") {
+    if (s == "d") {
         console.log(s)
     }
 }
-
-/* @@@ label Error TypeError: Operator '==' cannot be applied to types '"a"|"b"|"c"' and '"d"'. */
