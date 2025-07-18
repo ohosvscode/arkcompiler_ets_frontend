@@ -300,13 +300,29 @@ export class TypeInference {
         } else if (use instanceof ArkInstanceFieldRef && fieldRef instanceof ArkArrayRef && stmt instanceof ArkAssignStmt) {
             const index = fieldRef.getIndex();
             if (index instanceof Constant && index.getType() instanceof StringType) {
-                const local = arkMethod?.getBody()?.getLocals().get(index.getValue());
+                const local = this.getLocalFromMethodBody(index.getValue(), arkMethod);
                 if (local) {
                     fieldRef.setIndex(local);
                 }
             }
             stmt.replaceUse(use, fieldRef);
         }
+    }
+
+    private static getLocalFromMethodBody(name: string, arkMethod: ArkMethod): Local | null {
+        const local = arkMethod?.getBody()?.getLocals().get(name);
+        if (local) {
+            return local;
+        }
+        const globalRef = arkMethod?.getBody()?.getUsedGlobals()?.get(name);
+        if (globalRef === undefined || !(globalRef instanceof GlobalRef)) {
+            return null;
+        }
+        const ref = globalRef.getRef();
+        if (ref !== null && ref instanceof Local) {
+            return ref;
+        }
+        return null;
     }
 
     public static parseArkExport2Type(arkExport: ArkExport | undefined | null): Type | null {
