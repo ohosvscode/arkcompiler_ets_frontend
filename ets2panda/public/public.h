@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 
+// What does happen with OHOS CI?
+
 #ifndef ES2PANDA_PUBLIC_PUBLIC_H
 #define ES2PANDA_PUBLIC_PUBLIC_H
 
