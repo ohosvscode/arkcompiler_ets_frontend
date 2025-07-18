@@ -277,6 +277,10 @@ export class ArkTSConfigGenerator {
 
     if (moduleInfo.frameworkMode) {
       arktsConfig.compilerOptions.useEmptyPackage = moduleInfo.useEmptyPackage;
+      const abilityDep = arktsConfig.compilerOptions.dependencies["@ohos.ability.ability"];
+      if (abilityDep) {
+          abilityDep.alias = ["@dynamic@ohos.ability.ability"];
+      }
     }
 
     ensurePathExists(moduleInfo.arktsConfigFile);
