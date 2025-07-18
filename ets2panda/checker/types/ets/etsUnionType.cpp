@@ -427,31 +427,19 @@ bool ETSUnionType::ExtractType(checker::ETSChecker *checker, checker::Type *sour
             rc = true;
             if (!(*it)->IsETSTypeParameter()) {
                 it = unionTypes.erase(it);
+                continue;
             }
+            ++it;
             continue;
         }
 
         if (checker->Relation()->IsSupertypeOf(constituentType, source)) {
             rc = true;
-        } else if (!rc && constituentType->IsBuiltinNumeric()) {
-            if (auto const id = ETSObjectType::GetPrecedence(checker, constituentType->AsETSObjectType()); id > 0U) {
-                numericTypes.emplace(id, it);
-            }
         }
 
         ++it;
     }
-
-    if (rc) {
-        return true;
-    }
-
-    if (source->IsBuiltinNumeric() && !numericTypes.empty()) {
-        unionTypes.erase((*std::prev(numericTypes.end())).second);
-        return true;
-    }
-
-    return false;
+    return rc;
 }
 
 std::pair<checker::Type *, checker::Type *> ETSUnionType::GetComplimentaryType(ETSChecker *const checker,
