@@ -202,6 +202,9 @@ private:
     void ProcessClassDependencies(const ir::ClassDeclaration *classDecl);
     void ProcessClassPropDependencies(const ir::ClassDefinition *classDef);
     void ProcessClassMethodDependencies(const ir::MethodDefinition *methodDef);
+    void ProcessInterfaceDependencies(const ir::TSInterfaceDeclaration *interfaceDecl);
+    void ProcessInterfacePropDependencies(const ir::TSInterfaceDeclaration *interfaceDecl);
+    void ProcessInterfaceMethodDependencies(const ir::MethodDefinition *methodDef);
     void ProcessETSTypeReferenceDependencies(const ir::ETSTypeReference *typeReference);
     void AddSuperType(const ir::Expression *super);
     void AddSuperType(const checker::Type *tsType);
