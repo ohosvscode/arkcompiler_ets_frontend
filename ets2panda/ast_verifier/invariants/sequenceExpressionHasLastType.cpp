@@ -31,11 +31,11 @@ namespace ark::es2panda::compiler::ast_verifier {
     }
     const auto *expr = ast->AsSequenceExpression();
     const auto *last = expr->Sequence().back();
-    if (expr->TsType() == nullptr) {
+    if (expr->TsTypeChecker() == nullptr) {
         AddCheckMessage("Sequence expression type is null", *expr);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }
-    if (last->TsType() == nullptr) {
+    if (last->TsTypeChecker() == nullptr) {
         AddCheckMessage("Sequence expression last type is null", *last);
         return {CheckDecision::INCORRECT, CheckAction::CONTINUE};
     }

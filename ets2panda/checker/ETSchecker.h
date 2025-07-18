@@ -104,7 +104,8 @@ public:
           dynamicCallNames_ {
               {DynamicCallNamesMap(Allocator()->Adapter()), DynamicCallNamesMap(Allocator()->Adapter())}},
           overloadSigContainer_(Allocator()->Adapter()),
-          readdedChecker_(Allocator()->Adapter())
+          readdedChecker_(Allocator()->Adapter()),
+          pendingClassDefs_(Allocator()->Adapter())
     {
     }
 
@@ -891,6 +892,14 @@ public:
 
     void SetDebugInfoPlugin(evaluate::ScopedDebugInfoPlugin *debugInfo);
 
+    // Lazy checker: 管理搜集的classDef
+    void AddPendingClassDef(ir::ClassDefinition *classDef, CheckerStatus status);
+    void ProcessPendingClassDefs();
+    void ClearPendingClassDefs();
+    
+    // 获取主文件program，用于IsExternal判断
+    parser::Program *GetMainFileProgram() const noexcept { return mainFileProgram_; }
+
     using ClassBuilder = std::function<void(ArenaVector<ir::AstNode *> *)>;
     using ClassInitializerBuilder =
         std::function<void(ArenaVector<ir::Statement *> *, ArenaVector<ir::Expression *> *)>;
@@ -967,6 +976,7 @@ public:
         }
         elementStack_.clear();
         overloadSigContainer_.clear();
+        pendingClassDefs_.clear();
     }
 
     // This helper finds the intersection of two callSignatures sets
@@ -1123,6 +1133,12 @@ private:
     std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     ArenaVector<Signature *> overloadSigContainer_;
     ArenaSet<ETSChecker *> readdedChecker_;
+    
+    // Lazy checker: 搜集经过BuildBasicClassProperties的classDef和对应的CheckerStatus
+    ArenaVector<std::pair<ir::ClassDefinition *, CheckerStatus>> pendingClassDefs_;
+    
+    // 存储当前主文件对应的program，用于IsExternal判断
+    parser::Program *mainFileProgram_ {nullptr};
 };
 
 }  // namespace ark::es2panda::checker

@@ -29,8 +29,9 @@ std::string_view AmbientLowering::Name() const
 
 bool AmbientLowering::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx, const parser::Program *program)
 {
-    return !program->Ast()->IsAnyChild(
-        [](const ir::AstNode *node) -> bool { return node->IsDummyNode() && node->AsDummyNode()->IsDeclareIndexer(); });
+    return !program->Ast()->IsAnyChild([](const ir::AstNode *node) -> bool { 
+        return node->IsDummyNode() && node->AsDummyNode()->IsDeclareIndexer(); 
+    });
 }
 
 bool AmbientLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)

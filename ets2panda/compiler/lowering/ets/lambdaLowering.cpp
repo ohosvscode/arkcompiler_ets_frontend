@@ -250,7 +250,7 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *chec
         if (substitution == nullptr) {
             return;
         }
-        if (node->IsTyped() && node->AsTyped()->TsType() != nullptr) {
+        if (node->IsTyped() && node->AsTyped()->TsTypeChecker() != nullptr) {
             node->AsTyped()->SetTsType(node->AsTyped()->TsType()->Substitute(checker->Relation(), substitution));
             if (node->IsTSNonNullExpression()) {
                 auto expr = node->AsTSNonNullExpression();
@@ -1309,7 +1309,7 @@ static bool IsVariableOriginalAccessor(const varbinder::Variable *var)
 static bool IsFunctionOrMethodCall(checker::ETSChecker *checker, ir::CallExpression const *node)
 {
     auto const *callee = node->Callee();
-    if (callee->TsType() != nullptr && callee->TsType()->IsETSExtensionFuncHelperType()) {
+    if (callee->TsTypeChecker() != nullptr && callee->TsType()->IsETSExtensionFuncHelperType()) {
         return true;
     }
 
@@ -1318,7 +1318,7 @@ static bool IsFunctionOrMethodCall(checker::ETSChecker *checker, ir::CallExpress
     if (callee->IsMemberExpression()) {
         auto me = callee->AsMemberExpression();
         ES2PANDA_ASSERT(me->TsType());
-        if (me->Object()->TsType() != nullptr && checker->GetApparentType(me->Object()->TsType())->IsETSUnionType() &&
+        if (me->Object()->TsTypeChecker() != nullptr && checker->GetApparentType(me->Object()->TsType())->IsETSUnionType() &&
             me->TsType()->IsETSMethodType()) {
             return true;
         }
@@ -1441,7 +1441,7 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
         auto *var = id->Variable();
         // We are running this lowering only for ETS files
         // so it is correct to pass ETS extension here to isReference()
-        if (id->IsReference(ScriptExtension::ETS) && id->TsType() != nullptr && id->TsType()->IsETSFunctionType() &&
+        if (id->IsReference(ScriptExtension::ETS) && id->TsTypeChecker() != nullptr && id->TsType()->IsETSFunctionType() &&
             !IsInCalleePosition(id) && !IsEnumFunctionCall(id) && IsValidFunctionDeclVar(var) &&
             !id->Variable()->HasFlag(varbinder::VariableFlags::DYNAMIC) && !IsOverloadedName(id)) {
             return ConvertFunctionReference(ctx, id);
@@ -1449,7 +1449,7 @@ static ir::AstNode *BuildLambdaClassWhenNeeded(public_lib::Context *ctx, ir::Ast
     }
     if (node->IsMemberExpression()) {
         auto *mexpr = node->AsMemberExpression();
-        if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsType() != nullptr &&
+        if (mexpr->Kind() == ir::MemberExpressionKind::PROPERTY_ACCESS && mexpr->TsTypeChecker() != nullptr &&
             mexpr->TsType()->IsETSFunctionType() && mexpr->Object()->TsType()->IsETSObjectType()) {
             ES2PANDA_ASSERT(mexpr->Property()->IsIdentifier());
             auto *var = mexpr->Object()->TsType()->AsETSObjectType()->GetProperty(
@@ -1499,12 +1499,28 @@ bool LambdaConversionPhase::PerformForModule(public_lib::Context *ctx, parser::P
     }
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
-        [ctx](ir::AstNode *node) { return BuildLambdaClassWhenNeeded(ctx, node); }, Name());
+        [ctx, this](ir::AstNode *node) { 
+            // 使用统一的节点处理检查
+            if (!Phase::ShouldProcessNode(node)) {
+                return node;
+            }
+            return BuildLambdaClassWhenNeeded(ctx, node); 
+        }, Name());
 
     program->Ast()->TransformChildrenRecursivelyPreorder(
-        [ctx](ir::AstNode *node) { return LowerTypeNodeIfNeeded(ctx, node); }, Name());
+        [ctx, this](ir::AstNode *node) { 
+            // 使用统一的节点处理检查
+            if (!Phase::ShouldProcessNode(node)) {
+                return node;
+            }
+            return LowerTypeNodeIfNeeded(ctx, node); 
+        }, Name());
 
-    auto insertInvokeIfNeeded = [ctx](ir::AstNode *node) {
+    auto insertInvokeIfNeeded = [ctx, this](ir::AstNode *node) {
+        // 使用统一的节点处理检查
+        if (!Phase::ShouldProcessNode(node)) {
+            return node;
+        }
         if (node->IsCallExpression() &&
             !IsFunctionOrMethodCall(ctx->GetChecker()->AsETSChecker(), node->AsCallExpression()) &&
             !IsRedirectingConstructorCall(node->AsCallExpression())) {
@@ -1522,7 +1538,14 @@ bool LambdaConversionPhase::PerformForModule(public_lib::Context *ctx, parser::P
 bool LambdaConversionPhase::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx,
                                                    parser::Program const *program)
 {
-    return !program->Ast()->IsAnyChild([](ir::AstNode const *node) { return node->IsArrowFunctionExpression(); });
+    return !program->Ast()->IsAnyChild([this](ir::AstNode const *node) { 
+        // 使用统一的节点处理检查
+        if (!this->ShouldProcessNode(const_cast<ir::AstNode*>(node))) {
+            return false;
+        }
+        
+        return node->IsArrowFunctionExpression(); 
+    });
 }
 
 }  // namespace ark::es2panda::compiler

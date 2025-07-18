@@ -356,7 +356,7 @@ std::tuple<varbinder::LocalVariable *, varbinder::LocalVariable *, bool> TSCheck
     ir::Expression *param, SignatureInfo *signatureInfo)
 {
     std::tuple<varbinder::LocalVariable *, varbinder::LocalVariable *, bool> result;
-    if (param->TsType() != nullptr) {
+    if (param->TsTypeChecker() != nullptr) {
         ES2PANDA_ASSERT(param->TsType()->Variable());
         varbinder::Variable *var = param->TsType()->Variable();
         result = {var->AsLocalVariable(), nullptr, var->HasFlag(varbinder::VariableFlags::OPTIONAL)};

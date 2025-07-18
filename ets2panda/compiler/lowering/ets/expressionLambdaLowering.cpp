@@ -68,8 +68,13 @@ bool ExpressionLambdaConstructionPhase::PostconditionForModule([[maybe_unused]] 
                                                                const parser::Program *program)
 {
     return !program->Ast()->IsAnyChild([](const ir::AstNode *node) {
-        return node->IsArrowFunctionExpression() &&
-               node->AsArrowFunctionExpression()->Function()->Body()->IsExpression();
+        bool isArrowFunction = node->IsArrowFunctionExpression() &&
+                               node->AsArrowFunctionExpression()->Function()->Body()->IsExpression();
+        
+        if (isArrowFunction) {
+           std::cout << "isArrowFunction" << node->DumpEtsSrc() << std::endl;
+        }
+                               return isArrowFunction;
     });
 }
 

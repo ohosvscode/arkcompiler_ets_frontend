@@ -350,7 +350,7 @@ void CheckerContext::CheckBinarySmartCastCondition(ir::BinaryExpression *const b
 
     if (auto const operatorType = binaryExpression->OperatorType(); operatorType == lexer::TokenType::KEYW_INSTANCEOF) {
         if (binaryExpression->Left()->IsIdentifier()) {
-            if (binaryExpression->Right()->TsType() == nullptr) {
+            if (binaryExpression->Right()->TsTypeChecker() == nullptr) {
                 return;
             }
             // NOTE(pantos) Issue with generics

@@ -22,8 +22,13 @@
 namespace ark::es2panda::checker {
 // NOLINTBEGIN(readability-redundant-declaration)
 bool IsTypeError(Type const *tp);
+class ETSChecker;
 // NOLINTEND(readability-redundant-declaration)
 }  // namespace ark::es2panda::checker
+
+namespace ark::es2panda::varbinder {
+class Scope;
+}  // namespace ark::es2panda::varbinder
 
 namespace ark::es2panda::ir {
 
@@ -41,10 +46,18 @@ public:
         return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
     }
 
-    [[nodiscard]] checker::Type *TsType()
+    [[nodiscard]]  checker ::Type * TsTypeChecker()
     {
         return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
     }
+
+    [[nodiscard]]  checker ::Type * TsTypeChecker() const
+    {
+        return AstNode::GetHistoryNodeAs<Typed<T>>()->tsType_;
+    }
+
+    // 带checker参数的懒加载检查方法
+    [[nodiscard]] checker::Type *TsType();
 
     checker::Type *SetTsType(checker::Type *tsType) noexcept
     {

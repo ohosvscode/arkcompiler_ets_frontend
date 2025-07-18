@@ -555,7 +555,7 @@ checker::Type *GetIteratorType(ETSChecker *checker, checker::Type *elemType, ir:
     // Just to avoid extra nested level(s)
     // CC-OFFNXT(G.FMT.14-CPP) project code style
     auto const getIterType = [checker, elemType](ir::VariableDeclarator *const declarator) -> checker::Type * {
-        if (declarator->TsType() == nullptr) {
+        if (declarator->TsTypeChecker() == nullptr) {
             if (auto *resolved = checker->FindVariableInFunctionScope(declarator->Id()->AsIdentifier()->Name());
                 resolved != nullptr) {
                 resolved->SetTsType(elemType);

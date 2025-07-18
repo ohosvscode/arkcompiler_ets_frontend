@@ -396,6 +396,11 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // clang-format off
         [this](ir::AstNode *const node) -> ir::AstNode* {
+            // 使用统一的节点处理检查
+            if (!this->ShouldProcessNode(node)) {
+                return node;
+            }
+            
             if (node->HasAstNodeFlags(ir::AstNodeFlags::RECHECK)) {
                 if (node->IsExpression()) {
                     node->AsExpression()->SetTsType(nullptr);  // force recheck
@@ -405,7 +410,7 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
                                               parentClass->AsClassDefinition()->TsType()->AsETSObjectType());
                 node->RemoveAstNodeFlags(ir::AstNodeFlags::RECHECK);
                 node->Check(checker_);
-                if (node->IsExpression() && node->AsExpression()->TsType() != nullptr &&
+                if (node->IsExpression() && node->AsExpression()->TsTypeChecker() != nullptr &&
                     !node->AsExpression()->TsType()->IsETSIntEnumType()) {
                     node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
                 }
@@ -420,7 +425,7 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
                 }
                 return GenerateEnumCasting(node->AsTSAsExpression(), castFlag);
             }
-            if (node->IsSwitchStatement() && (node->AsSwitchStatement()->Discriminant()->TsType() != nullptr) &&
+            if (node->IsSwitchStatement() && (node->AsSwitchStatement()->Discriminant()->TsTypeChecker() != nullptr) &&
                 node->AsSwitchStatement()->Discriminant()->TsType()->IsETSEnumType()) {
                 return GenerateGetOrdinalCallForSwitch(node->AsSwitchStatement());
             }

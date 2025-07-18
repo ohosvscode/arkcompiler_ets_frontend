@@ -286,7 +286,7 @@ static void GenLocalVariableInfo(pandasm::debuginfo::LocalVariable &variableDebu
         variableDebug.signature = "any";
         variableDebug.signatureType = "any";
     } else {
-        ES2PANDA_ASSERT(var->AsLocalVariable()->TsType() != nullptr);
+        ES2PANDA_ASSERT(var->AsLocalVariable()->TsTypeChecker() != nullptr);
         std::stringstream ss;
         var->AsLocalVariable()->TsType()->ToDebugInfoType(ss);
         variableDebug.signature = ss.str();

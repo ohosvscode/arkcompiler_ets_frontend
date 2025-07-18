@@ -18,11 +18,13 @@
 
 #include "varbinder/enumMemberResult.h"
 #include "varbinder/variableFlags.h"
+#include "varbinder/declaration.h"
 #include "ir/irnode.h"
 
 namespace ark::es2panda::checker {
 class Type;
 enum class PropertyType;
+class ETSChecker;
 // NOLINTBEGIN(readability-redundant-declaration)
 bool IsTypeError(Type const *tp);
 // NOLINTEND(readability-redundant-declaration)
@@ -86,10 +88,13 @@ public:
         return flags_;
     }
 
-    [[nodiscard]] checker::Type *TsType() const
+    [[nodiscard]] checker::Type *TsTypeChecker() const
     {
         return tsType_;
     }
+
+    // 带checker参数的懒加载检查方法
+    [[nodiscard]] checker::Type *TsType() const;
 
     [[nodiscard]] Scope *GetScope() const noexcept
     {
@@ -131,7 +136,14 @@ public:
     {
         return HasFlag(VariableFlags::LEXICAL_BOUND);
     }
-
+    [[nodiscard]] bool IsChecked() const noexcept
+    {
+        return isChecked_.load(std::memory_order_seq_cst);
+    }
+    void SetChecked(bool checked) {
+        isChecked_.store(checked, std::memory_order_seq_cst);
+    }
+    [[nodiscard]] bool IsExternal([[maybe_unused]] const parser::Program *mainFileProgram) const noexcept;
     [[nodiscard]] const util::StringView &Name() const;
     virtual void SetLexical(Scope *scope) = 0;
 
@@ -147,6 +159,7 @@ protected:
 private:
     checker::Type *tsType_ {};
     Scope *scope_ {};
+    std::atomic<bool> isChecked_ {false}; //should be atomic in multithreading case
 };
 
 class LocalVariable : public Variable {

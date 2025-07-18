@@ -343,7 +343,7 @@ varbinder::Variable *TSChecker::GetPropertyOfUnionType(UnionType *type, const ut
 
 Type *TSChecker::CheckComputedPropertyName(ir::Expression *key)
 {
-    if (key->TsType() != nullptr) {
+    if (key->TsTypeChecker() != nullptr) {
         return key->TsType();
     }
 

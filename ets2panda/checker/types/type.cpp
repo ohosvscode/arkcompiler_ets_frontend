@@ -61,7 +61,7 @@ bool Type::IsLambdaObject() const
                               AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::CLASS))) {
         auto *invoke = AsETSObjectType()->GetOwnProperty<checker::PropertyType::INSTANCE_METHOD>(
             compiler::Signatures::STATIC_INVOKE_METHOD);
-        if (invoke != nullptr && invoke->TsType() != nullptr && invoke->TsType()->IsETSFunctionType()) {
+        if (invoke != nullptr && invoke->TsTypeChecker() != nullptr && invoke->TsType()->IsETSFunctionType()) {
             return true;
         }
     }

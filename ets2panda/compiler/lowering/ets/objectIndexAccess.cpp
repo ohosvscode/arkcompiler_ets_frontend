@@ -112,6 +112,9 @@ bool ObjectIndexLowering::PerformForModule(public_lib::Context *ctx, parser::Pro
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this, parser, checker](ir::AstNode *const ast) -> ir::AstNode * {
+            if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsAssignmentExpression() && ast->AsAssignmentExpression()->Left()->IsMemberExpression()) {
                 auto memberExpr = ast->AsAssignmentExpression()->Left()->AsMemberExpression();
                 if (memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS &&
@@ -127,6 +130,9 @@ bool ObjectIndexLowering::PerformForModule(public_lib::Context *ctx, parser::Pro
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this, parser, checker](ir::AstNode *const ast) -> ir::AstNode * {
+            if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsMemberExpression()) {
                 auto memberExpr = ast->AsMemberExpression();
                 if (memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS &&
@@ -144,7 +150,10 @@ bool ObjectIndexLowering::PerformForModule(public_lib::Context *ctx, parser::Pro
 bool ObjectIndexLowering::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx,
                                                  const parser::Program *program)
 {
-    return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) {
+    return !program->Ast()->IsAnyChild([this](const ir::AstNode *ast) {
+        if (!Phase::ShouldProcessNode(ast)) {
+            return false;
+        }
         if (ast->IsMemberExpression()) {
             auto memberExpr = ast->AsMemberExpression();
             if (memberExpr->Kind() == ir::MemberExpressionKind::ELEMENT_ACCESS && memberExpr->ObjType() != nullptr &&

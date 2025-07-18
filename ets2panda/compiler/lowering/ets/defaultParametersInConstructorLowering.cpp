@@ -310,7 +310,7 @@ bool DefaultParametersInConstructorLowering::PerformForModule(public_lib::Contex
 bool DefaultParametersInConstructorLowering::PostconditionForModule([[maybe_unused]] public_lib::Context *ctx,
                                                                     parser::Program const *program)
 {
-    return !program->Ast()->IsAnyChild([](ir::AstNode const *node) {
+    return !program->Ast()->IsAnyChild([](ir::AstNode const *node) {        
         if (!node->IsMethodDefinition() || !node->AsMethodDefinition()->IsConstructor()) {
             return false;
         }

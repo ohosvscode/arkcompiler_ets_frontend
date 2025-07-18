@@ -206,7 +206,11 @@ bool AsyncMethodLowering::PerformForModule(public_lib::Context *ctx, parser::Pro
 {
     checker::ETSChecker *const checker = ctx->GetChecker()->AsETSChecker();
 
-    ir::NodeTransformer handleClassAsyncMethod = [checker](ir::AstNode *const ast) {
+    ir::NodeTransformer handleClassAsyncMethod = [checker, this](ir::AstNode *const ast) {
+        if (!Phase::ShouldProcessNode(ast)) {
+            return ast;
+        }
+        
         if (ast->IsClassDefinition()) {
             UpdateClassDefintion(checker, ast->AsClassDefinition());
         }

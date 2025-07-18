@@ -478,7 +478,7 @@ Type *TSChecker::GetDeclTsType(varbinder::Variable *var, varbinder::Decl *decl)
 
 Type *TSChecker::GetTypeOfVariable(varbinder::Variable *var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 

@@ -41,6 +41,8 @@ namespace ark::es2panda::varbinder {
 SCOPE_TYPES(DECLARE_CLASSES)
 #undef DECLARE_CLASSES
 
+class VariableScope;
+
 template <typename ScopeT,
           std::enable_if_t<std::is_pointer_v<ScopeT> && std::is_base_of_v<Scope, std::remove_pointer_t<ScopeT>>, bool> =
               true>

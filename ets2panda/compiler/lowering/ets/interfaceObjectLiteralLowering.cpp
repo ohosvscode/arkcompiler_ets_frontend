@@ -223,7 +223,7 @@ static void GenerateAnonClassTypeFromInterface(public_lib::Context *ctx, ir::TSI
     }
 
     auto classBodyBuilder = [ctx, checker, ifaceNode](ArenaVector<ir::AstNode *> *classBody) {
-        if (ifaceNode->TsType() == nullptr) {
+        if (ifaceNode->TsTypeChecker() == nullptr) {
             ifaceNode->Check(checker);
         }
         ArenaVector<ReadonlyFieldHolder> readonlyFields(ctx->Allocator()->Adapter());
@@ -386,7 +386,7 @@ static void HandleInterfaceLowering(public_lib::Context *ctx, ir::ObjectExpressi
 
 static bool CheckInterfaceShouldGenerateAnonClass(ir::TSInterfaceDeclaration *interfaceDecl)
 {
-    if (interfaceDecl->TsType() != nullptr && interfaceDecl->TsType()->IsGradualType()) {
+    if (interfaceDecl->TsTypeChecker() != nullptr && interfaceDecl->TsType()->IsGradualType()) {
         return false;
     }
     for (auto it : interfaceDecl->Body()->Body()) {
@@ -421,9 +421,12 @@ static bool CheckAbstractClassShouldGenerateAnonClass(ir::ClassDefinition *class
     return true;
 }
 
-static void TransfromInterfaceDecl(public_lib::Context *ctx, parser::Program *program)
+void InterfaceObjectLiteralLowering::TransfromInterfaceDecl(public_lib::Context *ctx, parser::Program *program)
 {
-    program->Ast()->IterateRecursivelyPostorder([ctx, program](ir::AstNode *ast) -> void {
+    program->Ast()->IterateRecursivelyPostorder([this, ctx, program](ir::AstNode *ast) -> void {
+        if (!this->ShouldProcessNode(ast)) {
+            return;
+        }
         if (ast->IsTSInterfaceDeclaration() && CheckInterfaceShouldGenerateAnonClass(ast->AsTSInterfaceDeclaration())) {
             GenerateAnonClassTypeFromInterface(ctx, ast->AsTSInterfaceDeclaration());
         } else if (ast->IsClassDefinition() && ast != program->GlobalClass() &&
@@ -434,10 +437,11 @@ static void TransfromInterfaceDecl(public_lib::Context *ctx, parser::Program *pr
     });
 }
 
-static void TransfromInterfaceLiteral(public_lib::Context *ctx, parser::Program *program)
+// 将静态函数改为成员函数
+void InterfaceObjectLiteralLowering::TransfromInterfaceLiteral(public_lib::Context *ctx, parser::Program *program)
 {
-    program->Ast()->IterateRecursivelyPostorder([ctx](ir::AstNode *ast) -> void {
-        if (!ast->IsObjectExpression()) {
+    program->Ast()->IterateRecursivelyPostorder([this, ctx](ir::AstNode *ast) -> void {
+        if (!ast->IsObjectExpression() || !this->ShouldProcessNode(ast)) {
             return;
         }
         auto objExpr = ast->AsObjectExpression();
@@ -463,14 +467,14 @@ bool InterfaceObjectLiteralLowering::Perform(public_lib::Context *ctx, parser::P
             varbinder->ResetTopScope(extProg->GlobalScope());
             varbinder->SetRecordTable(varbinder->GetExternalRecordTable().at(extProg));
             varbinder->SetProgram(extProg);
-            TransfromInterfaceDecl(ctx, extProg);
+            TransfromInterfaceDecl(ctx, extProg);  // 改为成员函数调用
             varbinder->SetProgram(savedProgram);
             varbinder->SetRecordTable(savedRecordTable);
             varbinder->ResetTopScope(savedTopScope);
         }
     }
 
-    TransfromInterfaceDecl(ctx, program);
+    TransfromInterfaceDecl(ctx, program);  // 改为成员函数调用
 
     for (auto &[_, extPrograms] : program->ExternalSources()) {
         (void)_;

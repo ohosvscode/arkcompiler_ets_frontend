@@ -102,7 +102,7 @@ void Condition::Compile(PandaGen *pg, const ir::Expression *expr, Label *falseLa
 
 bool Condition::CompileBinaryExprForBigInt(ETSGen *etsg, const ir::BinaryExpression *expr, Label *falseLabel)
 {
-    if ((expr->Left()->TsType() == nullptr) || (expr->Right()->TsType() == nullptr)) {
+    if ((expr->Left()->TsTypeChecker() == nullptr) || (expr->Right()->TsTypeChecker() == nullptr)) {
         return false;
     }
 

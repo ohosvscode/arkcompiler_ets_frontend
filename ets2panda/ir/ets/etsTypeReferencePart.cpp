@@ -208,7 +208,7 @@ checker::Type *ETSTypeReferencePart::HandleInternalTypes(checker::ETSChecker *co
         variable = ident->Variable();
     } else {
         if (name->AsTSQualifiedName()->Left()->Variable() != nullptr &&
-            name->AsTSQualifiedName()->Left()->Variable()->TsType() != nullptr &&
+            name->AsTSQualifiedName()->Left()->Variable()->TsTypeChecker() != nullptr &&
             name->AsTSQualifiedName()->Left()->Variable()->TsType()->IsETSObjectType()) {
             variable = name->AsTSQualifiedName()->Left()->Variable()->TsType()->AsETSObjectType()->GetProperty(
                 ident->Name(), checker::PropertySearchFlags::SEARCH_DECL);
@@ -265,7 +265,7 @@ checker::Type *ETSTypeReferencePart::GetType(checker::ETSChecker *checker)
             SetTsType(HandleInternalTypes(checker));
         }
 
-        if (TsType() == nullptr) {
+        if (TsTypeChecker() == nullptr) {
             checker::Type *baseType = checker->GetReferencedTypeBase(name);
             ES2PANDA_ASSERT(baseType != nullptr);
             SetTsType(HandlerResultType(checker, baseType));

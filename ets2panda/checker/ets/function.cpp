@@ -216,10 +216,10 @@ static void RemoveInvalidTypeMarkers(ir::AstNode *node) noexcept
 {
     std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *nn) {
         if (nn->IsTyped() && !(nn->IsExpression() && nn->AsExpression()->IsTypeNode()) &&
-            nn->AsTyped()->TsType() != nullptr && nn->AsTyped()->TsType()->IsTypeError()) {
+            nn->AsTyped()->TsTypeChecker() != nullptr && nn->AsTyped()->TsType()->IsTypeError()) {
             nn->AsTyped()->SetTsType(nullptr);
         }
-        if (nn->IsIdentifier() && nn->AsIdentifier()->TsType() != nullptr &&
+        if (nn->IsIdentifier() && nn->AsIdentifier()->TsTypeChecker() != nullptr &&
             nn->AsIdentifier()->TsType()->IsTypeError()) {
             nn->AsIdentifier()->SetVariable(nullptr);
         }
@@ -1443,12 +1443,12 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
             return false;
         }
 
-        auto *const overloadType = currentFunc->TsType() != nullptr ? currentFunc->TsType()->AsETSFunctionType()
+        auto *const overloadType = currentFunc->TsTypeChecker() != nullptr ? currentFunc->TsType()->AsETSFunctionType()
                                                                     : checker->BuildMethodType(currentFunc->Function());
         ldInfo.needHelperOverload |=
             checker->CheckIdenticalOverloads(funcType, overloadType, currentFunc, ldInfo.isDeclare);
 
-        if (currentFunc->TsType() == nullptr) {
+        if (currentFunc->TsTypeChecker() == nullptr) {
             currentFunc->SetTsType(overloadType);
         }
 
@@ -1481,7 +1481,7 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
 
 checker::Type *ETSChecker::BuildMethodSignature(ir::MethodDefinition *method)
 {
-    if (method->TsType() != nullptr) {
+    if (method->TsTypeChecker() != nullptr) {
         return method->TsType()->AsETSFunctionType();
     }
     auto *methodId = method->Id();
@@ -1596,7 +1596,7 @@ static bool AppendSignatureInfoParam(ETSChecker *checker, SignatureInfo *sigInfo
             auto type = param->TypeAnnotation()->GetType(checker);
             return param->IsOptional() ? checker->CreateETSUnionType({type, checker->GlobalETSUndefinedType()}) : type;
         }
-        if (param->Ident()->TsType() != nullptr) {
+        if (param->Ident()->TsTypeChecker() != nullptr) {
             return param->Ident()->TsType();
         }
 
@@ -1649,7 +1649,7 @@ SignatureInfo *ETSChecker::ComposeSignatureInfo(ir::TSTypeParameterDeclaration *
             checker::Type *restParamType = nullptr;
             if (param->TypeAnnotation() != nullptr) {
                 restParamType = param->RestParameter()->TypeAnnotation()->GetType(this);
-            } else if (param->Ident()->TsType() != nullptr) {
+            } else if (param->Ident()->TsTypeChecker() != nullptr) {
                 restParamType = param->Ident()->TsType();
             } else {
                 ES2PANDA_ASSERT(IsAnyError());  // #23134
@@ -1953,7 +1953,7 @@ bool ETSChecker::CheckOverride(Signature *signature, ETSObjectType *site)
     auto *target = site->GetProperty(signature->Function()->Id()->Name(), flags);
     bool isOverridingAnySignature = false;
 
-    if (target == nullptr || target->TsType() == nullptr || target->TsType()->IsTypeError()) {
+    if (target == nullptr || target->TsTypeChecker() == nullptr || target->TsType()->IsTypeError()) {
         return isOverridingAnySignature;
     }
 

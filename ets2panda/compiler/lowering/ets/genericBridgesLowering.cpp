@@ -317,7 +317,7 @@ ir::ClassDefinition *GenericBridgesPhase::ProcessClassDefinition(ir::ClassDefini
     ProcessInterfaces(classDefinition, classDefinition->TsType()->AsETSObjectType()->Interfaces());
 
     //  Check if the base class is a generic class.
-    if (classDefinition->Super() == nullptr || classDefinition->Super()->TsType() == nullptr ||
+    if (classDefinition->Super() == nullptr || classDefinition->Super()->TsTypeChecker() == nullptr ||
         !classDefinition->Super()->TsType()->IsETSObjectType()) {
         return classDefinition;
     }
@@ -349,6 +349,9 @@ bool GenericBridgesPhase::PerformForModule(public_lib::Context *ctx, parser::Pro
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
         [this](ir::AstNode *ast) -> ir::AstNode * {
+            if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsClassDefinition()) {
                 return ProcessClassDefinition(ast->AsClassDefinition());
             }

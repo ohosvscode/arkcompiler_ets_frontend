@@ -257,7 +257,7 @@ static ir::AstNode *HandleObjectLiteralLowering(public_lib::Context *ctx, ir::Ob
      *  })
      */
 
-    if (objExpr->TsType() == nullptr) {
+    if (objExpr->TsTypeChecker() == nullptr) {
         return objExpr;
     }
 
@@ -338,7 +338,10 @@ bool ObjectLiteralLowering::PerformForModule(public_lib::Context *ctx, parser::P
 {
     program->Ast()->TransformChildrenRecursively(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [ctx](ir::AstNode *ast) -> ir::AstNode * {
+        [ctx, this](ir::AstNode *ast) -> ir::AstNode * {
+            if (!Phase::ShouldProcessNode(ast)) {
+                return ast;
+            }
             // Skip processing invalid and dynamic objects
             if (ast->IsObjectExpression()) {
                 auto *exprType = ast->AsObjectExpression()->TsType();
@@ -362,7 +365,10 @@ bool ObjectLiteralLowering::PostconditionForModule([[maybe_unused]] public_lib::
                                                    const parser::Program *program)
 {
     // In all object literal contexts (except dynamic) a substitution should take place
-    return !program->Ast()->IsAnyChild([](const ir::AstNode *ast) -> bool {
+    return !program->Ast()->IsAnyChild([this](const ir::AstNode *ast) -> bool {
+        if (!Phase::ShouldProcessNode(ast)) {
+            return false;
+        }
         return ast->IsObjectExpression() && ast->AsObjectExpression()->TsType()->IsETSObjectType();
     });
 }

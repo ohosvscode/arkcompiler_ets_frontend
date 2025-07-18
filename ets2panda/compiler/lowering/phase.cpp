@@ -428,6 +428,7 @@ void PhaseManager::InitializePhases()
     }
 
     int id = 0;
+    checkerPhaseId_ = -1;  // 重置 checkerPhaseId
     for (auto phase : phases_) {
         // js side UI plugin needs an extra phaseID, which is different from c++ side plugin phase
         if (phase->Name() == std::string(g_pluginsAfterParse)) {
@@ -442,6 +443,11 @@ void PhaseManager::InitializePhases()
         if (phase->Name() == std::string(g_pluginsAfterLowering)) {
             jsPluginAfterLower_ = id++;
         }
+        // 记录 CheckerPhase 的位置
+        if (phase->Name() == CheckerPhase::NAME) {
+            checkerPhaseId_ = id;
+        }
+        
         phase->id_ = id++;
     }
 }
@@ -485,6 +491,60 @@ int32_t PhaseManager::GetCurrentMajor() const
 int32_t PhaseManager::GetCurrentMinor() const
 {
     return curr_.minor;
+}
+
+bool PhaseManager::IsAfterOrEqualCheckerPhase() const
+{
+    return checkerPhaseId_ != -1 && curr_.minor > checkerPhaseId_;
+}
+
+bool PhaseManager::IsAfterCheckerPhase() const
+{
+    // 如果找到了 CheckerPhase，并且当前阶段在它之后
+    return checkerPhaseId_ != -1 && curr_.minor > checkerPhaseId_;
+}
+
+bool Phase::ShouldProcessNode(const ir::AstNode *node) const
+{
+    if (node == nullptr) {
+        return false;
+    }
+    
+    // 获取当前阶段管理器
+    PhaseManager *phaseManager = GetPhaseManager();
+    
+    // 如果当前在 CheckerPhase 之前，总是处理所有节点
+    if (!phaseManager->IsAfterCheckerPhase()) {
+        return true;
+    }
+    
+    // 如果在 CheckerPhase 之后，只处理带有 CHECKED 标志的节点
+    return node->HasAstNodeFlags(ir::AstNodeFlags::CHECKED);
+}
+// TODO: 这个函数可以优化，只check顶层的class declaration和interface declaration
+bool Phase::HasCheckedStatements(const parser::Program *program) const
+{
+    if (program->Ast() == nullptr) {
+        return false;
+    }
+    
+    // 获取当前阶段管理器
+    PhaseManager *phaseManager = GetPhaseManager();
+    
+    // 如果当前在 CheckerPhase 之前，总是处理所有语句
+    // 因为CHECKED标志是在CheckerPhase中设置的
+    if (!phaseManager->IsAfterCheckerPhase()) {
+        return true;
+    }
+    
+    // 如果在 CheckerPhase 之后，只有当存在CHECKED标志的语句时才处理
+    for (auto *stmt : program->Ast()->Statements()) {
+        if (stmt->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+            return true;
+        }
+    }
+    
+    return false;
 }
 
 }  // namespace ark::es2panda::compiler

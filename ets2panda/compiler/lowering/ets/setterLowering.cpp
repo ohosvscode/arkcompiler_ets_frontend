@@ -49,7 +49,7 @@ static bool IsSetterCall(const ir::Expression *const expr)
         return false;
     }
 
-    ES2PANDA_ASSERT(variable != nullptr && variable->TsType() != nullptr);
+    ES2PANDA_ASSERT(variable != nullptr && variable->TsTypeChecker() != nullptr);
 
     return variable->TsType()->HasTypeFlag(checker::TypeFlag::SETTER);
 }

@@ -527,7 +527,7 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
             auto *classDef = iter->AsClassDefinition();
             Type *containingClass {};
 
-            if (classDef->TsType() == nullptr) {
+            if (classDef->TsTypeChecker() == nullptr) {
                 containingClass = BuildBasicClassProperties(classDef)->MaybeBaseTypeOfGradualType();
                 ResolveDeclaredMembersOfObject(containingClass);
             } else {
@@ -546,7 +546,7 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
 
 static Type *GetTypeFromVarLikeVariableDeclaration(ETSChecker *checker, varbinder::Variable *const var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 
@@ -576,6 +576,23 @@ Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             auto *classDef = var->Declaration()->Node()->AsClassDefinition();
             BuildBasicClassProperties(classDef);
             variableType = classDef->TsType();
+            
+            // Lazy checker: 如果是外部符号且没有被检查过，进行完整检查
+            if (var->IsExternal(this->GetMainFileProgram()) && classDef->Parent()->IsClassDeclaration()) {
+                auto *classDecl = classDef->Parent()->AsClassDeclaration();
+                if (!classDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                    // 为外部类检查设置正确的上下文，使用classDef直接判断状态
+                    CheckerStatus const status = CheckerStatus::IN_CLASS |
+                        (classDef->IsAbstract() ? CheckerStatus::IN_ABSTRACT : CheckerStatus::NO_OPTS) |
+                        (classDef->IsInner() ? CheckerStatus::INNER_CLASS : CheckerStatus::NO_OPTS);
+                        
+                    checker::SavedCheckerContext savedContext(this, status);
+                    checker::ScopeContext scopeCtx(this, classDef->Scope());
+                    classDecl->Check(this);
+                }
+                // 设置变量为已检查状态
+                var->SetChecked(true);
+            }
             break;
         }
         case varbinder::DeclType::CONST:
@@ -599,9 +616,22 @@ Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
             variableType = GetTypeFromTypeAliasReference(var);
             break;
 
-        case varbinder::DeclType::INTERFACE:
-            variableType = BuildBasicInterfaceProperties(var->Declaration()->Node()->AsTSInterfaceDeclaration());
+        case varbinder::DeclType::INTERFACE: {
+            auto *interfaceDecl = var->Declaration()->Node()->AsTSInterfaceDeclaration();
+            variableType = BuildBasicInterfaceProperties(interfaceDecl);
+            
+            // Lazy checker: 如果是外部符号且没有被检查过，进行完整检查
+            if (var->IsExternal(this->GetMainFileProgram()) && !interfaceDecl->HasAstNodeFlags(ir::AstNodeFlags::CHECKED)) {
+                // 为外部接口检查设置正确的上下文
+                CheckerStatus const status = CheckerStatus::IN_INTERFACE;
+                checker::SavedCheckerContext savedContext(this, status);
+                checker::ScopeContext scopeCtx(this, interfaceDecl->Scope());
+                interfaceDecl->Check(this);
+            }
+            // 设置变量为已检查状态
+            var->SetChecked(true);
             break;
+        }
 
         case varbinder::DeclType::ANNOTATIONUSAGE:
             [[fallthrough]];
@@ -626,7 +656,12 @@ Type *ETSChecker::GetTypeOfVariable(varbinder::Variable *const var)
         return GetTypeOfSetterGetter(var);
     }
 
-    if (var->TsType() != nullptr) {
+    // Lazy checker: 对于外部符号，在 GetTypeFromVariableDeclaration 内部处理
+    if (var->IsExternal(this->GetMainFileProgram()) && !var->IsChecked()) {
+        GetTypeFromVariableDeclaration(var);
+    }
+
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 
@@ -658,7 +693,7 @@ Type *ETSChecker::GuaranteedTypeForUncheckedPropertyAccess(varbinder::Variable *
         return nullptr;
     }
 
-    if (prop->TsType() != nullptr && prop->TsType()->IsTypeError()) {
+    if (prop->TsTypeChecker() != nullptr && prop->TsType()->IsTypeError()) {
         return nullptr;
     }
 
@@ -797,7 +832,7 @@ bool ETSChecker::IsAllowedTypeAliasRecursion(const ir::TSTypeAliasDeclaration *t
 
 Type *ETSChecker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 
@@ -840,7 +875,7 @@ Type *ETSChecker::GetTypeFromTypeAliasReference(varbinder::Variable *var)
 
 Type *ETSChecker::GetTypeFromInterfaceReference(varbinder::Variable *var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 
@@ -857,7 +892,7 @@ Type *ETSChecker::GetTypeFromInterfaceReference(varbinder::Variable *var)
 
 Type *ETSChecker::GetTypeFromClassReference(varbinder::Variable *var)
 {
-    if (var->TsType() != nullptr) {
+    if (var->TsTypeChecker() != nullptr) {
         return var->TsType();
     }
 

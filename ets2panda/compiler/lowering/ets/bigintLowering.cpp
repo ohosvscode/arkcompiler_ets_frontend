@@ -41,7 +41,7 @@ static bool IsFloatingPoint(ir::Expression *expr, public_lib::Context *ctx)
         auto number = expr->AsNumberLiteral()->Number();
         return number.IsFloat() || number.IsDouble();
     }
-    if (expr->TsType() != nullptr) {
+    if (expr->TsTypeChecker() != nullptr) {
         auto checker = ctx->GetChecker()->AsETSChecker();
         return checker->CheckIfFloatingPoint(expr->TsType());
     }
@@ -101,8 +101,8 @@ bool ConvertNumericExpressionToBigInt(public_lib::Context *ctx, ir::BinaryExpres
 
     auto *left = expr->Left();
     auto *right = expr->Right();
-    bool leftIsBigInt = (left->TsType() != nullptr && left->TsType()->IsETSBigIntType()) || left->IsBigIntLiteral();
-    bool rightIsBigInt = (right->TsType() != nullptr && right->TsType()->IsETSBigIntType()) || right->IsBigIntLiteral();
+    bool leftIsBigInt = (left->TsTypeChecker() != nullptr && left->TsType()->IsETSBigIntType()) || left->IsBigIntLiteral();
+    bool rightIsBigInt = (right->TsTypeChecker() != nullptr && right->TsType()->IsETSBigIntType()) || right->IsBigIntLiteral();
     // Convert when one operand is BigInt and the other is numeric (including literals and expressions)
     if (leftIsBigInt && !rightIsBigInt && IsNumericType(ctx, right->TsType())) {
         ir::Expression *newRight = CreateBigIntFromNumericExpression(ctx, right);
@@ -165,7 +165,10 @@ bool BigIntLowering::PerformForModule(public_lib::Context *const ctx, parser::Pr
 
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // CC-OFFNXT(G.FMT.14-CPP) project code style
-        [ctx, checker](ir::AstNode *ast) -> ir::AstNode * {
+        [ctx, checker, this](ir::AstNode *ast) -> ir::AstNode * {
+            if (!this->ShouldProcessNode(ast)) {
+                return ast;
+            }
             if (ast->IsBigIntLiteral() && ast->Parent() != nullptr && ast->Parent()->IsClassProperty()) {
                 return CreateBigInt(ctx, ast->AsBigIntLiteral());
             }
