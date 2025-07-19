@@ -107,6 +107,7 @@ export abstract class BaseMode {
   public hasCleanWorker: boolean;
   public byteCodeHar: boolean;
   public es2pandaMode: number;
+  public dumpPerf: boolean = true;
 
   constructor(buildConfig: BuildConfig) {
     this.buildConfig = buildConfig;
@@ -315,6 +316,9 @@ export abstract class BaseMode {
     ensurePathExists(path.resolve(this.outputDir, MERGED_ABC_FILE));
     if (this.isDebug) {
       ets2pandaCmd.push('--debug-info');
+    }
+    if (this.dumpPerf) {
+      ets2pandaCmd.push('--dump-perf-metrics');
     }
     ets2pandaCmd.push(this.buildConfig.compileFiles[0]);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));

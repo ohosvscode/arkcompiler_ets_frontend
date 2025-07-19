@@ -14,14 +14,17 @@
  */
 
 #include "util/perfMetrics.h"
+#include "util/es2pandaMacros.h"
 
 #include "libpandabase/utils/logger.h"
 #include "libpandabase/utils/type_converter.h"
 #include "libpandabase/mem/mem.h"
 #include <chrono>
 #include <mutex>
+#include <stack>
 #include <forward_list>
 #include <optional>
+#include <iostream>
 
 #ifdef PANDA_TARGET_UNIX
 #include "sys/resource.h"
@@ -72,6 +75,14 @@ public:
         return Combine(acc, diff, true);
     }
 
+    static PerfMetricValue Accumulate(PerfMetricValue const &acc, PerfMetricValue const &begin,
+                                      PerfMetricValue const &end, PerfMetricValue const &other)
+    {
+        PerfMetricValue diff = Combine(end, begin, false);
+        PerfMetricValue preciseDiff = Combine(diff, other, false);
+        return Combine(acc, preciseDiff, true);
+    }
+
     int64_t GetTimeNanoseconds() const
     {
         return time_;
@@ -81,14 +92,6 @@ public:
     {
         return mem_;
     }
-
-    DEFAULT_COPY_SEMANTIC(PerfMetricValue);
-    DEFAULT_MOVE_SEMANTIC(PerfMetricValue);
-    ~PerfMetricValue() = default;
-
-private:
-    PerfMetricValue() = default;
-
     static PerfMetricValue Combine(PerfMetricValue const &st1, PerfMetricValue const &st2, bool sum)
     {
         int mult = sum ? 1 : -1;
@@ -97,6 +100,13 @@ private:
         res.mem_ = st1.mem_ + mult * st2.mem_;
         return res;
     }
+
+    DEFAULT_COPY_SEMANTIC(PerfMetricValue);
+    DEFAULT_MOVE_SEMANTIC(PerfMetricValue);
+    ~PerfMetricValue() = default;
+
+private:
+    PerfMetricValue() = default;
 
     int64_t time_ {};
     int64_t mem_ {};
@@ -110,7 +120,18 @@ public:
     {
         return acc_;
     }
-
+    PerfMetricValue const &GetMin() const
+    {
+        return min_;
+    }
+    PerfMetricValue const &GetMax() const
+    {
+        return max_;
+    }
+    PerfMetricValue const &GetLast() const
+    {
+        return last_;
+    }
     std::string const &GetName() const
     {
         return name_;
@@ -134,6 +155,57 @@ public:
         }
     }
 
+    void BeginTrace(PerfMetricRecord *rec)
+    {
+        auto now = PerfMetricValue::Now();
+        std::vector<PerfMetricValue> arr;
+        callStack.push(now);
+        calleeStack.push(arr);
+        calleeArr = &calleeStack.top();
+        callerStack.push(rec);
+        caller = rec;
+
+        ++nesting_;
+        invokationsCount_++;
+        begin_ = now;
+    }
+
+    void EndTrace(PerfMetricValue &other)
+    {
+        begin_ = callStack.top();
+        calleeArr = &calleeStack.top();
+        caller = callerStack.top();
+
+        for (size_t idx = 0; idx < calleeArr->size(); ++idx) {
+            auto item = (*calleeArr)[idx];
+            other = PerfMetricValue::Combine(other, item, true);
+        }
+        PerfMetricValue curr = PerfMetricValue::Now();
+        last_ = PerfMetricValue::Combine(curr, begin_, false);
+        acc_ = PerfMetricValue::Accumulate(acc_, begin_, curr, other);
+        auto preciseLast = PerfMetricValue::Combine(last_, other, false);
+        ES2PANDA_ASSERT(last_.GetTimeNanoseconds() >= other.GetTimeNanoseconds());
+        if (preciseLast.GetTimeNanoseconds() > max_.GetTimeNanoseconds()) {
+            max_ = preciseLast;
+        }
+        if (invokationsCount_ == 1 || preciseLast.GetTimeNanoseconds() < min_.GetTimeNanoseconds()) {
+            min_ = preciseLast;
+        }
+
+        callStack.pop();
+        calleeStack.pop();
+        callerStack.pop();
+        calleeArr = nullptr;
+        if (!calleeStack.empty()) {
+            calleeArr = &calleeStack.top();
+        }
+        --nesting_;
+    }
+
+    size_t GetNesting() const
+    {
+        return nesting_;
+    }
     size_t GetMaxNesting() const
     {
         return maxNesting_;
@@ -148,13 +220,22 @@ public:
     DEFAULT_MOVE_SEMANTIC(PerfMetricRecord);
     ~PerfMetricRecord() = default;
 
+    PerfMetricValue begin_ = PerfMetricValue::Zero();
+    PerfMetricRecord *caller;
+    std::vector<PerfMetricValue> *calleeArr;
+    std::stack<std::vector<PerfMetricValue>> calleeStack;
+    std::stack<PerfMetricRecord *> callerStack;
+
 private:
     size_t nesting_ {};
     size_t maxNesting_ {};
     size_t invokationsCount_ {};
     std::string name_;
     PerfMetricValue acc_ = PerfMetricValue::Zero();
-    PerfMetricValue begin_ = PerfMetricValue::Zero();
+    PerfMetricValue last_ = PerfMetricValue::Zero();
+    PerfMetricValue min_ = PerfMetricValue::Zero();
+    PerfMetricValue max_ = PerfMetricValue::Zero();
+    std::stack<PerfMetricValue> callStack;
 };
 
 PerfMetricScope::PerfMetricScope(PerfMetricRecord *record) : record_(record)
@@ -168,6 +249,7 @@ PerfMetricScope::~PerfMetricScope()
 }
 
 // NOLINTBEGIN(fuchsia-statically-constructed-objects)
+static std::forward_list<std::pair<os::thread::ThreadId, std::stack<PerfMetricRecord *>>> g_perfMetricsStackList;
 static std::forward_list<std::pair<os::thread::ThreadId, std::forward_list<PerfMetricRecord>>> g_perfMetricsLists;
 static std::mutex g_perfMetricsListsMtx;
 // NOLINTEND(fuchsia-statically-constructed-objects)
@@ -183,6 +265,70 @@ std::forward_list<PerfMetricRecord> *GetTLSPerfMetricsData()
     return tls;
 }
 
+std::stack<PerfMetricRecord *> *GetTLSPerfMetricsStack()
+{
+    thread_local auto tls = ([]() {
+        std::lock_guard lk(g_perfMetricsListsMtx);
+        g_perfMetricsStackList.push_front({os::thread::GetCurrentThreadId(), std::stack<PerfMetricRecord *>()});
+        return &g_perfMetricsStackList.begin()->second;
+    })();
+
+    return tls;
+}
+
+PrecisePerfMetricScope::PrecisePerfMetricScope(PerfMetricRecord *record) : record_(record)
+{
+    PerfMetricRecord *caller = nullptr;
+    if (!GetTLSPerfMetricsStack()->empty()) {
+        caller = GetTLSPerfMetricsStack()->top();
+    }
+    record_->BeginTrace(caller);
+    GetTLSPerfMetricsStack()->push(record);
+    //    if (caller) {
+    //        std::cout << std::left << std::setw(16) << "[stack dep]: " << GetTLSPerfMetricsStack()->size() <<
+    //        std::left
+    //                  << std::setw(20) << " [scope begin] : " << std::setw(25) << record_->GetName() << ", "
+    //                  << std::setw(12) << record_ << ",  " << record_->GetNesting() << std::setw(10)
+    //                  << " [parent]: " << caller->GetName() << ", " << caller << ", " << caller->GetNesting() <<
+    //                  std::endl;
+    //
+    //    } else {
+    //        std::cout << std::left << std::setw(16) << "[stack dep]: " << GetTLSPerfMetricsStack()->size() <<
+    //        std::left
+    //                  << std::setw(20) << " [scope begin] : " << std::setw(25) << record_->GetName() << ", "
+    //                  << std::setw(12) << record_ << ", " << record_->GetNesting() << " ,parent: NULL"
+    //                  << std::endl;
+    //    }
+}
+
+PrecisePerfMetricScope::~PrecisePerfMetricScope()
+{
+    auto *tlStack = GetTLSPerfMetricsStack();
+    auto childCost = PerfMetricValue::Zero();
+
+    record_->EndTrace(childCost);
+
+    tlStack->pop();
+    if (record_->caller != nullptr) {
+        record_->caller->calleeArr->push_back(record_->GetLast());
+        //        auto caller = record_->caller;
+        //        std::cout << std::left << std::setw(16) << "[stack dep]: " << GetTLSPerfMetricsStack()->size() <<
+        //        std::left
+        //                  << std::setw(20) << " [scope end] : " << std::setw(25) << record_->GetName() << ", " <<
+        //                  std::setw(12)
+        //                  << record_ << ", " << record_->GetNesting() << std::setw(10) << " [parent]: " <<
+        //                  caller->GetName()
+        //                  << ", " << caller << ", " << caller->GetNesting() << std::endl;
+
+    } else {
+        //        std::cout << std::left << std::setw(16) << "[stack dep]: " << GetTLSPerfMetricsStack()->size() <<
+        //        std::left
+        //                  << std::setw(20) << " [scope end] : " << std::setw(25) << record_->GetName() << ", " <<
+        //                  std::setw(12)
+        //                  << record_ << ", nesting: " << record_->GetNesting() << " parent: NULL" << std::endl;
+    }
+}
+
 PerfMetricRecord *RegisterPerfMetricRecord(std::string_view name)
 {
     auto *tls = GetTLSPerfMetricsData();
@@ -190,30 +336,36 @@ PerfMetricRecord *RegisterPerfMetricRecord(std::string_view name)
     return &tls->front();
 }
 
-static std::string PrettyTimeNs(uint64_t duration)
+static std::string PrettyTimeNs(uint64_t duration, bool pretty = true)
 {
-    // CC-OFF(G.NAM.03-CPP) project code style
-    constexpr std::array<std::string_view, 4U> TIME_UNITS = {"ns", "us", "ms", "s"};
-    // CC-OFF(G.NAM.03-CPP) project code style
-    constexpr double K_SCALE = 1E3;
+    if (pretty) {
+        // CC-OFF(G.NAM.03-CPP) project code style
+        constexpr std::array<std::string_view, 4U> TIME_UNITS = {"ns", "us", "ms", "s"};
+        // CC-OFF(G.NAM.03-CPP) project code style
+        constexpr double K_SCALE = 1E3;
 
-    if (duration == 0) {
-        return "0s";
-    }
-
-    double val = duration;
-    size_t unitIdx = 0;
-
-    for (;; ++unitIdx) {
-        double nextVal = val / K_SCALE;
-        if (unitIdx == TIME_UNITS.size() || nextVal < 1.0) {
-            break;
+        if (duration == 0) {
+            return "0s";
         }
-        val = nextVal;
-    }
 
+        double val = duration;
+        size_t unitIdx = 0;
+
+        for (;; ++unitIdx) {
+            double nextVal = val / K_SCALE;
+            if (unitIdx == TIME_UNITS.size() || nextVal < 1.0) {
+                break;
+            }
+            val = nextVal;
+        }
+
+        std::stringstream ss;
+        ss << std::setprecision(3U) << val << TIME_UNITS[unitIdx];
+        return ss.str();
+    }
+    double val = duration;
     std::stringstream ss;
-    ss << std::setprecision(3U) << val << TIME_UNITS[unitIdx];
+    ss << std::setprecision(3U) << val;
     return ss.str();
 }
 
@@ -234,8 +386,11 @@ static void DumpPerfMetricRecord(std::stringstream &ss, PerfMetricRecord const *
     if (rec->GetInvokationsCount() > 1) {
         metric("count", 8U) << rec->GetInvokationsCount();
     }
-    metric("time", 10U) << PrettyTimeNs(stats.GetTimeNanoseconds());
-    auto memValue = ark::helpers::MemoryConverter(stats.GetMemorySize());
+    metric("all", 10U) << PrettyTimeNs(stats.GetTimeNanoseconds(), false);
+    metric("avg", 10U) << PrettyTimeNs(stats.GetTimeNanoseconds() / rec->GetInvokationsCount(), false);
+    metric("min", 10U) << PrettyTimeNs(rec->GetMin().GetTimeNanoseconds());
+    metric("max", 10U) << PrettyTimeNs(rec->GetMax().GetTimeNanoseconds());
+    auto memValue = ark::helpers::MemoryConverter(stats.GetMemorySize() / rec->GetInvokationsCount());
     metric("mem", 10U) << (std::to_string(static_cast<size_t>(memValue.GetDoubleValue())) +
                            std::string(memValue.GetLiteral()));
     // NOLINTEND(readability-magic-numbers)
