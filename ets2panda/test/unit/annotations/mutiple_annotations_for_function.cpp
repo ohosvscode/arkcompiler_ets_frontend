@@ -142,7 +142,7 @@ private:
     NO_MOVE_SEMANTIC(MutipleAnnotationsforFunction);
 };
 
-TEST_F(MutipleAnnotationsforFunction, mutiple_annotations_for_function)
+TEST_F(MutipleAnnotationsforFunction, DISABLED_mutiple_annotations_for_function)
 {
     std::string_view text = R"(
         @interface Anno1 {

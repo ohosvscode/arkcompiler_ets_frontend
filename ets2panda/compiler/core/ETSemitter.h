@@ -79,14 +79,18 @@ public:
     NO_MOVE_SEMANTIC(ETSEmitter);
 
     void GenAnnotation() override;
+
+    // Handle a broken dependence between annotation handling and shared emitter code
     std::vector<pandasm::AnnotationData> GenCustomAnnotations(
         const ArenaVector<ir::AnnotationUsage *> &annotationUsages, const std::string &baseName);
+    pandasm::AnnotationData GenAnnotationAsync(ir::ScriptFunction *scriptFunc);
 
 private:
     using DynamicCallNamesMap = ArenaMap<const ArenaVector<util::StringView>, uint32_t>;
 
-    void GenExternalRecord(varbinder::RecordTable *recordTable, const parser::Program *extProg);
-    void GenGlobalArrayRecord(const checker::ETSArrayType *arrayType, checker::Signature *signature);
+    void EmitRecordTable(varbinder::RecordTable *recordTable, bool externalize, bool isTraverseExternalsPhase);
+    void GenGlobalArrayRecord(const checker::ETSArrayType *arrayType);
+    void GenGlobalUnionRecord(util::StringView assemblerType);
     std::vector<pandasm::AnnotationData> GenAnnotations(const ir::ClassDefinition *classDef);
     void GenClassRecord(const ir::ClassDefinition *classDef, bool external);
     pandasm::AnnotationElement ProcessArrayType(const ir::ClassProperty *prop, std::string &baseName,
@@ -106,16 +110,15 @@ private:
     void EmitDefaultFieldValue(pandasm::Field &classField, const ir::Expression *init);
     void GenClassField(const ir::ClassProperty *prop, pandasm::Record &classRecord, bool external);
 
-    void GenInterfaceMethodDefinition(const ir::MethodDefinition *methodDef, bool external);
+    void GenMethodDefinition(ir::MethodDefinition const *method, bool external);
+    void GenFunction(ir::ScriptFunction const *scriptFunc, bool external);
     void GenClassInheritedFields(const checker::ETSObjectType *baseType, pandasm::Record &classRecord);
-    pandasm::AnnotationData GenAnnotationSignature(const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationModule(const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationFunctionOverload(const ArenaVector<ir::AstNode *> &body);
     pandasm::AnnotationData GenAnnotationEnclosingClass(std::string_view className);
     pandasm::AnnotationData GenAnnotationEnclosingMethod(const ir::MethodDefinition *methodDef);
     pandasm::AnnotationData GenAnnotationFunctionalReference(const ir::ClassDefinition *classDef);
     pandasm::AnnotationData GenAnnotationInnerClass(const ir::ClassDefinition *classDef, const ir::AstNode *parent);
-    pandasm::AnnotationData GenAnnotationAsync(ir::ScriptFunction *scriptFunc);
     pandasm::AnnotationData GenAnnotationDynamicCall(DynamicCallNamesMap &callNames);
     ir::MethodDefinition *FindAsyncImpl(ir::ScriptFunction *asyncFunc);
     void ProcessArrayExpression(std::string &baseName, LiteralArrayVector &result,
