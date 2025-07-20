@@ -18,5 +18,4 @@ class A {
 }
 
 /* @@? 17:8 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 17:9 Error TypeError: The type of parameter 'a' cannot be inferred */
 /* @@? 17:11 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
