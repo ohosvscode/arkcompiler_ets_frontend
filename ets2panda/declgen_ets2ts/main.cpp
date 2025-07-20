@@ -92,7 +92,8 @@ static int Run(int argc, const char **argv)
     auto parserInputCStr = cfgImpl->options->CStrParserInputContents().first;
     es2panda_Context *ctx =
         impl->CreateContextFromString(cfg, parserInputCStr, cfgImpl->options->SourceFileName().c_str());
-
+    TSDeclGen::ctx = ctx;
+    std::cout << "3 TSDeclGen::ctx" << TSDeclGen::ctx << std::endl;
     auto *ctxImpl = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
     auto *checker = reinterpret_cast<checker::ETSChecker *>(ctxImpl->GetChecker());
 
@@ -102,7 +103,8 @@ static int Run(int argc, const char **argv)
     if (!GenerateTsDeclarations(checker, ctxImpl->parserProgram, declgenOptions)) {
         res = 1;
     }
-
+    TSDeclGen::ctx = nullptr;
+    std::cout << "4 TSDeclGen::ctx" << TSDeclGen::ctx << std::endl;
     impl->DestroyContext(ctx);
     impl->DestroyConfig(cfg);
     delete[] newArgv;

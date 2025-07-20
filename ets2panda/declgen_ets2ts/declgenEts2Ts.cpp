@@ -34,10 +34,35 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
+#include "compiler/lowering/util.h"
+
+#include "generated/es2panda_lib/es2panda_lib_include.inc"
 
 #define DEBUG_PRINT 0
 
 namespace ark::es2panda::declgen_ets2ts {
+
+char *StringViewToCString(ArenaAllocator *allocator, std::string_view const utf8)
+{
+    // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
+    if (!utf8.empty() && (utf8.back() == '\0')) {
+        // Avoid superfluous allocation.
+        return const_cast<char *>(utf8.data());
+    }
+    char *res = reinterpret_cast<char *>(allocator->Alloc(utf8.size() + 1));
+    if (!utf8.empty()) {
+        [[maybe_unused]] auto err = memmove_s(res, utf8.size() + 1, utf8.cbegin(), utf8.size());
+        ES2PANDA_ASSERT(err == EOK);
+    }
+    res[utf8.size()] = '\0';
+    return res;
+    // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic, readability-simplify-subscript-expr)
+}
+
+__attribute__((unused)) char *StringViewToCString(ArenaAllocator *allocator, util::StringView const sv)
+{
+    return StringViewToCString(allocator, sv.Utf8());
+}
 
 static void DebugPrint([[maybe_unused]] const std::string &msg)
 {
@@ -45,6 +70,8 @@ static void DebugPrint([[maybe_unused]] const std::string &msg)
     std::cerr << msg << std::endl;
 #endif
 }
+
+es2panda_Context * TSDeclGen::ctx = nullptr;
 
 bool TSDeclGen::Generate()
 {
@@ -261,16 +288,33 @@ void TSDeclGen::AddObjectDependencies(const util::StringView &typeName, const st
 
 void TSDeclGen::GenDeclarations()
 {
+    // const auto *impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
+    std::cout << "1 TSDeclGen::ctx" << TSDeclGen::ctx << std::endl;
     for (auto *globalStatement : program_->Ast()->Statements()) {
         ResetState();
         ResetClassNode();
-        if (globalStatement->IsClassDeclaration()) {
+        const auto jsdoc = compiler::JsdocStringFromDeclaration(globalStatement);
+        std::cout << "1" << jsdoc << std::endl;
+        std::cout << "2" << jsdoc.Utf8() << std::endl;
+        if (TSDeclGen::ctx) {
+            auto *context = reinterpret_cast<public_lib::Context *>(TSDeclGen::ctx);
+            std::cout << "3" << StringViewToCString(context->allocator, jsdoc) << std::endl;
+            //std::cout << "3" << impl->JsdocStringFromDeclaration(TSDeclGen::ctx, reinterpret_cast<es2panda_AstNode *>(globalStatement)) << std::endl;
+        }
+        if (jsdoc.Utf8().find(nonInteropFlag) != std::string_view::npos) {
+            std::cout << "skip 1" << std::endl;
+            continue;
+        } else if (globalStatement->IsClassDeclaration()) {
+            std::cout << "mrh GenClassDeclaration" << std::endl;
             GenClassDeclaration(globalStatement->AsClassDeclaration());
         } else if (globalStatement->IsTSInterfaceDeclaration()) {
+            std::cout << "mrh GenInterfaceDeclaration" << std::endl;
             GenInterfaceDeclaration(globalStatement->AsTSInterfaceDeclaration());
         } else if (globalStatement->IsTSTypeAliasDeclaration()) {
+            std::cout << "mrh GenTypeAliasDeclaration" << std::endl;
             GenTypeAliasDeclaration(globalStatement->AsTSTypeAliasDeclaration());
         } else if (globalStatement->IsETSReExportDeclaration()) {
+            std::cout << "mrh GenReExportDeclaration" << std::endl;
             GenReExportDeclaration(globalStatement->AsETSReExportDeclaration());
         }
     }
@@ -1862,10 +1906,23 @@ void TSDeclGen::ProcessMethodsFromInterfaces(std::unordered_set<std::string> &pr
 
 void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
 {
+    std::cout << "2 TSDeclGen::ctx" << TSDeclGen::ctx << std::endl;
+    //const auto *impl = es2panda_GetImpl(ES2PANDA_LIB_VERSION);
     state_.inClass = true;
     std::unordered_set<std::string> processedMethods;
-    for (const auto *prop : classDef->Body()) {
-        if (classDef->IsEnumTransformed()) {
+    for (auto *prop : classDef->Body()) {
+        const auto jsdoc = compiler::JsdocStringFromDeclaration(prop);
+        std::cout << "4" << jsdoc.Utf8() << std::endl;
+        std::cout << "5" << jsdoc << std::endl;
+        if (TSDeclGen::ctx) {
+            auto *context = reinterpret_cast<public_lib::Context *>(TSDeclGen::ctx);
+            std::cout << "6" << StringViewToCString(context->allocator, jsdoc) << std::endl;
+            //std::cout << "6" << impl->JsdocStringFromDeclaration(TSDeclGen::ctx, reinterpret_cast<es2panda_AstNode *>(prop)) << std::endl;
+        }
+        if (jsdoc.Utf8().find(nonInteropFlag) != std::string_view::npos) {
+            std::cout << "skip 2" << std::endl;
+            continue;
+        } else if (classDef->IsEnumTransformed()) {
             if (prop->IsClassProperty()) {
                 state_.inEnum = true;
                 GenPropDeclaration(prop->AsClassProperty());
@@ -2104,11 +2161,11 @@ void TSDeclGen::EmitPropGlueCode(const ir::ClassProperty *classProp, const std::
     const bool isConst = classProp->IsConst();
     const bool isDefaultExported = classProp->IsDefaultExported();
     if (isDefaultExported) {
-        OutTs(isConst ? "const " : "let ", propName, propAccess);
+        OutTs(isConst ? "const " : "letlet ", propName, propAccess);
         OutEndlTs();
         OutTs("export default ", propName, ";");
     } else {
-        OutTs(isConst ? "export const " : "export let ", propName, propAccess);
+        OutTs(isConst ? "export const " : "export letlet ", propName, propAccess);
     }
     OutEndlTs();
 }

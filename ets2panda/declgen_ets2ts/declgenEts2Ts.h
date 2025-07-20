@@ -26,6 +26,8 @@
 
 namespace ark::es2panda::declgen_ets2ts {
 
+constexpr const char* nonInteropFlag = "@noninterop";
+
 struct DeclgenOptions {
     bool exportAll = false;
     bool isolated = false;
@@ -87,6 +89,8 @@ public:
     }
 
     static constexpr std::string_view INDENT = "    ";
+
+    static es2panda_Context *ctx;
 
 private:
     void LogError(const diagnostic::DiagnosticKind &kind, const util::DiagnosticMessageParams &params,
