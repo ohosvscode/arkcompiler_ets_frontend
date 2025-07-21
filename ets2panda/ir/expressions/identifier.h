@@ -39,6 +39,7 @@ enum class IdentifierFlags : uint32_t {
     ANNOTATIONDECL = 1U << 6U,
     ANNOTATIONUSAGE = 1U << 7U,
     ERROR_PLACEHOLDER = 1U << 8U,
+    CALL_RECEIVER = 1U << 9U,
 };
 
 }  // namespace ark::es2panda::ir
@@ -186,6 +187,16 @@ public:
     void SetAnnotationUsage() noexcept
     {
         AddIdFlags(IdentifierFlags::ANNOTATIONUSAGE);
+    }
+
+    void SetCallReceiver() noexcept
+    {
+        AddIdFlags(IdentifierFlags::CALL_RECEIVER);
+    }
+
+    [[nodiscard]] bool IsCallReceiver() const noexcept
+    {
+        return (IdFlags() & IdentifierFlags::CALL_RECEIVER) != 0;
     }
 
     void AddDecorators([[maybe_unused]] ArenaVector<ir::Decorator *> &&decorators) override

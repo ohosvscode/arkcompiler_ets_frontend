@@ -322,6 +322,10 @@ static void HandleClassProperty(UnboxContext *uctx, ir::ClassProperty *prop, boo
     if (propType == nullptr) {
         propType = prop->Key()->Variable()->TsType();
     }
+    // Receiver must be an object, it should not be unboxed.
+    if (prop->Id()->IsCallReceiver()) {
+        return;
+    }
     // Primitive Types from JS should be Boxed, but in case of annotation, it should be unboxed.
     ir::AstNode *node = prop;
     while (node != nullptr && !node->IsETSModule()) {

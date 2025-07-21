@@ -464,6 +464,9 @@ static void CreateLambdaClassFields(public_lib::Context *ctx, ir::ClassDefinitio
     if (info->callReceiver != nullptr) {
         auto *outerThisDeclaration = parser->CreateFormattedClassFieldDefinition(
             "@@I1: @@T2", "$this", objectType->Substitute(checker->Relation(), substitution));
+        ES2PANDA_ASSERT(outerThisDeclaration->IsClassProperty() &&
+                        outerThisDeclaration->AsClassProperty()->Key()->IsIdentifier());
+        outerThisDeclaration->AsClassProperty()->Key()->AsIdentifier()->SetCallReceiver();
         props.push_back(outerThisDeclaration);
     }
 
