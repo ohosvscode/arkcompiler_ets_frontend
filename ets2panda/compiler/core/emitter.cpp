@@ -124,11 +124,17 @@ static LiteralPair TransformLiteral(const compiler::Literal *literal)
 
 void FunctionEmitter::Generate()
 {
+    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionSignature");
     auto *func = GenFunctionSignature();
+    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionInstructions");
     GenFunctionInstructions(func);
+    ES2PANDA_PERF_SCOPE("@GenAsmGenVariablesDebugInfo");
     GenVariablesDebugInfo(func);
+    ES2PANDA_PERF_SCOPE("@GenAsmGenScopeVariableInfo");
     GenSourceFileDebugInfo(func);
+    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionCatchTables");
     GenFunctionCatchTables(func);
+    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionAnnotations");
     GenFunctionAnnotations(func);
 }
 
@@ -535,6 +541,7 @@ void Emitter::AddLiteralBuffer(const LiteralBuffer &literals, uint32_t index)
 pandasm::Program *Emitter::Finalize(bool dumpDebugInfo, std::string_view globalClass)
 {
     if (dumpDebugInfo) {
+        ES2PANDA_PERF_SCOPE("@GenAsmDumpDebugInfo");
         debuginfo::DebugInfoDumper dumper(prog_);
         dumper.Dump();
     }

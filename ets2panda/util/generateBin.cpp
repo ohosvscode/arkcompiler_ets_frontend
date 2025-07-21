@@ -65,6 +65,7 @@ static int GenerateProgramImpl(ark::pandasm::Program *prog, const util::Options 
                                ark::pandasm::AsmEmitter::PandaFileToPandaAsmMaps *mapsp)
 {
     if (options.IsDumpAssembly()) {
+        ES2PANDA_PERF_SCOPE("@GenBinDumpAsm");
         es2panda::Compiler::DumpAsm(prog);
     }
 
