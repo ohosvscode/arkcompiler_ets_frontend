@@ -21,6 +21,9 @@
 #include "util/diagnostic.h"
 #include "generated/options.h"
 #include "util/language.h"
+#include <thread>
+#include <atomic>
+#include <memory>
 
 namespace ark::es2panda::ir {
 class AstNode;
@@ -133,10 +136,19 @@ public:
     }
 
 private:
+    /**
+     * @brief 启动后台内存预分配线程（非阻塞）
+     */
+    void StartBackgroundMemoryPreallocation();
+
     std::vector<util::Plugin> const plugins_ {};
     compiler::CompilerImpl *compiler_ {};
     util::ThrowableDiagnostic error_ {};
     ScriptExtension ext_ {};
+
+    // 后台内存预分配相关成员
+    std::unique_ptr<std::thread> backgroundPreallocationThread_;
+    std::atomic<bool> preallocationStarted_{false};
 };
 
 // g_diagnosticEngine used only for flush diagnostic before unexpected process termination:
