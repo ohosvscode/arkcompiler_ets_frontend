@@ -70,7 +70,11 @@ ir::Expression *ETSParser::ParseAnnotationName()
         auto opt = TypeAnnotationParsingOptions::NO_OPTS;
         expr = ParseTypeReference(&opt);
         ES2PANDA_ASSERT(expr != nullptr);
-        setAnnotation(expr->AsETSTypeReference()->Part()->GetIdent());
+        ir::ETSTypeReferencePart *part = expr->AsETSTypeReference()->Part();
+        if (part->Name()->IsIdentifier() && part->Name()->AsIdentifier()->IsErrorPlaceHolder() && !IS_USAGE) {
+            return AllocBrokenExpression(Lexer()->GetToken().Start());
+        }
+        setAnnotation(part->GetIdent());
     } else {
         expr = ExpectIdentifier();
         ES2PANDA_ASSERT(expr != nullptr);
