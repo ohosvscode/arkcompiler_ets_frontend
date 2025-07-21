@@ -55,7 +55,7 @@
                 {
                     "start": 702,
                     "end": 708,
-                    "replacementText": "b: number = 12 // NOT OK\r\n",
+                    "replacementText": "b: number = 12",
                     "line": 18,
                     "column": 11,
                     "endLine": 18,
@@ -97,7 +97,7 @@
                 {
                     "start": 730,
                     "end": 738,
-                    "replacementText": "c: number = 13.0 // NOT OK\r\n",
+                    "replacementText": "c: number = 13.0",
                     "line": 19,
                     "column": 11,
                     "endLine": 19,
@@ -207,26 +207,6 @@
             "endLine": 35,
             "endColumn": 26,
             "problem": "LiteralAsPropertyName",
-            "autofix": [
-                {
-                    "replacementText": "name",
-                    "start": 1117,
-                    "end": 1123,
-                    "line": 37,
-                    "column": 18,
-                    "endLine": 37,
-                    "endColumn": 24
-                },
-                {
-                    "replacementText": "name",
-                    "start": 1210,
-                    "end": 1216,
-                    "line": 37,
-                    "column": 18,
-                    "endLine": 37,
-                    "endColumn": 24
-                }
-            ],
             "suggest": "",
             "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
             "severity": "ERROR"
@@ -276,17 +256,6 @@
             "endLine": 36,
             "endColumn": 26,
             "problem": "LiteralAsPropertyName",
-            "autofix": [
-                {
-                    "replacementText": "name",
-                    "start": 1164,
-                    "end": 1170,
-                    "line": 36,
-                    "column": 20,
-                    "endLine": 36,
-                    "endColumn": 26
-                }
-            ],
             "suggest": "",
             "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
             "severity": "ERROR"
@@ -297,26 +266,6 @@
             "endLine": 37,
             "endColumn": 24,
             "problem": "LiteralAsPropertyName",
-            "autofix": [
-                {
-                    "replacementText": "name",
-                    "start": 1117,
-                    "end": 1123,
-                    "line": 37,
-                    "column": 18,
-                    "endLine": 37,
-                    "endColumn": 24
-                },
-                {
-                    "replacementText": "name",
-                    "start": 1210,
-                    "end": 1216,
-                    "line": 37,
-                    "column": 18,
-                    "endLine": 37,
-                    "endColumn": 24
-                }
-            ],
             "suggest": "",
             "rule": "Objects with property names that are not identifiers are not supported (arkts-identifiers-as-prop-names)",
             "severity": "ERROR"
@@ -445,17 +394,6 @@
             "endLine": 62,
             "endColumn": 14,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1792,
-                    "end": 1793,
-                    "replacementText": "1.0",
-                    "line": 62,
-                    "column": 13,
-                    "endLine": 62,
-                    "endColumn": 14
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -466,17 +404,6 @@
             "endLine": 63,
             "endColumn": 14,
             "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1808,
-                    "end": 1809,
-                    "replacementText": "2.0",
-                    "line": 63,
-                    "column": 13,
-                    "endLine": 63,
-                    "endColumn": 14
-                }
-            ],
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
             "severity": "ERROR"
@@ -572,8 +499,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1994,
-                    "end": 1995,
+                    "start": 1990,
+                    "end": 1991,
                     "replacementText": "1.0",
                     "line": 77,
                     "column": 19,
@@ -593,8 +520,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 1996,
-                    "end": 1997,
+                    "start": 1992,
+                    "end": 1993,
                     "replacementText": "2.0",
                     "line": 77,
                     "column": 21,
@@ -614,8 +541,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2060,
-                    "end": 2062,
+                    "start": 2056,
+                    "end": 2058,
                     "replacementText": "20.0",
                     "line": 79,
                     "column": 21,
@@ -635,8 +562,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2065,
-                    "end": 2067,
+                    "start": 2061,
+                    "end": 2063,
                     "replacementText": "21.0",
                     "line": 79,
                     "column": 26,
@@ -656,8 +583,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2070,
-                    "end": 2072,
+                    "start": 2066,
+                    "end": 2068,
                     "replacementText": "22.0",
                     "line": 79,
                     "column": 31,
@@ -677,8 +604,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2075,
-                    "end": 2077,
+                    "start": 2071,
+                    "end": 2073,
                     "replacementText": "23.0",
                     "line": 79,
                     "column": 36,
@@ -698,8 +625,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2163,
-                    "end": 2165,
+                    "start": 2159,
+                    "end": 2161,
                     "replacementText": "20.0",
                     "line": 81,
                     "column": 24,
@@ -719,9 +646,9 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2325,
-                    "end": 2331,
-                    "replacementText": "e: number = 15 // NOT OK\r\n",
+                    "start": 2321,
+                    "end": 2327,
+                    "replacementText": "e: number = 15",
                     "line": 86,
                     "column": 9,
                     "endLine": 86,
@@ -740,8 +667,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2329,
-                    "end": 2331,
+                    "start": 2325,
+                    "end": 2327,
                     "replacementText": "15.0",
                     "line": 86,
                     "column": 13,
@@ -761,8 +688,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2351,
-                    "end": 2361,
+                    "start": 2347,
+                    "end": 2357,
                     "replacementText": "e1: number = e & 3",
                     "line": 87,
                     "column": 9,
@@ -782,8 +709,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2360,
-                    "end": 2361,
+                    "start": 2356,
+                    "end": 2357,
                     "replacementText": "3.0",
                     "line": 87,
                     "column": 18,
@@ -803,8 +730,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2382,
-                    "end": 2392,
+                    "start": 2378,
+                    "end": 2388,
                     "replacementText": "e2: number = e | 3",
                     "line": 88,
                     "column": 9,
@@ -824,8 +751,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2391,
-                    "end": 2392,
+                    "start": 2387,
+                    "end": 2388,
                     "replacementText": "3.0",
                     "line": 88,
                     "column": 18,
@@ -945,8 +872,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2615,
-                    "end": 2616,
+                    "start": 2611,
+                    "end": 2612,
                     "replacementText": "1.0",
                     "line": 100,
                     "column": 25,
@@ -966,8 +893,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2677,
-                    "end": 2678,
+                    "start": 2673,
+                    "end": 2674,
                     "replacementText": "1.0",
                     "line": 101,
                     "column": 32,
@@ -987,8 +914,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2681,
-                    "end": 2682,
+                    "start": 2677,
+                    "end": 2678,
                     "replacementText": "2.0",
                     "line": 101,
                     "column": 36,
@@ -1008,8 +935,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 2717,
-                    "end": 2718,
+                    "start": 2713,
+                    "end": 2714,
                     "replacementText": "1.0",
                     "line": 102,
                     "column": 23,
@@ -1039,8 +966,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3109,
-                    "end": 3111,
+                    "start": 3105,
+                    "end": 3107,
                     "replacementText": "12.0",
                     "line": 114,
                     "column": 9,
@@ -1060,8 +987,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3113,
-                    "end": 3115,
+                    "start": 3109,
+                    "end": 3111,
                     "replacementText": "24.0",
                     "line": 114,
                     "column": 13,
@@ -1081,8 +1008,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3141,
-                    "end": 3143,
+                    "start": 3137,
+                    "end": 3139,
                     "replacementText": "24.0",
                     "line": 115,
                     "column": 15,
@@ -1102,8 +1029,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3254,
-                    "end": 3255,
+                    "start": 3250,
+                    "end": 3251,
                     "replacementText": "8.0",
                     "line": 120,
                     "column": 16,
@@ -1123,8 +1050,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3263,
-                    "end": 3265,
+                    "start": 3259,
+                    "end": 3261,
                     "replacementText": "24.0",
                     "line": 120,
                     "column": 25,
@@ -1144,8 +1071,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3292,
-                    "end": 3293,
+                    "start": 3288,
+                    "end": 3289,
                     "replacementText": "8.0",
                     "line": 121,
                     "column": 16,
@@ -1165,8 +1092,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3302,
-                    "end": 3304,
+                    "start": 3298,
+                    "end": 3300,
                     "replacementText": "24.0",
                     "line": 121,
                     "column": 26,
@@ -1186,8 +1113,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3339,
-                    "end": 3341,
+                    "start": 3335,
+                    "end": 3337,
                     "replacementText": "12.0",
                     "line": 123,
                     "column": 22,
@@ -1207,8 +1134,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3342,
-                    "end": 3344,
+                    "start": 3338,
+                    "end": 3340,
                     "replacementText": "24.0",
                     "line": 123,
                     "column": 25,
@@ -1228,8 +1155,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3346,
-                    "end": 3347,
+                    "start": 3342,
+                    "end": 3343,
                     "replacementText": "8.0",
                     "line": 123,
                     "column": 29,
@@ -1249,8 +1176,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3403,
-                    "end": 3405,
+                    "start": 3399,
+                    "end": 3401,
                     "replacementText": "12.0",
                     "line": 124,
                     "column": 37,
@@ -1270,8 +1197,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3406,
-                    "end": 3408,
+                    "start": 3402,
+                    "end": 3404,
                     "replacementText": "24.0",
                     "line": 124,
                     "column": 40,
@@ -1291,8 +1218,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3410,
-                    "end": 3411,
+                    "start": 3406,
+                    "end": 3407,
                     "replacementText": "8.0",
                     "line": 124,
                     "column": 44,
@@ -1312,8 +1239,8 @@
             "problem": "NumericSemantics",
             "autofix": [
                 {
-                    "start": 3478,
-                    "end": 3479,
+                    "start": 3474,
+                    "end": 3475,
                     "replacementText": "8.0",
                     "line": 125,
                     "column": 48,

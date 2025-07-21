@@ -4,7 +4,7 @@
   "main": "dist/tslinter.js",
   "bin": "bin/tslinter.js",
   "files": [
-    "dist/*"
+    "dist/*","rule-config.json"
   ],
   "private": true,
   "license": "Apache-2.0",
@@ -49,6 +49,7 @@
     "coverage-report": "node scripts/testRunner/coverage_report.js"
   },
   "dependencies": {
+    "cli-progress": "^3.12.0",
     "commander": "^9.4.0",
     "fs-extra": "11.2.0",
     "homecheck": "file:./homecheck",

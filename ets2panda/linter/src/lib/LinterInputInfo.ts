@@ -12,9 +12,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
-import { ArkTSUtils } from '../main/oh_modules/@kit.ArkTS';
 
-let lock1 = new ArkTSUtils.locks.AsyncLock(); 
+import type * as ts from 'typescript';
+import type { LinterOptions } from './LinterOptions';
+import type { MigrationInfo } from './progress/MigrationInfo';
+import type { CmdProgressInfo } from './progress/CmdProgressInfo';
 
-let lock2 = new ArkTSUtils.locks.AsyncLock(); 
+export interface LinterInputInfo {
+  tsProgram: ts.Program;
+  srcFiles: ts.SourceFile[];
+  options: LinterOptions;
+  tscStrictDiagnostics: Map<string, ts.Diagnostic[]>;
+  migrationInfo?: MigrationInfo;
+  cmdProgressInfo: CmdProgressInfo;
+}

@@ -1270,26 +1270,6 @@
             "severity": "ERROR"
         },
         {
-            "line": 108,
-            "column": 17,
-            "endLine": 108,
-            "endColumn": 40,
-            "problem": "AvoidUnionTypes",
-            "suggest": "",
-            "rule": "Avoid using union types (arkts-common-union-member-access)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 112,
-            "column": 15,
-            "endLine": 112,
-            "endColumn": 38,
-            "problem": "AvoidUnionTypes",
-            "suggest": "",
-            "rule": "Avoid using union types (arkts-common-union-member-access)",
-            "severity": "ERROR"
-        },
-        {
             "line": 117,
             "column": 20,
             "endLine": 117,
@@ -1317,26 +1297,6 @@
             "problem": "AnyType",
             "suggest": "",
             "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 118,
-            "column": 15,
-            "endLine": 118,
-            "endColumn": 36,
-            "problem": "AvoidUnionTypes",
-            "suggest": "",
-            "rule": "Avoid using union types (arkts-common-union-member-access)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 121,
-            "column": 13,
-            "endLine": 121,
-            "endColumn": 34,
-            "problem": "AvoidUnionTypes",
-            "suggest": "",
-            "rule": "Avoid using union types (arkts-common-union-member-access)",
             "severity": "ERROR"
         },
         {
@@ -1583,6 +1543,58 @@
             "endLine": 196,
             "endColumn": 23,
             "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 207,
+            "column": 1,
+            "endLine": 207,
+            "endColumn": 20,
+            "problem": "PropertyAccessByIndex",
+            "autofix": [
+                {
+                    "replacementText": "b1.a.foo1",
+                    "start": 4194,
+                    "end": 4221,
+                    "line": 207,
+                    "column": 1,
+                    "endLine": 207,
+                    "endColumn": 20
+                }
+            ],
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 208,
+            "column": 1,
+            "endLine": 208,
+            "endColumn": 20,
+            "problem": "PropertyAccessByIndex",
+            "suggest": "",
+            "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 209,
+            "column": 1,
+            "endLine": 209,
+            "endColumn": 20,
+            "problem": "PropertyAccessByIndex",
+            "autofix": [
+                {
+                    "replacementText": "b1.a.aa",
+                    "start": 4255,
+                    "end": 4280,
+                    "line": 209,
+                    "column": 1,
+                    "endLine": 209,
+                    "endColumn": 20
+                }
+            ],
             "suggest": "",
             "rule": "Indexed access is not supported for fields (arkts-no-props-by-index)",
             "severity": "ERROR"

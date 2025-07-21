@@ -16,9 +16,7 @@
 namespace NumericSemanticsReport {
     const a: number = 11.0 // NOT OK
     const b: number = 12.0 // NOT OK
- // NOT OK
     const c: number = 13.0 // NOT OK
- // NOT OK
     const d: number = 14.0
     const e: number = 15.0 // NOT OK
     console.log('' + 1.0/2.0) // NOT OK
@@ -34,9 +32,9 @@ namespace NumericSemanticsDone {
 }
 
 namespace NoNumericSemantics {
-    interface X1 { name: number, __2: number}
-    interface X2 { name: number, _2: number}
-    let x: X1 = {name: 20.0, __2: 30.0} // OK
+    interface X1 { "name": number, __2: number}
+    interface X2 { "name": number, _2: number}
+    let x: X1 = {"name": 20.0, __2: 30.0} // OK
     console.log(x.__2); // OK
 
     let x_fix: X2 = {name: 20.0, _2: 20.0};
@@ -61,8 +59,8 @@ namespace NoNumericSemantics {
     let h: number = arr[12. as int]
 
     enum E {
-        A = 1.0,
-        B = 2.0
+        A = 1,
+        B = 2
     }
 }
 
@@ -72,7 +70,7 @@ namespace NumericSemanticsOther {
 
 namespace BeCareful {
     `${1.0/2.0}`
-    
+
 }
 
 namespace NoDiffInArk1_1To1_2 {
@@ -86,7 +84,6 @@ namespace NoDiffInArk1_1To1_2 {
 
     // Automatically delete decimal parts during bitwise operations
     let e: number = 15.0 // NOT OK
- // NOT OK
     let e1: number = e & 3.0; // NOT OK
     let e2: number = e | 3.0; // NOT OK
 }
