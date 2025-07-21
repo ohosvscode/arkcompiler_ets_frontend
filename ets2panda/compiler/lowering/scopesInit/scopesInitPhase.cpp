@@ -499,7 +499,7 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
     } else if (VarBinder()->IsETSBinder()) {
         if (auto var = scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL_VARIABLES); var != nullptr) {
             VarBinder()->ThrowRedeclaration(id->Start(), name, var->Declaration()->Type());
-            return {var->Declaration(), var};
+            return {nullptr, nullptr};
         }
     }
 
@@ -518,7 +518,9 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
 void ScopesInitPhase::BindVarDecl([[maybe_unused]] ir::Identifier *binding, ir::Expression *init, varbinder::Decl *decl,
                                   [[maybe_unused]] varbinder::Variable *var)
 {
-    decl->BindNode(init);
+    if (decl != nullptr) {
+        decl->BindNode(init);
+    }
 }
 
 void ScopesInitPhase::AttachLabelToScope([[maybe_unused]] ir::AstNode *node) {}
@@ -892,10 +894,12 @@ void InitScopesPhaseETS::HandleProgram(parser::Program *program)
 void InitScopesPhaseETS::BindVarDecl(ir::Identifier *binding, ir::Expression *init, varbinder::Decl *decl,
                                      varbinder::Variable *var)
 {
-    binding->SetVariable(var);
-    var->SetScope(VarBinder()->GetScope());
-    var->AddFlag(varbinder::VariableFlags::LOCAL);
-    decl->BindNode(init);
+    if (decl != nullptr) {
+        binding->SetVariable(var);
+        var->SetScope(VarBinder()->GetScope());
+        var->AddFlag(varbinder::VariableFlags::LOCAL);
+        decl->BindNode(init);
+    }
 }
 
 void InitScopesPhaseETS::VisitBlockExpression(ir::BlockExpression *blockExpr)

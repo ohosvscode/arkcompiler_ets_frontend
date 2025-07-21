@@ -36,5 +36,4 @@ function main() {
 /* @@? 27:18 Error TypeError: type I has no property named var_one */
 /* @@? 28:11 Error TypeError: Property 'var_one' does not exist on type 'I' */
 /* @@? 29:9 Error TypeError: Variable 'a' has already been declared. */
-/* @@? 29:18 Error TypeError: type I has no property named var_two */
 /* @@? 30:9 Error SyntaxError: Unexpected token 'break'. */
