@@ -177,7 +177,6 @@ size_t SizeOfNodeTest::SizeOf<ClassElement>()
     return SizeOf<TypedStatement>() +
         sizeof(node->key_) +
         sizeof(node->value_) +
-        sizeof(node->decorators_) +
         Align(sizeof(node->isComputed_)) +
         sizeof(node->enumMember_);
     // clang-format on
