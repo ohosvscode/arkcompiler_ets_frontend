@@ -26,6 +26,7 @@ export interface BuildBaseConfig {
   buildType: 'build' | 'preview' | 'hotreload' | 'coldreload';
   buildMode: 'Debug' | 'Release';
   hasMainModule: boolean;
+  es2pandaMode: ES2PANDA_MODE;
   arkts: ArkTS;
   arktsGlobal: ArkTSGlobal;
   maxWorkers?: number;
@@ -193,3 +194,9 @@ export interface DependencyFileConfig {
     [filePath: string]: string[];
   }
 }
+
+export enum ES2PANDA_MODE {
+  RUN_PARALLEL = 0,
+  RUN_CONCURRENT = 1,
+  RUN = 2
+};
