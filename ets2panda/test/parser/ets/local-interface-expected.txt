@@ -198,44 +198,10 @@
                   "type": "BlockStatement",
                   "statements": [
                     {
-                      "type": "TSInterfaceDeclaration",
-                      "body": {
-                        "type": "TSInterfaceBody",
-                        "body": [],
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 30,
-                            "program": "local-interface.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 33,
-                            "program": "local-interface.ets"
-                          }
-                        }
-                      },
-                      "id": {
-                        "type": "Identifier",
-                        "name": "LocalInterface",
-                        "decorators": [],
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 15,
-                            "program": "local-interface.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 29,
-                            "program": "local-interface.ets"
-                          }
-                        }
-                      },
-                      "extends": [],
+                      "type": "EmptyStatement",
                       "loc": {
                         "start": {
-                          "line": 18,
+                          "line": 19,
                           "column": 5,
                           "program": "local-interface.ets"
                         },
@@ -373,3 +339,4 @@
     }
   }
 }
+SyntaxError: Illegal start of INTERFACE expression. [local-interface.ets:18:5]

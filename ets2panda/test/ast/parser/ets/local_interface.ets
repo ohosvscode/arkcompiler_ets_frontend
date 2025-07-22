@@ -13,6 +13,11 @@
  * limitations under the License.
  */
 
-import {foo} from "./external_local_interface_decl"
+let myAssertEqual = (actualValue: boolean, expectValue: boolean) => {
+  /* @@ label */interface R {
+    pass: boolean,
+    message: string
+  }
+}
 
-
+/* @@@ label Error SyntaxError: Illegal start of INTERFACE expression. */
