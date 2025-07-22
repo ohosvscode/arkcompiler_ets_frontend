@@ -775,11 +775,12 @@ Variable *ETSBinder::FindImportSpecifiersVariable(const util::StringView &import
     return foundVar->second;
 }
 
-static bool IsExportedVariable(varbinder::Variable *const var)
+static bool IsExportedVariableInRightScope(varbinder::Variable *const var, ir::ETSImportDeclaration *const impDecl)
 {
     return var != nullptr &&
            (var->Declaration()->Node()->IsExported() || var->Declaration()->Node()->IsDefaultExported() ||
-            var->Declaration()->Node()->HasExportAlias());
+            var->Declaration()->Node()->HasExportAlias()) &&
+           var->Declaration()->Node()->Program()->AbsoluteName().Is(impDecl->ImportMetadata().resolvedSource);
 }
 
 std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclInExports(
@@ -872,6 +873,15 @@ std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclIn
     ir::ETSImportDeclaration *implDecl = nullptr;
     ir::AstNode *specifier = nullptr;
 
+    auto setImplDeclAndSpecifier = [&implDecl, &specifier, &import, &imported, this](ir::ETSImportDeclaration *decl,
+                                                                                     ir::AstNode *spec) {
+        if (implDecl != nullptr && specifier != nullptr) {
+            ThrowError(import->Start(), diagnostic::AMBIGUOUS_REEXPORT, {imported.Mutf8()});
+        }
+        implDecl = decl;
+        specifier = spec;
+    };
+
     for (auto item : ReExportImports()) {
         if (!ReexportPathMatchesImportPath(item, import)) {
             continue;
@@ -884,8 +894,8 @@ std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclIn
                 })) {
                 continue;
             }
-            implDecl = item->GetETSImportDeclarations();
-            specifier = GetSpecifier(imported, implDecl);
+            setImplDeclAndSpecifier(item->GetETSImportDeclarations(),
+                                    GetSpecifier(imported, item->GetETSImportDeclarations()));
         } else {
             const auto records = GetExternalProgram(item->GetETSImportDeclarations()->ResolvedSource(), importPath);
             if (records.empty()) {
@@ -893,9 +903,9 @@ std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclIn
             }
             auto *const var =
                 FindImportSpecifiersVariable(imported, records[0]->GlobalScope()->Bindings(), Span {records});
-            if (IsExportedVariable(var)) {
-                implDecl = item->GetETSImportDeclarations();
-                specifier = GetSpecifier(imported, implDecl);
+            if (IsExportedVariableInRightScope(var, item->GetETSImportDeclarations())) {
+                setImplDeclAndSpecifier(item->GetETSImportDeclarations(),
+                                        GetSpecifier(imported, item->GetETSImportDeclarations()));
                 continue;
             }
             auto reExportImport = item->GetETSImportDeclarations();
@@ -903,8 +913,7 @@ std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclIn
             auto [implDeclOrNullptr, localSpecifier] =
                 FindImportDeclInExports(reExportImport, imported, reExportImportPath);
             if (implDeclOrNullptr != nullptr) {
-                implDecl = implDeclOrNullptr;
-                specifier = GetSpecifier(imported, implDecl);
+                setImplDeclAndSpecifier(implDeclOrNullptr, GetSpecifier(imported, item->GetETSImportDeclarations()));
             }
         }
     }

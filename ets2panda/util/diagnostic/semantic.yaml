@@ -89,6 +89,10 @@ semantic:
   id: 126
   message: "Reference to {} is ambiguous"
 
+- name: AMBIGUOUS_REEXPORT
+  id: 402
+  message: "Ambiguous re-export of '{}' exported from multiple sources."
+
 - name: AMBIGUOUS_REFERENCE
   id: 61
   message: "Ambiguous reference to '{}'"
