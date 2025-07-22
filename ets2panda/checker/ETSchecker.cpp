@@ -77,7 +77,7 @@ void ETSChecker::ReputCheckerData()
         globalArraySignatures_.insert(globalArraySigs.cbegin(), globalArraySigs.cend());
 
         {
-            ark::os::memory::WriteLockHolder lock(apparentTypesLock_);
+            std::unique_lock lock(apparentTypesLock_);
             auto &apparentTypes = eChecker->apparentTypes_;
             apparentTypes_.insert(apparentTypes.cbegin(), apparentTypes.cend());
         }

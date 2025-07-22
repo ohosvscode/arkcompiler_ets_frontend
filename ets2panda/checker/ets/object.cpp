@@ -2615,13 +2615,7 @@ Type *ETSChecker::GetApparentType(Type *type)
 {
     auto currChecker = compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker();
     auto &apparentTypes = currChecker->apparentTypes_;
-    {
-        ark::os::memory::ReadLockHolder lock(apparentTypesLock_);
-        if (auto it = apparentTypes.find(type); LIKELY(it != apparentTypes.end())) {
-            return it->second;
-        }
-    }
-    ark::os::memory::WriteLockHolder lock(apparentTypesLock_);
+    std::unique_lock lock(currChecker->apparentTypesLock_);
     if (auto it = apparentTypes.find(type); LIKELY(it != apparentTypes.end())) {
         return it->second;
     }
