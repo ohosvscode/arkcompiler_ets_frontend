@@ -31,6 +31,12 @@ namespace ark::es2panda::util {
 #define ES2PANDA_PERF_SCOPE(name)                                                       \
     thread_local auto ES2PANDA_PERF_CONCAT2(e2pPerfRecord, __LINE__) =                  \
         ark::es2panda::util::RegisterPerfMetricRecord(name);                            \
+    ark::es2panda::util::PerfMetricScope ES2PANDA_PERF_CONCAT2(e2pPerfScope, __LINE__)( \
+        ES2PANDA_PERF_CONCAT2(e2pPerfRecord, __LINE__))
+
+#define ES2PANDA_PERF_SCOPELESS(name)                                                       \
+    thread_local auto ES2PANDA_PERF_CONCAT2(e2pPerfRecord, __LINE__) =                  \
+        ark::es2panda::util::RegisterPerfMetricRecord(name);                            \
     ark::es2panda::util::PrecisePerfMetricScope ES2PANDA_PERF_CONCAT2(e2pPerfScope, __LINE__)( \
         ES2PANDA_PERF_CONCAT2(e2pPerfRecord, __LINE__))
 
@@ -42,7 +48,7 @@ namespace ark::es2panda::util {
 // a new performance record. Do not use it if scope is created frequently.
 // CC-OFFNXT(G.PRE.02-CPP) macro definition
 #define ES2PANDA_PERF_EVENT_SCOPE(name) \
-    ark::es2panda::util::PrecisePerfMetricScope e2pPerfScope(ark::es2panda::util::RegisterPerfMetricRecord(name))
+    ark::es2panda::util::PerfMetricScope e2pPerfScope(ark::es2panda::util::RegisterPerfMetricRecord(name))
 // NOLINTEND(cppcoreguidelines-macro-usage)
 
 // Dump all the collected performance records. Should not be called if there are active threads using the profile.

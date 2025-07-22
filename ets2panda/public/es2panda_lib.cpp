@@ -702,7 +702,7 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
     emitter->GenAnnotation();
 
     // Handle context literals.
-    ES2PANDA_PERF_SCOPE("@GenAsm-Literals");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-Literals");
     uint32_t index = 0;
     for (const auto &buff : ctx->contextLiterals) {
         emitter->AddLiteralBuffer(buff, index++);
@@ -712,15 +712,15 @@ __attribute__((unused)) static Context *GenerateAsm(Context *ctx)
 
     /* Main thread can also be used instead of idling */
 
-    ES2PANDA_PERF_SCOPE("@GenAsm-Schedule");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-Schedule");
     ctx->queue->Schedule(ctx);
-    ES2PANDA_PERF_SCOPE("@GenAsm-Consume");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-Consume");
     ctx->queue->Consume();
 
-    ES2PANDA_PERF_SCOPE("@GenAsm-Wait");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-Wait");
     ctx->queue->Wait([emitter](compiler::CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
     ES2PANDA_ASSERT(ctx->program == nullptr);
-    ES2PANDA_PERF_SCOPE("@GenAsm-EmitFinalize");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-EmitFinalize");
     ctx->program = emitter->Finalize(ctx->config->options->IsDumpDebugInfo(), compiler::Signatures::ETS_GLOBAL);
     ctx->state = !ctx->diagnosticEngine->IsAnyError() ? ES2PANDA_STATE_ASM_GENERATED : ES2PANDA_STATE_ERROR;
     return ctx;

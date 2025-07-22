@@ -124,17 +124,17 @@ static LiteralPair TransformLiteral(const compiler::Literal *literal)
 
 void FunctionEmitter::Generate()
 {
-    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionSignature");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-GenFunctionSignature");
     auto *func = GenFunctionSignature();
-    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionInstructions");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-GenFunctionInstructions");
     GenFunctionInstructions(func);
-    ES2PANDA_PERF_SCOPE("@GenAsmGenVariablesDebugInfo");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-GenVariablesDebugInfo");
     GenVariablesDebugInfo(func);
-    ES2PANDA_PERF_SCOPE("@GenAsmGenScopeVariableInfo");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-GenScopeVariableInfo");
     GenSourceFileDebugInfo(func);
-    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionCatchTables");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-GenFunctionCatchTables");
     GenFunctionCatchTables(func);
-    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionAnnotations");
+    ES2PANDA_PERF_SCOPELESS("@GenAsm-GenFunctionAnnotations");
     GenFunctionAnnotations(func);
 }
 
@@ -541,7 +541,7 @@ void Emitter::AddLiteralBuffer(const LiteralBuffer &literals, uint32_t index)
 pandasm::Program *Emitter::Finalize(bool dumpDebugInfo, std::string_view globalClass)
 {
     if (dumpDebugInfo) {
-        ES2PANDA_PERF_SCOPE("@GenAsmDumpDebugInfo");
+        ES2PANDA_PERF_SCOPELESS("@GenAsm-DumpDebugInfo");
         debuginfo::DebugInfoDumper dumper(prog_);
         dumper.Dump();
     }

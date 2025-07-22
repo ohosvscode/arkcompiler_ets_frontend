@@ -161,7 +161,6 @@ static pandasm::Function GenScriptFunction(const ir::ScriptFunction *scriptFunc,
 
 pandasm::Function *ETSFunctionEmitter::GenFunctionSignature()
 {
-    ES2PANDA_PERF_SCOPE("@GenAsmGenFunctionSignature");
     auto *scriptFunc = Cg()->RootNode()->AsScriptFunction();
     auto *emitter = static_cast<ETSEmitter *>(Cg()->Context()->emitter);
     auto func = GenScriptFunction(scriptFunc, emitter);
