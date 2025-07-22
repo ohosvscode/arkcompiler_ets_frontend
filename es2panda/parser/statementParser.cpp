@@ -2671,7 +2671,6 @@ ir::ExportNamedDeclaration *ParserImpl::ParseExportNamedSpecifiers(const lexer::
 }
 
 ir::ExportNamedDeclaration *ParserImpl::ParseNamedExportDeclaration(const lexer::SourcePosition &startLoc,
-                                                                    ArenaVector<ir::Decorator *> &&decorators,
                                                                     ArenaVector<ir::Annotation *> &&annotations)
 {
     ir::Statement *decl = nullptr;
@@ -2683,12 +2682,7 @@ ir::ExportNamedDeclaration *ParserImpl::ParseNamedExportDeclaration(const lexer:
         isDeclare = CheckDeclare();
     }
 
-    if (!decorators.empty() && lexer_->GetToken().Type() != lexer::TokenType::KEYW_CLASS &&
-        (context_.Status() & ParserStatus::IN_CLASS_BODY) == 0 &&
-        !(lexer_->GetToken().Type() == lexer::TokenType::LITERAL_IDENT &&
-          (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_ABSTRACT))) {
-        ThrowSyntaxError("Decorators are not valid here.", decorators.front()->Start());
-    }
+
 
     if (!annotations.empty() && lexer_->GetToken().Type() != lexer::TokenType::KEYW_CLASS &&
         (context_.Status() & ParserStatus::IN_CLASS_BODY) == 0) {
@@ -2725,10 +2719,6 @@ ir::ExportNamedDeclaration *ParserImpl::ParseNamedExportDeclaration(const lexer:
             lexer_->NextToken(); // eat @ symbol
             if (lexer_->GetToken().KeywordType() != lexer::TokenType::KEYW_INTERFACE) {
                 ThrowSyntaxError("'interface' keyword expected.");
-            }
-
-            if (!decorators.empty()) {
-                ThrowSyntaxError("Decorators are not valid here.", decorators.front()->Start());
             }
 
             if (!annotations.empty()) {
@@ -2890,8 +2880,7 @@ ir::Statement *ParserImpl::ParseExportDeclaration(StatementParsingFlags flags,
             [[fallthrough]];
         }
         default: { // export [var] id
-            ir::ExportNamedDeclaration *exportDecl = ParseNamedExportDeclaration(startLoc, std::move(decorators),
-                                                                                 std::move(annotations));
+            ir::ExportNamedDeclaration *exportDecl = ParseNamedExportDeclaration(startLoc, std::move(annotations));
 
             if (Extension() == ScriptExtension::TS && exportDecl->Decl()->IsVariableDeclaration() &&
                 !(flags & StatementParsingFlags::GLOBAL) && exportDecl->Parent() &&
