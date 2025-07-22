@@ -55,5 +55,5 @@ declare const broken2: AnotherBroken<any>;
 /* @@? 32:12 Error SyntaxError: Label must be followed by a loop statement. */
 /* @@? 32:12 Error TypeError: Object type doesn't have proper index access method. */
 /* @@? 36:27 Error TypeError: Cannot find type 'UndefinedInterface'. */
-/* @@? 39:35 Error TypeError: Cannot find type 'any'. */
-/* @@? 40:38 Error TypeError: Cannot find type 'any'. */
+/* @@? 39:35 Error SyntaxError: 'any' and 'unknown' types are not supported. Specify types explicitly. */
+/* @@? 40:38 Error SyntaxError: 'any' and 'unknown' types are not supported. Specify types explicitly. */

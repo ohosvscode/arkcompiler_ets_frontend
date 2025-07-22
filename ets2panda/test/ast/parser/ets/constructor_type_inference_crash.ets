@@ -22,6 +22,6 @@ let c = new C(10, 'foo');
 
 /* @@? 17:14 Error TypeError: Only abstract or native methods can't have body.  */
 /* @@? 19:3 Error TypeError: No matching call signature for constructor  */
-/* @@? 19:19 Error TypeError: Cannot find type 'any'.  */
-/* @@? 19:28 Error TypeError: Cannot find type 'any'.  */
+/* @@? 19:19 Error SyntaxError: 'any' and 'unknown' types are not supported. Specify types explicitly.  */
+/* @@? 19:28 Error SyntaxError: 'any' and 'unknown' types are not supported. Specify types explicitly.  */
 
