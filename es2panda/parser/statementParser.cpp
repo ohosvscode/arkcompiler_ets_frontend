@@ -208,7 +208,7 @@ ir::Statement *ParserImpl::ParseStatement(StatementParsingFlags flags)
                 ThrowSyntaxError("Annotations can not be used with annotation declaration",
                                  annotations.front()->Start());
             }
-            return ParseClassDeclaration(true, std::move(decorators), std::move(annotations), isDeclare, false,
+            return ParseClassDeclaration(true, std::move(annotations), isDeclare, false,
                                          false, true);
         }
 
@@ -681,22 +681,17 @@ ir::ClassDeclaration *ParserImpl::ParseClassStatement(StatementParsingFlags flag
         ThrowSyntaxError("Lexical 'class' declaration is not allowed in single statement context");
     }
 
-    return ParseClassDeclaration(true, std::move(decorators), std::move(annotations), isDeclare, isAbstract, false,
+    return ParseClassDeclaration(true, std::move(annotations), isDeclare, isAbstract, false,
                                  false);
 }
 
-ir::ClassDeclaration *ParserImpl::ParseClassDeclaration(bool idRequired, ArenaVector<ir::Decorator *> &&decorators,
-                                                        ArenaVector<ir::Annotation *> &&annotations, bool isDeclare,
+ir::ClassDeclaration *ParserImpl::ParseClassDeclaration(bool idRequired, ArenaVector<ir::Annotation *> &&annotations, bool isDeclare,
                                                         bool isAbstract, bool isExported, bool isAnnotation)
 {
     lexer::SourcePosition startLoc = lexer_->GetToken().Start();
     ir::ClassDefinition *classDefinition = ParseClassDefinition(true, idRequired, isDeclare, isAbstract, isAnnotation);
     if (isExported && !idRequired) {
         classDefinition->SetAsExportDefault();
-    }
-
-    if (!decorators.empty()) {
-        classDefinition->SetClassDecoratorPresent();
     }
 
     auto location = classDefinition->Ident() ? classDefinition->Ident()->Start() : startLoc;
@@ -709,8 +704,7 @@ ir::ClassDeclaration *ParserImpl::ParseClassDeclaration(bool idRequired, ArenaVe
     decl->BindNode(classDefinition);
 
     lexer::SourcePosition endLoc = classDefinition->End();
-    auto *classDecl = AllocNode<ir::ClassDeclaration>(classDefinition, std::move(decorators), std::move(annotations),
-                                                      isAnnotation);
+    auto *classDecl = AllocNode<ir::ClassDeclaration>(classDefinition, Allocator());
     classDecl->SetRange({startLoc, endLoc});
     return classDecl;
 }
@@ -2490,7 +2484,7 @@ ir::ExportDefaultDeclaration *ParserImpl::ParseExportDefaultDeclaration(const le
     if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_FUNCTION) {
         declNode = ParseFunctionDeclaration(true, ParserStatus::EXPORT_REACHED);
     } else if (lexer_->GetToken().Type() == lexer::TokenType::KEYW_CLASS) {
-        declNode = ParseClassDeclaration(false, std::move(decorators), std::move(annotations), false, false, true);
+        declNode = ParseClassDeclaration(false, std::move(annotations), false, false, true);
     } else if (lexer_->GetToken().IsAsyncModifier()) {
         lexer_->NextToken();  // eat `async` keyword
         declNode = ParseFunctionDeclaration(false, ParserStatus::ASYNC_FUNCTION | ParserStatus::EXPORT_REACHED);
@@ -2508,7 +2502,7 @@ ir::ExportDefaultDeclaration *ParserImpl::ParseExportDefaultDeclaration(const le
             ThrowSyntaxError("Annotations can not be used with abstract classes", annotations.front()->Start());
         }
 
-        declNode = ParseClassDeclaration(false, std::move(decorators), std::move(annotations), false, true, true);
+        declNode = ParseClassDeclaration(false, std::move(annotations), false, true, true);
     } else {
         declNode = ParseExpression();
         Binder()->AddDecl<binder::LetDecl>(declNode->Start(), binder::DeclarationFlags::EXPORT,
@@ -2723,7 +2717,7 @@ ir::ExportNamedDeclaration *ParserImpl::ParseNamedExportDeclaration(const lexer:
             break;
         }
         case lexer::TokenType::KEYW_CLASS: {
-            decl = ParseClassDeclaration(true, std::move(decorators), std::move(annotations), isDeclare || IsDtsFile(),
+            decl = ParseClassDeclaration(true, std::move(annotations), isDeclare || IsDtsFile(),
                                          false, !isTsModule);
             break;
         }
@@ -2741,7 +2735,7 @@ ir::ExportNamedDeclaration *ParserImpl::ParseNamedExportDeclaration(const lexer:
                 ThrowSyntaxError("Annotations can not be used with annotation declaration",
                                  annotations.front()->Start());
             }
-            decl = ParseClassDeclaration(true, std::move(decorators), std::move(annotations), isDeclare || IsDtsFile(),
+            decl = ParseClassDeclaration(true, std::move(annotations), isDeclare || IsDtsFile(),
                                          false, !isTsModule, true);
             break;
         }
@@ -2793,7 +2787,7 @@ ir::ExportNamedDeclaration *ParserImpl::ParseNamedExportDeclaration(const lexer:
                             ThrowSyntaxError("Annotations can not be used with abstract classes",
                                              annotations.front()->Start());
                         }
-                        decl = ParseClassDeclaration(true, std::move(decorators), std::move(annotations),
+                        decl = ParseClassDeclaration(true, std::move(annotations),
                                                      isDeclare || IsDtsFile(), true, !isTsModule);
                         break;
                     }
