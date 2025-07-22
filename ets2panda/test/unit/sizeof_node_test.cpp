@@ -400,7 +400,6 @@ size_t SizeOfNodeTest::SizeOf<VariableDeclaration>()
     // clang-format off
     return SizeOf<AnnotationAllowed<Statement>>() +
         Align(sizeof(node->kind_) +
-        sizeof(node->decorators_) +
         sizeof(node->declarators_));
     // clang-format on
 }
