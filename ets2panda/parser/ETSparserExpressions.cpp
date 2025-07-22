@@ -810,9 +810,36 @@ void ETSParser::ValidateInstanceOfExpression(ir::Expression *expr)
     }
 }
 
+class RecursionDepthCounter {
+private:
+    uint32_t &depth;
+
+public:
+    explicit RecursionDepthCounter(uint32_t &c) : depth(c)
+    {
+        depth++;
+    }
+
+    RecursionDepthCounter &operator=(const RecursionDepthCounter &other) = delete;
+    RecursionDepthCounter &operator=(RecursionDepthCounter &&other) = delete;
+
+    ~RecursionDepthCounter()
+    {
+        depth--;
+    }
+};
+
+constexpr uint32_t PARSER_RECURSION_LIMITS = 5000;
+
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *ETSParser::ParseExpression(ExpressionParseFlags flags)
 {
+    [[maybe_unused]] RecursionDepthCounter counter {parseExpressionRecursionDepth_};
+    if (parseExpressionRecursionDepth_ > PARSER_RECURSION_LIMITS) {
+        DiagnosticEngine().ThrowSyntaxError("The parser exceeds recursion limit.", Lexer()->GetToken().Start());
+        return nullptr;
+    }
+
     ArenaVector<ir::AnnotationUsage *> annotations {Allocator()->Adapter()};
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_AT)) {
         annotations = ParseAnnotations(false);
