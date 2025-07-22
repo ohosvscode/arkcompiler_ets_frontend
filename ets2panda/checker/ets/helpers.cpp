@@ -554,8 +554,11 @@ checker::Type *ETSChecker::CheckArrayElements(ir::ArrayExpression *init)
     }
 
     if (elementTypes.empty()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        return ProgramAllocator()->New<ETSArrayType>(GlobalETSObjectType());
+        if (init->GetPreferredType() != nullptr) {
+            return init->GetPreferredType();
+        }
+        LogError(diagnostic::UNRESOLVABLE_ARRAY, {}, init->Start());
+        return GetGlobalTypesHolder()->GlobalTypeError();
     }
     auto const isNumeric = [](checker::Type *ct) { return ct->HasTypeFlag(TypeFlag::ETS_CONVERTIBLE_TO_NUMERIC); };
     auto const isChar = [](checker::Type *ct) { return ct->HasTypeFlag(TypeFlag::CHAR); };
