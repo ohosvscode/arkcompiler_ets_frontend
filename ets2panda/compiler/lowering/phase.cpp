@@ -42,7 +42,7 @@
 #include "compiler/lowering/ets/extensionAccessorLowering.h"
 #include "compiler/lowering/ets/genericBridgesLowering.h"
 #include "compiler/lowering/ets/gradualTypeNarrowing.h"
-#include "compiler/lowering/ets/insertOptionalParametersAnnotation.h"
+#include "compiler/lowering/ets/insertParametersAnnotation.h"
 #include "compiler/lowering/ets/interfaceObjectLiteralLowering.h"
 #include "compiler/lowering/ets/interfacePropertyDeclarations.h"
 #include "compiler/lowering/ets/lambdaLowering.h"
@@ -107,7 +107,7 @@ std::vector<Phase *> GetETSPhaseList()
         new TopLevelStatements,
         new ResizableArrayConvert,
         new ExpressionLambdaConstructionPhase,
-        new InsertOptionalParametersAnnotation,
+        new InsertParametersAnnotation,
         new DefaultParametersInConstructorLowering,
         new DefaultParametersLowering,
         new AmbientLowering,

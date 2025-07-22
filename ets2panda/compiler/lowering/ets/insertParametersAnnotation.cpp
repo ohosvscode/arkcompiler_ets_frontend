@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "insertOptionalParametersAnnotation.h"
+#include "insertParametersAnnotation.h"
 #include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
@@ -30,20 +30,39 @@ static ir::Identifier *GenDefaultAnnoId(ArenaAllocator *allocator)
     return UAlloc::ForceSetParent<ir::Identifier>(allocator, Signatures::DEFAULT_ANNO_FOR_FUNC, allocator);
 }
 
+static ir::Identifier *GenReadonlyAnnoQualifiedLeft(ArenaAllocator *allocator)
+{
+    return UAlloc::ForceSetParent<ir::Identifier>(allocator, Signatures::READONLY_ANNO_QUALIFIED_LEFT, allocator);
+}
+
+static ir::Identifier *GenReadonlyAnnoId(ArenaAllocator *allocator)
+{
+    return UAlloc::ForceSetParent<ir::Identifier>(allocator, Signatures::READONLY_ANNO_FOR_PARAMETER, allocator);
+}
+
 static ir::Identifier *GenDefaultPropId(ArenaAllocator *allocator, util::StringView const name)
 {
     return UAlloc::ForceSetParent<ir::Identifier>(allocator, name, allocator);
 }
 
+static ir::ETSTypeReference *GenAnnoNameRef(ArenaAllocator *allocator, ir::Identifier *qualifier,
+                                            ir::Identifier *refName)
+{
+    auto qualifiedAnnoName = UAlloc::ForceSetParent<ir::TSQualifiedName>(allocator, qualifier, refName, allocator);
+    auto refPart =
+        UAlloc::ForceSetParent<ir::ETSTypeReferencePart>(allocator, qualifiedAnnoName, nullptr, nullptr, allocator);
+    auto annoRef = UAlloc::ForceSetParent<ir::ETSTypeReference>(allocator, refPart, allocator);
+    return annoRef;
+}
+
 static ir::ETSTypeReference *GenDefaultAnnoNameRef(ArenaAllocator *allocator)
 {
-    auto defaultQualifiedAnnoName = UAlloc::ForceSetParent<ir::TSQualifiedName>(
-        allocator, GenAnnoQualifiedLeft(allocator), GenDefaultAnnoId(allocator), allocator);
-    auto defaultRefPart = UAlloc::ForceSetParent<ir::ETSTypeReferencePart>(allocator, defaultQualifiedAnnoName, nullptr,
-                                                                           nullptr, allocator);
+    return GenAnnoNameRef(allocator, GenAnnoQualifiedLeft(allocator), GenDefaultAnnoId(allocator));
+}
 
-    auto defaultRef = UAlloc::ForceSetParent<ir::ETSTypeReference>(allocator, defaultRefPart, allocator);
-    return defaultRef;
+static ir::ETSTypeReference *GenReadonlyAnnoNameRef(ArenaAllocator *allocator)
+{
+    return GenAnnoNameRef(allocator, GenReadonlyAnnoQualifiedLeft(allocator), GenReadonlyAnnoId(allocator));
 }
 
 static ir::AstNode *GenMinArgCountItem(ArenaAllocator *allocator, const int32_t requiredArgs)
@@ -87,7 +106,27 @@ static ir::AstNode *CreateDefaultAnnotationUsageForFunction(public_lib::Context 
     return util::NodeAllocator::ForceSetParent<ir::AnnotationUsage>(allocator, defaultRef, std::move(properties));
 }
 
-static void TryInsertDefaultAnnotation(public_lib::Context *ctx, ir::AstNode *node)
+static void CreateReadonlyAnnotationUsageForFunctionParams(public_lib::Context *ctx, const ir::ScriptFunction *func)
+{
+    auto allocator = ctx->allocator;
+    for (auto const param : func->Params()) {
+        if (!param->IsETSParameterExpression()) {
+            ES2PANDA_ASSERT(param->IsIdentifier() && param->AsIdentifier()->IsErrorPlaceHolder());
+            return;
+        }
+        auto *typeAnnot = param->AsETSParameterExpression()->Ident()->TypeAnnotation();
+        if (typeAnnot != nullptr && typeAnnot->IsReadonlyType()) {
+            ir::ETSTypeReference *readonlyRef = GenReadonlyAnnoNameRef(allocator);
+            auto *annotUsage =
+                util::NodeAllocator::ForceSetParent<ir::AnnotationUsage>(allocator, readonlyRef, allocator);
+            param->AsETSParameterExpression()->EmplaceAnnotations(annotUsage);
+            annotUsage->SetParent(param);
+            RefineSourceRanges(annotUsage);
+        }
+    }
+}
+
+static void TryInsertParametersAnnotation(public_lib::Context *ctx, ir::AstNode *node)
 {
     if (!node->IsMethodDefinition()) {
         return;
@@ -96,6 +135,8 @@ static void TryInsertDefaultAnnotation(public_lib::Context *ctx, ir::AstNode *no
     auto methodDef = node->AsMethodDefinition();
     if (!methodDef->IsConstructor() && !methodDef->IsAbstract() && methodDef->Function() != nullptr) {
         auto methodFunc = methodDef->Function();
+        CreateReadonlyAnnotationUsageForFunctionParams(ctx, methodFunc);
+
         auto defaultAnno = CreateDefaultAnnotationUsageForFunction(ctx, methodFunc);
         if (defaultAnno != nullptr) {
             methodFunc->EmplaceAnnotations(defaultAnno->AsAnnotationUsage());
@@ -105,20 +146,20 @@ static void TryInsertDefaultAnnotation(public_lib::Context *ctx, ir::AstNode *no
     }
 }
 
-bool InsertOptionalParametersAnnotation::PerformForModule(public_lib::Context *ctx, parser::Program *program)
+bool InsertParametersAnnotation::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     if (program->Extension() != ScriptExtension::ETS) {
         return true;
     }
 
-    if (program->GetFlag(parser::ProgramFlags::AST_HAS_OPTIONAL_PARAMETER_ANNOTATION)) {
+    if (program->GetFlag(parser::ProgramFlags::AST_HAS_PARAMETERS_ANNOTATION)) {
         return true;
     }
 
     program->Ast()->IterateRecursivelyPostorder(
-        [ctx](ir::AstNode *node) -> void { TryInsertDefaultAnnotation(ctx, node); });
+        [ctx](ir::AstNode *node) -> void { TryInsertParametersAnnotation(ctx, node); });
 
-    program->SetFlag(parser::ProgramFlags::AST_HAS_OPTIONAL_PARAMETER_ANNOTATION);
+    program->SetFlag(parser::ProgramFlags::AST_HAS_PARAMETERS_ANNOTATION);
 
     return true;
 }
