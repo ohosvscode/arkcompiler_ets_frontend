@@ -66,10 +66,11 @@ public:
     }
 
     [[nodiscard]] bool IsETSParser() const noexcept override;
-
+    void ParseScript(const SourceFile &sourceFile, bool genStdLib) override;
     void AddDirectImportsToDirectExternalSources(const ArenaVector<util::StringView> &directImportsFromMainSource,
                                                  parser::Program *newProg) const;
     bool CheckDupAndReplace(Program *&oldProg, Program *newProg);
+    void RemoveDupProgramsInExternalSource(Program *program);
     ArenaVector<ir::ETSImportDeclaration *> ParseDefaultSources(std::string_view srcFile, std::string_view importSrc);
     lexer::LexerPosition HandleJsDocLikeComments();
 
