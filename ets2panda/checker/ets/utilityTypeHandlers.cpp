@@ -126,6 +126,11 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
         return typeToBePartial;
     }
 
+    // If TypeParam is not used, it can be ETSNeverType, please refers to function_helpers.h
+    if (typeToBePartial->IsETSNeverType()) {
+        return typeToBePartial;
+    }
+
     if (typeToBePartial->IsETSTypeParameter()) {
         return CreatePartialTypeParameter(typeToBePartial->AsETSTypeParameter());
     }
