@@ -283,7 +283,6 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
         return;
     }
 
-    ES2PANDA_PERF_SCOPE("@Recheck-Prog-None");
     auto *scope = Rebind(phaseManager, varBinder, node);
 
     // NOTE(gogabr: should determine checker status more finely.

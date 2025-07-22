@@ -392,7 +392,7 @@ void ETSChecker::CheckProgram(parser::Program *program, bool runAnalysis)
     ES2PANDA_ASSERT(Program()->Ast()->IsProgram());
 
     {
-        ES2PANDA_PERF_SCOPE("@Check-AST");
+        ES2PANDA_PERF_SCOPELESS("@Check-AST");
         Program()->Ast()->Check(this);
     }
 
