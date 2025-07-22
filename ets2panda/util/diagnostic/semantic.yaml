@@ -1530,11 +1530,16 @@ semantic:
 - name: OVERLOAD_MODIFIERS_ABSTRACT
   id: 392
   message: "overload declaration cannot contain abstract methods."
- 
+
 - name: INVALID_RECORD_PROPERTY
   id: 393
   message: "Invalid record property"
 
-- name: INVALID_LAMBDA_PARAMETER
+- name: METHOD_ASSIGNMENT
   id: 394
+  message: "Class methods cannot be overwritten."
+
+
+- name: INVALID_LAMBDA_PARAMETER
+  id: 395
   message: "Invalid lambda parameter. Expected: 'identifier(: type)?', 'identifier?(: type)?' or '...identifier(: type)?'."
