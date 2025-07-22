@@ -63,6 +63,7 @@ ast/parser/ets/re_export/re_export_15.ets
 ast/parser/ets/re_export/re_export_16.ets
 parser/ets/ambient_indexer_1.ets
 parser/ets/ambient_indexer_6.ets
+ast/parser/ets/ambient_indexer_11.ets
 parser/ets/conversions.ets
 parser/ets/declare_namespace.ets
 runtime/ets/namespace_tests/namespace_import_type_test/namespace_export.ets

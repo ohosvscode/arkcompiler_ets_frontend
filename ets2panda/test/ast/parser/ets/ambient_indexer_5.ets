@@ -22,3 +22,4 @@ function main() {
 }
 
 /* @@@ label Error SyntaxError: Return type of index signature from exported class or interface need to be identifier.  */
+/* @@@ label Error SyntaxError: Unexpected token '?'.  */
