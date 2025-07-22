@@ -117,7 +117,8 @@
     "arkui-statestyles-block-need-arrow-func",
     "arkui-repeat-disable-default-virtualscroll",
     "arkui-wrapbuilder-require-arrow-func-generic",
-    "arkui-no-deprecated-api"
+    "arkui-no-deprecated-api",
+    "arkui-sdk-common-deprecated-api"
   ],
   "builtin": [
     "arkts-builtin-thisArgs",

@@ -259,3 +259,4 @@ faultDesc[FaultID.PromiseVoidNeedResolveArg] = 'Promise<void>constructor only su
 faultDesc[FaultID.RepeatDisableVirtualScroll] = '"Repeat" disable default "virtualScroll"';
 faultDesc[FaultID.WrappedBuilderGenericNeedArrowFunc] = 'Generic of "WrappedBuilder" does not support parameter list';
 faultDesc[FaultID.NoDeprecatedApi] = 'ArkUI deprecated api check';
+faultDesc[FaultID.SdkCommonDeprecatedApi] = 'ArkUI sdk common deprecated api check';
