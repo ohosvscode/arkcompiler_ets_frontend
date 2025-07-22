@@ -105,3 +105,23 @@ let a: Array<string> | undefined = new Array<string>();
 let aa: Array<string> | Set<string> | undefined = new Array<string>();
 let b: Array<string> | Array<number> | undefined = new Array();
 let test: string[] = new Array<string>();
+
+class A {
+  test(key: string): Promise<string> {
+    if (key == undefined || key.length == 0.0) {
+      return new Promise<string>((resolve, reject) => {
+        reject("empty key");});
+    } else {
+    }
+  }
+}
+class SubArr extends Array {}
+let subArr = new SubArr();
+class SubSet extends Set{}
+let subSet = new SubSet();
+class SubMap extends Map{}
+let subMap = new SubMap();
+class SubWeakMap extends WeakMap{}
+let subWeakMap = new SubWeakMap();
+class SubWeakSet extends WeakSet{}
+let subWeakSet = new SubWeakSet();

@@ -29,7 +29,7 @@ import {
   INSTANCE_IDENTIFIER,
   COMMON_METHOD_IDENTIFIER,
   APPLY_STYLES_IDENTIFIER,
-  CustomDecoratorName,
+  CustomInterfaceName,
   ARKUI_PACKAGE_NAME,
   VALUE_IDENTIFIER,
   INDENT_STEP,
@@ -40,7 +40,9 @@ import {
   PROVIDE_DECORATOR_NAME,
   PROVIDE_ALIAS_PROPERTY_NAME,
   PROVIDE_ALLOW_OVERRIDE_PROPERTY_NAME,
-  NEW_PROP_DECORATOR_SUFFIX
+  NEW_PROP_DECORATOR_SUFFIX,
+  VIRTUAL_SCROLL_IDENTIFIER,
+  DISABLE_VIRTUAL_SCROLL_IDENTIFIER
 } from '../utils/consts/ArkuiConstants';
 import { ES_VALUE } from '../utils/consts/ESObject';
 import type { IncrementDecrementNodeInfo } from '../utils/consts/InteropAPI';
@@ -59,7 +61,8 @@ import {
   LENGTH,
   IS_INSTANCE_OF
 } from '../utils/consts/InteropAPI';
-import { ESLIB_SHAREDARRAYBUFFER } from '../utils/consts/ConcurrentAPI';
+import path from 'node:path';
+import { isStdLibrarySymbol } from '../utils/functions/IsStdLibrary';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -85,9 +88,6 @@ const GENERATED_DESTRUCT_OBJECT_TRESHOLD = 1000;
 
 const GENERATED_DESTRUCT_ARRAY_NAME = 'GeneratedDestructArray_';
 const GENERATED_DESTRUCT_ARRAY_TRESHOLD = 1000;
-
-const GENERATED_IMPORT_VARIABLE_NAME = 'GeneratedImportVar_';
-const GENERATED_IMPORT_VARIABLE_TRESHOLD = 1000;
 
 const GENERATED_TMP_VARIABLE_NAME = 'tmp_';
 const GENERATED_TMP_VARIABLE_TRESHOLD = 1000;
@@ -151,17 +151,11 @@ export class Autofixer {
     GENERATED_OBJECT_LITERAL_INIT_INTERFACE_TRESHOLD
   );
 
-  private readonly importVarNameGenerator = new NameGenerator(
-    GENERATED_IMPORT_VARIABLE_NAME,
-    GENERATED_IMPORT_VARIABLE_TRESHOLD
-  );
-
   private readonly tmpVariableNameGenerator = new NameGenerator(
     GENERATED_TMP_VARIABLE_NAME,
     GENERATED_TMP_VARIABLE_TRESHOLD
   );
 
-  private modVarName: string = '';
   private readonly lastImportEndMap = new Map<string, number>();
 
   private readonly symbolCache: SymbolCache;
@@ -986,18 +980,34 @@ export class Autofixer {
       return undefined;
     }
 
+    const propertyChain: string[] = [propertyName];
+    let current: ts.Node = node;
+
+    while (current.parent && ts.isElementAccessExpression(current.parent)) {
+      const parentArg = current.parent.argumentExpression;
+      if (ts.isStringLiteral(parentArg)) {
+        propertyChain.push(parentArg.text);
+      }
+      current = current.parent;
+    }
     const realObj = asExpr.expression;
     const type = this.typeChecker.getTypeAtLocation(realObj);
-    const property = this.typeChecker.getPropertyOfType(type, propertyName);
-    if (!property) {
-      return undefined;
+
+    let currentType = type;
+    for (const prop of propertyChain) {
+      const property = this.typeChecker.getPropertyOfType(currentType, prop);
+      if (!property) {
+        return undefined;
+      }
+      currentType = this.typeChecker.getTypeOfSymbolAtLocation(property, node);
     }
+    const replacementText = realObj.getText() + '.' + propertyChain.join('.');
 
     return [
       {
-        replacementText: realObj.getText() + '.' + propertyName,
+        replacementText,
         start: node.getStart(),
-        end: node.getEnd()
+        end: current.getEnd()
       }
     ];
   }
@@ -2423,20 +2433,14 @@ export class Autofixer {
     return [{ start: node.getStart(), end: node.getEnd(), replacementText }];
   }
 
-  removeImportSpecifier(
-    specToRemove: ts.ImportSpecifier,
-    importDeclaration: ts.ImportDeclaration
-  ): Autofix[] | undefined {
-    if (!importDeclaration) {
+  removeImportSpecifier(specToRemove: ts.ImportSpecifier, importDecl: ts.ImportDeclaration): Autofix[] | undefined {
+    const importClause = importDecl.importClause;
+    const namedBindings = importClause?.namedBindings;
+    if (!importClause || !namedBindings || !ts.isNamedImports(namedBindings)) {
       return undefined;
     }
 
-    const importClause = importDeclaration.importClause;
-    if (!importClause?.namedBindings || !ts.isNamedImports(importClause.namedBindings)) {
-      return undefined;
-    }
-
-    const namedBindings = importClause.namedBindings;
+    const fixes: Autofix[] = [];
     const allSpecifiers = namedBindings.elements;
     const remainingSpecifiers = allSpecifiers.filter((spec) => {
       return spec !== specToRemove;
@@ -2444,48 +2448,86 @@ export class Autofixer {
 
     // If none are valid, remove all named imports.
     if (remainingSpecifiers.length === 0) {
-      if (importClause.name) {
-        const start = importClause.name.end;
-        const end = namedBindings.end;
-        return [{ start, end, replacementText: '' }];
+      fixes.push({
+        start: importClause.name ? importClause.name.end : importDecl.getStart(),
+        end: importClause.name ? namedBindings.end : importDecl.getEnd(),
+        replacementText: ''
+      });
+    } else {
+      const specIndex = allSpecifiers.findIndex((spec) => {
+        return spec === specToRemove;
+      });
+      const isLast = specIndex === allSpecifiers.length - 1;
+      const isFirst = specIndex === 0;
+
+      let start = specToRemove.getStart();
+      let end = specToRemove.getEnd();
+
+      if (!isLast) {
+        end = allSpecifiers[specIndex + 1].getStart();
+      } else if (!isFirst) {
+        const prev = allSpecifiers[specIndex - 1];
+        start = prev.getEnd();
       }
-      return this.removeNode(importDeclaration);
+      fixes.push({ start: start, end: end, replacementText: '' });
     }
 
-    const specIndex = allSpecifiers.findIndex((spec) => {
-      return spec === specToRemove;
-    });
-    const isLast = specIndex === allSpecifiers.length - 1;
-    const isFirst = specIndex === 0;
-
-    let start = specToRemove.getStart();
-    let end = specToRemove.getEnd();
-
-    if (!isLast) {
-      end = allSpecifiers[specIndex + 1].getStart();
-    } else if (!isFirst) {
-      const prev = allSpecifiers[specIndex - 1];
-      start = prev.getEnd();
+    const alias = specToRemove.name;
+    const original = specToRemove.propertyName;
+    if (original) {
+      const replacements = this.replaceIdentifierUsages(alias, original.getText());
+      fixes.push(...replacements);
     }
-
-    return [{ start, end, replacementText: '' }];
+    return fixes;
   }
 
-  removeDefaultImport(importDecl: ts.ImportDeclaration, defaultImport: ts.Identifier): Autofix[] | undefined {
+  removeDefaultImport(
+    importDecl: ts.ImportDeclaration,
+    defaultImport: ts.Identifier,
+    replacementName: string
+  ): Autofix[] | undefined {
     const importClause = importDecl.importClause;
     if (!importClause || !defaultImport) {
       return undefined;
     }
-
+    const fixes: Autofix[] = [];
     const namedBindings = importClause.namedBindings;
+    fixes.push({
+      start: namedBindings ? defaultImport.getStart() : importDecl.getStart(),
+      end: namedBindings ? namedBindings.getStart() : importDecl.getEnd(),
+      replacementText: ''
+    });
 
-    if (!namedBindings) {
-      return this.removeNode(importDecl);
+    const replacements = this.replaceIdentifierUsages(defaultImport, replacementName);
+    fixes.push(...replacements);
+
+    return fixes;
+  }
+
+  replaceIdentifierUsages(importedIdentifier: ts.Identifier, replacementName: string): Autofix[] {
+    const fixes: Autofix[] = [];
+    const file = importedIdentifier.getSourceFile();
+    const originalSymbol = this.typeChecker.getSymbolAtLocation(importedIdentifier);
+    if (!originalSymbol) {
+      return fixes;
     }
-    const start = defaultImport.getStart();
-    const end = namedBindings.getStart();
 
-    return [{ start, end, replacementText: '' }];
+    const visit = (node: ts.Node): void => {
+      if (ts.isIdentifier(node) && !ts.isImportClause(node.parent) && !ts.isImportSpecifier(node.parent)) {
+        const nodeSymbol = this.typeChecker.getSymbolAtLocation(node);
+        if (nodeSymbol === originalSymbol) {
+          fixes.push({
+            start: node.getStart(),
+            end: node.getEnd(),
+            replacementText: replacementName
+          });
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+
+    visit(file);
+    return fixes;
   }
 
   fixSendableExplicitFieldType(node: ts.PropertyDeclaration): Autofix[] | undefined {
@@ -2746,6 +2788,7 @@ export class Autofixer {
 
   fixCustomBidirectionalBinding(
     originalExpr: ts.ObjectLiteralExpression,
+    type: ts.TypeNode | undefined,
     currentParam: ts.Identifier,
     customParam: ts.Identifier
   ): Autofix[] | undefined {
@@ -2766,14 +2809,7 @@ export class Autofixer {
       ],
       true
     );
-    const parameter = ts.factory.createParameterDeclaration(
-      undefined,
-      undefined,
-      value,
-      undefined,
-      undefined,
-      undefined
-    );
+    const parameter = ts.factory.createParameterDeclaration(undefined, undefined, value, undefined, type, undefined);
     const arrowFunc = ts.factory.createArrowFunction(
       undefined,
       undefined,
@@ -2854,7 +2890,7 @@ export class Autofixer {
     const newFuncDecl = Autofixer.createFunctionDeclaration(funcDecl, undefined, parameDecl, returnType, newBlock);
     let text = this.printer.printNode(ts.EmitHint.Unspecified, newFuncDecl, funcDecl.getSourceFile());
     if (preserveDecorator) {
-      text = '@' + CustomDecoratorName.AnimatableExtend + this.getNewLine() + text;
+      text = '@' + CustomInterfaceName.AnimatableExtend + this.getNewLine() + text;
     }
     return [{ start: funcDecl.getStart(), end: funcDecl.getEnd(), replacementText: text }];
   }
@@ -3340,9 +3376,10 @@ export class Autofixer {
     const initializer = node.initializer;
     const name = node.name;
     const sym = this.typeChecker.getSymbolAtLocation(name);
-    if (!sym) {
+    if (!sym || !initializer) {
       return undefined;
     }
+    ts.setCommentRange(initializer, { pos: -1, end: -1 });
 
     const type = this.typeChecker.getTypeOfSymbolAtLocation(sym, name);
     const typeText = this.typeChecker.typeToString(type);
@@ -3427,6 +3464,119 @@ export class Autofixer {
 
     const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, replacement, expression.getSourceFile());
     return [{ start: expression.getStart(), end: expression.getEnd(), replacementText }];
+  }
+
+  /**
+   * Convert a JS-imported `for...of` over an array into an indexed `for` loop.
+   *
+   * @param forOf - The `ForOfStatement` node to transform.
+   */
+  applyForOfJsArrayFix(forOf: ts.ForOfStatement): Autofix[] | undefined {
+    const loopDecl = (forOf.initializer as ts.VariableDeclarationList).declarations[0];
+    const elementName = (loopDecl.name as ts.Identifier).text;
+
+    const indexName = TsUtils.generateUniqueName(this.tmpVariableNameGenerator, forOf.getSourceFile()) ?? '_i';
+
+    const fixes: Autofix[] = [];
+    fixes.push(this.buildForOfHeaderFix(forOf, indexName));
+    fixes.push(...this.buildForOfBodyFixes(forOf, elementName, indexName));
+    return fixes.length > 0 ? fixes : undefined;
+  }
+
+  /**
+   * Build an Autofix for replacing the for-of loop header.
+   */
+  private buildForOfHeaderFix(forOf: ts.ForOfStatement, indexName: string): Autofix {
+    const arrText = forOf.expression.getText();
+
+    const initializer = ts.factory.createVariableDeclarationList(
+      [
+        ts.factory.createVariableDeclaration(
+          ts.factory.createIdentifier(indexName),
+          undefined,
+          undefined,
+          ts.factory.createNumericLiteral('0')
+        )
+      ],
+      ts.NodeFlags.Let
+    );
+
+    // condition: i < arr.getProperty('length').toNumber()
+    const condition = ts.factory.createBinaryExpression(
+      ts.factory.createIdentifier(indexName),
+      ts.SyntaxKind.LessThanToken,
+      ts.factory.createCallExpression(
+        ts.factory.createPropertyAccessExpression(
+          ts.factory.createCallExpression(
+            ts.factory.createPropertyAccessExpression(
+              ts.factory.createIdentifier(arrText),
+              ts.factory.createIdentifier(GET_PROPERTY)
+            ),
+            undefined,
+            [ts.factory.createStringLiteral(LENGTH, true)]
+          ),
+          ts.factory.createIdentifier('toNumber')
+        ),
+        undefined,
+        []
+      )
+    );
+
+    const incrementor = ts.factory.createPrefixUnaryExpression(
+      ts.SyntaxKind.PlusPlusToken,
+      ts.factory.createIdentifier(indexName)
+    );
+
+    return this.createReplacementTextForOfHeader(forOf, initializer, condition, incrementor);
+  }
+
+  private createReplacementTextForOfHeader(
+    forOf: ts.ForOfStatement,
+    initializer: ts.VariableDeclarationList,
+    condition: ts.BinaryExpression,
+    incrementor: ts.PrefixUnaryExpression
+  ): Autofix {
+    // Render just the "(initializer; condition; incrementor)" text:
+    const replacementText = [
+      this.printer.printNode(ts.EmitHint.Unspecified, initializer, forOf.getSourceFile()),
+      '; ',
+      this.printer.printNode(ts.EmitHint.Unspecified, condition, forOf.getSourceFile()),
+      '; ',
+      this.printer.printNode(ts.EmitHint.Unspecified, incrementor, forOf.getSourceFile())
+    ].join('');
+
+    return { start: forOf.initializer.getStart(), end: forOf.expression.getEnd(), replacementText };
+  }
+
+  /**
+   * Build fixes for replacing loop-variable references inside the for-of body.
+   */
+  private buildForOfBodyFixes(forOf: ts.ForOfStatement, elementName: string, indexName: string): Autofix[] {
+    const fixes: Autofix[] = [];
+    const arrExpr = forOf.expression;
+
+    const visit = (node: ts.Node): void => {
+      if (ts.isIdentifier(node) && node.text === elementName) {
+        const callExpr = ts.factory.createCallExpression(
+          ts.factory.createPropertyAccessExpression(
+            ts.factory.createIdentifier(arrExpr.getText()),
+            ts.factory.createIdentifier(GET_PROPERTY)
+          ),
+          undefined,
+          [ts.factory.createIdentifier(indexName)]
+        );
+
+        // Print and append proper conversion suffix
+        const printed = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, forOf.getSourceFile());
+        const replacementText = printed + this.utils.findTypeOfNodeForConversion(node);
+
+        fixes.push({ start: node.getStart(), end: node.getEnd(), replacementText });
+      }
+      ts.forEachChild(node, visit);
+    };
+
+    visit(forOf.statement);
+    return fixes;
   }
 
   fixInteropInstantiateExpression(
@@ -3666,17 +3816,16 @@ export class Autofixer {
       });
 
       if (items.length > 1) {
-        const formattedList = items
-          .map((item) => {
+        const formattedList = items.
+          map((item) => {
             return `  ${item.trim()},`;
-          })
-          .join('\n');
+          }).
+          join('\n');
         return `{\n${formattedList}\n}`;
       }
       return `{${importList}}`;
     });
   }
-
 
   fixStylesDecoratorGlobal(
     funcDecl: ts.FunctionDeclaration,
@@ -3716,7 +3865,7 @@ export class Autofixer {
     const values: ts.Expression[][] = [];
     const statements = block?.statements;
     const type = ts.factory.createTypeReferenceNode(
-      ts.factory.createIdentifier(CustomDecoratorName.CustomStyles),
+      ts.factory.createIdentifier(CustomInterfaceName.CustomStyles),
       undefined
     );
     Autofixer.getParamsAndValues(statements, parameters, values);
@@ -3738,7 +3887,7 @@ export class Autofixer {
       newBlock
     );
     const newModifiers = ts.getModifiers(methodDecl)?.filter((modifier) => {
-      return !(ts.isDecorator(modifier) && TsUtils.getDecoratorName(modifier) === CustomDecoratorName.Styles);
+      return !(ts.isDecorator(modifier) && TsUtils.getDecoratorName(modifier) === CustomInterfaceName.Styles);
     });
     const expr = ts.factory.createPropertyDeclaration(newModifiers, methodDecl.name, undefined, type, arrowFunc);
     needImport.add(COMMON_METHOD_IDENTIFIER);
@@ -3877,7 +4026,7 @@ export class Autofixer {
   fixDataObservation(classDecls: ts.ClassDeclaration[]): Autofix[] | undefined {
     const autofixes: Autofix[] = [];
     classDecls.forEach((classDecl) => {
-      const observedDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.Observed));
+      const observedDecorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomInterfaceName.Observed));
       const sourceFile = classDecl.getSourceFile();
       const text = this.printer.printNode(ts.EmitHint.Unspecified, observedDecorator, sourceFile) + this.getNewLine();
       const autofix = { start: classDecl.getStart(), end: classDecl.getStart(), replacementText: text };
@@ -4013,112 +4162,24 @@ export class Autofixer {
     return [{ replacementText, start, end }];
   }
 
-  /**
-   * Replace each loop‐variable reference (e.g. `element`) with
-   * `array.getProperty(i)` plus appropriate conversion.
-   *
-   * @param identifier The Identifier node of the loop variable usage.
-   * @param arrayName  The name of the array being iterated.
-   */
-  fixInteropArrayElementUsage(identifier: ts.Identifier, arrayName: string): Autofix {
-    // arr.getProperty(i)
-    const callExpr = ts.factory.createCallExpression(
-      ts.factory.createPropertyAccessExpression(
-        ts.factory.createIdentifier(arrayName),
-        ts.factory.createIdentifier(GET_PROPERTY)
-      ),
-      undefined,
-      [ts.factory.createIdentifier('i')]
-    );
-
-    // Print and append proper conversion suffix
-    const printed = this.printer.printNode(ts.EmitHint.Unspecified, callExpr, identifier.getSourceFile());
-    const replacementText = printed + this.utils.findTypeOfNodeForConversion(identifier);
-
-    return { replacementText, start: identifier.getStart(), end: identifier.getEnd() };
-  }
-
-  fixSharedArrayBufferConstructor(node: ts.NewExpression): Autofix[] | undefined {
-    void this;
-
-    // Ensure it's a constructor call to SharedArrayBuffer
-    if (!ts.isIdentifier(node.expression) || node.expression.text !== ESLIB_SHAREDARRAYBUFFER) {
+  fixConcurrencyLock(locksProp: ts.PropertyAccessExpression): Autofix[] | undefined {
+    // 1) Ensure the next property is `.AsyncLock`
+    const asyncLockProp = locksProp.parent;
+    if (!ts.isPropertyAccessExpression(asyncLockProp)) {
       return undefined;
     }
 
-    // Construct replacement
-    const replacementText = 'ArrayBuffer';
-
-    return [{ replacementText, start: node.expression.getStart(), end: node.expression.getEnd() }];
-  }
-
-  fixSharedArrayBufferTypeReference(node: ts.TypeReferenceNode): Autofix[] | undefined {
-    void this;
-
-    if (!ts.isIdentifier(node.typeName) || node.typeName.text !== ESLIB_SHAREDARRAYBUFFER) {
+    // 2) Find the enclosing `new` expression
+    const newExpr = asyncLockProp.parent;
+    if (!ts.isNewExpression(newExpr)) {
       return undefined;
     }
 
-    const replacementText = 'ArrayBuffer';
+    const className = asyncLockProp.name.getText();
+    const replacement = ts.factory.createNewExpression(ts.factory.createIdentifier(className), undefined, []);
+    const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, replacement, newExpr.getSourceFile());
 
-    return [{ replacementText, start: node.getStart(), end: node.getEnd() }];
-  }
-
-  /**
-   * Converts a `for...of` over an interop array into
-   * an index-based `for` loop using `getProperty("length")`.
-   *
-   * @param node The `ForOfStatement` node to fix.
-   * @returns A single Autofix for the loop header replacement.
-   */
-  fixInteropArrayForOf(node: ts.ForOfStatement): Autofix {
-    const iterableName = node.expression.getText();
-
-    const initializer = ts.factory.createVariableDeclarationList(
-      [
-        ts.factory.createVariableDeclaration(
-          ts.factory.createIdentifier('i'),
-          undefined,
-          undefined,
-          ts.factory.createNumericLiteral('0')
-        )
-      ],
-      ts.NodeFlags.Let
-    );
-
-    const lengthAccess = ts.factory.createCallExpression(
-      ts.factory.createPropertyAccessExpression(
-        ts.factory.createIdentifier(iterableName),
-        ts.factory.createIdentifier(GET_PROPERTY)
-      ),
-      undefined,
-      [ts.factory.createStringLiteral(LENGTH)]
-    );
-    const condition = ts.factory.createBinaryExpression(
-      ts.factory.createIdentifier('i'),
-      ts.SyntaxKind.LessThanToken,
-      lengthAccess
-    );
-
-    const incrementor = ts.factory.createPrefixUnaryExpression(
-      ts.SyntaxKind.PlusPlusToken,
-      ts.factory.createIdentifier('i')
-    );
-
-    // Render just the "(initializer; condition; incrementor)" text:
-    const headerText = [
-      this.printer.printNode(ts.EmitHint.Unspecified, initializer, node.getSourceFile()),
-      '; ',
-      this.printer.printNode(ts.EmitHint.Unspecified, condition, node.getSourceFile()),
-      '; ',
-      this.printer.printNode(ts.EmitHint.Unspecified, incrementor, node.getSourceFile())
-    ].join('');
-
-    // Only replace from the start of the initializer to the end of the 'of' expression
-    const start = node.initializer.getStart();
-    const end = node.expression.getEnd();
-
-    return { start, end, replacementText: headerText };
+    return [{ start: newExpr.getStart(), end: newExpr.getEnd(), replacementText }];
   }
 
   fixAppStorageCallExpression(callExpr: ts.CallExpression): Autofix[] | undefined {
@@ -4157,33 +4218,44 @@ export class Autofixer {
   }
 
   private static createVariableForInteropImport(
-    newVarName: string,
-    interopObject: string,
-    interopMethod: string,
-    interopPropertyOrModule: string
+    interopProperty: string,
+    symbolName: string,
+    propertyName: string
   ): ts.VariableStatement {
     const newVarDecl = ts.factory.createVariableStatement(
       undefined,
       ts.factory.createVariableDeclarationList(
         [
           ts.factory.createVariableDeclaration(
-            ts.factory.createIdentifier(newVarName),
+            ts.factory.createIdentifier(symbolName),
             undefined,
             undefined,
-            ts.factory.createCallExpression(
-              ts.factory.createPropertyAccessExpression(
-                ts.factory.createIdentifier(interopObject),
-                ts.factory.createIdentifier(interopMethod)
-              ),
-              undefined,
-              [ts.factory.createStringLiteral(interopPropertyOrModule)]
-            )
+            this.createVariableInitialForInteropImport(propertyName, interopProperty)
           )
         ],
         ts.NodeFlags.Let
       )
     );
     return newVarDecl;
+  }
+
+  private static createVariableInitialForInteropImport(propertyName: string, interopProperty: string): ts.Expression {
+    const initializer = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(
+        ts.factory.createCallExpression(
+          ts.factory.createPropertyAccessExpression(
+            ts.factory.createIdentifier(ES_VALUE),
+            ts.factory.createIdentifier(LOAD)
+          ),
+          undefined,
+          [ts.factory.createStringLiteral(interopProperty)]
+        ),
+        ts.factory.createIdentifier(GET_PROPERTY)
+      ),
+      undefined,
+      [ts.factory.createStringLiteral(propertyName)]
+    );
+    return initializer;
   }
 
   private static getOriginalNameAtSymbol(symbolName: string, symbol?: ts.Symbol): string {
@@ -4262,20 +4334,25 @@ export class Autofixer {
     defaultSymbol?: ts.Symbol
   ): Autofix[] | undefined {
     let statements: string[] = [];
-    statements = this.constructAndSaveimportDecl2Arrays(importDecl, moduleSpecifier, undefined, statements, true);
     if (importClause.name) {
       const symbolName = importClause.name.text;
       const originalName = Autofixer.getOriginalNameAtSymbol(symbolName, defaultSymbol);
-      statements = this.constructAndSaveimportDecl2Arrays(importDecl, symbolName, originalName, statements, false);
+      statements = this.constructAndSaveimportDecl2Arrays(
+        importDecl,
+        moduleSpecifier,
+        symbolName,
+        originalName,
+        statements
+      );
     }
     const namedBindings = importClause.namedBindings;
-    if (namedBindings && ts.isNamedImports(namedBindings)) {
-      namedBindings.elements.map((element) => {
-        const symbolName = element.name.text;
-        const originalName = element.propertyName ? element.propertyName.text : symbolName;
-        statements = this.constructAndSaveimportDecl2Arrays(importDecl, symbolName, originalName, statements, false);
-        return statements;
-      });
+    if (namedBindings) {
+      statements = this.getStatementForInterOpImportJsOnNamedBindings(
+        namedBindings,
+        importDecl,
+        moduleSpecifier,
+        statements
+      );
     }
     if (statements.length <= 0) {
       return undefined;
@@ -4295,30 +4372,48 @@ export class Autofixer {
     ];
   }
 
+  private getStatementForInterOpImportJsOnNamedBindings(
+    namedBindings: ts.NamedImportBindings,
+    importDecl: ts.ImportDeclaration,
+    moduleSpecifier: string,
+    statements: string[]
+  ): string[] {
+    if (ts.isNamespaceImport(namedBindings)) {
+      const symbolName = namedBindings.name.text;
+      statements = this.constructAndSaveimportDecl2Arrays(
+        importDecl,
+        moduleSpecifier,
+        symbolName,
+        symbolName,
+        statements
+      );
+    }
+    if (ts.isNamedImports(namedBindings)) {
+      namedBindings.elements.map((element) => {
+        const symbolName = element.name.text;
+        const originalName = element.propertyName ? element.propertyName.text : symbolName;
+        statements = this.constructAndSaveimportDecl2Arrays(
+          importDecl,
+          moduleSpecifier,
+          symbolName,
+          originalName,
+          statements
+        );
+        return statements;
+      });
+    }
+    return statements;
+  }
+
   private constructAndSaveimportDecl2Arrays(
     importDecl: ts.ImportDeclaration,
+    moduleSpecifier: string,
     symbolName: string,
     originalName: string | undefined,
-    statements: string[],
-    isLoad: boolean
+    statements: string[]
   ): string[] {
-    if (isLoad) {
-      const newVarName = TsUtils.generateUniqueName(this.importVarNameGenerator, this.sourceFile);
-      if (!newVarName) {
-        return [];
-      }
-      this.modVarName = newVarName;
-    }
     const propertyName = originalName || symbolName;
-    const constructDeclInfo: string[] = isLoad ?
-      [this.modVarName, ES_VALUE, LOAD] :
-      [symbolName, this.modVarName, GET_PROPERTY];
-    const newVarDecl = Autofixer.createVariableForInteropImport(
-      constructDeclInfo[0],
-      constructDeclInfo[1],
-      constructDeclInfo[2],
-      propertyName
-    );
+    const newVarDecl = Autofixer.createVariableForInteropImport(moduleSpecifier, symbolName, propertyName);
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newVarDecl, importDecl.getSourceFile());
     statements.push(TsUtils.removeOrReplaceQuotes(text, true));
     return statements;
@@ -4564,16 +4659,8 @@ export class Autofixer {
   }
 
   fixImportClause(tsImportClause: ts.ImportClause): Autofix[] {
-    const newImportClause = ts.factory.createImportClause(
-      tsImportClause.isTypeOnly,
-      tsImportClause.name,
-      tsImportClause.namedBindings
-    );
-    const replacementText = this.printer.printNode(
-      ts.EmitHint.Unspecified,
-      newImportClause,
-      tsImportClause.getSourceFile()
-    );
+    void this;
+    const replacementText = tsImportClause.getText().replace(/\blazy\b\s*/, '');
     return [{ start: tsImportClause.getStart(), end: tsImportClause.getEnd(), replacementText }];
   }
 
@@ -4588,6 +4675,21 @@ export class Autofixer {
     return undefined;
   }
 
+  createInteropPropertyAccess(exp: ts.Expression): string {
+    let text: string;
+    if (!ts.isPropertyAccessExpression(exp)) {
+      text = exp.getText();
+      return text;
+    }
+    const statements = ts.factory.createCallExpression(
+      ts.factory.createPropertyAccessExpression(exp.expression, ts.factory.createIdentifier(GET_PROPERTY)),
+      undefined,
+      [ts.factory.createStringLiteral(exp.name.getText())]
+    );
+    text = this.printer.printNode(ts.EmitHint.Unspecified, statements, exp.getSourceFile());
+    return text;
+  }
+
   replaceInteropEqualityOperator(
     tsBinaryExpr: ts.BinaryExpression,
     binaryOperator: ts.BinaryOperator
@@ -4598,14 +4700,20 @@ export class Autofixer {
     }
 
     const tsLhsExpr = tsBinaryExpr.left;
+    const left = this.createInteropPropertyAccess(tsLhsExpr);
     const tsRhsExpr = tsBinaryExpr.right;
+    const right = this.createInteropPropertyAccess(tsRhsExpr);
+    if (!left || !right) {
+      return undefined;
+    }
+
     const callExpression = ts.factory.createCallExpression(
       ts.factory.createPropertyAccessExpression(
-        ts.factory.createIdentifier(tsLhsExpr.getText()),
+        ts.factory.createIdentifier(left),
         ts.factory.createIdentifier(info.functionName)
       ),
       undefined,
-      [ts.factory.createIdentifier(tsRhsExpr.getText())]
+      [ts.factory.createIdentifier(right)]
     );
 
     let text = this.printer.printNode(ts.EmitHint.Unspecified, callExpression, tsBinaryExpr.getSourceFile());
@@ -4657,18 +4765,18 @@ export class Autofixer {
     void this;
     const expr = callExpr.expression;
     const hasOptionalChain = !!callExpr.questionDotToken;
-    
-    const replacementText = hasOptionalChain
-        ? `${expr.getText()}${callExpr.questionDotToken.getText()}unsafeCall`
-        : `${expr.getText()}.unsafeCall`;
 
-    return [{
+    const replacementText = hasOptionalChain ?
+      `${expr.getText()}${callExpr.questionDotToken.getText()}unsafeCall` :
+      `${expr.getText()}.unsafeCall`;
+
+    return [
+      {
         start: expr.getStart(),
-        end: hasOptionalChain
-            ? callExpr.questionDotToken.getEnd()
-            : expr.getEnd(),
+        end: hasOptionalChain ? callExpr.questionDotToken.getEnd() : expr.getEnd(),
         replacementText
-    }];
+      }
+    ];
   }
 
   private static createBuiltInTypeInitializer(type: ts.TypeReferenceNode): ts.Expression | undefined {
@@ -4748,83 +4856,6 @@ export class Autofixer {
     return !builtInTypes.has(type.typeName.getText());
   }
 
-  fixLimitedVoidType(
-    node: ts.VariableDeclaration | ts.ParameterDeclaration | ts.PropertyDeclaration
-  ): Autofix[] | undefined {
-    const srcFile = node.getSourceFile();
-    const newType = Autofixer.createNewTypeFromVoid(node.type);
-    const newInit = Autofixer.createNewInitializer(node.initializer, newType);
-
-    const newDecl = Autofixer.createNewDeclaration(node, newType, newInit);
-    if (!newDecl) {
-      return undefined;
-    }
-
-    const replacementText = this.printer.printNode(ts.EmitHint.Unspecified, newDecl, srcFile);
-    return [{ start: node.getStart(), end: node.getEnd(), replacementText }];
-  }
-
-  private static createNewTypeFromVoid(type: ts.TypeNode | undefined): ts.TypeNode {
-    const identUndefined = ts.factory.createIdentifier(UNDEFINED_NAME);
-    if (type && ts.isUnionTypeNode(type)) {
-      const updatedTypes = type.types.map((t) => {
-        return t.kind === ts.SyntaxKind.VoidKeyword ? ts.factory.createTypeReferenceNode(UNDEFINED_NAME) : t;
-      });
-      return ts.factory.createUnionTypeNode(updatedTypes);
-    }
-    return ts.factory.createTypeReferenceNode(identUndefined);
-  }
-
-  private static createNewInitializer(initializer: ts.Expression | undefined, newType: ts.TypeNode): ts.Expression {
-    const identUndefined = ts.factory.createIdentifier(UNDEFINED_NAME);
-    if (!initializer) {
-      return identUndefined;
-    }
-
-    const stmts: ts.Statement[] = [
-      ts.factory.createExpressionStatement(initializer),
-      ts.factory.createReturnStatement(identUndefined)
-    ];
-    const funcBody = ts.factory.createBlock(stmts);
-    const arrowFunc = ts.factory.createArrowFunction(
-      undefined,
-      undefined,
-      [],
-      newType,
-      ts.factory.createToken(ts.SyntaxKind.EqualsGreaterThanToken),
-      funcBody
-    );
-    return ts.factory.createCallExpression(ts.factory.createParenthesizedExpression(arrowFunc), undefined, undefined);
-  }
-
-  private static createNewDeclaration(
-    node: ts.VariableDeclaration | ts.ParameterDeclaration | ts.PropertyDeclaration,
-    newType: ts.TypeNode,
-    newInit: ts.Expression
-  ): ts.Node | undefined {
-    if (ts.isVariableDeclaration(node)) {
-      return ts.factory.createVariableDeclaration(node.name, node.exclamationToken, newType, newInit);
-    }
-
-    if (ts.isParameter(node)) {
-      return ts.factory.createParameterDeclaration(
-        node.modifiers,
-        node.dotDotDotToken,
-        node.name,
-        node.questionToken,
-        newType,
-        node.initializer ? newInit : undefined
-      );
-    }
-
-    if (ts.isPropertyDeclaration(node)) {
-      const optionalToken = node.questionToken || node.exclamationToken;
-      return ts.factory.createPropertyDeclaration(node.modifiers, node.name, optionalToken, newType, newInit);
-    }
-
-    return undefined;
-  }
-
   /**
    * Fixes function declarations/expressions that return `void` as part of a union.
    * Replaces `void` with `undefined` in the return type,
@@ -4865,20 +4896,43 @@ export class Autofixer {
     }
     if (fn.body) {
       visit(fn.body);
-
-      if (!hasReturn) {
-        if (ts.isBlock(fn.body)) {
-          const lastBrace = fn.body.getEnd() - 1;
+      if (ts.isBlock(fn.body)) {
+        const statements = fn.body.statements;
+        const lastExpr = statements.length > 0 ? statements[statements.length - 1] : undefined;
+        if (hasReturn && lastExpr && !ts.isReturnStatement(lastExpr) || !hasReturn) {
+          const text = this.createUndefinedReturnStatement(fn, lastExpr);
           fixes.push({
-            start: lastBrace,
-            end: lastBrace,
-            replacementText: '\nreturn undefined;\n'
+            start: lastExpr ? lastExpr.getEnd() : fn.body.getEnd() - 1,
+            end: lastExpr ? lastExpr.getEnd() : fn.body.getEnd() - 1,
+            replacementText: text
           });
         }
       }
     }
-
     return fixes;
+  }
+
+  private createUndefinedReturnStatement(fn: ts.FunctionLikeDeclaration, lastExpr: ts.Statement | undefined): string {
+    const returnStatement = ts.factory.createReturnStatement(ts.factory.createIdentifier(UNDEFINED_NAME));
+    if (lastExpr) {
+      const startPos = lastExpr.getStart();
+      const lineAndCharacter = this.sourceFile.getLineAndCharacterOfPosition(startPos);
+      const indent = lineAndCharacter.character;
+      return (
+        this.getNewLine() +
+        ' '.repeat(indent) +
+        this.printer.printNode(ts.EmitHint.Unspecified, returnStatement, fn.getSourceFile())
+      );
+    }
+    const lineAndCharacter = this.sourceFile.getLineAndCharacterOfPosition(fn.getStart());
+    const indent = lineAndCharacter.character + INDENT_STEP;
+    return (
+      this.getNewLine() +
+      ' '.repeat(indent) +
+      this.printer.printNode(ts.EmitHint.Unspecified, returnStatement, fn.getSourceFile()) +
+      this.getNewLine() +
+      ' '.repeat(lineAndCharacter.character)
+    );
   }
 
   private fixGenericCallNoTypeArgsWithContextualType(node: ts.NewExpression): Autofix[] | undefined {
@@ -4913,26 +4967,32 @@ export class Autofixer {
     }
 
     const srcFile = node.getSourceFile();
-    const typeArgsText = `<${typeNode.typeArguments?.
-      map((arg) => {
-        return this.printer.printNode(ts.EmitHint.Unspecified, arg, srcFile);
-      }).
-      join(', ')}>`;
-
-    // Insert the type arguments immediately after the constructor name
+    const typeArgsText = this.printGenericCallTypeArgs(srcFile, typeNode.typeArguments);
+    if (!typeArgsText) {
+      return undefined;
+    }
     const insertPos = node.expression.getEnd();
     return [{ start: insertPos, end: insertPos, replacementText: typeArgsText }];
   }
 
-  private fixGenericCallNoTypeArgsForArrayType(node: ts.NewExpression, arrayTypeNode: ts.ArrayTypeNode): Autofix[] | undefined {
+  private fixGenericCallNoTypeArgsForArrayType(
+    node: ts.NewExpression,
+    arrayTypeNode: ts.ArrayTypeNode
+  ): Autofix[] | undefined {
     const elementTypeNode = arrayTypeNode.elementType;
     const srcFile = node.getSourceFile();
-    const typeArgsText = `<${this.printer.printNode(ts.EmitHint.Unspecified, elementTypeNode, srcFile)}>`;
+    const typeArgsText = this.printGenericCallTypeArgs(srcFile, elementTypeNode);
+    if (!typeArgsText) {
+      return undefined;
+    }
     const insertPos = node.expression.getEnd();
     return [{ start: insertPos, end: insertPos, replacementText: typeArgsText }];
   }
 
-  private fixGenericCallNoTypeArgsForUnionType(node: ts.NewExpression, unionType: ts.UnionTypeNode): Autofix[] | undefined {
+  private fixGenericCallNoTypeArgsForUnionType(
+    node: ts.NewExpression,
+    unionType: ts.UnionTypeNode
+  ): Autofix[] | undefined {
     const matchingTypes = unionType.types.filter((type) => {
       return ts.isTypeReferenceNode(type) && type.typeName.getText() === node.expression.getText();
     }) as ts.TypeReferenceNode[];
@@ -4941,17 +5001,76 @@ export class Autofixer {
       const matchingType = matchingTypes[0];
       if (matchingType.typeArguments) {
         const srcFile = node.getSourceFile();
-        const typeArgsText = `<${matchingType.typeArguments.
-          map((arg) => {
-            return this.printer.printNode(ts.EmitHint.Unspecified, arg, srcFile);
-          }).
-          join(', ')}>`;
-
+        const typeArgsText = this.printGenericCallTypeArgs(srcFile, matchingType.typeArguments);
+        if (!typeArgsText) {
+          return undefined;
+        }
         const insertPos = node.expression.getEnd();
         return [{ start: insertPos, end: insertPos, replacementText: typeArgsText }];
       }
     }
     return undefined;
+  }
+
+  private printGenericCallTypeArgs(
+    sourceFile: ts.SourceFile,
+    typeArg: ts.TypeNode | readonly ts.Node[] | undefined
+  ): string | undefined {
+    if (Array.isArray(typeArg)) {
+      if (
+        typeArg.some((arg) => {
+          return !this.isTypeArgumentAccessible(sourceFile, arg as ts.TypeNode);
+        })
+      ) {
+        return undefined;
+      }
+      return `<${typeArg.
+        map((arg) => {
+          return this.nonCommentPrinter.printNode(ts.EmitHint.Unspecified, arg, sourceFile);
+        }).
+        join(', ')}>`;
+    }
+    if (!typeArg || !this.isTypeArgumentAccessible(sourceFile, typeArg as ts.TypeNode)) {
+      return undefined;
+    }
+
+    return `<${this.nonCommentPrinter.printNode(ts.EmitHint.Unspecified, typeArg as ts.TypeNode, sourceFile)}>`;
+  }
+
+  private isTypeArgumentAccessible(sourceFile: ts.SourceFile, arg: ts.TypeNode): boolean {
+    const type = this.typeChecker.getTypeFromTypeNode(arg);
+    const symbol = type.symbol || type.aliasSymbol;
+    const decl = TsUtils.getDeclaration(symbol);
+    const fileName = decl?.getSourceFile().fileName;
+    const isStdLib = isStdLibrarySymbol(symbol);
+    const isMatchPathOnSourceAndDecl = decl && path.normalize(sourceFile.fileName) === path.normalize(fileName!);
+    if (!decl || isMatchPathOnSourceAndDecl || isStdLib) {
+      return true;
+    }
+    let result = false;
+    ts.forEachChild(sourceFile, (node) => {
+      if (ts.isImportDeclaration(node)) {
+        if (node.importClause?.namedBindings && ts.isNamedImports(node.importClause.namedBindings)) {
+          node.importClause.namedBindings.elements.some((element) => {
+            result = this.isTypeArgImport(arg, element.name, symbol);
+            return result;
+          });
+        }
+        if (node.importClause?.name) {
+          result = this.isTypeArgImport(arg, node.importClause.name, symbol);
+        }
+      }
+      return result;
+    });
+    return result;
+  }
+
+  private isTypeArgImport(arg: ts.Node, importName: ts.Identifier, typeArgSym: ts.Symbol): boolean {
+    if (arg.getText() !== importName.text) {
+      return false;
+    }
+    const importSym = this.utils.trueSymbolAtLocation(importName);
+    return importSym === typeArgSym;
   }
 
   private generateGenericTypeArgumentsAutofix(
@@ -4960,7 +5079,6 @@ export class Autofixer {
   ): Autofix[] | undefined {
     const srcFile = node.getSourceFile();
     const identifier = node.expression;
-    const args = node.arguments;
     const hasValidArgs = typeArgs.some((arg) => {
       return arg?.typeName && ts.isIdentifier(arg.typeName);
     });
@@ -4973,9 +5091,11 @@ export class Autofixer {
     if (hasAnyType) {
       return undefined;
     }
-    const newExpression = ts.factory.createNewExpression(identifier, typeArgs, args);
-    const text = this.printer.printNode(ts.EmitHint.Unspecified, newExpression, srcFile);
-    return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+    const typeArgsText = this.printGenericCallTypeArgs(srcFile, typeArgs);
+    if (!typeArgsText) {
+      return undefined;
+    }
+    return [{ start: identifier.getEnd(), end: identifier.getEnd(), replacementText: typeArgsText }];
   }
 
   static getTypeArgumentsFromType(type: ts.Type): ts.Type[] {
@@ -5101,7 +5221,7 @@ export class Autofixer {
 
   fixCustomLayout(node: ts.StructDeclaration): Autofix[] {
     const startPos = Autofixer.getStartPositionWithoutDecorators(node);
-    const decorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomDecoratorName.CustomLayout));
+    const decorator = ts.factory.createDecorator(ts.factory.createIdentifier(CustomInterfaceName.CustomLayout));
 
     const text = this.getNewLine() + this.printer.printNode(ts.EmitHint.Unspecified, decorator, node.getSourceFile());
     return [{ start: startPos, end: startPos, replacementText: text }];
@@ -5148,5 +5268,64 @@ export class Autofixer {
 
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newDecorator, node.getSourceFile());
     return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+  }
+
+  fixNumericPublicStatic(node: ts.PropertyDeclaration): Autofix[] | undefined {
+    if (!node?.name || node.type) {
+      return undefined;
+    }
+    const typeNode = ts.factory.createKeywordTypeNode(ts.SyntaxKind.NumberKeyword);
+    const modifiers = ts.getModifiers(node) || [];
+    const updatedProperty = ts.factory.updatePropertyDeclaration(
+      node,
+      modifiers,
+      node.name,
+      node.questionToken,
+      typeNode,
+      node.initializer
+    );
+
+    const newText = this.printer.printNode(ts.EmitHint.Unspecified, updatedProperty, node.getSourceFile());
+    return [
+      {
+        start: node.getStart(),
+        end: node.getEnd(),
+        replacementText: newText
+      }
+    ];
+  }
+
+  fixRepeat(stmt: ts.ExpressionStatement): Autofix[] {
+    const newExpr = ts.factory.createCallExpression(ts.factory.createIdentifier(VIRTUAL_SCROLL_IDENTIFIER), undefined, [
+      ts.factory.createObjectLiteralExpression(
+        [
+          ts.factory.createPropertyAssignment(
+            ts.factory.createIdentifier(DISABLE_VIRTUAL_SCROLL_IDENTIFIER),
+            ts.factory.createTrue()
+          )
+        ],
+        false
+      )
+    ]);
+
+    let identifier: ts.Identifier | undefined;
+    const expression = stmt.expression;
+    if (
+      ts.isCallExpression(expression) &&
+      ts.isPropertyAccessExpression(expression.expression) &&
+      ts.isIdentifier(expression.expression.name)
+    ) {
+      identifier = expression.expression.name;
+    }
+
+    const startPos = identifier ? identifier.getStart() : stmt.getStart();
+    const lineAndCharacter = this.sourceFile.getLineAndCharacterOfPosition(startPos);
+    const indent = identifier ? lineAndCharacter.character - 1 : lineAndCharacter.character + INDENT_STEP;
+    const text =
+      this.getNewLine() +
+      ' '.repeat(indent) +
+      '.' +
+      this.printer.printNode(ts.EmitHint.Unspecified, newExpr, stmt.getSourceFile());
+    return [{ start: stmt.getEnd(), end: stmt.getEnd(), replacementText: text }];
   }
 }

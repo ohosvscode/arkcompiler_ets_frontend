@@ -13,11 +13,16 @@
  * limitations under the License.
  */
 
-let GeneratedImportVar_1 = ESValue.load('./interop_equality_judgment_js');
-let a = GeneratedImportVar_1.getProperty('a');
-let b = GeneratedImportVar_1.getProperty('b');
+let a = ESValue.load('./interop_equality_judgment_js').getProperty('a');
+let b = ESValue.load('./interop_equality_judgment_js').getProperty('b');
+let c = ESValue.load('./interop_equality_judgment_js').getProperty('c');
+let d = ESValue.load('./interop_equality_judgment_js').getProperty('d');
 
 a.areEqual(b)
 !a.areEqual(b)
 a.areStrictlyEqual(b)
 !a.areStrictlyEqual(b)
+c.getProperty("num1").areEqual(d.getProperty("num1"))
+!c.getProperty("num1").areEqual(d.getProperty("num2"))
+c.getProperty("num1").areStrictlyEqual(d.getProperty("num1"))
+!c.getProperty("num1").areStrictlyEqual(d.getProperty("num2"))
