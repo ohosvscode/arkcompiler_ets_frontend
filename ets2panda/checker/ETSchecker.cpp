@@ -76,8 +76,11 @@ void ETSChecker::ReputCheckerData()
         auto &globalArraySigs = eChecker->globalArraySignatures_;
         globalArraySignatures_.insert(globalArraySigs.cbegin(), globalArraySigs.cend());
 
-        auto &apparentTypes = eChecker->apparentTypes_;
-        apparentTypes_.insert(apparentTypes.cbegin(), apparentTypes.cend());
+        {
+            ark::os::memory::WriteLockHolder lock(apparentTypesLock_);
+            auto &apparentTypes = eChecker->apparentTypes_;
+            apparentTypes_.insert(apparentTypes.cbegin(), apparentTypes.cend());
+        }
 
         auto &objectInstantiationMap = eChecker->objectInstantiationMap_;
         for (auto &[key, value] : objectInstantiationMap) {
