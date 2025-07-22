@@ -2036,22 +2036,19 @@ ir::AstNode *ETSParser::ParseAmbientSignature(const lexer::SourcePosition &start
         Lexer()->GetToken().SetTokenType(lexer::TokenType::PUNCTUATOR_COLON);
     }
 
-    // eat ":"
-    if (Lexer()->NextToken(); Lexer()->GetToken().Type() != lexer::TokenType::LITERAL_IDENT) {
-        // ambient_indexer_5.ets
-        LogError(diagnostic::INDEX_MISSING_IDENTIFIER);
+    Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_COLON);
 
-        Lexer()->GetToken().SetTokenType(lexer::TokenType::LITERAL_IDENT);
-        Lexer()->GetToken().SetTokenStr(ERROR_LITERAL);
+    TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::RETURN_TYPE;
+    auto *returnType = ParseTypeAnnotation(&options);
+    if (returnType->IsBrokenTypeNode()) {
+        LogError(diagnostic::INDEX_MISSING_IDENTIFIER);
+        return AllocBrokenStatement({startPos, Lexer()->GetToken().End()});
     }
-    auto const returnType = AllocNode<ir::ETSTypeReferencePart>(
-        AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator()), Allocator());
 
     auto dummyNode = AllocNode<ir::DummyNode>(compiler::Signatures::AMBIENT_INDEXER, indexName, returnType,
                                               ir::DummyNodeFlag::INDEXER);
     ES2PANDA_ASSERT(dummyNode != nullptr);
     dummyNode->SetRange({startPos, Lexer()->GetToken().End()});
-    Lexer()->NextToken();  // eat return type
     return dummyNode;
 }
 
