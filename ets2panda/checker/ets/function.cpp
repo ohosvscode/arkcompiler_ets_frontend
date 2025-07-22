@@ -491,15 +491,15 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
 bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *const substitutedSig,
                                      const TypeRelationFlag flags, const std::size_t index)
 {
+    auto *restParam = substitutedSig->RestVar()->TsType();
+    if (restParam->IsETSTupleType()) {
+        return false;
+    }
     if (argument->IsObjectExpression()) {
         // Object literals should be checked separately afterwards after call resolution
         return true;
     }
     const auto argumentType = argument->Check(this);
-    auto *restParam = substitutedSig->RestVar()->TsType();
-    if (restParam->IsETSTupleType()) {
-        return false;
-    }
     if (argument->HasAstNodeFlags(ir::AstNodeFlags::RESIZABLE_REST)) {
         return true;
     }
