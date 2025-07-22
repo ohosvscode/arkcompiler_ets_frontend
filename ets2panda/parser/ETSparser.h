@@ -444,6 +444,7 @@ private:
     friend class InnerSourceParser;
 
 private:
+    uint32_t parseExpressionRecursionDepth_ = 0;
     uint32_t namespaceNestedRank_;
     std::optional<ir::Expression *> GetPostPrimaryExpression(ir::Expression *returnExpression,
                                                              lexer::SourcePosition startLoc, bool ignoreCallExpression,
