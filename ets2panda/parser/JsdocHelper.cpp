@@ -147,6 +147,7 @@ util::StringView JsdocHelper::GetJsdocBackward()
     size_t jsdocEndPos = Iterator().Index() + COLLECT_CURRENT_POS;
     size_t backwardPos = jsdocEndPos;
     auto currentSourceView = SourceView(START_POS, jsdocEndPos);
+    std::cout << "currentSourceView" << currentSourceView << jsdocEndPos << backwardPos << std::endl;
     while (currentSourceView.EndsWith(JSDOC_END)) {
         BackwardAndSkipSpace(JSDOC_END.length());
         BackWardUntilJsdocStart();
