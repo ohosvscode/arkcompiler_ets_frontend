@@ -1308,6 +1308,10 @@ ir::AstNode *ConstantExpressionLowering::MaybeUnfoldIdentifier(ir::Identifier *n
         return node;
     }
 
+    if (node->Parent()->IsETSTypeReferencePart()) {
+        return node;
+    }
+
     auto *resolved = ResolveIdentifier(node);
     if (resolved == nullptr || !(resolved->Declaration()->IsConstDecl() || resolved->Declaration()->IsReadonlyDecl())) {
         return node;
