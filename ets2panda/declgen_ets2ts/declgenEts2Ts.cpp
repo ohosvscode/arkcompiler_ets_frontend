@@ -573,7 +573,7 @@ void TSDeclGen::ProcessParameterName(varbinder::LocalVariable *param)
 
 void TSDeclGen::ProcessFuncParameter(varbinder::LocalVariable *param)
 {
-    if (std::string(param->Name()).find("<property>") != std::string::npos) {
+    if (std::string(param->Name()).find("%%property-") != std::string::npos) {
         return;
     }
 
@@ -827,7 +827,7 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
     } else {
         if (typeStr == "Exception" || typeStr == "NullPointerError") {
             OutDts("Error");
-        } else if (size_t partialPos = typeStr.find("$partial"); partialPos != std::string::npos) {
+        } else if (size_t partialPos = typeStr.find("%%partial-"); partialPos != std::string::npos) {
             OutDts("Partial<", typeStr.substr(0, partialPos), ">");
         } else {
             OutDts(typeStr);
@@ -1574,7 +1574,7 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
 {
     const auto interfaceName = interfaceDecl->Id()->Name().Mutf8();
     DebugPrint("GenInterfaceDeclaration: " + interfaceName);
-    if (interfaceName.find("$partial") != std::string::npos) {
+    if (interfaceName.find("%%partial-") != std::string::npos) {
         return;
     }
     if (!ShouldEmitDeclarationSymbol(interfaceDecl->Id())) {
@@ -1728,7 +1728,7 @@ void TSDeclGen::PrepareClassDeclaration(const ir::ClassDefinition *classDef)
 bool TSDeclGen::ShouldSkipClassDeclaration(const std::string_view &className) const
 {
     return className == compiler::Signatures::DYNAMIC_MODULE_CLASS || className == compiler::Signatures::JSNEW_CLASS ||
-           className == compiler::Signatures::JSCALL_CLASS || (className.find("$partial") != std::string::npos);
+           className == compiler::Signatures::JSCALL_CLASS || (className.find("%%partial-") != std::string::npos);
 }
 
 void TSDeclGen::EmitDeclarationPrefix(const ir::ClassDefinition *classDef, const std::string &typeName,
@@ -1902,7 +1902,7 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
         } else if (prop->IsClassProperty()) {
             const auto classProp = prop->AsClassProperty();
             const auto propName = GetKeyIdent(classProp->Key())->Name().Mutf8();
-            if (propName.find("<property>") != std::string::npos) {
+            if (propName.find("%%property-") != std::string::npos) {
                 continue;
             }
             GenPropDeclaration(classProp);
@@ -1980,7 +1980,7 @@ bool TSDeclGen::ShouldSkipMethodDeclaration(const ir::MethodDefinition *methodDe
 {
     const auto methodIdent = GetKeyIdent(methodDef->Key());
     const auto methodName = methodIdent->Name().Mutf8();
-    if (methodName.find('#') != std::string::npos || methodName.find("$asyncimpl") != std::string::npos ||
+    if (methodName.find('#') != std::string::npos || methodName.find("%%async-") != std::string::npos ||
         (!state_.inGlobalClass && (methodName == compiler::Signatures::INIT_METHOD ||
                                    methodName == compiler::Signatures::INITIALIZER_BLOCK_INIT))) {
         return true;

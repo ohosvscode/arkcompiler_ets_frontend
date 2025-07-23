@@ -32,6 +32,6 @@ function main(){
     partial4.i = 100;
 }
 
-/* @@? 28:32 Error TypeError: type I$partial has no property named a */
+/* @@? 28:32 Error TypeError: type %%partial-I has no property named a */
 /* @@? 29:34 Error TypeError: Type '"abcd"' is not compatible with type 'Int|undefined' at property 'i' */
 /* @@? 32:14 Error TypeError: Cannot assign to this property because it is readonly. */
