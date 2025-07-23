@@ -20,7 +20,6 @@
 #include "compiler/core/ASTCompiler.h"
 #include "compiler/core/regAllocator.h"
 #include "compiler/core/regScope.h"
-#include "os/mutex.h"
 namespace ark::es2panda::compiler {
 class CatchTable;
 class DynamicContext;
@@ -163,7 +162,7 @@ protected:
     [[nodiscard]] RangeRegAllocator &Rra() noexcept;
     [[nodiscard]] const RangeRegAllocator &Rra() const noexcept;
     [[nodiscard]] ProgramElement *ProgElement() const noexcept;
-//    [[nodiscard]] TypeMap &GetTypeMap() noexcept;
+    [[nodiscard]] TypeMap &GetTypeMap() noexcept;
     [[nodiscard]] const TypeMap &GetTypeMap() const noexcept;
 
 private:
@@ -177,7 +176,6 @@ private:
     ArenaVector<IRNode *> insns_;
     ArenaVector<CatchTable *> catchList_;
     TypeMap typeMap_;
-    mutable ark::os::memory::RWLock typeMapMutex_;
     ProgramElement *programElement_ {};
     DynamicContext *dynamicContext_ {};
 

@@ -98,13 +98,11 @@ VReg CodeGen::AllocRegWithType(const checker::Type *const type)
 
 void CodeGen::SetVRegType(const VReg vreg, const checker::Type *const type)
 {
-    ark::os::memory::WriteLockHolder lock(typeMapMutex_);
     typeMap_.insert_or_assign(vreg, type);
 }
 
 const checker::Type *CodeGen::GetVRegType(const VReg vreg) const
 {
-    ark::os::memory::ReadLockHolder lock(typeMapMutex_);
     const auto it = typeMap_.find(vreg);
     return it != typeMap_.end() ? it->second : nullptr;
 }
@@ -342,10 +340,10 @@ ProgramElement *CodeGen::ProgElement() const noexcept
     return programElement_;
 }
 
-// CodeGen::TypeMap &CodeGen::GetTypeMap() noexcept
-// {
-//     return typeMap_;
-// }
+CodeGen::TypeMap &CodeGen::GetTypeMap() noexcept
+{
+    return typeMap_;
+}
 
 const CodeGen::TypeMap &CodeGen::GetTypeMap() const noexcept
 {
