@@ -942,7 +942,7 @@ public:
 
     void ClearApparentTypes() noexcept
     {
-        std::unique_lock lock(apparentTypesLock_);
+        os::memory::LockHolder lock(apparentTypesLock_);
         apparentTypes_.clear();
     }
 
@@ -1119,7 +1119,7 @@ private:
     DynamicLambdaObjectSignatureMap dynamicLambdaSignatureCache_;
     FunctionalInterfaceMap functionalInterfaceCache_;
     TypeMapping apparentTypes_;
-    std::recursive_mutex apparentTypesLock_;
+    ark::os::memory::RecursiveMutex apparentTypesLock_;
     std::array<DynamicCallNamesMap, 2U> dynamicCallNames_;
     std::recursive_mutex mtx_;
     evaluate::ScopedDebugInfoPlugin *debugInfoPlugin_ {nullptr};

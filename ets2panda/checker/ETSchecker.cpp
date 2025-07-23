@@ -77,7 +77,7 @@ void ETSChecker::ReputCheckerData()
         globalArraySignatures_.insert(globalArraySigs.cbegin(), globalArraySigs.cend());
 
         {
-            std::unique_lock lock(apparentTypesLock_);
+            os::memory::LockHolder lock(apparentTypesLock_);
             auto &apparentTypes = eChecker->apparentTypes_;
             apparentTypes_.insert(apparentTypes.cbegin(), apparentTypes.cend());
         }
