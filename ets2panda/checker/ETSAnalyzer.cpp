@@ -30,6 +30,7 @@
 #include "types/typeFlag.h"
 #include "util/es2pandaMacros.h"
 
+#include <string_view>
 #include <unordered_set>
 
 namespace ark::es2panda::checker {
@@ -2480,6 +2481,31 @@ checker::Type *ETSAnalyzer::Check(ir::ObjectExpression *expr) const
     return objType;
 }
 
+static void CheckInterfacePropertyCovered(ETSChecker *checker, const ir::ObjectExpression *expr,
+                                          checker::ETSObjectType *objType)
+{
+    std::set<util::StringView> propertyNames;
+
+    for (ir::Expression *propExpr : expr->Properties()) {
+        ir::Expression *key = propExpr->AsProperty()->Key();
+
+        util::StringView pname;
+        if (key->IsStringLiteral()) {
+            pname = key->AsStringLiteral()->Str();
+        } else if (key->IsIdentifier()) {
+            pname = key->AsIdentifier()->Name();
+        }
+        propertyNames.insert(pname);
+    }
+
+    for (auto *prop : objType->GetAllProperties()) {
+        if (propertyNames.find(prop->Name()) == propertyNames.end() &&
+            !IsPropertyOptional(prop, checker->GetTypeOfVariable(prop))) {
+            checker->LogError(diagnostic::PROPERTY_MISSING, {prop->Name(), objType->Name()}, expr->Start());
+        }
+    }
+}
+
 void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr,
                                        checker::ETSObjectType *objectTypeForProperties,
                                        checker::PropertySearchFlags searchFlags) const
@@ -2532,6 +2558,8 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr,
 
     if (objType->HasObjectFlag(ETSObjectFlags::REQUIRED)) {
         checker->ValidateObjectLiteralForRequiredType(objType, expr);
+    } else if (objType->HasObjectFlag(checker::ETSObjectFlags::INTERFACE)) {
+        CheckInterfacePropertyCovered(checker, expr, objType);
     }
 }
 

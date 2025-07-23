@@ -1200,6 +1200,10 @@ semantic:
   id: 280
   message: "Property '{}' might not have been initialized."
 
+- name: PROPERTY_MISSING
+  id: 397
+  message: "Property '{}' is missing but required in type '{}'."
+
 - name: PROPERTY_NONEXISTENT
   id: 87
   message: "Property '{}' does not exist on type '{}'"
