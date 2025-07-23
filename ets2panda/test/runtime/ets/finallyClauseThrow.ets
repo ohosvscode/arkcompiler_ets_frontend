@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+class Exception {
+
+}
+
 function main() : int {
     try {
         try {

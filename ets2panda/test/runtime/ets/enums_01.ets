@@ -43,7 +43,7 @@ function main() {
     arktest.assertEQ(test3.getName(), "e1_item3")
   }
   catch (e) {
-    //Exception happened
+    //Error happened
   }
 
 

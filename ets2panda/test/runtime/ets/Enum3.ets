@@ -43,7 +43,7 @@ function main(): void {
   try {
     let yellow: Color = Color.getValueOf("Yellow");
     arktest.assertTrue(false)
-  } catch (e: Exception) {
+  } catch (e: Error) {
     arktest.assertTrue((e as Object).toString().startsWith("No enum constant Color.Yellow"))
   } catch (e) {}
 

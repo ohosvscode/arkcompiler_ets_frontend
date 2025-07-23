@@ -1861,7 +1861,7 @@ ETSObjectType *ETSChecker::CheckExceptionOrErrorType(checker::Type *type, const 
     if (!type->IsETSObjectType() || (!Relation()->IsAssignableTo(type, GlobalBuiltinExceptionType()) &&
                                      !Relation()->IsAssignableTo(type, GlobalBuiltinErrorType()))) {
         LogError(diagnostic::CATCH_OR_THROW_OF_INVALID_TYPE,
-                 {compiler::Signatures::BUILTIN_EXCEPTION_CLASS, compiler::Signatures::BUILTIN_ERROR_CLASS}, pos);
+                 {compiler::Signatures::BUILTIN_ERROR_CLASS}, pos);
         return GlobalETSObjectType();
     }
 

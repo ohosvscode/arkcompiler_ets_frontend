@@ -861,7 +861,7 @@
                                 "type": "ETSTypeReferencePart",
                                 "name": {
                                   "type": "Identifier",
-                                  "name": "Exception",
+                                  "name": "Error",
                                   "decorators": [],
                                   "loc": {
                                     "start": {

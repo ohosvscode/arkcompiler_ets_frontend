@@ -105,7 +105,7 @@ std::optional<std::string> GenObjectType(const checker::ETSObjectType *objectTyp
         return specificTypeStr.value();
     }
     std::string typeStr = objectType->Name().Mutf8();
-    if (typeStr == "Exception" || typeStr == "NullPointerError") {
+    if (typeStr == "Error" || typeStr == "NullPointerError") {
         return "Error";
     }
     if (typeStr == "Array") {

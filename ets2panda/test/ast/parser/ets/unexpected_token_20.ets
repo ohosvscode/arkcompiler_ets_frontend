@@ -16,4 +16,4 @@
 try {} catch /* @@ label */e: number) {} finally {}
 
 /* @@@ label Error SyntaxError: Expected '(', got 'identification literal'. */
-/* @@? 16:28 Error TypeError: Argument must be an instance of 'Exception' or 'Error' */
+/* @@? 16:28 Error TypeError: Argument must be an instance of 'Error' */
