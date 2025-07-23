@@ -202,7 +202,7 @@ std::vector<Phase *> GetJSPhaseList()
     };
 }
 
-thread_local PhaseManager *g_phaseManager {nullptr};
+PhaseManager *g_phaseManager {nullptr};
 
 PhaseManager *GetPhaseManager()
 {
