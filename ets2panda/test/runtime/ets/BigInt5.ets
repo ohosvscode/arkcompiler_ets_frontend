@@ -89,7 +89,13 @@ function test_unary(): void {
     arktest.assertEQ(b.toString(), "-321")
 }
 
+function test_undefined(): void {
+    let n = 10n
+    arktest.assertEQ(n.toString(undefined), "10")
+}
+
 function main() : void {
     test_unary()
     test_unary_minus()
+    test_undefined()
 }
