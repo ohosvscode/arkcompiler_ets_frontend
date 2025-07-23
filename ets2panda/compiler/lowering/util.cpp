@@ -337,6 +337,52 @@ ir::AstNode *DeclarationFromIdentifier(const ir::Identifier *node)
     return decl->Node();
 }
 
+using UAlloc = util::NodeAllocator;
+static ir::TypeNode *CreateTypeNodeFromETSObjectType(ThreadSafeArenaAllocator *allocator,
+                                                     const checker::ETSObjectType *tsType)
+{
+    ir::TSTypeParameterInstantiation *typeParam = nullptr;
+    if (!tsType->TypeArguments().empty()) {
+        ArenaVector<ir::TypeNode *> typeNodes(allocator->Adapter());
+        for (auto const *tp : tsType->AsETSObjectType()->TypeArguments()) {
+            typeNodes.emplace_back(CreateTypeNodeFromTsType(allocator, tp));
+        }
+        typeParam = UAlloc::ForceSetParent<ir::TSTypeParameterInstantiation>(allocator, std::move(typeNodes));
+    }
+
+    auto typeName = tsType->AsETSObjectType()->Name();
+    auto typeId = UAlloc::ForceSetParent<ir::Identifier>(allocator, typeName, allocator);
+    auto typeRefPart =
+        UAlloc::ForceSetParent<ir::ETSTypeReferencePart>(allocator, typeId, typeParam, nullptr, allocator);
+    return UAlloc::ForceSetParent<ir::ETSTypeReference>(allocator, typeRefPart, allocator);
+}
+
+static ir::TypeNode *CreateTypeNodeFromETSFunctionType(ThreadSafeArenaAllocator *allocator,
+                                                       const checker::ETSFunctionType *tsType)
+{
+    
+    return nullptr;
+}
+
+ir::TypeNode *CreateTypeNodeFromTsType(ThreadSafeArenaAllocator *allocator, const checker::Type *tsType)
+{
+    if (tsType == nullptr) {
+        std::cout << "[[xsx stub]]: null tsType input!" << std::endl;
+        return nullptr;
+    }
+
+    if (tsType->IsETSObjectType()) {
+        return CreateTypeNodeFromETSObjectType(allocator, tsType->AsETSObjectType());
+    }
+
+    if (tsType->IsETSFunctionType()) {
+        return CreateTypeNodeFromETSFunctionType(allocator, tsType->AsETSFunctionType());
+    }
+
+    std::cout << "[[xsx stub]]: such a type is in implementation" << std::endl;
+    return nullptr;
+}
+
 // NOTE: used to get the license string from the input root node.
 util::StringView GetLicenseFromRootNode(const ir::AstNode *node)
 {

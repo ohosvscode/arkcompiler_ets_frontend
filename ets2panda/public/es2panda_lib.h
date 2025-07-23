@@ -257,6 +257,7 @@ struct CAPI_EXPORT es2panda_Impl {
     char *(*Es2pandaEnumToString)(es2panda_Context *ctx, Es2pandaEnum id);
     es2panda_AstNode *(*DeclarationFromIdentifier)(es2panda_Context *ctx, es2panda_AstNode *node);
     bool (*IsImportTypeKind)(es2panda_Context *ctx, es2panda_AstNode *node);
+    es2panda_AstNode *(*CreateTypeNodeFromTsType)(es2panda_Context *context, es2panda_Type *tsType);
     char *(*JsdocStringFromDeclaration)(es2panda_Context *ctx, es2panda_AstNode *node);
     char *(*GetLicenseFromRootNode)(es2panda_Context *ctx, es2panda_AstNode *node);
     es2panda_AstNode *(*FirstDeclarationByNameFromNode)(es2panda_Context *ctx, const es2panda_AstNode *node,
