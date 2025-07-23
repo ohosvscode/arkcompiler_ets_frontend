@@ -829,9 +829,13 @@ void ETSCompiler::Compile(const ir::Identifier *expr) const
     }
 
     if (smartType->IsETSReferenceType()) {
+        // #28038: there is a hidden bug in LoadVar when a smart-cast was applied on a previous store
+        etsg->SetAccumulatorType(expr->Variable()->TsType());
+        // #28038: incorrect smart-cast interferes with broken `union as undefined` conversion
+        auto fixupTarget = smartType->IsETSUndefinedType() ? etsg->GetAccumulatorType() : smartType;
         //  In case when smart cast type of identifier differs from initial variable type perform cast if required
-        if (!etsg->Checker()->AsETSChecker()->Relation()->IsSupertypeOf(smartType, etsg->GetAccumulatorType())) {
-            etsg->CastToReftype(expr, smartType, false);
+        if (!etsg->Checker()->AsETSChecker()->Relation()->IsSupertypeOf(fixupTarget, etsg->GetAccumulatorType())) {
+            etsg->CastToReftype(expr, fixupTarget, false);
         }
     } else if (smartType->IsETSPrimitiveType()) {
         etsg->ApplyConversionCast(expr, smartType);

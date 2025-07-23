@@ -610,6 +610,8 @@ void ETSGen::TestIsInstanceType(const ir::AstNode *const node, std::tuple<Label 
     LoadAccumulator(node, srcReg);
 
     switch (checker::ETSChecker::ETSType(target)) {
+        case checker::TypeFlag::ETS_NEVER:
+            break;
         case checker::TypeFlag::ETS_UNDEFINED:
         case checker::TypeFlag::ETS_VOID:
             BranchIfUndefined(node, ifTrue);
@@ -636,6 +638,10 @@ void ETSGen::TestIsInstanceType(const ir::AstNode *const node, std::tuple<Label 
             break;
         }
         case checker::TypeFlag::ETS_UNION: {
+            if (target->PossiblyETSUndefined()) {
+                LoadAccumulator(node, srcReg);
+                BranchIfUndefined(node, ifTrue);
+            }
             if (!target->PossiblyETSNull() && IsNullUnsafeObjectType(target)) {
                 BranchIfNull(node, ifFalse);
             }
@@ -659,17 +665,12 @@ void ETSGen::BranchIfIsInstance(const ir::AstNode *const node, const VReg srcReg
     if (!target->PossiblyETSUndefined()) {
         LoadAccumulator(node, srcReg);
         BranchIfUndefined(node, ifFalse);
-    } else if (target->IsETSUnionType()) {
-        LoadAccumulator(node, srcReg);
-        BranchIfUndefined(node, ifTrue);
     }
 
-    if (!target->IsETSNeverType()) {
-        // #21835: type-alias in ApparentType
-        TestIsInstanceType(node, std::tie(ifTrue, ifFalse),
-                           target->IsETSTypeAliasType() ? target->AsETSTypeAliasType()->GetTargetType() : target,
-                           srcReg, target->PossiblyETSNull());
-    }
+    // #21835: type-alias in ApparentType
+    TestIsInstanceType(node, std::tie(ifTrue, ifFalse),
+                       target->IsETSTypeAliasType() ? target->AsETSTypeAliasType()->GetTargetType() : target, srcReg,
+                       target->PossiblyETSNull());
 
     SetLabel(node, ifFalse);
     SetAccumulatorType(nullptr);
@@ -739,77 +740,70 @@ void ETSGen::EmitAnyCheckCast(const ir::AstNode *node, const checker::Type *targ
 // optimized specialization for object and [] targets
 void ETSGen::CheckedReferenceNarrowingObject(const ir::AstNode *node, const checker::Type *target)
 {
-    ES2PANDA_ASSERT(target->IsETSObjectType() || target->IsETSArrayType() || target->IsETSTupleType());
+    (void)node;
+    (void)target;
+}
+
+// Implemented on top of the runtime type system, do not relax checks, do not introduce new types
+void ETSGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target)
+{
+    target = Checker()->GetApparentType(target);
+    auto const source = GetAccumulatorType();
+    ES2PANDA_ASSERT(target != nullptr && source != nullptr);
+    ES2PANDA_ASSERT(target->IsETSReferenceType());
+
     const RegScope rs(this);
     const auto srcReg = AllocReg();
+    auto end = AllocLabel();
+
     StoreAccumulator(node, srcReg);
+    if (target->IsETSVoidType() || target->IsETSAnyType()) {  // NOTE(vpukhov): #19701 void refactoring
+        SetAccumulatorType(target);
+        return;
+    }
+    if (target->IsETSNeverType()) {
+        EmitFailedTypeCastException(node, srcReg, target);
+        SetAccumulatorType(target);
+        return;
+    }
+    if (target->DefinitelyETSNullish()) {
+        if (target->PossiblyETSUndefined()) {
+            BranchIfUndefined(node, end);
+        }
+        if (target->PossiblyETSNull()) {
+            BranchIfNull(node, end);
+        }
+        EmitFailedTypeCastException(node, srcReg, target);
+        SetLabel(node, end);
+        LoadAccumulator(node, srcReg);
+        SetAccumulatorType(target);
+        return;
+    }
 
     auto isNullish = AllocLabel();
-    auto end = AllocLabel();
     bool nullishCheck = false;
 
-    auto *source = GetAccumulatorType();
-    ES2PANDA_ASSERT(source != nullptr);
-    if (source->PossiblyETSUndefined()) {
+    if (source->PossiblyETSUndefined() && !target->PossiblyETSUndefined()) {
         nullishCheck = true;
         BranchIfUndefined(node, isNullish);
     }
-    if (source->PossiblyETSNull() && IsNullUnsafeObjectType(target)) {
+    if (source->PossiblyETSNull() && !target->PossiblyETSNull() && IsNullUnsafeObjectType(target)) {
         nullishCheck = true;
         BranchIfNull(node, isNullish);
     }
 
     if (!nullishCheck) {
-        InternalCheckCast(node, target);
+        EmitCheckCast(node, ToAssemblerType(target));
     } else {
         LoadAccumulator(node, srcReg);
-        InternalCheckCast(node, target);
+        EmitCheckCast(node, ToAssemblerType(target));
         JumpTo(node, end);
 
         SetLabel(node, isNullish);
         EmitFailedTypeCastException(node, srcReg, target);
 
         SetLabel(node, end);
-        SetAccumulatorType(target);
     }
-}
-
-// Implemented on top of the runtime type system, do not relax checks, do not introduce new types
-void ETSGen::CheckedReferenceNarrowing(const ir::AstNode *node, const checker::Type *target)
-{
-    // NOTE(vpukhov): #19701 void refactoring
-    if (target->IsETSVoidType()) {
-        SetAccumulatorType(target);
-        return;
-    }
-
-    target = Checker()->GetApparentType(target);
-    ES2PANDA_ASSERT(target != nullptr);
-    ES2PANDA_ASSERT(target->IsETSReferenceType());
-
-    if (target->IsETSAnyType()) {  // should be IsSupertypeOf(target, source)
-        SetAccumulatorType(target);
-        return;
-    }
-    if (target->HasTypeFlag(checker::TypeFlag::ETS_ARRAY_OR_OBJECT | checker::TypeFlag::ETS_TUPLE) &&
-        !target->IsConstantType()) {
-        CheckedReferenceNarrowingObject(node, target);
-        return;
-    }
-
-    const RegScope rs(this);
-    const auto srcReg = AllocReg();
-    auto ifTrue = AllocLabel();
-
-    StoreAccumulator(node, srcReg);
-    BranchIfIsInstance(node, srcReg, target, ifTrue);
-
-    EmitFailedTypeCastException(node, srcReg, target);
-
-    SetLabel(node, ifTrue);
-    LoadAccumulator(node, srcReg);
-    // Verifier can't infer type if isinstance met, help him
-    EmitCheckCast(node, ToAssemblerType(target));
     SetAccumulatorType(target);
 }
 
@@ -829,21 +823,29 @@ void ETSGen::GuardUncheckedType(const ir::AstNode *node, const checker::Type *un
     SetAccumulatorType(target);
 }
 
-void ETSGen::EmitFailedTypeCastException(const ir::AstNode *node, const VReg src, checker::Type const *target,
-                                         bool isUndef)
+void ETSGen::EmitFailedTypeCastException(const ir::AstNode *node, const VReg src, checker::Type const *target)
 {
     const RegScope rs(this);
     const auto errorReg = AllocReg();
 
-    if (isUndef) {
-        Sa().Emit<Movi>(node, errorReg, 1.0);
+    if (target->DefinitelyETSNullish() || target->IsETSNeverType()) {
+        Sa().Emit<Movi>(node, errorReg, 0);
+        LoadAccumulatorUndefined(node);
     } else {
-        Sa().Emit<Movi>(node, errorReg, 0.0);
+        if (const_cast<checker::ETSChecker *>(Checker())->Relation()->IsSupertypeOf(
+                target, Checker()->GlobalETSUndefinedType())) {
+            Sa().Emit<Movi>(node, errorReg, 1);
+        } else {
+            Sa().Emit<Movi>(node, errorReg, 0);
+        }
+        EmitLdaType(node, ToAssemblerType(target));
     }
     SetVRegType(errorReg, Checker()->GlobalETSBooleanType());
-    LoadAccumulatorString(node, util::UString(target->ToString(), Allocator()).View());
-    Ra().Emit<CallAcc, 2U>(node, Signatures::BUILTIN_RUNTIME_FAILED_TYPE_CAST_EXCEPTION, src, errorReg, dummyReg_, 1);
-    StoreAccumulator(node, errorReg);
+    constexpr auto BUILTIN_RUNTIME_FAILED_TYPE_CAST_STUB =
+        "std.core.Runtime.failedTypeCastStub:std.core.Object;{Ustd.core.Class,std.core.String};"
+        "i32;std.core.ClassCastError;";
+    Ra().Emit<CallAcc, 2U>(node, BUILTIN_RUNTIME_FAILED_TYPE_CAST_STUB, src, errorReg, dummyReg_, 1);
+    Ra().Emit<StaObj>(node, errorReg);
     EmitThrow(node, errorReg);
     SetAccumulatorType(nullptr);
 }
