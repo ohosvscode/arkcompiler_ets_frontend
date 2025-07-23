@@ -180,6 +180,7 @@ private:
     ArenaVector<ir::Statement *> ParseTopLevelStatements();
     ir::AstNode *HandleAmbientDeclaration(ir::ModifierFlags &memberModifiers,
                                           const std::function<ir::AstNode *(ir::Identifier *)> &parseClassMethod);
+    ir::Statement *CheckDuplicateAmbientIndex(bool ambientIndexerSeen, const lexer::SourcePosition &startPos);
     static bool IsClassMethodModifier(lexer::TokenType type) noexcept;
 
 #ifdef USE_FTW
@@ -458,6 +459,7 @@ private:
     parser::Program *globalProgram_;
     std::vector<ir::AstNode *> insertingNodes_ {};
     std::unique_ptr<util::ImportPathManager> importPathManager_ {nullptr};
+    bool ambientIndexerSeen_ {false};
 };
 
 class ExternalSourceParser {
