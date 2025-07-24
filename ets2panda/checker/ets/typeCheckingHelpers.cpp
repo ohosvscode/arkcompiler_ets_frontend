@@ -638,6 +638,12 @@ Type *ETSChecker::GetTypeOfVariable(varbinder::Variable *const var)
         return var->TsType();
     }
 
+    if (var->Declaration()->Node()->IsImportSpecifier()) {
+        ES2PANDA_ASSERT(IsAnyError());
+        var->SetTsType(GlobalTypeError());
+        return GlobalTypeError();
+    }
+
     checker::SavedCheckerContext savedContext(this, CheckerStatus::NO_OPTS);
     checker::ScopeContext scopeCtx(this, var->GetScope());
     IterateInVariableContext(var);
