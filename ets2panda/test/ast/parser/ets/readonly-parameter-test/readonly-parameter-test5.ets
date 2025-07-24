@@ -16,7 +16,7 @@
 
 function foo (p: [int, string]) {
 }
-let x: readonly [int, string] = []
+let x: readonly [int, string] = [1, 'a']
 /* @@ label */foo(/* @@ label1 */x)
 
 /* @@@ label Error TypeError: No matching call signature for foo(readonly [Int, String]) */
