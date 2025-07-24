@@ -64,6 +64,7 @@ import {
 import path from 'node:path';
 import { isStdLibrarySymbol } from '../utils/functions/IsStdLibrary';
 import { propertyAccessReplacements, identifierReplacements } from '../utils/consts/DeprecatedApi';
+import { ARKTS_COLLECTIONS_MODULE, BIT_VECTOR } from '../utils/consts/CollectionsAPI';
 
 const UNDEFINED_NAME = 'undefined';
 
@@ -797,9 +798,9 @@ export class Autofixer {
         propAccessExpr
       );
       // Create statement for the assignment expression, with or without parentheses based on the flag
-      const statement = needParentheses[index] ?
-        ts.factory.createExpressionStatement(ts.factory.createParenthesizedExpression(assignmentExpr)) :
-        ts.factory.createExpressionStatement(assignmentExpr);
+      const statement = needParentheses[index]
+        ? ts.factory.createExpressionStatement(ts.factory.createParenthesizedExpression(assignmentExpr))
+        : ts.factory.createExpressionStatement(assignmentExpr);
 
       // Append the generated text for the destructuring assignment
       destructElementText +=
@@ -1090,7 +1091,7 @@ export class Autofixer {
     const moduleName = TsUtils.getModuleName(importDeclNode);
     const newPathParts = [moduleName ?? DEFAULT_MODULE_NAME, SRC_AND_MAIN, ...parts];
     const newPath = newPathParts.join(PATH_SEPARATOR);
-    const newPathString = '\'' + newPath + '\'';
+    const newPathString = "'" + newPath + "'";
 
     return [{ start: moduleSpecifier.getStart(), end: moduleSpecifier.getEnd(), replacementText: newPathString }];
   }
@@ -1104,7 +1105,7 @@ export class Autofixer {
     const newPathParts = [...beforeEts, SRC_AND_MAIN, ...afterEts];
 
     const newPath = newPathParts.join(PATH_SEPARATOR);
-    const newPathString = '\'' + newPath + '\'';
+    const newPathString = "'" + newPath + "'";
 
     return [{ start: moduleSpecifier.getStart(), end: moduleSpecifier.getEnd(), replacementText: newPathString }];
   }
@@ -1403,9 +1404,9 @@ export class Autofixer {
   fixVarDeclaration(node: ts.VariableDeclarationList): Autofix[] | undefined {
     const newNode = ts.factory.createVariableDeclarationList(node.declarations, ts.NodeFlags.Let);
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newNode, node.getSourceFile());
-    return this.canAutofixNoVar(node) ?
-      [{ start: node.getStart(), end: node.getEnd(), replacementText: text }] :
-      undefined;
+    return this.canAutofixNoVar(node)
+      ? [{ start: node.getStart(), end: node.getEnd(), replacementText: text }]
+      : undefined;
   }
 
   private getFixReturnTypeArrowFunction(funcLikeDecl: ts.FunctionLikeDeclaration, typeNode: ts.TypeNode): string {
@@ -1526,15 +1527,14 @@ export class Autofixer {
 
   private static getReturnTypePosition(funcLikeDecl: ts.FunctionLikeDeclaration): number {
     if (funcLikeDecl.body) {
-
       /*
        * Find position of the first node or token that follows parameters.
        * After that, iterate over child nodes in reverse order, until found
        * first closing parenthesis.
        */
-      const postParametersPosition = ts.isArrowFunction(funcLikeDecl) ?
-        funcLikeDecl.equalsGreaterThanToken.getStart() :
-        funcLikeDecl.body.getStart();
+      const postParametersPosition = ts.isArrowFunction(funcLikeDecl)
+        ? funcLikeDecl.equalsGreaterThanToken.getStart()
+        : funcLikeDecl.body.getStart();
 
       const children = funcLikeDecl.getChildren();
       for (let i = children.length - 1; i >= 0; i--) {
@@ -1559,8 +1559,8 @@ export class Autofixer {
       ts.isTypeOfExpression(parent) ||
       ts.isVoidExpression(parent) ||
       ts.isAwaitExpression(parent) ||
-      ts.isCallExpression(parent) && node === parent.expression ||
-      ts.isBinaryExpression(parent) && !isAssignmentOperator(parent.operatorToken)
+      (ts.isCallExpression(parent) && node === parent.expression) ||
+      (ts.isBinaryExpression(parent) && !isAssignmentOperator(parent.operatorToken))
     );
   }
 
@@ -1896,7 +1896,6 @@ export class Autofixer {
     objectLiteralType: ts.Type | undefined
   ): Autofix[] | undefined {
     if (objectLiteralType) {
-
       /*
        * Special case for object literal of Record type: fix object's property names
        * by replacing identifiers with string literals.
@@ -2028,7 +2027,6 @@ export class Autofixer {
     newInterfaceName: string,
     objectLiteralExpr: ts.ObjectLiteralExpression
   ): Autofix {
-
     /*
      * If object literal is initializing a variable or property,
      * then simply add new 'contextual' type to the declaration.
@@ -2229,9 +2227,9 @@ export class Autofixer {
       return undefined;
     }
 
-    const heritageTypeExpression = typeNode ?
-      Autofixer.entityNameToExpression(typeNode.typeName) :
-      ts.factory.createIdentifier(typeDecl.name.text);
+    const heritageTypeExpression = typeNode
+      ? Autofixer.entityNameToExpression(typeNode.typeName)
+      : ts.factory.createIdentifier(typeDecl.name.text);
 
     return [
       ts.factory.createHeritageClause(
@@ -2297,7 +2295,7 @@ export class Autofixer {
     }
 
     const typeDecl = TsUtils.getDeclaration(objectLiteralType.getSymbol());
-    if (!typeDecl || !ts.isClassDeclaration(typeDecl) && !ts.isInterfaceDeclaration(typeDecl) || !typeDecl.name) {
+    if (!typeDecl || (!ts.isClassDeclaration(typeDecl) && !ts.isInterfaceDeclaration(typeDecl)) || !typeDecl.name) {
       return undefined;
     }
 
@@ -3408,7 +3406,7 @@ export class Autofixer {
       replacement = ts.factory.createCallExpression(
         ts.factory.createPropertyAccessExpression(callee.expression, ts.factory.createIdentifier(INVOKE_METHOD)),
         undefined,
-        [ts.factory.createStringLiteral(callee.name.getText()), ...args || []]
+        [ts.factory.createStringLiteral(callee.name.getText()), ...(args || [])]
       );
     } else if (ts.isIdentifier(callee)) {
       // For expressions like foo() or bar(123) => foo.invoke(...) or bar.invoke(...)
@@ -3620,11 +3618,11 @@ export class Autofixer {
   collectExistingNames(parentEnum: ts.EnumDeclaration, tsEnumMember: ts.EnumMember): Set<string> {
     void this;
     return new Set(
-      parentEnum.members.
-        filter((m) => {
+      parentEnum.members
+        .filter((m) => {
           return m !== tsEnumMember;
-        }).
-        map((m) => {
+        })
+        .map((m) => {
           const nameNode = m.name;
           if (ts.isStringLiteral(nameNode)) {
             const fix = this.fixLiteralAsPropertyNamePropertyName(nameNode);
@@ -3729,11 +3727,11 @@ export class Autofixer {
       });
 
       if (items.length > 1) {
-        const formattedList = items.
-          map((item) => {
+        const formattedList = items
+          .map((item) => {
             return `  ${item.trim()},`;
-          }).
-          join('\n');
+          })
+          .join('\n');
         return `{\n${formattedList}\n}`;
       }
       return `{${importList}}`;
@@ -4150,7 +4148,7 @@ export class Autofixer {
     return undefined;
   }
 
-    private static findParentVariableDeclaration(node: ts.Node): ts.VariableDeclaration | undefined {
+  private static findParentVariableDeclaration(node: ts.Node): ts.VariableDeclaration | undefined {
     while (node) {
       if (ts.isVariableDeclaration(node)) {
         return node;
@@ -4240,7 +4238,7 @@ export class Autofixer {
           const propertyAccessExpr = node.expression as ts.PropertyAccessExpression;
           const newCallExpr = this.createJSInvokeCallExpression(propertyAccessExpr.expression, INVOKE_METHOD, [
             ts.factory.createStringLiteral(propertyAccessExpr.name.text),
-            ...newArgs || []
+            ...(newArgs || [])
           ]);
 
           if (!newCallExpr) {
@@ -4249,7 +4247,7 @@ export class Autofixer {
           return this.printer.printNode(ts.EmitHint.Unspecified, newCallExpr, node.getSourceFile());
         }
         default: {
-          const callExpr = this.createJSInvokeCallExpression(node.expression, INVOKE, [...newArgs || []]);
+          const callExpr = this.createJSInvokeCallExpression(node.expression, INVOKE, [...(newArgs || [])]);
 
           if (!callExpr) {
             return undefined;
@@ -4267,7 +4265,7 @@ export class Autofixer {
       return `${base}.${GET_PROPERTY}('${propName}')`;
     } else if (ts.isNewExpression(node)) {
       const newArgs = this.createArgs(node.arguments);
-      const newCallExpr = this.createJSInvokeCallExpression(node.expression, INSTANTIATE, [...newArgs || []]);
+      const newCallExpr = this.createJSInvokeCallExpression(node.expression, INSTANTIATE, [...(newArgs || [])]);
 
       if (!newCallExpr) {
         return undefined;
@@ -4322,9 +4320,9 @@ export class Autofixer {
 
   private createInsertStatementsFix(importDecl: ts.ImportDeclaration, statements: string[]): Autofix {
     const joinedStatements = statements.join(this.getNewLine());
-    const replacementText = this.detectNeedsLeadingNewline(importDecl) ?
-      this.getNewLine() + joinedStatements :
-      joinedStatements;
+    const replacementText = this.detectNeedsLeadingNewline(importDecl)
+      ? this.getNewLine() + joinedStatements
+      : joinedStatements;
 
     return {
       start: importDecl.getEnd(),
@@ -4339,7 +4337,7 @@ export class Autofixer {
 
   private detectNeedsLeadingNewline(importDecl: ts.ImportDeclaration): boolean {
     const prevToken = ts.getLeadingCommentRanges(this.sourceFile.text, importDecl.getFullStart())?.[0];
-    return !!prevToken && !(/^\s*$/).test(this.sourceFile.text.slice(prevToken.end, importDecl.getStart()));
+    return !!prevToken && !/^\s*$/.test(this.sourceFile.text.slice(prevToken.end, importDecl.getStart()));
   }
 
   private getStatementForInterOpImportJsOnNamedBindings(
@@ -4736,9 +4734,9 @@ export class Autofixer {
     const expr = callExpr.expression;
     const hasOptionalChain = !!callExpr.questionDotToken;
 
-    const replacementText = hasOptionalChain ?
-      `${expr.getText()}${callExpr.questionDotToken.getText()}unsafeCall` :
-      `${expr.getText()}.unsafeCall`;
+    const replacementText = hasOptionalChain
+      ? `${expr.getText()}${callExpr.questionDotToken.getText()}unsafeCall`
+      : `${expr.getText()}.unsafeCall`;
 
     return [
       {
@@ -4780,18 +4778,18 @@ export class Autofixer {
   }
 
   private static createExactObjectInitializer(type: ts.TypeLiteralNode): ts.ObjectLiteralExpression {
-    const properties = type.members.
-      filter((member): member is ts.PropertySignature => {
+    const properties = type.members
+      .filter((member): member is ts.PropertySignature => {
         return ts.isPropertySignature(member);
-      }).
-      map((member) => {
+      })
+      .map((member) => {
         const initializer = Autofixer.createInitializerForPropertySignature(member);
         if (initializer) {
           return ts.factory.createPropertyAssignment(member.name, initializer);
         }
         return null;
-      }).
-      filter((property): property is ts.PropertyAssignment => {
+      })
+      .filter((property): property is ts.PropertyAssignment => {
         return property !== null;
       });
 
@@ -4869,7 +4867,7 @@ export class Autofixer {
       if (ts.isBlock(fn.body)) {
         const statements = fn.body.statements;
         const lastExpr = statements.length > 0 ? statements[statements.length - 1] : undefined;
-        if (hasReturn && lastExpr && !ts.isReturnStatement(lastExpr) || !hasReturn) {
+        if ((hasReturn && lastExpr && !ts.isReturnStatement(lastExpr)) || !hasReturn) {
           const text = this.createUndefinedReturnStatement(fn, lastExpr);
           fixes.push({
             start: lastExpr ? lastExpr.getEnd() : fn.body.getEnd() - 1,
@@ -4994,11 +4992,11 @@ export class Autofixer {
       ) {
         return undefined;
       }
-      return `<${typeArg.
-        map((arg) => {
+      return `<${typeArg
+        .map((arg) => {
           return this.nonCommentPrinter.printNode(ts.EmitHint.Unspecified, arg, sourceFile);
-        }).
-        join(', ')}>`;
+        })
+        .join(', ')}>`;
     }
     if (!typeArg || !this.isTypeArgumentAccessible(sourceFile, typeArg as ts.TypeNode)) {
       return undefined;
@@ -5150,7 +5148,7 @@ export class Autofixer {
 
     const newCallExpr = this.createJSInvokeCallExpression(accessedProperty, INVOKE_METHOD, [
       ts.factory.createStringLiteral(ident.text),
-      ...newArgs || []
+      ...(newArgs || [])
     ]);
 
     if (!newCallExpr) {
@@ -5238,6 +5236,37 @@ export class Autofixer {
 
     const text = this.printer.printNode(ts.EmitHint.Unspecified, newDecorator, node.getSourceFile());
     return [{ start: node.getStart(), end: node.getEnd(), replacementText: text }];
+  }
+
+  importBitVector(node: ts.Node, lastImportDeclaration: ts.Node | undefined): Autofix | undefined {
+    const importDeclaration = ts.factory.createImportDeclaration(
+      undefined,
+      ts.factory.createImportClause(
+        false,
+        undefined,
+        ts.factory.createNamedImports([
+          ts.factory.createImportSpecifier(false, undefined, ts.factory.createIdentifier(BIT_VECTOR))
+        ])
+      ),
+      ts.factory.createStringLiteral(ARKTS_COLLECTIONS_MODULE),
+      undefined
+    );
+    // find the last import statement;
+
+    let replacementText: string = this.nonCommentPrinter.printNode(
+      ts.EmitHint.Unspecified,
+      importDeclaration,
+      node.getSourceFile()
+    );
+    let start: number = 0;
+    let end: number = 0;
+
+    if (lastImportDeclaration) {
+      start = end = lastImportDeclaration.getEnd();
+      replacementText = this.getNewLine() + replacementText + this.getNewLine();
+    }
+
+    return { start, end, replacementText };
   }
 
   fixRepeat(stmt: ts.ExpressionStatement): Autofix[] {
@@ -5362,11 +5391,9 @@ export class Autofixer {
   }
 
   fixSideEffectImport(importDeclNode: ts.ImportDeclaration): Autofix[] {
-    const initModuleCall = ts.factory.createCallExpression(
-      ts.factory.createIdentifier("initModule"),
-      undefined,
-      [importDeclNode.moduleSpecifier]
-    );
+    const initModuleCall = ts.factory.createCallExpression(ts.factory.createIdentifier('initModule'), undefined, [
+      importDeclNode.moduleSpecifier
+    ]);
     const expressionStatement = ts.factory.createExpressionStatement(initModuleCall);
     const replacedText = this.printer.printNode(
       ts.EmitHint.Unspecified,
@@ -5374,10 +5401,12 @@ export class Autofixer {
       importDeclNode.getSourceFile()
     );
 
-    return [{
-      start: importDeclNode.getStart(),
-      end: importDeclNode.getEnd(),
-      replacementText: replacedText
-    }];
+    return [
+      {
+        start: importDeclNode.getStart(),
+        end: importDeclNode.getEnd(),
+        replacementText: replacedText
+      }
+    ];
   }
 }
