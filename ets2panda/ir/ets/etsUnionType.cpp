@@ -98,7 +98,9 @@ checker::Type *ETSUnionType::GetType(checker::ETSChecker *checker)
     ArenaVector<checker::Type *> types(checker->Allocator()->Adapter());
 
     for (auto *it : Types()) {
-        types.push_back(it->GetType(checker));
+        if (auto *type = it->GetType(checker)) {
+            types.push_back(type);
+        }
     }
 
     checker->Relation()->SetNode(this);
