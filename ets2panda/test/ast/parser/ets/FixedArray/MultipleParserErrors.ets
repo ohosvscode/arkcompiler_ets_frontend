@@ -226,10 +226,12 @@ function main(): void {
 /* @@? 92:7 Error TypeError: Variable 'A' has already been declared. */
 /* @@? 92:7 Error TypeError: Merging declarations is not supported, please keep all definitions of classes, interfaces and enums compact in the codebase! */
 /* @@? 93:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 115:26 Error SyntaxError: Unexpected token, expected an identifier. */
+/* @@? 103:14 Error SyntaxError: Rest parameter should be either array or tuple type. */
+/* @@? 104:21 Error SyntaxError: Rest parameter should be either array or tuple type. */
 /* @@? 115:26 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
 /* @@? 115:26 Error SyntaxError: Unexpected token, expected ',' or ')'. */
 /* @@? 115:26 Error SyntaxError: Unexpected token 'case'. */
+/* @@? 115:26 Error SyntaxError: Unexpected token, expected an identifier. */
 /* @@? 115:30 Error SyntaxError: Unexpected token ':'. */
 /* @@? 115:32 Error SyntaxError: Unexpected token 'U'. */
 /* @@? 115:32 Error TypeError: Unresolved reference U */
