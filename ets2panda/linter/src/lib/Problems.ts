@@ -261,6 +261,7 @@ export enum FaultID {
   RepeatDisableVirtualScroll,
   WrappedBuilderGenericNeedArrowFunc,
   NoDeprecatedApi,
+  SdkCommonDeprecatedApi,
   // this should always be last enum
   LAST_ID
 }

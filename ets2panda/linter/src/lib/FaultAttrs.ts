@@ -272,3 +272,4 @@ faultsAttrs[FaultID.UnsupportOperator] = new FaultAttributes(378);
 faultsAttrs[FaultID.StateStylesBlockNeedArrowFunc] = new FaultAttributes(381);
 faultsAttrs[FaultID.PromiseVoidNeedResolveArg] = new FaultAttributes(382);
 faultsAttrs[FaultID.NoDeprecatedApi] = new FaultAttributes(399);
+faultsAttrs[FaultID.SdkCommonDeprecatedApi] = new FaultAttributes(400);
