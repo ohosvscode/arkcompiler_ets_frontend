@@ -20,11 +20,11 @@
 
 namespace ark::es2panda::compiler {
 
-class InsertOptionalParametersAnnotation : public PhaseForDeclarations {
+class InsertParametersAnnotation : public PhaseForDeclarations {
 public:
     std::string_view Name() const override
     {
-        return "InsertOptionalParametersAnnotation";
+        return "InsertParametersAnnotation";
     }
 
     bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
