@@ -34,4 +34,4 @@ interface d {
 var a: d;
 var /* @@ label */a: c;
 
-/* @@@ label Error TypeError: Subsequent variable declaration must have the same type. Variable 'a' must be of type 'd', but here has type 'c'.  */
+/* @@@ label Error Semantic error ESE0316: Subsequent variable declaration must have the same type. Variable 'a' must be of type 'd', but here has type 'c'. */

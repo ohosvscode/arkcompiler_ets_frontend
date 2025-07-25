@@ -18,4 +18,5 @@ class A {
     constructor(/* @@ label */@a a: i32) { }
 }
 
-/* @@@ label Error SyntaxError: Identifier expected  */
+/* @@? 18:32 Error Semantic error ESE0371: Cannot find type 'a'. */
+/* @@? 18:37 Error Semantic error ESE0371: Cannot find type 'i32'. */

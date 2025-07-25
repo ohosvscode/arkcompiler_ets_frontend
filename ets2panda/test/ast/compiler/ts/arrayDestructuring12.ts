@@ -16,4 +16,4 @@
 
 var /* @@ label */[a = 5, ...b]: [number, string, boolean] | string[] | number = ["foo", "bar"];
 
-/* @@@ label Error TypeError: Type [number, string, boolean] | string[] | number must have a '[Symbol.iterator]()' method that returns an iterator.  */
+/* @@@ label Error Semantic error ESE0000: Type [number, string, boolean] | string[] | number must have a '[Symbol.iterator]()' method that returns an iterator. */

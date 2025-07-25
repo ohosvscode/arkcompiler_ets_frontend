@@ -17,4 +17,4 @@
 declare class Foo {
     public async g/* @@ label */()
 }
-/* @@@ label Error SyntaxError: 'async' modifier cannot be used in an ambient context.  */
+/* @@@ label Error Syntax error ESY0000: 'async' modifier cannot be used in an ambient context. */

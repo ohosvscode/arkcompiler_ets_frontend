@@ -15,5 +15,4 @@
 
 
 ++!a
-/* @@@ label Error SyntaxError: Invalid left-hand side in prefix operation.  */
-/* @@ label */
+/* @@? 20:1 Error Syntax error ESY0071: Invalid left-hand side in prefix operation. */

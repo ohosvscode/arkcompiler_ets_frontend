@@ -19,4 +19,4 @@ var b: [[[number]]];
 function func(c: number, d: string): [number] {
     return [1];
 }
-/* @@@ label Error TypeError: Type 'number' is not assignable to type '[number]'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type '[number]'. */

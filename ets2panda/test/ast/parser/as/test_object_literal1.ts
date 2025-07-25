@@ -16,4 +16,6 @@
 
 let a = { /* @@ label */[5 + 6] }
 
-/* @@@ label Error SyntaxError: Identifier expected  */
+/* @@? 17:33 Error Syntax error ESY0228: Unexpected token, expected ':'. */
+/* @@? 24:1 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
+/* @@? 24:1 Error Syntax error ESY0016: Unexpected token. */

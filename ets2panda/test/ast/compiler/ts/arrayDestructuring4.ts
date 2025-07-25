@@ -15,4 +15,4 @@
 
 
 var /* @@ label */[a]: [number, string] = [1];
-/* @@@ label Error TypeError: Type '[1]' is not assignable to type '[number, string]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[1]' is not assignable to type '[number, string]'. */

@@ -24,4 +24,4 @@ interface A {
     b: string;
 }
 
-/* @@@ label Error TypeError: Type '{ a: 5; }' is not assignable to type 'A'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ a: 5; }' is not assignable to type 'A'. */

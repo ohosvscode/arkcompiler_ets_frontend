@@ -34,4 +34,4 @@ class E<T> implements A<T>{
 }
 
 
-/* @@? 33:10 Error TypeError: Late-initialized field cannot be nullish types or possibly nullish types. */
+/* @@? 33:10 Error Semantic error ESE0376: Late-initialized field cannot be nullish types or possibly nullish types. */

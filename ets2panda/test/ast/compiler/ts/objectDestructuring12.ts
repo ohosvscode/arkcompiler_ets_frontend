@@ -16,4 +16,4 @@
 
 var { a: { a = 5n, b } = { b: "foo" } } = { a: { a: 5, b: true } };
 /* @@ label */a = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'number | bigint'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'number | bigint'. */

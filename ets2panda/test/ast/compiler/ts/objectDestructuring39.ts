@@ -18,4 +18,4 @@ var b: string;
 (/* @@ label */{a} = {a : 5, b : "foo"})
 
 
-/* @@@ label Error TypeError: Object literal may only specify known properties, and property 'b' does not exist in the pattern.  */
+/* @@@ label Error Semantic error ESE0000: Object literal may only specify known properties, and property 'b' does not exist in the pattern. */

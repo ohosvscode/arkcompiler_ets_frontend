@@ -17,4 +17,4 @@
 class Foo {
     constructor(private /* @@ label */static readonly readonly) { };
 }
-/* @@@ label Error SyntaxError: 'static' modifier cannot appear on a parameter.  */
+/* @@@ label Error Syntax error ESY0232: 'static' modifier cannot appear on a parameter. */

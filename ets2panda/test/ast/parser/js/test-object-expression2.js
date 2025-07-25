@@ -17,9 +17,5 @@
 a = {
   get a[b](){},
 }
-/* @@? 18:8 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 18:10 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 18:10 Error SyntaxError: Unexpected token, expected '{'. */
-/* @@? 18:13 Error SyntaxError: Unexpected token, expected '=>'. */
-/* @@? 18:14 Error SyntaxError: Unexpected token '}'. */
-/* @@? 18:15 Error SyntaxError: Getter must not have formal parameters. */
+/* @@? 18:10 Error Syntax error ESY0000: , expected */
+/* @@? 18:8 Error Syntax error ESY0228: Unexpected token, expected '('. */

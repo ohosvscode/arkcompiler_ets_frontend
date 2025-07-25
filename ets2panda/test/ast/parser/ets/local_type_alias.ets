@@ -39,14 +39,8 @@ interface I{
    type a = A;
 }
 
-/* @@? 19:3 Error SyntaxError: Illegal start of Type Alias expression. */
-/* @@? 23:3 Error SyntaxError: Illegal start of Type Alias expression. */
-/* @@? 26:5 Error SyntaxError: Illegal start of Type Alias expression. */
-/* @@? 31:7 Error SyntaxError: Field type annotation expected. */
-/* @@? 31:12 Error SyntaxError: Class cannot be used as object. */
-/* @@? 34:5 Error SyntaxError: Illegal start of Type Alias expression. */
-/* @@? 39:9 Error TypeError: Cannot find type 'a'. */
-/* @@? 39:11 Error SyntaxError: Interface member initialization is prohibited. */
-/* @@? 39:13 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 39:13 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 39:14 Error SyntaxError: Identifier expected. */
+/* @@? 39:9 Error Syntax error ESY0000: Unexpected token in property key */
+/* @@? 31:8 Error Syntax error ESY0228: Unexpected token, expected ';'. */
+/* @@? 31:10 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 31:12 Error Syntax error ESY0228: Unexpected token, expected ';'. */
+/* @@? 39:9 Error Syntax error ESY0228: Unexpected token, expected ','. */

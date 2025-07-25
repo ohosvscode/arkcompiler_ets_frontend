@@ -26,17 +26,8 @@ function foo(x: A | B) {
     x.foo("123")
 }
 
-/* @@? 17:8 Error SyntaxError: Field type annotation expected. */
-/* @@? 17:14 Error SyntaxError: Field type annotation expected. */
-/* @@? 17:18 Error SyntaxError: Field type annotation expected. */
-/* @@? 17:27 Error SyntaxError: Field type annotation expected. */
-/* @@? 17:28 Error SyntaxError: Unexpected token '{'. */
-/* @@? 18:9 Error TypeError: Unresolved reference v */
-/* @@? 18:10 Error SyntaxError: Unexpected token ':'. */
-/* @@? 18:10 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 18:12 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 18:15 Error SyntaxError: Unexpected token ')'. */
-/* @@? 18:16 Error SyntaxError: Unexpected token ':'. */
-/* @@? 18:18 Error SyntaxError: Unexpected token 'void'. */
-/* @@? 18:23 Error SyntaxError: Unexpected token '{'. */
-/* @@? 19:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 17:9 Error Syntax error ESY0228: Unexpected token, expected ';'. */
+/* @@? 17:19 Error Syntax error ESY0228: Unexpected token, expected ';'. */
+/* @@? 17:28 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 18:16 Error Syntax error ESY0227: Unexpected token ':'. */
+/* @@? 19:1 Error Syntax error ESY0227: Unexpected token '}'. */

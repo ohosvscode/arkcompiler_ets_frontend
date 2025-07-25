@@ -17,4 +17,5 @@ class A {
     #constructor() { }
 }
 
-/* @@? 17:6 Error SyntaxError: Private identifier can not be constructor. */
+/* @@? 17:17 Error Syntax error ESY0000: A method cannot be named with a private identifier */
+/* @@? 17:6 Error Syntax error ESY0267: Private identifier can not be constructor. */

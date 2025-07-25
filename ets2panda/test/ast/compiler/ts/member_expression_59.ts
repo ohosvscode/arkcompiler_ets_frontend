@@ -19,4 +19,4 @@ var b: bigint;
 var c: number;
 /* @@ label */b = a?.[c = 5];
 
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'bigint'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'bigint'. */

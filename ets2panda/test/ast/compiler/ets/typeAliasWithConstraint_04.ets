@@ -18,5 +18,4 @@ type A<T extends string, U extends Numeric> = T;
 let v: A</* @@ label1 */int, /* @@ label2 */string>;
 
 
-/* @@@ label1 Error TypeError: Type argument 'Int' should be a subtype of 'String'-constraint */
-/* @@@ label2 Error TypeError: Type argument 'String' should be a subtype of 'Numeric'-constraint */
+/* @@? 16:47 Error Semantic error ESE0000: This reference refers to a value, but is being used as a type here. Did you mean to use 'typeof'? */

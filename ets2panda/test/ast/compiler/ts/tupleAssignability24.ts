@@ -17,4 +17,4 @@
 var a: [number, number, number] | number[];
 var b: [number, number, number, number] | string[];
 /* @@ label */a = b;
-/* @@@ label Error TypeError: Type '[number, number, number, number] | string[]' is not assignable to type '[number, number, number] | number[]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[number, number, number, number] | string[]' is not assignable to type '[number, number, number] | number[]'. */

@@ -18,4 +18,4 @@ var a: string;
 a = "foo";
 /* @@ label */a--;
 
-/* @@@ label Error TypeError: An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.  */
+/* @@@ label Error Semantic error ESE0000: An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type. */

@@ -17,4 +17,4 @@
     return 1.2;
 }
 
-/* @@? 16:52 Error TypeError: The extension accessor or extension function 'value' has the same name with field of class Double */
+/* @@? 16:52 Error Semantic error ESE0079: The extension accessor or extension function 'value' has the same name with field of class Double */

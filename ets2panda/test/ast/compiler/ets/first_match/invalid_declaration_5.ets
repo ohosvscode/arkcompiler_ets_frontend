@@ -15,9 +15,8 @@
 
 overload foo{ foo.,T,}
 
-/* @@? 16:19 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 16:19 Error TypeError: overloaded name must refer to an accessible method. */
-/* @@? 16:20 Error SyntaxError: Unexpected token, expected ',' or '}'. */
-/* @@? 16:20 Error TypeError: Unresolved reference T */
-/* @@? 16:21 Error SyntaxError: Unexpected token ','. */
-/* @@? 16:22 Error SyntaxError: Unexpected token '}'. */
+/* @@? 16:10 Error Syntax error ESY0227: Unexpected token 'foo'. */
+/* @@? 16:13 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 16:19 Error Syntax error ESY0224: Identifier expected, got ','. */
+/* @@? 16:20 Error Syntax error ESY0227: Unexpected token 'T'. */
+/* @@? 16:22 Error Syntax error ESY0227: Unexpected token '}'. */

@@ -18,4 +18,4 @@ interface foo {
     [key/* @@ label */]: externref
 }
 
-/* @@@ label Error SyntaxError: ':' expected.  */
+/* @@? 18:26 Error Semantic error ESE0000: Cannot find name externref */

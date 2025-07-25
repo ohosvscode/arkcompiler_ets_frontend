@@ -18,11 +18,4 @@ class A {
     }
 }
 
-/* @@? 17:16 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 17:21 Error SyntaxError: The function parameter 'this' must explicitly specify the typeAnnotation. */
-/* @@? 17:21 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 17:21 Error SyntaxError: Unexpected token '.'. */
-/* @@? 17:23 Error SyntaxError: Field type annotation expected. */
-/* @@? 17:23 Error SyntaxError: Unexpected token ')'. */
-/* @@? 17:25 Error SyntaxError: Unexpected token '{'. */
-/* @@? 19:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 17:21 Error Syntax error ESY0000: , expected */

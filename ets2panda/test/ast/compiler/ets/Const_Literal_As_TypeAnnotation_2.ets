@@ -17,8 +17,4 @@ const e = true
 @interface Ajno {
     b:e: string[][X (c + d)],%
 
-/* @@? 18:7 Error TypeError: Cannot find type 'e'. */
-/* @@? 18:17 Error SyntaxError: Unexpected token ']'. */
-/* @@? 18:29 Error SyntaxError: Unexpected token, expected ']'. */
-/* @@? 25:1 Error SyntaxError: Unexpected token 'end of stream'. */
-
+/* @@? 17:2 Error Syntax error ESY0000: Identifier expected */

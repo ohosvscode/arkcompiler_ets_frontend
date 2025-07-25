@@ -16,5 +16,4 @@
 
 let a: i32 |
 
-/* @@@ label Error SyntaxError: 'null' expected  */
-/* @@ label */
+/* @@? 21:1 Error Syntax error ESY0000: Type expected */

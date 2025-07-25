@@ -16,5 +16,6 @@
 class WeAre {
     #1
 }
-/* @@? 17:6 Error SyntaxError: Unexpected token in private field. */
-/* @@? 17:6 Error SyntaxError: Private identifier name can not be number. */
+/* @@? 17:5 Error Syntax error ESY0298: Use 'private' keyword to declare an identifier as private. */
+/* @@? 17:5 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 17:6 Error Syntax error ESY0227: Unexpected token '1'. */

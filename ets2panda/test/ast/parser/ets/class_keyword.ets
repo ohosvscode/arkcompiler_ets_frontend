@@ -17,9 +17,9 @@ final /* @@ label */kngkgj class /* @@ label1 */B /* @@ label2 */{
 
 }
 
-/* @@@ label Error SyntaxError: Unexpected token 'kngkgj'. */
-/* @@? 16:21 Error TypeError: Cannot find type 'kngkgj'. */
-/* @@? 16:21 Error TypeError: Class literal is not yet supported. */
-/* @@@ label1 Error SyntaxError: Unexpected token 'B'. */
-/* @@? 16:49 Error TypeError: Unresolved reference B */
-/* @@@ label2 Error SyntaxError: Unexpected token '{'. */
+/* @@@ label Error Syntax error ESY0227: Unexpected token 'kngkgj'. */
+/* @@@ label Error Semantic error ESE0371: Cannot find type 'kngkgj'. */
+/* @@@ label Error Semantic error ESE0020: Class literal is not yet supported. */
+/* @@@ label1 Error Syntax error ESY0227: Unexpected token 'B'. */
+/* @@@ label1 Error Semantic error ESE0143: Unresolved reference B */
+/* @@@ label2 Error Syntax error ESY0227: Unexpected token '{'. */

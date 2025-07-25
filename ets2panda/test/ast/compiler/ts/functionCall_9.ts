@@ -19,4 +19,4 @@ function func(a: number, b: string, c?: number[]) {
 }
 
 /* @@ label */func(1);
-/* @@@ label Error TypeError: Expected 2-3 arguments, but got 1  */
+/* @@@ label Error Semantic error ESE0000: Expected 2-3 arguments, but got 1 */

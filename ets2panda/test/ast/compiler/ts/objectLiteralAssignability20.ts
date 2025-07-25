@@ -18,4 +18,4 @@ var a: { new(a: number, b: string): number, (a: number, b: string): string };
 var b: { new(a: number, b: string): number, (a: string, b: string): string }
 /* @@ label */a = b;
 
-/* @@@ label Error TypeError: Type '{ (a: string, b: string): string; new (a: number, b: string): number; }' is not assignable to type '{ (a: number, b: string): string; new (a: number, b: string): number; }'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ (a: string, b: string): string; new (a: number, b: string): number; }' is not assignable to type '{ (a: number, b: string): string; new (a: number, b: string): number; }'. */

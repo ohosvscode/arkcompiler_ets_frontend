@@ -16,4 +16,4 @@
 
 var [a = 6, b, ...c] = [, "foo", true, {}];
 /* @@ label */c = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type '[boolean, { }]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type '[boolean, { }]'. */

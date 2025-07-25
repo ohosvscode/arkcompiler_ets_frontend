@@ -15,4 +15,4 @@
 
 
 var a: [number] | [string] = [/* @@ label */true];
-/* @@@ label Error TypeError: Type 'boolean' is not assignable to type 'number | string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'boolean' is not assignable to type 'number | string'. */

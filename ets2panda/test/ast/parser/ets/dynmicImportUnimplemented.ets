@@ -27,5 +27,5 @@ function main() {
     arktest.assertTrue(!"nothing was thrown")
 }
 
-/* @@? 18:15 Error SyntaxError: Unexpected token 'import'. */
-/* @@? 18:15 Error TypeError: 'await' expressions require Promise object as argument. */
+/* @@? 18:15 Error Syntax error ESY0227: Unexpected token 'import'. */
+/* @@? 18:15 Error Semantic error ESE0303: 'await' expressions require Promise object as argument. */

@@ -17,4 +17,4 @@
 function foo(): /* @@ label */never {
 }
 
-/* @@@ label Error TypeError: A function returning 'never' cannot have a reachable end point.  */
+/* @@@ label Error Semantic error ESE0000: A function returning 'never' cannot have a reachable end point. */

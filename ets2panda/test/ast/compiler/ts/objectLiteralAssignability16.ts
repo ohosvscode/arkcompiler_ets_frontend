@@ -34,4 +34,4 @@ interface d extends a, b, c {
 }
 
 var /* @@ label */a: d = { a: 5, b: "foo", c: true };
-/* @@@ label Error TypeError: Type '{ a: 5; b: "foo"; c: true; }' is not assignable to type 'd'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ a: 5; b: "foo"; c: true; }' is not assignable to type 'd'. */

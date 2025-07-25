@@ -17,4 +17,4 @@ function foo3(/* @@ label */, number: int): int {
     return number
 }
 
-/* @@@ label Error SyntaxError: Unexpected token, expected an identifier.  */
+/* @@@ label Error Syntax error ESY0000: Unexpected token, expected an identifier. */

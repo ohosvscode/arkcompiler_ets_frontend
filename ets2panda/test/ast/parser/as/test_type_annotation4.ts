@@ -16,5 +16,4 @@
 
 let a: (a: i32, b: u8) =>
 
-/* @@@ label Error SyntaxError: Type expected  */
-/* @@ label */
+/* @@? 22:1 Error Syntax error ESY0000: Type expected */

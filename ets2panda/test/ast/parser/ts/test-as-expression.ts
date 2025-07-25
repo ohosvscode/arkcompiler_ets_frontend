@@ -15,4 +15,4 @@
 
 
 var a = 5 as/* @@ label */;
-/* @@@ label Error SyntaxError: Type expected  */
+/* @@@ label Error Syntax error ESY0000: Type expected */

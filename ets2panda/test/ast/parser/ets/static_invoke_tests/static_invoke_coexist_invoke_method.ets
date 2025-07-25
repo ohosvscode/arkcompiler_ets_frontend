@@ -23,4 +23,4 @@ class A /* @@ label */{
     }
 }
 
-/* @@@ label Error TypeError: Static $_invoke method and static $_instantiate method both exist in class/interface A is not allowed.  */
+/* @@@ label Error Semantic error ESE0221: Static $_invoke method and static $_instantiate method both exist in class/interface A is not allowed. */

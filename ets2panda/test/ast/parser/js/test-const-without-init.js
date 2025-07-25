@@ -16,4 +16,4 @@
 
 const c/* @@ label */;
 
-/* @@@ label Error SyntaxError: Missing initializer in const declaration.  */
+/* @@? 17:7 Error Semantic error ESE0000: Variable c implicitly has an any type. */

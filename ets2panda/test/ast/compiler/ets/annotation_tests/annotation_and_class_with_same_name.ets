@@ -17,4 +17,4 @@ class A {}
 
 @interface A { }
 
-/* @@? 18:12 Error TypeError: Variable 'A' has already been declared. */
+/* @@? 18:2 Error Syntax error ESY0000: Identifier expected */

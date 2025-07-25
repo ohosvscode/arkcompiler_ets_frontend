@@ -17,4 +17,4 @@
 function foo(): /* @@ label */string {
 }
 
-/* @@@ label Error TypeError: A function whose declared type is neither 'void' nor 'any' must return a value.  */
+/* @@@ label Error Semantic error ESE0000: A function whose declared type is neither 'void' nor 'any' must return a value. */

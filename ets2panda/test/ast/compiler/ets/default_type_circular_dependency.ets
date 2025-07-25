@@ -17,12 +17,6 @@ class Racer {
     stat<Int = Racer.f()>;
 }
 
-/* @@? 17:9 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 17:16 Error TypeError: Default type of type parameter has circular dependency. */
-/* @@? 17:22 Error TypeError: 'f' type does not exist. */
-/* @@? 17:23 Error SyntaxError: Unexpected token, expected '>'. */
-/* @@? 17:24 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 17:25 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 17:25 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 17:25 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 17:25 Error SyntaxError: Unexpected token '>'. */
+/* @@? 17:25 Error Syntax error ESY0000: Unexpected token, expected an identifier. */
+/* @@? 17:23 Error Syntax error ESY0228: Unexpected token, expected '>'. */
+/* @@? 17:24 Error Syntax error ESY0228: Unexpected token, expected '('. */

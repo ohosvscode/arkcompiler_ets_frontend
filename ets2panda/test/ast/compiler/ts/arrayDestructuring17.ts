@@ -19,4 +19,4 @@ function a(a: number, b: string): [number, string] {
 }
 
 var /* @@ label */[b, c, d] = a(1, "bar");
-/* @@@ label Error TypeError: Tuple type [number, string] of length 2 has no element at index 2.  */
+/* @@@ label Error Semantic error ESE0000: Tuple type [number, string] of length 2 has no element at index 2. */

@@ -21,4 +21,4 @@ interface A {
 interface /* @@ label */B extends A {
     a: string;
 }
-/* @@@ label Error TypeError: Interface 'B' incorrectly extends interface 'A'  */
+/* @@@ label Error Semantic error ESE0320: Interface 'B' incorrectly extends interface 'A' */

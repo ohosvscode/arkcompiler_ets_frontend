@@ -21,4 +21,4 @@ interface foo {
 var a: {b: foo};
 /* @@ label */a.b.c = 5;
 
-/* @@@ label Error TypeError: Cannot assign to this property because it is readonly.  */
+/* @@@ label Error Semantic error ESE0000: Cannot assign to this property because it is readonly. */

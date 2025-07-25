@@ -15,4 +15,4 @@
 
 
 var var1: (is: number | string) => asserts is is /* @@ label */number;
-/* @@@ label Error SyntaxError: Unexpected token 'number'. */
+/* @@@ label Error Syntax error ESY0227: Unexpected token 'number'. */

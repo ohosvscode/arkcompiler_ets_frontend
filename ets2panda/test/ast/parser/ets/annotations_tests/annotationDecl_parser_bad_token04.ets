@@ -19,7 +19,7 @@ import * as Src from "./annotation_export"
 Src.MyAnno
 class /* @@ label */A/* @@ label1 */{}
 
-/* @@? 19:1 Error TypeError: Class literal is not yet supported. */
-/* @@? 20:21 Error SyntaxError: Unexpected token 'A'. */
-/* @@? 20:21 Error TypeError: Unresolved reference A */
-/* @@? 20:37 Error SyntaxError: Unexpected token '{'. */
+/* @@? 19:1 Error Semantic error ESE0020: Class literal is not yet supported. */
+/* @@@ label Error Syntax error ESY0227: Unexpected token 'A'. */
+/* @@@ label Error Semantic error ESE0143: Unresolved reference A */
+/* @@@ label1 Error Syntax error ESY0227: Unexpected token '{'. */

@@ -15,4 +15,4 @@
 
 
 var [a, /* @@ label */[b, c] = [1]] = [1, ["foo"]];
-/* @@@ label Error TypeError: Property 1 does not exist on type [string] | [number].  */
+/* @@@ label Error Semantic error ESE0000: Property 1 does not exist on type [string] | [number]. */

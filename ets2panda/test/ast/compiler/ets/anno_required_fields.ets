@@ -22,6 +22,6 @@
 @ClassAuthor
 function main() {}
 
-/* @@? 16:12 Error TypeError: Cannot find type 'AnnoSrc'. */
-/* @@? 16:20 Error TypeError: 'ClassAuthor' type does not exist. */
-/* @@? 17:29 Error SyntaxError: Invalid value for annotation field, expected a constant literal. */
+/* @@? 16:12 Error Semantic error ESE0371: Cannot find type 'AnnoSrc'. */
+/* @@? 16:20 Error Semantic error ESE0070: 'ClassAuthor' type does not exist. */
+/* @@? 17:29 Error Syntax error ESY0027: Invalid value for annotation field, expected a constant literal. */

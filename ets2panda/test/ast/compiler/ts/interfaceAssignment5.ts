@@ -27,4 +27,4 @@ interface C extends B, A, B {
 }
 
 var /* @@ label */c: C = { a: 2, c: "foo" };
-/* @@@ label Error TypeError: Type '{ a: 2; c: "foo"; }' is not assignable to type 'C'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ a: 2; c: "foo"; }' is not assignable to type 'C'. */

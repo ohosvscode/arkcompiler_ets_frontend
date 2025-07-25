@@ -18,7 +18,6 @@ declare namespace /* @@ label */^/* @@ label1 */a {
     let a: int;
 }
 
-/* @@@ label Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@@ label1 Error SyntaxError: Unexpected token, expected '{'. */
-/* @@@ label2 Error SyntaxError: Expected '}', got 'end of stream'. */
-/* @@ label2 */
+/* @@@ label Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@@ label1 Error Syntax error ESY0228: Unexpected token, expected '{'. */
+/* @@? 26:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

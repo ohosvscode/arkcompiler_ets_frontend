@@ -69,13 +69,7 @@ class C {
   }
 }
 
-/* @@@ label1 Error SyntaxError: Illegal start of INTERFACE expression. */
-/* @@@ label2 Error SyntaxError: Illegal start of CLASS expression. */
-/* @@@ label3 Error SyntaxError: Illegal start of INTERFACE expression. */
-/* @@@ label4 Error SyntaxError: Illegal start of CLASS expression. */
-/* @@@ label5 Error SyntaxError: Illegal start of INTERFACE expression. */
-/* @@@ label6 Error SyntaxError: Illegal start of CLASS expression. */
-/* @@@ label7 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@@ label8 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@@ label9 Error SyntaxError: Illegal start of INTERFACE expression. */
-/* @@@ label10 Error SyntaxError: Illegal start of CLASS expression. */
+/* @@? 51:28 Error Syntax error ESY0228: Unexpected token, expected ';'. */
+/* @@? 51:35 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 60:8 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 70:1 Error Syntax error ESY0227: Unexpected token '}'. */

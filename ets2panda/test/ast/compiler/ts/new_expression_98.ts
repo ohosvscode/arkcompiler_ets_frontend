@@ -17,4 +17,4 @@
 var foo: new (a: string, b: string) => any;
 var a = new foo(/* @@ label */false,"foo");
 
-/* @@@ label Error TypeError: Type 'boolean' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'boolean' is not assignable to type 'string'. */

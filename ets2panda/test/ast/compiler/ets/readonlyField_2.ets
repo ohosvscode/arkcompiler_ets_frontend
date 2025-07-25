@@ -27,4 +27,4 @@ function main(): void {
     updatePerson(person);
 }
 
-/* @@@ label Error TypeError: Cannot assign to a readonly variable name  */
+/* @@@ label Error Semantic error ESE0298: Cannot assign to a readonly variable name */

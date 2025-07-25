@@ -18,5 +18,5 @@ class Foo {
     /* @@ label */@dec [a: number]: /* @@ label1 */string;
 }
 
-/* @@@ label Error SyntaxError: Decorators are not valid here.  */
-/* @@@ label1 Error SyntaxError: An index signature must have a type annotation  */
+/* @@@ label1 Error Syntax error ESY0000: An index signature must have a type annotation */
+/* @@@ label Error Syntax error ESY0183: Decorators are not valid here. */

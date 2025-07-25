@@ -17,4 +17,4 @@
 function foo(): number {
 }
 
-/* @@? 17:17 Error TypeError: A function whose declared type is neither 'void' nor 'any' must return a value.  */
+/* @@? 17:17 Error Semantic error ESE0000: A function whose declared type is neither 'void' nor 'any' must return a value. */

@@ -20,4 +20,4 @@ declare function value<U extends Integral>(): ValueAlias<U>;
 /* @@ label */value<number>();
 
 
-/* @@@ label Error TypeError: No matching call signature */
+/* @@? 16:38 Error Semantic error ESE0000: Cannot find name Record */

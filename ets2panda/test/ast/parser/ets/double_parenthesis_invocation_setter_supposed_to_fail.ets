@@ -17,10 +17,10 @@ interface Test {
     set color(s: string)()
 }
 
-/* @@? 17:25 Error SyntaxError: Unexpected token '('. */
-/* @@? 17:25 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:25 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 17:26 Error SyntaxError: Identifier expected. */
-/* @@? 17:26 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:26 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 18:1 Error SyntaxError: Identifier expected. */
+/* @@? 17:25 Error Syntax error ESY0227: Unexpected token '('. */
+/* @@? 17:25 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 17:25 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 17:26 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 17:26 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 17:26 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:1 Error Syntax error ESY0122: Identifier expected. */

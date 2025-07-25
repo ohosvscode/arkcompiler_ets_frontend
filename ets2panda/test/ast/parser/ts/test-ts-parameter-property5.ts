@@ -17,4 +17,4 @@
 class Foo {
     constructor(private /* @@ label */async readonly readonly) { };
 }
-/* @@@ label Error SyntaxError: 'async' modifier cannot appear on a parameter.  */
+/* @@@ label Error Syntax error ESY0232: 'async' modifier cannot appear on a parameter. */

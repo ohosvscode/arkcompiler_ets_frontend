@@ -17,4 +17,4 @@
 var func: { (a?: number, ...c): boolean, (a: any, b: string[], ...c: number[]): string, (a: number, b: boolean): number };
 var /* @@ label */a: string = func();
 
-/* @@@ label Error TypeError: Type 'boolean' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'boolean' is not assignable to type 'string'. */

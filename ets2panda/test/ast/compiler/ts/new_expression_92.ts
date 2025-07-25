@@ -17,4 +17,4 @@
 var foo: { new(a: any, b: any): any ;};
 var a = new foo("foo",5,/* @@ label */5n,false);
 
-/* @@@ label Error TypeError: Expected 2 arguments, but got 4.  */
+/* @@@ label Error Semantic error ESE0000: Expected 2 arguments, but got 4. */

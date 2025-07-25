@@ -15,4 +15,4 @@
 
 
 var [.../* @@ label */[b = 6, c = "foo", d]]: [number, number | string] = [1, 2];
-/* @@@ label Error TypeError: Tuple type [number, number | string] of length 2 has no element at index 2.  */
+/* @@@ label Error Semantic error ESE0000: Tuple type [number, number | string] of length 2 has no element at index 2. */

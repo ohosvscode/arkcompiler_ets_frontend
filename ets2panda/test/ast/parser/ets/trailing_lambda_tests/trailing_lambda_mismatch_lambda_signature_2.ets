@@ -23,4 +23,4 @@ function main() {
     }
 }
 
-/* @@@ label Error TypeError: Unexpected return value, enclosing method return type is void.  */
+/* @@@ label Error Semantic error ESE0089: Unexpected return value, enclosing method return type is void. */

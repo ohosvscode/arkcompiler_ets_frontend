@@ -15,4 +15,4 @@
 
 
 interface A { /* @@ label */readonly a(a: number): string };
-/* @@@ label Error SyntaxError: 'readonly' modifier can only appear on a property declaration or index signature.  */
+/* @@@ label Error Syntax error ESY0000: 'readonly' modifier can only appear on a property declaration or index signature. */

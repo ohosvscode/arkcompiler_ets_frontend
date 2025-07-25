@@ -25,4 +25,4 @@ switch (a)
     break;
 }
 
-/* @@@ label Error SyntaxError: Illegal continue statement.  */
+/* @@@ label Error Syntax error ESY0000: A 'continue' statement can only be used within an enclosing iteration statement */

@@ -32,8 +32,8 @@
    let recordarrT  = Type.from<Record<Array<T>,Array<T>>>();
  }
  
-  /* @@? 30:19 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
-/* @@? 30:29 Error TypeError: No static $_invoke method and static $_instantiate method in Record. Record() is not allowed. */
-/* @@? 30:29 Error TypeError: Type 'Record<K,V>' has no call signatures. */
-/* @@? 31:38 Error TypeError: Type argument 'Array<String>' should be a subtype of 'Numeric|String|BaseEnum<Int>|BaseEnum<Long>|BaseEnum<String>'-constraint */
-/* @@? 32:38 Error TypeError: Type argument 'Array<T>' should be a subtype of 'Numeric|String|BaseEnum<Int>|BaseEnum<Long>|BaseEnum<String>'-constraint */
+  /* @@? 30:19 Error Semantic error ESE0114: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 30:29 Error Semantic error ESE0172: No static $_invoke method and static $_instantiate method in Record. Record() is not allowed. */
+/* @@? 30:29 Error Semantic error ESE0002: Type 'Record<K,V>' has no call signatures. */
+/* @@? 31:38 Error Semantic error ESE0228: Type argument 'Array<String>' should be a subtype of 'Numeric|String|BaseEnum<Int>|BaseEnum<Long>|BaseEnum<String>'-constraint */
+/* @@? 32:38 Error Semantic error ESE0228: Type argument 'Array<T>' should be a subtype of 'Numeric|String|BaseEnum<Int>|BaseEnum<Long>|BaseEnum<String>'-constraint */

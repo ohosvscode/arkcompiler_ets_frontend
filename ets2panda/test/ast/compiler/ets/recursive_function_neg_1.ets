@@ -20,4 +20,4 @@ function main(){
     /* @@ label */foo<D>() 
 }
 
-/* @@@ label Error TypeError: No matching call signature */
+/* @@@ label Error Semantic error ESE0128: No matching call signature */

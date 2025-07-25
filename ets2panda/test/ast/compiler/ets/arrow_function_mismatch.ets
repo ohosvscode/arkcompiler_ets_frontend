@@ -17,5 +17,4 @@ let foo: (P: string, Q: string) => void
 
 foo((value: Object): void => { }, (err: Error): void => { })
 
-/* @@? 18:1 Error TypeError: No matching call signature for ((value: Object) => void, (err: Error) => void) */
-/* @@? 18:5 Error TypeError: Type '(value: Object) => void' is not compatible with type 'String' at index 1 */
+/* @@? 18:13 Error Semantic error ESE0000: Cannot find name Object */

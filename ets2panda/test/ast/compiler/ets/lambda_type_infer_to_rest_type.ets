@@ -17,4 +17,4 @@ declare function testRest<T>(a: (t: T, t1: T, ...ts: T[]) => void): T
     
 testRest((t1:number, t2:boolean, t3) => {})
 
-/* @@? 18:10 Error TypeError: Type '(t1: Double, t2: Boolean, t3: never) => void' is not compatible with type '(t: never, t1: never, ...ts: Array<never>) => void' at index 1 */
+/* @@? 16:18 Error Semantic error ESE0000: Function implementation is missing or not immediately following the declaration. */

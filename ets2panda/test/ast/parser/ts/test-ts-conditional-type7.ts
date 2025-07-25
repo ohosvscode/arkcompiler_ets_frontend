@@ -15,4 +15,4 @@
 
 
 type Foo = string extends number ? number : /* @@ label */infer string;
-/* @@@ label Error SyntaxError: 'infer' declarations are only permitted in the 'extends' clause of a conditional type.  */
+/* @@@ label Error Syntax error ESY0000: 'infer' declarations are only permitted in the 'extends' clause of a conditional type. */

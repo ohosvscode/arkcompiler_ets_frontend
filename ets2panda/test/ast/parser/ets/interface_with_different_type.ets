@@ -34,4 +34,4 @@ function main() {
     let d = new Derived
 }
 
-/* @@@ label Error TypeError: Cannot inherit from interface Interface because field instance_field is inherited with a different declaration type  */
+/* @@@ label Error Semantic error ESE0215: Cannot inherit from interface Interface because field instance_field is inherited with a different declaration type */

@@ -17,4 +17,4 @@
 var b: void;
 var { ...a } = {};
 /* @@ label */a = b;
-/* @@@ label Error TypeError: Type 'void' is not assignable to type '{ }'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'void' is not assignable to type '{ }'. */

@@ -15,4 +15,4 @@
 
 let a = [1, [1, 2]: /* @@ label */number[]];
 
-/* @@@ label Error SyntaxError: Unexpected token.  */
+/* @@@ label Error Syntax error ESY0000: Unexpected token. */

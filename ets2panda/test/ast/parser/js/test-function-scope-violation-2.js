@@ -20,4 +20,4 @@ function f(a, b, c) {
   const /* @@ label */c = 1;
 }
 
-/* @@@ label Error SyntaxError: Variable 'c' has already been declared.  */
+/* @@@ label Error Syntax error ESY0000: Variable 'c' has already been declared. */

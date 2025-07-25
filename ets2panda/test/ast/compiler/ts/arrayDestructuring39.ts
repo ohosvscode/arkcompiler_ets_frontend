@@ -17,4 +17,4 @@
 var a:number;
 var b: number;
 [/* @@ label */[a = 5, b]] = [[]];
-/* @@@ label Error TypeError: Tuple type [] of length 0 has no element at index 1.  */
+/* @@@ label Error Semantic error ESE0000: Tuple type [] of length 0 has no element at index 1. */

@@ -17,4 +17,4 @@
 class Foo {
     static /* @@ label */constructor() { };
 }
-/* @@@ label Error SyntaxError: Static modifier can not appear on a constructor  */
+/* @@@ label Error Syntax error ESY0000: Static modifier can not appear on a constructor */

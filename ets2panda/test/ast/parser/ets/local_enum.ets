@@ -37,12 +37,10 @@ interface I{
    enum E {E1}
 }
 
-/* @@? 17:3 Error SyntaxError: Illegal start of ENUM expression. */
-/* @@? 21:3 Error SyntaxError: Illegal start of ENUM expression. */
-/* @@? 24:5 Error SyntaxError: Illegal start of ENUM expression. */
-/* @@? 29:3 Error SyntaxError: Unexpected token. A constructor, method, accessor, or property was expected. */
-/* @@? 32:5 Error SyntaxError: Illegal start of ENUM expression. */
-/* @@? 37:4 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 37:11 Error SyntaxError: Interface fields must have type annotation. */
-/* @@? 37:12 Error TypeError: Cannot find type 'E1'. */
-/* @@? 38:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 37:9 Error Syntax error ESY0000: Unexpected token in property key */
+/* @@? 29:8 Error Syntax error ESY0228: Unexpected token, expected ';'. */
+/* @@? 29:10 Error Syntax error ESY0016: Unexpected token. */
+/* @@? 29:11 Error Syntax error ESY0228: Unexpected token, expected ';'. */
+/* @@? 31:8 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 34:1 Error Syntax error ESY0227: Unexpected token '}'. */
+/* @@? 37:9 Error Syntax error ESY0228: Unexpected token, expected ','. */

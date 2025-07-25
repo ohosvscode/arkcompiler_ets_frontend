@@ -17,4 +17,4 @@
 var foo: { new(a: bigint, b: number): any ;};
 var a = /* @@ label */new foo(false);
 
-/* @@@ label Error TypeError: Expected 2 arguments, but got 1.  */
+/* @@@ label Error Semantic error ESE0000: Expected 2 arguments, but got 1. */

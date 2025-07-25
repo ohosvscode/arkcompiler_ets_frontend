@@ -19,4 +19,10 @@ flags: [module]
 
 export default a = 1;
 export default /* @@ label */b = 2;
-/* @@@ label Error SyntaxError: Variable '*default*' has already been declared.  */
+/* @@? 20:16 Error Syntax error ESY0279: Cannot find name 'a' to export. */
+/* @@? 20:18 Error Syntax error ESY0227: Unexpected token '='. */
+/* @@? 20:20 Error Syntax error ESY0227: Unexpected token '1'. */
+/* @@@ label Error Syntax error ESY0005: export default is not allowed to export multiple specifiers. */
+/* @@@ label Error Semantic error ESE0374: Only one default export is allowed in a module */
+/* @@? 21:32 Error Syntax error ESY0227: Unexpected token '='. */
+/* @@? 21:34 Error Syntax error ESY0227: Unexpected token '2'. */

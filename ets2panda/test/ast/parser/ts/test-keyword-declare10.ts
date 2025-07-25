@@ -17,4 +17,4 @@
 declare class Foo {
     public *g/* @@ label */()
 }
-/* @@@ label Error SyntaxError: Generators are not allowed in an ambient context.  */
+/* @@@ label Error Syntax error ESY0000: Generators are not allowed in an ambient context. */

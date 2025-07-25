@@ -17,4 +17,4 @@
 var a: number;
 var b = 5;
 [/* @@ label */[a]] = [b];
-/* @@@ label Error TypeError: Type number must have a '[Symbol.iterator]()' method that returns an iterator.  */
+/* @@@ label Error Semantic error ESE0000: Type number must have a '[Symbol.iterator]()' method that returns an iterator. */

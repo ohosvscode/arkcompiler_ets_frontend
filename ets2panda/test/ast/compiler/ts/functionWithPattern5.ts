@@ -19,4 +19,4 @@ function foo({ a, b: { t = "foo" } = { t: 3 }, d: [e = {}, f = 6] = [3, ["foo", 
 }
 
 foo({ /* @@ label */a: 5 });
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'boolean'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'boolean'. */

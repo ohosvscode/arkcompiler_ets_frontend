@@ -17,4 +17,4 @@
 var a: { b: number, c: { t: [string | number, boolean[]] } };
 var { b, c: { t: [d, e] } } = a;
 /* @@ label */d = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'string | number'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'string | number'. */

@@ -17,4 +17,4 @@
 class Foo {
     constructor(/* @@ label */private readonly ...rest) { };
 }
-/* @@@ label Error SyntaxError: A parameter property cannot be declared using a rest parameter.  */
+/* @@@ label Error Syntax error ESY0000: A parameter property cannot be declared using a rest parameter. */

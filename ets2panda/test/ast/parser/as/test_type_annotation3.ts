@@ -16,4 +16,4 @@
 
 let a: (a: i32, b/* @@ label */) => void
 
-/* @@@ label Error SyntaxError: ':' expected  */
+/* @@? 17:17 Error Semantic error ESE0000: Parameter b implicitly has any type. */

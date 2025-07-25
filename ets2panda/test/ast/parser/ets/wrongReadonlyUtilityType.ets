@@ -20,5 +20,5 @@ class A {
 
 let a: readonly<A> = new A();
 
-/* @@? 21:16 Error SyntaxError: Invalid Type. */
-/* @@? 21:20 Error SyntaxError: Readonly<T> utility type expected but readonly<T> found. */
+/* @@? 21:16 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 21:20 Error Syntax error ESY0237: Readonly<T> utility type expected but readonly<T> found. */

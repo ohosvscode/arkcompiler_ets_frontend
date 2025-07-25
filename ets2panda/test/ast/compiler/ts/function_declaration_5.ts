@@ -18,4 +18,4 @@ function foo(): number {
 /* @@ label */return false;
 }
 
-/* @@@ label Error TypeError: Type 'boolean' is not assignable to type 'number'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'boolean' is not assignable to type 'number'. */

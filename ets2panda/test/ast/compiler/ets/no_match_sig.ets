@@ -31,4 +31,5 @@ function foo3(a: number, b: number, c?: number) {
 
 overload foo{ foo1, foo2, foo3 }
 
-/* @@? 17:5 Error TypeError: No matching call signature for foo() */
+/* @@? 32:10 Error Syntax error ESY0227: Unexpected token 'foo'. */
+/* @@? 32:13 Error Syntax error ESY0227: Unexpected token '{'. */

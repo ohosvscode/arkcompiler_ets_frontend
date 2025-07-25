@@ -15,4 +15,4 @@
 
 
 do a = 2 /* @@ label */while (a > b)
-/* @@@ label Error SyntaxError: Unexpected token 'while'. */
+/* @@@ label Error Syntax error ESY0227: Unexpected token 'while'. */

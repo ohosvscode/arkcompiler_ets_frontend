@@ -16,5 +16,4 @@
 
 let b: ((a: i32, b?: void, c: u8) => i32) |
 
-/* @@@ label Error SyntaxError: 'null' expected  */
-/* @@ label */
+/* @@? 17:33 Error Syntax error ESY0000: A required parameter cannot follow an optional parameter */

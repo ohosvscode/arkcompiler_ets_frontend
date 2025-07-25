@@ -15,4 +15,4 @@
 
 
 interface A { readonly /* @@ label */new(a: number): string };
-/* @@@ label Error SyntaxError: Unexpected token in property key  */
+/* @@@ label Error Syntax error ESY0000: Unexpected token in property key */

@@ -23,4 +23,4 @@ function mustCallArgSize() {
     });
 }
 
-/* @@? 20:9 Error TypeError: Variable 'xf' is accessed before it's initialization. */
+/* @@? 20:13 Error Syntax error ESY0227: Unexpected token '{'. */

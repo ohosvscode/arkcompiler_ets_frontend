@@ -15,4 +15,4 @@
 
 
 var a: { a: { a: number, b: string } } = { /* @@ label */a: 5 };
-/* @@@ label Error TypeError: Type 'number' is not assignable to type '{ a: number; b: string; }'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type '{ a: number; b: string; }'. */

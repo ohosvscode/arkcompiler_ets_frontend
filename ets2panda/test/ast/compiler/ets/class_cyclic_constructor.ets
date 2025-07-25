@@ -29,25 +29,4 @@ class A {
     }
 }
 
-/* @@? 23:23 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 24:9 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 24:9 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 24:9 Error SyntaxError: Unexpected token 'let'. */
-/* @@? 24:9 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 24:20 Error SyntaxError: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 24:21 Error SyntaxError: Unexpected token '{'. */
-/* @@? 24:23 Error SyntaxError: Field type annotation expected. */
-/* @@? 24:23 Error SyntaxError: Unexpected token '.'. */
-/* @@? 24:31 Error SyntaxError: Field type annotation expected. */
-/* @@? 24:34 Error SyntaxError: Unexpected token '='. */
-/* @@? 24:36 Error SyntaxError: Unexpected token '{'. */
-/* @@? 24:38 Error TypeError: Unresolved reference caches */
-/* @@? 25:21 Error TypeError: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */
-/* @@? 25:21 Error TypeError: No matching construct signature for class_cyclic_constructor.A(...tuple) */
-/* @@? 25:30 Error TypeError: Unresolved reference tuple */
-/* @@? 26:31 Error TypeError: Property 'bar' does not exist on type 'A' */
-/* @@? 27:5 Error SyntaxError: Unexpected token ')'. */
-/* @@? 27:7 Error SyntaxError: Unexpected token '{'. */
-/* @@? 28:9 Error TypeError: Cannot reference 'this' in this context. */
-/* @@? 28:14 Error TypeError: Property 'x' does not exist on type 'Error' */
-/* @@? 30:1 Error SyntaxError: Unexpected token '}'. */
+/* @@? 24:9 Error Syntax error ESY0000: Unexpected token, expected an identifier. */

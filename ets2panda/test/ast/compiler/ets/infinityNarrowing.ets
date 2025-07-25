@@ -17,9 +17,9 @@ export const floatInf: float = /* @@ label2 */1.0 / 0.0
 export const byteInf: byte = /* @@ label */1.0 / 0.0
 export const shortInf: short = /* @@ label1 */1.0 / 0.0
 
-/* @@@ label Error TypeError: Type 'Double' cannot be assigned to type 'Byte'  */
-/* @@@ label1 Error TypeError: Type 'Double' cannot be assigned to type 'Short'  */
-/* @@@ label2 Error TypeError: Type 'Double' cannot be assigned to type 'Float'  */
-/* @@@ label2 Error TypeError: Value is out of range  */
-/* @@@ label1 Error TypeError: Floating-point value cannot be converted  */
-/* @@@ label Error TypeError: Floating-point value cannot be converted  */
+/* @@@ label2 Error Semantic error ESE0345: Value is out of range */
+/* @@@ label2 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Float' */
+/* @@@ label Error Semantic error ESE0344: Floating-point value cannot be converted */
+/* @@@ label Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Byte' */
+/* @@@ label1 Error Semantic error ESE0344: Floating-point value cannot be converted */
+/* @@@ label1 Error Semantic error ESE0318: Type 'Double' cannot be assigned to type 'Short' */

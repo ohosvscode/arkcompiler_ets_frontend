@@ -17,4 +17,4 @@ var a: number;
 (/* @@ label */{a} = "foo")
 
 
-/* @@@ label Error TypeError: Property a does not exist on type "foo".  */
+/* @@@ label Error Semantic error ESE0000: Property a does not exist on type "foo". */

@@ -18,4 +18,4 @@ function fos<T extends Integral>(a0: T): T {
     return /* @@ label */a0 ?? myval;
 }
 
-/* @@@ label Error TypeError: Type 'T|Short' is not compatible with the enclosing method's return type 'T'  */
+/* @@@ label Error Semantic error ESE0091: Type 'T|Short' is not compatible with the enclosing method's return type 'T' */

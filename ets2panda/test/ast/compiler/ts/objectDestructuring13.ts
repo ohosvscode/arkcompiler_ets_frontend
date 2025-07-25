@@ -16,4 +16,4 @@
 
 var { a, ...b } = { a: 5, b: 5n, c: { a: {}, b: true } };
 /* @@ label */b = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type '{ b: bigint; c: { a: { }; b: boolean; }; }'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type '{ b: bigint; c: { a: { }; b: boolean; }; }'. */

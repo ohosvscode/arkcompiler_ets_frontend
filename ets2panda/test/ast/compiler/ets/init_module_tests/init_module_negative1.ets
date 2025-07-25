@@ -17,4 +17,4 @@ function foo() {
     /* @@ label */initModule('./module_to_init.ets')
 }
 
-/* @@@ label Error SyntaxError: initModule() must only be called immediately after the import statement, and before any other declarations or statements.  */
+/* @@@ label Error Syntax error ESY0322: initModule() must only be called immediately after the import statement, and before any other declarations or statements. */

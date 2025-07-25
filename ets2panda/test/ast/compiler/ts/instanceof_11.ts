@@ -18,4 +18,4 @@ var a: any;
 var b: number;
 a instanceof /* @@ label */b;
 
-/* @@@ label Error TypeError: The right-hand side of an 'instanceof' expression must be of type 'any' or of a type assignable to the 'Function' interface type.  */
+/* @@@ label Error Semantic error ESE0000: The right-hand side of an 'instanceof' expression must be of type 'any' or of a type assignable to the 'Function' interface type. */

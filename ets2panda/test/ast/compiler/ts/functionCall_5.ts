@@ -19,4 +19,4 @@ function func(a: number, b: string, ...c) {
 }
 
 /* @@ label */func()
-/* @@@ label Error TypeError: Expected at least 2 arguments, but got 0.  */
+/* @@@ label Error Semantic error ESE0000: Expected at least 2 arguments, but got 0. */

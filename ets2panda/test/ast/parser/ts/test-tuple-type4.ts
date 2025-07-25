@@ -15,4 +15,4 @@
 
 
 var a: [a?: number, b/* @@ label */: string]
-/* @@@ label Error SyntaxError: A required element cannot follow an optional element  */
+/* @@@ label Error Syntax error ESY0000: A required element cannot follow an optional element */

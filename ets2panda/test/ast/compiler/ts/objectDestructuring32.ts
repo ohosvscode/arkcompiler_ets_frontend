@@ -16,4 +16,4 @@
 ({/* @@ label */a} = {a : 3})
 
 
-/* @@@ label Error TypeError: Cannot find name 'a'.  */
+/* @@@ label Error Semantic error ESE0000: Cannot find name 'a'. */

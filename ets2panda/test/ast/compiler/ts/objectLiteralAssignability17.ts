@@ -17,4 +17,4 @@
 var a: { a: number, b: string };
 var b: { a: typeof a, b: string };
 /* @@ label */a = b;
-/* @@@ label Error TypeError: Type '{ a: { a: number; b: string; }; b: string; }' is not assignable to type '{ a: number; b: string; }'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ a: { a: number; b: string; }; b: string; }' is not assignable to type '{ a: number; b: string; }'. */

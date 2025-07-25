@@ -23,4 +23,4 @@ case /* @@ label */'1':
     break;
 }
 
-/* @@@ label Error TypeError: Type string is not comparable to type number  */
+/* @@@ label Error Semantic error ESE0000: Type string is not comparable to type number */

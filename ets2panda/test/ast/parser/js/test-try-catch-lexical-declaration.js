@@ -27,4 +27,4 @@ finally
 
 }
 
-/* @@@ label Error SyntaxError: Variable 'e' has already been declared. */
+/* @@@ label Error Syntax error ESY0000: Variable 'e' has already been declared. */

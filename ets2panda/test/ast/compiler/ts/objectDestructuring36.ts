@@ -19,4 +19,4 @@ var c: string;
 ({a : /* @@ label */{c}} = {a : "foo"})
 
 
-/* @@@ label Error TypeError: Property c does not exist on type string.  */
+/* @@@ label Error Semantic error ESE0000: Property c does not exist on type string. */

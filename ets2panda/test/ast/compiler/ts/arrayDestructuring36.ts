@@ -20,4 +20,4 @@ var c:string;
 var d = [];
 var e = ["foo", 5] as const;
 [a, [/* @@ label */b, , c = "bar"] = e, ...d] = [{}, [42, , "foo" + 2]];
-/* @@@ label Error TypeError: Type 'number | "foo"' is not assignable to type 'number'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number | "foo"' is not assignable to type 'number'. */

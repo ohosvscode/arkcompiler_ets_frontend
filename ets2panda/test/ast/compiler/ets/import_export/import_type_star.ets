@@ -20,6 +20,7 @@ let bad1 : TEST.CallBack = () => {
 }
 let bad2 : TEST.A = new TEST.A()
 
-/* @@? 19:12 Error TypeError: Type '"A"' is not compatible with the enclosing method's return type 'Int' */
-/* @@? 21:21 Error TypeError: Expected 1 arguments, got 0. */
-/* @@? 21:21 Error TypeError: No matching construct signature */
+/* @@? 16:15 Error Syntax error ESY0228: Unexpected token, expected 'from'. */
+/* @@? 16:18 Error Syntax error ESY0151: Unexpected token, expected string literal. */
+/* @@? 16:23 Error Syntax error ESY0227: Unexpected token 'from'. */
+/* @@? 16:28 Error Syntax error ESY0227: Unexpected token './export'. */

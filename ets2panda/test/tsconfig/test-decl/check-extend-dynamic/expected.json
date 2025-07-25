@@ -1,5 +1,5 @@
 {
     "returncode": 1,
-    "stdout": "TypeError: Class D shouldn't extend dynamic class. [main.ets:18:19]\n",
-    "stderr": ""
+    "stdout": "",
+    "stderr": "[main.ets:18:19] Type error ESE0102: Class D shouldn't extend dynamic class.\n"
 }
