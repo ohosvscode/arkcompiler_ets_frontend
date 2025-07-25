@@ -68,14 +68,15 @@ bool IsAllowedNarrowingReferenceConversionObjectObject(TypeRelation *const relat
 
     // 3. S is a class type, T is an interface type, and S names class not marked as final.
     if (source->HasObjectFlag(ETSObjectFlags::CLASS) && target->HasObjectFlag(ETSObjectFlags::INTERFACE) &&
-        !source->GetDeclNode()->IsFinal()) {
+        source->GetDeclNode() != nullptr && !source->GetDeclNode()->IsFinal()) {
         return true;
     }
 
     // 4. S is a class type, T is an interface type, and S names a class that is marked as final and that
     //    implements the interface named by T.
     if (source->HasObjectFlag(ETSObjectFlags::CLASS) && target->HasObjectFlag(ETSObjectFlags::INTERFACE) &&
-        source->GetDeclNode()->IsFinal() && relation->IsSupertypeOf(source, target)) {
+        source->GetDeclNode() != nullptr && source->GetDeclNode()->IsFinal() &&
+        relation->IsSupertypeOf(source, target)) {
         return true;
     }
 
