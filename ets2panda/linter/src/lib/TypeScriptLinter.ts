@@ -9649,11 +9649,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
-    // Guard: left side must be applicationContext
-    if (!this.isApplicationContext(callExpr)) {
-      return;
-    }
-
     // Guard: exactly two arguments
     const args = callExpr.arguments;
     if (args.length !== 2) {
@@ -9681,6 +9676,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
+    // Guard: receiver must originate from appMgr.getApplicationContext()
+    if (!this.isApplicationContext(callExpr)) {
+      return;
+    }
+
     // Report the legacy callback usage
     this.incrementCounters(callExpr, FaultID.SdkAbilityLifecycleMonitor);
   }
@@ -9693,8 +9693,28 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private isApplicationContext(node: ts.CallExpression): boolean {
     void this;
-    const left = (node.expression as ts.PropertyAccessExpression).expression;
-    return ts.isIdentifier(left) && left.text === 'applicationContext';
+    // Identify the receiver identifier of `.on`
+    const expr = node.expression as ts.PropertyAccessExpression;
+    const receiver = expr.expression;
+    if (!ts.isIdentifier(receiver)) {
+      return false;
+    }
+    // Resolve its variable declaration
+    const varDecl = this.findVariableDeclaration(receiver);
+    if (
+      varDecl?.initializer &&
+      ts.isCallExpression(varDecl.initializer) &&
+      ts.isPropertyAccessExpression(varDecl.initializer.expression)
+    ) {
+      const callProp = varDecl.initializer.expression;
+      // Must be appMgr.getApplicationContext()
+      return (
+        ts.isIdentifier(callProp.expression) &&
+        callProp.expression.text === 'appMgr' &&
+        callProp.name.text === 'getApplicationContext'
+      );
+    }
+    return false;
   }
 
   private handleForOfJsArray(node: ts.ForOfStatement): void {

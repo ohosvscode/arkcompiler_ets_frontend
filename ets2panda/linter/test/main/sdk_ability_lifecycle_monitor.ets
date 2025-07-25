@@ -25,9 +25,27 @@ class MyAbilityStage extends AbilityStage {
     }
   }
     let applicationContext = appMgr.getApplicationContext();
+    let context = appMgr.getApplicationContext();
     try {
       // 2.通过applicationContext注册监听应用内生命周期
       lifecycleId = applicationContext.on('abilityLifecycle', abilityLifecycleCallback); // Error
+      lifecycleId2 = context.on('abilityLifecycle', abilityLifecycleCallback); // Error
+    } catch (paramError) {
+      console.error(`error: ${(paramError as BusinessError).code}, ${(paramError as BusinessError).message}`);
+    }
+  }
+}
+
+class MyAbilityStage2 extends AbilityStage {
+  onCreate() {
+    let abilityLifecycleCallback: AbilityLifecycleCallback = {}
+  }
+    let applicationContext = '';
+    let context = this.context.getApparentProperties();
+    try {
+      // 2.通过applicationContext注册监听应用内生命周期
+      lifecycleId = applicationContext.on('abilityLifecycle', abilityLifecycleCallback); // NO Error
+      lifecycleId2 = context.on('abilityLifecycle', abilityLifecycleCallback); // NO Error
     } catch (paramError) {
       console.error(`error: ${(paramError as BusinessError).code}, ${(paramError as BusinessError).message}`);
     }
