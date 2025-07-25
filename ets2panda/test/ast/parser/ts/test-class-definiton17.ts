@@ -17,4 +17,4 @@
 class Foo {
     abstract /* @@ label */a()
 }
-/* @@@ label Error SyntaxError: Abstract methods can only appear within an abstract class.  */
+/* @@@ label Error Syntax error ESY0184: Abstract methods can only appear within an abstract class. */

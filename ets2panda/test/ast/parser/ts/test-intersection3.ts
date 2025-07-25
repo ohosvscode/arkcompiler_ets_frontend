@@ -15,4 +15,4 @@
 
 
 var a: string &/* @@ label */;
-/* @@@ label Error SyntaxError: Type expected  */
+/* @@@ label Error Syntax error ESY0000: Type expected */

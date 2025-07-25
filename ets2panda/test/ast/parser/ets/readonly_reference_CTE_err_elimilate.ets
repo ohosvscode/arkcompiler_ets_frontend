@@ -29,5 +29,5 @@ function bar(a:Readonly<A>){
 bar(changeAbleVar)
 
 
-/* @@@ label Error TypeError: Cannot assign to a readonly variable x  */
-/* @@@ label Error TypeError: The 'Readonly' property cannot be reassigned.  */
+/* @@@ label Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
+/* @@@ label Error Semantic error ESE0298: Cannot assign to a readonly variable x */

@@ -15,4 +15,4 @@
 
 
 interface A { [a: number] /* @@ label */?: number }
-/* @@@ label Error SyntaxError: An index signature must have a type annotation.  */
+/* @@@ label Error Syntax error ESY0000: An index signature must have a type annotation. */

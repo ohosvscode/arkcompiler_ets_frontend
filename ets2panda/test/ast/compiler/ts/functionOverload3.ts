@@ -19,4 +19,4 @@ function foo(a: string | number, b: string, c: number): number;
 function foo(a: string | number, b?: string, c?: number) {
     return "foo";
 }
-/* @@@ label Error TypeError: This overload signature is not compatible with its implementation signature  */
+/* @@@ label Error Semantic error ESE0000: This overload signature is not compatible with its implementation signature */

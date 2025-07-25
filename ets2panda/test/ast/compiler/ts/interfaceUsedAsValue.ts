@@ -23,4 +23,4 @@ interface a {
 
 var b = /* @@ label */a;
 
-/* @@@ label Error TypeError: a only refers to a type, but is being used as a value here.  */
+/* @@@ label Error Semantic error ESE0000: a only refers to a type, but is being used as a value here. */

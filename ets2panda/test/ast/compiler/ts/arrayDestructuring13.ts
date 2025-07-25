@@ -17,4 +17,4 @@
 var a: [number, string, number];
 var [b, c] = a;
 /* @@ label */b = {}
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'number'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'number'. */

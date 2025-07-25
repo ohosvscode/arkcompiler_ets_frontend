@@ -24777,5 +24777,5 @@
     }
   }
 }
-TypeError: Expected 1 arguments, got 3. [generic_arrayaslist.ets:115:9]
-TypeError: No matching call signature for assertTrue(Int, Int, "No data to popBack in ArrayAsList!") [generic_arrayaslist.ets:115:9]
+[generic_arrayaslist.ets:115:9] Semantic error ESE0124: Expected 1 arguments, got 3.
+[generic_arrayaslist.ets:115:9] Semantic error ESE0127: No matching call signature for assertTrue(Int, Int, "No data to popBack in ArrayAsList!")

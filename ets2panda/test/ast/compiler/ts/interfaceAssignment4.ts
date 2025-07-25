@@ -20,4 +20,4 @@ interface A {
 }
 
 var a: A = { a: 1, b: [true, "foo", /* @@ label */2] };
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'boolean | string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'boolean | string'. */

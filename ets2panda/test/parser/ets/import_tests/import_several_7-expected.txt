@@ -564,3 +564,4 @@
     }
   }
 }
+Warning: 'foo' is explicitly used with alias several times [/workspaces/arkcompiler/ets_frontend/ets2panda/test/parser/ets/import_tests/import_several_7.ets:15:630]

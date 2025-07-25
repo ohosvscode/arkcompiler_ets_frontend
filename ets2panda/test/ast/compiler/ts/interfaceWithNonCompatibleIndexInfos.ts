@@ -19,4 +19,4 @@ interface A {
     [x: string]: number,
 }
 
-/* @@@ label Error TypeError: Number index info type string is not assignable to string index info type number.  */
+/* @@@ label Error Semantic error ESE0000: Number index info type string is not assignable to string index info type number. */

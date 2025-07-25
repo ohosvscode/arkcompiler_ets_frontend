@@ -17,4 +17,4 @@ function foo(...number: int[]/* @@ label */,): int {
     return number[0]
 }
 
-/* @@@ label Error SyntaxError:  A rest parameter must be last in parameter list  */
+/* @@@ label Error Syntax error ESY0000: A rest parameter must be last in parameter list */

@@ -17,4 +17,4 @@
 class Foo {
     constructor(private /* @@ label */declare readonly readonly) { };
 }
-/* @@@ label Error SyntaxError: 'declare' modifier cannot appear on a parameter.  */
+/* @@@ label Error Syntax error ESY0232: 'declare' modifier cannot appear on a parameter. */

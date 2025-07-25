@@ -21,7 +21,7 @@ import.meta;
 import (impor
 
 
-/* @@? 25:68 Error SyntaxError: Unexpected token, expected: ')'.  */
+/* @@? 27:6 Error Syntax error ESY0230: Expected ')', got 'end of stream'. */
 /* @@? 1:1 Node {
     "type": "Program"
 }  */

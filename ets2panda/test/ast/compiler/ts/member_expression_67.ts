@@ -19,4 +19,4 @@ var b: boolean;
 var c: number;
 /* @@ label */b = a?.[c = 5];
 
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'boolean'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'boolean'. */

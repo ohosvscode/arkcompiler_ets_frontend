@@ -21,5 +21,5 @@ function foo()
     }
 }
 
-/* @@@ label1 Error SyntaxError: Illegal start of INTERFACE expression. */
-/* @@@ label2 Error SyntaxError: Unexpected token, expected 'private' or identifier.  */
+/* @@@ label1 Error Syntax error ESY0040: Illegal start of INTERFACE expression. */
+/* @@@ label2 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */

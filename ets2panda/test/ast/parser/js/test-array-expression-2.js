@@ -16,4 +16,4 @@
 
 [a/* @@ label */;
 
-/* @@@ label Error SyntaxError: Unexpected token, expected ',' or ']'. */
+/* @@@ label Error Syntax error ESY0229: Unexpected token, expected ',' or ']'. */

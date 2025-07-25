@@ -36,4 +36,4 @@ var a: A;
 a = d;
 /* @@ label */d = a;
 
-/* @@@ label Error TypeError: Type 'A' is not assignable to type 'D'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'A' is not assignable to type 'D'. */

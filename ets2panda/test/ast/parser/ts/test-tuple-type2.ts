@@ -15,4 +15,4 @@
 
 
 var a: [number, /* @@ label */a: string]
-/* @@@ label Error SyntaxError: Tuple members must all have names or all not have names  */
+/* @@@ label Error Syntax error ESY0000: Tuple members must all have names or all not have names */

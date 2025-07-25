@@ -23,4 +23,4 @@ function mustCallArgSize() {
     });
 }
 
-/* @@? 20:9 Error TypeError: Variable 'xf' is accessed before it's initialization. */
+/* @@? 20:9 Error Semantic error ESE0365: Variable 'xf' is accessed before it's initialization. */

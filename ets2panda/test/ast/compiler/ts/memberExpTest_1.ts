@@ -21,4 +21,4 @@ var b: a;
 b.foo = 2;
 b.bar = "bar";
 b./* @@ label */foobar = 2;
-/* @@@ label Error TypeError: Property foobar does not exist on this type.  */
+/* @@@ label Error Semantic error ESE0000: Property foobar does not exist on this type. */

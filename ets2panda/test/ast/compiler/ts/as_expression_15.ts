@@ -17,4 +17,4 @@
 var a = [5, 5, 5, 5] as const;
 a[/* @@ label */4] = 5;
 
-/* @@@ label Error TypeError: Property 4 does not exist on this type.  */
+/* @@@ label Error Semantic error ESE0000: Property 4 does not exist on this type. */

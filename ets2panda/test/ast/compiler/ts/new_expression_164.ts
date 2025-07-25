@@ -15,4 +15,4 @@
 
 var a = /* @@ label */5();
 
-/* @@@ label Error TypeError: This expression is not callable.  */
+/* @@@ label Error Semantic error ESE0000: This expression is not callable. */

@@ -24,4 +24,4 @@ function main(): void {
     /* @@ label */myData.value = "new data";
 }
 
-/* @@@ label Error TypeError: Cannot assign to a readonly variable value  */
+/* @@@ label Error Semantic error ESE0298: Cannot assign to a readonly variable value */

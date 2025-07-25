@@ -18,4 +18,4 @@ var a = {foo : {bar : {baz : 5}}};
 var b: number;
 b = a?.foo?.bar?./* @@ label */bad;
 
-/* @@@ label Error TypeError: Property bad does not exist on this type.  */
+/* @@@ label Error Semantic error ESE0000: Property bad does not exist on this type. */

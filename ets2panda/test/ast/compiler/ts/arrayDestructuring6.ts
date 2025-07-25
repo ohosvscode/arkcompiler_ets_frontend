@@ -16,4 +16,4 @@
 
 var [a, b]: number[] | [string, number] = [1, 2];
 /* @@ label */a = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'number | string'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'number | string'. */

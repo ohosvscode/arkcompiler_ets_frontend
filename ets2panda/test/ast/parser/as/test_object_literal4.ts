@@ -16,4 +16,4 @@
 
 let a = { /* @@ label */...k }
 
-/* @@@ label Error SyntaxError: Identifier expected  */
+/* @@@ label Error Syntax error ESY0000: Identifier expected */

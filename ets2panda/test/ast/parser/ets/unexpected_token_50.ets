@@ -19,7 +19,9 @@ function identity<Type>(arg: Type): Type {
 let output = identity<string>
 let output1 = identity<number>/* @@ label */"hehe"
 
-/* @@? 20:15 Error TypeError: Expected 1 arguments, got 0. */
-/* @@? 20:15 Error TypeError: No matching call signature */
-/* @@? 20:45 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 26:1 Error SyntaxError: Expected ')', got 'end of stream'. */
+/* @@? 20:15 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
+/* @@? 20:15 Error Semantic error ESE0128: No matching call signature */
+/* @@? 20:15 Error Semantic error ESE0124: Expected 1 arguments, got 0. */
+/* @@? 20:15 Error Semantic error ESE0128: No matching call signature */
+/* @@@ label Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 28:1 Error Syntax error ESY0230: Expected ')', got 'end of stream'. */

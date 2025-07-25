@@ -18,4 +18,4 @@ a = {
   /* @@ label */if,
 }
 
-/* @@@ label Error SyntaxError: Unexpected token, expected an identifier.  */
+/* @@@ label Error Syntax error ESY0112: Unexpected token, expected an identifier. */

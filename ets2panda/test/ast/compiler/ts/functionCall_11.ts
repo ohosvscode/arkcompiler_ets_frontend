@@ -16,4 +16,4 @@
 
 var func: { (a: number, b: string): number, (a: string, b?: number): string };
 func(/* @@ label */1);
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'string'. */

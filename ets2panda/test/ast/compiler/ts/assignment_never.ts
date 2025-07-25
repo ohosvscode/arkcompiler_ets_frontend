@@ -16,4 +16,4 @@
 
 let /* @@ label */a: never = null;
 
-/* @@@ label Error TypeError: Type 'null' is not assignable to type 'never'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'null' is not assignable to type 'never'. */

@@ -15,4 +15,4 @@
 
 
 function Foo(/* @@ label */public readonly a) { }
-/* @@@ label Error SyntaxError: A parameter property is only allowed in a constructor implementation.  */
+/* @@@ label Error Syntax error ESY0000: A parameter property is only allowed in a constructor implementation. */

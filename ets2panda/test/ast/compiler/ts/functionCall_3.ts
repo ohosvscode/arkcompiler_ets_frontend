@@ -16,4 +16,4 @@
 
 function func(a : number) : void { }
 func(5, /* @@ label */5);
-/* @@@ label Error TypeError: Expected 1 arguments, but got 2.  */
+/* @@@ label Error Semantic error ESE0000: Expected 1 arguments, but got 2. */

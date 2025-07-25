@@ -15,4 +15,4 @@
 
 
 var /* @@ label */[a = [1, "foo"], b] = [[true, false],];
-/* @@@ label Error TypeError: Tuple type [boolean[]] of length 1 has no element at index 1.  */
+/* @@@ label Error Semantic error ESE0000: Tuple type [boolean[]] of length 1 has no element at index 1. */

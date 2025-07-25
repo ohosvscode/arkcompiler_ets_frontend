@@ -15,4 +15,4 @@
 
 
 for (let d,/* @@ label */c of {d,c});
-/* @@@ label Error SyntaxError: Invalid left-hand side in 'for' statement: must have a single binding.  */
+/* @@@ label Error Syntax error ESY0211: Invalid left-hand side in 'for' statement: must have a single binding. */

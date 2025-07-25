@@ -439,7 +439,7 @@
           "loc": {
             "start": {
               "line": 25,
-              "column": 1,
+              "column": 6,
               "program": "test-conditional-expression.js"
             },
             "end": {
@@ -484,7 +484,7 @@
         "loc": {
           "start": {
             "line": 25,
-            "column": 1,
+            "column": 6,
             "program": "test-conditional-expression.js"
           },
           "end": {
@@ -521,3 +521,4 @@
     }
   }
 }
+ES2PANDA_FAIL

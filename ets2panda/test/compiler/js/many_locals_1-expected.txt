@@ -16772,3 +16772,4 @@
     }
   }
 }
+[TID 0788d9] E/bytecode_optimizer: Unable to optimize func_main_0: Function frame size is larger than allowed one

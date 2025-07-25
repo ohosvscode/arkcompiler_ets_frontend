@@ -26,4 +26,4 @@ function main(): void {
     func = /* @@ label */klass.a;
 }
 
-/* @@@ label Error TypeError: Type '(a: Int, b: Int) => int' cannot be assigned to type '(a: Int, b: Int) => void'  */
+/* @@@ label Error Semantic error ESE0318: Type '(a: Int, b: Int) => Int' cannot be assigned to type '(a: Int, b: Int) => void' */

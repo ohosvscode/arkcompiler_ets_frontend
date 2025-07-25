@@ -24,6 +24,6 @@ function main(): void {
     foo(void_function());
 }
 
-/* @@? 24:5 Error TypeError: No matching call signature for foo(void) */
-/* @@? 24:9 Error TypeError: Cannot use type 'void' as value.  */
-/* @@? 24:9 Error TypeError: Type 'void' is not compatible with type 'Object|undefined' at index 1 */
+/* @@? 24:5 Error Semantic error ESE0127: No matching call signature for foo(void) */
+/* @@? 24:9 Error Semantic error ESE0078: Cannot use type 'void' as value. */
+/* @@? 24:9 Error Semantic error ESE0046: Type 'void' is not compatible with type 'Object|undefined' at index 1 */

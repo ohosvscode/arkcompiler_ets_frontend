@@ -17,4 +17,4 @@
 var a = [5,5,5,5] as const;
 /* @@ label */a = [5,5,5];
 
-/* @@@ label Error TypeError: Type '[5, 5, 5]' is not assignable to type 'readonly [5, 5, 5, 5]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[5, 5, 5]' is not assignable to type 'readonly [5, 5, 5, 5]'. */

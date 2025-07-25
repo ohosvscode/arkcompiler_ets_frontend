@@ -17,4 +17,4 @@
 function foo(a, b?, c/* @@ label */) {
 
 }
-/* @@@ label Error SyntaxError: A required parameter cannot follow an optional parameter  */
+/* @@@ label Error Syntax error ESY0000: A required parameter cannot follow an optional parameter */

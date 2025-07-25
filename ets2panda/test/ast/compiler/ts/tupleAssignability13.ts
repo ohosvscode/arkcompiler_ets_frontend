@@ -21,4 +21,4 @@ function b(c: typeof a) {
 }
 
 b([1, 2, /* @@ label */3]);
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'string'. */

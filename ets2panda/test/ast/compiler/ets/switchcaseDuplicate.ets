@@ -31,4 +31,4 @@ class IndexStr {
   }
 }
 
-/* @@@ label Error TypeError: Case duplicate  */
+/* @@@ label Error Semantic error ESE0165: Case duplicate */

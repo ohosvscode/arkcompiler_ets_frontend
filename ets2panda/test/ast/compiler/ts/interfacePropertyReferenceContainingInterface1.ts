@@ -27,4 +27,4 @@ var foo: B;
 
 foo.a.b.b.a.c./* @@ label */r
 
-/* @@@ label Error TypeError: Property r does not exist on this type.  */
+/* @@@ label Error Semantic error ESE0000: Property r does not exist on this type. */

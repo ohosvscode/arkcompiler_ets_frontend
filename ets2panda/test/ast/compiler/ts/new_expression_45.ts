@@ -17,4 +17,4 @@
 var foo: { new(a: number, b: boolean): any ;};
 var a = new foo(5,/* @@ label */5);
 
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'boolean'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'boolean'. */

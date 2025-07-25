@@ -15,4 +15,4 @@
 
 
 function foo(...a/* @@ label */?) { }
-/* @@@ label Error SyntaxError: A rest parameter cannot be optional  */
+/* @@@ label Error Syntax error ESY0000: A rest parameter cannot be optional */

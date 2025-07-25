@@ -15,4 +15,4 @@
 
 
 var a: typeof /* @@ label */5;
-/* @@@ label Error SyntaxError: Identifier expected.  */
+/* @@@ label Error Syntax error ESY0000: Identifier expected. */

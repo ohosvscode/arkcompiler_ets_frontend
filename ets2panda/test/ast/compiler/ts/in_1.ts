@@ -18,4 +18,4 @@ var a: null;
 var b: any;
 /* @@ label */a in b;
 
-/* @@@ label Error TypeError: Object is possibly 'null'.  */
+/* @@@ label Error Semantic error ESE0000: Object is possibly 'null'. */

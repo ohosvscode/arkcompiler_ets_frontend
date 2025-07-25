@@ -18,4 +18,4 @@ class A {
     constructor(/* @@ label */@a a: i32) { }
 }
 
-/* @@@ label Error SyntaxError: Identifier expected  */
+/* @@@ label Error Syntax error ESY0000: Identifier expected */

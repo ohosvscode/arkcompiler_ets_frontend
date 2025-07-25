@@ -17,4 +17,4 @@
 var func: { (a: number, ...c): boolean, (a: any, b: string[], ...c: number[]): string, (a: number, b: boolean): number };
 /* @@ label */func();
 
-/* @@@ label Error TypeError: Expected at least 1 arguments, but got 0.  */
+/* @@@ label Error Semantic error ESE0000: Expected at least 1 arguments, but got 0. */

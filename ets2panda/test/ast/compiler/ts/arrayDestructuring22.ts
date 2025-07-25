@@ -15,4 +15,4 @@
 
 
 var [a, [/* @@ label */a, b] = [1, 2]] = [1, ["foo"]];
-/* @@@ label Error TypeError: Subsequent variable declaration must have the same type. Variable 'a' must be of type 'number', but here has type 'string | number'.  */
+/* @@@ label Error Semantic error ESE0316: Subsequent variable declaration must have the same type. Variable 'a' must be of type 'number', but here has type 'string | number'. */

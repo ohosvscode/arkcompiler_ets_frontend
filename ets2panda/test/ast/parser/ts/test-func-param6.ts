@@ -15,4 +15,4 @@
 
 
 function foo([]?/* @@ label */) { }
-/* @@@ label Error SyntaxError: A binding pattern parameter cannot be optional in an implementation signature.  */
+/* @@@ label Error Syntax error ESY0000: A binding pattern parameter cannot be optional in an implementation signature. */

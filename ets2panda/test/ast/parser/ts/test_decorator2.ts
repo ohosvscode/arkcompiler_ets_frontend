@@ -18,4 +18,4 @@
 class Foo {
 
 }
-/* @@@ label Error SyntaxError: Decorators are not valid here  */
+/* @@@ label Error Syntax error ESY0000: Decorators are not valid here */

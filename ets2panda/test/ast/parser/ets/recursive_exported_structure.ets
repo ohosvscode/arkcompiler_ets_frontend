@@ -88,15 +88,15 @@ const _exported: ExportedType = _exportedStructure;
 
 export default _exported;
 
-/* @@? 26:26 Error SyntaxError: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@? 41:12 Error TypeError: No matching call signature for (...) */
-/* @@? 41:23 Error TypeError: need to specify target type for class composite */
-/* @@? 54:20 Error TypeError: No matching call signature for (...) */
-/* @@? 54:31 Error TypeError: need to specify target type for class composite */
-/* @@? 61:64 Error SyntaxError: Unexpected token '&'. */
-/* @@? 61:66 Error SyntaxError: Unexpected token '{'. */
-/* @@? 62:12 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 62:12 Error TypeError: Type name 'IndexableType' used in the wrong context */
-/* @@? 66:36 Error TypeError: Interfaces cannot extend classes, only other interfaces. */
-/* @@? 73:6 Error TypeError: Indexed signatures are not allowed. Use arrays instead! */
-/* @@? 76:16 Error TypeError: Cannot cast type 'ExportedStructure' to 'Record<String,() => Double|Record<String,() => Double>>' */
+/* @@? 26:26 Error Syntax error ESY177354: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
+/* @@? 41:12 Error Semantic error ESE0127: No matching call signature for (...) */
+/* @@? 41:23 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 54:20 Error Semantic error ESE0127: No matching call signature for (...) */
+/* @@? 54:31 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 61:64 Error Syntax error ESY0227: Unexpected token '&'. */
+/* @@? 61:66 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 62:12 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 62:12 Error Semantic error ESE0144: Type name 'IndexableType' used in the wrong context */
+/* @@? 66:36 Error Semantic error ESE0378: Interfaces cannot extend classes, only other interfaces. */
+/* @@? 73:6 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@? 76:16 Error Semantic error ESE0326: Cannot cast type 'ExportedStructure' to 'Record<String,() => Double|Record<String,() => Double>>' */

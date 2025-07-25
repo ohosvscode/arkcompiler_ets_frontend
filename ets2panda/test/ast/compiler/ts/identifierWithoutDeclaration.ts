@@ -19,4 +19,4 @@ var a: number;
 var b: typeof a;
 b = 12;
 /* @@ label */foo = 4;
-/* @@@ label Error TypeError: Cannot find name foo  */
+/* @@@ label Error Semantic error ESE0000: Cannot find name foo */

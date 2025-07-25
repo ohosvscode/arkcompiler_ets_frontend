@@ -17,5 +17,5 @@
 import foo frm from
 
 
-/* @@@ label Error SyntaxError: Unexpected token, expected string literal.  */
+/* @@@ label Error Syntax error ESY0151: Unexpected token, expected string literal. */
 /* @@ label */

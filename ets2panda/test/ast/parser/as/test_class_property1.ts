@@ -18,4 +18,4 @@ class A {
     a /* @@ label */= 1;
 }
 
-/* @@@ label Error SyntaxError: Type expected  */
+/* @@@ label Error Syntax error ESY0000: Type expected */

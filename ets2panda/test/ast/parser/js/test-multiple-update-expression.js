@@ -15,4 +15,4 @@
 
 
 a++ /* @@ label */++b;
-/* @@@ label Error SyntaxError: Unexpected token '++'. */
+/* @@@ label Error Syntax error ESY0227: Unexpected token '++'. */

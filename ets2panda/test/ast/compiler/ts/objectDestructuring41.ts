@@ -19,4 +19,4 @@ var b: string;
 var c = {};
 
 ({c: /* @@ label */{b, a} = {a: "baz"}} = {c : {a: 10, b: "bar"}});
-/* @@@ label Error TypeError: Property b does not exist on type { a: number; b: string; } | { a: string; }.  */
+/* @@@ label Error Semantic error ESE0000: Property b does not exist on type { a: number; b: string; } | { a: string; }. */

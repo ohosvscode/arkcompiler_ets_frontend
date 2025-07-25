@@ -17,4 +17,4 @@
 var a: boolean[];
 a = [/* @@ label */"foo",false];
 
-/* @@@ label Error TypeError: Type 'string' is not assignable to type 'boolean'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'string' is not assignable to type 'boolean'. */

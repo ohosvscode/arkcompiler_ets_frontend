@@ -22,24 +22,24 @@ interface Todo {
         return {...todo, ...fieldToUpdate };
     }
 
-/* @@? 17:17 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 17:19 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 17:19 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 17:19 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 18:22 Error SyntaxError: Label must be followed by a loop statement. */
-/* @@? 18:22 Error TypeError: Type name 'string' used in the wrong context */
-/* @@? 21:14 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 21:14 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 21:25 Error TypeError: Cannot find type 'todo'. */
-/* @@? 21:29 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 21:29 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 21:34 Error SyntaxError: Interface fields must have type annotation. */
-/* @@? 21:36 Error TypeError: Cannot find type 'fieldToUpdate'. */
-/* @@? 21:49 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 21:49 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 21:64 Error SyntaxError: Unexpected token, expected '('. */
-/* @@? 21:66 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 21:66 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
-/* @@? 21:66 Error SyntaxError: Unexpected token, expected an identifier. */
-/* @@? 22:16 Error TypeError: need to specify target type for class composite */
-/* @@? 46:1 Error SyntaxError: Unexpected token, expected '}'. */
+/* @@? 17:17 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:19 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 17:19 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:19 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 18:22 Error Syntax error ESY0038: Label must be followed by a loop statement. */
+/* @@? 18:22 Error Semantic error ESE0144: Type name 'string' used in the wrong context */
+/* @@? 21:14 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 21:14 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 21:25 Error Semantic error ESE0371: Cannot find type 'todo'. */
+/* @@? 21:29 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 21:29 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 21:34 Error Syntax error ESY0119: Interface fields must have type annotation. */
+/* @@? 21:36 Error Semantic error ESE0371: Cannot find type 'fieldToUpdate'. */
+/* @@? 21:49 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 21:49 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 21:64 Error Syntax error ESY0228: Unexpected token, expected '('. */
+/* @@? 21:66 Error Syntax error ESY0229: Unexpected token, expected ',' or ')'. */
+/* @@? 21:66 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 21:66 Error Syntax error ESY0112: Unexpected token, expected an identifier. */
+/* @@? 22:16 Error Semantic error ESE0062: need to specify target type for class composite */
+/* @@? 46:1 Error Syntax error ESY0228: Unexpected token, expected '}'. */

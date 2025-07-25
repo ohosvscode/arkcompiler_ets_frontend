@@ -19,4 +19,4 @@ function func(...a: string[]) {
 }
 
 func(/* @@ label */2);
-/* @@@ label Error TypeError: Argument of type 'number' is not assignable to parameter of type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Argument of type 'number' is not assignable to parameter of type 'string'. */

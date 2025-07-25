@@ -913,4 +913,4 @@
     }
   }
 }
-Warning: The catch statement with type annotation is deprecated, use catch(e). [catch-soft-keyword.ets:26:19]
+[catch-soft-keyword.ets:26:19] Warning W33781: The catch statement with type annotation is deprecated, use catch(e).

@@ -17,4 +17,4 @@
 var a: string[];
 a = [/* @@ label */5,"foo"];
 
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'string'. */

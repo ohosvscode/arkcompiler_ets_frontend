@@ -16,5 +16,5 @@
 
 let a: i32 |
 
-/* @@@ label Error SyntaxError: 'null' expected  */
+/* @@@ label Error Syntax error ESY0000: 'null' expected */
 /* @@ label */

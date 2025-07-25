@@ -20,5 +20,5 @@ f2()
 let c1: a1 = new a1()
 let c2: a2 = new a2()
 
-/* @@? 16:10 Error TypeError: Cannot find imported element 'foo' */
-/* @@? 16:23 Error TypeError: Cannot find imported element 'A' */
+/* @@? 16:10 Error Semantic error ESE0356: Cannot find imported element 'foo' */
+/* @@? 16:23 Error Semantic error ESE0356: Cannot find imported element 'A' */

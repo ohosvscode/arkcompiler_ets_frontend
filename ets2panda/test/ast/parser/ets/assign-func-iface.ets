@@ -17,5 +17,5 @@ interface Foo {
     /* @@ label */async foo/* @@ label1 */(): Promise<Object>;
 }
 
-/* @@@ label Error SyntaxError: Unexpected token, expected 'private' or identifier.  */
-/* @@@ label1 Error SyntaxError: Private interface methods must have body.  */
+/* @@@ label Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@@ label1 Error Syntax error ESY0032: Private interface methods must have body. */

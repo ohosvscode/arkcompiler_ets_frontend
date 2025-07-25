@@ -34,7 +34,6 @@ let c: A = {
 }
 
 
-/* @@? 22:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
-/* @@? 27:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
-/* @@? 28:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
-/* @@? 33:5 Error TypeError: An object literal cannot have multiple properties with the same name.  */
+/* @@? 20:5 Error Semantic error ESE0100: An object literal cannot have multiple properties with the same name. */
+/* @@? 25:5 Error Semantic error ESE0100: An object literal cannot have multiple properties with the same name. */
+/* @@? 31:5 Error Semantic error ESE0100: An object literal cannot have multiple properties with the same name. */

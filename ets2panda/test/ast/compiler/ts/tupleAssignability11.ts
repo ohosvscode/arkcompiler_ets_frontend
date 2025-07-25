@@ -17,4 +17,4 @@
 var a: [];
 var b: [[]];
 /* @@ label */a = b;
-/* @@@ label Error TypeError: Type '[[]]' is not assignable to type '[]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[[]]' is not assignable to type '[]'. */

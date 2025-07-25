@@ -719,4 +719,4 @@
     }
   }
 }
-Warning: The catch statement with type annotation is deprecated, use catch(e). [catchParamScope.ets:22:25]
+[catchParamScope.ets:22:25] Warning W33781: The catch statement with type annotation is deprecated, use catch(e).

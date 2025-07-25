@@ -26,5 +26,5 @@ function foo(a0: A) {
 }
 
 
-/* @@@ label Error TypeError: Cannot assign to a readonly variable fld  */
-/* @@@ label Error TypeError: The 'Readonly' property cannot be reassigned.  */
+/* @@@ label Error Semantic error ESE0338: The 'Readonly' property cannot be reassigned. */
+/* @@@ label Error Semantic error ESE0298: Cannot assign to a readonly variable fld */

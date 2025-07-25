@@ -18,4 +18,4 @@ interface foo {
     [/* @@ label */a: i8]: v128
 }
 
-/* @@@ label Error SyntaxError: 'key' expected.  */
+/* @@@ label Error Syntax error ESY0000: 'key' expected. */

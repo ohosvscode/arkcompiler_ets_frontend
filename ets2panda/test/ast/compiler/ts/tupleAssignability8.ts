@@ -16,4 +16,4 @@
 
 var a: [number, string, boolean, number, string] = [1, "foo", true, 5, 6]
 
-/* @@? 17:72 Error TypeError: Type 'number' is not assignable to type 'string'.  */
+/* @@? 17:72 Error Semantic error ESE0000: Type 'number' is not assignable to type 'string'. */

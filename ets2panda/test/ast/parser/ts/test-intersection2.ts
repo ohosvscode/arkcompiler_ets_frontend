@@ -15,4 +15,4 @@
 
 
 var a: & & string;
-/* @@? 17:10 Error SyntaxError: Type expected  */
+/* @@? 17:10 Error Syntax error ESY0000: Type expected */

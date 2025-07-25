@@ -18,4 +18,4 @@ function foo(): bigint {
 /* @@ label */return 5;
 }
 
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'bigint'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'bigint'. */

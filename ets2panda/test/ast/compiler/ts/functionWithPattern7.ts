@@ -20,4 +20,4 @@ function foo({ a, b: { t = "foo" } = { t: 3 }, d: [e = {}, f = 6] = [3, ["foo", 
 
 foo({ a: false, b: { t: 7 }, d: [2, /* @@ label */5n] });
 
-/* @@@ label Error TypeError: Type 'bigint' is not assignable to type 'string[]'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'bigint' is not assignable to type 'string[]'. */

@@ -17,4 +17,4 @@
 var a: string[];
 a = ["foo",/* @@ label */5n];
 
-/* @@@ label Error TypeError: Type 'bigint' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'bigint' is not assignable to type 'string'. */

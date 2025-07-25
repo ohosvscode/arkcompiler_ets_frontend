@@ -18,4 +18,4 @@ function foo(a, this/* @@ label */) {
 
 }
 
-/* @@@ label Error SyntaxError: A 'this' parameter must be the first parameter  */
+

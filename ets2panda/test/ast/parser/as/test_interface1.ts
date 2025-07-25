@@ -18,4 +18,4 @@ interface foo {
     a(b?: i32)
 /* @@ label */}
 
-/* @@@ label Error SyntaxError: Type expected.  */
+/* @@@ label Error Syntax error ESY0000: Type expected. */

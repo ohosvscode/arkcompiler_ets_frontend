@@ -17,15 +17,15 @@ declare interface A {
     [index : string]: string
 }
 
-/* @@? 17:14 Error SyntaxError: Index type must be number in index signature. */
-/* @@? 17:14 Error SyntaxError: ] expected in index signature. */
-/* @@? 17:20 Error SyntaxError: An index signature must have a type annotation. */
-/* @@? 17:20 Error SyntaxError: Expected ':', got ']'. */
-/* @@? 17:20 Error SyntaxError: Invalid Type. */
-/* @@? 17:20 Error SyntaxError: Return type of index signature from exported class or interface need to be identifier. */
-/* @@? 17:20 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:20 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 17:21 Error SyntaxError: Identifier expected. */
-/* @@? 17:21 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 17:21 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
-/* @@? 18:1 Error SyntaxError: Invalid Type. */
+/* @@? 17:14 Error Syntax error ESY0018: Index type must be number in index signature. */
+/* @@? 17:14 Error Syntax error ESY0019: ] expected in index signature. */
+/* @@? 17:20 Error Syntax error ESY0020: An index signature must have a type annotation. */
+/* @@? 17:20 Error Syntax error ESY0230: Expected ':', got ']'. */
+/* @@? 17:20 Error Syntax error ESY0138: Invalid Type. */
+/* @@? 17:20 Error Syntax error ESY0021: Return type of index signature from exported class or interface need to be identifier. */
+/* @@? 17:20 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 17:20 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 17:21 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 17:21 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 17:21 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:1 Error Syntax error ESY0138: Invalid Type. */

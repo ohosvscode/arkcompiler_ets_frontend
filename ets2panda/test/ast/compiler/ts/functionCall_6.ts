@@ -17,4 +17,4 @@
 function func(/* @@ label */...a: string) {
     return 6;
 }
-/* @@@ label Error TypeError: A rest parameter must be of an array type  */
+/* @@@ label Error Semantic error ESE0000: A rest parameter must be of an array type */

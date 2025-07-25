@@ -16,4 +16,4 @@
 
 var [a = 1] = ["foo"];
 /* @@ label */a = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'string | number'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'string | number'. */

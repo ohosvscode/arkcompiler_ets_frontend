@@ -17,4 +17,4 @@ function main(): void {
   let a : int |/* @@ label */;
 }
 
-/* @@@ label Error SyntaxError: Invalid Type.  */
+/* @@@ label Error Syntax error ESY0138: Invalid Type. */

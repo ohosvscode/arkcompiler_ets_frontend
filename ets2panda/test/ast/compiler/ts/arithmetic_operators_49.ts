@@ -18,4 +18,4 @@ var a: boolean;
 a = false;
 /* @@ label */a - 5;
 
-/* @@@ label Error TypeError: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.  */
+/* @@@ label Error Semantic error ESE0000: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type. */

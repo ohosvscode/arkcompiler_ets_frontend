@@ -17,4 +17,4 @@
 var foo: new (a: string, b: string) => any;
 var a = /* @@ label */new foo("foo");
 
-/* @@@ label Error TypeError: Expected 2 arguments, but got 1.  */
+/* @@@ label Error Semantic error ESE0000: Expected 2 arguments, but got 1. */

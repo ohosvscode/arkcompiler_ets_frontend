@@ -18,6 +18,6 @@ let decimalPointMissing2 = -/* @@ label2 */100f
 let floatMAX             =  3.4028235e+38f
 let moreThanFloatMAX     =  /*@@ label3 */3.4028236e+38f
 
-/* @@@ label1 Error SyntaxError: Invalid number. */
-/* @@@ label2 Error SyntaxError: Invalid number. */
-/* @@@ label3 Error SyntaxError: Invalid number. */
+/* @@@ label1 Error Syntax error ESY0249: Invalid number. */
+/* @@@ label2 Error Syntax error ESY0249: Invalid number. */
+/* @@? 19:43 Error Syntax error ESY0249: Invalid number. */

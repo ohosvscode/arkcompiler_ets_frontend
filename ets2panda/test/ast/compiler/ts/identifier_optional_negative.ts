@@ -18,4 +18,4 @@
 
 let b = /* @@ label */(a?: number)
 
-/* @@@ label Error SyntaxError: Unexpected token '?'.  */
+/* @@@ label Error Syntax error ESY0000: Unexpected token '?'. */

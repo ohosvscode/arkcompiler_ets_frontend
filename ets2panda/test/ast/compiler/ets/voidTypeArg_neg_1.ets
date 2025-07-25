@@ -21,4 +21,4 @@ function main() : void {
     test((/* @@ label */e) => {    })
 }
 
-/* @@@ label Error TypeError: Cannot use type 'void' as value.  */
+/* @@@ label Error Semantic error ESE0078: Cannot use type 'void' as value. */

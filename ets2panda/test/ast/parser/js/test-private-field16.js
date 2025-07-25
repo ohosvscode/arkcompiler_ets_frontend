@@ -17,4 +17,4 @@ class A extends function () { x = this./* @@ label */#foo } {
     #foo;
 }
 
-/* @@@ label Error SyntaxError: Private field 'foo' must be declared in an enclosing class  */
+/* @@@ label Error Syntax error ESY0000: Private field 'foo' must be declared in an enclosing class */

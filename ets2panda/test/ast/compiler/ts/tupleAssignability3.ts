@@ -15,4 +15,4 @@
 
 
 var /* @@ label */a: [number, number, number] = [1, 2];
-/* @@@ label Error TypeError: Type '[1, 2]' is not assignable to type '[number, number, number]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[1, 2]' is not assignable to type '[number, number, number]'. */

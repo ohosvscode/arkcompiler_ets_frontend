@@ -16,5 +16,5 @@
 
 try { }
 
-/* @@@ label Error SyntaxError: Missing catch or finally clause. */
+/* @@@ label Error Syntax error ESY0169: Missing catch or finally clause. */
 /* @@ label */

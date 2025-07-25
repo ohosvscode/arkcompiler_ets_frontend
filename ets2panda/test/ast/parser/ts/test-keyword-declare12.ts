@@ -17,4 +17,4 @@
 declare class Foo {
     private static a = /* @@ label */3;
 }
-/* @@@ label Error SyntaxError: Initializers are not allowed in ambient contexts.  */
+/* @@@ label Error Syntax error ESY0125: Initializers are not allowed in ambient contexts. */
