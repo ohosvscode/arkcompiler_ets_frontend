@@ -16,7 +16,7 @@
 
 function foo (p: [int, string]) {
 }
-let x: Readonly<[int, string]> = []
+let x: Readonly<[int, string]> = [1, 'a']
 /* @@ label */foo(/* @@ label1 */x)
 
 /* @@@ label1 Error TypeError: Type 'readonly [Int, String]' is not compatible with type '[Int, String]' at index 1 */

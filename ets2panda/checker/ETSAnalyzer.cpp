@@ -985,6 +985,11 @@ checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
         return checker->TypeError(expr, diagnostic::UNRESOLVABLE_ARRAY, expr->Start());
     }
 
+    if (preferredType->IsETSTupleType()) {
+        if (!checker->IsArrayExprSizeValidForTuple(expr, preferredType->AsETSTupleType())) {
+            return checker->InvalidateType(expr);
+        }
+    }
     expr->SetTsType(preferredType);
     if (!preferredType->IsETSResizableArrayType() && !preferredType->IsETSTupleType()) {
         ES2PANDA_ASSERT(preferredType->IsETSArrayType());
