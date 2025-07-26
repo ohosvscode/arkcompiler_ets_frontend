@@ -1794,13 +1794,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleDeclarationInferredType(node);
     this.handleDefiniteAssignmentAssertion(node);
     this.handleSendableClassProperty(node);
-    this.checkAssignmentNumericSemanticslyPro(node);
+    this.checkNumericSemanticsForProperty(node);
     this.handleInvalidIdentifier(node);
     this.handleStructPropertyDecl(node);
     this.handlePropertyDeclarationForProp(node);
     this.handleSdkGlobalApi(node);
     this.handleObjectLiteralAssignmentToClass(node);
-    this.handleNumericPublicStatic(node);
   }
 
   private handleSendableClassProperty(node: ts.PropertyDeclaration): void {
@@ -2119,7 +2118,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       );
     }
     this.handleTSOverload(tsFunctionDeclaration);
-    this.checkAssignmentNumericSemanticsFuntion(tsFunctionDeclaration);
+    this.checkNumericSemanticsForFunction(tsFunctionDeclaration);
     this.handleInvalidIdentifier(tsFunctionDeclaration);
     this.checkDefaultParamBeforeRequired(tsFunctionDeclaration);
     this.handleLimitedVoidFunction(tsFunctionDeclaration);
@@ -2350,36 +2349,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleAssignmentNotsLikeSmartType(tsBinaryExpr);
   }
 
-  private handleNumericPublicStatic(node: ts.PropertyDeclaration): void {
-    if (!this.options.arkts2) {
-      return;
-    }
-    if (node.type) {
-      return;
-    }
-    const modifiers = ts.getModifiers(node);
-    const isTargetProperty = !!modifiers?.length;
-    if (!isTargetProperty) {
-      return;
-    }
-    if (node.initializer) {
-      if (ts.isBinaryExpression(node.initializer) && this.isNumericExpression(node.initializer)) {
-        const autofix = this.autofixer?.fixNumericPublicStatic(node);
-        this.incrementCounters(node, FaultID.NumericSemantics, autofix);
-      }
-    }
-  }
-
-  private isNumericExpression(node: ts.Node): boolean {
-    if (ts.isNumericLiteral(node)) {
-      return true;
-    }
-    if (!ts.isBinaryExpression(node)) {
-      return false;
-    }
-    return this.isNumericExpression(node.left) && this.isNumericExpression(node.right);
-  }
-
   private checkInterOpImportJsDataCompare(expr: ts.BinaryExpression): void {
     if (!this.useStatic || !this.options.arkts2 || !TypeScriptLinter.isComparisonOperator(expr.operatorToken.kind)) {
       return;
@@ -2519,7 +2488,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
-  private checkAssignmentNumericSemanticsly(node: ts.VariableDeclaration): void {
+  private checkNumericSemanticsForVariable(node: ts.VariableDeclaration): void {
     if (!this.options.arkts2) {
       return;
     }
@@ -2548,57 +2517,13 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(sym, name);
-    const typeText = this.tsTypeChecker.typeToString(type);
-    const isEnum = this.isNumericEnumType(type);
-    if (TsUtils.isNumberLike(type, typeText, isEnum)) {
-      const autofix = this.autofixer?.fixVariableDeclaration(node, isEnum);
+    if (this.tsUtils.isNumberLike(type)) {
+      const autofix = this.autofixer?.fixNumericSemanticsForDeclaration(node, type);
       this.incrementCounters(node, FaultID.NumericSemantics, autofix);
     }
   }
 
-  private isEnumType(type: ts.Type): boolean {
-    if (type.flags & ts.TypeFlags.Enum) {
-      return true;
-    }
-
-    if (type.symbol?.flags & ts.SymbolFlags.Enum) {
-      return true;
-    }
-
-    if (type.flags & ts.TypeFlags.EnumLiteral) {
-      return true;
-    }
-
-    if (type.isUnion()) {
-      return type.types.some((t) => {
-        return this.isEnumType(t);
-      });
-    }
-    return false;
-  }
-
-  private isNumericEnumType(type: ts.Type): boolean {
-    if (!this.isEnumType(type)) {
-      return false;
-    }
-    const declarations = type.symbol?.getDeclarations() || [];
-    const enumMemberDecl = declarations.find(ts.isEnumMember);
-    if (enumMemberDecl) {
-      const value = this.tsTypeChecker.getConstantValue(enumMemberDecl);
-      return typeof value === STRINGLITERAL_NUMBER;
-    }
-
-    const enumDecl = declarations.find(ts.isEnumDeclaration);
-    if (enumDecl) {
-      return enumDecl.members.every((member) => {
-        const memberType = this.tsTypeChecker.getTypeAtLocation(member.name);
-        return (memberType.flags & ts.TypeFlags.NumberLike) !== 0;
-      });
-    }
-    return false;
-  }
-
-  private checkAssignmentNumericSemanticsFuntion(node: ts.FunctionDeclaration): void {
+  private checkNumericSemanticsForFunction(node: ts.FunctionDeclaration): void {
     if (!this.options.arkts2) {
       return;
     }
@@ -2612,9 +2537,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
 
       const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(sym, param.name);
-      const typeText = this.tsTypeChecker.typeToString(type);
-      if (typeText === STRINGLITERAL_NUMBER) {
-        const autofix = this.autofixer?.fixParameter(param);
+      if (this.tsUtils.isNumberLike(type)) {
+        const autofix = this.autofixer?.fixNumericSemanticsForDeclaration(param, type);
         if (autofix) {
           this.incrementCounters(node, FaultID.NumericSemantics, autofix);
         }
@@ -2637,7 +2561,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
-  private checkAssignmentNumericSemanticslyPro(node: ts.PropertyDeclaration): void {
+  private checkNumericSemanticsForProperty(node: ts.PropertyDeclaration): void {
     if (!this.options.arkts2) {
       return;
     }
@@ -2651,27 +2575,18 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     const isNumberArray = ts.isArrayLiteralExpression(initializer) && TypeScriptLinter.isNumberArray(initializer);
     const isNumber = !isNumberArray && TypeScriptLinter.isNumericInitializer(initializer);
 
+    if (!isNumber && !isNumberArray) {
+      return;
+    }
+
     const sym = this.tsTypeChecker.getSymbolAtLocation(name);
     if (!sym) {
       return;
     }
 
-    if (!isNumber && !isNumberArray) {
-      return;
-    }
     const type = this.tsTypeChecker.getTypeOfSymbolAtLocation(sym, name);
-    const typeText = this.tsTypeChecker.typeToString(type);
-    const typeFlags = type.flags;
-    if (isNumber && (typeText === STRINGLITERAL_NUMBER || (typeFlags & ts.TypeFlags.NumberLiteral) !== 0)) {
-      const autofix = this.autofixer?.fixPropertyDeclaration(node);
-      this.incrementCounters(node, FaultID.NumericSemantics, autofix);
-    }
-    this.checkAssignmentNumericSemanticsArray(node, isNumberArray);
-  }
-
-  checkAssignmentNumericSemanticsArray(node: ts.PropertyDeclaration, isNumberArray: boolean): void {
-    if (isNumberArray) {
-      const autofix = this.autofixer?.fixPropertyDeclarationNumericSemanticsArray(node);
+    if (this.tsUtils.isNumberLike(type)) {
+      const autofix = this.autofixer?.fixNumericSemanticsForDeclaration(node, type);
       this.incrementCounters(node, FaultID.NumericSemantics, autofix);
     }
   }
@@ -2684,6 +2599,13 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       ts.isPrefixUnaryExpression(node) &&
       node.operator === ts.SyntaxKind.MinusToken &&
       ts.isNumericLiteral(node.operand)
+    ) {
+      return true;
+    }
+    if (
+      ts.isBinaryExpression(node) &&
+      TypeScriptLinter.isNumericInitializer(node.left) &&
+      TypeScriptLinter.isNumericInitializer(node.right)
     ) {
       return true;
     }
@@ -2799,7 +2721,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleDefiniteAssignmentAssertion(tsVarDecl);
     this.handleLimitedVoidType(tsVarDecl);
     this.handleInvalidIdentifier(tsVarDecl);
-    this.checkAssignmentNumericSemanticsly(tsVarDecl);
+    this.checkNumericSemanticsForVariable(tsVarDecl);
     this.checkTypeFromSdk(tsVarDecl.type);
     this.handleObjectLiteralforUnionTypeInterop(tsVarDecl);
     this.handleObjectLiteralAssignmentToClass(tsVarDecl);
@@ -5290,7 +5212,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     })();
 
     if (isNumberGeneric && !isNumberReturnType) {
-      const autofix = this.autofixer?.fixAppStorageCallExpression(tsCallExpr);
+      const autofix = this.autofixer?.fixAppStorageCallExpression(varDecl);
       this.incrementCounters(tsCallExpr, FaultID.NumericSemantics, autofix);
     }
   }
