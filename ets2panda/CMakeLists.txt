@@ -232,6 +232,7 @@ set(ES2PANDA_LIB_SRC
   compiler/base/optionalChain.cpp
   compiler/core/CFG.cpp
   compiler/core/codeGen.cpp
+  compiler/core/GenExtRecordQueue.cpp
   compiler/core/compileJob.cpp
   compiler/core/compileQueue.cpp
   compiler/core/compilerImpl.cpp
@@ -652,6 +653,7 @@ set(ES2PANDA_LIB_SRC
   util/plugin.cpp
   util/perfMetrics.cpp
   util/ustring.cpp
+  util/workerQueue.cpp
   evaluate/debugInfoDeserialization/debugInfoDeserializer.cpp
   evaluate/debugInfoDeserialization/inheritanceResolution.cpp
   evaluate/debugInfoDeserialization/methodBuilder.cpp

@@ -321,7 +321,7 @@ static void CompileJob(public_lib::Context *context, varbinder::FunctionScope *s
                        compiler::ProgramElement *programElement)
 {
     compiler::StaticRegSpiller regSpiller;
-    ArenaAllocator allocator {SpaceType::SPACE_TYPE_COMPILER, nullptr, true};
+    StackArenaAllocator allocator {SpaceType::SPACE_TYPE_COMPILER};
     compiler::ETSCompiler astCompiler {};
     compiler::ETSGen cg {&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astCompiler)};
     compiler::ETSFunctionEmitter funcEmitter {&cg, programElement};

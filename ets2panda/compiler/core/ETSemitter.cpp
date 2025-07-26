@@ -16,6 +16,7 @@
 #include "ETSemitter.h"
 
 #include "annotation.h"
+#include "GenExtRecordQueue.h"
 #include "compiler/core/ETSGen.h"
 #include "varbinder/varbinder.h"
 #include "varbinder/ETSBinder.h"
@@ -284,15 +285,15 @@ void ETSEmitter::GenAnnotation()
         Program()->AddToFunctionTable(std::move(func));
     }
 
-    for (auto [extProg, recordTable] : varbinder->GetExternalRecordTable()) {
-        if (recordTable == varbinder->GetRecordTable()) {
-            continue;
-        }
-        GenExternalRecord(recordTable, extProg);
-    }
+    ES2PANDA_PERF_SCOPELESS("@GenAnnotation-GenExternalRecord");
+    constexpr size_t MAX_THREADS = 8;  // TODO
+    GenExtRecordQueue queue(MAX_THREADS, Context());
+    queue.Schedule();
+    queue.Consume();
+    queue.Wait();
 
     const auto *checker = static_cast<checker::ETSChecker *>(Context()->GetChecker());
-
+    ES2PANDA_PERF_SCOPELESS("@GenAnnotation-GenGlobalArrayRecord");
     for (auto [arrType, signature] : checker->GlobalArrayTypes()) {
         GenGlobalArrayRecord(arrType, signature);
     }
