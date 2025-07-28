@@ -27,7 +27,7 @@ function main(): void {
     arktest.assertEQ((a[1] as A).foo(), 2)
     let b = [new Object()]
     b[0] = 5.0
-    arktest.assertEQ(b[0] as Number + 5, 10)
+    arktest.assertEQ((b[0] as Number) + 5, 10)
     let c = ["a", "b"]
     arktest.assertEQ(c[0], "a")
     arktest.assertEQ(c[1], "b")

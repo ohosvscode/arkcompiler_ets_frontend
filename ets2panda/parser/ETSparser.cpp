@@ -1034,7 +1034,13 @@ ir::TypeNode *ETSParser::ParseTypeReference(TypeAnnotationParsingOptions *option
 
         typeRefPart = AllocNode<ir::ETSTypeReferencePart>(typeName, typeParams, typeRefPart, Allocator());
         ES2PANDA_ASSERT(typeRefPart != nullptr);
-        typeRefPart->SetRange({partPos, Lexer()->GetToken().End()});
+        lexer::SourcePosition partEndPos;
+        if (typeParams != nullptr) {
+            partEndPos = typeParams->End();
+        } else {
+            partEndPos = typeName->End();
+        }
+        typeRefPart->SetRange({partPos, partEndPos});
 
         if (!Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_PERIOD)) {
             break;
@@ -1048,7 +1054,7 @@ ir::TypeNode *ETSParser::ParseTypeReference(TypeAnnotationParsingOptions *option
 
     auto *typeReference = AllocNode<ir::ETSTypeReference>(typeRefPart, Allocator());
     ES2PANDA_ASSERT(typeReference != nullptr);
-    typeReference->SetRange({startPos, Lexer()->GetToken().End()});
+    typeReference->SetRange({startPos, typeRefPart->End()});
     return typeReference;
 }
 
@@ -1967,6 +1973,12 @@ ir::Statement *ETSParser::ParseExportDeclaration([[maybe_unused]] StatementParsi
 ir::Expression *ETSParser::ParseExpressionOrTypeAnnotation(lexer::TokenType type,
                                                            [[maybe_unused]] ExpressionParseFlags flags)
 {
+    if (type == lexer::TokenType::KEYW_AS) {
+        TypeAnnotationParsingOptions options =
+            TypeAnnotationParsingOptions::REPORT_ERROR | TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW;
+        return ParseTypeAnnotation(&options);
+    }
+
     if (type == lexer::TokenType::KEYW_INSTANCEOF) {
         TypeAnnotationParsingOptions options = TypeAnnotationParsingOptions::REPORT_ERROR |
                                                TypeAnnotationParsingOptions::ANNOTATION_NOT_ALLOW |

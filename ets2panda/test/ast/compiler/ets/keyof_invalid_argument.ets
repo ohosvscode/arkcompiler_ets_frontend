@@ -31,9 +31,9 @@ type NestedKey<T, K extends keyof T> = T[K] extends object ? keyof T[K] : never;
 /* @@? 20:24 Error SyntaxError: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 20:27 Error TypeError: Indexed signatures are not allowed. Use arrays instead! */
 /* @@? 20:31 Error SyntaxError: Field type annotation expected. */
+/* @@? 20:41 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
 /* @@? 20:41 Error SyntaxError: Unexpected token '&'. */
 /* @@? 20:41 Error SyntaxError: Unexpected token, expected ',' or ')'. */
-/* @@? 20:41 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
 /* @@? 20:44 Error SyntaxError: Unexpected token ')'. */
 /* @@? 20:44 Error SyntaxError: Field type annotation expected. */
 /* @@? 20:45 Error SyntaxError: Unexpected token ']'. */
@@ -54,7 +54,7 @@ type NestedKey<T, K extends keyof T> = T[K] extends object ? keyof T[K] : never;
 /* @@? 24:53 Error SyntaxError: Unexpected token 'object'. */
 /* @@? 24:53 Error TypeError: Type name 'object' used in the wrong context */
 /* @@? 24:62 Error TypeError: Unresolved reference keyof */
-/* @@? 24:68 Error SyntaxError: Unexpected token. */
+/* @@? 24:68 Error SyntaxError: Expected ':', got 'identification literal'. */
 /* @@? 24:68 Error TypeError: Unresolved reference T */
 /* @@? 24:68 Error TypeError: Indexed access is not supported for such expression type. */
 /* @@? 24:70 Error SyntaxError: Unexpected token, expected ']'. */

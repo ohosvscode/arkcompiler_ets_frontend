@@ -326,7 +326,7 @@
               },
               "end": {
                 "line": 20,
-                "column": 24,
+                "column": 22,
                 "program": "overrideStaticFunc.ets"
               }
             }
@@ -339,7 +339,7 @@
             },
             "end": {
               "line": 20,
-              "column": 24,
+              "column": 22,
               "program": "overrideStaticFunc.ets"
             }
           }

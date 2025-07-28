@@ -14,7 +14,7 @@
  */
 
 function test_add(this: Long, n: long): long { 
-    return this as long  + n
+    return (this as long)  + n
 }
 
 let a: Long = 1002000

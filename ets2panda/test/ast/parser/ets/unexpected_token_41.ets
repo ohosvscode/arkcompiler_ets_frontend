@@ -19,6 +19,7 @@ for (let i: int = 0; i < d?length/* @@ label */; ++i/* @@ label1 */) {
 
 /* @@? 16:26 Error TypeError: Unresolved reference d */
 /* @@? 16:28 Error TypeError: Unresolved reference length */
-/* @@@ label Error SyntaxError: Unexpected token, expected ':'. */
-/* @@@ label1 Error SyntaxError: Expected ';', got ')'. */
+/* @@@ label Error SyntaxError: Expected ':', got ';'. */
+/* @@@ label Error SyntaxError: Unexpected token ';'. */
+/* @@? 16:52 Error SyntaxError: Expected ';', got 'identification literal'. */
 /* @@? 17:5 Error TypeError: Unresolved reference arr */

@@ -262,7 +262,7 @@
               "loc": {
                 "start": {
                   "line": 20,
-                  "column": 30,
+                  "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
@@ -404,7 +404,7 @@
               "loc": {
                 "start": {
                   "line": 22,
-                  "column": 30,
+                  "column": 26,
                   "program": "binary_operations.ets"
                 },
                 "end": {
