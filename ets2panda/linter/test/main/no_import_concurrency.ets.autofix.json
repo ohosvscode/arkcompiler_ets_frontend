@@ -331,48 +331,6 @@
             "suggest": "",
             "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
             "severity": "ERROR"
-        },
-        {
-            "line": 33,
-            "column": 11,
-            "endLine": 33,
-            "endColumn": 20,
-            "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1310,
-                    "end": 1310,
-                    "replacementText": ": number",
-                    "line": 33,
-                    "column": 11,
-                    "endLine": 33,
-                    "endColumn": 20
-                }
-            ],
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 33,
-            "column": 17,
-            "endLine": 33,
-            "endColumn": 20,
-            "problem": "NumericSemantics",
-            "autofix": [
-                {
-                    "start": 1313,
-                    "end": 1316,
-                    "replacementText": "123.0",
-                    "line": 33,
-                    "column": 17,
-                    "endLine": 33,
-                    "endColumn": 20
-                }
-            ],
-            "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
         }
     ]
 }

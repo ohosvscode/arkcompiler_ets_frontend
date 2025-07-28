@@ -5376,4 +5376,13 @@ export class Autofixer {
       }
     ];
   }
+
+  fixNumericLiteralToFloat(node: ts.NumericLiteral): Autofix[] {
+    void this
+    return [{
+      start: node.getStart(),
+      end: node.getEnd(),
+      replacementText: `${node.text}.0`
+    }];
+  }
 }
