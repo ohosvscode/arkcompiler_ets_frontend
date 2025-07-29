@@ -2627,11 +2627,10 @@ Type *ETSChecker::GetApparentType(Type *type)
 {
     auto currChecker = compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker();
     auto &apparentTypes = currChecker->apparentTypes_;
-
+    os::memory::LockHolder lock(apparentTypesLock_);
     if (auto it = apparentTypes.find(type); LIKELY(it != apparentTypes.end())) {
         return it->second;
     }
-
     auto cached = [&apparentTypes, type](Type *res) {
         if (type != res) {
             apparentTypes.insert({type, res});

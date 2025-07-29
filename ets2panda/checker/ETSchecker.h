@@ -28,6 +28,7 @@
 #include "ir/visitor/AstVisitor.h"
 #include "types/type.h"
 #include "util/helpers.h"
+#include "os/mutex.h"
 
 namespace ark::es2panda::varbinder {
 class VarBinder;
@@ -940,6 +941,7 @@ public:
 
     void ClearApparentTypes() noexcept
     {
+        os::memory::LockHolder lock(apparentTypesLock_);
         apparentTypes_.clear();
     }
 
@@ -961,7 +963,7 @@ public:
         }
         dynamicLambdaSignatureCache_.clear();
         functionalInterfaceCache_.clear();
-        apparentTypes_.clear();
+        ClearApparentTypes();
         for (auto &dynamicCallNamesMap : dynamicCallNames_) {
             dynamicCallNamesMap.clear();
         }
@@ -1116,6 +1118,7 @@ private:
     DynamicLambdaObjectSignatureMap dynamicLambdaSignatureCache_;
     FunctionalInterfaceMap functionalInterfaceCache_;
     TypeMapping apparentTypes_;
+    ark::os::memory::RecursiveMutex apparentTypesLock_;
     std::array<DynamicCallNamesMap, 2U> dynamicCallNames_;
     std::recursive_mutex mtx_;
     evaluate::ScopedDebugInfoPlugin *debugInfoPlugin_ {nullptr};

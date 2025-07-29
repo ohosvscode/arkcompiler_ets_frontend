@@ -105,6 +105,7 @@ public:
 
     const RelationEntry *Find(RelationKey key) const
     {
+        ark::os::memory::ReadLockHolder lock(rwLock_);
         auto it = cached_.find(key);
         if (it == cached_.cend()) {
             return nullptr;
@@ -114,16 +115,19 @@ public:
 
     void Insert(RelationKey key, RelationEntry entry)
     {
+        ark::os::memory::WriteLockHolder lock(rwLock_);
         cached_.insert({key, entry});
     }
 
     void Clear()
     {
+        ark::os::memory::WriteLockHolder lock(rwLock_);
         cached_.clear();
     }
 
 private:
     ArenaUnorderedMap<RelationKey, RelationEntry> cached_;
+    mutable ark::os::memory::RWLock rwLock_;
 };
 
 class TypeRelation {
