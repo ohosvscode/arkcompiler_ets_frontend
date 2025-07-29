@@ -123,9 +123,6 @@ static T *CloneNodeIfNotNullptr(T *node, ArenaAllocator *allocator)
 Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
 {
     ES2PANDA_ASSERT(typeToBePartial->IsETSReferenceType());
-    if (typeToBePartial->IsTypeError() || typeToBePartial->IsETSNeverType() || typeToBePartial->IsETSAnyType()) {
-        return typeToBePartial;
-    }
 
     if (typeToBePartial->IsGradualType()) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -141,9 +138,13 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
         return HandleUnionForPartialType(typeToBePartial->AsETSUnionType());
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
-                                  typeToBePartial->Variable()->Declaration()->Node());
+    if (typeToBePartial->IsETSObjectType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
+                                      typeToBePartial->Variable()->Declaration()->Node());
+    }
+
+    return typeToBePartial;
 }
 
 Type *ETSChecker::CreatePartialTypeParameter(ETSTypeParameter *typeToBePartial)
