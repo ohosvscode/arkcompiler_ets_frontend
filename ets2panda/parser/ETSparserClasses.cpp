@@ -332,10 +332,22 @@ ir::AstNode *ETSParser::HandleAmbientDeclaration(ir::ModifierFlags &memberModifi
                 return parseClassMethod(memberName);
             }
         } else {
+            if (auto *dup = CheckDuplicateAmbientIndex(ambientIndexerSeen_, startPosAmbient)) {
+                return dup;
+            }
             return ParseAmbientSignature(startPosAmbient);
         }
     }
     return nullptr;
+}
+
+ir::Statement *ETSParser::CheckDuplicateAmbientIndex(bool ambientIndexerSeen, const lexer::SourcePosition &startPos)
+{
+    if (!ambientIndexerSeen) {
+        return nullptr;
+    }
+    LogError(diagnostic::DUPLICATE_INDEX_SIGNATURE, {}, startPos);
+    return AllocBrokenStatement(startPos);
 }
 
 // Helper method for ir::ModifierFlags ETSParser::ParseClassMethodModifiers(bool seenStatic)
@@ -1056,6 +1068,7 @@ ir::AstNode *ETSParser::ParseInterfaceField()
         fieldModifiers |= ir::ModifierFlags::DECLARE;
         auto property = HandleAmbientDeclaration(fieldModifiers, parseClassMethod);
         if (property != nullptr) {
+            ambientIndexerSeen_ = true;
             return property;
         }
     }

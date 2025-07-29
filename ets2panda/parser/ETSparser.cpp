@@ -2132,6 +2132,8 @@ ir::AstNode *ETSParser::ParseAmbientSignature(const lexer::SourcePosition &start
                                               ir::DummyNodeFlag::INDEXER, typeAnno);
     ES2PANDA_ASSERT(dummyNode != nullptr);
     dummyNode->SetRange({startPos, Lexer()->GetToken().End()});
+    Lexer()->NextToken();  // eat return type
+    ambientIndexerSeen_ = true;
     return dummyNode;
 }
 
