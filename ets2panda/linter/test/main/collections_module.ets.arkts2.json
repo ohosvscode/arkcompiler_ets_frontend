@@ -13,186 +13,216 @@
         "See the License for the specific language governing permissions and",
         "limitations under the License."
     ],
-    "result": [
-        {
-            "line": 16,
-            "column": 10,
-            "endLine": 16,
-            "endColumn": 21,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 18,
-            "column": 25,
-            "endLine": 18,
-            "endColumn": 41,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 20,
-            "column": 25,
-            "endLine": 20,
-            "endColumn": 39,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 26,
-            "column": 23,
-            "endLine": 26,
-            "endColumn": 40,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 26,
-            "column": 55,
-            "endLine": 26,
-            "endColumn": 72,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 28,
-            "column": 28,
-            "endLine": 28,
-            "endColumn": 50,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 30,
-            "column": 28,
-            "endLine": 30,
-            "endColumn": 48,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 32,
-            "column": 21,
-            "endLine": 32,
-            "endColumn": 43,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 34,
-            "column": 23,
-            "endLine": 34,
-            "endColumn": 45,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 34,
-            "column": 60,
-            "endLine": 34,
-            "endColumn": 82,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 40,
-            "column": 22,
-            "endLine": 40,
-            "endColumn": 39,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 41,
-            "column": 11,
-            "endLine": 41,
-            "endColumn": 50,
-            "problem": "AnyType",
-            "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 41,
-            "column": 17,
-            "endLine": 41,
-            "endColumn": 32,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 41,
-            "column": 29,
-            "endLine": 41,
-            "endColumn": 32,
-            "problem": "ClassAsObjectError",
-            "suggest": "",
-            "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 44,
-            "column": 28,
-            "endLine": 44,
-            "endColumn": 49,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 45,
-            "column": 11,
-            "endLine": 45,
-            "endColumn": 58,
-            "problem": "AnyType",
-            "suggest": "",
-            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 45,
-            "column": 27,
-            "endLine": 45,
-            "endColumn": 48,
-            "problem": "DynamicCtorCall",
-            "suggest": "",
-            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 45,
-            "column": 27,
-            "endLine": 45,
-            "endColumn": 48,
-            "problem": "NoNeedStdLibSendableContainer",
-            "suggest": "",
-            "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
-            "severity": "ERROR"
-        }
-    ]
+  "result": [
+    {
+      "line": 16,
+      "column": 10,
+      "endLine": 16,
+      "endColumn": 21,
+      "problem": "LimitedStdLibNoImportConcurrency",
+      "suggest": "",
+      "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 16,
+      "column": 10,
+      "endLine": 16,
+      "endColumn": 21,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 18,
+      "column": 10,
+      "endLine": 18,
+      "endColumn": 41,
+      "problem": "LimitedStdLibNoImportConcurrency",
+      "suggest": "",
+      "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 18,
+      "column": 25,
+      "endLine": 18,
+      "endColumn": 41,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 20,
+      "column": 10,
+      "endLine": 20,
+      "endColumn": 39,
+      "problem": "LimitedStdLibNoImportConcurrency",
+      "suggest": "",
+      "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 20,
+      "column": 25,
+      "endLine": 20,
+      "endColumn": 39,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 26,
+      "column": 23,
+      "endLine": 26,
+      "endColumn": 40,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 26,
+      "column": 55,
+      "endLine": 26,
+      "endColumn": 72,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 28,
+      "column": 28,
+      "endLine": 28,
+      "endColumn": 50,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 30,
+      "column": 28,
+      "endLine": 30,
+      "endColumn": 48,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 32,
+      "column": 21,
+      "endLine": 32,
+      "endColumn": 43,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 34,
+      "column": 23,
+      "endLine": 34,
+      "endColumn": 45,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 34,
+      "column": 60,
+      "endLine": 34,
+      "endColumn": 82,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 40,
+      "column": 22,
+      "endLine": 40,
+      "endColumn": 39,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 41,
+      "column": 11,
+      "endLine": 41,
+      "endColumn": 50,
+      "problem": "AnyType",
+      "suggest": "",
+      "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 41,
+      "column": 17,
+      "endLine": 41,
+      "endColumn": 32,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 41,
+      "column": 29,
+      "endLine": 41,
+      "endColumn": 32,
+      "problem": "ClassAsObjectError",
+      "suggest": "",
+      "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 44,
+      "column": 28,
+      "endLine": 44,
+      "endColumn": 49,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 45,
+      "column": 11,
+      "endLine": 45,
+      "endColumn": 58,
+      "problem": "AnyType",
+      "suggest": "",
+      "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 45,
+      "column": 27,
+      "endLine": 45,
+      "endColumn": 48,
+      "problem": "DynamicCtorCall",
+      "suggest": "",
+      "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 45,
+      "column": 27,
+      "endLine": 45,
+      "endColumn": 48,
+      "problem": "NoNeedStdLibSendableContainer",
+      "suggest": "",
+      "rule": "Sendable containers are not supported (arkts-no-need-stdlib-sendable-containers)",
+      "severity": "ERROR"
+    }
+  ]
 }
