@@ -19,7 +19,9 @@ function foo(a: Object, x: int): void {
     let b = a as A;
     let c = a as 1;
     let d = a as (x + 1);
-    let e = a as b;
+    let e = a as (long + 1);
+    let f = a as long + 1;
+    let g = a as b;
 }
 
 /* @@? 20:18 Error SyntaxError: Invalid Type. */

@@ -703,8 +703,12 @@ ir::Expression *ParserImpl::ParseBinaryExpression(ir::Expression *left, Expressi
 
         ir::Expression *resultExpr = nullptr;
         if (opToken.KeywordType() == lexer::TokenType::KEYW_AS) {
-            // TODO add check for TypeNode to avoid assertion
-            resultExpr = AllocNode<ir::TSAsExpression>(leftOperand, right->AsTypeNode(), false);
+            if (LIKELY(right->IsTypeNode())) {
+                resultExpr = AllocNode<ir::TSAsExpression>(leftOperand, right->AsTypeNode(), false);
+            } else {
+                LogError(diagnostic::INVALID_AS_CAST_TYPE, {leftOperand->DumpEtsSrc(), right->DumpEtsSrc()}, right->Start());
+                resultExpr = AllocBrokenType({right->Start(), right->End()});
+            }
         } else {
             resultExpr = AllocNode<ir::BinaryExpression>(leftOperand, right, opToken.Type());
         }
