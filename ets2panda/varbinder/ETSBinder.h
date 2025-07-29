@@ -57,9 +57,10 @@ using DynamicImportVariables = ArenaUnorderedMap<const Variable *, DynamicImport
 
 class ETSBinder : public TypedBinder {
 public:
-    explicit ETSBinder(ArenaAllocator *allocator)
-        : TypedBinder(allocator),
-          globalRecordTable_(allocator, Program(), RecordTableFlags::NONE),
+    explicit ETSBinder()
+        // NOLINTNEXTLINE
+        : TypedBinder(),
+          globalRecordTable_(Allocator(), Program(), RecordTableFlags::NONE),
           recordTable_(&globalRecordTable_),
           externalRecordTable_(Allocator()->Adapter()),
           defaultImports_(Allocator()->Adapter()),
@@ -71,7 +72,7 @@ public:
         InitImplicitThisParam();
     }
 
-    ETSBinder() = delete;
+    ETSBinder(ArenaAllocator *allocator) = delete;
     NO_COPY_SEMANTIC(ETSBinder);
     NO_MOVE_SEMANTIC(ETSBinder);
     ~ETSBinder() override = default;

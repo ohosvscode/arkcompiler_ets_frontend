@@ -732,8 +732,8 @@ ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const interfaceId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
-    const auto [decl, var] = VarBinder()->NewVarDecl<varbinder::InterfaceDecl>(interfaceId->Start(), ProgramAllocator(),
-                                                                               interfaceId->Name());
+    const auto [decl, var] = VarBinder()->NewVarDecl<varbinder::InterfaceDecl>(
+        interfaceId->Start(), VarBinder()->Allocator(), interfaceId->Name());
     ES2PANDA_ASSERT(interfaceId != nullptr);
     interfaceId->SetVariable(var);
 

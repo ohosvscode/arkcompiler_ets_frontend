@@ -53,9 +53,12 @@ class ETSBinder;
 
 class VarBinder {
 public:
-    explicit VarBinder(ArenaAllocator *allocator) : allocator_(allocator), functionScopes_(allocator_->Adapter()) {}
+    explicit VarBinder()
+        : allocator_(SpaceType::SPACE_TYPE_COMPILER, nullptr, true), functionScopes_(allocator_.Adapter())
+    {
+    }
 
-    VarBinder() = delete;
+    VarBinder(ArenaAllocator *allocator) = delete;
     NO_COPY_SEMANTIC(VarBinder);
     NO_MOVE_SEMANTIC(VarBinder);
     virtual ~VarBinder() = default;
@@ -177,9 +180,9 @@ public:
     template <typename T>
     friend class LexicalScope;
 
-    [[nodiscard]] ArenaAllocator *Allocator() const noexcept
+    [[nodiscard]] ThreadSafeArenaAllocator *Allocator() const noexcept
     {
-        return allocator_;
+        return const_cast<ThreadSafeArenaAllocator *>(&allocator_);
     }
 
     [[nodiscard]] const ArenaVector<FunctionScope *> &Functions() const noexcept
@@ -288,7 +291,6 @@ protected:
     virtual void CopyTo(VarBinder *target)
     {
         target->program_ = program_;
-        target->allocator_ = allocator_;
         target->context_ = context_;
         target->bindingOptions_ = bindingOptions_;
         target->genStdLib_ = genStdLib_;
@@ -296,7 +298,7 @@ protected:
 
 private:
     parser::Program *program_ {};
-    ArenaAllocator *allocator_ {};
+    ThreadSafeArenaAllocator allocator_;
     public_lib::Context *context_ {};
     GlobalScope *topScope_ {};
     Scope *scope_ {};

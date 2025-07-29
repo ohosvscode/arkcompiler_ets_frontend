@@ -341,7 +341,7 @@ static void InitializeContext(Context *res)
     res->phaseManager = new compiler::PhaseManager(res, ScriptExtension::ETS, res->allocator);
     res->queue = new compiler::CompileQueue(res->config->options->GetThread());
 
-    auto *varbinder = res->allocator->New<varbinder::ETSBinder>(res->allocator);
+    auto *varbinder = res->allocator->New<varbinder::ETSBinder>();
     res->parserProgram = res->allocator->New<parser::Program>(res->allocator, varbinder);
     res->parser = new parser::ETSParser(res->parserProgram, *res->config->options, *res->diagnosticEngine,
                                         parser::ParserStatus::NO_OPTS);
