@@ -27,6 +27,8 @@
 
 namespace ark::es2panda::declgen_ets2ts {
 
+constexpr const char* NON_INTEROP_FLAG = "@noninterop";
+
 struct DeclgenOptions {
     bool exportAll = false;
     bool isolated = false;
