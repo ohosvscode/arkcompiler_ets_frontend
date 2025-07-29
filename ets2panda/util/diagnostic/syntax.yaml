@@ -537,6 +537,10 @@ syntax:
   id: 93
   message: "Invalid assertion."
 
+- name: INVALID_AS_CAST_TYPE
+  id: 355
+  message: "Cannot cast '{}' to '{}'."
+
 - name: INVALID_BIGINT
   id: 255
   message: "Invalid BigInt number."

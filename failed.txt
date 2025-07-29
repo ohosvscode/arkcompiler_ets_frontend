@@ -1,0 +1,4 @@
+# New failures at #FailKind.ES2PANDA_FAIL - 1 tests:
+07.expressions/29.assignment/01.simple_assignment_operator/ord21.ets
+# New failures at #FailKind.ABORT_FAIL - 1 tests:
+17.experimental_features/13.adding_functionality_to_existing_types/extension_functions_class_6.ets

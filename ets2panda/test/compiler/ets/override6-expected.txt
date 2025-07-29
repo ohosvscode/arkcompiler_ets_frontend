@@ -223,7 +223,7 @@
                 },
                 "end": {
                   "line": 20,
-                  "column": 24,
+                  "column": 22,
                   "program": "override6.ets"
                 }
               }
@@ -236,7 +236,7 @@
               },
               "end": {
                 "line": 20,
-                "column": 24,
+                "column": 22,
                 "program": "override6.ets"
               }
             }
@@ -249,7 +249,7 @@
             },
             "end": {
               "line": 20,
-              "column": 24,
+              "column": 22,
               "program": "override6.ets"
             }
           }
@@ -321,7 +321,7 @@
                   },
                   "end": {
                     "line": 22,
-                    "column": 23,
+                    "column": 21,
                     "program": "override6.ets"
                   }
                 }
@@ -334,7 +334,7 @@
                 },
                 "end": {
                   "line": 22,
-                  "column": 23,
+                  "column": 21,
                   "program": "override6.ets"
                 }
               }

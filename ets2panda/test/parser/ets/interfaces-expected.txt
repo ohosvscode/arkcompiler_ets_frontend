@@ -1103,7 +1103,7 @@
                 },
                 "end": {
                   "line": 27,
-                  "column": 24,
+                  "column": 23,
                   "program": "interfaces.ets"
                 }
               }
@@ -1116,7 +1116,7 @@
               },
               "end": {
                 "line": 27,
-                "column": 24,
+                "column": 23,
                 "program": "interfaces.ets"
               }
             }
@@ -1129,7 +1129,7 @@
             },
             "end": {
               "line": 27,
-              "column": 24,
+              "column": 23,
               "program": "interfaces.ets"
             }
           }
@@ -1165,7 +1165,7 @@
                 },
                 "end": {
                   "line": 27,
-                  "column": 29,
+                  "column": 27,
                   "program": "interfaces.ets"
                 }
               }
@@ -1178,7 +1178,7 @@
               },
               "end": {
                 "line": 27,
-                "column": 29,
+                "column": 27,
                 "program": "interfaces.ets"
               }
             }
@@ -1191,7 +1191,7 @@
             },
             "end": {
               "line": 27,
-              "column": 29,
+              "column": 27,
               "program": "interfaces.ets"
             }
           }

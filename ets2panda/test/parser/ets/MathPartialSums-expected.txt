@@ -3702,7 +3702,7 @@
                               "loc": {
                                 "start": {
                                   "line": 59,
-                                  "column": 16,
+                                  "column": 11,
                                   "program": "MathPartialSums.ets"
                                 },
                                 "end": {
@@ -4170,7 +4170,7 @@
                           "loc": {
                             "start": {
                               "line": 69,
-                              "column": 17,
+                              "column": 12,
                               "program": "MathPartialSums.ets"
                             },
                             "end": {
@@ -5100,7 +5100,7 @@
                             "loc": {
                               "start": {
                                 "line": 79,
-                                "column": 48,
+                                "column": 22,
                                 "program": "MathPartialSums.ets"
                               },
                               "end": {

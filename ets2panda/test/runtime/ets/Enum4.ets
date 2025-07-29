@@ -104,9 +104,9 @@ function main(): void {
 
   arktest.assertEQ( 2 as Color as int, 2)
   arktest.assertEQ( Color.Blue as int as Color, Color.Blue)
-  arktest.assertEQ( (Color.Green as int + 2) as Color, (Color.Blue as int - 1) as Color)
+  arktest.assertEQ( ((Color.Green as int) + 2) as Color, ((Color.Blue as int) - 1) as Color)
   try {
-    arktest.assertEQ((Color.Green as int + 1) as Color, Color.getValueOf("Red"))
+    arktest.assertEQ(((Color.Green as int) + 1) as Color, Color.getValueOf("Red"))
   } catch (e) {
   }
 }

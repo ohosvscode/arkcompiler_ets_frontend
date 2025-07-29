@@ -296,7 +296,7 @@
                               },
                               "end": {
                                 "line": 17,
-                                "column": 21,
+                                "column": 34,
                                 "program": "lambda_cast_infer_type_void.ets"
                               }
                             }
@@ -309,7 +309,7 @@
                             },
                             "end": {
                               "line": 17,
-                              "column": 21,
+                              "column": 34,
                               "program": "lambda_cast_infer_type_void.ets"
                             }
                           }
@@ -324,7 +324,7 @@
                         },
                         "end": {
                           "line": 17,
-                          "column": 21,
+                          "column": 34,
                           "program": "lambda_cast_infer_type_void.ets"
                         }
                       }

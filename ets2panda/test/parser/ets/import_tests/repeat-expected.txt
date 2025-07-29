@@ -248,7 +248,7 @@
                       },
                       "end": {
                         "line": 20,
-                        "column": 19,
+                        "column": 18,
                         "program": "repeat.ets"
                       }
                     }
@@ -261,7 +261,7 @@
                     },
                     "end": {
                       "line": 20,
-                      "column": 19,
+                      "column": 18,
                       "program": "repeat.ets"
                     }
                   }
@@ -376,7 +376,7 @@
                                 },
                                 "end": {
                                   "line": 20,
-                                  "column": 19,
+                                  "column": 18,
                                   "program": "repeat.ets"
                                 }
                               }
@@ -389,7 +389,7 @@
                               },
                               "end": {
                                 "line": 20,
-                                "column": 19,
+                                "column": 18,
                                 "program": "repeat.ets"
                               }
                             }

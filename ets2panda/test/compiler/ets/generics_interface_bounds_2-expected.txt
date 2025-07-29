@@ -169,7 +169,7 @@
                   },
                   "end": {
                     "line": 17,
-                    "column": 28,
+                    "column": 27,
                     "program": "generics_interface_bounds_2.ets"
                   }
                 }
@@ -182,7 +182,7 @@
                 },
                 "end": {
                   "line": 17,
-                  "column": 28,
+                  "column": 27,
                   "program": "generics_interface_bounds_2.ets"
                 }
               }
@@ -248,7 +248,7 @@
                   },
                   "end": {
                     "line": 17,
-                    "column": 44,
+                    "column": 43,
                     "program": "generics_interface_bounds_2.ets"
                   }
                 }
@@ -261,7 +261,7 @@
                 },
                 "end": {
                   "line": 17,
-                  "column": 44,
+                  "column": 43,
                   "program": "generics_interface_bounds_2.ets"
                 }
               }

@@ -20,9 +20,10 @@ function main(): void {
   }
 }
 
-/* @@? 18:19 Error TypeError: Bad operand type, the types of the operands must be numeric, same enumeration, or boolean type. */
+/* @@? 18:19 Error TypeError: Invalid left-hand side of assignment expression */
 /* @@? 18:25 Error SyntaxError: Unexpected token 'let'. */
 /* @@? 18:29 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 18:31 Error SyntaxError: Invalid left-hand side in assignment expression. */
 /* @@? 18:38 Error TypeError: Cannot find type 'A'. */
 /* @@? 18:68 Error TypeError: Cannot find type 'A'. */
 /* @@? 18:72 Error TypeError: Unresolved reference f */

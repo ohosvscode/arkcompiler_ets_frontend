@@ -26,13 +26,22 @@ function main() {
 /* @@? 18:1 Error SyntaxError: Unexpected token, expected '('. */
 /* @@? 18:5 Error SyntaxError: Unexpected token 'foo2'. */
 /* @@? 18:5 Error TypeError: Unresolved reference foo2 */
-/* @@? 19:1 Error SyntaxError: Unexpected token, expected '=>'. */
+/* @@? 18:12 Error SyntaxError: Unexpected token '<'. */
+/* @@? 18:13 Error SyntaxError: Unexpected token 'T'. */
+/* @@? 18:13 Error TypeError: Unresolved reference T */
+/* @@? 18:16 Error SyntaxError: Unexpected token ')'. */
+/* @@? 19:1 Error SyntaxError: Unexpected token, expected ')'. */
 /* @@? 19:5 Error SyntaxError: Unexpected token 'foo3'. */
 /* @@? 19:5 Error TypeError: Unresolved reference foo3 */
-/* @@? 19:15 Error SyntaxError: Unexpected token, expected '('. */
+/* @@? 19:12 Error SyntaxError: Unexpected token '<'. */
+/* @@? 19:13 Error SyntaxError: Unexpected token 'T'. */
+/* @@? 19:15 Error SyntaxError: Unexpected token ';'. */
 /* @@? 20:17 Error SyntaxError: Unexpected token, expected '=>'. */
 /* @@? 23:5 Error SyntaxError: Unexpected token, expected '('. */
 /* @@? 23:9 Error SyntaxError: Unexpected token 'foo6'. */
 /* @@? 23:9 Error TypeError: Unresolved reference foo6 */
-/* @@? 24:1 Error SyntaxError: Unexpected token, expected '=>'. */
-/* @@? 39:1 Error SyntaxError: Expected '}', got 'end of stream'. */
+/* @@? 23:16 Error SyntaxError: Unexpected token '<'. */
+/* @@? 23:17 Error SyntaxError: Unexpected token 'T'. */
+/* @@? 23:20 Error SyntaxError: Unexpected token ')'. */
+/* @@? 24:1 Error SyntaxError: Unexpected token, expected ')'. */
+/* @@? 48:1 Error SyntaxError: Expected '}', got 'end of stream'. */
