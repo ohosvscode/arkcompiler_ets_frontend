@@ -379,8 +379,8 @@ void TSDeclGen::GenDeclarations()
     for (auto *globalStatement : program_->Ast()->Statements()) {
         ResetState();
         ResetClassNode();
-        const auto jsdoc = compiler::JsdocStringFromDeclaration(globalStatement);
-        if (jsdoc.Utf8().find(NON_INTEROP_FLAG) != std::string_view::npos) {
+        const auto jsdoc = compiler::JsdocStringFromDeclaration(globalStatement).Mutf8();
+        if (jsdoc.find(NON_INTEROP_FLAG) != std::string_view::npos) {
             continue;
         } else if (globalStatement->IsClassDeclaration()) {
             GenClassDeclaration(globalStatement->AsClassDeclaration());
@@ -686,6 +686,8 @@ void TSDeclGen::ProcessFuncParameter(varbinder::LocalVariable *param)
     if (std::string(param->Name()).find("<property>") != std::string::npos) {
         return;
     }
+
+    GenJsdoc(param->Declaration()->Node());
 
     ProcessParameterName(param);
 
@@ -1739,6 +1741,9 @@ void TSDeclGen::GenTypeAliasDeclaration(const ir::TSTypeAliasDeclaration *typeAl
     if (!ShouldEmitDeclarationSymbol(typeAlias->Id())) {
         return;
     }
+
+    GenJsdoc(typeAlias);
+
     if (state_.inClass) {
         auto indent = GetIndent();
         OutDts(indent);
@@ -1770,6 +1775,8 @@ void TSDeclGen::GenEnumDeclaration(const ir::ClassProperty *enumMember)
         return;
     }
 
+    GenJsdoc(enumMember);
+
     ProcessIndent();
 
     OutDts(GetKeyIdent(enumMember->Key())->Name());
@@ -1798,6 +1805,9 @@ void TSDeclGen::GenInterfaceDeclaration(const ir::TSInterfaceDeclaration *interf
     if (!ShouldEmitDeclarationSymbol(interfaceDecl->Id())) {
         return;
     }
+
+    GenJsdoc(interfaceDecl);
+
     GenAnnotations(interfaceDecl);
     state_.inInterface = true;
     if (classNode_.isIndirect) {
@@ -1881,6 +1891,8 @@ bool TSDeclGen::GenInterfaceProp(const ir::MethodDefinition *methodDef)
     if (!methodDef->OriginalNode()->IsClassProperty()) {
         return false;
     }
+
+    GenJsdoc(methodDef);
 
     const auto methodName = GetKeyIdent(methodDef->Key())->Name().Mutf8();
     const auto classProp = methodDef->OriginalNode()->AsClassProperty();
@@ -2115,8 +2127,8 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
     state_.inClass = true;
     std::unordered_set<std::string> processedMethods;
     for (const auto *prop : classDef->Body()) {
-        const auto jsdoc = compiler::JsdocStringFromDeclaration(prop);
-        if (jsdoc.Utf8().find(NON_INTEROP_FLAG) != std::string_view::npos) {
+        const auto jsdoc = compiler::JsdocStringFromDeclaration(prop).Mutf8();
+        if (jsdoc.find(NON_INTEROP_FLAG) != std::string_view::npos) {
             continue;
         } else if (classDef->IsEnumTransformed()) {
             if (prop->IsClassProperty()) {
@@ -2174,13 +2186,18 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
     PrepareClassDeclaration(classDef);
     const auto className = classDef->Ident()->Name().Mutf8();
     DebugPrint("GenClassDeclaration: " + className);
+
     if (ShouldSkipClassDeclaration(className)) {
         return;
     }
+
+    GenJsdoc(classDecl);
+
     if (state_.inGlobalClass) {
         classNode_.indentLevel = 1;
         ProcessClassBody(classDef);
     }
+
     if (!state_.inGlobalClass && ShouldEmitDeclarationSymbol(classDef->Ident())) {
         HandleClassDeclarationTypeInfo(classDef, className);
         if (!classDef->IsNamespaceTransformed()) {
@@ -2192,6 +2209,7 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
         CloseClassBlock(true);
         classNode_.indentLevel = originalIndentLevel;
     }
+
     if (classNode_.hasNestedClass || state_.inNamespace || state_.inEnum) {
         classNode_.indentLevel > 1 ? classNode_.indentLevel-- : classNode_.indentLevel = 1;
         if (!ShouldEmitDeclarationSymbol(classDef->Ident())) {
@@ -2205,6 +2223,7 @@ void TSDeclGen::GenClassDeclaration(const ir::ClassDeclaration *classDecl)
             state_.inEnum = false;
         }
     }
+
     if (classDef->IsDefaultExported()) {
         exportSet_.insert(className);
         OutDts("export default ", className, ";");
@@ -2266,6 +2285,9 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     if (ShouldSkipMethodDeclaration(methodDef)) {
         return;
     }
+
+    GenJsdoc(methodDef);
+
     const auto methodIdent = GetKeyIdent(methodDef->Key());
     auto methodName = methodIdent->Name().Mutf8();
     if (methodName.compare("$_iterator") == 0) {
@@ -2409,7 +2431,7 @@ void TSDeclGen::GenPropDeclaration(const ir::ClassProperty *classProp)
     }
 
     const auto propName = GetKeyIdent(classProp->Key())->Name().Mutf8();
-    // The class property generated for enums starts with "#" are invalid properties, and should not be generated.
+    // The class properties generated for enums start with "#" are invalid properties, and should not be generated.
     if (propName.find('#') != std::string::npos) {
         DebugPrint("  Skip Generate enum PropDeclaration: " + propName);
         return;
@@ -2462,6 +2484,9 @@ void TSDeclGen::GenPropAccessor(const ir::ClassProperty *classProp, const std::s
     if (accessorKind != "set " && accessorKind != "get ") {
         return;
     }
+
+    GenJsdoc(classProp);
+
     if (!classProp->Annotations().empty()) {
         GenAnnotations(classProp);
     }
@@ -2491,6 +2516,8 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
     const bool isDefaultExported = globalVar->IsDefaultExported();
     DebugPrint("GenGlobalVarDeclaration: " + varName);
 
+    GenJsdoc(globalVar);
+
     GenAnnotations(globalVar);
 
     exportSet_.insert(varName);
@@ -2508,6 +2535,21 @@ void TSDeclGen::GenGlobalVarDeclaration(const ir::ClassProperty *globalVar)
     }
 
     EmitPropGlueCode(globalVar, varName);
+}
+
+void TSDeclGen::GenJsdoc(const ir::AstNode *node)
+{
+    auto const jsdoc = compiler::JsdocStringFromDeclaration(node).Mutf8();
+    if (jsdoc == EMPTY_JSDOC) {
+        return;
+    }
+
+    if (node->IsETSParameterExpression()) {
+        OutEndlDts();
+    }
+
+    OutDts(jsdoc);
+    OutEndlDts();
 }
 
 bool WriteToFile(const std::string &path, const std::string &content, checker::ETSChecker *checker)

@@ -28,6 +28,7 @@
 namespace ark::es2panda::declgen_ets2ts {
 
 constexpr const char *NON_INTEROP_FLAG = "@noninterop";
+constexpr const char *EMPTY_JSDOC = "Empty Jsdoc";
 
 struct DeclgenOptions {
     bool exportAll = false;
@@ -255,6 +256,8 @@ private:
                                  std::unordered_set<std::string> &processedMethods);
     void ProcessMethodsFromInterfaces(std::unordered_set<std::string> &processedMethods,
                                       const ArenaVector<checker::ETSObjectType *> &interfaces);
+
+    void GenJsdoc(const ir::AstNode *node);
 
     void OutDts() {}
 
