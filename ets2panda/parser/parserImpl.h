@@ -216,6 +216,10 @@ public:
     void LogSyntaxError(std::string_view errorMessage, const lexer::SourcePosition &pos);
     void LogSyntaxError(const util::DiagnosticMessageParams &list, const lexer::SourcePosition &pos);
 
+    void CollectStdLibPaths() const;
+    const std::optional<ArenaUnorderedSet<util::StringView>> &GetStdLibDirs() const;
+    void SetStdLibDirs(ArenaUnorderedSet<util::StringView> &dirs) const;
+
 protected:
     void LogParameterModifierError(ir::ModifierFlags status);
     // Error handling
@@ -601,6 +605,7 @@ private:
     util::DiagnosticEngine &diagnosticEngine_;
     public_lib::Context *ctx_ {nullptr};
     RecursiveContext recursiveCtx_;
+    mutable std::optional<ArenaUnorderedSet<util::StringView>> stdLibDirectories_ {};
 };
 }  // namespace ark::es2panda::parser
 

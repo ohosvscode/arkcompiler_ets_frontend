@@ -87,6 +87,34 @@ void ParserImpl::ParseProgram(ScriptKind kind)
     program_->SetAst(blockStmt);
 }
 
+const std::optional<ArenaUnorderedSet<util::StringView>> &ParserImpl::GetStdLibDirs() const
+{
+    return stdLibDirectories_;
+}
+void ParserImpl::SetStdLibDirs(ArenaUnorderedSet<util::StringView> &dirs) const
+{
+    stdLibDirectories_ = dirs;
+}
+
+void ParserImpl::CollectStdLibPaths() const
+{
+    auto isDynamic = GetProgram()->IsDeclForDynamicStaticInterop();
+    ArenaUnorderedSet<util::StringView> stdLibDirs = ArenaUnorderedSet<util::StringView>(Allocator()->Adapter());
+    for (auto const &stdLibPath : util::Helpers::StdLib()) {
+        std::optional<std::string> resolvedPath;
+        if (!GetOptions().GetStdlib().empty()) {
+            resolvedPath = std::string(ark::os::GetAbsolutePath(GetOptions().GetStdlib()) +
+                                       ark::os::file::File::GetPathDelim().at(0) + std::string(stdLibPath));
+        } else if (GetOptions().ArkTSConfig() != nullptr) {
+            resolvedPath = GetOptions().ArkTSConfig()->ResolvePath(std::string_view(stdLibPath), isDynamic);
+        } else {
+            break;
+        }
+        stdLibDirs.insert(util::StringView(util::UString(ark::os::NormalizePath(*resolvedPath), Allocator()).View()));
+    }
+    SetStdLibDirs(stdLibDirs);
+}
+
 bool ParserImpl::InAmbientContext()
 {
     return (context_.Status() & ParserStatus::IN_AMBIENT_CONTEXT) != 0;
