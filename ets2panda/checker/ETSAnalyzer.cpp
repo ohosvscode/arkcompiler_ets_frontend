@@ -122,7 +122,6 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
     }
 
     ES2PANDA_ASSERT(st->Id()->Variable() != nullptr);
-
     checker->CheckAnnotations(st->Annotations());
     if (st->TypeAnnotation() != nullptr) {
         st->TypeAnnotation()->Check(checker);
@@ -141,6 +140,9 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
 
     propertyType = propertyType != nullptr ? propertyType : checker->GlobalTypeError();
     st->SetTsType(propertyType);
+    if (st->Id()->Name().Is("c") || st->Id()->Name().Is("d")) {
+        std::cout << "xsx" << std::endl;
+    }
     if (st->IsDefinite() && st->TsType()->PossiblyETSNullish()) {
         checker->LogError(diagnostic::LATE_INITIALIZATION_FIELD_HAS_INVALID_TYPE, st->TypeAnnotation()->Start());
     }

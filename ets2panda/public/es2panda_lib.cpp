@@ -1126,6 +1126,15 @@ extern "C" bool IsImportTypeKind([[maybe_unused]] es2panda_Context *context, es2
     return false;
 }
 
+extern "C" es2panda_AstNode *CreateTypeNodeFromTsType(es2panda_Context *context, es2panda_Type *tsType)
+{
+    auto *typeE2p = reinterpret_cast<checker::Type *>(tsType);
+    auto *ctx = reinterpret_cast<Context *>(context);
+    auto *astNode = compiler::CreateTypeNodeFromTsType(ctx->allocator, typeE2p);
+    astNode->AddAstNodeFlags(ir::AstNodeFlags::NOCLEANUP);
+    return reinterpret_cast<es2panda_AstNode *>(astNode);
+}
+
 extern "C" char *GetLicenseFromRootNode(es2panda_Context *ctx, es2panda_AstNode *node)
 {
     auto E2pNode = reinterpret_cast<const ir::AstNode *>(node);
@@ -1407,6 +1416,7 @@ es2panda_Impl g_impl = {
     Es2pandaEnumToString,
     DeclarationFromIdentifier,
     IsImportTypeKind,
+    CreateTypeNodeFromTsType,
     JsdocStringFromDeclaration,
     GetLicenseFromRootNode,
     FirstDeclarationByNameFromNode,
