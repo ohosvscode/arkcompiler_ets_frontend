@@ -706,7 +706,8 @@ ir::Expression *ParserImpl::ParseBinaryExpression(ir::Expression *left, Expressi
             if (LIKELY(right->IsTypeNode())) {
                 resultExpr = AllocNode<ir::TSAsExpression>(leftOperand, right->AsTypeNode(), false);
             } else {
-                LogError(diagnostic::INVALID_AS_CAST_TYPE, {leftOperand->DumpEtsSrc(), right->DumpEtsSrc()}, right->Start());
+                LogError(diagnostic::INVALID_AS_CAST_TYPE, {leftOperand->DumpEtsSrc(), right->DumpEtsSrc()},
+                         right->Start());
                 resultExpr = AllocBrokenType({right->Start(), right->End()});
             }
         } else {
