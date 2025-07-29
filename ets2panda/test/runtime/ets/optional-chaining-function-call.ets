@@ -34,7 +34,7 @@ function foo(a: funcType | null) {
     let test = false;
     try {
         fruit = a!();
-    } catch (e: NullPointerError) {
+    } catch (e) {
         test = true;
     }
 

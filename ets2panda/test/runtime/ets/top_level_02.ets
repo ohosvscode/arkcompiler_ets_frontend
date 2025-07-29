@@ -27,7 +27,7 @@ switch (q) {
   }
 }
 
-class TestException extends Exception {
+class TestException extends Error {
 }
 
 arktest.assertEQ(q, 3)
@@ -38,10 +38,11 @@ try {
   q += 5;
   throw new TestException();
 }
-catch (e: TestException) {
-}
 catch (e) {
-  arktest.assertTrue(false)
+  if (e instanceof TestException) {
+  } else {
+    arktest.assertTrue(false)
+  }
 }
 
 arktest.assertEQ(q, 8)
