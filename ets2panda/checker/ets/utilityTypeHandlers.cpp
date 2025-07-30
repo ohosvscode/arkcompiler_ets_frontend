@@ -38,6 +38,20 @@ std::optional<ir::TypeNode *> ETSChecker::GetUtilityTypeTypeParamNode(
     return typeParams->Params().front();
 }
 
+static bool CheckTypeAvailiableAsClassOrInterface(Type *const type)
+{
+    if (type->IsETSObjectType() || type->IsETSTypeParameter() || type->IsETSArrayType() || type->IsETSTupleType() ||
+        type->IsETSUnionType()) {
+        return true;
+    }
+
+    if (type->IsGradualType()) {
+        return CheckTypeAvailiableAsClassOrInterface(type->AsGradualType()->GetBaseType());
+    }
+
+    return false;
+}
+
 Type *ETSChecker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstantiation *const typeParams,
                                                  const ir::Identifier *const ident)
 {
@@ -64,6 +78,15 @@ Type *ETSChecker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstan
 
     if (baseType->IsETSAnyType()) {
         return baseType;
+    }
+
+    if (utilityType == compiler::Signatures::PARTIAL_TYPE_NAME ||
+        utilityType == compiler::Signatures::READONLY_TYPE_NAME ||
+        utilityType == compiler::Signatures::REQUIRED_TYPE_NAME) {
+        if (!CheckTypeAvailiableAsClassOrInterface(baseType)) {
+            LogError(diagnostic::TYPE_INVALID_AS_CLASS_OR_INTERFACE, {baseType, utilityType}, typeParams->Start());
+            return baseType;
+        }
     }
 
     if (utilityType == compiler::Signatures::PARTIAL_TYPE_NAME) {
@@ -122,9 +145,14 @@ static T *CloneNodeIfNotNullptr(T *node, ArenaAllocator *allocator)
 
 Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
 {
+    ES2PANDA_ASSERT(typeToBePartial != nullptr);
     ES2PANDA_ASSERT(typeToBePartial->IsETSReferenceType());
-    if (typeToBePartial->IsTypeError() || typeToBePartial->IsETSNeverType() || typeToBePartial->IsETSAnyType()) {
-        return typeToBePartial;
+
+    if (typeToBePartial->IsETSArrayType()) {
+        ETSArrayType *const clonedArrayType =
+            ProgramAllocator()->New<ETSArrayType>(typeToBePartial->AsETSArrayType()->ElementType());
+        ES2PANDA_ASSERT(clonedArrayType != nullptr);
+        return clonedArrayType;
     }
 
     if (typeToBePartial->IsGradualType()) {
@@ -141,9 +169,13 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
         return HandleUnionForPartialType(typeToBePartial->AsETSUnionType());
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
-                                  typeToBePartial->Variable()->Declaration()->Node());
+    if (typeToBePartial->IsETSObjectType()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
+                                      typeToBePartial->Variable()->Declaration()->Node());
+    }
+
+    return typeToBePartial;
 }
 
 Type *ETSChecker::CreatePartialTypeParameter(ETSTypeParameter *typeToBePartial)
@@ -1056,6 +1088,20 @@ Type *ETSChecker::HandleRequiredType(Type *typeToBeRequired)
     }
 
     NamedTypeStackElement ntse(this, typeToBeRequired);
+    ES2PANDA_ASSERT(typeToBeRequired != nullptr);
+    if (typeToBeRequired->IsETSArrayType()) {
+        ETSArrayType *const clonedArrayType =
+            ProgramAllocator()->New<ETSArrayType>(typeToBeRequired->AsETSArrayType()->ElementType());
+        ES2PANDA_ASSERT(clonedArrayType != nullptr);
+        clonedArrayType->AddTypeFlag(TypeFlag::ETS_REQUIRED_TYPE_PARAMETER);
+        return clonedArrayType;
+    }
+
+    if (typeToBeRequired->IsETSTupleType()) {
+        Type *const clonedType = typeToBeRequired->Clone(this);
+        clonedType->AddTypeFlag(TypeFlag::ETS_REQUIRED_TYPE_PARAMETER);
+        return clonedType;
+    }
 
     if (typeToBeRequired->IsETSTypeParameter()) {
         auto *const requiredClone = typeToBeRequired->Clone(this);
@@ -1066,15 +1112,11 @@ Type *ETSChecker::HandleRequiredType(Type *typeToBeRequired)
     if (typeToBeRequired->IsETSUnionType()) {
         ArenaVector<Type *> unionTypes(ProgramAllocator()->Adapter());
         for (auto *type : typeToBeRequired->AsETSUnionType()->ConstituentTypes()) {
-            if (type->IsETSObjectType()) {
-                type = type->Clone(this);
-                ES2PANDA_ASSERT(type != nullptr);
-                MakePropertiesNonNullish(type->AsETSObjectType());
-            }
-
             if (type->IsETSNullType() || type->IsETSUndefinedType()) {
                 continue;
             }
+
+            type = HandleRequiredType(type);
 
             unionTypes.emplace_back(type);
         }
@@ -1084,11 +1126,10 @@ Type *ETSChecker::HandleRequiredType(Type *typeToBeRequired)
 
     if (typeToBeRequired->IsETSObjectType()) {
         typeToBeRequired->AsETSObjectType()->InstanceFields();  // call to instantiate properties
+        auto clonedType = typeToBeRequired->Clone(this);
+        MakePropertiesNonNullish(clonedType->MaybeBaseTypeOfGradualType()->AsETSObjectType());
+        return clonedType;
     }
-
-    typeToBeRequired = typeToBeRequired->Clone(this);
-
-    MakePropertiesNonNullish(typeToBeRequired->MaybeBaseTypeOfGradualType()->AsETSObjectType());
 
     return typeToBeRequired;
 }
