@@ -62,7 +62,7 @@ private privateMethod(): void {
     ASSERT_TRUE(it->second != nullptr);
     ASSERT_EQ(it->second->GetSetterStyle(), ark::es2panda::lsp::SetterStyle::NONE);
     ASSERT_EQ(it->second->GetAccessModifierStyle(), ark::es2panda::lsp::AccessModifierStyle::PUBLIC);
-    it = methods.find("action(fileName: string, position: number): number");
+    it = methods.find("action(fileName: string, position: double): double");
     ASSERT_TRUE(it != methods.end());
     ASSERT_TRUE(it->second != nullptr);
     ASSERT_EQ(it->second->GetSetterStyle(), ark::es2panda::lsp::SetterStyle::NONE);
@@ -233,9 +233,9 @@ class A extends B<string, number> {/*1*/};)";
     auto classCItems = classHierarchy[1].GetMethodItemList();
     ASSERT_TRUE(classCItems.find("func1(): void") != classCItems.end());
     ASSERT_TRUE(classCItems.find("func2(): string") != classCItems.end());
-    ASSERT_TRUE(classCItems.find("func3(): number") != classCItems.end());
+    ASSERT_TRUE(classCItems.find("func3(): double") != classCItems.end());
     ASSERT_TRUE(classCItems.find("func4(): boolean") != classCItems.end());
-    ASSERT_TRUE(classCItems.find("func5(): Array<number>") != classCItems.end());
+    ASSERT_TRUE(classCItems.find("func5(): Array<double>") != classCItems.end());
     initializer.DestroyContext(context);
 }
 
@@ -267,8 +267,8 @@ class A extends B {/*1*/};)";
     ASSERT_FALSE(classHierarchy.empty());
     ASSERT_EQ(classHierarchy[0].GetClassName(), "B");
     auto classBItems = classHierarchy[0].GetMethodItemList();
-    ASSERT_TRUE(classBItems.find("method1(parameter1: number): parameter") != classBItems.end());
-    ASSERT_TRUE(classBItems.find("method2(parameter1: number): number") != classBItems.end());
+    ASSERT_TRUE(classBItems.find("method1(parameter1: double): parameter") != classBItems.end());
+    ASSERT_TRUE(classBItems.find("method2(parameter1: double): double") != classBItems.end());
     ASSERT_TRUE(classBItems.find("method3(parameter1: string): Promise<string>") != classBItems.end());
     initializer.DestroyContext(context);
 }
@@ -356,11 +356,11 @@ class GrandSon extends Son {/*1*/
     auto sonItems = classHierarchy[0].GetPropertyItemList();
     size_t expectPropertyListSize = 2;
     ASSERT_EQ(sonItems.size(), expectPropertyListSize);
-    ASSERT_TRUE(sonItems.find("property1: number") != sonItems.end());
-    ASSERT_TRUE(sonItems.find("ChildExtraProperty2: number") != sonItems.end());
+    ASSERT_TRUE(sonItems.find("property1: double") != sonItems.end());
+    ASSERT_TRUE(sonItems.find("ChildExtraProperty2: double") != sonItems.end());
     auto parentItems = classHierarchy[1].GetPropertyItemList();
     ASSERT_EQ(parentItems.size(), 1);
-    ASSERT_TRUE(parentItems.find("property4: number") != parentItems.end());
+    ASSERT_TRUE(parentItems.find("property4: double") != parentItems.end());
     initializer.DestroyContext(context);
 }
 }  // namespace

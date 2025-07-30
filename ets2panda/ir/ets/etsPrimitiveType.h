@@ -53,6 +53,32 @@ public:
 
     [[nodiscard]] ETSPrimitiveType *Clone(ArenaAllocator *allocator, AstNode *parent) override;
 
+    std::string PrimitiveTypeToString() const
+    {
+        switch (type_) {
+            case ir::PrimitiveType::BYTE:
+                return "byte";
+            case ir::PrimitiveType::INT:
+                return "int";
+            case ir::PrimitiveType::LONG:
+                return "long";
+            case ir::PrimitiveType::SHORT:
+                return "short";
+            case ir::PrimitiveType::FLOAT:
+                return "float";
+            case ir::PrimitiveType::DOUBLE:
+                return "double";
+            case ir::PrimitiveType::BOOLEAN:
+                return "boolean";
+            case ir::PrimitiveType::CHAR:
+                return "char";
+            case ir::PrimitiveType::VOID:
+                return "void";
+            default:
+                ES2PANDA_UNREACHABLE();
+        }
+    }
+
 protected:
     ETSPrimitiveType *Construct(ArenaAllocator *allocator) override
     {

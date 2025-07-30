@@ -24,39 +24,7 @@
         "type": "ETSTuple",
         "types": [
           {
-            "type": "ETSTypeReference",
-            "part": {
-              "type": "ETSTypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "number",
-                "decorators": [],
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 21,
-                    "program": "tuple_types_15.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 27,
-                    "program": "tuple_types_15.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 21,
-                  "program": "tuple_types_15.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 27,
-                  "program": "tuple_types_15.ets"
-                }
-              }
-            },
+            "type": "ETSPrimitiveType",
             "loc": {
               "start": {
                 "line": 16,
@@ -294,39 +262,7 @@
                   "type": "ETSTuple",
                   "types": [
                     {
-                      "type": "ETSTypeReference",
-                      "part": {
-                        "type": "ETSTypeReferencePart",
-                        "name": {
-                          "type": "Identifier",
-                          "name": "number",
-                          "decorators": [],
-                          "loc": {
-                            "start": {
-                              "line": 18,
-                              "column": 30,
-                              "program": "tuple_types_15.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 36,
-                              "program": "tuple_types_15.ets"
-                            }
-                          }
-                        },
-                        "loc": {
-                          "start": {
-                            "line": 18,
-                            "column": 30,
-                            "program": "tuple_types_15.ets"
-                          },
-                          "end": {
-                            "line": 18,
-                            "column": 36,
-                            "program": "tuple_types_15.ets"
-                          }
-                        }
-                      },
+                      "type": "ETSPrimitiveType",
                       "loc": {
                         "start": {
                           "line": 18,
@@ -416,39 +352,7 @@
                               "type": "ETSTuple",
                               "types": [
                                 {
-                                  "type": "ETSTypeReference",
-                                  "part": {
-                                    "type": "ETSTypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 19,
-                                          "column": 15,
-                                          "program": "tuple_types_15.ets"
-                                        },
-                                        "end": {
-                                          "line": 19,
-                                          "column": 21,
-                                          "program": "tuple_types_15.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 19,
-                                        "column": 15,
-                                        "program": "tuple_types_15.ets"
-                                      },
-                                      "end": {
-                                        "line": 19,
-                                        "column": 21,
-                                        "program": "tuple_types_15.ets"
-                                      }
-                                    }
-                                  },
+                                  "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 19,
@@ -780,39 +684,7 @@
                               "type": "ETSTuple",
                               "types": [
                                 {
-                                  "type": "ETSTypeReference",
-                                  "part": {
-                                    "type": "ETSTypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 24,
-                                          "column": 24,
-                                          "program": "tuple_types_15.ets"
-                                        },
-                                        "end": {
-                                          "line": 24,
-                                          "column": 30,
-                                          "program": "tuple_types_15.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 24,
-                                        "column": 24,
-                                        "program": "tuple_types_15.ets"
-                                      },
-                                      "end": {
-                                        "line": 24,
-                                        "column": 30,
-                                        "program": "tuple_types_15.ets"
-                                      }
-                                    }
-                                  },
+                                  "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 24,
@@ -889,39 +761,7 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSTypeReference",
-                                  "part": {
-                                    "type": "ETSTypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 24,
-                                          "column": 49,
-                                          "program": "tuple_types_15.ets"
-                                        },
-                                        "end": {
-                                          "line": 24,
-                                          "column": 55,
-                                          "program": "tuple_types_15.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 24,
-                                        "column": 49,
-                                        "program": "tuple_types_15.ets"
-                                      },
-                                      "end": {
-                                        "line": 24,
-                                        "column": 55,
-                                        "program": "tuple_types_15.ets"
-                                      }
-                                    }
-                                  },
+                                  "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 24,
@@ -2127,39 +1967,7 @@
                               "type": "ETSTuple",
                               "types": [
                                 {
-                                  "type": "ETSTypeReference",
-                                  "part": {
-                                    "type": "ETSTypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 37,
-                                          "column": 17,
-                                          "program": "tuple_types_15.ets"
-                                        },
-                                        "end": {
-                                          "line": 37,
-                                          "column": 23,
-                                          "program": "tuple_types_15.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 37,
-                                        "column": 17,
-                                        "program": "tuple_types_15.ets"
-                                      },
-                                      "end": {
-                                        "line": 37,
-                                        "column": 23,
-                                        "program": "tuple_types_15.ets"
-                                      }
-                                    }
-                                  },
+                                  "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 37,

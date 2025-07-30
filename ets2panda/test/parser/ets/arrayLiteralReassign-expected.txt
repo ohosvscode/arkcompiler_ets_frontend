@@ -215,39 +215,7 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 1,
-                                              "column": 3,
-                                              "program": "arrayLiteralReassign.ets"
-                                            },
-                                            "end": {
-                                              "line": 1,
-                                              "column": 3,
-                                              "program": "arrayLiteralReassign.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 1,
-                                            "column": 3,
-                                            "program": "arrayLiteralReassign.ets"
-                                          },
-                                          "end": {
-                                            "line": 1,
-                                            "column": 3,
-                                            "program": "arrayLiteralReassign.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 1,

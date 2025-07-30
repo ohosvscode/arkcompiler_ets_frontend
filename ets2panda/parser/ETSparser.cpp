@@ -1439,6 +1439,7 @@ bool TypedParser::IsPrimitiveType(const lexer::TokenType &tokenType)
         case lexer::TokenType::KEYW_BYTE:
         case lexer::TokenType::KEYW_CHAR:
         case lexer::TokenType::KEYW_DOUBLE:
+        case lexer::TokenType::KEYW_NUMBER:
         case lexer::TokenType::KEYW_FLOAT:
         case lexer::TokenType::KEYW_INT:
         case lexer::TokenType::KEYW_LONG:

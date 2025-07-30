@@ -50,39 +50,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 12,
-                      "program": "requiredType_9.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 18,
-                      "program": "requiredType_9.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 17,
-                    "column": 12,
-                    "program": "requiredType_9.ets"
-                  },
-                  "end": {
-                    "line": 17,
-                    "column": 18,
-                    "program": "requiredType_9.ets"
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,

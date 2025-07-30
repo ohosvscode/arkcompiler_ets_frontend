@@ -1,7 +1,7 @@
 LOAD SUCCESS
 PROCEED TO PARSE SUCCESS
 SETTER: 
-public set member(value: number) {
+public set member(value: double) {
   this.m = value;
 }
 

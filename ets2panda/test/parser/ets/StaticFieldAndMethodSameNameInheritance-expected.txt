@@ -388,39 +388,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 21,
-                      "column": 7,
-                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                    },
-                    "end": {
-                      "line": 21,
-                      "column": 13,
-                      "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 21,
-                    "column": 7,
-                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                  },
-                  "end": {
-                    "line": 21,
-                    "column": 13,
-                    "program": "StaticFieldAndMethodSameNameInheritance.ets"
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 21,

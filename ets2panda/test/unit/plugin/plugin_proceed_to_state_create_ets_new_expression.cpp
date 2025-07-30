@@ -142,7 +142,7 @@ void FindE(es2panda_AstNode *ast, es2panda_AstNode *declarator, char *name)
         }
         g_impl->AstNodeSetParent(g_ctx, typeReference, expression);
         auto str = g_impl->AstNodeDumpEtsSrcConst(g_ctx, declarator);
-        if (strcmp(str, "e = new number[5][5]") == 0) {
+        if (strcmp(str, "e = new double[5][5]") == 0) {
             g_count--;
         }
     }
@@ -162,7 +162,7 @@ void FindF(es2panda_AstNode *ast, es2panda_AstNode *declarator, char *name)
         }
         g_impl->AstNodeSetParent(g_ctx, typeReference, expression);
         auto str = g_impl->AstNodeDumpEtsSrcConst(g_ctx, declarator);
-        if (strcmp(str, "f = new number[5][5]") == 0) {
+        if (strcmp(str, "f = new double[5][5]") == 0) {
             g_count--;
         }
     }

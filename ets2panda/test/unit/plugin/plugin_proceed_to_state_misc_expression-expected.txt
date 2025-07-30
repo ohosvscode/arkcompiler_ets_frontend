@@ -2,7 +2,7 @@ LOAD SUCCESS
 PROCEED TO PARSE SUCCESS
 PROGRAM NODE: 
 
-function add(a: number, b: number) {
+function add(a: double, b: double) {
   return ((a) + (b));
 }
 

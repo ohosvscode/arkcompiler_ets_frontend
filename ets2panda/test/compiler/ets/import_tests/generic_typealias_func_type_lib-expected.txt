@@ -571,39 +571,7 @@
                             "type": "TSTypeParameterInstantiation",
                             "params": [
                               {
-                                "type": "ETSTypeReference",
-                                "part": {
-                                  "type": "ETSTypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "number",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 18,
-                                        "column": 35,
-                                        "program": "generic_typealias_func_type_lib.ets"
-                                      },
-                                      "end": {
-                                        "line": 18,
-                                        "column": 41,
-                                        "program": "generic_typealias_func_type_lib.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 18,
-                                      "column": 35,
-                                      "program": "generic_typealias_func_type_lib.ets"
-                                    },
-                                    "end": {
-                                      "line": 18,
-                                      "column": 41,
-                                      "program": "generic_typealias_func_type_lib.ets"
-                                    }
-                                  }
-                                },
+                                "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 18,

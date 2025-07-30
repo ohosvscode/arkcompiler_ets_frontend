@@ -66,39 +66,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 7,
-                      "program": "StaticFieldAndMethodSameName.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 13,
-                      "program": "StaticFieldAndMethodSameName.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 17,
-                    "column": 7,
-                    "program": "StaticFieldAndMethodSameName.ets"
-                  },
-                  "end": {
-                    "line": 17,
-                    "column": 13,
-                    "program": "StaticFieldAndMethodSameName.ets"
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,

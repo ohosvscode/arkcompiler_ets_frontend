@@ -1448,39 +1448,7 @@
                           "type": "Identifier",
                           "name": "arg",
                           "typeAnnotation": {
-                            "type": "ETSTypeReference",
-                            "part": {
-                              "type": "ETSTypeReferencePart",
-                              "name": {
-                                "type": "Identifier",
-                                "name": "number",
-                                "decorators": [],
-                                "loc": {
-                                  "start": {
-                                    "line": 25,
-                                    "column": 42,
-                                    "program": "InferTypeParamFromParam1.ets"
-                                  },
-                                  "end": {
-                                    "line": 25,
-                                    "column": 48,
-                                    "program": "InferTypeParamFromParam1.ets"
-                                  }
-                                }
-                              },
-                              "loc": {
-                                "start": {
-                                  "line": 25,
-                                  "column": 42,
-                                  "program": "InferTypeParamFromParam1.ets"
-                                },
-                                "end": {
-                                  "line": 25,
-                                  "column": 48,
-                                  "program": "InferTypeParamFromParam1.ets"
-                                }
-                              }
-                            },
+                            "type": "ETSPrimitiveType",
                             "loc": {
                               "start": {
                                 "line": 25,

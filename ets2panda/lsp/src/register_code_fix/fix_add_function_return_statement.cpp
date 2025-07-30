@@ -75,7 +75,7 @@ Info GetInfo(es2panda_Context *context, size_t position)
         return Info(nullptr, nullptr, {});
     }
     const auto returnTypeNode = declaration->AsFunctionExpression()->Function()->ReturnTypeAnnotation();
-    if (returnTypeNode == nullptr || !returnTypeNode->IsETSTypeReference()) {
+    if (returnTypeNode == nullptr || !(returnTypeNode->IsETSTypeReference() || returnTypeNode->IsETSPrimitiveType())) {
         return Info(nullptr, nullptr, {});
     }
     if (!declaration->AsFunctionExpression()->Function()->Body()->IsBlockStatement()) {

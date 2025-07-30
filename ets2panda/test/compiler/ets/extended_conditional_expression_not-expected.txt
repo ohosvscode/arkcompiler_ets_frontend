@@ -291,39 +291,7 @@
                       "type": "Identifier",
                       "name": "n",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
-                        "part": {
-                          "type": "ETSTypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 15,
-                                "program": "extended_conditional_expression_not.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 21,
-                                "program": "extended_conditional_expression_not.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 15,
-                              "program": "extended_conditional_expression_not.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 21,
-                              "program": "extended_conditional_expression_not.ets"
-                            }
-                          }
-                        },
+                        "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
                             "line": 16,

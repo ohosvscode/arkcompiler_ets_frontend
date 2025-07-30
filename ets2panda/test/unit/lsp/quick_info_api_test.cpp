@@ -357,7 +357,7 @@ QuickInfo ExpectResultImport1()
     expected.emplace_back("a", "functionParameter");
     expected.emplace_back(":", "punctuation");
     expected.emplace_back(" ", "space");
-    expected.emplace_back("number", "typeParameter");
+    expected.emplace_back("double", "typeParameter");
     expected.emplace_back(")", "punctuation");
     expected.emplace_back(":", "punctuation");
     expected.emplace_back(" ", "space");

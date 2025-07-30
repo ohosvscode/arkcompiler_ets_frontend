@@ -160,7 +160,7 @@ TEST_F(LSPInlayHintsTests, VisitFunctionLikeForParameterTypeTest)
         let message = greet("Alice", 30);
     )"};
     const std::string voidString = "void";
-    const std::string numberString = "number";
+    const std::string numberString = "double";
     const std::string stdString = "string";
     const size_t index1 = 31;
     const size_t index2 = 42;

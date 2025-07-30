@@ -906,39 +906,7 @@
                                       }
                                     },
                                     {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 22,
-                                              "column": 23,
-                                              "program": "tuple_types_12.ets"
-                                            },
-                                            "end": {
-                                              "line": 22,
-                                              "column": 29,
-                                              "program": "tuple_types_12.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 22,
-                                            "column": 23,
-                                            "program": "tuple_types_12.ets"
-                                          },
-                                          "end": {
-                                            "line": 22,
-                                            "column": 29,
-                                            "program": "tuple_types_12.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 22,

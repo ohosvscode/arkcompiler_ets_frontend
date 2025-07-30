@@ -135,39 +135,7 @@
             }
           },
           {
-            "type": "ETSTypeReference",
-            "part": {
-              "type": "ETSTypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "number",
-                "decorators": [],
-                "loc": {
-                  "start": {
-                    "line": 32,
-                    "column": 30,
-                    "program": "await_complex_promise.ets"
-                  },
-                  "end": {
-                    "line": 32,
-                    "column": 36,
-                    "program": "await_complex_promise.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 32,
-                  "column": 30,
-                  "program": "await_complex_promise.ets"
-                },
-                "end": {
-                  "line": 32,
-                  "column": 36,
-                  "program": "await_complex_promise.ets"
-                }
-              }
-            },
+            "type": "ETSPrimitiveType",
             "loc": {
               "start": {
                 "line": 32,
@@ -1095,39 +1063,7 @@
                                     }
                                   },
                                   {
-                                    "type": "ETSTypeReference",
-                                    "part": {
-                                      "type": "ETSTypeReferencePart",
-                                      "name": {
-                                        "type": "Identifier",
-                                        "name": "number",
-                                        "decorators": [],
-                                        "loc": {
-                                          "start": {
-                                            "line": 20,
-                                            "column": 42,
-                                            "program": "await_complex_promise.ets"
-                                          },
-                                          "end": {
-                                            "line": 20,
-                                            "column": 48,
-                                            "program": "await_complex_promise.ets"
-                                          }
-                                        }
-                                      },
-                                      "loc": {
-                                        "start": {
-                                          "line": 20,
-                                          "column": 42,
-                                          "program": "await_complex_promise.ets"
-                                        },
-                                        "end": {
-                                          "line": 20,
-                                          "column": 48,
-                                          "program": "await_complex_promise.ets"
-                                        }
-                                      }
-                                    },
+                                    "type": "ETSPrimitiveType",
                                     "loc": {
                                       "start": {
                                         "line": 20,
@@ -1300,39 +1236,7 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSTypeReference",
-                                  "part": {
-                                    "type": "ETSTypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 21,
-                                          "column": 24,
-                                          "program": "await_complex_promise.ets"
-                                        },
-                                        "end": {
-                                          "line": 21,
-                                          "column": 30,
-                                          "program": "await_complex_promise.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 21,
-                                        "column": 24,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 21,
-                                        "column": 30,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
+                                  "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 21,
@@ -1706,39 +1610,7 @@
                                         "type": "TSTypeParameterInstantiation",
                                         "params": [
                                           {
-                                            "type": "ETSTypeReference",
-                                            "part": {
-                                              "type": "ETSTypeReferencePart",
-                                              "name": {
-                                                "type": "Identifier",
-                                                "name": "number",
-                                                "decorators": [],
-                                                "loc": {
-                                                  "start": {
-                                                    "line": 24,
-                                                    "column": 50,
-                                                    "program": "await_complex_promise.ets"
-                                                  },
-                                                  "end": {
-                                                    "line": 24,
-                                                    "column": 56,
-                                                    "program": "await_complex_promise.ets"
-                                                  }
-                                                }
-                                              },
-                                              "loc": {
-                                                "start": {
-                                                  "line": 24,
-                                                  "column": 50,
-                                                  "program": "await_complex_promise.ets"
-                                                },
-                                                "end": {
-                                                  "line": 24,
-                                                  "column": 56,
-                                                  "program": "await_complex_promise.ets"
-                                                }
-                                              }
-                                            },
+                                            "type": "ETSPrimitiveType",
                                             "loc": {
                                               "start": {
                                                 "line": 24,
@@ -1951,39 +1823,7 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSTypeReference",
-                                  "part": {
-                                    "type": "ETSTypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 25,
-                                          "column": 24,
-                                          "program": "await_complex_promise.ets"
-                                        },
-                                        "end": {
-                                          "line": 25,
-                                          "column": 30,
-                                          "program": "await_complex_promise.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 25,
-                                        "column": 24,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 25,
-                                        "column": 30,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
+                                  "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 25,
@@ -2933,39 +2773,7 @@
                                   }
                                 },
                                 {
-                                  "type": "ETSTypeReference",
-                                  "part": {
-                                    "type": "ETSTypeReferencePart",
-                                    "name": {
-                                      "type": "Identifier",
-                                      "name": "number",
-                                      "decorators": [],
-                                      "loc": {
-                                        "start": {
-                                          "line": 34,
-                                          "column": 24,
-                                          "program": "await_complex_promise.ets"
-                                        },
-                                        "end": {
-                                          "line": 34,
-                                          "column": 30,
-                                          "program": "await_complex_promise.ets"
-                                        }
-                                      }
-                                    },
-                                    "loc": {
-                                      "start": {
-                                        "line": 34,
-                                        "column": 24,
-                                        "program": "await_complex_promise.ets"
-                                      },
-                                      "end": {
-                                        "line": 34,
-                                        "column": 30,
-                                        "program": "await_complex_promise.ets"
-                                      }
-                                    }
-                                  },
+                                  "type": "ETSPrimitiveType",
                                   "loc": {
                                     "start": {
                                       "line": 34,

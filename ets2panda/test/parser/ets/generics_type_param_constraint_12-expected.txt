@@ -1856,39 +1856,7 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 37,
-                                              "column": 25,
-                                              "program": "generics_type_param_constraint_12.ets"
-                                            },
-                                            "end": {
-                                              "line": 37,
-                                              "column": 31,
-                                              "program": "generics_type_param_constraint_12.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 37,
-                                            "column": 25,
-                                            "program": "generics_type_param_constraint_12.ets"
-                                          },
-                                          "end": {
-                                            "line": 37,
-                                            "column": 31,
-                                            "program": "generics_type_param_constraint_12.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 37,
