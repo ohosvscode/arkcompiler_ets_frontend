@@ -3845,24 +3845,31 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
-  private checkMethodType(allBaseTypes: ts.Type[], methodName: string, node: ts.MethodDeclaration, isStatic: boolean = false): void {
+  private checkMethodType(
+    allBaseTypes: ts.Type[],
+    methodName: string,
+    node: ts.MethodDeclaration,
+    isStatic: boolean = false
+  ): void {
     for (const baseType of allBaseTypes) {
       let baseMethod: ts.Symbol | undefined;
-      const symbol =  baseType.getSymbol();        
+      const symbol = baseType.getSymbol();
       if (isStatic && symbol) {
         const constructorType = this.tsTypeChecker.getTypeOfSymbolAtLocation(symbol, node);
-        baseMethod = constructorType.getProperty(methodName) || 
-                      symbol.members?.get(ts.escapeLeadingUnderscores(methodName));
+        baseMethod =
+          constructorType.getProperty(methodName) || symbol.members?.get(ts.escapeLeadingUnderscores(methodName));
       } else {
         baseMethod = baseType.getProperty(methodName);
       }
       if (!baseMethod) {
         continue;
       }
-      const baseMethodDecl = baseMethod.declarations?.find(d => 
-                             (ts.isMethodDeclaration(d) || ts.isMethodSignature(d)) &&
-                              this.isSameDeclarationType(d.parent, baseType, isStatic)
-                             ) as ts.MethodDeclaration | ts.MethodSignature;
+      const baseMethodDecl = baseMethod.declarations?.find((d) => {
+        return (
+          (ts.isMethodDeclaration(d) || ts.isMethodSignature(d)) &&
+          this.isSameDeclarationType(d.parent, baseType, isStatic)
+        );
+      }) as ts.MethodDeclaration | ts.MethodSignature;
 
       if (!baseMethodDecl) {
         continue;
@@ -4022,7 +4029,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         });
       }
     }
-    return [...resolvedBaseClasses, ...interfaces];    
+    return [...resolvedBaseClasses, ...interfaces];
   }
 
   private getStaticAllBaseTypes(classDecl: ts.ClassDeclaration): ts.Type[] | undefined {
@@ -4093,7 +4100,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     derivedMethod: ts.MethodDeclaration,
     baseMethod: ts.MethodDeclaration | ts.MethodSignature
   ): void {
-    if(this.shouldSkipTypeParameterCheck(derivedMethod, baseMethod)) {
+    if (this.shouldSkipTypeParameterCheck(derivedMethod, baseMethod)) {
       return;
     }
     const baseMethodType = this.getActualReturnType(baseMethod);
@@ -4144,8 +4151,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   ): boolean {
     const baseMethodType = this.getActualReturnType(baseMethod);
     const derivedMethodType = this.getActualReturnType(derivedMethod);
-    
-    if (baseMethodType && (baseMethodType.flags & ts.TypeFlags.TypeParameter)) {
+
+    if (baseMethodType && baseMethodType.flags & ts.TypeFlags.TypeParameter) {
       if (derivedMethodType && !(derivedMethodType.flags & ts.TypeFlags.TypeParameter)) {
         return true;
       }
@@ -4895,7 +4902,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.incrementCounters(argExpr, FaultID.ArrayIndexExprType, autofix);
       }
     } else if (this.tsTypeChecker.typeToString(argType) === 'number') {
-      if (this.isArrayIndexValidNumber(argExpr) || this.hasNonIntegerInitializer(argExpr)) {
+      if (this.isArrayIndexValidNumber(argExpr)) {
         return;
       }
       const autofix = this.autofixer?.fixArrayIndexExprType(argExpr);
@@ -4925,7 +4932,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     ) {
       const raw = declNode.initializer.getText();
       const num = Number(raw);
-      return !Number.isInteger(num);
+      return Number.isInteger(num);
     }
     return false;
   }
@@ -4966,7 +4973,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return null;
     }
 
-    if (declaration.type !== undefined) {
+    if (declaration.type !== undefined && declaration.type.getText() !== NUMBER_LITERAL) {
       return 'skip';
     }
 
@@ -5007,12 +5014,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return false;
     }
 
-    const valueString = String(evaluatedValue);
-
     if (!Number.isInteger(evaluatedValue)) {
       return false;
     }
-    if (valueString.includes('.')) {
+
+    const valueString = String(evaluatedValue);
+    if (valueString.includes('.') && !valueString.endsWith('.0')) {
       return false;
     }
 
@@ -8207,7 +8214,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
-    /**
+  /**
    * Ensures classes fully implement all properties from their interfaces.
    */
   private handleInterfaceFieldImplementation(clause: ts.HeritageClause): void {
@@ -13483,14 +13490,14 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     return true;
   }
 
-    private handleESObjectUsage(typeRef: ts.TypeReferenceNode): void {
+  private handleESObjectUsage(typeRef: ts.TypeReferenceNode): void {
     if (!this.options.arkts2) {
       return;
     }
 
     if (
-      (ts.isIdentifier(typeRef.typeName) && typeRef.typeName.text === ES_OBJECT) ||
-      (ts.isQualifiedName(typeRef.typeName) && typeRef.typeName.right.text === ES_OBJECT)
+      ts.isIdentifier(typeRef.typeName) && typeRef.typeName.text === ES_OBJECT ||
+      ts.isQualifiedName(typeRef.typeName) && typeRef.typeName.right.text === ES_OBJECT
     ) {
       this.incrementCounters(typeRef, FaultID.NoESObjectSupport);
     }

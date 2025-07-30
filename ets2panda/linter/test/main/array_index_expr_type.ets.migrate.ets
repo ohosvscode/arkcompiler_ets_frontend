@@ -41,13 +41,13 @@ let array: number[] = [1.0,2.0,3.0]
 const index_1: number = 1.3;
 let index_2: number = 1.3;
 let index_3: number = 1.0;
-array[index_1];
-array[index_2];
-array[index_3 as int];
+array[index_1 as int];
+array[index_2 as int];
+array[index_3];
 let index_4: int = 2.0
 array[index_4];
 const index_5: number = 1.0;
-array[index_5 as int];
+array[index_5];
 
 function getIndex(): number {
   return Math.random() * 10.0;
@@ -57,7 +57,7 @@ array1[getIndex() as int];
 
 let array2: number[] = [1.0, 2.0, 3.0];
 for (let i: number = 0.0; i < array2.length; i++) {
-  console.log(array2[i as int]);
+  console.log(array2[i]);
 }
 
 for (let i: int = 0.0; i < array2.length; i++) {
