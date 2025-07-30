@@ -213,15 +213,64 @@ bool ETSChecker::ProcessUntypedParameter(ir::AstNode *declNode, size_t paramInde
     return true;
 }
 
+static bool TypeHasTypeError(checker::Type *type)
+{
+    if (type->IsTypeError()) {
+        return true;
+    }
+
+    bool hasTypeErrpr = false;
+
+    if (type->IsETSFunctionType()) {
+        auto funcType = type->AsETSFunctionType();
+        for (auto sig : funcType->CallSignaturesOfMethodOrArrow()) {
+            hasTypeErrpr |= TypeHasTypeError(sig->ReturnType());
+            for (auto var : sig->Params()) {
+                hasTypeErrpr |= TypeHasTypeError(var->TsType());
+            }
+
+            if (sig->RestVar() != nullptr) {
+                hasTypeErrpr |= TypeHasTypeError(sig->RestVar()->TsType());
+            }
+        }
+    }
+
+    if (type->IsETSUnionType()) {
+        auto unionType = type->AsETSUnionType();
+        for (auto ctype : unionType->ConstituentTypes()) {
+            hasTypeErrpr |= TypeHasTypeError(ctype);
+        }
+    }
+
+    if (type->IsETSArrayType()) {
+        auto arrayType = type->AsETSArrayType();
+        hasTypeErrpr |= TypeHasTypeError(arrayType->ElementType());
+    }
+
+    if (type->IsETSResizableArrayType()) {
+        auto arrayType = type->AsETSResizableArrayType();
+        hasTypeErrpr |= TypeHasTypeError(arrayType->ElementType());
+    }
+
+    if (type->IsETSTupleType()) {
+        auto tupleType = type->AsETSTupleType();
+        for (auto ctype : tupleType->GetTupleTypesList()) {
+            hasTypeErrpr |= TypeHasTypeError(ctype);
+        }
+    }
+
+    return hasTypeErrpr;
+}
+
 static void RemoveInvalidTypeMarkers(ir::AstNode *node) noexcept
 {
     std::function<void(ir::AstNode *)> doNode = [&](ir::AstNode *nn) {
         if (nn->IsTyped() && !(nn->IsExpression() && nn->AsExpression()->IsTypeNode()) &&
-            nn->AsTyped()->TsType() != nullptr && nn->AsTyped()->TsType()->IsTypeError()) {
+            nn->AsTyped()->TsType() != nullptr && TypeHasTypeError(nn->AsTyped()->TsType())) {
             nn->AsTyped()->SetTsType(nullptr);
         }
         if (nn->IsIdentifier() && nn->AsIdentifier()->TsType() != nullptr &&
-            nn->AsIdentifier()->TsType()->IsTypeError()) {
+            TypeHasTypeError(nn->AsIdentifier()->TsType())) {
             nn->AsIdentifier()->SetVariable(nullptr);
         }
         if (!nn->IsETSTypeReference()) {
