@@ -85,6 +85,7 @@ runtime/ets/lambda_with_receiver/lambda_with_receiver_trailing_in_class_method2.
 runtime/ets/lambda_with_receiver/lambda_with_receiver_trailing_in_function.ets
 runtime/ets/lambda_with_receiver/lambda_with_receiver_trailing_in_function_with_receiver.ets
 runtime/ets/lambda_with_receiver/lambda_with_receiver_trailing_name_duplicated.ets
+runtime/ets/any_lambda.ets
 runtime/ets/generic_lambda_6.ets
 #Test that failed before CheckerPhase (on ConstantExpressionLowering)
 ast/parser/ets/InvalidLexer.ets
