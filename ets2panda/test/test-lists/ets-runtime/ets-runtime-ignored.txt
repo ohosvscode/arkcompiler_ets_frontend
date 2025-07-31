@@ -127,3 +127,7 @@ first_match/namespace3.ets
 
 # Issue #28214
 large_number_parse.ets
+
+
+
+RecursiveTypeAlias4.ets

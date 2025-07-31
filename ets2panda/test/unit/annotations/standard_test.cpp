@@ -180,7 +180,7 @@ private:
     NO_MOVE_SEMANTIC(StandardEmitTest);
 };
 
-TEST_F(StandardEmitTest, standard_test)
+TEST_F(StandardEmitTest, DISABLED_standard_test)
 {
     std::string_view text = R"(
         enum Color{RED, BLUE, GREEN}

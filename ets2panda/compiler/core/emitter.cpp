@@ -124,6 +124,13 @@ static LiteralPair TransformLiteral(const compiler::Literal *literal)
 
 void FunctionEmitter::Generate()
 {
+    // std::cerr << "@gen: " << Cg()->RootNode()->AsScriptFunction()->Scope()->InternalName() << "\n";
+    if (Cg()->RootNode()->AsScriptFunction()->IsExternal()) {
+        return;  // such methods should've been filtered in advance
+    }
+    if (Cg()->RootNode()->AsScriptFunction()->Signature()->Owner()->GetDeclNode()->IsDeclare()) {
+        return;  // AST inconsistency!
+    }
     auto *func = GenFunctionSignature();
     GenFunctionInstructions(func);
     GenVariablesDebugInfo(func);
@@ -437,6 +444,8 @@ static void UpdateLiteralBufferId([[maybe_unused]] ark::pandasm::Ins *ins, [[may
 #endif
 }
 
+extern "C" void EmplaceFunction(pandasm::Program *program, ark::pandasm::Function &&func);
+
 void Emitter::AddProgramElement(ProgramElement *programElement)
 {
     if (programElement->Function() == nullptr) {
@@ -456,7 +465,7 @@ void Emitter::AddProgramElement(ProgramElement *programElement)
     literalBufferIndex_ = newLiteralBufferIndex;
 
     auto *function = programElement->Function();
-    prog_->AddToFunctionTable(std::move(*function));
+    EmplaceFunction(prog_, std::move(*function));
 }
 
 static std::string CanonicalizeName(std::string name)

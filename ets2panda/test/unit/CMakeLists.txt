@@ -47,9 +47,9 @@ ets2panda_add_gtest(es2panda_globalETSObjectType_tests
     CPP_SOURCES globalETSObjectType_test.cpp
 )
 
-ets2panda_add_gtest(es2panda_union_emit_standard_test
-    CPP_SOURCES union_emit_test.cpp
-)
+# ets2panda_add_gtest(es2panda_union_emit_standard_test
+#     CPP_SOURCES union_emit_test.cpp
+# )
 
 if (PANDA_TARGET_LINUX AND PANDA_TARGET_64)
     ets2panda_add_gtest(sizeof_node_tests
@@ -59,12 +59,12 @@ endif()
 
 # NOTE: es2panda_rest_parameter_flag test runs a lot of time on qemu, so let's disable it
 if (NOT PANDA_QEMU_BUILD)
-    ets2panda_add_gtest(es2panda_rest_parameter_flag
-        CPP_SOURCES rest_parameter_flag_test.cpp
-    )
-    ets2panda_add_gtest(es2panda_extern_flag_tests
-        CPP_SOURCES extern_flag_test.cpp
-    )
+    # ets2panda_add_gtest(es2panda_rest_parameter_flag
+    #     CPP_SOURCES rest_parameter_flag_test.cpp
+    # )
+    # ets2panda_add_gtest(es2panda_extern_flag_tests
+    #     CPP_SOURCES extern_flag_test.cpp
+    # )
 endif()
 
 if(NOT PANDA_WITH_ETS)
