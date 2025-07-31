@@ -107,45 +107,102 @@ export class KitImportTransformer {
         }
     }
 
-    private groupImportSpecifiersBySource(importNode: ArkTS['ETSImportDeclaration'], symbolsJson: unknown, kitName: string): Map<string, string[]> {
-        const grouped = new Map<string, string[]>();
-    
+    private groupImportSpecifiersBySource(
+        importNode: ArkTS['ETSImportDeclaration'],
+        symbolsJson: unknown,
+        kitName: string
+    ): Map<string, { defaultImports: string[], namedImports: string[], namespaceImports: string[] }> {
+        const grouped = new Map<string, { defaultImports: string[], namedImports: string[], namespaceImports: string[] }>();
+
         for (const specifier of importNode.specifiers) {
-            if (!this.arkts.isImportSpecifier(specifier)) {
+            let symbolName = '';
+            let importType: 'default' | 'named' | 'namespace' | null = null;
+
+            if (this.arkts.isImportSpecifier(specifier)) {
+                const importedName = specifier.imported?.name;
+                if (!importedName) {
+                    continue;
+                }
+                symbolName = importedName;
+                importType = 'named';
+            } else if (this.arkts.isImportDefaultSpecifier(specifier)) {
+                const localName = specifier.local?.name;
+                if (!localName) {
+                    continue;
+                }
+                symbolName = localName;
+                importType = 'default';
+            } else if (this.arkts.isImportNamespaceSpecifier(specifier)) {
+                const localName = specifier.local?.name;
+                if (!localName) {
+                    continue;
+                }
+                symbolName = localName;
+                importType = 'namespace';
+            } else {
                 continue;
             }
-    
-            const symbolName = specifier.imported?.name;
-            if (!symbolName) {
-                continue;
-            }
-    
+
             const typedSymbols = (symbolsJson as { symbols: Record<string, { source: string }> });
             const symbolEntry = typedSymbols.symbols?.[symbolName];
             if (!symbolEntry?.source) {
                 this.logger.printWarn(`Symbol '${symbolName}' not found in ${kitName}.json`);
                 continue;
             }
-    
+
             const sourcePath = DYNAMIC_PREFIX + symbolEntry.source.replace(/\.d\.ts$/, '');
             if (!grouped.has(sourcePath)) {
-                grouped.set(sourcePath, []);
+                grouped.set(sourcePath, { defaultImports: [], namedImports: [], namespaceImports: [] });
             }
-            grouped.get(sourcePath)!.push(symbolName);
+
+            const entry = grouped.get(sourcePath)!;
+            switch (importType) {
+                case 'default':
+                    entry.defaultImports.push(symbolName);
+                    break;
+                case 'named':
+                    entry.namedImports.push(symbolName);
+                    break;
+                case 'namespace':
+                    entry.namespaceImports.push(symbolName);
+                    break;
+            }
         }
-    
+
         return grouped;
     }
 
-    private generateSplitImportDeclarations(groupedSymbols: Map<string, string[]>): void {
-        for (const [source, names] of groupedSymbols.entries()) {
-            const specifiers = names.map(name =>
-                this.arkts.factory.createImportSpecifier(
-                    this.arkts.factory.createIdentifier(name),
-                    this.arkts.factory.createIdentifier(name)
-                )
-            );
-    
+    private generateSplitImportDeclarations(
+        groupedSymbols: Map<string, { defaultImports: string[], namedImports: string[], namespaceImports: string[] }>
+    ): void {
+        for (const [source, { defaultImports, namedImports, namespaceImports }] of groupedSymbols.entries()) {
+            const specifiers: ArkTS['ImportSpecifier'][] = [];
+
+            for (const name of defaultImports) {
+                specifiers.push(
+                    this.arkts.factory.createImportDefaultSpecifier(
+                        this.arkts.factory.createIdentifier(name)
+                    )
+                );
+            }
+
+            for (const name of namedImports) {
+                specifiers.push(
+                    this.arkts.factory.createImportSpecifier(
+                        this.arkts.factory.createIdentifier(name),
+                        this.arkts.factory.createIdentifier(name)
+                    )
+                );
+            }
+
+            for (const name of namespaceImports) {
+                specifiers.push(
+                    this.arkts.factory.createImportNamespaceSpecifier(
+                        this.arkts.factory.createIdentifier(name)
+                    )
+                );
+            }
+
             const importDecl = this.arkts.factory.createImportDeclaration(
                 this.arkts.factory.createStringLiteral(source),
                 specifiers,
