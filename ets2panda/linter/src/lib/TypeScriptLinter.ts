@@ -3849,10 +3849,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   private checkMethodType(allBaseTypes: ts.Type[], methodName: string, node: ts.MethodDeclaration, isStatic: boolean = false): void {
     for (const baseType of allBaseTypes) {
       let baseMethod: ts.Symbol | undefined;
-      const symbol =  baseType.getSymbol();        
+      const symbol =  baseType.getSymbol();
       if (isStatic && symbol) {
         const constructorType = this.tsTypeChecker.getTypeOfSymbolAtLocation(symbol, node);
-        baseMethod = constructorType.getProperty(methodName) || 
+        baseMethod = constructorType.getProperty(methodName) ||
                       symbol.members?.get(ts.escapeLeadingUnderscores(methodName));
       } else {
         baseMethod = baseType.getProperty(methodName);
@@ -3860,7 +3860,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       if (!baseMethod) {
         continue;
       }
-      const baseMethodDecl = baseMethod.declarations?.find(d => 
+      const baseMethodDecl = baseMethod.declarations?.find(d =>
                              (ts.isMethodDeclaration(d) || ts.isMethodSignature(d)) &&
                               this.isSameDeclarationType(d.parent, baseType, isStatic)
                              ) as ts.MethodDeclaration | ts.MethodSignature;
@@ -4023,7 +4023,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         });
       }
     }
-    return [...resolvedBaseClasses, ...interfaces];    
+    return [...resolvedBaseClasses, ...interfaces];
   }
 
   private getStaticAllBaseTypes(classDecl: ts.ClassDeclaration): ts.Type[] | undefined {
@@ -4156,7 +4156,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   ): boolean {
     const baseMethodType = this.getActualReturnType(baseMethod);
     const derivedMethodType = this.getActualReturnType(derivedMethod);
-    
+
     if (baseMethodType && (baseMethodType.flags & ts.TypeFlags.TypeParameter)) {
       if (derivedMethodType && !(derivedMethodType.flags & ts.TypeFlags.TypeParameter)) {
         return true;
@@ -10189,7 +10189,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
-    const moduleName = (importDeclaration.moduleSpecifier as ts.StringLiteral).text;
+    const moduleName = path.basename((importDeclaration.moduleSpecifier as ts.StringLiteral).text);
     const expectedImports = MODULE_IMPORTS[moduleName];
     if (!expectedImports) {
       return;

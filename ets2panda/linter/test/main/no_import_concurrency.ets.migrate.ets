@@ -27,6 +27,8 @@ import bbbb from '@kit.ArkTS';
 
 
 
+
+
 taskpool.getTaskPoolInfo()
 
 function concurrency () {
@@ -39,3 +41,6 @@ taskpool.cancel();
 Set()
 Set()
 fooAs.getFoo();
+
+let lock1: AsyncLock = AsyncLock.request('lock1');
+let lock2 = new AsyncLock();

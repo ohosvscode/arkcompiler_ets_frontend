@@ -145,9 +145,29 @@
       "severity": "ERROR"
     },
     {
-      "line": 33,
+      "line": 29,
+      "column": 8,
+      "endLine": 29,
+      "endColumn": 13,
+      "problem": "LimitedStdLibNoImportConcurrency",
+      "suggest": "",
+      "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 30,
+      "column": 10,
+      "endLine": 30,
+      "endColumn": 20,
+      "problem": "LimitedStdLibNoImportConcurrency",
+      "suggest": "",
+      "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 35,
       "column": 11,
-      "endLine": 33,
+      "endLine": 35,
       "endColumn": 20,
       "problem": "NumericSemantics",
       "suggest": "",
@@ -155,13 +175,33 @@
       "severity": "ERROR"
     },
     {
-      "line": 33,
+      "line": 35,
       "column": 17,
-      "endLine": 33,
+      "endLine": 35,
       "endColumn": 20,
       "problem": "NumericSemantics",
       "suggest": "",
       "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 45,
+      "column": 42,
+      "endLine": 45,
+      "endColumn": 47,
+      "problem": "LimitedStdLibNoImportConcurrency",
+      "suggest": "",
+      "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+      "severity": "ERROR"
+    },
+    {
+      "line": 46,
+      "column": 28,
+      "endLine": 46,
+      "endColumn": 33,
+      "problem": "LimitedStdLibNoImportConcurrency",
+      "suggest": "",
+      "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
       "severity": "ERROR"
     }
   ]
