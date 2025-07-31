@@ -17,7 +17,7 @@
 #include "compiler/lowering/util.h"
 #include "ir/astNode.h"
 #include "ir/expressions/arrayExpression.h"
-
+#include "ir/expressions/literals/undefinedLiteral.h"
 #include <checker/ETSchecker.h>
 #include <sstream>
 
@@ -86,7 +86,8 @@ static ir::BlockExpression *ConvertSpreadToBlockExpression(public_lib::Context *
 static bool ShouldProcessRestParameters(checker::Signature *signature, const ArenaVector<ir::Expression *> &arguments)
 {
     return signature != nullptr && signature->HasRestParameter() && !signature->RestVar()->TsType()->IsETSArrayType() &&
-           arguments.size() >= signature->Params().size() && !signature->RestVar()->TsType()->IsETSTupleType();
+           (arguments.size() >= signature->Params().size() || arguments.size() >= 0) &&
+           !signature->RestVar()->TsType()->IsETSTupleType();
 }
 
 static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ArenaVector<ir::Expression *> &arguments,
@@ -97,7 +98,8 @@ static ir::Expression *CreateRestArgsArray(public_lib::Context *context, ArenaVe
     auto *checker = context->GetChecker()->AsETSChecker();
 
     // Handle single spread element case
-    const size_t extraArgs = arguments.size() - signature->Params().size();
+    const int diffArgs = arguments.size() - signature->Params().size();
+    const size_t extraArgs = diffArgs < 0 ? 0 : diffArgs;
     if (extraArgs == 1 && arguments.back()->IsSpreadElement()) {
         return ConvertSpreadToBlockExpression(context, arguments.back()->AsSpreadElement());
     }
@@ -140,9 +142,16 @@ static ir::CallExpression *RebuildCallExpression(public_lib::Context *context, i
     auto *allocator = context->allocator;
     auto *varbinder = context->GetChecker()->VarBinder()->AsETSBinder();
     ArenaVector<ir::Expression *> newArgs(allocator->Adapter());
-
-    for (size_t i = 0; i < signature->Params().size(); ++i) {
-        newArgs.push_back(originalCall->Arguments()[i]);
+    if (originalCall->Arguments().size() > 0) {
+        for (size_t i = 0; i < signature->Params().size(); ++i) {
+            newArgs.push_back(originalCall->Arguments()[i]);
+        }
+    } 
+    if (originalCall->Arguments().size() < 1  && signature->Params().size() > 0) {
+        auto *checker = context->GetChecker()->AsETSChecker();
+        auto *undefinedExpr = checker->AllocNode<ir::UndefinedLiteral>();
+        undefinedExpr->SetTsType(signature->Params()[0]->TsType());
+        newArgs.push_back(undefinedExpr);
     }
 
     newArgs.push_back(restArgsArray);
