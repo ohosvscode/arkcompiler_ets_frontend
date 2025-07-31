@@ -1252,6 +1252,11 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
             methodId->Variable()->SetTsType(checker->GlobalTypeError());
             return false;
         }
+        if (currentFunc->Function()->IsAsyncFunc() != method->Function()->IsAsyncFunc()) {
+            checker->LogDiagnostic(diagnostic::OVERLOAD_SAME_ACCESS_MODIFIERS_STATIC_ASYNC, {}, currentFunc->Start());
+            return false;
+        }
+
         auto *const overloadType = checker->BuildMethodType(currentFunc->Function());
         ldInfo.needHelperOverload |=
             checker->CheckIdenticalOverloads(funcType, overloadType, currentFunc, ldInfo.isDeclare);

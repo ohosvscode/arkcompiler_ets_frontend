@@ -175,7 +175,8 @@ void ComposeAsyncImplMethod(checker::ETSChecker *checker, ir::MethodDefinition *
     ES2PANDA_ASSERT(node->Function() != nullptr);
     if (node->Function()->IsOverload()) {
         auto *baseOverloadImplMethod = node->BaseOverloadMethod()->AsyncPairMethod();
-        ES2PANDA_ASSERT(implMethod->Function() != nullptr && baseOverloadImplMethod->Function() != nullptr);
+        ES2PANDA_ASSERT(implMethod->Function() != nullptr);
+        ES2PANDA_ASSERT(baseOverloadImplMethod != nullptr && baseOverloadImplMethod->Function() != nullptr);
         implMethod->Function()->Id()->SetVariable(baseOverloadImplMethod->Function()->Id()->Variable());
         baseOverloadImplMethod->AddOverload(implMethod);
     } else {
