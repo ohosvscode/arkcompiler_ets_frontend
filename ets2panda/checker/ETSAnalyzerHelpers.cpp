@@ -403,7 +403,7 @@ checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::E
     // So we temporarily transfer expr node from `a.foo(...)` to `a.foo(a, ...)`.
     // For allCallSignatures in ClassMethodType, temporarily insert the dummyReceiver into their signatureInfo,
     // otherwise we can't get the most suitable classMethod signature if all the extensionFunction signature mismatched.
-    ArenaVector<Signature *> signatures(checker->ProgramAllocator()->Adapter());
+    std::vector<Signature *> signatures {};
     signatures.insert(signatures.end(), type->ClassMethodType()->CallSignatures().begin(),
                       type->ClassMethodType()->CallSignatures().end());
     signatures.insert(signatures.end(), type->ExtensionMethodType()->CallSignatures().begin(),
