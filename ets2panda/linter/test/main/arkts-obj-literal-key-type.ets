@@ -13,6 +13,26 @@
  * limitations under the License.
  */
 
-class instanceof{
-  a : string = "15";
+
+class A{
+    public age:number = 1.0;
 }
+
+class B{
+    public name:string = "Joe";
+    public age:number = 30;
+}
+
+class C{
+    public salary:number = 100;
+    public age:number = 30;
+}
+
+let a: A = {"age": 30}
+
+let b: Record<string, number> = { age: 30}
+
+let c: B = {"name" : "Annie", "age" : 25}
+
+let d: Record<string, number> = {salary : 250, age: 30}
+

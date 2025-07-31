@@ -69,6 +69,10 @@ semantic:
   id: 175
   message: "A 'const' initializer in an ambient context must be a string or numeric literal: {}"
 
+- name: AMBIGUOUS_AMBIENT
+  id: 399
+  message: "Method declaration `{}` must all ambient or non-ambient"
+
 - name: AMBIGUOUS_CALL
   id: 142
   message: "Call to `{}` is ambiguous as `2` versions of `{}` are available: `{}{}` and `{}{}`"
@@ -463,6 +467,10 @@ semantic:
   id: 343
   message: "Indexed signatures are not allowed. Use arrays instead!"
 
+- name: ERROR_ARKTS_SPREAD_ONLY_WITH_REST
+  id: 44192
+  message: "The function or method being called needs a rest parameter to accept arguments passed via the spread operator."
+
 - name: EXCEPTION_REDECLARATION
   id: 13
   message: "Redeclaration of exception type"
@@ -494,6 +502,7 @@ semantic:
 - name: EXTENDING_UTILITY_TYPE
   id: 176
   message: "The super type of '{}' class is not extensible."
+  code_fix_ids: [extendsInterfaceBecomesImplements]
 
 - name: EXTENDS_NON_OBJECT
   id: 185
@@ -939,6 +948,7 @@ semantic:
 - name: MISSING_RETURN_STMT
   id: 103
   message: "Function with a non void return type must return a value."
+  code_fix_ids: [FixAddFunctionReturnStatement]
 
 - name: MISSING_RETURN_TYPE
   id: 18

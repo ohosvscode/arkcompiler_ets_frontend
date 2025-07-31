@@ -223,6 +223,9 @@ std::tuple<ir::ModifierFlags, bool, bool> ETSParser::ParseClassMemberAccessModif
             accessFlag = ir::ModifierFlags::INTERNAL_PROTECTED;
             break;
         }
+        case lexer::TokenType::EOS: {  // process invalid tokenType
+            return {ir::ModifierFlags::NONE, false, false};
+        }
         default: {
             ES2PANDA_UNREACHABLE();
         }
@@ -510,7 +513,7 @@ void ETSParser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::Modifie
     } else if (typeAnnotation == nullptr) {
         typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
         typeAnnotation->SetRange({endLoc, endLoc});
-        LogError(diagnostic::FIELD_TPYE_ANNOTATION_MISSING, {}, endLoc);
+        LogError(diagnostic::FIELD_TYPE_ANNOTATION_MISSING, {}, endLoc);
     }
 
     ValidateFieldModifiers(modifiers, optionalField, initializer, start);
@@ -879,7 +882,7 @@ ir::Statement *ETSParser::ParseInterfaceDeclaration(bool isStatic)
     auto *declNode = ParseInterfaceBody(id, isStatic);
     ES2PANDA_ASSERT(declNode != nullptr);
 
-    declNode->SetRange({interfaceStart, Lexer()->GetToken().End()});
+    declNode->SetRange({interfaceStart, declNode->Body()->Range().end});
     return declNode;
 }
 
@@ -1075,7 +1078,7 @@ ir::AstNode *ETSParser::ParseInterfaceField()
     if (optionalField) {
         field->AddModifier(ir::ModifierFlags::OPTIONAL);
     }
-    field->SetEnd(Lexer()->GetToken().End());
+    field->SetEnd(typeAnnotation->End());
 
     return field;
 }

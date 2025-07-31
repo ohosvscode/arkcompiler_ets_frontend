@@ -27,11 +27,14 @@
 
 namespace ark::es2panda::declgen_ets2ts {
 
+constexpr const char *NON_INTEROP_FLAG = "@noninterop";
+
 struct DeclgenOptions {
     bool exportAll = false;
     bool isolated = false;
     std::string outputDeclEts;
     std::string outputEts;
+    std::string recordFile;
 };
 
 // Consume program after checker stage and generate out_path typescript file with declarations
@@ -72,6 +75,7 @@ public:
     bool Generate();
     void GenImportDeclarations();
     void GenExportNamedDeclarations();
+    void GenImportRecordDeclarations(const std::string &source);
 
     std::string GetDtsOutput() const
     {
@@ -219,13 +223,15 @@ private:
     void ProcessClassDependencies(const ir::ClassDeclaration *classDecl);
     void ProcessClassPropDependencies(const ir::ClassDefinition *classDef);
     void ProcessClassMethodDependencies(const ir::MethodDefinition *methodDef);
+    void ProcessInterfaceDependencies(const ir::TSInterfaceDeclaration *interfaceDecl);
+    void ProcessInterfacePropDependencies(const ir::TSInterfaceDeclaration *interfaceDecl);
+    void ProcessInterfaceMethodDependencies(const ir::MethodDefinition *methodDef);
     void ProcessETSTypeReferenceDependencies(const ir::ETSTypeReference *typeReference);
     void AddSuperType(const ir::Expression *super);
     void AddSuperType(const checker::Type *tsType);
     void ProcessInterfacesDependencies(const ArenaVector<checker::ETSObjectType *> &interfaces);
     void AddObjectDependencies(const util::StringView &typeName, const std::string &alias = "");
     void GenDeclarations();
-    void GenOtherDeclarations();
     void CloseClassBlock(const bool isDts);
 
     void EmitDeclarationPrefix(const ir::ClassDefinition *classDef, const std::string &typeName,

@@ -13,8 +13,14 @@
  * limitations under the License.
  */
 
-struct instanceof{
-  a : string = "15";
+//// [a.tsx]
+declare const React: object;
+
+declare namespace JSX {
+	interface IntrinsicElements {
+		[k: number]: object | undefined;
+		[k: number]: object | undefined;
+	}
 }
 
-/* @@? 16:1 Error TypeError: Structs are only used to define UI components, it should be translated at 'plugin after parser' phase. */
+/* @@? 20:30 Error TypeError: Only one index signature is allowed in a class or interface. */

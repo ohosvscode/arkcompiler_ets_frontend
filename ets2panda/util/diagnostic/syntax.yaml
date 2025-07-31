@@ -145,6 +145,10 @@ syntax:
   id: 127
   message: "Conflicting modifiers '!' and '?' on field."
 
+- name: CONSTRUCTOR_FUNC_TYPE_NOT_SUPPORTED
+  id: 93489
+  message: "Constructor function types are not supported."
+
 - name: DECALRE_IN_AMBIENT_CONTEXT
   id: 104
   message: "A 'declare' modifier cannot be used in an already ambient context."
@@ -330,8 +334,9 @@ syntax:
 - name: FIELD_IN_PARAM
   id: 319
   message: "Declaring fields in parameter list is not supported"
+  code_fix_ids: [ClassSuperMustPrecedeThisAccess]
 
-- name: FIELD_TPYE_ANNOTATION_MISSING
+- name: FIELD_TYPE_ANNOTATION_MISSING
   id: 121
   message: "Field type annotation expected."
 

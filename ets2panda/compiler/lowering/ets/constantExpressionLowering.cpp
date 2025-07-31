@@ -18,6 +18,7 @@
 #include <cstdint>
 
 #include "checker/ETSchecker.h"
+#include "checker/types/typeError.h"
 #include "compiler/lowering/util.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -1169,6 +1170,7 @@ static varbinder::Variable *ResolveIdentifier(const ir::Identifier *ident)
         varbinder::ResolveBindingOptions::ALL_DECLARATION | varbinder::ResolveBindingOptions::ALL_VARIABLES;
 
     varbinder::Scope *scope = NearestScope(ident);
+    ES2PANDA_ASSERT(scope != nullptr);
     auto *resolved = scope->Find(ident->Name(), option).variable;
     return resolved;
 }
@@ -1395,6 +1397,9 @@ ir::AstNode *ConstantExpressionLowering::Fold(ir::AstNode *constantNode)
         if (node->IsBinaryExpression()) {
             auto binop = node->AsBinaryExpression();
             if (IsSupportedLiteral(binop->Left()) && IsSupportedLiteral(binop->Right())) {
+                ERROR_SANITY_CHECK(context_->diagnosticEngine,
+                                   binop->OperatorType() != lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING,
+                                   return node);
                 return FoldBinaryExpression(binop, context_);
             }
         }
