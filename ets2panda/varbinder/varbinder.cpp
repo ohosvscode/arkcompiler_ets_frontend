@@ -254,6 +254,7 @@ bool VarBinder::BuildInternalName(ir::ScriptFunction *scriptFunc)
     return !scriptFunc->IsOverload();
 }
 
+// CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 void VarBinder::BuildVarDeclaratorId(ir::AstNode *childNode)
 {
     switch (childNode->Type()) {
@@ -264,7 +265,14 @@ void VarBinder::BuildVarDeclaratorId(ir::AstNode *childNode)
             if (IsGlobalIdentifier(name) || name.Is(ERROR_LITERAL)) {
                 break;
             }
-
+            if (context_->diagnosticEngine->IsAnyError() && ident->Start().Program() != nullptr) {
+                auto loc = ident->Start().ToLocation();
+                const auto &vec = context_->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
+                if (std::any_of(vec.begin(), vec.end(),
+                                [loc](const auto &it) { return it->Line() == loc.line && it->Offset() == loc.col; })) {
+                    break;
+                }
+            }
             auto *variable = scope_->FindLocal(name, varbinder::ResolveBindingOptions::BINDINGS);
             ES2PANDA_ASSERT(variable);
             ident->SetVariable(variable);

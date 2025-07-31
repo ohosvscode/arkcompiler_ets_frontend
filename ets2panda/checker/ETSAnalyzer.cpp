@@ -3646,7 +3646,16 @@ checker::Type *ETSAnalyzer::Check(ir::VariableDeclarator *st) const
 
     // Processing possible parser errors
     if (ident->Variable() == nullptr) {
-        ident->Check(checker);
+        if (checker->IsAnyError() && ident->Start().Program() != nullptr) {
+            auto loc = ident->Start().ToLocation();
+            const auto &vec = checker->DiagnosticEngine().GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
+            if (std::any_of(vec.begin(), vec.end(),
+                            [loc](const auto &it) { return it->Line() == loc.line && it->Offset() == loc.col; })) {
+                return checker->GlobalTypeError();
+            }
+        } else {
+            ident->Check(checker);
+        }
     }
     auto *const variableType = checker->CheckVariableDeclaration(ident, ident->TypeAnnotation(), st->Init(), flags);
 
