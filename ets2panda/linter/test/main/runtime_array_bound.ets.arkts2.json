@@ -15,6 +15,16 @@
     ],
     "result": [
         {
+            "line": 19,
+            "column": 25,
+            "endLine": 19,
+            "endColumn": 31,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 29,
             "column": 5,
             "endLine": 29,
@@ -22,6 +32,16 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 33,
+            "column": 26,
+            "endLine": 33,
+            "endColumn": 32,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -35,6 +55,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 39,
+            "column": 26,
+            "endLine": 39,
+            "endColumn": 32,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 45,
             "column": 5,
             "endLine": 45,
@@ -42,6 +72,26 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 50,
+            "column": 10,
+            "endLine": 50,
+            "endColumn": 16,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 55,
+            "column": 10,
+            "endLine": 55,
+            "endColumn": 16,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -55,6 +105,36 @@
             "severity": "ERROR"
         },
         {
+            "line": 63,
+            "column": 10,
+            "endLine": 63,
+            "endColumn": 16,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 70,
+            "column": 10,
+            "endLine": 70,
+            "endColumn": 16,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 81,
+            "column": 11,
+            "endLine": 81,
+            "endColumn": 17,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 87,
             "column": 1,
             "endLine": 87,
@@ -62,6 +142,26 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 90,
+            "column": 24,
+            "endLine": 90,
+            "endColumn": 30,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 93,
+            "column": 24,
+            "endLine": 93,
+            "endColumn": 30,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -85,6 +185,26 @@
             "severity": "ERROR"
         },
         {
+            "line": 100,
+            "column": 25,
+            "endLine": 100,
+            "endColumn": 31,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 103,
+            "column": 25,
+            "endLine": 103,
+            "endColumn": 31,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 105,
             "column": 1,
             "endLine": 105,
@@ -102,6 +222,26 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 110,
+            "column": 28,
+            "endLine": 110,
+            "endColumn": 34,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 115,
+            "column": 28,
+            "endLine": 115,
+            "endColumn": 34,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -142,6 +282,16 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 124,
+            "column": 9,
+            "endLine": 124,
+            "endColumn": 15,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -215,6 +365,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 135,
+            "column": 8,
+            "endLine": 135,
+            "endColumn": 14,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 136,
             "column": 1,
             "endLine": 136,
@@ -222,6 +382,16 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 138,
+            "column": 8,
+            "endLine": 138,
+            "endColumn": 14,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -386,12 +556,72 @@
         },
         {
             "line": 169,
+            "column": 28,
+            "endLine": 169,
+            "endColumn": 33,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 169,
             "column": 24,
             "endLine": 169,
             "endColumn": 43,
             "problem": "GenericCallNoTypeArgs",
             "suggest": "",
             "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 169,
+            "column": 36,
+            "endLine": 169,
+            "endColumn": 42,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 170,
+            "column": 23,
+            "endLine": 170,
+            "endColumn": 29,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 175,
+            "column": 11,
+            "endLine": 175,
+            "endColumn": 17,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 179,
+            "column": 19,
+            "endLine": 179,
+            "endColumn": 25,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 184,
+            "column": 19,
+            "endLine": 184,
+            "endColumn": 25,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -402,6 +632,16 @@
             "problem": "ArrayIndexExprType",
             "suggest": "",
             "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 188,
+            "column": 19,
+            "endLine": 188,
+            "endColumn": 25,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -435,6 +675,76 @@
             "severity": "ERROR"
         },
         {
+            "line": 194,
+            "column": 18,
+            "endLine": 194,
+            "endColumn": 24,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 200,
+            "column": 32,
+            "endLine": 200,
+            "endColumn": 38,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 200,
+            "column": 45,
+            "endLine": 200,
+            "endColumn": 51,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 208,
+            "column": 10,
+            "endLine": 208,
+            "endColumn": 16,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 214,
+            "column": 8,
+            "endLine": 214,
+            "endColumn": 14,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 219,
+            "column": 16,
+            "endLine": 219,
+            "endColumn": 21,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 220,
+            "column": 16,
+            "endLine": 220,
+            "endColumn": 21,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
             "line": 227,
             "column": 1,
             "endLine": 227,
@@ -445,6 +755,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 229,
+            "column": 34,
+            "endLine": 229,
+            "endColumn": 40,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 233,
             "column": 1,
             "endLine": 233,
@@ -452,6 +772,46 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 235,
+            "column": 10,
+            "endLine": 235,
+            "endColumn": 16,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 239,
+            "column": 25,
+            "endLine": 239,
+            "endColumn": 31,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 244,
+            "column": 16,
+            "endLine": 244,
+            "endColumn": 22,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 248,
+            "column": 34,
+            "endLine": 248,
+            "endColumn": 40,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -466,12 +826,62 @@
         },
         {
             "line": 254,
+            "column": 28,
+            "endLine": 254,
+            "endColumn": 33,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 254,
             "column": 24,
             "endLine": 254,
             "endColumn": 43,
             "problem": "GenericCallNoTypeArgs",
             "suggest": "",
             "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 254,
+            "column": 36,
+            "endLine": 254,
+            "endColumn": 42,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 255,
+            "column": 23,
+            "endLine": 255,
+            "endColumn": 29,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 259,
+            "column": 23,
+            "endLine": 259,
+            "endColumn": 29,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 264,
+            "column": 23,
+            "endLine": 264,
+            "endColumn": 29,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -482,6 +892,16 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 270,
+            "column": 28,
+            "endLine": 270,
+            "endColumn": 33,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
             "severity": "ERROR"
         },
         {
@@ -515,6 +935,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 288,
+            "column": 26,
+            "endLine": 288,
+            "endColumn": 32,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 292,
             "column": 34,
             "endLine": 292,
@@ -535,6 +965,26 @@
             "severity": "ERROR"
         },
         {
+            "line": 295,
+            "column": 26,
+            "endLine": 295,
+            "endColumn": 32,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 299,
+            "column": 44,
+            "endLine": 299,
+            "endColumn": 49,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
             "line": 301,
             "column": 23,
             "endLine": 301,
@@ -542,6 +992,16 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 313,
+            "column": 36,
+            "endLine": 313,
+            "endColumn": 41,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
             "severity": "ERROR"
         },
         {

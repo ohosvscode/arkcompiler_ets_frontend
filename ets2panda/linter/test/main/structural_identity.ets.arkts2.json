@@ -675,14 +675,14 @@
             "severity": "ERROR"
         },
         {
-          "line": 507,
-          "column": 5,
-          "endLine": 507,
-          "endColumn": 7,
-          "problem": "VariableMissingInitializer",
-          "suggest": "",
-          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
-          "severity": "ERROR"
+            "line": 507,
+            "column": 5,
+            "endLine": 507,
+            "endColumn": 7,
+            "problem": "VariableMissingInitializer",
+            "suggest": "",
+            "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+            "severity": "ERROR"
         },
         {
             "line": 511,
@@ -1072,6 +1072,16 @@
             "problem": "AnyType",
             "suggest": "",
             "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 622,
+            "column": 45,
+            "endLine": 622,
+            "endColumn": 49,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {

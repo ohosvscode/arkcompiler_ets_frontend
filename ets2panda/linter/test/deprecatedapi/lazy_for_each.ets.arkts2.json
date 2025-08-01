@@ -25,6 +25,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 78,
+            "column": 27,
+            "endLine": 78,
+            "endColumn": 33,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 82,
             "column": 27,
             "endLine": 82,
@@ -32,6 +42,16 @@
             "problem": "ArrayIndexExprType",
             "suggest": "",
             "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 92,
+            "column": 39,
+            "endLine": 92,
+            "endColumn": 45,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {

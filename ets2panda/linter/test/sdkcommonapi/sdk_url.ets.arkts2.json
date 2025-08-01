@@ -135,6 +135,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 33,
+            "column": 19,
+            "endLine": 33,
+            "endColumn": 23,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 35,
             "column": 15,
             "endLine": 35,
@@ -306,6 +316,16 @@
         },
         {
             "line": 56,
+            "column": 18,
+            "endLine": 56,
+            "endColumn": 22,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 56,
             "column": 43,
             "endLine": 56,
             "endColumn": 47,
@@ -422,6 +442,16 @@
             "problem": "SdkCommonApiDeprecated",
             "suggest": "",
             "rule": "The \"URLSearchParams\" in SDK is no longer supported.(sdk-method-not-supported)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 74,
+            "column": 20,
+            "endLine": 74,
+            "endColumn": 24,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {

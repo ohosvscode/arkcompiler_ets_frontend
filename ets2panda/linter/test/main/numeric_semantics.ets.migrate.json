@@ -85,6 +85,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 163,
+            "column": 13,
+            "endLine": 163,
+            "endColumn": 19,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 171,
             "column": 61,
             "endLine": 171,
@@ -142,6 +152,26 @@
             "problem": "DynamicCtorCall",
             "suggest": "",
             "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 216,
+            "column": 33,
+            "endLine": 216,
+            "endColumn": 37,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 217,
+            "column": 33,
+            "endLine": 217,
+            "endColumn": 37,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {

@@ -26,6 +26,16 @@
         },
         {
             "line": 17,
+            "column": 31,
+            "endLine": 17,
+            "endColumn": 34,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 17,
             "column": 40,
             "endLine": 17,
             "endColumn": 55,

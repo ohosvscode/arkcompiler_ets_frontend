@@ -410,6 +410,8 @@ cookBookTag[399] = 'ArkUI deprecated api check (arkui-no-deprecated-api)';
 cookBookTag[400] = 'ArkUI sdk common deprecated api check (arkui-sdk-common-deprecated-api)';
 cookBookTag[401] = 'ArkUI sdk common whitelist api check (arkui-sdk-common-whitelist-api)';
 cookBookTag[402] = 'ArkUI sdk common behavior change api check (arkui-sdk-common-behaviorchange-api)';
+cookBookTag[403] = 'Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)';
+cookBookTag[404] = 'API is not support ctor signature and func (arkts-builtin-new-cotr)';
 
 for (let i = 0; i <= cookBookTag.length; i++) {
   cookBookMsg[i] = '';

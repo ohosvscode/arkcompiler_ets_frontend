@@ -235,6 +235,26 @@
             "severity": "ERROR"
         },
         {
+            "line": 102,
+            "column": 27,
+            "endLine": 102,
+            "endColumn": 36,
+            "problem": "SdkCommonApiWhiteList",
+            "suggest": "",
+            "rule": "The \"stringify\" in SDK is no longer supported.(sdk-method-not-supported)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 102,
+            "column": 27,
+            "endLine": 102,
+            "endColumn": 36,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 103,
             "column": 16,
             "endLine": 103,
@@ -395,6 +415,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 126,
+            "column": 33,
+            "endLine": 126,
+            "endColumn": 40,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 127,
             "column": 1,
             "endLine": 127,
@@ -402,6 +432,16 @@
             "problem": "NoTuplesArrays",
             "suggest": "",
             "rule": "Array and tuple are different type(arkts-no-tuples-arrays)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 128,
+            "column": 12,
+            "endLine": 128,
+            "endColumn": 16,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {

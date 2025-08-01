@@ -289,3 +289,5 @@ faultsAttrs[FaultID.NoDeprecatedApi] = new FaultAttributes(399);
 faultsAttrs[FaultID.SdkCommonApiDeprecated] = new FaultAttributes(400);
 faultsAttrs[FaultID.SdkCommonApiWhiteList] = new FaultAttributes(401);
 faultsAttrs[FaultID.SdkCommonApiBehaviorChange] = new FaultAttributes(402);
+faultsAttrs[FaultID.BuiltinAll] = new FaultAttributes(403);
+faultsAttrs[FaultID.BuiltinNewCtor] = new FaultAttributes(404);

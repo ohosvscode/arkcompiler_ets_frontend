@@ -66,6 +66,16 @@
         },
         {
             "line": 22,
+            "column": 44,
+            "endLine": 22,
+            "endColumn": 49,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 22,
             "column": 40,
             "endLine": 22,
             "endColumn": 51,
@@ -155,14 +165,14 @@
             "severity": "ERROR"
         },
         {
-          "line": 52,
-          "column": 5,
-          "endLine": 52,
-          "endColumn": 19,
-          "problem": "VariableMissingInitializer",
-          "suggest": "",
-          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
-          "severity": "ERROR"
+            "line": 52,
+            "column": 5,
+            "endLine": 52,
+            "endColumn": 19,
+            "problem": "VariableMissingInitializer",
+            "suggest": "",
+            "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+            "severity": "ERROR"
         },
         {
             "line": 53,

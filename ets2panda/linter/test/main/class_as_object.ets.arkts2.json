@@ -176,6 +176,16 @@
         },
         {
             "line": 87,
+            "column": 46,
+            "endLine": 87,
+            "endColumn": 52,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 87,
             "column": 39,
             "endLine": 87,
             "endColumn": 44,
@@ -215,14 +225,14 @@
             "severity": "ERROR"
         },
         {
-          "line": 98,
-          "column": 5,
-          "endLine": 98,
-          "endColumn": 6,
-          "problem": "VariableMissingInitializer",
-          "suggest": "",
-          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
-          "severity": "ERROR"
+            "line": 98,
+            "column": 5,
+            "endLine": 98,
+            "endColumn": 6,
+            "problem": "VariableMissingInitializer",
+            "suggest": "",
+            "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+            "severity": "ERROR"
         },
         {
             "line": 98,
@@ -252,6 +262,16 @@
             "problem": "UnsupportPropNameFromValue",
             "suggest": "",
             "rule": "Enum cannot get member name by member value (arkts-enum-no-props-by-index)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 116,
+            "column": 45,
+            "endLine": 116,
+            "endColumn": 51,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -675,6 +695,96 @@
             "severity": "ERROR"
         },
         {
+            "line": 171,
+            "column": 7,
+            "endLine": 171,
+            "endColumn": 14,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 171,
+            "column": 17,
+            "endLine": 171,
+            "endColumn": 31,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 172,
+            "column": 15,
+            "endLine": 172,
+            "endColumn": 20,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 173,
+            "column": 12,
+            "endLine": 173,
+            "endColumn": 18,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 174,
+            "column": 14,
+            "endLine": 174,
+            "endColumn": 21,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 175,
+            "column": 14,
+            "endLine": 175,
+            "endColumn": 18,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 176,
+            "column": 13,
+            "endLine": 176,
+            "endColumn": 18,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 177,
+            "column": 17,
+            "endLine": 177,
+            "endColumn": 26,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 179,
+            "column": 13,
+            "endLine": 179,
+            "endColumn": 19,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
             "line": 180,
             "column": 7,
             "endLine": 180,
@@ -682,6 +792,26 @@
             "problem": "AnyType",
             "suggest": "",
             "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 181,
+            "column": 18,
+            "endLine": 181,
+            "endColumn": 28,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 182,
+            "column": 16,
+            "endLine": 182,
+            "endColumn": 30,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
             "severity": "ERROR"
         },
         {
@@ -695,6 +825,26 @@
             "severity": "ERROR"
         },
         {
+            "line": 183,
+            "column": 15,
+            "endLine": 183,
+            "endColumn": 21,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 184,
+            "column": 13,
+            "endLine": 184,
+            "endColumn": 19,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
             "line": 185,
             "column": 13,
             "endLine": 185,
@@ -705,6 +855,36 @@
             "severity": "ERROR"
         },
         {
+            "line": 186,
+            "column": 19,
+            "endLine": 186,
+            "endColumn": 30,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 187,
+            "column": 17,
+            "endLine": 187,
+            "endColumn": 26,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 188,
+            "column": 16,
+            "endLine": 188,
+            "endColumn": 24,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
+            "severity": "ERROR"
+        },
+        {
             "line": 190,
             "column": 19,
             "endLine": 190,
@@ -712,6 +892,16 @@
             "problem": "ClassAsObjectError",
             "suggest": "",
             "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 192,
+            "column": 15,
+            "endLine": 192,
+            "endColumn": 21,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
             "severity": "ERROR"
         },
         {
@@ -732,6 +922,16 @@
             "problem": "ClassAsObjectError",
             "suggest": "",
             "rule": "Classes cannot be used as objects (arkts-no-classes-as-obj)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 202,
+            "column": 30,
+            "endLine": 202,
+            "endColumn": 36,
+            "problem": "BuiltinNoCtorFunc",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-cotr)",
             "severity": "ERROR"
         }
     ]

@@ -156,6 +156,26 @@
         },
         {
             "line": 32,
+            "column": 19,
+            "endLine": 32,
+            "endColumn": 28,
+            "problem": "SdkCommonApiWhiteList",
+            "suggest": "",
+            "rule": "The \"stringify\" in SDK is no longer supported.(sdk-method-not-supported)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
+            "column": 19,
+            "endLine": 32,
+            "endColumn": 28,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 32,
             "column": 34,
             "endLine": 32,
             "endColumn": 55,

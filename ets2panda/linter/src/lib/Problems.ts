@@ -278,6 +278,8 @@ export enum FaultID {
   SdkCommonApiDeprecated,
   SdkCommonApiWhiteList,
   SdkCommonApiBehaviorChange,
+  BuiltinAll,
+  BuiltinNewCtor,
   // this should always be last enum
   LAST_ID
 }
