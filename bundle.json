@@ -44,6 +44,12 @@
                 },
                 {
                     "name": "//arkcompiler/ets_frontend/ets2panda:libes2panda_public"
+                },
+                {
+                    "name": "//arkcompiler/ets_frontend/ets2panda:build_es2abc_for_hap"
+                },
+                {
+                    "name": "//arkcompiler/ets_frontend/ets2panda:es2abc_js_file"
                 }
             ],
             "test": [
