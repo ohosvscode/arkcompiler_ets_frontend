@@ -1404,7 +1404,7 @@ semantic:
 
 - name: UTIL_TYPE_OF_NONREFERENCE
   id: 224
-  message: "Only reference types can be converted to utility types."
+  message: "Only class or interface types can be converted to utility types."
 
 - name: VARIABLE_REDECLARED
   id: 351

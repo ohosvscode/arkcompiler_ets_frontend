@@ -57,7 +57,9 @@ Type *ETSChecker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstan
         return baseType;
     }
 
-    if (!baseType->IsETSReferenceType()) {
+    // T must be a class or an interface type in Partial<T>/Readonly<T>/Required<T>.
+    if (!baseType->IsETSReferenceType() || baseType->IsETSFunctionType() || baseType->IsETSNullType() ||
+        baseType->IsETSUndefinedType() || baseType->IsETSNeverType() || baseType->IsETSVoidType()) {
         LogError(diagnostic::UTIL_TYPE_OF_NONREFERENCE, {}, typeParams->Start());
         return GlobalTypeError();
     }
