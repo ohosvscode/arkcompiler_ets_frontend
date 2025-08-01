@@ -100,7 +100,10 @@ BinaryExpression *BinaryExpression::Clone(ArenaAllocator *const allocator, AstNo
     auto *const right = right_ != nullptr ? right_->Clone(allocator, nullptr)->AsExpression() : nullptr;
     auto *const clone = allocator->New<BinaryExpression>(left, right, operator_);
     ES2PANDA_ASSERT(clone);
+<<<<<<< HEAD
+=======
     clone->SetRange(Range());
+>>>>>>> origin/OpenHarmony_feature_20250702
 
     if (operationType_ != nullptr) {
         clone->SetOperationType(operationType_);
