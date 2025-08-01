@@ -937,7 +937,7 @@ void TSDeclGen::GenObjectType(const checker::ETSObjectType *objectType)
         LogWarning(diagnostic::EMPTY_TYPE_NAME);
         OutDts("ESObject");
     } else {
-        if (typeStr == "Exception" || typeStr == "NullPointerError") {
+        if (typeStr == "Error" || typeStr == "NullPointerError") {
             OutDts("Error");
         } else if (size_t partialPos = typeStr.find("$partial"); partialPos != std::string::npos) {
             OutDts("Partial<", typeStr.substr(0, partialPos), ">");
@@ -2009,7 +2009,7 @@ void TSDeclGen::GenPartName(std::string &partName)
         partName = "ESObject";
     } else if (partName == "BigInt") {
         partName = "bigint";
-    } else if (partName == "Exception" || partName == "NullPointerError") {
+    } else if (partName == "Error" || partName == "NullPointerError") {
         partName = "Error";
     } else if (partName == "Any") {
         partName = "ESObject";

@@ -15,9 +15,9 @@
 
 function main(): void {
     try {
-        //Exception occures here.
+        //Error occures here.
     } catch (/* @@ label */e: Object) {
         //Do something.
     }
 }
-/* @@@ label Error TypeError: Argument must be an instance of 'Exception' or 'Error'  */
+/* @@@ label Error TypeError: Argument must be an instance of 'Error'  */

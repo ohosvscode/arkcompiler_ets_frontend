@@ -21,4 +21,4 @@ function main(): void {
     }
 }
 
-/* @@@ label Error TypeError: Argument must be an instance of 'Exception' or 'Error'  */
+/* @@@ label Error TypeError: Argument must be an instance of 'Error'  */

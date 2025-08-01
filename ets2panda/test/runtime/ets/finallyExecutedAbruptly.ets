@@ -13,13 +13,13 @@
  * limitations under the License.
  */
 
-class exc extends Exception{}
+class exc extends Error{}
 
 function main() : void{
   let a = 0;
   try {
     try {
-      throw new Exception();
+      throw new Error();
     } catch (e: exc) {
       arktest.assertTrue(false)
     } finally {

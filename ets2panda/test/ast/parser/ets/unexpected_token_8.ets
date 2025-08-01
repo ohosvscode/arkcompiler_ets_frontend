@@ -17,5 +17,5 @@ try {
 
 } catch (e: number /* @@ label1 */{}
 
-/* @@? 18:10 Error TypeError: Argument must be an instance of 'Exception' or 'Error' */
+/* @@? 18:10 Error TypeError: Argument must be an instance of 'Error' */
 /* @@@ label1 Error SyntaxError: Expected ')', got '{'. */

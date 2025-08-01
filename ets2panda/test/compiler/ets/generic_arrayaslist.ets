@@ -162,7 +162,7 @@ class ArrayAsListt<T> implements Listt<T> {
             return res;
         }
         try{
-        throw new NoDataException();
+        throw new NoDataError();
         } catch (a){}
         return null;
     }

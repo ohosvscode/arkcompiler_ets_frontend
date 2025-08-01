@@ -15,7 +15,7 @@
 
 function main(): void {
   try {
-    //Exception occures here.
+    //Error occures here.
   } catch (e) {
     //Do something.
   } /* @@ label */catch (e: NullPointerError) {
