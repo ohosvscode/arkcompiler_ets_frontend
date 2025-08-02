@@ -4952,7 +4952,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.incrementCounters(argExpr, FaultID.ArrayIndexExprType, autofix);
       }
     } else if (this.tsTypeChecker.typeToString(argType) === 'number') {
-      if (this.isArrayIndexValidNumber(argExpr) || this.hasNonIntegerInitializer(argExpr)) {
+      if (this.isArrayIndexValidNumber(argExpr)) {
         return;
       }
       const autofix = this.autofixer?.fixArrayIndexExprType(argExpr);
@@ -4982,7 +4982,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     ) {
       const raw = declNode.initializer.getText();
       const num = Number(raw);
-      return !Number.isInteger(num);
+      return Number.isInteger(num);
     }
     return false;
   }
@@ -5023,7 +5023,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return null;
     }
 
-    if (declaration.type !== undefined) {
+    if (declaration.type !== undefined && declaration.type.getText() !== NUMBER_LITERAL) {
       return 'skip';
     }
 
@@ -5064,12 +5064,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return false;
     }
 
-    const valueString = String(evaluatedValue);
-
     if (!Number.isInteger(evaluatedValue)) {
       return false;
     }
-    if (valueString.includes('.')) {
+
+    const valueString = String(evaluatedValue);
+    if (valueString.includes('.') && !valueString.endsWith('.0')) {
       return false;
     }
 
@@ -13551,8 +13551,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     if (
-      (ts.isIdentifier(typeRef.typeName) && typeRef.typeName.text === ES_OBJECT) ||
-      (ts.isQualifiedName(typeRef.typeName) && typeRef.typeName.right.text === ES_OBJECT)
+      ts.isIdentifier(typeRef.typeName) && typeRef.typeName.text === ES_OBJECT ||
+      ts.isQualifiedName(typeRef.typeName) && typeRef.typeName.right.text === ES_OBJECT
     ) {
       this.incrementCounters(typeRef, FaultID.NoESObjectSupport);
     }

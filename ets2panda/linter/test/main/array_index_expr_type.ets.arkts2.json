@@ -505,6 +505,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 39,
+            "column": 7,
+            "endLine": 39,
+            "endColumn": 14,
+            "problem": "ArrayIndexExprType",
+            "suggest": "",
+            "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
+            "severity": "ERROR"
+        },
+        {
             "line": 40,
             "column": 1,
             "endLine": 40,
@@ -515,6 +525,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 40,
+            "column": 7,
+            "endLine": 40,
+            "endColumn": 14,
+            "problem": "ArrayIndexExprType",
+            "suggest": "",
+            "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
+            "severity": "ERROR"
+        },
+        {
             "line": 41,
             "column": 1,
             "endLine": 41,
@@ -522,16 +542,6 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 41,
-            "column": 7,
-            "endLine": 41,
-            "endColumn": 14,
-            "problem": "ArrayIndexExprType",
-            "suggest": "",
-            "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
             "severity": "ERROR"
         },
         {
@@ -552,16 +562,6 @@
             "problem": "RuntimeArrayCheck",
             "suggest": "",
             "rule": "Array bound not checked. (arkts-runtime-array-check)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 45,
-            "column": 7,
-            "endLine": 45,
-            "endColumn": 14,
-            "problem": "ArrayIndexExprType",
-            "suggest": "",
-            "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
             "severity": "ERROR"
         },
         {
@@ -682,16 +682,6 @@
             "problem": "NumericSemantics",
             "suggest": "",
             "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
-            "severity": "ERROR"
-        },
-        {
-            "line": 55,
-            "column": 22,
-            "endLine": 55,
-            "endColumn": 23,
-            "problem": "ArrayIndexExprType",
-            "suggest": "",
-            "rule": "The index expression must be of a numeric type (arkts-array-index-expr-type)",
             "severity": "ERROR"
         },
         {

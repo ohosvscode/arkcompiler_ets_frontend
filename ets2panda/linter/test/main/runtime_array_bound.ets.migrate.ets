@@ -17,7 +17,7 @@
 const arr: int[] = [1.0, 2.0, 3.0, 4.0];
 
 for (let i: number = 0.0; i < arr.length; i++) {
-    arr[i as int]; //legal
+    arr[i]; //legal
 }
 
 for (let i: number = 0.0; i < 100.0; i++) {
@@ -42,7 +42,7 @@ for (let i: number = 0.0; i < arr4.length; i++) {
 
 const arr5: int[] = [1.0, 2.0, 3.0, 4.0];
 for (let i: number = 0.0; i < 10.0; i++) {
-    arr5[i as int]; //should report
+    arr5[i]; //should report
 }
 
 
@@ -84,42 +84,42 @@ if (arr10.length > newIndex) {
 
 newIndex = 22.0;
 
-arr10[newIndex as int];
+arr10[newIndex];
 
 let arr: number[] = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
 for(let i: number = 0.0; i < arr.length; i++) {
-arr[i as int] = arr[i as int] + 1.0;
+arr[i] = arr[i] + 1.0;
 }
 for(let i: number = 0.0; i < arr.length; i++) {
 i = 10.0;
-arr[i as int] = arr[i as int] + 1.0;
+arr[i] = arr[i] + 1.0;
 }
 
 let arr: number[] = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
 let idx: number = 2.0;
 if(idx > 0.0 && idx < arr.length) {
-arr[idx as int] = arr[idx as int] + 1.0;
+arr[idx] = arr[idx] + 1.0;
 }
 if(idx > 0.0 && idx < arr.length) {
 idx = 10.0;
-arr[idx as int] = arr[idx as int] + 1.0;
+arr[idx] = arr[idx] + 1.0;
 }
 
 let arr: number[] = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
 let idx: number = 0.0;
 while(idx > 0.0 && idx < arr.length) {
-arr[idx as int] = arr[idx as int] + 1.0;
+arr[idx] = arr[idx] + 1.0;
 idx++;
 idx = 10.0;
 }
 while(idx > 0.0 && idx < arr.length) {
 idx = 10.0;
-arr[idx as int] = arr[idx as int] + 1.0;
+arr[idx] = arr[idx] + 1.0;
 }
 
 let arr: number[] = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
 let idx: number = 0.0;
-arr[idx as int];
+arr[idx];
 arr[10];
 if (arr.length > 10.0) {
 arr[10] = 10.0;
@@ -168,7 +168,7 @@ arr1[TE.AA] = 12.0;
 let a: string[] = [];
 let b: Array<string> = new Array<string>(a.length);
 for (let i: number = 0.0; i < a.length; i++) {
-  b[i as int];
+  b[i];
 }
 
 function test1(arr: object[]) {
@@ -199,8 +199,8 @@ function test4(arr?: object[]) {
 function test5(arrA: object[], arrB: object[]) {
   const length: number = Math.max(arrA.length, arrB.length);
   for (let i: number = 0.0; i < length; i++) {
-    let numA = arrA[i as int] || 0.0;
-    let numB = arrB[i as int] || 0.0;
+    let numA = arrA[i] || 0.0;
+    let numB = arrB[i] || 0.0;
   }
 }
 
@@ -224,10 +224,10 @@ let index2: number = 1.0
 let index3: number = 2.0
 
 
-arr1[index1 as int]
+arr1[index1]
 
 if (index1 >= 0.0 && index1 < arr1.length) {
-    arr1[index1 as int]
+    arr1[index1]
 }
 
 arr1[3]
@@ -237,39 +237,39 @@ if (arr1.length > 3.0) {
 }
 
 for(let i: number = 0.0; i < arr1.length; i++) {
-    arr1[i as int];
+    arr1[i];
 }
 
 let i: number = 0.0;
 while(i < arr1.length) {
-    arr1[i as int];
+    arr1[i];
 }
 
 if (index1 >= 0.0 && index1 < arr1.length) {
     index1 = 100.0
-    arr1[index1 as int]
+    arr1[index1]
 }
 
 let a: string[] = [];
 let b: Array<string> = new Array<string>(a.length);
 for (let i: number = 0.0; i < a.length; i++) {
-  b[i as int];
+  b[i];
 }
 
 for (let i: number = 0.0; i < a.length; i++) {
   b.push("abc");
-  b[i as int];
+  b[i];
 }
 
 for (let i: number = 0.0; i < a.length; i++) {
   b.pop();
-  b[i as int];
+  b[i];
 }
 
 let arr_len: number = 8.0;
 let b: Array<string> = new Array<string>(arr_len);
 for (let i: number = 0.0; i < arr_len; i++) {
-  b[i as int];
+  b[i];
 }
 
 function test7(config: Record<string, object>, name: string) {
@@ -286,14 +286,14 @@ const arr: Record<string, string> = {};
 let keys: string[] = Object.keys(arr);
 let values: string[] = Object.values(arr);
 for (let i: number = 0.0; i < keys.length; i++) {
-  values[i as int];
+  values[i];
 }
 
 const arr: Map<string, string> = new Map<string, string>();
 let keys: string[] = Object.keys(arr);
 let values: string[] = Object.values(arr);
 for (let i: number = 0.0; i < keys.length; i++) {
-  values[i as int];
+  values[i];
 }
 
 let concatArray: ConcatArray<number> = new Array<number>(1.0, 2.0, 3.0);
@@ -302,7 +302,7 @@ let tempNum: number = concatArray[5];
 
 
 for (let i: number = 0.0; i < concatArray.length; i++) {
-    concatArray[i as int]
+    concatArray[i]
 };
 
 if (concatArray.length > 10.0) {
