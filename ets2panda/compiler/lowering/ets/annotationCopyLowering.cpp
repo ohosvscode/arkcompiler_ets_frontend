@@ -43,6 +43,10 @@ void CopyAnnotationProperties(public_lib::Context *ctx, ir::AnnotationUsage *st)
         st->Properties().front()->AsClassProperty()->Id()->Name() == compiler::Signatures::ANNOTATION_KEY_VALUE) {
         auto *param = st->Properties().front()->AsClassProperty();
         auto singleField = annoDecl->Properties().front()->AsClassProperty();
+        if (singleField == nullptr || singleField->TypeAnnotation() == nullptr) {
+            // Will be handled in Checker
+            return;
+        }
         auto clone = singleField->TypeAnnotation()->Clone(ctx->Allocator(), param);
         param->SetTypeAnnotation(clone);
         return;
