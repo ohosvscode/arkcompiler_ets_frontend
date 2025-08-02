@@ -61,6 +61,13 @@ bool Helpers::IsGlobalIdentifier(const util::StringView &str)
     return (str.Is("NaN") || str.Is("undefined") || str.Is("Infinity"));
 }
 
+bool Helpers::IsBuiltinType(const util::StringView &name)
+{
+    return name.Is(compiler::Signatures::PARTIAL_TYPE_NAME) || name.Is(compiler::Signatures::REQUIRED_TYPE_NAME) ||
+           name.Is(compiler::Signatures::READONLY_TYPE_NAME) || name.Is(compiler::Signatures::FIXED_ARRAY_TYPE_NAME) ||
+           name.Is(compiler::Signatures::ANY_TYPE_NAME);
+}
+
 bool Helpers::ContainSpreadElement(const ArenaVector<ir::Expression *> &args)
 {
     return std::any_of(args.begin(), args.end(), [](const auto *it) { return it->IsSpreadElement(); });
@@ -820,9 +827,15 @@ ir::AstNode *Helpers::DerefETSTypeReference(ir::AstNode *node)
     do {
         auto *name = node->AsETSTypeReference()->Part()->GetIdent();
 
-        ES2PANDA_ASSERT(name->IsIdentifier());
+        if (name->IsBrokenExpression()) {
+            return node;
+        }
         auto *var = name->AsIdentifier()->Variable();
-        ES2PANDA_ASSERT(var != nullptr);
+        if (var == nullptr) {
+            // var == nullptr means it might be built-in type like Any type, which would cause unexpected crash below.
+            ES2PANDA_ASSERT(IsBuiltinType(name->AsIdentifier()->Name()));
+            return node;
+        }
         auto *declNode = var->Declaration()->Node();
         if (!declNode->IsTSTypeAliasDeclaration()) {
             return declNode;
