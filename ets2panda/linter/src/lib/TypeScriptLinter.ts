@@ -87,12 +87,8 @@ import { BUILTIN_GENERIC_CONSTRUCTORS } from './utils/consts/BuiltinGenericConst
 import { DEFAULT_DECORATOR_WHITE_LIST } from './utils/consts/DefaultDecoratorWhitelist';
 import { INVALID_IDENTIFIER_KEYWORDS } from './utils/consts/InValidIndentifierKeywords';
 import { WORKER_MODULES, WORKER_TEXT } from './utils/consts/WorkerAPI';
-import {
-  COLLECTIONS_TEXT,
-  COLLECTIONS_MODULES,
-  BIT_VECTOR,
-  ARKTS_COLLECTIONS_MODULE
-} from './utils/consts/CollectionsAPI';
+import type { BitVectorUsage } from './utils/consts/CollectionsAPI';
+import { COLLECTIONS_TEXT, COLLECTIONS_MODULES, BIT_VECTOR } from './utils/consts/CollectionsAPI';
 import { ASON_TEXT, ASON_MODULES, ARKTS_UTILS_TEXT, JSON_TEXT, ASON_WHITE_SET } from './utils/consts/ArkTSUtilsAPI';
 import { interanlFunction } from './utils/consts/InternalFunction';
 import { ETS_PART, PATH_SEPARATOR } from './utils/consts/OhmUrl';
@@ -3875,7 +3871,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }) || false;
     const classType: ts.Type | undefined = this.getClassType(classDecl, isStatic);
     const allBaseTypes = classType && this.getAllBaseTypes(classType, classDecl, isStatic);
-  
+
     if (!allBaseTypes || allBaseTypes.length === 0) {
       return;
     }
@@ -4113,7 +4109,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     for (let i = 0; i < Math.min(derivedParams.length, baseParams.length); i++) {
       const baseParam = baseParams[i];
       const derivedParam = derivedParams[i];
-      
+
       if (!baseParam.questionToken && derivedParam.questionToken) {
         this.incrementCounters(derivedParam, FaultID.MethodInheritRule);
         return;
@@ -8446,21 +8442,10 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!ts.isIdentifier(ident)) {
       return;
     }
-    const importBitVectorAutofix = this.checkBitVector(ident);
-    const replace = this.autofixer?.replaceNode(node, ident.getText());
-    let autofix: Autofix[] | undefined = [];
-
-    if (replace) {
-      autofix = replace;
+    if (this.isBitVector(ident)) {
+      return;
     }
-
-    if (importBitVectorAutofix) {
-      autofix.push(importBitVectorAutofix);
-    }
-
-    if (autofix.length === 0) {
-      autofix = undefined;
-    }
+    const autofix = this.autofixer?.replaceNode(node, ident.getText());
 
     this.incrementCounters(node, FaultID.NoNeedStdLibSendableContainer, autofix);
   }
@@ -8489,9 +8474,19 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       }
 
       if (ts.isImportSpecifier(parent) && ts.isIdentifier(node)) {
+        const bitVectorUsed = this.checkBitVector(node.getSourceFile());
+
+        if (bitVectorUsed?.used) {
+          const ns = bitVectorUsed.ns;
+          if (parent.name.text === ns) {
+            return;
+          }
+        }
+
         if (parent.propertyName && node.text === parent.propertyName.text) {
           return;
         }
+
         const autofix = this.autofixer?.removeImport(node, parent);
         this.incrementCounters(node, FaultID.NoNeedStdLibSendableContainer, autofix);
       }
@@ -8558,62 +8553,34 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
   }
 
-  private checkBitVector(ident: ts.Identifier): Autofix | undefined {
-    if (!this.isBitVector(ident)) {
+  private checkBitVector(node: ts.Node): BitVectorUsage {
+    if (!ts.isIdentifier(node)) {
+      let isBitVector: BitVectorUsage;
+      node.forEachChild((child) => {
+        const checked = this.checkBitVector(child);
+        if (checked?.used) {
+          isBitVector = checked;
+        }
+      });
+
+      return isBitVector;
+    }
+
+    if (!this.isBitVector(node)) {
+      return { ns: '', used: false };
+    }
+
+    if (!ts.isPropertyAccessExpression(node.parent)) {
       return undefined;
     }
 
-    let lastImportDeclaration: ts.Node | undefined;
-    let bitVectorImported: boolean = false;
-    for (const node of this.sourceFile.statements) {
-      if (!ts.isImportDeclaration(node)) {
-        continue;
-      }
-      lastImportDeclaration = node;
-
-      if (this.checkImportDeclarationForBitVector(node)) {
-        bitVectorImported = true;
-      }
-    }
-
-    if (bitVectorImported) {
-      return undefined;
-    }
-
-    return this.autofixer?.importBitVector(ident, lastImportDeclaration);
+    return { ns: node.parent.expression.getText(), used: true };
   }
 
   private isBitVector(ident: ts.Identifier): boolean {
     void this;
 
     return ident.text === BIT_VECTOR;
-  }
-
-  private checkImportDeclarationForBitVector(node: ts.ImportDeclaration): boolean {
-    const importSpecifier = node.moduleSpecifier;
-    if (!ts.isStringLiteral(importSpecifier)) {
-      return false;
-    }
-    const importSpecifierText = importSpecifier.text;
-
-    const importClause = node.importClause;
-    if (!importClause) {
-      return false;
-    }
-
-    const namedBindings = importClause.namedBindings;
-    if (!namedBindings || !ts.isNamedImports(namedBindings)) {
-      return false;
-    }
-
-    let bitVectorImported = false;
-    for (const specifier of namedBindings.elements) {
-      if (this.isBitVector(specifier.name) && importSpecifierText === ARKTS_COLLECTIONS_MODULE) {
-        bitVectorImported = true;
-      }
-    }
-
-    return bitVectorImported;
   }
 
   interfacesNeedToAlarm: ts.Identifier[] = [];
@@ -10281,6 +10248,14 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     for (const spec of forbiddenNamed) {
+      const bitVectorUsed = this.checkBitVector(spec.getSourceFile());
+
+      if (bitVectorUsed?.used) {
+        const ns = bitVectorUsed.ns;
+        if (spec.name.text === ns) {
+          continue;
+        }
+      }
       const autofix = this.autofixer?.removeImportSpecifier(spec, importDeclaration);
       this.incrementCounters(spec, FaultID.LimitedStdLibNoImportConcurrency, autofix);
     }
@@ -13551,8 +13526,8 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
 
     if (
-      (ts.isIdentifier(typeRef.typeName) && typeRef.typeName.text === ES_OBJECT) ||
-      (ts.isQualifiedName(typeRef.typeName) && typeRef.typeName.right.text === ES_OBJECT)
+      ts.isIdentifier(typeRef.typeName) && typeRef.typeName.text === ES_OBJECT ||
+      ts.isQualifiedName(typeRef.typeName) && typeRef.typeName.right.text === ES_OBJECT
     ) {
       this.incrementCounters(typeRef, FaultID.NoESObjectSupport);
     }
