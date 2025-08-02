@@ -10452,6 +10452,12 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         return;
       }
 
+      // If there are only non parametric constructions, do not check.
+      const value = extendedClassInfo.values().next().value;
+      if (extendedClassInfo.size === 1 && value && value.length === 0) {
+        return;
+      }
+
       this.handleExtendCustomClass(node.parent, extendedClassInfo);
     }
   }
