@@ -23,7 +23,7 @@ bool Token::IsAccessability() const
 {
     return (type_ == TokenType::LITERAL_IDENT &&
             (keywordType_ == TokenType::KEYW_PUBLIC || keywordType_ == TokenType::KEYW_PROTECTED ||
-             keywordType_ == TokenType::KEYW_PRIVATE || keywordType_ == TokenType::KEYW_INTERNAL) &&
+             keywordType_ == TokenType::KEYW_PRIVATE) &&
             ((flags_ & TokenFlags::HAS_ESCAPE) == 0));
 }
 

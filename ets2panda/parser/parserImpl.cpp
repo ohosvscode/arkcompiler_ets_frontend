@@ -117,10 +117,6 @@ ir::ModifierFlags ParserImpl::GetAccessability(ir::ModifierFlags modifiers)
         return ir::ModifierFlags::PROTECTED;
     }
 
-    if ((modifiers & ir::ModifierFlags::INTERNAL) != 0) {
-        return ir::ModifierFlags::INTERNAL;
-    }
-
     return ir::ModifierFlags::NONE;
 }
 

@@ -14,12 +14,12 @@
  */
 
 final class TypeCreateCtx {
-    internal static native getObjectArrayForCCtor(ctxPtr: long): FixedArray<Objectuted under the getTypeDescFromPointer(ctxItemPtr:long):RuntimeTypeDescriptor
+    static native getObjectArrayForCCtor(ctxPtr: long): FixedArray<Objectuted under the getTypeDescFromPointer(ctxItemPtr:long):RuntimeTypeDescriptor
 }
 
-/* @@? 17:66 Error TypeError: FixedArray<T> must have only one type parameter. */
-/* @@? 17:88 Error SyntaxError: Unexpected token, expected '>'. */
-/* @@? 17:88 Error SyntaxError: Unexpected token '>'. */
-/* @@? 17:97 Error SyntaxError: Field type annotation expected. */
-/* @@? 17:120 Error TypeError: Only abstract or native methods can't have body. */
-/* @@? 17:138 Error TypeError: Cannot find type 'RuntimeTypeDescriptor'. */
+/* @@? 17:57 Error TypeError: FixedArray<T> must have only one type parameter. */
+/* @@? 17:79 Error SyntaxError: Unexpected token, expected '>'. */
+/* @@? 17:79 Error SyntaxError: Unexpected token '>'. */
+/* @@? 17:88 Error SyntaxError: Field type annotation expected. */
+/* @@? 17:111 Error TypeError: Only abstract or native methods can't have body. */
+/* @@? 17:1129 Error TypeError: Cannot find type 'RuntimeTypeDescriptor'. */

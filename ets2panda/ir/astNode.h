@@ -433,11 +433,6 @@ public:
         return (Modifiers() & ModifierFlags::PRIVATE) != 0;
     }
 
-    [[nodiscard]] bool IsInternal() const noexcept
-    {
-        return (Modifiers() & ModifierFlags::INTERNAL) != 0;
-    }
-
     [[nodiscard]] bool IsExported() const noexcept;
 
     [[nodiscard]] bool IsDefaultExported() const noexcept;

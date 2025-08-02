@@ -438,10 +438,6 @@ keywords:
     token: KEYW_PACKAGE
     keyword: [js, ts, as, ets]
 
-  - name: 'internal'
-    token: KEYW_INTERNAL
-    keyword: [ets]
-
   - name: 'private'
     token: KEYW_PRIVATE
     keyword: [js, as, ets, ts]

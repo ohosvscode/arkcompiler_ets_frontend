@@ -19,8 +19,6 @@ import abstract from './invalid_identifier_number.js'
 
 const asVar: string = '';
 
-const internal: string = "internal";
-
 const static: string = "static";
 
 const as: string = "as";
@@ -175,7 +173,6 @@ struct Char {
   @State message: string = 'Hello World';
   abstract:number = 123;
   async:number = 123;
-  internal:number = 123;
 
   build() {
     RelativeContainer() {

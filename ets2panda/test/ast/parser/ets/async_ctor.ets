@@ -17,4 +17,4 @@ class Test {
     async /* @@ label */constructor() {}
 }
 
-/* @@@ label Error SyntaxError: The modifier for a constructor should be limited to access modifiers (private, internal, protected, public), and 'native' modifiers. */
+/* @@@ label Error SyntaxError: The modifier for a constructor should be limited to access modifiers (private, protected, public), and 'native' modifiers. */

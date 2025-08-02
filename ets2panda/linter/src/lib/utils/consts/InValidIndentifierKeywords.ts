@@ -16,7 +16,6 @@
 export const INVALID_IDENTIFIER_KEYWORDS = [
   'abstract',
   'else',
-  'internal',
   'static',
   'as',
   'enum',
