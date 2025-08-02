@@ -93,6 +93,10 @@ syntax:
   id: 46
   message: "await is not allowed in arrow function parameters."
 
+- name: AWAIT_MUST_IN_ASYNC_FUNCTION
+  id: 78376
+  message: "Using await outside of async function is forbidden."
+
 - name: AWAIT_RESERVED_IDENTIFIER_IN_MODULE
   id: 213
   message: "'await' is a reserved identifier in module code."

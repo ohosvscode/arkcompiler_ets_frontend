@@ -40,3 +40,4 @@ function main(): void {
 /* @@? 25:43 Error TypeError: Type '(_: Promise<void>) => Promise<void>' cannot be assigned to type '() => Promise<void>' */
 /* @@? 25:44 Error SyntaxError: Unexpected token, expected an identifier. */
 /* @@? 25:60 Error SyntaxError: Unexpected token, expected ',' or ')'. */
+/* @@? 31:11 Error SyntaxError: Using await outside of async function is forbidden. */

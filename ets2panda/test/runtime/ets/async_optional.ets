@@ -22,9 +22,13 @@ class A {
     }
 }
 
-function main() {
+async function asyncFoo(): Promise<void> {
     let t : InputT = {name: "zztest"};
     let a : A = new A();
     let b = await a.update(t);
     arktest.assertEQ(b, "zztest")
+}
+
+function main() {
+    asyncFoo()
 }

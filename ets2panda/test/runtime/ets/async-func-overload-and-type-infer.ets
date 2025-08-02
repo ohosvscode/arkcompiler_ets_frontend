@@ -30,10 +30,14 @@ async function multipleReturns(flag: boolean): Promise<string|int> {
     return "string2"
 }
 
-function main() {
+async function asyncFoo(): Promise<void> {
     let a: int|string = await multipleReturns(true, 42);
     let b: int|string = await multipleReturns(false);
 
     arktest.assertEQ(a, 42)
     arktest.assertEQ(b, "string2")
+}
+
+function main() {
+    asyncFoo()
 }

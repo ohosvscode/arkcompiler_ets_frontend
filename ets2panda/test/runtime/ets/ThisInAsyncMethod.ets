@@ -17,8 +17,11 @@ class X {
     async m(): Promise<X> /* #19874 */ { return this }
 }
 
-function main() {
+async function asyncFoo(): Promise<void> {
     let f = (): object | null | undefined => await new X().m()
-
     arktest.assertTrue(f() instanceof X)
+}
+
+function main() {
+    asyncFoo()
 }
