@@ -231,6 +231,18 @@ void CompileAbcClassJob::Run()
     if (!options_.modifiedPkgName.empty()) {
         UpdatePkgNameOfImportOhmurl(program, options_);
     }
+
+    if (!options_.compileAbcContextInfoPath.empty()) {
+        UpdateAbcImportOhmurl(program, options_);
+        if (hasOhmurlBeenChanged_) {
+            program->strings.clear();
+            for (const auto &[_, function] : program->function_table) {
+                const auto &funcStringSet = function.CollectStringsFromFunctionInsns();
+                program->strings.insert(funcStringSet.begin(), funcStringSet.end());
+            }
+        }
+    }
+
     // Update ohmurl for abc input when needed
     if (options_.compileContextInfo.needModifyRecord ||
         (options_.updatePkgVersionForAbcInput && pkgVersionUpdateRequiredInAbc_)) {
@@ -326,6 +338,26 @@ void CompileAbcClassJob::UpdateImportOhmurl(panda::pandasm::Program *prog,
     // Replace for dynamic import
     UpdateDynamicImport(prog, pkgContextInfo);
 }
+
+void CompileAbcClassJob::UpdateAbcImportOhmurl(panda::pandasm::Program *prog,
+                                              const panda::es2panda::CompilerOptions &options)
+{
+    const auto &updateVersionInfo = options.compileAbcContextInfo.updateVersionInfo;
+    const std::string &pkgName = options.compileAbcContextInfo.packageName;
+
+    auto it = updateVersionInfo.find(pkgName);
+    if (it == updateVersionInfo.end()) {
+        std::cerr << "Error: package name not found in updateVersionInfo: " << pkgName << std::endl;
+        return;
+    }
+
+    const auto &pkgContextInfo = it->second;
+    // Replace for esm module static import
+    UpdateStaticImport(prog, pkgContextInfo);
+    // Replace for dynamic import
+    UpdateDynamicImport(prog, pkgContextInfo);
+}
+
 /**
  * Need to modify the package name of the original package to the package name of the target package when
  * you merging two packages.
