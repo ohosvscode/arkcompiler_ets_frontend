@@ -278,6 +278,7 @@ void Function::Compile(PandaGen *pg)
         }
     }
 
+    pg->Ra().AdjustInsRegWhenHasSpill();
     pg->SortCatchTables();
 }
 }  // namespace ark::es2panda::compiler

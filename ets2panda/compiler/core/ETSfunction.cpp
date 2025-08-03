@@ -174,6 +174,7 @@ void ETSFunction::Compile(ETSGen *etsg)
         CompileSourceBlock(etsg, etsg->RootNode()->AsBlockStatement());
     }
 
+    etsg->Ra().AdjustInsRegWhenHasSpill();
     etsg->SortCatchTables();
 }
 
