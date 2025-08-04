@@ -329,10 +329,18 @@ public:
         propertiesInstantiated_ = true;
     }
 
+    // Do not erase in loop of properties_' iteration
     template <PropertyType TYPE>
     void RemoveProperty(varbinder::LocalVariable *prop)
     {
         properties_[static_cast<size_t>(TYPE)].erase(prop->Name());
+        propertiesInstantiated_ = true;
+    }
+
+    template <PropertyType TYPE>
+    void UpdateProperty(varbinder::LocalVariable *oldProp, varbinder::LocalVariable *newProp)
+    {
+        properties_[static_cast<size_t>(TYPE)][oldProp->Name()] = newProp;
         propertiesInstantiated_ = true;
     }
 

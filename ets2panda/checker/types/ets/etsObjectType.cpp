@@ -1258,14 +1258,11 @@ void ETSObjectType::UpdateTypeProperty(varbinder::LocalVariable *const prop, Pro
                                        PropertyProcesser const &func)
 {
     auto const propType = prop->Declaration()->Node()->Check(GetETSChecker());
-
     auto *const propCopy = func(prop, propType);
     if (fieldType == PropertyType::INSTANCE_FIELD) {
-        RemoveProperty<PropertyType::INSTANCE_FIELD>(prop);
-        AddProperty<PropertyType::INSTANCE_FIELD>(propCopy);
+        UpdateProperty<PropertyType::INSTANCE_FIELD>(prop, propCopy);
     } else {
-        RemoveProperty<PropertyType::STATIC_FIELD>(prop);
-        AddProperty<PropertyType::STATIC_FIELD>(propCopy);
+        UpdateProperty<PropertyType::STATIC_FIELD>(prop, propCopy);
     }
 }
 

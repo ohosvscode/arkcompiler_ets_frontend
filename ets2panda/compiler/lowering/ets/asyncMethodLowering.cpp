@@ -205,9 +205,10 @@ void UpdateClassDefintion(checker::ETSChecker *checker, ir::ClassDefinition *cla
 {
     checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
                                               classDef->TsType()->AsETSObjectType());
-    for (auto *it : classDef->Body()) {
-        if (it->IsMethodDefinition()) {
-            HandleMethod(checker, it->AsMethodDefinition());
+    for (size_t i = 0; i < classDef->Body().size(); ++i) {
+        auto *node = classDef->Body()[i];
+        if (node->IsMethodDefinition()) {
+            HandleMethod(checker, node->AsMethodDefinition());
         }
     }
 }

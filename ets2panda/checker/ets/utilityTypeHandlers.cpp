@@ -1127,8 +1127,7 @@ void ETSChecker::MakePropertyNonNullish(ETSObjectType *const classType, varbinde
     auto *const propCopy = prop->Copy(ProgramAllocator(), prop->Declaration());
     ES2PANDA_ASSERT(propCopy != nullptr);
     propCopy->SetTsType(nonNullishPropType);
-    classType->RemoveProperty<PROP_TYPE>(prop);
-    classType->AddProperty<PROP_TYPE>(propCopy);
+    classType->UpdateProperty<PROP_TYPE>(prop, propCopy);
 }
 
 static bool StringEqualsPropertyName(const util::StringView pname1, const ir::Expression *const prop2Key)
