@@ -52,4 +52,18 @@ es2panda_AstNode *GetIdentifierImpl(es2panda_AstNode *astNode, const std::string
     return reinterpret_cast<es2panda_AstNode *>(targetNode);
 }
 
+es2panda_AstNode *GetMethodDefinitionImpl(es2panda_AstNode *astNode, const std::string &nodeName,
+                                          const std::string &methodName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+
+    auto ast = reinterpret_cast<ir::AstNode *>(GetClassDefinitionImpl(astNode, nodeName));
+    auto targetNode = ast->FindChild([&methodName](ir::AstNode *childNode) {
+        return childNode->IsMethodDefinition() &&
+               std::string(childNode->AsMethodDefinition()->Function()->Id()->Name()) == methodName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
 }  // namespace ark::es2panda::lsp

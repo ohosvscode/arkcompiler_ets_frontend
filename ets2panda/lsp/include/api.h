@@ -556,6 +556,8 @@ typedef struct LSPAPI {
     es2panda_AstNode *(*getProgramAst)(es2panda_Context *context);
     es2panda_AstNode *(*getClassDefinition)(es2panda_AstNode *astNode, const std::string &nodeName);
     es2panda_AstNode *(*getIdentifier)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getMethodDefinition)(es2panda_AstNode *astNode, const std::string &nodeName,
+                                             const std::string &methodName);
     DefinitionInfo (*getDefinitionDataFromNode)(es2panda_AstNode *astNode, const std::string &nodeName);
 } LSPAPI;
 CAPI_EXPORT LSPAPI const *GetImpl();

@@ -41,6 +41,7 @@ protected:
     {
         contexts_ = initializer.CreateContext("GetNodeTest.ets", ES2PANDA_STATE_CHECKED, R"(class Foo {
     Foo = 1;
+    bar() {}
 })");
     }
     // NOLINTBEGIN(fuchsia-statically-constructed-objects, cert-err58-cpp)
@@ -81,4 +82,16 @@ TEST_F(LspGetNodeTests, GetIdentifier1)
     ASSERT_EQ(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsIdentifier()->Name(), nodeName.data());
 }
 
+TEST_F(LspGetNodeTests, GetMethodDefinition1)
+{
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts_);
+    auto ast = ctx->parserProgram->Ast();
+    LSPAPI const *lspApi = GetImpl();
+    const std::string nodeName = "Foo";
+    const std::string methodName = "bar";
+    auto res = lspApi->getMethodDefinition(reinterpret_cast<es2panda_AstNode *>(ast), nodeName, methodName);
+    ASSERT_TRUE(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->IsMethodDefinition());
+    ASSERT_EQ(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsMethodDefinition()->Function()->Id()->Name(),
+              methodName.data());
+}
 }  // namespace
