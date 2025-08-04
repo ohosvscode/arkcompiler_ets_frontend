@@ -423,7 +423,7 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
         Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     context->parser = &parser;
     parser.SetContext(context);
-    auto checker = Checker(context->allocator, unit.diagnosticEngine, context->allocator);
+    auto checker = Checker(unit.diagnosticEngine);
     context->parserProgram = &program;
     context->PushChecker(&checker);
     auto analyzer = Analyzer(&checker);

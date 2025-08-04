@@ -23,9 +23,8 @@ namespace ark::es2panda::checker {
 class ASChecker : public Checker {
 public:
     // NOLINTNEXTLINE(readability-redundant-member-init)
-    explicit ASChecker([[maybe_unused]] ThreadSafeArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine,
-                       [[maybe_unused]] ArenaAllocator *programAllocator)
-        : Checker(allocator, diagnosticEngine)
+    explicit ASChecker(util::DiagnosticEngine &diagnosticEngine)
+        : Checker(diagnosticEngine)
     {
     }
 

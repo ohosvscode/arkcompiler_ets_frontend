@@ -247,6 +247,7 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
     RefineSourceRanges(node);
     if (node->IsProgram()) {
         auto ctx = varBinder->GetContext();
+        delete ctx->GetChecker();
         phaseManager->SetCurrentPhaseId(0);
         auto program = node->AsETSModule()->Program();
 
@@ -260,19 +261,13 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
         ClearHelper(program);
 
         auto newChecker =
-            ctx->allocator->New<checker::ETSChecker>(ctx->allocator, *ctx->diagnosticEngine, ctx->allocator);
+            new checker::ETSChecker(*ctx->diagnosticEngine);
         auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
 
         ctx->PushAnalyzer(analyzer);
         newChecker->SetAnalyzer(analyzer);
         newChecker->Initialize(newVarbinder);
         ctx->PushChecker(newChecker);
-        for (auto [_, program_list] : program->ExternalSources()) {
-            if (auto prog = program_list.front(); prog->IsASTLowered()) {
-                newChecker->SetGlobalTypesHolder(prog->Checker()->GetGlobalTypesHolder());
-                break;
-            }
-        }
 
         for (auto *phase : phaseManager->RecheckPhases()) {
             phase->Apply(ctx, program);

@@ -28,7 +28,7 @@ public:
           publicContext_ {std::make_unique<public_lib::Context>()},
           phaseManager_ {ScriptExtension::ETS, Allocator()},
           program_ {parser::Program::NewProgram<varbinder::ETSBinder>(Allocator())},
-          checker_ {Allocator(), diagnosticEngine_}
+          checker_ {diagnosticEngine_}
     {
     }
 

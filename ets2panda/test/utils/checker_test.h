@@ -47,7 +47,7 @@ public:
           phaseManager_ {ark::es2panda::ScriptExtension::ETS, Allocator()},
           program_ {parser_alias::Program::NewProgram<varbinder_alias::ETSBinder>(allocator_.get())},
           es2pandaPath_ {PandaExecutablePathGetter::Get()[0]},
-          checker_(allocator_.get(), diagnosticEngine_)
+          checker_(diagnosticEngine_)
     {
     }
     ~CheckerTest() override = default;
