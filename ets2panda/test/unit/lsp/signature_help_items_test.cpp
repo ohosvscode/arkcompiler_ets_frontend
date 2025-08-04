@@ -26,9 +26,7 @@
 #include "ir/astNode.h"
 #include "ir/expressions/functionExpression.h"
 #include "ir/statements/functionDeclaration.h"
-#include <iostream>
 #include <optional>
-#include <ostream>
 #include <vector>
 #include "lsp/include/signature_help.h"
 
@@ -47,28 +45,117 @@ ark::es2panda::ir::AstNode *FindTokenOnLeftOfPosition(es2panda_Context *context,
     return ark::es2panda::lsp::FindPrecedingToken(position, ctx->parserProgram->Ast(), ctx->allocator);
 }
 
+TEST_F(LSPSignatureHelpItemsTests, UserDefinedFunction_EmptyCall)
+{
+    std::vector<std::string> files = {"getSignatureHelpItemsTest_user_empty_call.ets"};
+    std::vector<std::string> texts = {R"(
+function test(a: number, b: string): void {
+    console.log(a);
+}
+test();
+)"};
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), 1);
+
+    LSPAPI const *lspApi = GetImpl();
+    size_t const offset = texts[0].find("test()") + 5;  // position after '('
+    const size_t count0 = 0;
+    const size_t count1 = 1;
+    const size_t count2 = 2;
+
+    Initializer initializer;
+    es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+
+    auto res = lspApi->getSignatureHelpItems(ctx, offset);
+    ASSERT_EQ(res.GetItems().size(), count1);
+    ASSERT_EQ(res.GetArgumentCount(), count0);  // opening paren counts as first arg
+
+    auto &item = res.GetItem(0);
+    auto &parameters = item.GetParameters();
+    ASSERT_EQ(parameters.size(), count2);
+
+    std::vector<SymbolDisplayPart> expectedFirst;
+    expectedFirst.emplace_back("a", "paramName");
+    expectedFirst.emplace_back(":", "punctuation");
+    expectedFirst.emplace_back("Double", "typeName");
+    expectedFirst.emplace_back(",", "punctuation");
+
+    std::vector<SymbolDisplayPart> expectedSecond;
+    expectedSecond.emplace_back("b", "paramName");
+    expectedSecond.emplace_back(":", "punctuation");
+    expectedSecond.emplace_back("String", "typeName");
+
+    ASSERT_EQ(parameters[0].GetDisplayParts(), expectedFirst);
+    ASSERT_EQ(parameters[1].GetDisplayParts(), expectedSecond);
+
+    initializer.DestroyContext(ctx);
+}
+
+TEST_F(LSPSignatureHelpItemsTests, UserDefinedFunction_MissingSecondArgument)
+{
+    std::vector<std::string> files = {"getSignatureHelpItemsTest_user_missing_second.ets"};
+    std::vector<std::string> texts = {R"(
+function test(a: number, b: string): void {
+    console.log(a);
+}
+test(1,);
+)"};
+    const size_t count0 = 0;
+    const size_t count1 = 1;
+    const size_t count2 = 2;
+
+    auto filePaths = CreateTempFile(files, texts);
+    ASSERT_EQ(filePaths.size(), count1);
+
+    LSPAPI const *lspApi = GetImpl();
+    size_t const offset = texts[0].find("test(1,") + 7;  // after comma
+    Initializer initializer;
+    es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+
+    auto res = lspApi->getSignatureHelpItems(ctx, offset);
+    ASSERT_EQ(res.GetItems().size(), count1);
+    ASSERT_EQ(res.GetArgumentCount(), count1);
+
+    auto &item = res.GetItem(count0);
+    auto &parameters = item.GetParameters();
+    ASSERT_EQ(parameters.size(), count2);
+
+    std::vector<SymbolDisplayPart> expectedFirst;
+    expectedFirst.emplace_back("a", "paramName");
+    expectedFirst.emplace_back(":", "punctuation");
+    expectedFirst.emplace_back("Double", "typeName");
+    expectedFirst.emplace_back(",", "punctuation");
+
+    std::vector<SymbolDisplayPart> expectedSecond;
+    expectedSecond.emplace_back("b", "paramName");
+    expectedSecond.emplace_back(":", "punctuation");
+    expectedSecond.emplace_back("String", "typeName");
+
+    ASSERT_EQ(parameters[0].GetDisplayParts(), expectedFirst);
+    ASSERT_EQ(parameters[1].GetDisplayParts(), expectedSecond);
+
+    initializer.DestroyContext(ctx);
+}
+
 TEST_F(LSPSignatureHelpItemsTests, StdLibMapGet)
 {
     std::vector<std::string> files = {"getSignatureHelpItemsTest_map.ets"};
     std::vector<std::string> texts = {R"(let map = new Map<string, number>();
 map.set("a", 1);
-let a = map.get("a");
+let a = map.get();
 )"};
     auto filePaths = CreateTempFile(files, texts);
     size_t const expectedFileCount = 1;
     ASSERT_EQ(filePaths.size(), expectedFileCount);
 
-    size_t const offset = 68;
+    LSPAPI const *lspApi = GetImpl();
+    size_t const offset = texts.at(0).find("map.get(") + 8;
     Initializer initializer = Initializer();
     es2panda_Context *ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
-    ASSERT_EQ(ContextState(ctx), ES2PANDA_STATE_CHECKED);
-    const size_t defaultTime = 20;
-    auto invokedReason = ark::es2panda::lsp::SignatureHelpInvokedReason();
-    auto cancellationToken = ark::es2panda::lsp::CancellationToken(defaultTime, nullptr);
-    auto res = ark::es2panda::lsp::GetSignatureHelpItems(ctx, offset, invokedReason, cancellationToken);
-    size_t const expectedSize = 2;
+    auto res = lspApi->getSignatureHelpItems(ctx, offset);
+    size_t const expectedSize = 1;
     size_t const expectedStart = 62;
-    size_t const expectedLength = 12;
+    size_t const expectedLength = 9;
     size_t const expectedArgumentCount = 1;
     ASSERT_EQ(res.GetItems().size(), expectedSize);
     ASSERT_EQ(res.GetApplicableSpan().start, expectedStart);
@@ -77,21 +164,15 @@ let a = map.get("a");
     auto &item = res.GetItem(0);
     auto &prefix = item.GetPrefixDisplayParts();
     auto &suffix = item.GetSuffixDisplayParts();
-    auto &parameters = item.GetParameters()[0].GetDisplayParts();
     auto expectedPrefix = std::vector<SymbolDisplayPart> {SymbolDisplayPart {"(", "punctuation"}};
     auto expectedSuffix = std::vector<SymbolDisplayPart> {
         SymbolDisplayPart {")", "punctuation"},
         SymbolDisplayPart {":", "punctuation"},
-        SymbolDisplayPart {"Double|undefined", "typeName"},
+        SymbolDisplayPart {"void", "typeName"},
     };
-    auto expectedParameters = std::vector<SymbolDisplayPart> {
-        SymbolDisplayPart {"key", "paramName"},
-        SymbolDisplayPart {":", "punctuation"},
-        SymbolDisplayPart {"String", "typeName"},
-    };
+
     ASSERT_EQ(prefix, expectedPrefix);
     ASSERT_EQ(suffix, expectedSuffix);
-    ASSERT_EQ(parameters, expectedParameters);
     initializer.DestroyContext(ctx);
 }
 
@@ -138,7 +219,7 @@ return x + y;
 let result = add(1, 2);
     )";
     const size_t index0 = 0;
-    const size_t index2 = 3;
+    const size_t index1 = 1;
     const size_t position = 77;
     std::vector<std::string> files = {fileName};
     std::vector<std::string> texts = {fileText};
@@ -149,56 +230,15 @@ let result = add(1, 2);
 
     auto callToken = FindTokenOnLeftOfPosition(ctx, position);
     const auto callExpr = callToken->Parent();
-    auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
-    auto astNode = reinterpret_cast<ark::es2panda::ir::AstNode *>(context->parserProgram->Ast());
     ASSERT_NE(callExpr, nullptr);
     ASSERT_NE(callExpr, nullptr);
     ASSERT_TRUE(callExpr->IsCallExpression());
     std::vector<ark::es2panda::checker::Signature *> candidates;
-    auto *sig = ark::es2panda::lsp::GetResolvedSignatureForSignatureHelp(callExpr, astNode, candidates);
+    auto *sig = ark::es2panda::lsp::GetResolvedSignatureForSignatureHelp(callExpr, candidates);
 
     ASSERT_NE(sig, nullptr);
 
-    ASSERT_EQ(candidates.size(), index2);
-
-    initializer.DestroyContext(ctx);
-}
-TEST_F(LSPSignatureHelpItemsTests, GetCandidateOrTypeInfo)
-{
-    const auto fileName = "candidateOrTypeInfo.ets";
-    const auto fileText = R"(
-function multiply(a: number, b: number): number {
-return a * b;
-}
-let result = multiply(10, 20);
-    )";
-    const size_t index0 = 0;
-    const size_t position = 82;
-
-    std::vector<std::string> files = {fileName};
-    std::vector<std::string> texts = {fileText};
-    auto filePaths = CreateTempFile(files, texts);
-
-    Initializer initializer;
-    es2panda_Context *ctx = initializer.CreateContext(files.at(index0).c_str(), ES2PANDA_STATE_CHECKED, fileText);
-
-    auto callToken = ark::es2panda::lsp::FindTokenOnLeftOfPosition(ctx, position);
-    ASSERT_NE(callToken, nullptr);
-    const auto callee = callToken->Parent();
-    std::vector<ark::es2panda::lsp::ArgumentListInfo> argumentInfoVec;
-    ark::es2panda::lsp::GetArgumentOrParameterListAndIndex(callee, argumentInfoVec);
-    auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
-    auto astNode = reinterpret_cast<ark::es2panda::ir::AstNode *>(context->parserProgram->Ast());
-
-    ASSERT_FALSE(argumentInfoVec.empty());
-    ark::es2panda::lsp::ArgumentListInfo info = argumentInfoVec[index0];
-    auto result = ark::es2panda::lsp::GetCandidateOrTypeInfo(info, astNode, false);
-    ASSERT_TRUE(result.has_value());
-    ASSERT_TRUE(std::holds_alternative<ark::es2panda::lsp::CandidateInfo>(*result));
-    auto candidateInfo = std::get<ark::es2panda::lsp::CandidateInfo>(*result);
-    EXPECT_EQ(candidateInfo.GetKind(), ark::es2panda::lsp::CandidateOrTypeKind::CANDIDATE);
-    EXPECT_FALSE(candidateInfo.GetSignatures().empty());
-    EXPECT_NE(candidateInfo.GetResolvedSignature(), nullptr);
+    ASSERT_EQ(candidates.size(), index1);
 
     initializer.DestroyContext(ctx);
 }

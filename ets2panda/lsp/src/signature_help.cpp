@@ -21,6 +21,7 @@
 #include <optional>
 #include <string>
 #include <variant>
+#include "compiler/lowering/util.h"
 #include <vector>
 #include "create_type_help_items.h"
 
@@ -47,36 +48,37 @@ bool IsSyntacticOwner(const ir::AstNode *node)
 {
     return node->IsCallExpression() || node->IsNewExpression();
 }
-checker::Signature *GetResolvedSignatureForSignatureHelp(const ir::AstNode *call, const ir::AstNode *parent,
+checker::Signature *GetResolvedSignatureForSignatureHelp(const ir::AstNode *call,
                                                          std::vector<checker::Signature *> &candidates)
 {
-    parent->FindChild([&call, &candidates](ir::AstNode *n) {
-        switch (n->Type()) {
-            case ir::AstNodeType::METHOD_DEFINITION:
-                if (call->AsCallExpression()->Callee()->ToString() == n->AsMethodDefinition()->Id()->ToString()) {
-                    candidates.push_back(n->AsMethodDefinition()->Function()->Signature());
-                }
-                break;
-
-            case ir::AstNodeType::CALL_EXPRESSION:
-                if (call->AsCallExpression()->Callee()->ToString() == n->AsCallExpression()->Callee()->ToString()) {
-                    candidates.push_back(n->AsCallExpression()->Signature());
-                }
-                break;
-
-            default:
-                break;
-        }
-        return false;
-    });
+    checker::Signature *signature = nullptr;
     if (call->IsCallExpression()) {
         auto callExpr = call->AsCallExpression();
-        return callExpr->Signature();
+        if (callExpr->Callee()->IsIdentifier()) {
+            auto decl = compiler::DeclarationFromIdentifier(callExpr->Callee()->AsIdentifier());
+            if (decl->IsMethodDefinition()) {
+                candidates.push_back(decl->AsMethodDefinition()->Function()->Signature());
+                signature = decl->AsMethodDefinition()->Function()->Signature();
+            }
+        } else if (callExpr->Callee()->IsMemberExpression()) {
+            auto decl =
+                compiler::DeclarationFromIdentifier(callExpr->Callee()->AsMemberExpression()->Object()->AsIdentifier());
+            if (decl->IsClassProperty()) {
+                candidates.push_back(
+                    decl->AsClassProperty()->Value()->AsETSNewClassInstanceExpression()->GetSignature());
+                signature = decl->AsClassProperty()->Value()->AsETSNewClassInstanceExpression()->GetSignature();
+            } else if (decl->IsMethodDefinition()) {
+                candidates.push_back(decl->AsMethodDefinition()->Function()->Signature());
+                signature = decl->AsMethodDefinition()->Function()->Signature();
+            }
+        } else {
+            signature = call->AsCallExpression()->Signature();
+        }
     }
-    return nullptr;
+    return signature;
 }
 
-std::optional<InfoType> GetCandidateOrTypeInfo(const std::optional<ArgumentListInfo> info, ir::AstNode *parent,
+std::optional<InfoType> GetCandidateOrTypeInfo(const std::optional<ArgumentListInfo> info,
                                                const bool onlyUseSyntacticOwners)
 {
     if (const auto *call = std::get_if<CallInvocation>(&info->GetInvocation());
@@ -87,10 +89,9 @@ std::optional<InfoType> GetCandidateOrTypeInfo(const std::optional<ArgumentListI
         std::vector<checker::Signature *> candidates;
         checker::Signature *resolvedSignature = nullptr;
         if (call->callExpressionNode != nullptr && call->callExpressionNode->IsCallExpression()) {
-            resolvedSignature = GetResolvedSignatureForSignatureHelp(call->callExpressionNode, parent, candidates);
+            resolvedSignature = GetResolvedSignatureForSignatureHelp(call->callExpressionNode, candidates);
         } else {
-            resolvedSignature =
-                GetResolvedSignatureForSignatureHelp(call->callExpressionNode->Parent(), parent, candidates);
+            resolvedSignature = GetResolvedSignatureForSignatureHelp(call->callExpressionNode->Parent(), candidates);
         }
         if (!candidates.empty()) {
             const auto can = CandidateInfo {CandidateOrTypeKind::CANDIDATE, candidates, resolvedSignature};
@@ -149,9 +150,6 @@ SignatureHelpItems GetSignatureHelpItems(es2panda_Context *ctx, size_t position,
         return {};
     }
 
-    auto context = reinterpret_cast<ark::es2panda::public_lib::Context *>(ctx);
-    auto astNode = reinterpret_cast<ark::es2panda::ir::AstNode *>(context->parserProgram->Ast());
-
     const auto onlyUseSyntacticOwners = IsReasonCharacterTyped(triggeredReason) == "characterTyped";
     if (onlyUseSyntacticOwners) {
         return {};
@@ -164,7 +162,7 @@ SignatureHelpItems GetSignatureHelpItems(es2panda_Context *ctx, size_t position,
     if (cancellationToken.IsCancellationRequested()) {
         return {};
     }
-    const auto candidateInfoOpt = GetCandidateOrTypeInfo(argumentInfo, astNode, onlyUseSyntacticOwners);
+    const auto candidateInfoOpt = GetCandidateOrTypeInfo(argumentInfo, onlyUseSyntacticOwners);
     if (candidateInfoOpt == std::nullopt) {
         return {};
     }
@@ -236,11 +234,89 @@ size_t GetArgumentCount(ir::AstNode *node, bool ignoreTrailingComma)
             argumentCount++;
         } else if (!ignoreTrailingComma && child->IsMemberExpression()) {
             argumentCount++;
+        } else if (!ignoreTrailingComma && child->IsNumberLiteral()) {
+            argumentCount++;
+        } else if (!ignoreTrailingComma && child->IsStringLiteral()) {
+            argumentCount++;
+        } else if (!ignoreTrailingComma && child->IsBooleanLiteral()) {
+            argumentCount++;
+        } else if (!ignoreTrailingComma && child->IsCharLiteral()) {
+            argumentCount++;
+        } else if (!ignoreTrailingComma && child->IsUndefinedLiteral()) {
+            argumentCount++;
+        } else if (!ignoreTrailingComma && child->IsTemplateLiteral()) {
+            argumentCount++;
+        } else if (!ignoreTrailingComma && child->IsBigIntLiteral()) {
+            argumentCount++;
         }
         return false;
     });
     return argumentCount;
 }
+
+void IsCalleeIdentifier(ir::AstNode *node, std::vector<ArgumentListInfo> &list)
+{
+    auto decl = compiler::DeclarationFromIdentifier(node->AsCallExpression()->Callee()->AsIdentifier());
+    if (decl->IsMethodDefinition()) {
+        const auto params = decl->AsMethodDefinition()->Function()->Params();
+        for (const auto param : params) {
+            auto argum = ArgumentListInfo();
+            argum.SetInvocation(Invocation(CallInvocation {InvocationKind::CALL, param}));
+            argum.SetApplicableSpan(CreateTextSpanForNode(param));
+            argum.SetArgumentIndex(node->AsCallExpression()->Arguments().size());
+            argum.SetArgumentCount(params.size());
+            list.push_back(argum);
+        }
+    }
+}
+
+void IsCalleeMemberExpression(ir::AstNode *node, std::vector<ArgumentListInfo> &list)
+{
+    auto decl = compiler::DeclarationFromIdentifier(
+        node->AsCallExpression()->Callee()->AsMemberExpression()->Object()->AsIdentifier());
+    if (decl->IsClassProperty()) {
+        auto part = decl->AsClassProperty()
+                        ->Value()
+                        ->AsETSNewClassInstanceExpression()
+                        ->GetTypeRef()
+                        ->AsETSTypeReference()
+                        ->Part();
+
+        const auto params = part->TypeParams()->Params();
+        for (const auto param : params) {
+            auto argum = ArgumentListInfo();
+            argum.SetInvocation(Invocation(CallInvocation {InvocationKind::CALL, param}));
+            argum.SetApplicableSpan(CreateTextSpanForNode(param));
+            argum.SetArgumentIndex(node->AsCallExpression()->Arguments().size());
+            argum.SetArgumentCount(params.size());
+            list.push_back(argum);
+        }
+    } else if (decl->IsMethodDefinition()) {
+        const auto params = decl->AsMethodDefinition()->Function()->Params();
+        for (const auto param : params) {
+            auto argum = ArgumentListInfo();
+            argum.SetInvocation(Invocation(CallInvocation {InvocationKind::CALL, param}));
+            argum.SetApplicableSpan(CreateTextSpanForNode(param));
+            argum.SetArgumentIndex(node->AsCallExpression()->Arguments().size());
+            argum.SetArgumentCount(params.size());
+            list.push_back(argum);
+        }
+    }
+}
+
+void IsCalleeOthers(ir::AstNode *node, std::vector<ArgumentListInfo> &list)
+{
+    const auto params = node->AsCallExpression()->Arguments();
+    for (const auto param : params) {
+        auto argum = ArgumentListInfo();
+        argum.SetInvocation(Invocation(CallInvocation {InvocationKind::CALL, param}));
+        argum.SetApplicableSpan(CreateTextSpanForNode(param));
+        argum.SetArgumentIndex(param->Start().index);
+        argum.SetArgumentCount(params.size());
+        list.push_back(argum);
+    }
+}
+
 std::vector<ArgumentListInfo> GetArgumentOrParameterListAndIndex(ir::AstNode *node, std::vector<ArgumentListInfo> &list)
 {
     if (node->IsMethodDefinition()) {
@@ -255,17 +331,14 @@ std::vector<ArgumentListInfo> GetArgumentOrParameterListAndIndex(ir::AstNode *no
         }
     }
     if (node->IsCallExpression()) {
-        const auto params = node->AsCallExpression()->Arguments();
-        for (const auto param : params) {
-            auto argum = ArgumentListInfo();
-            argum.SetInvocation(Invocation(CallInvocation {InvocationKind::CALL, param}));
-            argum.SetApplicableSpan(CreateTextSpanForNode(param));
-            argum.SetArgumentIndex(param->Start().index);
-            argum.SetArgumentCount(params.size());
-            list.push_back(argum);
+        if (node->AsCallExpression()->Callee()->IsIdentifier()) {
+            IsCalleeIdentifier(node, list);
+        } else if (node->AsCallExpression()->Callee()->IsMemberExpression()) {
+            IsCalleeMemberExpression(node, list);
+        } else {
+            IsCalleeOthers(node, list);
         }
     }
-
     return list;
 }
 ContextualSignatureLocationInfo GetArgumentOrParameterListInfo(ir::AstNode *node)
@@ -276,9 +349,8 @@ ContextualSignatureLocationInfo GetArgumentOrParameterListInfo(ir::AstNode *node
         return ContextualSignatureLocationInfo {};
     }
 
-    const auto argumentCount = GetArgumentCount(node, false);
     auto textSpan = CreateTextSpanForNode(node);
-    return {info, node->Start().index, argumentCount, textSpan};
+    return {info, node->Start().index, info.at(0).GetArgumentCount(), textSpan};
 }
 
 std::optional<ArgumentListInfo> TryGetParameterInfo(ir::AstNode *node)
@@ -325,7 +397,12 @@ std::optional<ArgumentListInfo> GetImmediatelyContainingArgumentInfo(ir::AstNode
     if (position == 0) {
         return std::nullopt;
     }
-    auto parent = node->Parent();
+    ir::AstNode *parent = nullptr;
+    if (node->IsCallExpression()) {
+        parent = node;
+    } else {
+        parent = node->Parent();
+    }
     if (parent->Type() == ir::AstNodeType::CALL_EXPRESSION || parent->Type() == ir::AstNodeType::NEW_EXPRESSION ||
         parent->Type() == ir::AstNodeType::MEMBER_EXPRESSION) {
         if (parent->IsMemberExpression() && parent->Parent() != nullptr && parent->Parent()->IsCallExpression()) {
