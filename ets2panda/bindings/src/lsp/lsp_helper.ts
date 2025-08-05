@@ -110,6 +110,7 @@ export class Lsp {
   private pathConfig: PathConfig;
   private lspDriverHelper = new LspDriverHelper();
   private declFileMap: Record<string, string> = {}; // Map<declFilePath, sourceFilePath>
+  private typeAliasMap: Partial<Record<AstNodeType, (astNode: KPointer, name: string) => KPointer>> = {}; 
 
   constructor(pathConfig: PathConfig, getContentCallback?: (filePath: string) => string, modules?: ModuleDescriptor[]) {
     initBuildEnv();
@@ -131,6 +132,8 @@ export class Lsp {
     this.defaultBuildConfig = Object.values(this.buildConfigs)[0];
     PluginDriver.getInstance().initPlugins(this.defaultBuildConfig);
     this.initDeclFile();
+    // 创建节点类型映射
+    this.initTypeAliasMap();
   }
 
   // Partially update for new file
@@ -241,6 +244,39 @@ export class Lsp {
     }
   }
 
+  private initTypeAliasMap(): void {
+    this.typeAliasMap = {
+      [AstNodeType.IDENTIFIER]: global.es2panda._getIdentifier,
+      [AstNodeType.MEMBER_EXPRESSION]: global.es2panda._getMemberExpression,
+      [AstNodeType.CALL_EXPRESSION]: global.es2panda._getCallExpression,
+      [AstNodeType.NEW_EXPRESSION]: global.es2panda._getNewExpression,
+      [AstNodeType.SUPER_EXPRESSION]: global.es2panda._getSuperExpression,
+      [AstNodeType.TS_TYPE_REFERENCE]: global.es2panda._getTsTypeReference,
+      [AstNodeType.CLASS_DEFINITION]: global.es2panda._getClassDefinition,
+      [AstNodeType.FUNCTION_DECLARATION]: global.es2panda._getFunctionDeclaration,
+      [AstNodeType.VARIABLE_DECLARATION]: global.es2panda._getVariableDeclaration,
+      [AstNodeType.VARIABLE_DECLARATOR]: global.es2panda._getVariableDeclarator,
+      [AstNodeType.METHOD_DEFINITION]: global.es2panda._getMethodDefinition,
+      [AstNodeType.CLASS_PROPERTY]: global.es2panda._getClassProperty,
+      [AstNodeType.PROPERTY]: global.es2panda._getProperty,
+      [AstNodeType.IMPORT_DECLARATION]: global.es2panda._getImportDeclaration,
+      [AstNodeType.IMPORT_SPECIFIER]: global.es2panda._getImportSpecifier,
+      [AstNodeType.IMPORT_DEFAULT_SPECIFIER]: global.es2panda._getImportDefaultSpecifier,
+      [AstNodeType.IMPORT_NAMESPACE_SPECIFIER]: global.es2panda._getImportNamespaceSpecifier,
+      [AstNodeType.EXPORT_ALL_DECLARATION]: global.es2panda._getExportAllDeclaration,
+      [AstNodeType.EXPORT_DEFAULT_DECLARATION]: global.es2panda._getExportDefaultDeclaration,
+      [AstNodeType.EXPORT_NAMED_DECLARATION]: global.es2panda._getExportNamedDeclaration,
+      [AstNodeType.EXPORT_SPECIFIER]: global.es2panda._getExportSpecifier,
+      [AstNodeType.TS_MODULE_DECLARATION]: global.es2panda._getTsModuleDeclaration,
+      [AstNodeType.TS_INTERFACE_DECLARATION]: global.es2panda._getTsInterfaceDeclaration,
+      [AstNodeType.TS_TYPE_ALIAS_DECLARATION]: global.es2panda._getTsTypeAliasDeclaration,
+      [AstNodeType.TS_ENUM_DECLARATION]: global.es2panda._getTsEnumDeclaration,
+      [AstNodeType.TS_ENUM_MEMBER]: global.es2panda._getTsEnumMember,
+      [AstNodeType.TS_FUNCTION_TYPE]: global.es2panda._getTsFunctionType,
+      [AstNodeType.TS_CLASS_IMPLEMENTS]: global.es2panda._getTsClassImplements,
+    };
+  }
+
   updateDeclFile(filePath: string): void {
     if (!Object.prototype.hasOwnProperty.call(this.moduleInfos, filePath)) {
       return;
@@ -296,10 +332,11 @@ export class Lsp {
     try {
       nodeInfos.forEach((nodeInfo) => {
         currentNodeName = nodeInfo.name;
-        if (nodeInfo.kind === AstNodeType.CLASS_DEFINITION) {
-          astNode = global.es2panda._getClassDefinition(astNode, currentNodeName);
-        } else if (nodeInfo.kind === AstNodeType.IDENTIFIER) {
-          astNode = global.es2panda._getIdentifier(astNode, currentNodeName);
+        const handler = this.typeAliasMap[nodeInfo.kind];
+        if (handler) {
+          astNode = handler(astNode, currentNodeName);
+        } else {
+          console.warn(`No handler found for node type: ${nodeInfo.kind}`);
         }
       });
     } finally {

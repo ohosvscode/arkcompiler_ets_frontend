@@ -22,6 +22,15 @@ namespace ark::es2panda::lsp {
 es2panda_AstNode *GetProgramAstImpl(es2panda_Context *context);
 es2panda_AstNode *GetClassDefinitionImpl(es2panda_AstNode *astNode, const std::string &nodeName);
 es2panda_AstNode *GetIdentifierImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetMethodDefinitionImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetTsEnumDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetTsEnumMemberImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetTsInterfaceDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetTsTypeAliasDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeType);
+es2panda_AstNode *GetTsModuleDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetMemberExpressionImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetClassPropertyImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetPropertyImpl(es2panda_AstNode *astNode, const std::string &nodeName);
 }  // namespace ark::es2panda::lsp
 
 #endif

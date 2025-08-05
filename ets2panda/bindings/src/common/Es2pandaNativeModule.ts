@@ -1025,6 +1025,110 @@ export class Es2pandaNativeModule {
   _getIdentifier(astNode: KPtr, nodeName: String): KPtr {
     throw new Error('Not implemented');
   }
+
+  _getMemberExpression(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getCallExpression(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getNewExpression(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getSuperExpression(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTsTypeReference(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getFunctionDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getVariableDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getVariableDeclarator(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getMethodDefinition(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getClassProperty(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getProperty(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getImportDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+  
+  _getImportSpecifier(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getImportDefaultSpecifier(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getImportNamespaceSpecifier(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getExportAllDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getExportDefaultDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getExportNamedDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getExportSpecifier(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTsModuleDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTsInterfaceDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTsTypeAliasDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTsEnumDeclaration(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTsEnumMember(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTsFunctionType(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getTsClassImplements(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {

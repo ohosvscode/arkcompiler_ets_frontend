@@ -40,6 +40,31 @@ es2panda_AstNode *GetClassDefinitionImpl(es2panda_AstNode *astNode, const std::s
     return reinterpret_cast<es2panda_AstNode *>(targetNode);
 }
 
+es2panda_AstNode *GetClassPropertyImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsClassProperty() && std::string(childNode->AsClassProperty()->Id()->Name()) == nodeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
+
+es2panda_AstNode *GetPropertyImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsProperty() &&
+               std::string(childNode->AsProperty()->Key()->AsIdentifier()->Name()) == nodeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
+
 es2panda_AstNode *GetIdentifierImpl(es2panda_AstNode *astNode, const std::string &nodeName)
 {
     if (astNode == nullptr) {
@@ -52,4 +77,115 @@ es2panda_AstNode *GetIdentifierImpl(es2panda_AstNode *astNode, const std::string
     return reinterpret_cast<es2panda_AstNode *>(targetNode);
 }
 
+es2panda_AstNode *GetMethodDefinitionImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsMethodDefinition() &&
+               std::string(childNode->AsMethodDefinition()->Function()->Id()->Name()) == nodeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
+
+es2panda_AstNode *GetTsEnumDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsTSEnumDeclaration() &&
+               std::string(childNode->AsTSEnumDeclaration()->Key()->Name()) == nodeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
+
+es2panda_AstNode *GetTsEnumMemberImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsTSEnumMember() &&
+               std::string(childNode->AsTSEnumMember()->Name()) == nodeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
+
+es2panda_AstNode *GetTsInterfaceDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsTSInterfaceDeclaration() && 
+        std::string(childNode->AsTSInterfaceDeclaration()->Id()->Name()) == nodeName;
+    });
+
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+} 
+
+es2panda_AstNode *GetTsTypeAliasDeclarationImpl(es2panda_AstNode *astNode, const std::string &typeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&typeName](ir::AstNode *childNode) {
+        return childNode->IsTSTypeAliasDeclaration() &&
+               std::string(childNode->AsTSTypeAliasDeclaration()->Id()->Name()) == typeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
+
+es2panda_AstNode *GetTsModuleDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsTSModuleDeclaration() &&
+               std::string(childNode->AsTSModuleDeclaration()->AsIdentifier()->Name()) == nodeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
+
+bool findMenberExpression(ir::AstNode *childNode, const std::string &nodeName)
+{
+    if (childNode->IsMemberExpression()) {
+        auto memberExpr = childNode->AsMemberExpression();
+
+        std::string propertyName = memberExpr->Property()->ToString();
+        if (propertyName != nodeName) {
+            return false;
+        }
+        if (memberExpr->HasMemberKind(ir::MemberExpressionKind::PROPERTY_ACCESS)) {
+            return true;
+        }
+        if (memberExpr->HasMemberKind(ir::MemberExpressionKind::ELEMENT_ACCESS)) {
+            return true;
+        }
+        return false;
+    }
+    return false;
+}
+
+es2panda_AstNode *GetMemberExpressionImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode =
+        ast->FindChild([&nodeName](ir::AstNode *childNode) { return findMenberExpression(childNode, nodeName); });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
 }  // namespace ark::es2panda::lsp

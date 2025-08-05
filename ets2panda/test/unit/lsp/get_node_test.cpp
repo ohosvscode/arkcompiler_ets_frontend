@@ -41,7 +41,17 @@ protected:
     {
         contexts_ = initializer.CreateContext("GetNodeTest.ets", ES2PANDA_STATE_CHECKED, R"(class Foo {
     Foo = 1;
-})");
+    bar() {}
+    enum Color {
+        Red,
+        Green,
+        Blue
+    };
+}
+
+const obj = {
+    prop: "value"
+};)");
     }
     // NOLINTBEGIN(fuchsia-statically-constructed-objects, cert-err58-cpp)
     static inline es2panda_Context *contexts_ = nullptr;
@@ -70,6 +80,29 @@ TEST_F(LspGetNodeTests, GetClassDefinition1)
               nodeName.data());
 }
 
+TEST_F(LspGetNodeTests, GetClassProperty1)
+{
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts_);
+    auto ast = ctx->parserProgram->Ast();
+    LSPAPI const *lspApi = GetImpl();
+    const std::string nodeName = "Foo";
+    auto res = lspApi->getClassProperty(reinterpret_cast<es2panda_AstNode *>(ast), nodeName);
+    ASSERT_TRUE(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->IsClassProperty());
+    ASSERT_EQ(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsClassProperty()->Id()->Name(), nodeName.data());
+}
+
+TEST_F(LspGetNodeTests, GetProperty)
+{
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts_);
+    auto ast = ctx->parserProgram->Ast();
+    LSPAPI const *lspApi = GetImpl();
+    const std::string nodeName = "prop";
+    auto res = lspApi->getProperty(reinterpret_cast<es2panda_AstNode *>(ast), nodeName);
+    ASSERT_TRUE(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->IsProperty());
+    ASSERT_EQ(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsProperty()->Key()->AsIdentifier()->Name(),
+              nodeName.data());
+}
+
 TEST_F(LspGetNodeTests, GetIdentifier1)
 {
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts_);
@@ -81,4 +114,39 @@ TEST_F(LspGetNodeTests, GetIdentifier1)
     ASSERT_EQ(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsIdentifier()->Name(), nodeName.data());
 }
 
+TEST_F(LspGetNodeTests, GetMethodDefinition1)
+{
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts_);
+    auto ast = ctx->parserProgram->Ast();
+    LSPAPI const *lspApi = GetImpl();
+    const std::string nodeName = "bar";
+    auto res = lspApi->getMethodDefinition(reinterpret_cast<es2panda_AstNode *>(ast), nodeName);
+    ASSERT_TRUE(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->IsMethodDefinition());
+    ASSERT_EQ(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsMethodDefinition()->Function()->Id()->Name(),
+              nodeName.data());
+}
+
+TEST_F(LspGetNodeTests, GetTsEnumDeclaration)
+{
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts_);
+    auto ast = ctx->parserProgram->Ast();
+    LSPAPI const *lspApi = GetImpl();
+    const std::string enumName = "Color";
+    auto res = lspApi->getTsEnumDeclaration(reinterpret_cast<es2panda_AstNode *>(ast), enumName);
+    ASSERT_TRUE(res != nullptr);
+    ASSERT_TRUE(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->IsTSEnumDeclaration());
+    ASSERT_EQ(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsTSEnumDeclaration()->Key()->Name(),
+              enumName.data());
+}
+
+TEST_F(LspGetNodeTests, GetTsEnumMember)
+{
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts_);
+    auto ast = ctx->parserProgram->Ast();
+    LSPAPI const *lspApi = GetImpl();
+    const std::string memberName = "Red";
+    auto res = lspApi->getTsEnumMember(reinterpret_cast<es2panda_AstNode *>(ast), memberName);
+    ASSERT_TRUE(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->IsTSEnumMember());
+    ASSERT_EQ(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsTSEnumMember()->Name(), memberName.data());
+}
 }  // namespace
