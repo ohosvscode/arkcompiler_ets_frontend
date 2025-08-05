@@ -8164,14 +8164,37 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   }
 
   private isInterfaceImportNeeded(identifier: ts.Identifier): boolean {
+    const name = identifier.getText();
     return (
-      arkuiImportList.has(identifier.getText()) &&
-      !skipImportDecoratorName.has(identifier.getText()) &&
-      !this.interfacesAlreadyImported.has(identifier.getText()) &&
+      arkuiImportList.has(name) &&
+      !skipImportDecoratorName.has(name) &&
+      !this.interfacesAlreadyImported.has(name) &&
       !this.isParentAlreadyImported(identifier.parent) &&
       !this.isDeclarationInSameFile(identifier) &&
+      !this.isDeprecatedInterface(identifier) &&
       !TypeScriptLinter.isWrappedByExtendDecorator(identifier)
     );
+  }
+
+  private isDeprecatedInterface(node: ts.Identifier): boolean {
+    const symbol = this.tsUtils.trueSymbolAtLocation(node);
+    const decl = TsUtils.getDeclaration(symbol);
+    if (!decl) {
+      return false;
+    }
+
+    const parName = this.tsUtils.getParentSymbolName(symbol);
+    const parameters = ts.isFunctionLike(decl) ? decl.parameters : undefined;
+    const returnType = ts.isFunctionLike(decl) ? decl.type?.getText() : undefined;
+    const fileName = path.basename(decl.getSourceFile().fileName) + '';
+
+    const deprecatedApiCheckMap = TypeScriptLinter.updateDeprecatedApiCheckMap(
+      parName === undefined ? DEPRECATE_UNNAMED : parName,
+      parameters,
+      returnType,
+      fileName
+    );
+    return this.isMatchedDeprecatedApi(node.getText(), deprecatedApiCheckMap);
   }
 
   private static isWrappedByExtendDecorator(node: ts.Identifier): boolean {
