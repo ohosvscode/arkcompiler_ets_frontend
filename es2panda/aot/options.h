@@ -149,6 +149,7 @@ public:
     bool CollectInputFilesFromFileDirectory(const std::string &input, const std::string &extension);
     void ParseCacheFileOption(const std::string &cacheInput);
     void ParseCompileContextInfo(const std::string compileContextInfoPath);
+    void ParseAbcCompileContextInfo(const std::string compileAbcContextInfoPath);
     bool NeedCollectDepsRelation();
     bool NeedRemoveRedundantRecord();
 

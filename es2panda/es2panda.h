@@ -117,6 +117,8 @@ struct CompilerOptions {
     bool requireGlobalOptimization {false};
     std::string compileContextInfoPath {};
     CompileContextInfo compileContextInfo {};
+    std::string compileAbcContextInfoPath {};
+    CompileAbcContextInfo compileAbcContextInfo {};
     bool dumpDepsInfo {false};
     bool updatePkgVersionForAbcInput {false};
     bool removeRedundantFile {false};
