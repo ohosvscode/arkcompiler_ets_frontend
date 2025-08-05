@@ -55,10 +55,30 @@
             "severity": "ERROR"
         },
         {
+            "line": 17,
+            "column": 4,
+            "endLine": 17,
+            "endColumn": 16,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
             "line": 18,
             "column": 2,
             "endLine": 18,
             "endColumn": 3,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 18,
+            "column": 4,
+            "endLine": 18,
+            "endColumn": 14,
             "problem": "NoPropertyDescriptor",
             "suggest": "",
             "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
@@ -75,10 +95,30 @@
             "severity": "ERROR"
         },
         {
+            "line": 19,
+            "column": 4,
+            "endLine": 19,
+            "endColumn": 9,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
             "line": 20,
             "column": 2,
             "endLine": 20,
             "endColumn": 3,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 20,
+            "column": 4,
+            "endLine": 20,
+            "endColumn": 12,
             "problem": "NoPropertyDescriptor",
             "suggest": "",
             "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
@@ -165,10 +205,30 @@
             "severity": "ERROR"
         },
         {
+            "line": 38,
+            "column": 7,
+            "endLine": 38,
+            "endColumn": 19,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
             "line": 39,
             "column": 5,
             "endLine": 39,
             "endColumn": 6,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 39,
+            "column": 7,
+            "endLine": 39,
+            "endColumn": 17,
             "problem": "NoPropertyDescriptor",
             "suggest": "",
             "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
@@ -185,10 +245,30 @@
             "severity": "ERROR"
         },
         {
+            "line": 40,
+            "column": 7,
+            "endLine": 40,
+            "endColumn": 12,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
             "line": 41,
             "column": 5,
             "endLine": 41,
             "endColumn": 6,
+            "problem": "NoPropertyDescriptor",
+            "suggest": "",
+            "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 41,
+            "column": 7,
+            "endLine": 41,
+            "endColumn": 15,
             "problem": "NoPropertyDescriptor",
             "suggest": "",
             "rule": "Not support propertydescriptor (arkts-builtin-no-property-descriptor)",

@@ -275,6 +275,11 @@ export enum FaultID {
   BuilderNodeGenericNoTuple,
   BuilderNodeUpdateNoLiteral,
   BuilderNodeNoNestingBuilderSupported,
+  SdkCommonApiDeprecated,
+  SdkCommonApiWhiteList,
+  SdkCommonApiBehaviorChange,
+  BuiltinAll,
+  BuiltinNewCtor,
   // this should always be last enum
   LAST_ID
 }

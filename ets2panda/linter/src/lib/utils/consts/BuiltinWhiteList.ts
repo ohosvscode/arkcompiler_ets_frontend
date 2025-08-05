@@ -13,12 +13,16 @@
  * limitations under the License.
  */
 
+import { FaultID } from '../../Problems';
+
 export enum BuiltinProblem {
   LimitedThisArg = 'ThisArg',
   SymbolIterator = 'SymbolIterator',
   BuiltinNoCtorFunc = 'BuiltinNoCtorFunc',
   BuiltinNoPropertyDescriptor = 'NoPropertyDescriptor',
-  MissingAttributes = 'MissingAttributes'
+  MissingAttributes = 'MissingAttributes',
+  BuiltinAll = 'BuiltinAll',
+  BuiltinNewCtor = 'BuiltinNewCtor'
 }
 
 export const SYMBOL_ITERATOR: string = 'Symbol.iterator';
@@ -51,3 +55,13 @@ export const BUILTIN_CONSTRUCTORS = ['Boolean', 'Number', 'Object', 'String'];
 export const COLLECTION_TYPES = new Set(['Map', 'Set', 'WeakMap', 'WeakSet']);
 
 export const COLLECTION_METHODS = new Set(['add', 'delete', 'get', 'has', 'set']);
+
+export const BUILTIN_TYPE = 'BuiltinApi';
+export const BuiltinProblemInfos = new Map<string, number>([
+  [BuiltinProblem.BuiltinNoCtorFunc, FaultID.BuiltinNoCtorFunc],
+  [BuiltinProblem.BuiltinAll, FaultID.BuiltinAll],
+  [BuiltinProblem.BuiltinNoPropertyDescriptor, FaultID.NoPropertyDescriptor],
+  [BuiltinProblem.SymbolIterator, FaultID.BuiltinSymbolIterator]
+]);
+export const BUILTIN_CONSTRUCTOR_API_NAME: string = 'builtin_constructor';
+export const BUILTIN_CONSTRUCTOR_API_TYPE = ['CallSignature'];

@@ -15,6 +15,36 @@
     ],
     "result": [
         {
+            "line": 26,
+            "column": 43,
+            "endLine": 26,
+            "endColumn": 48,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 28,
+            "column": 28,
+            "endLine": 28,
+            "endColumn": 33,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 30,
+            "column": 28,
+            "endLine": 30,
+            "endColumn": 33,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
             "line": 32,
             "column": 7,
             "endLine": 32,
@@ -22,6 +52,16 @@
             "problem": "VariableMissingInitializer",
             "suggest": "",
             "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 34,
+            "column": 43,
+            "endLine": 34,
+            "endColumn": 48,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
             "severity": "ERROR"
         },
         {

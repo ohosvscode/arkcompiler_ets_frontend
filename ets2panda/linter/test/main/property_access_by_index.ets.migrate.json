@@ -96,6 +96,16 @@
         },
         {
             "line": 57,
+            "column": 18,
+            "endLine": 57,
+            "endColumn": 23,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 57,
             "column": 14,
             "endLine": 57,
             "endColumn": 27,
@@ -325,6 +335,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 115,
+            "column": 15,
+            "endLine": 115,
+            "endColumn": 20,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
+            "severity": "ERROR"
+        },
+        {
             "line": 117,
             "column": 20,
             "endLine": 117,
@@ -362,6 +382,16 @@
             "problem": "CreatingPrimitiveTypes",
             "suggest": "",
             "rule": "Primitive types are normalized with their boxed type (arkts-primitive-type-normalization)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 139,
+            "column": 16,
+            "endLine": 139,
+            "endColumn": 22,
+            "problem": "BuiltinNewCtor",
+            "suggest": "",
+            "rule": "API is not support ctor signature and func (arkts-builtin-new-cotr)",
             "severity": "ERROR"
         },
         {

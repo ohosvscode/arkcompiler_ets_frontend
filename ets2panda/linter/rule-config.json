@@ -133,13 +133,18 @@
     "arkui-no-deprecated-api",
     "arkui-buildernode-generic-no-tuple",
     "arkui-buildernode-update-no-literal",
-    "arkui-buildernode-no-nestingbuildersupported"
+    "arkui-buildernode-no-nestingbuildersupported",
+    "arkui-sdk-common-deprecated-api",
+    "arkui-sdk-common-whitelist-api",
+    "arkui-sdk-common-behaviorchange-api"
   ],
   "builtin": [
     "arkts-builtin-thisArgs",
     "arkts-builtin-symbol-iterator",
     "arkts-builtin-no-property-descriptor",
-    "arkts-builtin-cotr"
+    "arkts-builtin-cotr",
+    "arkts-builtin-all",
+    "arkts-builtin-new-ctor"
   ],
   "OHMURL": [
     "arkts-require-fullpath-name"

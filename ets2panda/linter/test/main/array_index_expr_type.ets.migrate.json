@@ -135,6 +135,26 @@
             "severity": "ERROR"
         },
         {
+            "line": 59,
+            "column": 36,
+            "endLine": 59,
+            "endColumn": 42,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 63,
+            "column": 33,
+            "endLine": 63,
+            "endColumn": 39,
+            "problem": "BuiltinAll",
+            "suggest": "",
+            "rule": "Using BuiltinAll as a type is not allowed in this API (arkts-builtin-all)",
+            "severity": "ERROR"
+        },
+        {
             "line": 69,
             "column": 3,
             "endLine": 69,
