@@ -202,7 +202,8 @@ checker::Type *MemberExpression::TraverseUnionMember(checker::ETSChecker *checke
             return;
         }
 
-        if (memberType == nullptr) {
+        if (memberType == nullptr || !(commonPropType->IsETSMethodType() && memberType->IsETSMethodType())) {
+            commonPropType = checker->GlobalTypeError();
             checker->LogError(diagnostic::MEMBER_TYPE_MISMATCH_ACROSS_UNION, {}, Start());
             return;
         }
