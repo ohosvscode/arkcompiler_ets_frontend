@@ -19,6 +19,7 @@
 #include "libpandabase/utils/logger.h"
 #include "libpandabase/utils/type_converter.h"
 #include "libpandabase/mem/mem.h"
+#include "libpandabase/mem/arena_allocator_stl_adapter.h"
 #include <chrono>
 #include <mutex>
 #include <stack>
@@ -114,7 +115,7 @@ private:
 
 class PerfMetricRecord {
 public:
-    explicit PerfMetricRecord(std::string_view name) : name_(name) {}
+    explicit PerfMetricRecord(std::string_view name) : name_(name), aRecord(GetName()), cRecord(GetName()) {}
 
     PerfMetricValue const &GetStats() const
     {
@@ -146,6 +147,8 @@ public:
         if (++nesting_ > maxNesting_) {
             maxNesting_ = nesting_;
         }
+        aRecord.begin();
+        cRecord.begin();
     }
 
     void EndTrace()
@@ -153,6 +156,8 @@ public:
         if (--nesting_ == 0) {
             acc_ = PerfMetricValue::Accumulate(acc_, begin_, PerfMetricValue::Now());
         }
+        aRecord.end();
+        cRecord.end();
     }
 
     void BeginTrace(PerfMetricRecord *rec)
@@ -236,6 +241,9 @@ private:
     PerfMetricValue min_ = PerfMetricValue::Zero();
     PerfMetricValue max_ = PerfMetricValue::Zero();
     std::stack<PerfMetricValue> callStack;
+    ark::ArenaMemRecord aRecord;
+    ark::ContMemRecord cRecord;
+
 };
 
 PerfMetricScope::PerfMetricScope(PerfMetricRecord *record) : record_(record)
@@ -428,6 +436,8 @@ static void DumpPerfMetricsImpl(std::optional<std::string_view> prefix)
     }
 
     std::cout << ss.str();
+    ark::ArenaMemRecord::Print();
+    ark::ContMemRecord::Print();
 }
 
 void DumpPerfMetrics()
