@@ -26,4 +26,4 @@ class B {
 
 export default {A, B}
 
-/* @@? 27:20 Error SyntaxError: export default is not allowed to export multiple specifiers.  */
+/* @@? 27:20 Error Syntax error ESY0005: export default is not allowed to export multiple specifiers. */

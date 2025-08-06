@@ -17,4 +17,4 @@
 class Foo {
     constructor(private readonly readonly, /* @@ label */private readonly readonly) { };
 }
-/* @@@ label Error SyntaxError: Variable 'readonly' has already been declared.  */
+/* @@@ label Error Syntax error ESY0000: Variable 'readonly' has already been declared. */

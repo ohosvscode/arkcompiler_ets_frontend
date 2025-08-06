@@ -16,8 +16,8 @@
 @interface
 this.context;
 
-/* @@? 17:1 Error SyntaxError: Identifier expected. */
-/* @@? 17:1 Error SyntaxError: Invalid annotation name. */
-/* @@? 17:1 Error SyntaxError: Expected '{', got 'this'. */
-/* @@? 17:5 Error SyntaxError: Identifier expected, got '.'. */
-/* @@? 17:13 Error SyntaxError: Missing type annotation for property 'context'. */
+/* @@? 17:1 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 17:1 Error Syntax error ESY0329: Invalid annotation name. */
+/* @@? 17:1 Error Syntax error ESY0230: Expected '{', got 'this'. */
+/* @@? 17:5 Error Syntax error ESY0224: Identifier expected, got '.'. */
+/* @@? 17:13 Error Syntax error ESY0001: Missing type annotation for property 'context'. */

@@ -15,4 +15,4 @@
 
 
 var [a = 5, /* @@ label */{ b, c }] = [, { b: 5 }]
-/* @@@ label Error TypeError: Property c does not exist on type { b: number; }.  */
+/* @@@ label Error Semantic error ESE0000: Property c does not exist on type { b: number; }. */

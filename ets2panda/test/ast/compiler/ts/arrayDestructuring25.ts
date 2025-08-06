@@ -15,4 +15,4 @@
 
 
 var [a, .../* @@ label */[b, c]] = [1, 2];
-/* @@@ label Error TypeError: Tuple type [number] of length 1 has no element at index 1.  */
+/* @@@ label Error Semantic error ESE0000: Tuple type [number] of length 1 has no element at index 1. */

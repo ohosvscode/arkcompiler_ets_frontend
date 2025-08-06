@@ -79,4 +79,4 @@ class A<T extends A<T>>{
     bar(initializers: Partial<T>): void {}
 }
 
-/* @@@ label Error TypeError: Type 'S' cannot be assigned to type 'T|undefined'  */
+/* @@@ label Error Semantic error ESE0318: Type 'S' cannot be assigned to type 'T|undefined' */

@@ -19,7 +19,4 @@ let bar = <T extends U, U>() => { }
 foo<number>(1.0);
 bar<Int, Object>();
 
-/* @@? 16:11 Error SyntaxError: Generic lambda expressions are not supported. */
-/* @@? 17:11 Error SyntaxError: Generic lambda expressions are not supported. */
-/* @@? 19:1 Error TypeError: This expression is not callable. */
-/* @@? 20:1 Error TypeError: This expression is not callable. */
+/* @@? 16:18 Error Semantic error ESE0000: This reference refers to a value, but is being used as a type here. Did you mean to use 'typeof'? */

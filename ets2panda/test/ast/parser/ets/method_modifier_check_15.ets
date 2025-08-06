@@ -18,5 +18,5 @@ class A {
     static final foo2() : void {};
 }
 
-/* @@? 18:5 Error TypeError: Invalid method modifier(s): a final method can't have abstract or static modifier.  */
-/* @@? 18:5 Error TypeError: Invalid method modifier(s): a static method can't have abstract, final or override modifier.  */
+/* @@? 18:5 Error Semantic error ESE0048: Invalid method modifier(s): a final method can't have abstract or static modifier. */
+/* @@? 18:5 Error Semantic error ESE0077: Invalid method modifier(s): a static method can't have abstract, final or override modifier. */

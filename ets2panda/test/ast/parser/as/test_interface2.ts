@@ -18,4 +18,4 @@ interface foo {
     [/* @@ label */a: i8]: v128
 }
 
-/* @@@ label Error SyntaxError: 'key' expected.  */
+/* @@? 18:25 Error Syntax error ESY0000: An index signature parameter type must be either 'string' or 'number' */

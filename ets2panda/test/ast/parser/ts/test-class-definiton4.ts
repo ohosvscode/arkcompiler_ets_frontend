@@ -17,4 +17,4 @@
 class Foo {
     *b/* @@ label */;
 }
-/* @@@ label Error SyntaxError: Expected '('  */
+/* @@@ label Error Syntax error ESY0000: Expected '(' */

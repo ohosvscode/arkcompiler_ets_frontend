@@ -19,4 +19,4 @@ switch (alma) {
   /* @@ label */default:
 }
 
-/* @@@ label Error SyntaxError: Multiple default clauses.  */
+/* @@@ label Error Syntax error ESY0000: A 'default' clause cannot appear more than once in a 'switch' statement */

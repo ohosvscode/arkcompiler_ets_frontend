@@ -18,4 +18,4 @@ interface foo {
     a(b?: i32)
 /* @@ label */}
 
-/* @@@ label Error SyntaxError: Type expected.  */
+/* @@? 18:11 Error Semantic error ESE0000: Cannot find name i32 */

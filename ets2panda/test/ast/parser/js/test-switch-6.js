@@ -17,4 +17,4 @@
 switch (a) {
   case 1: AnimationPlaybackEvent() /* @@ label */case 2:
 }
-/* @@@ label Error SyntaxError: Unexpected token 'case'. */
+/* @@@ label Error Syntax error ESY0227: Unexpected token 'case'. */

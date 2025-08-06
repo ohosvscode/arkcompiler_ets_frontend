@@ -18,4 +18,4 @@ class A {
     get #a() { }
 /* @@ label */}
 
-/* @@@ label Error SyntaxError: Private field has already been declared.  */
+/* @@? 18:11 Error Syntax error ESY0000: A method cannot be named with a private identifier */

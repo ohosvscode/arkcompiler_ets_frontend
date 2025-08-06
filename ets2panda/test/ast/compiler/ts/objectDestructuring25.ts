@@ -20,4 +20,4 @@ function a(a: number[]): { b: number, c: [number, string] } {
 
 var { b = "foo", c: [c, d] } = a([1, 2, 3]);
 /* @@ label */d = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'string'. */

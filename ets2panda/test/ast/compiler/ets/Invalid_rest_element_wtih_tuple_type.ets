@@ -22,5 +22,5 @@ function main() {
     let mc = new TH<number, string, boolean>
 }
 
-/* @@? 17:38 Error TypeError: Cannot make a static reference to the non-static type B */
-/* @@? 17:41 Error TypeError: Cannot make a static reference to the non-static type C */
+/* @@? 22:44 Error Syntax error ESY0227: Unexpected token '>'. */
+/* @@? 23:1 Error Syntax error ESY0227: Unexpected token '}'. */

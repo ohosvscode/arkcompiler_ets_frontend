@@ -15,4 +15,4 @@
 
 let lambda: () => int = async /* @@ label */(): int => { return 1; }
 
-/* @@@ label Error TypeError: Return type of async lambda must be 'Promise'  */
+/* @@@ label Error Semantic error ESE0023: Return type of async lambda must be 'Promise' */

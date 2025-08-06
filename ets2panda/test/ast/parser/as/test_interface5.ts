@@ -18,4 +18,16 @@ interface foo {
     [/* @@ label */5]: void
 }
 
-/* @@@ label Error SyntaxError: Identifier expected.  */
+/* @@? 18:5 Error Semantic error ESE0343: Indexed signatures are not allowed. Use arrays instead! */
+/* @@@ label Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@@ label Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:21 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 18:21 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 18:21 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:22 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 18:22 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 18:22 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:24 Error Syntax error ESY0122: Identifier expected. */
+/* @@? 18:24 Error Syntax error ESY0228: Unexpected token, expected ','. */
+/* @@? 18:24 Error Syntax error ESY0124: Unexpected token, expected 'private' or identifier. */
+/* @@? 19:1 Error Syntax error ESY0122: Identifier expected. */

@@ -17,4 +17,4 @@
 var a: {[a:number]:number, readonly [b:string]:number};
 /* @@ label */a["foo"] = 5;
 
-/* @@@ label Error TypeError: Cannot assign to this property because it is readonly.  */
+/* @@@ label Error Semantic error ESE0000: Cannot assign to this property because it is readonly. */

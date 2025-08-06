@@ -15,4 +15,4 @@
 
 function* g(x = yield) {}
 
-/* @@? 16:17 Error SyntaxError: Yield is not allowed in generator parameters. */
+/* @@? 16:17 Error Syntax error ESY0000: Yield is not allowed in generator parameters */

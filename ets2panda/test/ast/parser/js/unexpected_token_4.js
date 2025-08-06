@@ -14,7 +14,4 @@
  */
 
 (...a)/(d)-e;
-/* @@? 1:1 Node {
-    "type": "Program"
-}  */
-/* @@? 16:7 Error SyntaxError: Unexpected token, expected '=>'.  */
+/* @@? 16:7 Error Syntax error ESY0000: Unexpected token */

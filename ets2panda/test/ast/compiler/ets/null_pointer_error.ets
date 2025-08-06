@@ -21,8 +21,8 @@ export class AbstractDaoSession{
     }
 }
 
-/* @@? 1:3 Error TypeError: Cannot find type 'dataRdb'. */
-/* @@? 1:3 Error TypeError: 'ValueType' type does not exist. */
-/* @@? 17:62 Error SyntaxError: Rest parameter should be either array or tuple type. */
-/* @@? 19:17 Error TypeError: Cannot find type 'AbstractDao'. */
-/* @@? 20:22 Error TypeError: 'await' expressions require Promise object as argument. */
+/* @@? 1:3 Error Semantic error ESE0371: Cannot find type 'dataRdb'. */
+/* @@? 1:3 Error Semantic error ESE0070: 'ValueType' type does not exist. */
+/* @@? 17:62 Error Syntax error ESY0193: Rest parameter should be either array or tuple type. */
+/* @@? 19:17 Error Semantic error ESE0371: Cannot find type 'AbstractDao'. */
+/* @@? 20:22 Error Semantic error ESE0303: 'await' expressions require Promise object as argument. */

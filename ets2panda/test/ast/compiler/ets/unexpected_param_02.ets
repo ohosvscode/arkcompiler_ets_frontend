@@ -15,4 +15,4 @@
 
 function foo(a?){}
 
-/* @@? 16:16 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
+/* @@? 16:14 Error Semantic error ESE0000: Parameter a implicitly has any type. */

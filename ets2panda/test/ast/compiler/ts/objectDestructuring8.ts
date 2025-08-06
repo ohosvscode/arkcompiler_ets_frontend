@@ -16,4 +16,4 @@
 
 var { a: /* @@ label */{ a = "bar", b } = { a: 1, b: true, c: {} } } = { a: { a: 5n, b: "foo" } }
 
-/* @@@ label Error TypeError: Object literal may only specify known properties, and property 'c' does not exist in the pattern.  */
+/* @@@ label Error Semantic error ESE0000: Object literal may only specify known properties, and property 'c' does not exist in the pattern. */

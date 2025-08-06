@@ -15,4 +15,4 @@
 
 
 type Foo = string extends number ? number /* @@ label */string : string;
-/* @@@ label Error SyntaxError: ':' expected.  */
+/* @@@ label Error Syntax error ESY0000: ':' expected. */

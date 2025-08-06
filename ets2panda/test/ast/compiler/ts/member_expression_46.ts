@@ -18,4 +18,4 @@ var a = [0, 1, 2, 3, 4];
 var b: string;
 /* @@ label */b = a[0];
 
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'string'. */

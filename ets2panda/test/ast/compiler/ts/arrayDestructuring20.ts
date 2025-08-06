@@ -15,4 +15,4 @@
 
 
 var [a, /* @@ label */[b, c]] = [1, 2];
-/* @@@ label Error TypeError: Type number must have a '[Symbol.iterator]()' method that returns an iterator.  */
+/* @@@ label Error Semantic error ESE0000: Type number must have a '[Symbol.iterator]()' method that returns an iterator. */

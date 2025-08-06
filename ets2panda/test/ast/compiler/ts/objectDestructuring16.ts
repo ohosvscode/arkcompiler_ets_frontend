@@ -15,4 +15,4 @@
 
 
 var /* @@ label */{ a = "foo", b }: { a: number | string, b: number } = { a: 12 };
-/* @@@ label Error TypeError: Type '{ a: 12; }' is not assignable to type '{ a: number | string; b: number; }'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ a: 12; }' is not assignable to type '{ a: number | string; b: number; }'. */

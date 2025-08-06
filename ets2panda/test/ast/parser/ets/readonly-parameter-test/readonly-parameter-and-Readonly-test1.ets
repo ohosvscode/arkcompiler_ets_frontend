@@ -21,4 +21,4 @@ function foo (tuple: Readonly<[number, string, boolean]>, arr: ReadonlyArray<int
 
 }
 
-/* @@@ label Error TypeError: Function foo is already declared. */
+/* @@@ label Error Semantic error ESE0130: Function foo is already declared. */

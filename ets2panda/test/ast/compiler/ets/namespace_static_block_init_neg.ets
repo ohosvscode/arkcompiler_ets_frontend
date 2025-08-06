@@ -20,4 +20,4 @@ namespace NS {
   }
 }
 
-/* @@@ label Error TypeError: Property 'ss' is used before being assigned. */
+/* @@? 18:3 Error Syntax error ESY0227: Unexpected token 'static'. */

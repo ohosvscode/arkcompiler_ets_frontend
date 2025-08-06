@@ -19,4 +19,4 @@ function foo({ x = 6, y = "foo" } = { x: "foo" }) {
 }
 
 /* @@ label */foo + 5;
-/* @@@ label Error TypeError: operator + cannot be applied to types ({ x, y }?: { x?: string; y?: string; }) => void and number  */
+/* @@@ label Error Semantic error ESE0000: operator + cannot be applied to types ({ x, y }?: { x?: string; y?: string; }) => void and number */

@@ -16,4 +16,4 @@
 
 var a: number;
 var /* @@ label */a: 5;
-/* @@@ label Error TypeError: Subsequent variable declaration must have the same type. Variable 'a' must be of type 'number', but here has type '5'.  */
+/* @@@ label Error Semantic error ESE0316: Subsequent variable declaration must have the same type. Variable 'a' must be of type 'number', but here has type '5'. */

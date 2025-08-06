@@ -15,4 +15,4 @@
 
 
 a[b
-/* @@? 19:1 Error SyntaxError: Unexpected token, expected ']'. */
+/* @@? 21:1 Error Syntax error ESY0228: Unexpected token, expected ']'. */

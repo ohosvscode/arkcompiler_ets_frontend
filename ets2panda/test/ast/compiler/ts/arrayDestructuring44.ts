@@ -18,4 +18,4 @@ var a: string[];
 var b: string[];
 
 [[.../* @@ label */b], ...a] = [["foo", false], "foo"]
-/* @@@ label Error TypeError: Type '[string, boolean]' is not assignable to type 'string[]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[string, boolean]' is not assignable to type 'string[]'. */

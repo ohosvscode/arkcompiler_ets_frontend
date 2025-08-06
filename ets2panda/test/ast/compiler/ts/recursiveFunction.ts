@@ -23,4 +23,4 @@ function /* @@ label */foo(a: number, b: string) {
 var b: any;
 var b = foo(2, "bar");
 
-/* @@@ label Error TypeError: foo implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.  */
+/* @@@ label Error Semantic error ESE0000: foo implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions. */

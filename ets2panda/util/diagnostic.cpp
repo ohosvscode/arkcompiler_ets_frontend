@@ -158,9 +158,9 @@ const char *DiagnosticTypeToString(DiagnosticType type)
         case DiagnosticType::FATAL:
             return "Fatal error";
         case DiagnosticType::SYNTAX:
-            return "SyntaxError";
+            return "Syntax error";
         case DiagnosticType::SEMANTIC:
-            return "TypeError";
+            return "Semantic error";
         case DiagnosticType::WARNING:
             return "Warning";
         case DiagnosticType::PLUGIN_WARNING:
@@ -180,6 +180,45 @@ const char *DiagnosticTypeToString(DiagnosticType type)
         default:
             ES2PANDA_UNREACHABLE();
     }
+}
+
+const char *DiagnosticTypeToCharSymbol(DiagnosticType type)
+{
+    switch (type) {
+        case DiagnosticType::FATAL:
+            return "F";
+        case DiagnosticType::SYNTAX:
+            return "ESY";
+        case DiagnosticType::SEMANTIC:
+            return "ESE";
+        case DiagnosticType::WARNING:
+            return "W";
+        case DiagnosticType::PLUGIN_WARNING:
+            return "WP";
+        case DiagnosticType::PLUGIN_ERROR:
+            return "EP";
+        case DiagnosticType::DECLGEN_ETS2TS_ERROR:
+            return "ED";
+        case DiagnosticType::DECLGEN_ETS2TS_WARNING:
+            return "WD";
+        case DiagnosticType::ISOLATED_DECLGEN:
+            return "EID";
+        case DiagnosticType::ARKTS_CONFIG_ERROR:
+            return "EAC";
+        case DiagnosticType::SUGGESTION:
+            return "S";
+        default:
+            ES2PANDA_UNREACHABLE();
+    }
+}
+
+std::string DiagnosticBase::ToStringUniqueNumber() const
+{
+    const size_t minWigthNumber = 4;
+    std::string uniqueNumber = std::to_string(GetId());
+    int precision = minWigthNumber - std::min(minWigthNumber, uniqueNumber.size());
+    uniqueNumber.insert(0, precision, '0');
+    return std::string {DiagnosticTypeToCharSymbol(Type())} + uniqueNumber;
 }
 
 DiagnosticBase::DiagnosticBase(const lexer::SourcePosition &pos)

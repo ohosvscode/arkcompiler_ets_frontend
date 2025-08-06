@@ -16,4 +16,4 @@
 
 var a: { b: { c: [number, number] } };
 var { b: { c: [/* @@ label */a, b] } } = a;
-/* @@@ label Error TypeError: Subsequent variable declaration must have the same type. Variable 'a' must be of type '{ b: { c: [number, number]; }; }', but here has type 'number'.  */
+/* @@@ label Error Semantic error ESE0316: Subsequent variable declaration must have the same type. Variable 'a' must be of type '{ b: { c: [number, number]; }; }', but here has type 'number'. */

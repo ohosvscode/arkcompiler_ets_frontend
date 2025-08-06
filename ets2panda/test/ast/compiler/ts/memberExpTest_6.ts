@@ -27,4 +27,4 @@ var a: A | B;
 a.a;
 a.b;
 a./* @@ label */d;
-/* @@@ label Error TypeError: Property d does not exist on this type.  */
+/* @@@ label Error Semantic error ESE0000: Property d does not exist on this type. */

@@ -16,4 +16,4 @@
 
 let tuple: [string,number] = /* @@ label */[]
 
-/* @@@ label Error TypeError: Initializer has 0 elements, but tuple requires 2 */
+/* @@? 17:5 Error Semantic error ESE0000: Type '[]' is not assignable to type '[string, number]'. */

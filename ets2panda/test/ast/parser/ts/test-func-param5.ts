@@ -17,4 +17,4 @@
 class A {
     constructor(constructor/* @@ label */) { }
 }
-/* @@@ label Error SyntaxError: 'constructor' cannot be used as a parameter property name  */
+/* @@@ label Error Syntax error ESY0000: 'constructor' cannot be used as a parameter property name */

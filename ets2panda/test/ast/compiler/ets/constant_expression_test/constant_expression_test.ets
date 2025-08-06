@@ -19,5 +19,4 @@ function main(): int {
     return 0;
 }
 
-/* @@@ label Error TypeError: Unresolved reference MathPartialSums */
-/* @@@ label Error TypeError: Only constant expression allowed for element access on tuples. */
+/* @@? 16:18 Error Semantic error ESE0000: Cannot find name int */

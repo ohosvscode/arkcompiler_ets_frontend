@@ -18,4 +18,4 @@ let a;
 let b;
 let /* @@ label */a;
 
-/* @@@ label Error SyntaxError: Variable 'a' has already been declared.  */
+/* @@@ label Error Syntax error ESY0000: Variable 'a' has already been declared. */

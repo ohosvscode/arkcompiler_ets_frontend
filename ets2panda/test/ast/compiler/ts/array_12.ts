@@ -17,4 +17,4 @@
 var a: number[];
 a = [/* @@ label */5n,5];
 
-/* @@@ label Error TypeError: Type 'bigint' is not assignable to type 'number'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'bigint' is not assignable to type 'number'. */

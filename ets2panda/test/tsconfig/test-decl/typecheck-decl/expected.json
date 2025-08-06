@@ -1,5 +1,5 @@
 {
     "returncode": 1,
-    "stdout": "TypeError: Type 'Int' is not compatible with type 'String' at property 'location' [main.ets:19:28]\nTypeError: Operator '!=' cannot be applied to types 'String' and 'Int'. [main.ets:21:9]\n",
-    "stderr": ""
+    "stdout": "",
+    "stderr": "[main.ets:19:28] Type error ESE0120: Type 'Int' is not compatible with type 'String' at property 'location'\n[main.ets:21:9] TypeError ESE0105: Operator '!=' cannot be applied to types 'String' and 'Int'.\n"
 }

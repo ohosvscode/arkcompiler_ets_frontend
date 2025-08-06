@@ -21,4 +21,4 @@ class C {
     overload constructor { /* @@label1 */B.foo1 }
 }
 
-/* @@@ label1 Error SyntaxError: The overloaded method name in class/interface method overload declaration must be identifier. */
+/* @@? 21:42 Error Syntax error ESY0324: The overloaded method name in class/interface method overload declaration must be identifier. */

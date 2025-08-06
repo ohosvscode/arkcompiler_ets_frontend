@@ -15,4 +15,4 @@
 
 
 var ctor: abstract new (a: number, b: string)/* @@ label */;
-/* @@@ label Error SyntaxError: '=>' expected  */
+/* @@@ label Error Syntax error ESY0000: '=>' expected */

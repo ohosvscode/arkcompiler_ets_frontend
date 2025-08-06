@@ -20,4 +20,4 @@ class B extends A {
     super/* @@ label */();
   }
 }
-/* @@@ label Error SyntaxError: Unexpected super keyword.  */
+/* @@? 19:10 Error Syntax error ESY0000: Static modifier can not appear on a constructor */

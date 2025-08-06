@@ -16,4 +16,4 @@
 
 var a: { a: { b: string, c: number } } | number;
 var /* @@ label */{ a: { b, c } } = a;
-/* @@@ label Error TypeError: Property a does not exist on type { a: { b: string; c: number; }; } | number.  */
+/* @@@ label Error Semantic error ESE0000: Property a does not exist on type { a: { b: string; c: number; }; } | number. */

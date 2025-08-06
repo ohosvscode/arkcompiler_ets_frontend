@@ -17,4 +17,4 @@
 declare module "foo" {
     import a = require(/* @@ label */bar);
 }
-/* @@@ label Error SyntaxError: String literal expected.  */
+/* @@@ label Error Syntax error ESY0000: String literal expected. */

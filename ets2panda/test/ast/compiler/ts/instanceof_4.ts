@@ -19,4 +19,4 @@ a = 5;
 var b: any;
 /* @@ label */a instanceof b;
 
-/* @@@ label Error TypeError: The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter.  */
+/* @@@ label Error Semantic error ESE0000: The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter. */

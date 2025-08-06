@@ -18,4 +18,4 @@ var foo: new () => number;
 var a = new foo();
 /* @@ label */a = false;
 
-/* @@@ label Error TypeError: Type 'boolean' is not assignable to type 'number'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'boolean' is not assignable to type 'number'. */

@@ -16,6 +16,7 @@
 
 function f(a,b,c)/* @@ label */;
 
-/* @@@ label Error SyntaxError: Unexpected token, expected '{'. */
-/* @@@ label1 Error SyntaxError: Expected '}', got 'end of stream'. */
-/* @@ label1 */
+/* @@? 17:10 Error Semantic error ESE0017: Only abstract or native methods can't have body. */
+/* @@? 17:13 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:15 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */
+/* @@? 17:17 Error Syntax error ESY0194: Parameter declaration should have an explicit type annotation. */

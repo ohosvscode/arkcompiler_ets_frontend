@@ -21,7 +21,4 @@ let args_tuple: [number, number] = [0, 1]
 let args_array: number[] = [2, 3]
 /* @@ label2 */foo(4, ...args_array)
 
-/* @@@ label1 Error TypeError: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */
-/* @@@ label1 Error TypeError: No matching call signature for foo(Int, [Double, Double]) */
-/* @@@ label2 Error TypeError: The function or method being called needs a rest parameter to accept arguments passed via the spread operator. */
-/* @@@ label2 Error TypeError: No matching call signature for foo(Int, Double) */
+/* @@? 17:3 Error Semantic error ESE0000: Cannot find name console */

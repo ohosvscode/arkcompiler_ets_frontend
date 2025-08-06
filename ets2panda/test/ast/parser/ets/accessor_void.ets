@@ -17,4 +17,4 @@ class A {
     get x/* @@ label */(): void { }
 }
 
-/* @@@ label Error TypeError: Getter must return a value  */
+/* @@@ label Error Semantic error ESE0086: Getter must return a value */

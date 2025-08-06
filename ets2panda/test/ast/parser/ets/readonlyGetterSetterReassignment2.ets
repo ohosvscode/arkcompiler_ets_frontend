@@ -30,4 +30,4 @@ function main() {
     arktest.assertEQ(a.a, false);
 }
 
-/* @@@ label Error TypeError: Readonly field already initialized at declaration.  */
+/* @@@ label Error Semantic error ESE0210: Readonly field already initialized at declaration. */

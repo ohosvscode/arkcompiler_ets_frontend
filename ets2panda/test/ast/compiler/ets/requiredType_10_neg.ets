@@ -25,4 +25,4 @@ function main(): void {
     let req_a: A<B> = {fld: /* @@ label */{}};
 }
 
-/* @@@ label Error TypeError: Class property 'b_fld' needs to be initialized for Required<B>.  */
+/* @@@ label Error Semantic error ESE0226: Class property 'b_fld' needs to be initialized for Required<B>. */

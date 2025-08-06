@@ -17,4 +17,4 @@ class Fruit {}
 
 function price(a: number, this: Fruit/* @@label */) {}
 
-/* @@@ label Error SyntaxError: Function Parameter 'this' must be the first.  */
+/* @@? 18:51 Error Syntax error ESY0158: Function Parameter 'this' must be the first. */

@@ -19,4 +19,4 @@ function foo<T extends Record<string, A>>(record: Record<string, Partial<T>>){
 
 foo({})
 
-/* @@? 16:39 Error TypeError: Cannot find type 'A'. */
+/* @@? 16:51 Error Semantic error ESE0000: Cannot find name Record */

@@ -16,4 +16,4 @@
 
 var [...a]: [number, string] | boolean[] | [bigint, void, {}] = [true, false];
 /* @@ label */a = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type '(number | string | boolean | bigint | void | { })[]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type '(number | string | boolean | bigint | void | { })[]'. */

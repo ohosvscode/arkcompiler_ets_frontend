@@ -23,10 +23,5 @@ switch (arg){
         break;
 }
 
-/* @@? 17:7 Error SyntaxError: Variable must be initialized or it's type must be declared. */
-/* @@? 17:7 Error SyntaxError: Unexpected token 'null'. */
-/* @@? 17:7 Error TypeError: Bad operand type, the types of the operands must be numeric type. */
-/* @@? 17:12 Error SyntaxError: Unexpected token 'int'. */
-/* @@? 22:5 Error TypeError: Constant expression required */
-/* @@? 22:10 Error SyntaxError: Class cannot be used as object. */
-/* @@? 22:10 Error TypeError: Switch case type 'A' is not comparable to discriminant type 'String' */
+/* @@? 21:9 Error Syntax error ESY0000: Type expected */
+/* @@? 17:7 Error Syntax error ESY0227: Unexpected token 'null'. */

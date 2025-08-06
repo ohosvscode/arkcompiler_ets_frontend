@@ -17,10 +17,10 @@ declaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaare struct MainProg2 {
     @@Stave
 }
 
-/* @@? 16:1 Error TypeError: Cannot find type 'declaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaare'. */
-/* @@? 16:1 Error TypeError: Class literal is not yet supported. */
-/* @@? 16:46 Error SyntaxError: Unexpected token 'MainProg2'. */
-/* @@? 16:46 Error TypeError: Unresolved reference MainProg2 */
-/* @@? 16:56 Error SyntaxError: Unexpected token '{'. */
-/* @@? 17:5 Error SyntaxError: There is no any node to insert at the placeholder position. */
-/* @@? 17:7 Error TypeError: Unresolved reference Stave */
+/* @@? 16:1 Error Semantic error ESE0371: Cannot find type 'declaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaare'. */
+/* @@? 16:1 Error Semantic error ESE0020: Class literal is not yet supported. */
+/* @@? 16:46 Error Syntax error ESY0227: Unexpected token 'MainProg2'. */
+/* @@? 16:46 Error Semantic error ESE0143: Unresolved reference MainProg2 */
+/* @@? 16:56 Error Syntax error ESY0227: Unexpected token '{'. */
+/* @@? 17:5 Error Syntax error ESY0010: There is no any node to insert at the placeholder position. */
+/* @@? 17:7 Error Semantic error ESE0143: Unresolved reference Stave */

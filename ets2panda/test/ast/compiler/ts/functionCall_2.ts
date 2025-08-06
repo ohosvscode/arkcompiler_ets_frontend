@@ -22,4 +22,4 @@ function func2(a : number) : string{
     return "foo";
 }
 func1(/* @@ label */func2(5));
-/* @@@ label Error TypeError: Type 'string' is not assignable to type 'number'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'string' is not assignable to type 'number'. */

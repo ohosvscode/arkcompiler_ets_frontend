@@ -20,4 +20,4 @@ function foo([a = 2, { b: [c = 6, d] = [true, [5n, "foo"]], t = { a: 3, b: { a: 
 
 foo([1, { /* @@ label */b: [] }, 5n], {});
 
-/* @@@ label Error TypeError: Type '[]' is not assignable to type '[boolean, (bigint | string)[]]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[]' is not assignable to type '[boolean, (bigint | string)[]]'. */

@@ -18,4 +18,4 @@ var a: any;
 var b: (string|number|bigint|boolean);
 a in /* @@ label */b;
 
-/* @@@ label Error TypeError: The right-hand side of an 'in' expression must not be a primitive.  */
+/* @@@ label Error Semantic error ESE0000: The right-hand side of an 'in' expression must not be a primitive. */

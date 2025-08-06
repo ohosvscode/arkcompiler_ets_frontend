@@ -24,4 +24,4 @@ var a = {
   *__proto__(){},
   /* @@ label */__proto__: 8,
 }
-/* @@@ label Error SyntaxError: Duplicate __proto__ fields are not allowed in object literals  */
+/* @@@ label Error Syntax error ESY0000: Duplicate __proto__ fields are not allowed in object literals */

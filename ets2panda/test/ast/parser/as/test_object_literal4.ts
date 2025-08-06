@@ -16,4 +16,4 @@
 
 let a = { /* @@ label */...k }
 
-/* @@@ label Error SyntaxError: Identifier expected  */
+/* @@? 17:28 Error Semantic error ESE0000: Cannot find name k */

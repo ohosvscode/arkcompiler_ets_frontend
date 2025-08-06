@@ -15,4 +15,4 @@
 
 
 type Foo<T> = { readonly /* @@ label */+ [prop in keyof T] };
-/* @@@ label Error SyntaxError: Unexpected token in property key  */
+/* @@@ label Error Syntax error ESY0000: Unexpected token in property key */

@@ -15,4 +15,4 @@
 
 
 var a: { a: number } = { a: 5, b: "foo" };
-/* @@? 17:32 Error TypeError: Object literal may only specify known properties, and "b" does not exist in type '{ a: number; }'.  */
+/* @@? 17:32 Error Semantic error ESE0000: Object literal may only specify known properties, and "b" does not exist in type '{ a: number; }'. */

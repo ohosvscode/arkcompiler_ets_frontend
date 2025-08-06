@@ -24,7 +24,7 @@ function foo() {
     void = [([...asyncGenerator])]
 }
 
-/* @@? 16:1 Error TypeError: Unresolved reference a */
-/* @@? 20:1 Error TypeError: Unresolved reference c */
-/* @@? 24:5 Error SyntaxError: Unexpected token 'void'. */
-/* @@? 24:18 Error TypeError: Unresolved reference asyncGenerator */
+/* @@? 16:1 Error Semantic error ESE0143: Unresolved reference a */
+/* @@? 20:1 Error Semantic error ESE0143: Unresolved reference c */
+/* @@? 24:5 Error Syntax error ESY0227: Unexpected token 'void'. */
+/* @@? 24:18 Error Semantic error ESE0143: Unresolved reference asyncGenerator */

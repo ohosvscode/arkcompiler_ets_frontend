@@ -16,4 +16,4 @@
 
 var a = { a: 5, b: "foo" };
 var b: { a: number, b: string, c: number, d: boolean | string } = { ...a, c: 5, /* @@ label */d: 6 };
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'boolean | string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'boolean | string'. */

@@ -28,7 +28,5 @@ function main() {
     ins.text = "He";
 }
 
-/* @@? 23:5 Error SyntaxError: Unexpected token 'this'. */
-/* @@? 23:9 Error SyntaxError: Unexpected token '.'. */
-/* @@? 23:10 Error TypeError: Variable 'text' has already been declared. */
-/* @@? 23:17 Error TypeError: Property 's' must be accessed through 'this' */
+/* @@? 17:9 Error Syntax error ESY0000: Unexpected token in property key */
+/* @@? 17:9 Error Syntax error ESY0228: Unexpected token, expected ','. */

@@ -21,10 +21,7 @@ import(import.mta
 import.meta
 
 
-/* @@? 20:15 Error SyntaxError: The only valid meta property for import is import.Meta.  */
-/* @@? 21:1 Error SyntaxError: Expected ')', got 'import'.  */
-/* @@? 1:1 Node {
-    "type": "Program"
-}  *//* @@? 20:15 Error SyntaxError: The only valid meta property for import is import.Meta.  */
-/* @@? 20:15 Error SyntaxError: The only valid meta property for import is import.Meta.  */
-/* @@? 21:1 Error SyntaxError: Expected ')', got 'import'.  */
+/* @@? 20:14 Error Syntax error ESY0069: 'import.Meta' may appear only with 'sourceType: module'. */
+/* @@? 20:15 Error Syntax error ESY0068: The only valid meta property for import is import.Meta. */
+/* @@? 21:1 Error Syntax error ESY0230: Expected ')', got 'import'. */
+/* @@? 21:7 Error Syntax error ESY0069: 'import.Meta' may appear only with 'sourceType: module'. */

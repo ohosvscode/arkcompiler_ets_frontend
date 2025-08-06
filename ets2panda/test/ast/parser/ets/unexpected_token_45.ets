@@ -19,5 +19,4 @@ do {
     )
 } while (true
 
-/* @@@ label Error SyntaxError: Expected ')', got 'end of stream'. */
-/* @@ label */
+/* @@? 23:1 Error Syntax error ESY0230: Expected ')', got 'end of stream'. */

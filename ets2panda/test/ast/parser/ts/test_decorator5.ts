@@ -17,4 +17,4 @@
 class Foo {
     /* @@ label */@dec constructor() { };
 }
-/* @@@ label Error SyntaxError: Decorators are not valid here.  */
+/* @@@ label Error Syntax error ESY0183: Decorators are not valid here. */

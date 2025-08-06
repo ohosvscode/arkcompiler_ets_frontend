@@ -15,4 +15,4 @@
 
 
 var { a: /* @@ label */{ a, b } = { a: 1, b: true } } = { a: 5 }
-/* @@@ label Error TypeError: Property a does not exist on type number | { a: number; b: boolean; }.  */
+/* @@@ label Error Semantic error ESE0000: Property a does not exist on type number | { a: number; b: boolean; }. */

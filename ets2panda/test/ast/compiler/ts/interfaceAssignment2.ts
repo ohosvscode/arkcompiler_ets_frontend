@@ -28,4 +28,4 @@ var a: A;
 var b: B;
 
 /* @@ label */a = b;
-/* @@@ label Error TypeError: Type 'B' is not assignable to type 'A'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'B' is not assignable to type 'A'. */

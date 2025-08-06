@@ -17,5 +17,4 @@ class A {
     x: int
 
 
-/* @@@ label Error SyntaxError: Expected '}', got 'end of stream'. */
-/* @@ label */
+/* @@? 21:1 Error Syntax error ESY0230: Expected '}', got 'end of stream'. */

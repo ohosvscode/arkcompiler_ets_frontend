@@ -23,4 +23,4 @@ class A {
   }
 }
   
-/* @@@ label Error SyntaxError: Multiple constructor implementations are not allowed.  */
+/* @@@ label Error Syntax error ESY0206: Multiple constructor implementations are not allowed. */

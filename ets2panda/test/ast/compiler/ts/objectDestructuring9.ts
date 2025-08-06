@@ -16,4 +16,4 @@
 
 var { a: { a, b } = { a: 1, b: true } } = {}
 /* @@ label */a = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'number'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'number'. */

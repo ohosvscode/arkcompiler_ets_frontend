@@ -17,4 +17,4 @@
 declare class Foo {
     private static get a() /* @@ label */{ return }
 }
-/* @@@ label Error SyntaxError: An implementation cannot be declared in ambient contexts.  */
+/* @@@ label Error Syntax error ESY0000: An implementation cannot be declared in ambient contexts. */

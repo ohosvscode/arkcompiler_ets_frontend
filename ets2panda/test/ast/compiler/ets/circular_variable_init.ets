@@ -43,11 +43,11 @@ function main() {
     let maind = mainc;
 }
 
-/* @@? 18:12 Error TypeError: Circular dependency detected for identifier: b */
-/* @@? 23:19 Error TypeError: Circular dependency detected for identifier: b */
-/* @@? 31:15 Error TypeError: Unresolved reference globalb */
-/* @@? 33:5 Error TypeError: Circular dependency detected for identifier: globalc */
-/* @@? 36:7 Error TypeError: Circular dependency detected for identifier: consta */
-/* @@? 40:17 Error TypeError: Unresolved reference mainb */
-/* @@? 42:17 Error TypeError: Variable 'maind' is accessed before it's initialization. */
-/* @@? 43:9 Error TypeError: Circular dependency detected for identifier: maind */
+/* @@? 18:12 Error Semantic error ESE0308: Circular dependency detected for identifier: b */
+/* @@? 23:19 Error Semantic error ESE0308: Circular dependency detected for identifier: b */
+/* @@? 31:15 Error Semantic error ESE0143: Unresolved reference globalb */
+/* @@? 33:5 Error Semantic error ESE0308: Circular dependency detected for identifier: globalc */
+/* @@? 36:7 Error Semantic error ESE0308: Circular dependency detected for identifier: consta */
+/* @@? 40:17 Error Semantic error ESE0143: Unresolved reference mainb */
+/* @@? 42:17 Error Semantic error ESE0365: Variable 'maind' is accessed before it's initialization. */
+/* @@? 43:9 Error Semantic error ESE0308: Circular dependency detected for identifier: maind */

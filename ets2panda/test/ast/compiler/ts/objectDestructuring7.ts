@@ -16,4 +16,4 @@
 
 var { a = { a: 5, b: true } } = { a: 3n };
 a = { a: 1, b: false, /* @@ label */c: 6 };
-/* @@@ label Error TypeError: Object literal may only specify known properties, and "c" does not exist in type 'bigint | { a: number; b: boolean; }'.  */
+/* @@@ label Error Semantic error ESE0000: Object literal may only specify known properties, and "c" does not exist in type 'bigint | { a: number; b: boolean; }'. */

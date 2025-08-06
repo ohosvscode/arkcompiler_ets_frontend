@@ -22,5 +22,5 @@ function main()
     a++
 }
 
-/* @@? 22:5 Error TypeError: Function name 'a' used in the wrong context  */
-/* @@? 22:5 Error TypeError: Bad operand type, the type of the operand must be numeric type.  */
+/* @@? 22:5 Error Semantic error ESE0144: Function name 'a' used in the wrong context */
+/* @@? 22:5 Error Semantic error ESE0066: Bad operand type, the type of the operand must be numeric type. */

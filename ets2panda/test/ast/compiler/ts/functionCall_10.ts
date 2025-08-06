@@ -16,4 +16,4 @@
 
 var func: { (a: number, b: string): number, (a: string, b?: number): string };
 /* @@ label */func();
-/* @@@ label Error TypeError: Expected 1-2 arguments, but got 0  */
+/* @@@ label Error Semantic error ESE0000: Expected 1-2 arguments, but got 0 */

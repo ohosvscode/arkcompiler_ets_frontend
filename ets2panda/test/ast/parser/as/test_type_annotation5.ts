@@ -16,4 +16,4 @@
 
 let a: (a: i32, b: u8) /* @@ label */u8
 
-/* @@@ label Error SyntaxError: '=>' expected  */
+/* @@@ label Error Syntax error ESY0000: '=>' expected */

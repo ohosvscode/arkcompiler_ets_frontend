@@ -16,4 +16,6 @@
 
 let a = { "foo" /* @@ label */}
 
-/* @@@ label Error SyntaxError: ':' expected  */
+/* @@@ label Error Syntax error ESY0228: Unexpected token, expected ':'. */
+/* @@? 23:1 Error Syntax error ESY0227: Unexpected token 'end of stream'. */
+/* @@? 23:1 Error Syntax error ESY0016: Unexpected token. */

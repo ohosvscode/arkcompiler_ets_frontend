@@ -17,4 +17,4 @@
 var a: [string];
 var [b, c = "foo"] = a;
 /* @@ label */c = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'string'. */

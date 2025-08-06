@@ -15,5 +15,4 @@
 
 type S = Set</* @@ label */{x: number/* @@ label2 */, y: number}>
 
-/* @@@ label Error SyntaxError: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
-/* @@@ label2 Error SyntaxError: Unexpected token ','. */
+/* @@? 16:10 Error Semantic error ESE0000: Cannot find name Set */

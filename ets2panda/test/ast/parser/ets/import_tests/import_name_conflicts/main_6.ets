@@ -20,4 +20,4 @@ import * as c from "./imported_module_2.ets";
 function main() {
     console.log(c);
 }
-/* @@@ label Error TypeError: Variable 'c' is already defined with different type.  */
+/* @@@ label Error Semantic error ESE0350: Variable 'c' is already defined with different type. */

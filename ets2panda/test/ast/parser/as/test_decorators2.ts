@@ -16,4 +16,4 @@
 
 function foo(/* @@ label */@a a: i32): void { }
 
-/* @@@ label Error SyntaxError: Identifier expected  */
+/* @@@ label Error Syntax error ESY0000: Decorators are not valid here */
