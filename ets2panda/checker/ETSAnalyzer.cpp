@@ -1913,6 +1913,13 @@ checker::Type *ETSAnalyzer::Check(ir::Identifier *expr) const
     ETSChecker *checker = GetETSChecker();
 
     auto *identType = TransformTypeForMethodReference(checker, expr, checker->ResolveIdentifier(expr));
+    if (identType->IsTypeError()) {
+        Type *preferredType = expr->PreferredType();
+        if (preferredType != nullptr && !preferredType->IsTypeError()) {
+            expr->SetTsType(preferredType);
+            return expr->TsType();
+        }
+    }
 
     if (expr->TsType() != nullptr && expr->TsType()->IsTypeError()) {
         return expr->TsType();
