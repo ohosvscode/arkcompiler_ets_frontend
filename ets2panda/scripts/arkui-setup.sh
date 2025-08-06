@@ -189,20 +189,27 @@ case "${DEMO}" in
         run_script "run --prefix arkoala-arkts/trivial/user"
         ;;
     "shopping-aot")
-        run_script "cp:stdlib --prefix arkoala-arkts"
-        run_script "stdlib:aot:host --prefix arkoala-arkts"
-        run_script "arkoala:m3:aot:host --prefix arkoala-arkts"
-        run_script "aot:host:shopping --prefix arkoala-arkts"
+        run_script "compile --prefix ui2abc/fast-arktsc"
+        run_script "compile --prefix ui2abc/libarkts"
+        run_script "compile --prefix ui2abc/memo-plugin"
+        run_script "compile --prefix ui2abc/ui-plugins"
+        run_script "build --prefix arkoala-arkts"
+        run_script "arkoala:aot:arm64 --prefix arkoala-arkts"
+        # run_script "cp:stdlib --prefix arkoala-arkts"
+        # run_script "stdlib:aot:host --prefix arkoala-arkts"
+        # run_script "arkoala:m3:aot:host --prefix arkoala-arkts"
+        # run_script "aot:host:shopping --prefix arkoala-arkts"
+        # run_script "run:node --prefix arkoala-arkts/shopping/user"
         run_script "run:node --prefix arkoala-arkts/shopping/user"
-#        run_script "compile:native:node-host"
-#        run_script "copy --prefix framework"
-#        run_script "node --prefix shopping"
         ;;
     "trivial-aot")
-        run_script "aot:host:trivial"
-        run_script "compile:native:node-host"
-        run_script "copy --prefix framework"
-        # run_script "node --prefix trivial"
+        run_script "compile --prefix ui2abc/fast-arktsc"
+        run_script "compile --prefix ui2abc/libarkts"
+        run_script "compile --prefix ui2abc/memo-plugin"
+        run_script "compile --prefix ui2abc/ui-plugins"
+        run_script "build --prefix arkoala-arkts"
+        run_script "arkoala:aot:arm64 --prefix arkoala-arkts"
+        run_script "run --prefix arkoala-arkts/trivial/user"
         ;;
     "empty")
         ;;
