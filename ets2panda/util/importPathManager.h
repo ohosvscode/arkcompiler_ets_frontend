@@ -126,7 +126,8 @@ public:
           stdLib_(options.GetStdlib()),
           parseList_(allocator->Adapter()),
           globalProgram_(globalProgram),
-          diagnosticEngine_ {diagnosticEngine}
+          diagnosticEngine_ {diagnosticEngine},
+          programImports_(allocator->Adapter())
     {
     }
 
@@ -134,6 +135,11 @@ public:
     NO_MOVE_SEMANTIC(ImportPathManager);
     ImportPathManager() = delete;
     ~ImportPathManager() = default;
+
+    ArenaUnorderedMap<parser::Program *, ArenaVector<ir::ETSImportDeclaration *>> &ProgramImports()
+    {
+        return programImports_;
+    }
 
     [[nodiscard]] const ArenaVector<ParseInfo> &ParseList() const
     {
@@ -202,6 +208,7 @@ private:
     util::DiagnosticEngine &diagnosticEngine_;
     std::string_view pathDelimiter_ {ark::os::file::File::GetPathDelim()};
     mutable lexer::SourcePosition srcPos_ {};
+    ArenaUnorderedMap<parser::Program *, ArenaVector<ir::ETSImportDeclaration *>> programImports_;
     bool isDynamic_ = false;
 };
 

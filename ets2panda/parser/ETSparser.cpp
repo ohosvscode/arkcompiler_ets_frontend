@@ -78,6 +78,7 @@ namespace ark::es2panda::parser {
 class FunctionContext;
 
 using namespace std::literals::string_literals;
+using ExternalSourceIter = std::pair<const util::StringView, std::vector<Program *, ArenaAllocatorAdapter<Program *>>>;
 
 ETSParser::ETSParser(Program *program, const util::Options &options, util::DiagnosticEngine &diagnosticEngine,
                      ParserStatus status)
@@ -146,7 +147,77 @@ void ETSParser::ParseProgram(ScriptKind kind)
 #ifndef ENABLE_ISOLATED_DECLGEN
     AddExternalSource(ParseSources(true));
 #endif
+
+    FillDirectExternalSourceInfo(GetProgram());
     GetProgram()->SetAst(script);
+}
+
+static ExternalSourceIter FindExternalSourceIterator(
+    ArenaUnorderedMap<util::StringView, ExternalSourceIter> &reverseExternalSource, std::string_view resolvedSource)
+{
+    auto resolvedSourceStr = os::GetAbsolutePath(resolvedSource);
+    util::StringView resolvedSourceReal(resolvedSourceStr);
+    if (auto it = reverseExternalSource.find(resolvedSourceReal); it != reverseExternalSource.end()) {
+        return it->second;
+    }
+    ES2PANDA_UNREACHABLE();
+}
+
+void BuildReverseExternalMap(ArenaUnorderedMap<util::StringView, ExternalSourceIter> &reverseExternalSource,
+                             Program *prog, ArenaAllocator *allocator)
+{
+    auto &externalSource = prog->ExternalSources();
+    size_t totalEntries = 2 + externalSource.size();
+    for (auto &it : externalSource) {
+        totalEntries += it.second.size();
+    }
+    reverseExternalSource.reserve(totalEntries);
+
+    auto makeVector = [allocator](Program *p) {
+        ArenaVector<Program *> res(allocator->Adapter());
+        res.emplace_back(p);
+        return res;
+    };
+
+    reverseExternalSource.try_emplace(prog->AbsoluteName(), std::make_pair(prog->ModuleName(), makeVector(prog)));
+
+    reverseExternalSource.try_emplace(prog->SourceFile().GetAbsoluteParentFolder(),
+                                      std::make_pair(prog->ModuleName(), makeVector(prog)));
+
+    for (auto &it : externalSource) {
+        reverseExternalSource.try_emplace((*it.second.begin())->SourceFile().GetAbsoluteParentFolder(), it);
+        for (auto *extProg : it.second) {
+            reverseExternalSource.try_emplace(extProg->AbsoluteName(), it);
+        }
+    }
+}
+
+void ETSParser::FillDirectExternalSourceInfo(Program *prog)
+{
+    prog->DirectExternalSourcesInfoForAll() = prog->DirectExternalSources();
+    ArenaUnorderedMap<util::StringView, ExternalSourceIter> reverseExternalSource(Allocator()->Adapter());
+    BuildReverseExternalMap(reverseExternalSource, prog, Allocator());
+    const auto &progImports = importPathManager_->ProgramImports();
+
+    auto processExternalProgram = [&reverseExternalSource, &progImports](Program *extProg) {
+        auto importDeclsIt = progImports.find(extProg);
+        auto &importDecls = importDeclsIt->second;
+        for (auto importDecl : importDecls) {
+            auto &importMetaData = importDecl->ImportMetadata();
+            auto path = importMetaData.lang == es2panda::Language::Id::ETS ? importMetaData.resolvedSource
+                                                                           : importMetaData.declPath;
+            if (path != ERROR_LITERAL && !path.empty()) {
+                auto [key, value] = FindExternalSourceIterator(reverseExternalSource, path);
+                extProg->DirectExternalSourcesInfoForAll().try_emplace(key, value);
+            }
+        }
+    };
+
+    for (auto &extSource : prog->ExternalSources()) {
+        for (auto *extProg : extSource.second) {
+            processExternalProgram(extProg);
+        }
+    }
 }
 
 void ETSParser::ParseFileHeaderFlag(lexer::SourcePosition startLoc, ArenaVector<ir::Statement *> *statements)
@@ -187,6 +258,7 @@ ir::ETSModule *ETSParser::ParseETSGlobalScript(lexer::SourcePosition startLoc, A
                                                GetContext().GetLanguage(), GetProgram());
     ES2PANDA_ASSERT(etsModule != nullptr);
     etsModule->SetRange({startLoc, Lexer()->GetToken().End()});
+    GetImportPathManager()->ProgramImports().emplace(GetProgram(), imports);
     return etsModule;
 }
 
