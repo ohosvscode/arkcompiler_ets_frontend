@@ -2173,6 +2173,10 @@ ir::TSTypeParameter *ETSParser::ParseTypeParameter([[maybe_unused]] TypeAnnotati
     auto saveLoc = Lexer()->GetToken().Start();
     auto *paramIdent = ExpectIdentifier(false, false, *options | TypeAnnotationParsingOptions::REPORT_ERROR);
 
+    if (paramIdent == nullptr) {
+        paramIdent = AllocBrokenExpression(startLoc);
+    }
+
     ir::TypeNode *constraint = nullptr;
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_EXTENDS) {
         Lexer()->NextToken();
