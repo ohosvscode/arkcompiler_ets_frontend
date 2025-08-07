@@ -30,3 +30,4 @@ await byteP;
 /* @@? 17:50 Error TypeError: The type of parameter 'Object' cannot be inferred */
 /* @@? 18:12 Error TypeError: Unresolved reference value */
 /* @@? 20:2 Error SyntaxError: Unexpected token ')'. */
+/* @@? 21:7 Error SyntaxError: Using await outside of async function is forbidden. */

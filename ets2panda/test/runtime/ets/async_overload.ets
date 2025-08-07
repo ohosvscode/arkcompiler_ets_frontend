@@ -25,8 +25,12 @@ async function foo(a: int) {
     return 3
 }
 
-function main() {
+async function asyncMain() {
     arktest.assertEQ(foo("test"), 1);
     arktest.assertEQ(await foo(), 2);
     arktest.assertEQ(await foo(1), 3);
+}
+
+function main() {
+    asyncMain();
 }
