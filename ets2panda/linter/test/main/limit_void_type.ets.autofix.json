@@ -176,6 +176,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 41,
+            "column": 1,
+            "endLine": 41,
+            "endColumn": 34,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
             "line": 42,
             "column": 8,
             "endLine": 42,
@@ -183,6 +193,16 @@
             "problem": "LimitedVoidType",
             "suggest": "",
             "rule": "Type \"void\" has no instances.(arkts-limited-void-type)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
+            "column": 15,
+            "endLine": 42,
+            "endColumn": 42,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
             "severity": "ERROR"
         },
         {
@@ -1088,14 +1108,14 @@
             "severity": "ERROR"
         },
         {
-          "line": 169,
-          "column": 5,
-          "endLine": 169,
-          "endColumn": 10,
-          "problem": "VariableMissingInitializer",
-          "suggest": "",
-          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
-          "severity": "ERROR"
+            "line": 169,
+            "column": 5,
+            "endLine": 169,
+            "endColumn": 10,
+            "problem": "VariableMissingInitializer",
+            "suggest": "",
+            "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+            "severity": "ERROR"
         },
         {
             "line": 169,
@@ -1108,14 +1128,14 @@
             "severity": "ERROR"
         },
         {
-          "line": 172,
-          "column": 5,
-          "endLine": 172,
-          "endColumn": 10,
-          "problem": "VariableMissingInitializer",
-          "suggest": "",
-          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
-          "severity": "ERROR"
+            "line": 172,
+            "column": 5,
+            "endLine": 172,
+            "endColumn": 10,
+            "problem": "VariableMissingInitializer",
+            "suggest": "",
+            "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+            "severity": "ERROR"
         },
         {
             "line": 174,
@@ -1158,14 +1178,14 @@
             "severity": "ERROR"
         },
         {
-          "line": 200,
-          "column": 5,
-          "endLine": 200,
-          "endColumn": 7,
-          "problem": "VariableMissingInitializer",
-          "suggest": "",
-          "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
-          "severity": "ERROR"
+            "line": 200,
+            "column": 5,
+            "endLine": 200,
+            "endColumn": 7,
+            "problem": "VariableMissingInitializer",
+            "suggest": "",
+            "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+            "severity": "ERROR"
         },
         {
             "line": 201,

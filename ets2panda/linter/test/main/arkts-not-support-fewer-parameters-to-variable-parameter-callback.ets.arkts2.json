@@ -1,0 +1,228 @@
+{
+    "copyright": [
+        "Copyright (c) 2025 Huawei Device Co., Ltd.",
+        "Licensed under the Apache License, Version 2.0 (the 'License');",
+        "you may not use this file except in compliance with the License.",
+        "You may obtain a copy of the License at",
+        "",
+        "http://www.apache.org/licenses/LICENSE-2.0",
+        "",
+        "Unless required by applicable law or agreed to in writing, software",
+        "distributed under the License is distributed on an 'AS IS' BASIS,",
+        "WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.",
+        "See the License for the specific language governing permissions and",
+        "limitations under the License."
+    ],
+    "result": [
+        {
+            "line": 21,
+            "column": 12,
+            "endLine": 21,
+            "endColumn": 20,
+            "problem": "IncompationbleFunctionType",
+            "suggest": "",
+            "rule": "Stricter assignments into variables of function type (arkts-incompatible-function-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 21,
+            "column": 1,
+            "endLine": 21,
+            "endColumn": 32,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 13,
+            "endLine": 23,
+            "endColumn": 21,
+            "problem": "IncompationbleFunctionType",
+            "suggest": "",
+            "rule": "Stricter assignments into variables of function type (arkts-incompatible-function-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 23,
+            "column": 1,
+            "endLine": 23,
+            "endColumn": 33,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 25,
+            "column": 1,
+            "endLine": 25,
+            "endColumn": 35,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 5,
+            "endLine": 27,
+            "endColumn": 38,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 16,
+            "endLine": 27,
+            "endColumn": 20,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 27,
+            "column": 12,
+            "endLine": 27,
+            "endColumn": 38,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 5,
+            "endLine": 29,
+            "endColumn": 46,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 17,
+            "endLine": 29,
+            "endColumn": 21,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 29,
+            "column": 13,
+            "endLine": 29,
+            "endColumn": 46,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 31,
+            "column": 1,
+            "endLine": 31,
+            "endColumn": 32,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 33,
+            "column": 1,
+            "endLine": 33,
+            "endColumn": 31,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 36,
+            "column": 12,
+            "endLine": 36,
+            "endColumn": 20,
+            "problem": "IncompationbleFunctionType",
+            "suggest": "",
+            "rule": "Stricter assignments into variables of function type (arkts-incompatible-function-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 38,
+            "column": 13,
+            "endLine": 38,
+            "endColumn": 21,
+            "problem": "IncompationbleFunctionType",
+            "suggest": "",
+            "rule": "Stricter assignments into variables of function type (arkts-incompatible-function-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
+            "column": 5,
+            "endLine": 42,
+            "endColumn": 28,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 42,
+            "column": 17,
+            "endLine": 42,
+            "endColumn": 26,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 44,
+            "column": 5,
+            "endLine": 44,
+            "endColumn": 50,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 44,
+            "column": 17,
+            "endLine": 44,
+            "endColumn": 21,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 46,
+            "column": 5,
+            "endLine": 46,
+            "endColumn": 50,
+            "problem": "AnyType",
+            "suggest": "",
+            "rule": "Use explicit types instead of \"any\", \"unknown\" (arkts-no-any-unknown)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 46,
+            "column": 17,
+            "endLine": 46,
+            "endColumn": 21,
+            "problem": "DynamicCtorCall",
+            "suggest": "",
+            "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        }
+    ]
+}

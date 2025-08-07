@@ -23,6 +23,16 @@
             "suggest": "",
             "rule": "Type inference in case of generic function calls is limited (arkts-no-inferred-generic-params)",
             "severity": "ERROR"
+        },
+        {
+            "line": 20,
+            "column": 5,
+            "endLine": 20,
+            "endColumn": 28,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
         }
     ]
 }

@@ -23,6 +23,16 @@
             "suggest": "",
             "rule": "Stricter assignments into variables of function type (arkts-incompatible-function-types)",
             "severity": "ERROR"
+        },
+        {
+            "line": 39,
+            "column": 63,
+            "endLine": 39,
+            "endColumn": 86,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
         }
     ]
 }

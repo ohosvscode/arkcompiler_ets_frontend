@@ -277,6 +277,7 @@ export enum FaultID {
   WrapBuilderGenericNeedArrowFunc,
   NoESObjectSupport,
   NoDeprecatedApi,
+  NullishValueToVariadicParam,
   BuilderNodeGenericNoTuple,
   BuilderNodeUpdateNoLiteral,
   BuilderNodeNoNestingBuilderSupported,
