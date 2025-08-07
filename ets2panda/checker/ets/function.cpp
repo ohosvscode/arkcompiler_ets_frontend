@@ -551,6 +551,16 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             if (CheckLambdaAssignable(targetParm->AsETSParameterExpression(), lambda)) {
                 continue;
             }
+            if (argument->TsType() != nullptr &&
+                checker::InvocationContext(
+                    Relation(), argument, argument->TsType(), substitutedSig->Params()[index]->TsType(),
+                    argument->Start(),
+                    {{diagnostic::TYPE_MISMATCH_AT_IDX,
+                      {argument->TsType(), substitutedSig->Params()[index]->TsType(), index + 1}}},
+                    flags | TypeRelationFlag::ONLY_CHECK_WIDENING | TypeRelationFlag::NO_THROW)
+                    .IsInvocable()) {
+                continue;
+            }
             return false;
         }
 
