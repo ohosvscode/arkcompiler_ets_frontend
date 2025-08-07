@@ -23,8 +23,8 @@ ETSFunctionType::ETSFunctionType([[maybe_unused]] ETSChecker *checker, util::Str
                                  ArenaVector<Signature *> &&signatures)
     : Type(TypeFlag::FUNCTION | TypeFlag::ETS_METHOD),
       callSignatures_(std::move(signatures)),
-      extensionFunctionSigs_(ArenaVector<Signature *>(checker->ProgramAllocator()->Adapter())),
-      extensionAccessorSigs_(ArenaVector<Signature *>(checker->ProgramAllocator()->Adapter())),
+      extensionFunctionSigs_(nullptr),
+      extensionAccessorSigs_(nullptr),
       name_(name)
 {
     auto flag = TypeFlag::NONE;
@@ -32,9 +32,15 @@ ETSFunctionType::ETSFunctionType([[maybe_unused]] ETSChecker *checker, util::Str
         flag |= sig->HasSignatureFlag(SignatureFlags::GETTER) ? TypeFlag::GETTER : TypeFlag::NONE;
         flag |= sig->HasSignatureFlag(SignatureFlags::SETTER) ? TypeFlag::SETTER : TypeFlag::NONE;
         if (sig->IsExtensionAccessor()) {
-            extensionAccessorSigs_.emplace_back(sig);
+            if (extensionAccessorSigs_ == nullptr) {
+                extensionAccessorSigs_ = checker->ProgramAllocator()->New<ArenaVector<Signature *>>(checker->ProgramAllocator()->Adapter());
+            }
+            extensionAccessorSigs_->emplace_back(sig);
         } else if (sig->IsExtensionFunction()) {
-            extensionFunctionSigs_.emplace_back(sig);
+            if (extensionFunctionSigs_ == nullptr) {
+                extensionFunctionSigs_ = checker->ProgramAllocator()->New<ArenaVector<Signature *>>(checker->ProgramAllocator()->Adapter());
+            }
+            extensionFunctionSigs_->emplace_back(sig);
         }
     }
     AddTypeFlag(flag);
@@ -43,8 +49,8 @@ ETSFunctionType::ETSFunctionType([[maybe_unused]] ETSChecker *checker, util::Str
 ETSFunctionType::ETSFunctionType(ETSChecker *checker, Signature *signature)
     : Type(TypeFlag::FUNCTION),
       callSignatures_({{signature->ToArrowSignature(checker)}, checker->ProgramAllocator()->Adapter()}),
-      extensionFunctionSigs_(ArenaVector<Signature *>(checker->ProgramAllocator()->Adapter())),
-      extensionAccessorSigs_(ArenaVector<Signature *>(checker->ProgramAllocator()->Adapter())),
+      extensionFunctionSigs_(nullptr),
+      extensionAccessorSigs_(nullptr),
       name_(""),
       assemblerName_(checker->GlobalBuiltinFunctionType(signature->MinArgCount(), signature->HasRestParameter()) !=
                              nullptr
@@ -414,6 +420,24 @@ void ETSFunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
                                                relation->TransferVariant(varianceFlag, VarianceFlag::CONTRAVARIANT));
         }
     }
+}
+
+ArenaVector<Signature *> &ETSFunctionType::GetExtensionAccessorSigs(ETSChecker *checker)
+{
+    ES2PANDA_ASSERT(!IsETSArrowType());
+    if (extensionAccessorSigs_ == nullptr) {
+        extensionAccessorSigs_ = checker->ProgramAllocator()->New<ArenaVector<Signature *>>(checker->ProgramAllocator()->Adapter());
+    }
+    return *extensionAccessorSigs_;
+}
+
+ArenaVector<Signature *> &ETSFunctionType::GetExtensionFunctionSigs(ETSChecker *checker)
+{
+    ES2PANDA_ASSERT(!IsETSArrowType());
+    if (extensionFunctionSigs_ == nullptr) {
+        extensionFunctionSigs_ = checker->ProgramAllocator()->New<ArenaVector<Signature *>>(checker->ProgramAllocator()->Adapter());
+    }
+    return *extensionFunctionSigs_;
 }
 
 }  // namespace ark::es2panda::checker
