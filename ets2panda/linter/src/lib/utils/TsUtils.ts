@@ -3795,6 +3795,15 @@ export class TsUtils {
     return typeNode.kind === ts.SyntaxKind.VoidKeyword;
   }
 
+  static getCallExpressionName(node: ts.CallExpression | ts.NewExpression): string | undefined {
+    if (ts.isIdentifier(node.expression)) {
+      return node.expression.text;
+    } else if (ts.isPropertyAccessExpression(node.expression)) {
+      return node.expression.name.text;
+    }
+    return undefined;
+  }  
+
   static isStdPromiseType(type: ts.Type): boolean {
     const sym = type.getSymbol();
     return !!sym && sym.getName() === 'Promise' && isStdLibrarySymbol(sym);

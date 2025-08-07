@@ -115,6 +115,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 97,
+            "column": 43,
+            "endLine": 97,
+            "endColumn": 68,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
             "line": 109,
             "column": 26,
             "endLine": 109,
@@ -122,6 +132,16 @@
             "problem": "IncompationbleFunctionType",
             "suggest": "",
             "rule": "Stricter assignments into variables of function type (arkts-incompatible-function-types)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 110,
+            "column": 7,
+            "endLine": 112,
+            "endColumn": 16,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
             "severity": "ERROR"
         }
     ]

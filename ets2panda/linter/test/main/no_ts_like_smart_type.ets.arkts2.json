@@ -205,6 +205,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 169,
+            "column": 60,
+            "endLine": 169,
+            "endColumn": 83,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
             "line": 180,
             "column": 13,
             "endLine": 180,

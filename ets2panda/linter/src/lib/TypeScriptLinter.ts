@@ -5428,6 +5428,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleNoDeprecatedApi(tsCallExpr);
     this.handleFunctionReturnThisCall(tsCallExpr);
     this.handlePromiseTupleGeneric(tsCallExpr);
+    this.handleMissingNullishVariadicArg(tsCallExpr);
   }
 
   private handleCallExpressionForUI(node: ts.CallExpression): void {
@@ -6216,6 +6217,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleInstantiatedJsObject(tsNewExpr, sym);
     this.handlePromiseNeedVoidResolve(tsNewExpr);
     this.handleFunctionReturnThisCall(tsNewExpr);
+    this.handleMissingNullishVariadicArg(tsNewExpr);
   }
 
   handlePromiseNeedVoidResolve(newExpr: ts.NewExpression): void {
@@ -14221,6 +14223,41 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       if (ts.isTupleTypeNode(firstArg)) {
         this.incrementCounters(firstArg, FaultID.NotSupportTupleGenericValidation);
       }
+    }
+  }
+
+  private handleMissingNullishVariadicArg(node: ts.CallExpression | ts.NewExpression): void {
+    if (!this.options.arkts2) {
+      return;
+    }
+
+    const funcName = TsUtils.getCallExpressionName(node);
+    if (!funcName) {
+      return;
+    }
+
+    const targetFunctions = new Set(['setTimeout', 'setInterval', 'Task', 'execute', 'addTask', 'run']);
+
+    if (!targetFunctions.has(funcName)) {
+      return;
+    }
+
+    const args: readonly ts.Expression[] = node.arguments ?? [];
+
+    const hasSpread = args.some((arg) => {
+      return ts.isSpreadElement(arg);
+    });
+
+    const hasNullish = args.slice(2).some((arg) => {
+      return (
+        ts.isStringLiteral(arg) && arg.text === '' ||
+        arg.kind === ts.SyntaxKind.NullKeyword ||
+        ts.isIdentifier(arg) && arg.getText() === 'undefined'
+      );
+    });
+
+    if (!hasSpread && args.length >= 2 && !hasNullish) {
+      this.incrementCounters(node, FaultID.NullishValueToVariadicParam);
     }
   }
 

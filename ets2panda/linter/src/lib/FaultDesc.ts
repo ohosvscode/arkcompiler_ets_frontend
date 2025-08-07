@@ -259,6 +259,7 @@ faultDesc[FaultID.NosparseArray] = 'No sparse array';
 faultDesc[FaultID.NoTsLikeSmartType] = 'No ts like smart type';
 faultDesc[FaultID.ArrayTypeImmutable] = 'Array type immutable';
 faultDesc[FaultID.CreatingPrimitiveTypes] = 'Creating primitive types';
+faultDesc[FaultID.NullishValueToVariadicParam] = 'Missing parameter in callback function';
 faultDesc[FaultID.TsLikeCatchType] = 'TS like catch type';
 faultDesc[FaultID.NumericBigintCompare] = 'No Comparison number between bigint';
 faultDesc[FaultID.NondecimalBigint] = 'No non decimal';

@@ -105,6 +105,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 24,
+            "column": 12,
+            "endLine": 24,
+            "endColumn": 50,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
+            "severity": "ERROR"
+        },
+        {
             "line": 25,
             "column": 6,
             "endLine": 25,
@@ -142,6 +152,16 @@
             "problem": "DynamicCtorCall",
             "suggest": "",
             "rule": "\"new\" expression with dynamic constructor type is not supported (arkts-no-dynamic-ctor-call)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 33,
+            "column": 13,
+            "endLine": 33,
+            "endColumn": 52,
+            "problem": "NullishValueToVariadicParam",
+            "suggest": "",
+            "rule": "Add a nullish value (e.g., null, undefined, \"\") to variadic parameter to ensure correct execution in ArkTS 1.2. (arkts-variadic-parameter-nullish-value)",
             "severity": "ERROR"
         },
         {
