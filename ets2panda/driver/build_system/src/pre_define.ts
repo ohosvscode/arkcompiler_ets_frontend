@@ -65,3 +65,8 @@ export type Record<K extends keyof any, T> = {
 export const KOALA_WRAPPER_PATH_FROM_SDK: string = process.env.USE_KOALA_LIBARKTS ? './build-tools/ui2abc/libarkts/lib/libarkts.js' : './build-tools/koala-wrapper/build/lib/es2panda'
 export const UI_PLUGIN_PATH_FROM_SDK: string = './build-tools/ui2abc/ui-plugin/lib/entry.js'
 export const MEMO_PLUGIN_PATH_FROM_SDK: string = './build-tools/ui2abc/memo-plugin/lib/entry.js'
+
+export const STAGE_COMPILE_MODE: string = 'moduleJson';
+export const MESSAGE_CONFIG_COLOR_RED: string = '\u001b[31m';
+export const MESSAGE_CONFIG_COLOR_RESET: string = '\u001b[39m';
+export const RUNTIME_OS_OH: string = 'OpenHarmony';

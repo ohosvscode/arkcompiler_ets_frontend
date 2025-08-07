@@ -189,7 +189,7 @@ export interface DependentModuleConfig {
   byteCodeHar: boolean;
 }
 
-export interface BuildConfig extends BuildBaseConfig, DeclgenConfig, LoggerConfig, ModuleConfig, PathConfig, FrameworkConfig {
+export interface BuildConfig extends BuildBaseConfig, DeclgenConfig, LoggerConfig, ModuleConfig, PathConfig, FrameworkConfig, ApiCheckConfig {
   plugins: PluginsConfig;
   paths: PathsConfig; // paths config passed from template to generate arktsconfig.json "paths" configs.
   compileFiles: string[];
@@ -333,4 +333,39 @@ export interface CompilePayload {
   fileInfo: CompileFileInfo;
   buildConfig: BuildConfig;
   moduleInfos: [string, ModuleInfo][];
+}
+
+export interface ApiCheckConfig {
+  permissionsArray: string[];
+  cardPageSet: string[];
+  sdkConfigs: SdkConfig[];
+  systemModules: string[];
+  allModulesPaths: string[];
+  externalSdkPaths: string[];
+  sdkConfigPrefix: string;
+  sdkConfigPaths: string;
+  permissions: ConfigPermission;
+  projectPath: string;
+  aceModuleJsonPath: string;
+  compileMode: string;
+  aceProfilePath: string;
+  deviceTypes: string[];
+  runtimeOS: string;
+  deviceTypesMessage: string;
+  syscapIntersectionSet: Set<string>;
+  syscapUnionSet: Set<string>;
+}
+
+export interface SyscapConfig {
+  SysCaps: string[]
+}
+
+export interface ConfigPermission {
+  requestPermissions: Array<{ name: string }>;
+  definePermissions: Array<{ name: string }>;
+}
+
+export interface SdkConfig {
+  prefix: string;
+  apiPath: string[];
 }
