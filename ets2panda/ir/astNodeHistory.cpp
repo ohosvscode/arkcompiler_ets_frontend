@@ -55,7 +55,6 @@ AstNode *AstNodeHistory::FindForwardEquals(compiler::PhaseId phaseId)
 // (e.g. find the node history record with `phaseId` equal to a given value)
 AstNode *AstNodeHistory::At(compiler::PhaseId phaseId)
 {
-    std::lock_guard<std::mutex> lock(itemMutex_);
     if (LIKELY(item_->data.phaseId == phaseId)) {
         // Start searching with last accessed item
         // In most cases last accessed item is the one we are looking for
@@ -73,7 +72,6 @@ AstNode *AstNodeHistory::At(compiler::PhaseId phaseId)
 // (e.g. find last node history record with `phaseId` less or equal to a given value)
 AstNode *AstNodeHistory::Get(compiler::PhaseId phaseId)
 {
-    std::lock_guard<std::mutex> lock(itemMutex_);
     auto found = FindLessOrEquals(phaseId);
     if (LIKELY(found != nullptr)) {
         item_ = found;
@@ -86,7 +84,6 @@ AstNode *AstNodeHistory::Get(compiler::PhaseId phaseId)
 // Find node state at phase with a given ID and set its new value, insert new history record if not found
 void AstNodeHistory::Set(AstNode *node, compiler::PhaseId phaseId)
 {
-    std::lock_guard<std::mutex> lock(itemMutex_);
     HistoryRecord record {node, phaseId};
     if (LIKELY(list_.Empty() || list_.Tail()->data.phaseId < phaseId)) {
         item_ = list_.Append(record);
