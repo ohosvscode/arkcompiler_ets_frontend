@@ -107,7 +107,7 @@ public:
 
     void InitGlobalTypes()
     {
-        globalTypes_ = ProgramAllocator()->New<GlobalTypesHolder>(ProgramAllocator());
+        globalTypes_ = Allocator()->New<GlobalTypesHolder>(Allocator());
     }
 
     [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept

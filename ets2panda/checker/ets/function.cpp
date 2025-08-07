@@ -165,8 +165,8 @@ bool ETSChecker::EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typePara
     }
     auto *const argUn = argumentType->AsETSUnionType();
 
-    ArenaVector<Type *> paramWlist(ProgramAllocator()->Adapter());
-    ArenaVector<Type *> argWlist(ProgramAllocator()->Adapter());
+    ArenaVector<Type *> paramWlist(Allocator()->Adapter());
+    ArenaVector<Type *> argWlist(Allocator()->Adapter());
 
     for (auto *pc : paramUn->ConstituentTypes()) {
         for (auto *ac : argUn->ConstituentTypes()) {
@@ -816,7 +816,7 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
                                                        const ArenaVector<ir::Expression *> &arguments,
                                                        const lexer::SourcePosition &pos, TypeRelationFlag resolveFlags)
 {
-    ArenaVector<Signature *> compatibleSignatures(ProgramAllocator()->Adapter());
+    ArenaVector<Signature *> compatibleSignatures(Allocator()->Adapter());
     std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
     Signature *notVisibleSignature = nullptr;
 
@@ -1223,7 +1223,7 @@ ArenaMultiMap<size_t, Signature *> ETSChecker::GetSuitableSignaturesForParameter
     const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos)
 {
     // Collect which signatures are most specific for each parameter.
-    ArenaMultiMap<size_t /* parameter index */, Signature *> bestSignaturesForParameter(ProgramAllocator()->Adapter());
+    ArenaMultiMap<size_t /* parameter index */, Signature *> bestSignaturesForParameter(Allocator()->Adapter());
 
     const checker::SavedTypeRelationFlagsContext savedTypeRelationFlagCtx(Relation(),
                                                                           TypeRelationFlag::ONLY_CHECK_WIDENING);
@@ -1330,8 +1330,8 @@ Signature *ETSChecker::ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpres
                                                                   ArenaVector<ir::Expression *> &arguments)
 {
     auto *trailingLambda = arguments.back()->AsArrowFunctionExpression();
-    ArenaVector<Signature *> normalSig(ProgramAllocator()->Adapter());
-    ArenaVector<Signature *> sigContainLambdaWithReceiverAsParam(ProgramAllocator()->Adapter());
+    ArenaVector<Signature *> normalSig(Allocator()->Adapter());
+    ArenaVector<Signature *> sigContainLambdaWithReceiverAsParam(Allocator()->Adapter());
     Signature *signature = nullptr;
     for (auto sig : signatures) {
         if (!sig->HasFunction()) {
@@ -1511,7 +1511,7 @@ void ETSChecker::CheckObjectLiteralArguments(Signature *signature, ArenaVector<i
 static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *method, ETSFunctionType *funcType)
 {
     ir::OverloadInfo &ldInfo = method->GetOverloadInfoForUpdate();
-    ArenaVector<ETSFunctionType *> overloads(checker->ProgramAllocator()->Adapter());
+    ArenaVector<ETSFunctionType *> overloads(checker->Allocator()->Adapter());
 
     for (ir::MethodDefinition *const currentFunc : method->Overloads()) {
         if (currentFunc->IsDeclare() != ldInfo.isDeclare) {
@@ -1834,8 +1834,7 @@ checker::ETSFunctionType *ETSChecker::BuildMethodType(ir::ScriptFunction *func)
     ES2PANDA_ASSERT(!func->IsArrow());
     ES2PANDA_ASSERT(func != nullptr);
     auto *nameVar = func->Id()->Variable();
-    ETSFunctionType *funcType =
-        CreateETSMethodType(nameVar->Name(), {{func->Signature()}, ProgramAllocator()->Adapter()});
+    ETSFunctionType *funcType = CreateETSMethodType(nameVar->Name(), {{func->Signature()}, Allocator()->Adapter()});
     funcType->SetVariable(nameVar);
     return funcType;
 }
@@ -2319,7 +2318,7 @@ ir::MethodDefinition *ETSChecker::CreateMethod(const util::StringView &name, ir:
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *nameId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    auto *scope = ProgramAllocator()->New<varbinder::FunctionScope>(ProgramAllocator(), paramScope);
+    auto *scope = Allocator()->New<varbinder::FunctionScope>(Allocator(), paramScope);
     // clang-format off
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const func = ProgramAllocNode<ir::ScriptFunction>(
@@ -2464,7 +2463,7 @@ ir::ScriptFunction *ETSChecker::CreateLambdaFunction(ir::BlockStatement *trailin
             actualLambdaType->Params()[0]->Clone(ProgramAllocator(), nullptr)->AsExpression();
         auto *receiverVar = receiverOfTrailingBlock->AsETSParameterExpression()->Ident()->Variable();
         auto *receiverVarClone =
-            ProgramAllocator()->New<varbinder::LocalVariable>(receiverVar->Declaration(), receiverVar->Flags());
+            Allocator()->New<varbinder::LocalVariable>(receiverVar->Declaration(), receiverVar->Flags());
         receiverVarClone->SetTsType(receiverVar->TsType());
         receiverVarClone->SetScope(funcParamScope);
         funcScope->InsertBinding(receiverVarClone->Name(), receiverVarClone);
@@ -2907,8 +2906,8 @@ Signature *ETSChecker::ResolvePotentialTrailingLambda(ir::CallExpression *callEx
                                                       ArenaVector<ir::Expression *> &arguments)
 {
     auto *trailingLambda = arguments.back()->AsArrowFunctionExpression();
-    ArenaVector<Signature *> normalSig(ProgramAllocator()->Adapter());
-    ArenaVector<Signature *> sigContainLambdaWithReceiverAsParam(ProgramAllocator()->Adapter());
+    ArenaVector<Signature *> normalSig(Allocator()->Adapter());
+    ArenaVector<Signature *> sigContainLambdaWithReceiverAsParam(Allocator()->Adapter());
     Signature *signature = nullptr;
     for (auto sig : signatures) {
         if (!IsLastParameterLambdaWithReceiver(sig)) {

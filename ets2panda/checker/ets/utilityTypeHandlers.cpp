@@ -237,7 +237,7 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
 
 Type *ETSChecker::CreatePartialTypeParameter(ETSTypeParameter *typeToBePartial)
 {
-    return ProgramAllocator()->New<ETSPartialTypeParameter>(typeToBePartial, this);
+    return Allocator()->New<ETSPartialTypeParameter>(typeToBePartial, this);
 }
 
 Type *ETSChecker::CreatePartialTypeClass(ETSObjectType *typeToBePartial, ir::AstNode *typeDeclNode)
@@ -644,7 +644,7 @@ static void SetupFunctionParams(ir::ScriptFunction *function, varbinder::Functio
             paramExpr->Ident()->SetTsTypeAnnotation(unionType);
             unionType->SetParent(paramExpr->Ident());
         }
-        auto [paramVar, node] = paramScope->AddParamDecl(checker->ProgramAllocator(), checker->VarBinder(), paramExpr);
+        auto [paramVar, node] = paramScope->AddParamDecl(checker->Allocator(), checker->VarBinder(), paramExpr);
         if (node != nullptr) {
             checker->VarBinder()->ThrowRedeclaration(node->Start(), paramVar->Name(), paramVar->Declaration()->Type());
         }
@@ -658,8 +658,8 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
                                                         ir::TSInterfaceDeclaration *interface)
 {
     const auto interfaceCtx = varbinder::LexicalScope<varbinder::Scope>::Enter(VarBinder(), interface->Scope());
-    auto *paramScope = ProgramAllocator()->New<varbinder::FunctionParamScope>(ProgramAllocator(), interface->Scope());
-    auto *functionScope = ProgramAllocator()->New<varbinder::FunctionScope>(ProgramAllocator(), paramScope);
+    auto *paramScope = Allocator()->New<varbinder::FunctionParamScope>(Allocator(), interface->Scope());
+    auto *functionScope = Allocator()->New<varbinder::FunctionScope>(Allocator(), paramScope);
     ES2PANDA_ASSERT(functionScope != nullptr);
     functionScope->BindParamScope(paramScope);
     paramScope->BindFunctionScope(functionScope);
@@ -672,9 +672,8 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     ir::MethodDefinition *nullishAccessor = accessor->Clone(ProgramAllocator(), interface->Body());
 
-    auto *decl = ProgramAllocator()->New<varbinder::FunctionDecl>(ProgramAllocator(), nullishAccessor->Id()->Name(),
-                                                                  nullishAccessor);
-    auto *var = ProgramAllocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
+    auto *decl = Allocator()->New<varbinder::FunctionDecl>(Allocator(), nullishAccessor->Id()->Name(), nullishAccessor);
+    auto *var = Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
     var->AddFlag(varbinder::VariableFlags::METHOD);
     nullishAccessor->Id()->SetVariable(var);
     nullishAccessor->SetVariable(var);
@@ -718,8 +717,8 @@ ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const interfaceId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
-    const auto [decl, var] = VarBinder()->NewVarDecl<varbinder::InterfaceDecl>(interfaceId->Start(), ProgramAllocator(),
-                                                                               interfaceId->Name());
+    const auto [decl, var] =
+        VarBinder()->NewVarDecl<varbinder::InterfaceDecl>(interfaceId->Start(), Allocator(), interfaceId->Name());
     ES2PANDA_ASSERT(interfaceId != nullptr);
     interfaceId->SetVariable(var);
 
@@ -819,7 +818,7 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
     // Create nullish properties of the partial class
     // Build the new Partial class based on the 'T' type parameter of 'Partial<T>'
     auto *likeSubstitution =
-        ProgramAllocator()->New<ArenaMap<ir::TSTypeParameter *, ir::TSTypeParameter *>>(ProgramAllocator()->Adapter());
+        Allocator()->New<ArenaMap<ir::TSTypeParameter *, ir::TSTypeParameter *>>(Allocator()->Adapter());
 
     if (interfaceDecl->TypeParams() != nullptr) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
@@ -835,9 +834,9 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
         auto *func = prop->AsMethodDefinition()->Function();
         ES2PANDA_ASSERT(func != nullptr);
         if (prop->IsMethodDefinition() && func->IsGetter()) {
-            auto *decl = ProgramAllocator()->New<varbinder::FunctionDecl>(
-                ProgramAllocator(), prop->AsMethodDefinition()->Key()->AsIdentifier()->Name(), prop);
-            methodscope->AddDecl(ProgramAllocator(), decl, ScriptExtension::ETS);
+            auto *decl = Allocator()->New<varbinder::FunctionDecl>(
+                Allocator(), prop->AsMethodDefinition()->Key()->AsIdentifier()->Name(), prop);
+            methodscope->AddDecl(Allocator(), decl, ScriptExtension::ETS);
         }
     }
 
@@ -888,8 +887,8 @@ void ETSChecker::CreateConstructorForPartialType(ir::ClassDefinition *const part
     partialType->AddConstructSignature(ctorFunc->Signature());
     ctorFunc->Signature()->SetOwner(partialType);
     ctor->SetParent(partialClassDef);
-    ctorId->SetVariable(ProgramAllocator()->New<varbinder::LocalVariable>(
-        ProgramAllocator()->New<varbinder::MethodDecl>(ctorId->Name()), varbinder::VariableFlags::METHOD));
+    ctorId->SetVariable(Allocator()->New<varbinder::LocalVariable>(
+        Allocator()->New<varbinder::MethodDecl>(ctorId->Name()), varbinder::VariableFlags::METHOD));
     ctor->Id()->SetVariable(ctorId->Variable());
 
     // Put ctor in partial class body
@@ -961,7 +960,7 @@ Type *ETSChecker::HandleUnionForPartialType(ETSUnionType *const typeToBePartial)
     // Convert a union type to partial, by converting all types in it to partial, and making a new union
     // type out of them
     const auto *const unionTypeNode = typeToBePartial->AsETSUnionType();
-    ArenaVector<checker::Type *> newTypesForUnion(ProgramAllocator()->Adapter());
+    ArenaVector<checker::Type *> newTypesForUnion(Allocator()->Adapter());
 
     for (auto *const typeFromUnion : unionTypeNode->ConstituentTypes()) {
         if ((typeFromUnion->Variable() != nullptr) && (typeFromUnion->Variable()->Declaration() != nullptr)) {
@@ -1052,8 +1051,8 @@ ir::MethodDefinition *ETSChecker::CreateNonStaticClassInitializer(varbinder::Cla
 {
     const auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(VarBinder(), classScope);
 
-    auto *paramScope = ProgramAllocator()->New<varbinder::FunctionParamScope>(ProgramAllocator(), classScope);
-    auto *const functionScope = ProgramAllocator()->New<varbinder::FunctionScope>(ProgramAllocator(), paramScope);
+    auto *paramScope = Allocator()->New<varbinder::FunctionParamScope>(Allocator(), classScope);
+    auto *const functionScope = Allocator()->New<varbinder::FunctionScope>(Allocator(), paramScope);
     functionScope->BindParamScope(paramScope);
     paramScope->BindFunctionScope(functionScope);
 
@@ -1082,7 +1081,7 @@ ir::MethodDefinition *ETSChecker::CreateNonStaticClassInitializer(varbinder::Cla
                                                id->Clone(ProgramAllocator(), classScope->Node()), funcExpr,
                                                ir::ModifierFlags::NONE, ProgramAllocator(), false);
 
-    auto *const funcType = CreateETSMethodType(id->Name(), {{signature}, ProgramAllocator()->Adapter()});
+    auto *const funcType = CreateETSMethodType(id->Name(), {{signature}, Allocator()->Adapter()});
     ctor->SetTsType(funcType);
 
     return ctor;
@@ -1097,8 +1096,7 @@ Type *ETSChecker::GetReadonlyType(Type *type)
     NamedTypeStackElement ntse(this, type);
     ES2PANDA_ASSERT(type != nullptr);
     if (type->IsETSArrayType()) {
-        ETSArrayType *const clonedArrayType =
-            ProgramAllocator()->New<ETSArrayType>(type->AsETSArrayType()->ElementType());
+        ETSArrayType *const clonedArrayType = Allocator()->New<ETSArrayType>(type->AsETSArrayType()->ElementType());
         ES2PANDA_ASSERT(clonedArrayType != nullptr);
         clonedArrayType->AddTypeFlag(TypeFlag::READONLY);
         return clonedArrayType;
@@ -1116,10 +1114,10 @@ Type *ETSChecker::GetReadonlyType(Type *type)
         return clonedType;
     }
     if (type->IsETSTypeParameter()) {
-        return ProgramAllocator()->New<ETSReadonlyType>(type->AsETSTypeParameter());
+        return Allocator()->New<ETSReadonlyType>(type->AsETSTypeParameter());
     }
     if (type->IsETSUnionType()) {
-        ArenaVector<Type *> unionTypes(ProgramAllocator()->Adapter());
+        ArenaVector<Type *> unionTypes(Allocator()->Adapter());
         for (auto *t : type->AsETSUnionType()->ConstituentTypes()) {
             unionTypes.emplace_back(t->IsETSObjectType() ? GetReadonlyType(t) : t->Clone(this));
         }
@@ -1131,8 +1129,7 @@ Type *ETSChecker::GetReadonlyType(Type *type)
 void ETSChecker::MakePropertiesReadonly(ETSObjectType *const classType)
 {
     classType->UpdateTypeProperties([this](auto *property, auto *propType) {
-        auto *newDecl =
-            ProgramAllocator()->New<varbinder::ReadonlyDecl>(property->Name(), property->Declaration()->Node());
+        auto *newDecl = Allocator()->New<varbinder::ReadonlyDecl>(property->Name(), property->Declaration()->Node());
         auto *const propCopy = property->Copy(ProgramAllocator(), newDecl);
         propCopy->AddFlag(varbinder::VariableFlags::READONLY);
         propCopy->SetTsType(propType);
@@ -1158,7 +1155,7 @@ Type *ETSChecker::HandleRequiredType(Type *typeToBeRequired)
     }
 
     if (typeToBeRequired->IsETSUnionType()) {
-        ArenaVector<Type *> unionTypes(ProgramAllocator()->Adapter());
+        ArenaVector<Type *> unionTypes(Allocator()->Adapter());
         for (auto *type : typeToBeRequired->AsETSUnionType()->ConstituentTypes()) {
             if (type->IsETSObjectType()) {
                 type = type->Clone(this);

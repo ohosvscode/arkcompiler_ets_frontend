@@ -431,7 +431,7 @@ public:
 
     ArenaSubstitution *NewArenaSubstitution()
     {
-        return ProgramAllocator()->New<ArenaSubstitution>(ProgramAllocator()->Adapter());
+        return Allocator()->New<ArenaSubstitution>(Allocator()->Adapter());
     }
 
     bool ValidateTypeSubstitution(const ArenaVector<Type *> &typeParams, Type *ctype, Type *argumentType,
