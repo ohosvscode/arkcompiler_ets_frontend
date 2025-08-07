@@ -79,17 +79,9 @@ public:
         return FindSpecificSignature([](auto const *const sig) -> bool { return sig->Function()->IsSetter(); });
     }
 
-    [[nodiscard]] ArenaVector<Signature *> &GetExtensionAccessorSigs()
-    {
-        ES2PANDA_ASSERT(!IsETSArrowType());
-        return extensionAccessorSigs_;
-    }
+    [[nodiscard]] ArenaVector<Signature *> &GetExtensionAccessorSigs(ETSChecker *checker);
 
-    [[nodiscard]] ArenaVector<Signature *> &GetExtensionFunctionSigs()
-    {
-        ES2PANDA_ASSERT(!IsETSArrowType());
-        return extensionFunctionSigs_;
-    }
+    [[nodiscard]] ArenaVector<Signature *> &GetExtensionFunctionSigs(ETSChecker *checker);
 
     [[nodiscard]] Signature *FirstAbstractSignature() const noexcept
     {
@@ -111,12 +103,12 @@ public:
     ETSObjectType *ArrowToFunctionalInterfaceDesiredArity(ETSChecker *checker, size_t arity);
     [[nodiscard]] bool IsExtensionFunctionType() const
     {
-        return !extensionFunctionSigs_.empty() || !extensionAccessorSigs_.empty();
+        return extensionFunctionSigs_ != nullptr && !extensionFunctionSigs_->empty();
     }
 
     [[nodiscard]] bool IsExtensionAccessorType() const
     {
-        return !extensionAccessorSigs_.empty();
+        return extensionAccessorSigs_ != nullptr && !extensionAccessorSigs_->empty();
     }
 
     void ToAssemblerType(std::stringstream &ss) const override;
@@ -156,8 +148,8 @@ public:
 
 private:
     ArenaVector<Signature *> callSignatures_;
-    ArenaVector<Signature *> extensionFunctionSigs_;
-    ArenaVector<Signature *> extensionAccessorSigs_;
+    ArenaVector<Signature *> *extensionFunctionSigs_;
+    ArenaVector<Signature *> *extensionAccessorSigs_;
     util::StringView const name_;
     util::StringView const assemblerName_;
     Signature *helperSignature_ {};

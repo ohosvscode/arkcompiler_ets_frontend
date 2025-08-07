@@ -17,7 +17,6 @@
 #define ES2PANDA_CHECKER_ETS_CHECKER_H
 
 #include <cstddef>
-#include <mutex>
 
 #include "checker/checker.h"
 
@@ -875,10 +874,7 @@ public:
         return &dynamicCallNames_[static_cast<uint32_t>(isConstruct)];
     }
 
-    std::recursive_mutex *Mutex()
-    {
-        return &mtx_;
-    }
+
 
     template <typename T, typename... Args>
     T *AllocNode(Args &&...args)
@@ -1135,7 +1131,6 @@ private:
     FunctionalInterfaceMap functionalInterfaceCache_;
     TypeMapping apparentTypes_;
     std::array<DynamicCallNamesMap, 2U> dynamicCallNames_;
-    std::recursive_mutex mtx_;
     evaluate::ScopedDebugInfoPlugin *debugInfoPlugin_ {nullptr};
     std::unordered_set<ir::TSTypeAliasDeclaration *> elementStack_;
     ArenaVector<Signature *> overloadSigContainer_;

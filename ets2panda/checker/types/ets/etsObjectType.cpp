@@ -1124,7 +1124,6 @@ Type *ETSObjectType::Instantiate(ArenaAllocator *const allocator, TypeRelation *
 {
     relation = relation_;
     auto *const checker = relation->GetChecker()->AsETSChecker();
-    std::lock_guard guard {*checker->Mutex()};
     auto *const base = GetOriginalBaseType();
 
     if (!relation->IsAtTypeDepthLimit(base)) {
