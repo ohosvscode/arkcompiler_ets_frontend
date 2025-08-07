@@ -308,7 +308,8 @@ void CheckerContext::CheckIdentifierSmartCastCondition(ir::Identifier const *con
     ES2PANDA_ASSERT(variable != nullptr);
 
     //  Smart cast for extended conditional check can be applied only to the variables of reference types.
-    if (auto const *const variableType = variable->TsType(); !variableType->IsETSReferenceType()) {
+    auto const *const variableType = variable->TsType();
+    if (variableType == nullptr || !variableType->IsETSReferenceType()) {
         return;
     }
 
