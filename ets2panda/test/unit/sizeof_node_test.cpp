@@ -245,10 +245,9 @@ size_t SizeOfNodeTest::SizeOf<ScriptFunction>()
         Align(sizeof(node->irSignature_)) +
         sizeof(node->body_) +
         sizeof(node->scope_) +
-        Align(sizeof(node->funcFlags_)) +
+        Align(sizeof(node->packed_)) +
         sizeof(node->signature_) +
         sizeof(node->preferredReturnType_) +
-        Align(sizeof(node->lang_)) +
         sizeof(node->returnStatements_);
     // clang-format on
 }
