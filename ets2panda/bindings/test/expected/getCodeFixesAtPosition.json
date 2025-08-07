@@ -13,7 +13,15 @@
               "newText": ""
             }
           ]
-        },
+       }
+     ],
+     "description": "Fix Description",
+     "fixName": "Fix",
+     "fixId_": "UI_PLUGIN_SUGGEST",
+     "fixAllDescription_": "Fix All Description"
+   },
+   {
+     "changes": [
         {
           "fileName": "getCodeFixesAtPosition1.ets",
           "textChanges": []
