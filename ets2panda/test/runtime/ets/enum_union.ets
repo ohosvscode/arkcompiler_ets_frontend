@@ -37,16 +37,16 @@ function foo1(b : boolean) : int | Color | string | ColorInt {
 }
 
 function testOptional(b ?: ColorInt | int | string) : int {
-    const v1 : int = b ? b as int : 0;
+    const v1 : int = b ? (b as ColorInt) : 0;
     return v1;
 }
 
 function main() {
   const v1: Color = foo(false) as Color
-	const v2: ColorInt = foo(true) as ColorInt
-	const v3: string = foo(false) as string
-	const v4: int = foo1(false) as int
-	const v5: Color = foo1(true) as Color
+	const v2: ColorInt = ColorInt.fromValue(foo(true) as int)
+	const v3: string = foo(false) as Color
+	const v4: int = foo1(false) as ColorInt
+	const v5: Color = Color.fromValue(foo1(true) as string)
 	const v6: ColorInt = foo1(false) as ColorInt
 
 	arktest.assertEQ(v1, Color.Red)

@@ -36,6 +36,6 @@ function foo(a : boolean) : NSOuter.NSInner.XXXType | number | string {
 function main() {
     const res : NSOuter.NSInner.XXXType = foo(true) as NSOuter.NSInner.XXXType
     arktest.assertEQ(res, NSOuter.NSInner.XXXType.TAP)
-    const res1 : NSOuter.NSInner.XXXType = 1 as NSOuter.NSInner.XXXType
+    const res1 : NSOuter.NSInner.XXXType = NSOuter.NSInner.XXXType.fromValue(1)
     arktest.assertEQ(res1, NSOuter.NSInner.XXXType.PAT)
 }

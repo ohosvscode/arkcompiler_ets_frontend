@@ -39,16 +39,8 @@ public:
     bool PerformForModule(public_lib::Context *ctx, parser::Program *program) override;
 
 private:
-    ir::Statement *CreateStatement(const std::string &src, ir::Expression *ident, ir::Expression *init);
-    void CreateStatementForUnionConstituentType(EnumCastType castType, ir::Identifier *ident, checker::Type *type,
-                                                ir::TSAsExpression *tsAsExpr, ArenaVector<ir::Statement *> &statements);
     ir::SwitchStatement *GenerateGetOrdinalCallForSwitch(ir::SwitchStatement *const node);
-    ir::AstNode *GenerateEnumCasting(ir::TSAsExpression *node, EnumCastType castType);
     ir::AstNode *GenerateValueOfCall(ir::AstNode *const node);
-    ir::Expression *GenerateFromValueCall(ir::Expression *const node, util::StringView name);
-    ir::Expression *HandleEnumTypeCasting(checker::Type *type, ir::Expression *expr, ir::TSAsExpression *tsAsExpr);
-    ir::Expression *HandleUnionTypeForCalls(checker::ETSUnionType *unionType, ir::Expression *expr,
-                                            ir::TSAsExpression *tsAsExpr, EnumCastType castType);
 
     public_lib::Context *context_ {nullptr};
     parser::ETSParser *parser_ {nullptr};

@@ -21,9 +21,9 @@ class ColorEnumDelegate {
 
   public static values(): Color[] { return ColorEnumDelegate.values_; }
 
-  public static ordinal(x: Color): int { return x as int; }
+  public static ordinal(x: Color): int { return x; }
 
-  public static toString(x: Color): String { return ColorEnumDelegate.names_[x as int]; }
+  public static toString(x: Color): String { return ColorEnumDelegate.names_[x]; }
 
   public static valueOf(name: String): Color {
     for (let i = 0; i < ColorEnumDelegate.values_.length; i++) {

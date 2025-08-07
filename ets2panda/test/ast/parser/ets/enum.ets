@@ -66,4 +66,6 @@ function main(): void {
   }
 }
 
-/* @@? 26:10 Warning Warning: Enum cast is deprecated. Cast support from 'Color' to 'Int' will be removed. */
+/* @@? 26:10 Error TypeError: Cannot cast type 'Color' to 'Int' */
+/* @@? 38:22 Error TypeError: Cannot cast type 'Color' to 'Int' */
+/* @@? 40:29 Error TypeError: Cannot cast type 'Color' to 'Int' */
