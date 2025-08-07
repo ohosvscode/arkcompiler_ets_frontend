@@ -1,0 +1,37 @@
+/*
+ * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the 'License');
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an 'AS IS' BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+type e1 = Exclude<'a' | 'b' | 'c' | 'd', 'a' | 'c' | 'f'>; // 'b' | 'd'
+type f1 = Extract<'a' | 'b' | 'c' | 'd', 'a' | 'c' | 'f'>; // 'a' | 'c'
+type g1 = Exclude<string | number | (() => void), Function>; // string | number
+type h1 = Extract<string | number | (() => void), Function>; // () => void
+type i1 = NonNullable<string | number | undefined>; // string | number
+type j1 = NonNullable<(() => string) | string[] | null | undefined>; // (() => string) | string[]
+function d1(a2: string): any {
+    return { a: 1, b: a2 };
+}
+class l1 {
+    x = 0;
+    y = 0;
+}
+type m1 = ReturnType<() => string>; // string
+type n1 = ReturnType<(s: string) => void>; // void
+type o1 = ReturnType<(<T>() => T)>; // {}
+type q1 = ReturnType<(<T extends U, U extends number[]>() => T)>; // number[]
+type s1 = ReturnType<typeof d1>; // { a: number, b: string }
+type t1 = ReturnType<any>; // any
+type u1 = ReturnType<never>; // any
+type v1 = InstanceType<typeof l1>; // C
+type w1 = InstanceType<any>; // any
+type z1 = InstanceType<never>; // any
