@@ -16,6 +16,7 @@
 #include "ETSAnalyzer.h"
 
 #include "checker/ETSchecker.h"
+#include "compiler/lowering/util.h"
 #include "generated/diagnostic.h"
 #include "checker/types/globalTypesHolder.h"
 #include "checker/types/ets/etsTupleType.h"
@@ -23,12 +24,9 @@
 #include "evaluate/scopedDebugInfoPlugin.h"
 #include "types/signature.h"
 #include "compiler/lowering/ets/setJumpTarget.h"
-#include "compiler/lowering/util.h"
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
-#include "types/ts/nullType.h"
 #include "types/type.h"
-#include "types/typeFlag.h"
-#include "util/es2pandaMacros.h"
+#include "checker/types/typeError.h"
 
 #include <unordered_set>
 
@@ -107,7 +105,18 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
     ETSChecker *checker = GetETSChecker();
 
     if (st->Id()->Variable() == nullptr) {
-        st->Id()->Check(checker);
+        // Now invalid or dummy nodes obtaining after parsing don't have associated variables at all, that leads to
+        // incorrect AST and multiple reported errors in AST verifier. Need to create and bind [special]? variables for
+        // them with default TypeError set[?]. Why can't we directly check the 'Id'? During the process of
+        // resolveIdentifier, we might obtain the wrong variable, which breaks the consistency between the variable and
+        // its tsType. see wrong_variable_binding.ets for more details.
+        auto ident = st->Id();
+        auto [decl, var] = checker->VarBinder()->NewVarDecl<varbinder::LetDecl>(
+            ident->Start(), compiler::GenName(checker->ProgramAllocator()).View());
+        var->SetScope(checker->VarBinder()->GetScope());
+        ident->SetVariable(var);
+        decl->BindNode(ident);
+        ident->SetTsType(var->SetTsType(checker->GlobalTypeError()));
     }
 
     ES2PANDA_ASSERT(st->Id()->Variable() != nullptr);
@@ -170,7 +179,7 @@ static void HandleNativeAndAsyncMethods(ETSChecker *checker, ir::MethodDefinitio
     ES2PANDA_ASSERT(scriptFunc != nullptr);
 
     if (util::Helpers::IsAsyncMethod(node)) {
-        if (scriptFunc->ReturnTypeAnnotation() != nullptr) {
+        if (scriptFunc->ReturnTypeAnnotation() != nullptr && scriptFunc->Signature() != nullptr) {
             auto *asyncFuncReturnType = scriptFunc->Signature()->ReturnType();
 
             if (!asyncFuncReturnType->IsETSObjectType() ||
@@ -248,6 +257,10 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 
     if (IsInitializerBlockTransfer(scriptFunc->Id()->Name().Utf8())) {
         checker->AddStatus(CheckerStatus::IN_STATIC_BLOCK);
+    }
+
+    if (node->TsType() != nullptr && node->TsType()->IsTypeError()) {
+        return node->TsType();
     }
 
     this->CheckMethodModifiers(node);
@@ -397,14 +410,14 @@ checker::Type *ETSAnalyzer::Check(ir::SpreadElement *expr) const
     if (expr->PreferredType() != nullptr) {
         expr->Argument()->SetPreferredType(expr->PreferredType());
     }
-    auto type = expr->AsSpreadElement()->Argument()->Check(checker);
+    auto type = expr->Argument()->Check(checker);
     Type *exprType = type->MaybeBaseTypeOfGradualType();
 
     if (exprType->IsETSResizableArrayType()) {
         return expr->SetTsType(exprType->AsETSObjectType()->TypeArguments().front());
     }
 
-    if (!exprType->IsETSArrayType() && !exprType->IsETSTupleType()) {
+    if (!exprType->IsETSArrayType() && !exprType->IsETSTupleType() && !exprType->IsETSReadonlyArrayType()) {
         if (!exprType->IsTypeError()) {
             // Don't duplicate error messages for the same error
             checker->LogError(diagnostic::SPREAD_OF_INVALID_TYPE, {exprType}, expr->Start());
@@ -459,7 +472,10 @@ checker::Type *ETSAnalyzer::Check(ir::ETSFunctionType *node) const
     checker->CheckFunctionSignatureAnnotations(node->Params(), node->TypeParams(), node->ReturnType());
 
     auto *signatureInfo = checker->ComposeSignatureInfo(node->TypeParams(), node->Params());
-    ES2PANDA_ASSERT(signatureInfo != nullptr);
+    if (signatureInfo == nullptr) {
+        ES2PANDA_ASSERT(GetChecker()->IsAnyError());
+        return node->SetTsType(checker->GlobalTypeError());
+    }
     auto *returnType = node->IsExtensionFunction() && node->ReturnType()->IsTSThisType()
                            ? signatureInfo->params.front()->TsType()
                            : checker->ComposeReturnType(node->ReturnType(), node->IsAsync());
@@ -554,9 +570,8 @@ static checker::Type *CheckInstantiatedNewType(ETSChecker *checker, ir::ETSNewCl
 {
     checker::Type *res = expr->GetTypeRef()->Check(checker);
     auto calleeType = res->MaybeBaseTypeOfGradualType();
-    if (calleeType->IsTypeError()) {
-        return checker->InvalidateType(expr->GetTypeRef());
-    }
+    FORWARD_TYPE_ERROR(checker, calleeType, expr->GetTypeRef());
+
     if (calleeType->IsETSUnionType()) {
         return checker->TypeError(expr->GetTypeRef(), diagnostic::UNION_NONCONSTRUCTIBLE, expr->Start());
     }
@@ -592,11 +607,11 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewClassInstanceExpression *expr) const
     if (expr->TsType() != nullptr) {
         return expr->TsType();
     }
+
     ETSChecker *checker = GetETSChecker();
     auto *calleeType = CheckInstantiatedNewType(checker, expr);
-    if (calleeType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    FORWARD_TYPE_ERROR(checker, calleeType, expr);
+
     auto *calleeObj = calleeType->MaybeBaseTypeOfGradualType()->AsETSObjectType();
     expr->SetTsType(calleeType);
 
@@ -960,9 +975,12 @@ checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
         return expr->TsType();
     }
 
-    auto *preferredType = GetAppropriatePreferredType(expr->PreferredType(), [](Type *tp) -> bool {
-        return tp->IsETSArrayType() || tp->IsETSResizableArrayType() || tp->IsETSTupleType();
-    });
+    auto *preferredType = GetAppropriatePreferredType(expr->PreferredType(), &Type::IsAnyETSArrayOrTupleType);
+
+    if (preferredType != nullptr && preferredType->IsETSReadonlyArrayType()) {
+        const auto elementType = preferredType->AsETSObjectType()->TypeArguments().front();
+        preferredType = checker->CreateETSResizableArrayType(elementType);
+    }
 
     if (!IsArrayExpressionValidInitializerForType(checker, preferredType)) {
         checker->LogError(diagnostic::UNEXPECTED_ARRAY, {expr->PreferredType()}, expr->Start());
@@ -975,15 +993,15 @@ checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
         }
 
         expr->SetPreferredType(preferredType);
-
-        if (!ValidArrayExprSizeForTupleSize(checker, preferredType, expr) ||
-            !CheckArrayExpressionElements(checker, expr)) {
-            return checker->InvalidateType(expr);
-        }
     }
 
     if (preferredType == nullptr) {
         return checker->TypeError(expr, diagnostic::UNRESOLVABLE_ARRAY, expr->Start());
+    }
+
+    if (!ValidArrayExprSizeForTupleSize(checker, preferredType, expr) ||
+        (!expr->Elements().empty() && !CheckArrayExpressionElements(checker, expr))) {
+        return checker->InvalidateType(expr);
     }
 
     expr->SetTsType(preferredType);
@@ -1150,31 +1168,87 @@ checker::Type *ETSAnalyzer::GetSmartType(ir::AssignmentExpression *expr, checker
     return smartType;
 }
 
-static bool IsMethodDefinition(const ir::Expression *const expression)
+static ir::MethodDefinition const *ResolveMethodDefinition(const ir::Expression *const expression, ETSChecker *checker)
 {
-    return expression->IsMemberExpression() && expression->AsMemberExpression()->Property() != nullptr &&
-           expression->AsMemberExpression()->Property()->Variable() != nullptr &&
-           expression->AsMemberExpression()->Property()->Variable()->Declaration() != nullptr &&
-           expression->AsMemberExpression()->Property()->Variable()->Declaration()->Node()->IsMethodDefinition();
+    if (!expression->IsMemberExpression()) {
+        return nullptr;
+    }
+
+    auto const *memberExpression = expression->AsMemberExpression();
+    if (memberExpression->Kind() != ir::MemberExpressionKind::PROPERTY_ACCESS ||
+        memberExpression->Property() == nullptr || !memberExpression->Property()->IsIdentifier()) {
+        return nullptr;
+    }
+
+    auto const *variable = memberExpression->Property()->Variable();
+    if (variable == nullptr) {
+        if (auto const *objectType = memberExpression->Object()->TsType();
+            objectType != nullptr && objectType->IsETSObjectType()) {
+            // Process possible case of the same name method with receiver defined
+            auto resolved = checker->ResolveMemberReference(memberExpression, objectType->AsETSObjectType());
+            if (resolved.size() == 2U && resolved[1]->Kind() == checker::ResolvedKind::PROPERTY) {
+                variable = resolved[1U]->Variable()->AsLocalVariable();
+            }
+        }
+    }
+
+    if (variable != nullptr) {
+        if (variable->Declaration() != nullptr && variable->Declaration()->Node()->IsMethodDefinition()) {
+            return variable->Declaration()->Node()->AsMethodDefinition();
+        }
+    }
+
+    return nullptr;
 }
 
 static bool IsInvalidMethodAssignment(const ir::AssignmentExpression *const expr, ETSChecker *checker)
 {
     auto left = expr->Left();
-    if (IsMethodDefinition(left)) {
-        {
-            auto methodDefinition =
-                left->AsMemberExpression()->Property()->Variable()->Declaration()->Node()->AsMethodDefinition();
-            if (!methodDefinition->IsSetter() &&
-                std::none_of(methodDefinition->Overloads().cbegin(), methodDefinition->Overloads().cend(),
-                             [](const auto *overload) { return overload->IsSetter(); })) {
-                checker->LogError(diagnostic::METHOD_ASSIGNMENT, expr->Left()->Start());
-                return true;
-            }
+    if (auto const *methodDefinition = ResolveMethodDefinition(left, checker); methodDefinition != nullptr) {
+        if (!methodDefinition->IsSetter() &&
+            std::none_of(methodDefinition->Overloads().cbegin(), methodDefinition->Overloads().cend(),
+                         [](const auto *overload) { return overload->IsSetter(); })) {
+            checker->LogError(diagnostic::METHOD_ASSIGNMENT, left->Start());
+            return true;
+        }
+    }
+    return false;
+}
+
+// In assignment expression or object literal, we need the type of the setter instead of the type of the getter
+static checker::Type *GetSetterType(varbinder::Variable *const var, ETSChecker *checker)
+{
+    if (var == nullptr || !checker->IsVariableGetterSetter(var)) {
+        return nullptr;
+    }
+
+    if (var->TsType()->IsETSFunctionType()) {
+        auto *funcType = var->TsType()->AsETSFunctionType();
+        if (funcType->HasTypeFlag(checker::TypeFlag::SETTER)) {
+            auto *setter = funcType->FindSetter();
+            ES2PANDA_ASSERT(setter != nullptr && setter->Params().size() == 1);
+            return setter->Params()[0]->TsType();
         }
     }
 
-    return false;
+    return nullptr;
+}
+
+// Helper to set the target of assignment expression
+bool ETSAnalyzer::SetAssignmentExpressionTarget(ir::AssignmentExpression *const expr, ETSChecker *checker) const
+{
+    if (expr->Left()->IsIdentifier()) {
+        expr->target_ = expr->Left()->AsIdentifier()->Variable();
+    } else if (expr->Left()->IsMemberExpression()) {
+        if (!expr->IsIgnoreConstAssign() &&
+            expr->Left()->AsMemberExpression()->Object()->TsType()->HasTypeFlag(TypeFlag::READONLY)) {
+            checker->LogError(diagnostic::READONLY_PROPERTY_REASSIGN, {}, expr->Left()->Start());
+        }
+        expr->target_ = expr->Left()->AsMemberExpression()->PropVar();
+    } else {
+        return false;
+    }
+    return true;
 }
 
 checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
@@ -1189,22 +1263,14 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
         checker->WarnForEndlessLoopInGetterSetter(expr->Left()->AsMemberExpression());
     }
 
-    const auto leftType = expr->Left()->Check(checker);
+    checker::Type *leftType = expr->Left()->Check(checker);
 
     if (IsInvalidArrayMemberAssignment(expr, checker) || IsInvalidMethodAssignment(expr, checker)) {
         expr->SetTsType(checker->GlobalTypeError());
         return expr->TsType();
     }
 
-    if (expr->Left()->IsIdentifier()) {
-        expr->target_ = expr->Left()->AsIdentifier()->Variable();
-    } else if (expr->Left()->IsMemberExpression()) {
-        if (!expr->IsIgnoreConstAssign() &&
-            expr->Left()->AsMemberExpression()->Object()->TsType()->HasTypeFlag(TypeFlag::READONLY)) {
-            checker->LogError(diagnostic::READONLY_PROPERTY_REASSIGN, {}, expr->Left()->Start());
-        }
-        expr->target_ = expr->Left()->AsMemberExpression()->PropVar();
-    } else {
+    if (!SetAssignmentExpressionTarget(expr, checker)) {
         checker->LogError(diagnostic::ASSIGNMENT_INVALID_LHS, {}, expr->Left()->Start());
         expr->SetTsType(checker->GlobalTypeError());
         return expr->TsType();
@@ -1212,6 +1278,11 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
 
     if (expr->target_ != nullptr && !expr->IsIgnoreConstAssign()) {
         checker->ValidateUnaryOperatorOperand(expr->target_, expr);
+    }
+
+    if (auto setterType = GetSetterType(expr->target_, checker); setterType != nullptr) {
+        leftType = setterType;
+        expr->Left()->SetTsType(leftType);
     }
 
     auto [rightType, relationNode] = CheckAssignmentExprOperatorType(expr, leftType);
@@ -1683,16 +1754,14 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     CheckCallee(checker, expr);
 
     checker::TypeStackElement tse(checker, expr, {{diagnostic::CYCLIC_CALLEE, {}}}, expr->Start());
-    if (tse.HasTypeError()) {
-        expr->SetTsType(checker->GlobalTypeError());
-        return checker->GlobalTypeError();
-    }
+    ERROR_SANITY_CHECK(checker, !tse.HasTypeError(), return expr->SetTsType(checker->GlobalTypeError()));
 
     checker::Type *const returnType = GetCallExpressionReturnType(expr, calleeType);
     expr->SetTsType(returnType);
     if (returnType->IsTypeError()) {
         return returnType;
     }
+
     if (calleeType->IsETSArrowType()) {
         expr->SetUncheckedType(checker->GuaranteedTypeForUncheckedCast(
             checker->GlobalETSAnyType(), checker->MaybeBoxType(expr->Signature()->ReturnType())));
@@ -1703,11 +1772,6 @@ checker::Type *ETSAnalyzer::Check(ir::CallExpression *expr) const
     if (expr->UncheckedType() != nullptr) {
         ES2PANDA_ASSERT(expr->UncheckedType()->IsETSReferenceType());
         checker->ComputeApparentType(returnType);
-    }
-
-    if (returnType->IsTypeError()) {
-        expr->SetTsType(returnType);
-        return expr->TsType();
     }
 
     CheckOverloadCall(checker, expr);
@@ -1833,7 +1897,11 @@ static Type *TransformTypeForMethodReference(ETSChecker *checker, ir::Expression
     auto &signatures = functionType->CallSignatures();
 
     if (signatures.at(0)->HasSignatureFlag(SignatureFlags::PRIVATE)) {
-        checker->LogError(diagnostic::PRIVATE_METHOD_AS_VALUE, getUseSite());
+        checker->LogError(diagnostic::PRIVATE_OR_PROTECTED_METHOD_AS_VALUE, {"Private"}, getUseSite());
+        return checker->GlobalTypeError();
+    }
+    if (signatures.at(0)->HasSignatureFlag(SignatureFlags::PROTECTED)) {
+        checker->LogError(diagnostic::PRIVATE_OR_PROTECTED_METHOD_AS_VALUE, {"Protected"}, getUseSite());
         return checker->GlobalTypeError();
     }
 
@@ -2004,7 +2072,7 @@ checker::Type *ETSAnalyzer::Check(ir::MemberExpression *expr) const
                                                     expr->Property()->AsIdentifier()->Name(), checker);
             reExportType.first != nullptr) {
             baseType = reExportType.first;
-            expr->object_->AsIdentifier()->SetTsType(baseType);
+            expr->object_->SetTsType(baseType);
             expr->property_->AsIdentifier()->SetName(reExportType.second);
         }
     }
@@ -2039,7 +2107,12 @@ checker::Type *ETSAnalyzer::CheckDynamic(ir::ObjectExpression *expr) const
 
 static bool ValidatePreferredType(ETSChecker *checker, ir::ObjectExpression *expr)
 {
-    auto preferredType = expr->PreferredType();
+    auto preferredType = expr->PreferredType()->MaybeBaseTypeOfGradualType();
+    if (preferredType == nullptr) {
+        checker->LogError(diagnostic::CLASS_COMPOSITE_UNKNOWN_TYPE, {}, expr->Start());
+        return false;
+    }
+
     if (preferredType->IsTypeError()) {
         //  Don't need to duplicate error message for a single error.
         return false;
@@ -2066,6 +2139,9 @@ static void SetTypeforRecordProperties(const ir::ObjectExpression *expr, checker
             recordPropertyExpr = recordProperty->AsProperty()->Value();
         } else if (recordProperty->IsSpreadElement()) {
             recordPropertyExpr = recordProperty->AsSpreadElement()->Argument();
+        } else if (recordProperty->IsIdentifier() && recordProperty->AsIdentifier()->IsErrorPlaceHolder()) {
+            ES2PANDA_ASSERT(checker->IsAnyError());
+            continue;
         } else {
             ES2PANDA_UNREACHABLE();
         }
@@ -2487,6 +2563,10 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr,
     ETSChecker *checker = GetETSChecker();
     checker::ETSObjectType *objType = objectTypeForProperties;
 
+    if (objType->IsGlobalETSObjectType() && !expr->Properties().empty()) {
+        checker->LogError(diagnostic::ERROR_ARKTS_NO_UNTYPED_OBJ_LITERALS, expr->Start());
+    }
+
     for (ir::Expression *propExpr : expr->Properties()) {
         if (!propExpr->IsProperty()) {
             checker->LogError(diagnostic::OBJECT_LITERAL_NOT_KV, {}, expr->Start());
@@ -2517,8 +2597,12 @@ void ETSAnalyzer::CheckObjectExprProps(const ir::ObjectExpression *expr,
 
         auto *propType = checker->GetTypeOfVariable(lv);
         if (propType->IsETSMethodType()) {
-            checker->LogError(diagnostic::OBJECT_LITERAL_METHOD_KEY, {pname}, propExpr->Start());
+            checker->LogError(diagnostic::OBJECT_LITERAL_METHOD_KEY, {}, propExpr->Start());
             return;
+        }
+
+        if (auto setterType = GetSetterType(lv, checker); setterType != nullptr) {
+            propType = setterType;
         }
 
         value->SetPreferredType(propType);
@@ -2766,9 +2850,7 @@ checker::Type *ETSAnalyzer::Check(ir::UpdateExpression *expr) const
     }
 
     checker::Type *operandType = expr->argument_->Check(checker);
-    if (operandType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    FORWARD_TYPE_ERROR(checker, operandType, expr);
 
     if (expr->Argument()->IsIdentifier()) {
         checker->ValidateUnaryOperatorOperand(expr->Argument()->AsIdentifier()->Variable(), expr);
@@ -2976,7 +3058,7 @@ checker::Type *ETSAnalyzer::Check(ir::ImportNamespaceSpecifier *st) const
     }
 
     if (importDecl->IsPureDynamic()) {
-        auto *type = checker->GlobalBuiltinDynamicType(importDecl->Language());
+        auto *type = checker->GetImportSpecifierObjectType(importDecl, st->Local()->AsIdentifier())->AsETSObjectType();
         checker->SetrModuleObjectTsType(st->Local(), type);
         return type;
     }
@@ -3086,8 +3168,9 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationDeclaration *st) const
         }
     }
 
-    if (st->GetBaseName()->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
-        auto *annoDecl = st->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
+    auto baseName = st->GetBaseName();
+    if (!baseName->IsErrorPlaceHolder() && baseName->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
+        auto *annoDecl = baseName->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
         if (annoDecl != st && annoDecl->IsDeclare()) {
             checker->CheckAmbientAnnotation(st, annoDecl);
         }
@@ -3119,13 +3202,17 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
     ETSChecker *checker = GetETSChecker();
     st->Expr()->Check(checker);
 
-    if (st->GetBaseName()->Variable() == nullptr ||
-        !st->GetBaseName()->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
-        checker->LogError(diagnostic::NOT_AN_ANNOTATION, {st->GetBaseName()->Name()}, st->GetBaseName()->Start());
+    auto *baseName = st->GetBaseName();
+    if (baseName->Variable() == nullptr || !baseName->Variable()->Declaration()->Node()->IsAnnotationDeclaration()) {
+        if (!baseName->IsErrorPlaceHolder()) {
+            checker->LogError(diagnostic::NOT_AN_ANNOTATION, {baseName->Name()}, baseName->Start());
+        }
+
+        ES2PANDA_ASSERT(checker->IsAnyError());
         return ReturnTypeForStatement(st);
     }
 
-    auto *annoDecl = st->GetBaseName()->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
+    auto *annoDecl = baseName->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
     annoDecl->Check(checker);
 
     ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->ProgramAllocator()->Adapter()};
@@ -3145,7 +3232,7 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
         checker->CheckSinglePropertyAnnotation(st, annoDecl);
         fieldMap.clear();
     } else {
-        checker->CheckMultiplePropertiesAnnotation(st, st->GetBaseName()->Name(), fieldMap);
+        checker->CheckMultiplePropertiesAnnotation(st, baseName->Name(), fieldMap);
     }
 
     ProcessRequiredFields(fieldMap, st, checker);
@@ -3163,6 +3250,19 @@ checker::Type *ETSAnalyzer::Check(ir::ContinueStatement *st) const
 
     if (st->Target() == nullptr) {
         return checker->GlobalTypeError();
+    }
+
+    // CTE if target is outside the function
+    auto getEnclosingMethod = [](const ir::AstNode *node) {
+        const ir::AstNode *enclosingMethod = node->Parent();
+        while (enclosingMethod != nullptr && !enclosingMethod->IsMethodDefinition() &&
+               !enclosingMethod->IsArrowFunctionExpression()) {
+            enclosingMethod = enclosingMethod->Parent();
+        }
+        return enclosingMethod;
+    };
+    if (getEnclosingMethod(st) != getEnclosingMethod(st->Target())) {
+        checker->LogError(diagnostic::CONTINUE_TARGET_OUTSIDE_FUNCTION, {}, st->Start());
     }
 
     checker->AddStatus(CheckerStatus::MEET_CONTINUE);
@@ -3714,17 +3814,12 @@ checker::Type *ETSAnalyzer::Check(ir::TSAsExpression *expr) const
 
     checker->CheckAnnotations(expr->TypeAnnotation()->Annotations());
     auto *const targetType = expr->TypeAnnotation()->AsTypeNode()->GetType(checker);
-    ES2PANDA_ASSERT(targetType != nullptr);
-    if (targetType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    FORWARD_TYPE_ERROR(checker, targetType, expr);
 
     expr->Expr()->SetPreferredType(targetType);
 
     auto const sourceType = expr->Expr()->Check(checker);
-    if (sourceType->IsTypeError()) {
-        return checker->InvalidateType(expr);
-    }
+    FORWARD_TYPE_ERROR(checker, sourceType, expr);
 
     if (sourceType->DefinitelyETSNullish() && !targetType->PossiblyETSNullish()) {
         return expr->SetTsType(checker->TypeError(expr, diagnostic::NULLISH_CAST_TO_NONNULLISH, expr->Start()));
@@ -3770,9 +3865,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     auto *stmtType = checker->BuildBasicInterfaceProperties(st);
     ES2PANDA_ASSERT(stmtType != nullptr);
 
-    if (stmtType->IsTypeError()) {
-        return st->SetTsType(stmtType);
-    }
+    FORWARD_TYPE_ERROR(checker, stmtType, st);
 
     auto *interfaceType = stmtType->IsGradualType() ? stmtType->AsGradualType()->GetBaseType()->AsETSObjectType()
                                                     : stmtType->AsETSObjectType();
@@ -3782,7 +3875,7 @@ checker::Type *ETSAnalyzer::Check(ir::TSInterfaceDeclaration *st) const
     checker->CheckInvokeMethodsLegitimacy(interfaceType);
 
     st->SetTsType(stmtType);
-
+    checker->CheckDynamicInheritanceAndImplement(interfaceType->AsETSObjectType());
     checker::ScopeContext scopeCtx(checker, st->Scope());
     auto savedContext = checker::SavedCheckerContext(checker, checker::CheckerStatus::IN_INTERFACE, interfaceType);
 

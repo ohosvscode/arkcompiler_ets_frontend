@@ -132,6 +132,7 @@ public:
     [[nodiscard]] bool BuildInternalName(ir::ScriptFunction *scriptFunc) override;
     void AddCompilableFunction(ir::ScriptFunction *func) override;
 
+    static bool IsSpecialName(const util::StringView &name);
     [[nodiscard]] bool LookupInDebugInfoPlugin(ir::Identifier *ident);
     void LookupTypeReference(ir::Identifier *ident);
     void LookupTypeArgumentReferences(ir::ETSTypeReference *typeRef);
@@ -174,7 +175,7 @@ public:
     void AddImportDefaultSpecifiersToTopBindings(Span<parser::Program *const> records,
                                                  ir::ImportDefaultSpecifier *importDefaultSpecifier,
                                                  const ir::ETSImportDeclaration *import);
-    void ValidateImportVariable(const ir::AstNode *node, const util::StringView &imported,
+    void ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode, const util::StringView &imported,
                                 const ir::StringLiteral *const importPath);
     Variable *FindImportSpecifiersVariable(const util::StringView &imported,
                                            const varbinder::Scope::VariableMap &globalBindings,
@@ -266,7 +267,8 @@ public:
     }
 
     util::StringView FindNameInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName);
-    const ir::AstNode *FindNodeInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName);
+    std::pair<util::StringView, const ir::AstNode *> FindNameAndNodeInAliasMap(const util::StringView &pathAsKey,
+                                                                               const util::StringView &aliasName);
 
     void CleanUp() override
     {
@@ -329,6 +331,8 @@ public:
         if (extProgram != nullptr &&
             varBinder->externalRecordTable_.find(extProgram) != varBinder->externalRecordTable_.end()) {
             varBinder->recordTable_ = varBinder->externalRecordTable_[extProgram];
+        } else if (varBinder->GetGlobalRecordTable()->Program() == extProgram) {
+            varBinder->recordTable_ = varBinder->GetGlobalRecordTable();
         }
     }
 

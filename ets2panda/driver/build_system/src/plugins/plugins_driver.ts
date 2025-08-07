@@ -21,6 +21,7 @@ import {
 import { BuildConfig } from '../types';
 import { ErrorCode } from '../error_code';
 import { FileManager } from './FileManager';
+import { initKoalaPlugins } from '../init/init_koala_modules';
 
 export enum PluginHook {
   NEW = 'afterNew',
@@ -153,6 +154,8 @@ export class PluginDriver {
     if (!projectConfig || !projectConfig.plugins) {
       return;
     }
+
+    initKoalaPlugins(projectConfig)
 
     const pluginResults: RawPlugins[] = Object.entries(projectConfig.plugins).map(([key, value]) => {
       try {

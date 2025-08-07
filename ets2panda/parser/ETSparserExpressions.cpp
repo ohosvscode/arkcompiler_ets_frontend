@@ -65,7 +65,7 @@ ir::Expression *ETSParser::ParseFunctionParameterExpression(ir::AnnotatedExpress
         auto defaultValue = ParseExpression();
         if (!paramIdent->IsIdentifier()) {
             LogError(diagnostic::IDENTIFIER_EXPECTED);
-            return nullptr;
+            return AllocBrokenExpression(Lexer()->GetToken().Loc());
         }
 
         paramExpression = AllocNode<ir::ETSParameterExpression>(paramIdent->AsIdentifier(), defaultValue, Allocator());
@@ -132,16 +132,8 @@ ir::Expression *ETSParser::CreateUnaryExpressionFromArgument(ir::Expression *arg
     return returnExpr;
 }
 
-// NOLINTNEXTLINE(google-default-arguments)
-ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFlags flags)
+static bool IsLeftHandSideExpression(lexer::TokenType &operatorType, lexer::NextTokenFlags &tokenFlags)
 {
-    auto tokenFlags = lexer::NextTokenFlags::NONE;
-    lexer::TokenType operatorType = Lexer()->GetToken().Type();
-    if (operatorType == lexer::TokenType::LITERAL_IDENT &&
-        Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_TYPEOF) {
-        operatorType = lexer::TokenType::KEYW_TYPEOF;
-    }
-
     switch (operatorType) {
         case lexer::TokenType::PUNCTUATOR_MINUS:
             tokenFlags = lexer::NextTokenFlags::UNARY_MINUS;
@@ -152,12 +144,28 @@ ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFla
         case lexer::TokenType::PUNCTUATOR_TILDE:
         case lexer::TokenType::PUNCTUATOR_EXCLAMATION_MARK:
         case lexer::TokenType::KEYW_TYPEOF:
-        case lexer::TokenType::KEYW_AWAIT: {
-            break;
+        case lexer::TokenType::KEYW_AWAIT:
+            return false;
+        default:
+            return true;
+    }
+}
+
+// NOLINTNEXTLINE(google-default-arguments)
+ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFlags flags)
+{
+    TrackRecursive trackRecursive(RecursiveCtx());
+    if (!trackRecursive) {
+        LogError(diagnostic::DEEP_NESTING);
+        while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
+            Lexer()->NextToken();
         }
-        default: {
-            return ParseLeftHandSideExpression(flags);
-        }
+        return AllocBrokenExpression(Lexer()->GetToken().Loc());
+    }
+    auto tokenFlags = lexer::NextTokenFlags::NONE;
+    lexer::TokenType operatorType = Lexer()->GetToken().Type();
+    if (IsLeftHandSideExpression(operatorType, tokenFlags)) {
+        return ParseLeftHandSideExpression(flags);
     }
 
     char32_t beginningChar = Lexer()->Lookahead();
@@ -249,6 +257,7 @@ ir::Expression *ETSParser::ParsePropertyKey([[maybe_unused]] ExpressionParseFlag
         case lexer::TokenType::LITERAL_IDENT: {
             const util::StringView &ident = Lexer()->GetToken().Ident();
             key = AllocNode<ir::Identifier>(ident, Allocator());
+            ES2PANDA_ASSERT(key != nullptr);
             key->SetRange(Lexer()->GetToken().Loc());
             Lexer()->NextToken();
             return key;
@@ -256,6 +265,7 @@ ir::Expression *ETSParser::ParsePropertyKey([[maybe_unused]] ExpressionParseFlag
         case lexer::TokenType::LITERAL_STRING: {
             const util::StringView &string = Lexer()->GetToken().String();
             key = AllocNode<ir::StringLiteral>(string);
+            ES2PANDA_ASSERT(key != nullptr);
             key->SetRange(Lexer()->GetToken().Loc());
             Lexer()->NextToken();
             return key;
@@ -266,6 +276,7 @@ ir::Expression *ETSParser::ParsePropertyKey([[maybe_unused]] ExpressionParseFlag
             } else {
                 key = AllocNode<ir::NumberLiteral>(Lexer()->GetToken().GetNumber());
             }
+            ES2PANDA_ASSERT(key != nullptr);
             key->SetRange(Lexer()->GetToken().Loc());
             Lexer()->NextToken();
             return key;
@@ -362,14 +373,6 @@ ir::Expression *ETSParser::ParsePrimaryExpressionWithLiterals(ExpressionParseFla
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *ETSParser::ParsePrimaryExpression(ExpressionParseFlags flags)
 {
-    TrackRecursive trackRecursive(RecursiveCtx());
-    if (!trackRecursive) {
-        LogError(diagnostic::DEEP_NESTING);
-        while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
-            Lexer()->NextToken();
-        }
-        return AllocBrokenExpression(Lexer()->GetToken().Loc());
-    }
     switch (Lexer()->GetToken().Type()) {
         case lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS: {
             return ParseCoverParenthesizedExpressionAndArrowParameterList(flags);
@@ -541,6 +544,12 @@ ir::Expression *ETSParser::ParseCoverParenthesizedExpressionAndArrowParameterLis
 
     ir::Expression *expr = ParseExpression(newFlags);
 
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_COMMA) {
+        LogError(diagnostic::ERROR_ARKTS_NO_COMMA_OUTSIDE_LOOPS);
+        auto sequenceExpression = ParseSequenceExpression(expr);
+        Lexer()->NextToken();
+        return AllocBrokenExpression(sequenceExpression->Range());
+    }
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS) {
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_RIGHT_PARENTHESIS);
     }
@@ -815,14 +824,44 @@ void ETSParser::ValidateInstanceOfExpression(ir::Expression *expr)
     }
 }
 
+ir::Expression *ETSParser::ParseGenericLambdaOrTypeAssertion()
+{
+    ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN);
+    const auto savedPosition = Lexer()->Save();
+    const auto start = Lexer()->GetToken().Start();
+    const auto arrowStart = DiagnosticEngine().Save();
+    if (ir::Expression *expr = ParseGenericArrowFunction(); expr != nullptr) {
+        LogError(diagnostic::GENERIC_LAMBDA_NOT_SUPPORTED, util::DiagnosticMessageParams {}, start);
+        return AllocBrokenExpression(expr->Range());
+    }
+    const auto afterArrow = DiagnosticEngine().Save();
+    Lexer()->Rewind(savedPosition);
+    if (const ir::Expression *typeAssertion = ParseTypeAssertion(); typeAssertion != nullptr) {
+        DiagnosticEngine().UndoRange(arrowStart, afterArrow);
+        LogError(diagnostic::TS_TYPE_ASSERTION, util::DiagnosticMessageParams {}, start);
+        ES2PANDA_ASSERT(DiagnosticEngine().IsAnyError());
+        return AllocBrokenExpression(typeAssertion->Range());
+    }
+    DiagnosticEngine().Rollback(afterArrow);
+    ES2PANDA_ASSERT(DiagnosticEngine().IsAnyError());
+    return AllocBrokenExpression(lexer::SourceRange {start, Lexer()->GetToken().End()});
+}
+
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *ETSParser::ParseExpression(ExpressionParseFlags flags)
 {
+    TrackRecursive trackRecursive(RecursiveCtx());
+    if (!trackRecursive) {
+        LogError(diagnostic::DEEP_NESTING);
+        while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
+            Lexer()->NextToken();
+        }
+        return AllocBrokenExpression(Lexer()->GetToken().Loc());
+    }
     ArenaVector<ir::AnnotationUsage *> annotations {Allocator()->Adapter()};
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_AT)) {
         annotations = ParseAnnotations(false);
     }
-    const auto savedPosition = Lexer()->Save();
     const auto start = Lexer()->GetToken().Start();
     if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_YIELD &&
         (flags & ExpressionParseFlags::DISALLOW_YIELD) == 0U) {
@@ -831,21 +870,7 @@ ir::Expression *ETSParser::ParseExpression(ExpressionParseFlags flags)
         return ParsePotentialExpressionSequence(yieldExpr, flags);
     }
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN) {
-        const auto arrowStart = DiagnosticEngine().Save();
-        if (ir::Expression *expr = ParseGenericArrowFunction(true); expr != nullptr && !expr->IsBrokenExpression()) {
-            return expr;
-        }
-        const auto afterArrow = DiagnosticEngine().Save();
-        Lexer()->Rewind(savedPosition);
-        if (const ir::Expression *typeAssertion = ParseTypeAssertion(); typeAssertion != nullptr) {
-            DiagnosticEngine().UndoRange(arrowStart, afterArrow);
-            LogError(diagnostic::TS_TYPE_ASSERTION, util::DiagnosticMessageParams {}, start);
-            ES2PANDA_ASSERT(DiagnosticEngine().IsAnyError());
-            return AllocBrokenExpression(typeAssertion->Range());
-        }
-        DiagnosticEngine().Rollback(afterArrow);
-        ES2PANDA_ASSERT(DiagnosticEngine().IsAnyError());
-        return AllocBrokenExpression(lexer::SourceRange {start, Lexer()->GetToken().End()});
+        return ParseGenericLambdaOrTypeAssertion();
     }
 
     ir::Expression *unaryExpressionNode = ParseUnaryOrPrefixUpdateExpression(flags);

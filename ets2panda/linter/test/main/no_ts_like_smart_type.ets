@@ -169,3 +169,66 @@ function sleep<T = void>(ms: number): PromiseLike {
     (resolve: (value: T | PromiseLike) => void): number => setTimeout(resolve, ms)
   );
 }
+
+type TypeA = (key: string) => string | undefined
+
+class ClassA {
+    static sA?: TypeA = undefined
+
+    static funA(key: string): string | undefined {
+        if (ClassA.sA) {
+            return ClassA.sA(key) //error
+        }
+        else {
+            return undefined;
+        }
+    }
+}
+
+class A {
+    b?: boolean
+
+    isRelease(): boolean {
+        if (this.b != undefined) {
+            return this.b //error
+        }
+    }
+}
+
+export class K {
+    _t:string
+    constructor(t:string) {
+        this._t = t;
+    }
+}
+
+export class P extends K {
+    constructor(t:string){
+        super(t)
+    }
+    toString(): string {
+        return this._t // legal
+    }
+}
+
+export class H {
+  protected _t:string
+  constructor(t:string) {
+      this._t = t;
+  }
+}
+
+export class T extends H {
+    constructor(t:string) {
+      super(t)
+    }
+}
+
+export class N extends T {
+    constructor(t:string){
+        super(t)
+    }
+    toString(): string {
+        return this._t // legal
+    }
+}

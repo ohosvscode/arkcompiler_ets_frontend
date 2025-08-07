@@ -20,14 +20,13 @@ import {
   isLinux,
   isMac,
   isWindows,
-} from '../utils';
+} from '../util/utils';
 import { PluginDriver } from '../plugins/plugins_driver';
 import {
   API,
   ARKTS,
   COMPONENT,
   KITS,
-  KOALA_WRAPPER_PATH_FROM_SDK,
   PANDA_SDK_PATH_FROM_SDK,
   PROJECT_BUILD_CONFIG_FILE
 } from '../pre_define';
@@ -42,6 +41,7 @@ import {
   BUILD_MODE,
   AliasConfig
 } from '../types';
+import { initKoalaModules } from './init_koala_modules';
 
 export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
   let buildConfig: BuildConfig = { 
@@ -58,7 +58,7 @@ export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
   checkCacheProjectConfig(buildConfig);
   initPlatformSpecificConfig(buildConfig);
   initBuildEnv(buildConfig);
-  initKoalaWrapper(buildConfig);
+  initKoalaModules(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
   initAliasConfig(buildConfig);
   initInteropSDKInfo(buildConfig);
@@ -142,16 +142,8 @@ export function initBuildEnv(buildConfig: BuildConfig): void {
   logger.printInfo(`Updated PATH: ${process.env.PATH}`);
 }
 
-function initKoalaWrapper(buildConfig: BuildConfig): void {
-  let koalaWrapperPath: string = process.env.KOALA_WRAPPER_PATH ?? path.resolve(buildConfig.buildSdkPath as string, KOALA_WRAPPER_PATH_FROM_SDK);
-  const { arkts, arktsGlobal } = require(koalaWrapperPath);
-  buildConfig.arkts = arkts;
-  buildConfig.arktsGlobal = arktsGlobal;
-  buildConfig.arktsGlobal.es2panda._SetUpSoPath(buildConfig.pandaSdkPath);
-}
-
 function initAliasConfig(buildConfig: BuildConfig): void {
-  buildConfig.aliasConfig = new Map();
+  buildConfig.aliasConfig = {};
   buildConfig.sdkAliasMap = buildConfig.sdkAliasMap instanceof Map
     ? buildConfig.sdkAliasMap
     : new Map(Object.entries(buildConfig.sdkAliasMap || {}));
@@ -162,7 +154,7 @@ function initAliasConfig(buildConfig: BuildConfig): void {
   for (const [pkgName, filePath] of buildConfig.sdkAliasMap) {
     const rawContent = fs.readFileSync(filePath, 'utf-8');
     const jsonData = JSON.parse(rawContent);
-    const pkgAliasMap = new Map<string, AliasConfig>();
+    const pkgAliasObj: Record<string, AliasConfig> = {};
 
     for (const [aliasKey, config] of Object.entries(jsonData)) {
       if (typeof config !== 'object' || config === null ||
@@ -176,13 +168,13 @@ function initAliasConfig(buildConfig: BuildConfig): void {
       }
 
       const aliasConfig = config as AliasConfig;
-      pkgAliasMap.set(aliasKey, {
+      pkgAliasObj[aliasKey] = {
         originalAPIName: aliasConfig.originalAPIName,
         isStatic: aliasConfig.isStatic
-      });
+      };
     }
 
-    buildConfig.aliasConfig.set(pkgName, pkgAliasMap);
+    buildConfig.aliasConfig[pkgName] = pkgAliasObj;
   }
 }
 
@@ -191,7 +183,7 @@ function initInteropSDKInfo(buildConfig: BuildConfig): void {
 
   const basePaths = buildConfig.interopApiPaths?.length
     ? buildConfig.interopApiPaths
-    : [path.resolve(buildConfig.buildSdkPath as string, "../ets1.1/build-tools/interop")];
+    : [path.resolve(buildConfig.buildSdkPath as string, '../ets1.1/build-tools/interop')];
 
   for (const basePath of basePaths) {
     /**
@@ -230,4 +222,17 @@ function initInteropSDKInfo(buildConfig: BuildConfig): void {
       buildConfig.interopSDKPaths.add(component);
     }
   }
+}
+
+export function getEs2pandaPath(buildConfig:BuildConfig):string{
+  const pandaSdkPath = buildConfig.pandaSdkPath ?? path.resolve(buildConfig.buildSdkPath, PANDA_SDK_PATH_FROM_SDK);
+  let  es2pandaPath = '';
+  if (isWindows()) {
+    es2pandaPath = path.join(pandaSdkPath, 'bin', 'es2panda.exe');
+  }
+
+  if (isMac() || isLinux()) {
+    es2pandaPath = path.join(pandaSdkPath, 'bin', 'es2panda');
+  }
+  return es2pandaPath;
 }

@@ -19,6 +19,7 @@
 #include "public/public.h"
 #include "compiler/lowering/util.h"
 #include "util/helpers.h"
+#include "util/nameMangler.h"
 
 namespace ark::es2panda::varbinder {
 
@@ -54,7 +55,7 @@ void ETSBinder::LookupTypeArgumentReferences(ir::ETSTypeReference *typeRef)
     }
 }
 
-static bool IsSpecialName(const util::StringView &name)
+bool ETSBinder::IsSpecialName(const util::StringView &name)
 {
     return name == compiler::Signatures::ANY_TYPE_NAME || name == compiler::Signatures::UNDEFINED ||
            name == compiler::Signatures::NULL_LITERAL || name == compiler::Signatures::READONLY_TYPE_NAME ||
@@ -134,7 +135,7 @@ void ETSBinder::LookupTypeReference(ir::Identifier *ident)
         }
     }
 
-    if (ident->Variable() != nullptr || LookupInDebugInfoPlugin(ident)) {
+    if (LookupInDebugInfoPlugin(ident)) {
         return;
     }
 
@@ -224,16 +225,17 @@ util::StringView ETSBinder::FindNameInAliasMap(const util::StringView &pathAsKey
     return "";
 }
 
-const ir::AstNode *ETSBinder::FindNodeInAliasMap(const util::StringView &pathAsKey, const util::StringView &aliasName)
+std::pair<util::StringView, const ir::AstNode *> ETSBinder::FindNameAndNodeInAliasMap(const util::StringView &pathAsKey,
+                                                                                      const util::StringView &aliasName)
 {
     if (auto relatedMap = selectiveExportAliasMultimap_.find(pathAsKey);
         relatedMap != selectiveExportAliasMultimap_.end()) {
         if (auto item = relatedMap->second.find(aliasName); item != relatedMap->second.end()) {
-            return item->second.second;
+            return item->second;
         }
     }
 
-    return nullptr;
+    return std::pair<util::StringView, const ir::AstNode *>("", nullptr);
 }
 
 void ETSBinder::LookupIdentReference(ir::Identifier *ident)
@@ -902,10 +904,10 @@ std::pair<ir::ETSImportDeclaration *, ir::AstNode *> ETSBinder::FindImportDeclIn
     return std::make_pair(implDecl, specifier);
 }
 
-void ETSBinder::ValidateImportVariable(const ir::AstNode *node, const util::StringView &imported,
-                                       const ir::StringLiteral *const importPath)
+void ETSBinder::ValidateImportVariable(const ir::AstNode *node, const ir::AstNode *declNode,
+                                       const util::StringView &imported, const ir::StringLiteral *const importPath)
 {
-    if (node->IsDefaultExported()) {
+    if (node->IsDefaultExported() && !declNode->IsExported()) {
         ThrowError(importPath->Start(), diagnostic::DEFAULT_EXPORT_DIRECT_IMPORTED);
     } else if (!node->IsExported() && !node->IsDefaultExported() && !node->HasExportAlias()) {
         ThrowError(importPath->Start(), diagnostic::IMPORTED_NOT_EXPORTED, {imported});
@@ -992,7 +994,7 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
         }
     }
 
-    util::StringView nameToSearchFor = FindNameInAliasMap(import->ResolvedSource(), imported);
+    auto [nameToSearchFor, exportNode] = FindNameAndNodeInAliasMap(import->ResolvedSource(), imported);
     if (nameToSearchFor.Empty()) {
         nameToSearchFor = imported;
     }
@@ -1001,16 +1003,17 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
     importSpecifier->Imported()->SetVariable(var);
     importSpecifier->Local()->SetVariable(var);
 
+    bool varFoundThroughReExport = false;
     if (var == nullptr) {
         var = AddImportSpecifierFromReExport(importSpecifier, import, imported, importPath);
+        varFoundThroughReExport = var != nullptr;
     }
     if (var == nullptr) {
         return false;
     }
 
-    auto *node = FindNodeInAliasMap(import->ResolvedSource(), imported);
-
-    ValidateImportVariable(node != nullptr ? node : var->Declaration()->Node(), imported, importPath);
+    ValidateImportVariable(exportNode != nullptr ? exportNode : var->Declaration()->Node(), var->Declaration()->Node(),
+                           imported, importPath);
 
     const auto localName = importSpecifier->Local()->Name();
     auto varInGlobalClassScope = Program()->GlobalClassScope()->FindLocal(localName, ResolveBindingOptions::ALL);
@@ -1028,12 +1031,11 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
 
     // The first part of the condition will be true, if something was given an alias when exported, but we try
     // to import it using its original name and if original name is not exported.
-    if (nameToSearchFor == imported && var->Declaration()->Node()->HasExportAlias() &&
+    if ((exportNode == nullptr && !varFoundThroughReExport) && var->Declaration()->Node()->HasExportAlias() &&
         !var->Declaration()->Node()->IsExported()) {
         ThrowError(importSpecifier->Start(), diagnostic::IMPORT_NOT_FOUND, {imported});
         return false;
     }
-
     InsertOrAssignForeignBinding(localName, var);
     return true;
 }
@@ -1290,12 +1292,18 @@ void ETSBinder::BuildFunctionName(const ir::ScriptFunction *func) const
     } else if (func->IsConstructor() && funcName.Is(compiler::Signatures::CONSTRUCTOR_NAME)) {
         ss << compiler::Signatures::CTOR;
     } else {
+        std::string newName;
         if (func->IsGetter()) {
-            ss << compiler::Signatures::GETTER_BEGIN;
+            newName = util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(
+                util::NameMangler::GET, util::Helpers::FunctionName(Allocator(), func));
+            ss << newName;
         } else if (func->IsSetter()) {
-            ss << compiler::Signatures::SETTER_BEGIN;
+            newName = util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(
+                util::NameMangler::SET, util::Helpers::FunctionName(Allocator(), func));
+            ss << newName;
+        } else {
+            ss << funcName;
         }
-        ss << funcName;
     }
 
     signature->ToAssemblerType(ss);
@@ -1429,6 +1437,9 @@ Variable *ETSBinder::ValidateImportSpecifier(const ir::ImportSpecifier *const sp
             !item->AsImportSpecifier()->Local()->Name().Is(item->AsImportSpecifier()->Imported()->Name().Mutf8())) {
             imported = item->AsImportSpecifier()->Imported()->Name();
         }
+        if (auto foundAlias = FindNameInAliasMap(importProgram->AbsoluteName(), imported); !foundAlias.Is("")) {
+            imported = foundAlias;
+        }
     }
 
     auto *const var = FindImportSpecifiersVariable(imported, globalBindings, Span {records});
@@ -1559,10 +1570,7 @@ void ETSBinder::ImportGlobalProperties(const ir::ClassDefinition *const classDef
 ArenaVector<parser::Program *> ETSBinder::GetProgramList(const util::StringView &oldPath) const noexcept
 {
     auto const *globalProgram = globalRecordTable_.Program();
-    util::StringView newPath = oldPath;
-    if (auto it = GetContext()->dupPrograms.find(oldPath); it != GetContext()->dupPrograms.end()) {
-        newPath = it->second->AbsoluteName();
-    }
+    util::StringView newPath = GetContext()->GetDupProgramOriginalPath(oldPath);
 
     for (const auto &extRecords : globalProgram->ExternalSources()) {
         for (const auto &program : extRecords.second) {

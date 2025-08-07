@@ -136,8 +136,8 @@
                     "endColumn": 31
                 },
                 {
-                    "start": 1397,
-                    "end": 1400,
+                    "start": 1467,
+                    "end": 1470,
                     "replacementText": "taskpool",
                     "line": 23,
                     "column": 16,
@@ -208,8 +208,8 @@
                     "endColumn": 23
                 },
                 {
-                    "start": 1373,
-                    "end": 1375,
+                    "start": 1443,
+                    "end": 1445,
                     "replacementText": "process",
                     "line": 25,
                     "column": 10,
@@ -238,8 +238,8 @@
                     "endColumn": 43
                 },
                 {
-                    "start": 1441,
-                    "end": 1444,
+                    "start": 1492,
+                    "end": 1495,
                     "replacementText": "collections",
                     "line": 25,
                     "column": 25,
@@ -257,17 +257,6 @@
             "endLine": 26,
             "endColumn": 15,
             "problem": "LimitedStdLibNoImportConcurrency",
-            "autofix": [
-                {
-                    "start": 1138,
-                    "end": 1174,
-                    "replacementText": "",
-                    "line": 26,
-                    "column": 8,
-                    "endLine": 26,
-                    "endColumn": 15
-                }
-            ],
             "suggest": "",
             "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
             "severity": "ERROR"
@@ -289,8 +278,8 @@
                     "endColumn": 11
                 },
                 {
-                    "start": 1278,
-                    "end": 1281,
+                    "start": 1348,
+                    "end": 1351,
                     "replacementText": "taskpool",
                     "line": 27,
                     "column": 8,
@@ -306,26 +295,26 @@
             "line": 28,
             "column": 8,
             "endLine": 28,
-            "endColumn": 10,
+            "endColumn": 12,
             "problem": "LimitedStdLibNoImportConcurrency",
             "autofix": [
                 {
                     "start": 1208,
-                    "end": 1237,
+                    "end": 1246,
                     "replacementText": "",
                     "line": 28,
                     "column": 8,
                     "endLine": 28,
-                    "endColumn": 10
+                    "endColumn": 12
                 },
                 {
-                    "start": 1411,
-                    "end": 1413,
-                    "replacementText": "ArkTSUtils",
+                    "start": 1481,
+                    "end": 1485,
+                    "replacementText": "collections",
                     "line": 28,
                     "column": 8,
                     "endLine": 28,
-                    "endColumn": 10
+                    "endColumn": 12
                 }
             ],
             "suggest": "",
@@ -336,26 +325,17 @@
             "line": 29,
             "column": 8,
             "endLine": 29,
-            "endColumn": 12,
+            "endColumn": 13,
             "problem": "LimitedStdLibNoImportConcurrency",
             "autofix": [
                 {
-                    "start": 1238,
-                    "end": 1276,
+                    "start": 1247,
+                    "end": 1292,
                     "replacementText": "",
                     "line": 29,
                     "column": 8,
                     "endLine": 29,
-                    "endColumn": 12
-                },
-                {
-                    "start": 1430,
-                    "end": 1434,
-                    "replacementText": "collections",
-                    "line": 29,
-                    "column": 8,
-                    "endLine": 29,
-                    "endColumn": 12
+                    "endColumn": 13
                 }
             ],
             "suggest": "",
@@ -363,45 +343,75 @@
             "severity": "ERROR"
         },
         {
-            "line": 34,
-            "column": 11,
-            "endLine": 34,
+            "line": 30,
+            "column": 10,
+            "endLine": 30,
             "endColumn": 20,
-            "problem": "NumericSemantics",
+            "problem": "LimitedStdLibNoImportConcurrency",
             "autofix": [
                 {
-                    "start": 1337,
+                    "start": 1293,
                     "end": 1346,
-                    "replacementText": "aaa: number = 123",
-                    "line": 34,
-                    "column": 11,
-                    "endLine": 34,
+                    "replacementText": "",
+                    "line": 30,
+                    "column": 10,
+                    "endLine": 30,
                     "endColumn": 20
                 }
             ],
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
             "severity": "ERROR"
         },
         {
-            "line": 34,
-            "column": 17,
-            "endLine": 34,
-            "endColumn": 20,
-            "problem": "NumericSemantics",
+            "line": 45,
+            "column": 42,
+            "endLine": 45,
+            "endColumn": 47,
+            "problem": "LimitedStdLibNoImportConcurrency",
             "autofix": [
                 {
-                    "start": 1343,
-                    "end": 1346,
-                    "replacementText": "123.0",
-                    "line": 34,
-                    "column": 17,
-                    "endLine": 34,
-                    "endColumn": 20
+                    "start": 1530,
+                    "end": 1551,
+                    "replacementText": "AsyncLock",
+                    "line": 45,
+                    "column": 42,
+                    "endLine": 45,
+                    "endColumn": 47
+                },
+                {
+                    "start": 1554,
+                    "end": 1592,
+                    "replacementText": "AsyncLock.request('lock1')",
+                    "line": 45,
+                    "column": 42,
+                    "endLine": 45,
+                    "endColumn": 47
                 }
             ],
             "suggest": "",
-            "rule": "Numeric semantics is different for integer values (arkts-numeric-semantic)",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
+            "severity": "ERROR"
+        },
+        {
+            "line": 46,
+            "column": 28,
+            "endLine": 46,
+            "endColumn": 33,
+            "problem": "LimitedStdLibNoImportConcurrency",
+            "autofix": [
+                {
+                    "start": 1606,
+                    "end": 1638,
+                    "replacementText": "new AsyncLock()",
+                    "line": 46,
+                    "column": 28,
+                    "endLine": 46,
+                    "endColumn": 33
+                }
+            ],
+            "suggest": "",
+            "rule": "Import Concurrency is not required (arkts-limited-stdlib-no-import-concurrency)",
             "severity": "ERROR"
         }
     ]

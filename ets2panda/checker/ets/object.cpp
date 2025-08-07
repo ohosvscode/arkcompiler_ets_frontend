@@ -14,6 +14,7 @@
  */
 
 #include <mutex>
+#include <string_view>
 #include "checker/ETSchecker.h"
 #include "checker/ets/typeRelationContext.h"
 #include "checker/types/ets/etsObjectType.h"
@@ -51,6 +52,8 @@
 #include "util/helpers.h"
 
 namespace ark::es2panda::checker {
+
+static constexpr std::string_view SET_PROTOTYPE_OF = "setPrototypeOf";
 
 static bool CheckGetterSetterDecl(varbinder::LocalVariable const *child, varbinder::LocalVariable const *parent)
 {
@@ -361,6 +364,7 @@ bool ETSChecker::CheckDefaultTypeParameter(const ir::TSTypeParameter *param, Typ
                 typeParameterDecls.count(variable) == 0U) {
                 LogError(diagnostic::TYPE_PARAM_USE_BEFORE_DEFINE,
                          {defaultTypePart->Name()->AsIdentifier()->Name().Utf8()}, node->Start());
+                variable->SetTsType(GlobalTypeError());
                 ok = false;
             } else if (defaultType != nullptr && defaultType->IsTypeError()) {
                 ok = false;
@@ -370,6 +374,12 @@ bool ETSChecker::CheckDefaultTypeParameter(const ir::TSTypeParameter *param, Typ
     };
 
     if (param->DefaultType() != nullptr) {
+        TypeStackElement tse(this, param->DefaultType(), {{diagnostic::TYPE_PARAM_CIRCULAR_DEFAULT_TYPE}},
+                             param->DefaultType()->Start());
+        if (tse.HasTypeError()) {
+            return false;
+        }
+
         param->DefaultType()->Iterate(checkDefault);
     }
 
@@ -519,6 +529,36 @@ Type *ETSChecker::BuildBasicInterfaceProperties(ir::TSInterfaceDeclaration *inte
     }
 
     return type;
+}
+
+void ETSChecker::CheckDynamicInheritanceAndImplement(ETSObjectType *const interfaceOrClassType)
+{
+    auto getTypeString = [](ETSObjectType *type) { return type->IsInterface() ? "interface" : "class"; };
+    auto extendsOrImplements = [](ETSObjectType *type) { return type->IsInterface() ? "extends" : "implements"; };
+    auto isFromDynamicDecl = [](ETSObjectType *type) {
+        auto declNode = type->GetDeclNode();
+        if (declNode->IsTSInterfaceDeclaration()) {
+            return declNode->AsTSInterfaceDeclaration()->Language().IsDynamic();
+        }
+        if (declNode->IsClassDefinition()) {
+            return declNode->AsClassDefinition()->Language().IsDynamic();
+        }
+        return false;
+    };
+    for (ETSObjectType *interType : interfaceOrClassType->Interfaces()) {
+        if (isFromDynamicDecl(interType)) {
+            LogError(diagnostic::INTERFACE_OR_CLASS_CANNOT_IMPL_OR_EXTEND_DYNAMIC,
+                     {getTypeString(interfaceOrClassType), interfaceOrClassType->Name(),
+                      extendsOrImplements(interfaceOrClassType), getTypeString(interType), interType->Name()},
+                     interfaceOrClassType->GetDeclNode()->Start());
+        }
+    }
+    if (isFromDynamicDecl(interfaceOrClassType->SuperType())) {
+        LogError(diagnostic::INTERFACE_OR_CLASS_CANNOT_IMPL_OR_EXTEND_DYNAMIC,
+                 {getTypeString(interfaceOrClassType), interfaceOrClassType->Name(), "extends",
+                  getTypeString(interfaceOrClassType->SuperType()), interfaceOrClassType->SuperType()->Name()},
+                 interfaceOrClassType->GetDeclNode()->Start());
+    }
 }
 
 Type *ETSChecker::BuildBasicClassProperties(ir::ClassDefinition *classDef)
@@ -701,7 +741,9 @@ void ETSChecker::ResolveDeclaredMembersOfObject(const Type *type)
     auto *objectType = type->AsETSObjectType();
     auto *declNode = objectType->GetDeclNode();
 
-    if (declNode == nullptr || !(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration())) {
+    // Note: the DeclNode of ETSStringLiteralType is totally the same as its super type: `ETSObjectType-String`.
+    if (objectType->IsETSStringLiteralType() || declNode == nullptr ||
+        !(declNode->IsClassDefinition() || declNode->IsTSInterfaceDeclaration())) {
         return;
     }
 
@@ -1116,6 +1158,10 @@ void ETSChecker::ApplyModifiersAndRemoveImplementedAbstracts(ArenaVector<ETSFunc
                                                              const Accessor &isGetSetExternal)
 {
     for (auto *field : classType->Fields()) {
+        if (field->Declaration()->Node()->AsClassProperty()->IsStatic()) {
+            continue;
+        }
+
         if (field->Name() == (*it)->Name()) {
             field->Declaration()->Node()->AddModifier(isGetSetExternal.isGetter && isGetSetExternal.isSetter
                                                           ? ir::ModifierFlags::GETTER_SETTER
@@ -1335,6 +1381,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         return;
     }
 
+    CheckDynamicInheritanceAndImplement(classType);
     CheckConstructors(classDef, classType);
     CheckValidInheritance(classType, classDef);
     CheckConstFields(classType);
@@ -1722,6 +1769,13 @@ bool ETSChecker::ValidateTupleIndex(const ETSTupleType *const tuple, ir::MemberE
         return false;
     }
 
+    if (expr->Property()->IsAssignmentExpression()) {
+        if (reportError) {
+            LogError(diagnostic::TUPLE_INDEX_NONCONST, {}, expr->Property()->Start());
+        }
+        return false;
+    }
+
     auto exprValue = GetTupleElementAccessValue(expr->Property());
     if (!exprValue.has_value() || (*exprValue >= tuple->GetTupleSize())) {
         if (reportError) {
@@ -1803,7 +1857,8 @@ ETSObjectType *ETSChecker::CheckThisOrSuperAccess(ir::Expression *node, ETSObjec
         return classType;
     }
 
-    if (classType->GetDeclNode()->IsClassDefinition() && classType->GetDeclNode()->AsClassDefinition()->IsGlobal()) {
+    if (classType == nullptr ||
+        (classType->GetDeclNode()->IsClassDefinition() && classType->GetDeclNode()->AsClassDefinition()->IsGlobal())) {
         LogError(diagnostic::CTOR_REF_INVALID_CTX_GLOBAL, {msg}, node->Start());
         return GlobalBuiltinErrorType();
     }
@@ -1881,15 +1936,15 @@ void ETSChecker::ValidateNamespaceProperty(varbinder::Variable *property, const 
 {
     ir::AstNode *parent = nullptr;
     if (property->TsType() != nullptr && !property->TsType()->IsTypeError()) {
-        if (property->TsType()->IsETSMethodType() && !property->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
+        if (property->TsType()->IsETSMethodType()) {
             auto funcType = property->TsType()->AsETSFunctionType();
-            property = funcType->CallSignatures()[0]->OwnerVar();
+            property = !property->HasFlag(varbinder::VariableFlags::OVERLOAD)
+                           ? funcType->CallSignatures()[0]->OwnerVar()
+                           : property;
             ES2PANDA_ASSERT(property != nullptr);
-        } else {
-            if (ident->Parent()->IsMemberExpression() &&
-                ident->Parent()->AsMemberExpression()->Object()->IsSuperExpression()) {
-                LogError(diagnostic::SUPER_NOT_ACCESSIBLE, {ident->Name()}, ident->Start());
-            }
+        } else if (ident->Parent()->IsMemberExpression() &&
+                   ident->Parent()->AsMemberExpression()->Object()->IsSuperExpression()) {
+            LogError(diagnostic::SUPER_NOT_ACCESSIBLE, {ident->Name()}, ident->Start());
         }
     }
 
@@ -1942,7 +1997,11 @@ void ETSChecker::ValidateResolvedProperty(varbinder::LocalVariable **property, c
 
     auto *newProp = target->GetProperty(ident->Name(), newFlags);
     if (newProp == nullptr) {
-        LogError(diagnostic::PROPERTY_NONEXISTENT, {ident->Name(), target->Name()}, ident->Start());
+        if (ident->Name() == SET_PROTOTYPE_OF) {
+            LogError(diagnostic::ERROR_ARKTS_NO_RUNTIME_PROTOTYPE_INHERITANCE, {}, ident->Start());
+        } else {
+            LogError(diagnostic::PROPERTY_NONEXISTENT, {ident->Name(), target->Name()}, ident->Start());
+        }
         return;
     }
 
@@ -2624,9 +2683,9 @@ Type *ETSChecker::GetApparentType(Type *type)
         if (type != res) {
             apparentTypes.insert({type, res});
         }
-        apparentTypes.insert({res, res});
-        return res;
+        return apparentTypes.insert({res, res}).first->second;
     };
+
     ES2PANDA_ASSERT(type != nullptr);
     if (type->IsGradualType()) {
         return cached(type->AsGradualType()->GetBaseType());
@@ -2636,6 +2695,17 @@ Type *ETSChecker::GetApparentType(Type *type)
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return cached(GetApparentType(type->AsETSTypeParameter()->GetConstraintType()));
     }
+
+    if (type->IsETSTypeAliasType()) {
+        //  For the recursive type aliases its target type is not ready at the moment of union type creation
+        //  (and assemblyLUB type constructing).
+        if (auto *targetType = type->AsETSTypeAliasType()->GetTargetType(); targetType != nullptr) {
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            return cached(GetApparentType(targetType));
+        }
+        return type;
+    }
+
     if (type->IsETSNonNullishType()) {
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         return cached(

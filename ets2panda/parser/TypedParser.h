@@ -41,7 +41,7 @@ protected:
     ArenaVector<ir::AstNode *> ParseTypeLiteralOrInterfaceBody();
     void CheckObjectTypeForDuplicatedProperties(ir::Expression *key, ArenaVector<ir::AstNode *> &members);
 
-    ir::ArrowFunctionExpression *ParseGenericArrowFunction(bool isThrowError = false);
+    ir::ArrowFunctionExpression *ParseGenericArrowFunction();
     ir::TSTypeAssertion *ParseTypeAssertion();
 
     ir::TSTypeParameterInstantiation *ParseTypeParameterInstantiation(TypeAnnotationParsingOptions *options);
@@ -107,6 +107,7 @@ protected:
     {
         return false;
     }
+    virtual ir::Statement *ParseTypeAliasStatement();
     virtual ir::TSTypeAliasDeclaration *ParseTypeAliasDeclaration()
     {
         return nullptr;

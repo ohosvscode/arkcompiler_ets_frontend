@@ -23,6 +23,7 @@ import doo, { fooModule as fooAs, too } from '@kit.ArkTS';
 import bbbb from '@kit.ArkTS';
 
 
+import process from '@ohos.process';
 
 
 
@@ -31,13 +32,15 @@ import bbbb from '@kit.ArkTS';
 taskpool.getTaskPoolInfo()
 
 function concurrency () {
-    const aaa: number = 123.0;
+    const aaa = 123;
     console.log(aaa);
 }
 
 process.isIsolatedProcess();
 taskpool.cancel();
-ArkTSUtils.locks.AsyncLock
-collections.Set()
-collections.Set()
+Set()
+Set()
 fooAs.getFoo();
+
+let lock1: AsyncLock = AsyncLock.request('lock1');
+let lock2 = new AsyncLock();

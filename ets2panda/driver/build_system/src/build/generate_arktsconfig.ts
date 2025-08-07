@@ -31,9 +31,10 @@ import {
   getOhmurlByApi,
   hasEntry,
   isSubPathOf,
+  readFirstLineSync,
   safeRealpath,
   toUnixPath
-} from '../utils';
+} from '../util/utils';
 import {
   AliasConfig,
   ArkTSConfigObject,
@@ -138,7 +139,7 @@ export class ArkTSConfigGenerator {
   private buildConfig: BuildConfig;
 
   private logger: Logger;
-  private aliasConfig: Map<string, Map<string, AliasConfig>>;
+  private aliasConfig: Record<string, Record<string, AliasConfig>>;
   private dynamicSDKPaths: Set<string>;
   private systemPathSection: Record<string, string[]>;
   private systemDependenciesSection: Record<string, DependencyItem>;
@@ -229,27 +230,38 @@ export class ArkTSConfigGenerator {
 
   private getPathSection(moduleInfo: ModuleInfo, arktsconfig: ArkTSConfig): void {
     arktsconfig.addPathMappings(this.systemPathSection);
-  
-    this.getAllFilesToPathSection(moduleInfo, arktsconfig);
-  
+
+    if (moduleInfo.language === LANGUAGE_VERSION.ARKTS_HYBRID) {
+      this.getAllFilesToPathSection(moduleInfo, arktsconfig);
+    }
+
     if (!hasEntry(moduleInfo)) {
       return;
     }
-  
+
     if (moduleInfo.language === LANGUAGE_VERSION.ARKTS_1_1) {
       return;
     }
-  
+
+    if (!moduleInfo.entryFile || !fs.existsSync(moduleInfo.entryFile)) {
+      return;
+    }
+    if (moduleInfo.language === LANGUAGE_VERSION.ARKTS_HYBRID) {
+      const firstLine = readFirstLineSync(moduleInfo.entryFile);
+      if (!firstLine?.includes('use static')) {
+        return;
+      }
+    }
+
     arktsconfig.addPathMappings({
       [moduleInfo.packageName]: [moduleInfo.moduleRootPath]
     });
   }
   
   
-  private getOhmurl(file: string, moduleInfo: ModuleInfo): string {
+  private getDependencyKey(file: string, moduleInfo: ModuleInfo): string {
     let unixFilePath: string = file.replace(/\\/g, '/');
-    let ohmurl: string = moduleInfo.packageName + '/' + unixFilePath;
-    return changeFileExtension(ohmurl, '');
+    return moduleInfo.packageName + '/' + unixFilePath;
   }
 
   private getDependenciesSection(moduleInfo: ModuleInfo, arktsconfig: ArkTSConfig): void {
@@ -266,7 +278,7 @@ export class ArkTSConfigGenerator {
       const files = declFilesObject.files;
 
       Object.keys(files).forEach((file: string) => {
-        const ohmurl: string = this.getOhmurl(file, depModuleInfo);
+        const dependencyKey: string = this.getDependencyKey(file, depModuleInfo);
         const depItem: DependencyItem = {
           language: 'js',
           path: files[file].declPath,
@@ -274,7 +286,7 @@ export class ArkTSConfigGenerator {
         };
 
         arktsconfig.addDependency({
-          name: ohmurl,
+          name: dependencyKey,
           item: depItem
         });
 
@@ -321,18 +333,20 @@ export class ArkTSConfigGenerator {
   }
 
   private processAlias(arktsconfigs: ArkTSConfig): void {
-    const aliasForPkg: Map<string, AliasConfig> | undefined = this.aliasConfig?.get(arktsconfigs.getPackageName());
-
-    aliasForPkg?.forEach((aliasConfig, aliasName) => {
+    const aliasForPkg = this.aliasConfig?.[arktsconfigs.getPackageName()];
+    if (!aliasForPkg) {
+      return;
+    }
+    for (const [aliasName, aliasConfig] of Object.entries(aliasForPkg)) {
       if (aliasConfig.isStatic) {
-        return;
+        continue;
       }
       if (aliasConfig.originalAPIName.startsWith('@kit')) {
         this.processStaticAlias(aliasName, aliasConfig, arktsconfigs);
       } else {
         this.processDynamicAlias(aliasName, aliasConfig, arktsconfigs);
       }
-    });
+    }
   }
 
   private traverseDependencies(
@@ -393,14 +407,13 @@ export class ArkTSConfigGenerator {
     baseName: string,
     relativePath: string,
     isExcludedDir: boolean,
-    prefix: string = '',
     separator: string = '.'
   ): string {
-    return prefix + (isExcludedDir
+    return isExcludedDir
       ? baseName
-      : (relativePath ? `${relativePath}${separator}${baseName}` : baseName)
-    );
+      : (relativePath ? `${relativePath}${separator}${baseName}` : baseName);
   }
+  
 
   private processDynamicFile(ctx: DynamicFileContext): void {
     const {
@@ -418,12 +431,13 @@ export class ArkTSConfigGenerator {
 
     const baseName = path.basename(fileName, '.d.ets');
     const normalizedRelativePath = relativePath.replace(/\//g, separator);
-    const key = this.buildDynamicKey(baseName, normalizedRelativePath, isExcludedDir, prefix, separator);
+    const key = this.buildDynamicKey(baseName, normalizedRelativePath, isExcludedDir, separator);
 
-    dependencySection[key] = {
+    dependencySection[prefix + key] = {
       language: 'js',
       path: filePath,
-      ohmUrl: getOhmurlByApi(baseName)
+      ohmUrl: getOhmurlByApi(baseName),
+      alias: [key]
     };
   }
 

@@ -20,4 +20,4 @@ const _innerFunc = (arg: { x: number } | undefined): number => {
     return arg.x;
 };
 
-/* @@? 16:26 Error SyntaxError: Invalid Type. */
+/* @@? 16:26 Error SyntaxError: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */

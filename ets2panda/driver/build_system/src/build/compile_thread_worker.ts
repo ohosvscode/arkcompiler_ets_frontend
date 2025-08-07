@@ -14,13 +14,12 @@
  */
 
 import { parentPort, workerData } from 'worker_threads';
-import { CompileFileInfo, JobInfo } from '../types';
-import * as fs from 'fs';
+import { JobInfo } from '../types';
 import * as path from 'path';
 import {
   changeFileExtension,
   ensurePathExists
-} from '../utils';
+} from '../util/utils';
 import {
   DECL_ETS_SUFFIX,
   KOALA_WRAPPER_PATH_FROM_SDK
@@ -38,6 +37,7 @@ import {
 } from '../logger';
 import { ErrorCode } from '../error_code';
 import { KitImportTransformer } from '../plugins/KitImportTransformer';
+import { initKoalaModules } from '../init/init_koala_modules';
 
 const { workerId } = workerData;
 
@@ -45,8 +45,7 @@ function compileAbc(jobInfo: JobInfo): void {
   let config = jobInfo.buildConfig as BuildConfig;
   Logger.getInstance(config);
   PluginDriver.getInstance().initPlugins(config);
-  const koalaWrapperPath = path.resolve(config.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
-  let { arkts, arktsGlobal } = require(koalaWrapperPath);
+  let { arkts, arktsGlobal } = initKoalaModules(config)
   const isDebug = config.buildMode === BUILD_MODE.DEBUG;
 
   let errorStatus = false;
@@ -62,6 +61,7 @@ function compileAbc(jobInfo: JobInfo): void {
 
     if (isDebug) {
       ets2pandaCmd.push('--debug-info');
+      ets2pandaCmd.push('--opt-level=0');
     }
     ets2pandaCmd.push(fileInfo.filePath);
 
@@ -73,11 +73,15 @@ function compileAbc(jobInfo: JobInfo): void {
     PluginDriver.getInstance().getPluginContext().setContextPtr(context);
 
     arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, context);
-    if (config.aliasConfig?.size > 0) {
+    if (config.aliasConfig && Object.keys(config.aliasConfig).length > 0) {
       // if aliasConfig is set, transform aliasName@kit.xxx to default@ohos.xxx through the plugin
       let ast = arkts.EtsScript.fromContext();
-      let transformAst = new KitImportTransformer(arkts, arktsGlobal.compilerContext.program,
-                                                  config.buildSdkPath, config.aliasConfig).transform(ast);
+      let transformAst = new KitImportTransformer(
+        arkts,
+        arktsGlobal.compilerContext.program,
+        config.buildSdkPath,
+        config.aliasConfig
+      ).transform(ast);
       PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
     }
     PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
@@ -87,7 +91,7 @@ function compileAbc(jobInfo: JobInfo): void {
     if (config.hasMainModule && (config.byteCodeHar || config.moduleType === OHOS_MODULE_TYPE.SHARED)) {
       let filePathFromModuleRoot: string = path.relative(config.moduleRootPath, fileInfo.filePath);
       let declEtsOutputPath: string = changeFileExtension(
-        path.join(config.declgenV2OutPath as string, config.packageName, filePathFromModuleRoot),
+        path.join(config.declgenV2OutPath as string, filePathFromModuleRoot),
         DECL_ETS_SUFFIX
       );
       ensurePathExists(declEtsOutputPath);
@@ -123,8 +127,7 @@ function compileExternalProgram(jobInfo: JobInfo): void {
   let config = jobInfo.buildConfig as BuildConfig;
   Logger.getInstance(config);
   PluginDriver.getInstance().initPlugins(config);
-  const koalaWrapperPath = path.resolve(config.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
-  let { arkts, arktsGlobal } = require(koalaWrapperPath);
+  let { arkts, arktsGlobal } = initKoalaModules(config)
   const isDebug = config.buildMode === BUILD_MODE.DEBUG;
 
   let errorStatus = false;
@@ -134,6 +137,7 @@ function compileExternalProgram(jobInfo: JobInfo): void {
 
     if (isDebug) {
       ets2pandaCmd.push('--debug-info');
+      ets2pandaCmd.push('--opt-level=0');
     }
     ets2pandaCmd.push(fileInfo.filePath);
 

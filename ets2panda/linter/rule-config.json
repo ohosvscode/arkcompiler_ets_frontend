@@ -11,14 +11,23 @@
     "arkts-no-globalthis",
     "arkts-no-func-props",
     "arkts-no-func-bind",
+    "arkts-no-function-return-this",
     "arkts-limited-stdlib",
+    "arkts-no-class-add-super-prop-with-readonly",
+    "arkts-var-assignment-before-use",
+    "arkts-concurrent-deprecated-apis",
     "arkts-no-classes-as-obj",
     "arkts-obj-literal-props",
+    "arkts-no-template-string-type",
+    "arkts-obj-literal-key-type",
     "arkts-optional-methods",
+    "arkts-use-long-for-large-numeric-literal",
     "arkts-numeric-semantic",
     "arkts-incompatible-function-types",
     "arkts-limited-void-type",
+    "arkts-distinct-infinity-bitwise-inversion",
     "arkts-no-void-operator",
+    "arkts-no-local-class",
     "arkts-no-ts-overload",
     "arkts-limited-literal-types",
     "arkts-no-exponent-op",
@@ -41,6 +50,8 @@
     "arkts-no-tuples-arrays",
     "arkts-class-static-initialization",
     "arkts-invalid-identifier",
+    "arkts-no-import-json-file",
+    "arkts-no-import-namespace-with-star-as-var",
     "arkts-no-extends-expression",
     "arkts-no-ts-like-function-call",
     "arkts-method-inherit-rule",
@@ -49,6 +60,8 @@
     "arkts-limited-stdlib-no-setCloneList",
     "arkts-limited-stdlib-no-setTransferList",
     "arkts-builtin-object-getOwnPropertyNames",
+    "arkts-no-class-omit-interface-optional-prop",
+    "arkts-class-no-signature-distinct-with-object-public-api",
     "arkts-no-sparse-array",
     "arkts-no-enum-prop-as-type",
     "arkts-no-ts-like-smart-type",
@@ -59,7 +72,10 @@
     "arkts-only-support-decimal-bigint-literal",
     "arkts-unsupport-operator",
 	"arkts-no-duplicate-function-name",
-	"arkts-subclass-must-call-super-constructor-with-args"
+    "arkts-require-func-arg-type",
+	"arkts-subclass-must-call-super-constructor-with-args",
+    "arkts-no-esobject-support",
+    "arkts-not-support-tuple-generic-validation"
   ],
   "interop": [
     "arkts-interop-js2s-inherit-js-class",
@@ -92,7 +108,8 @@
     "arkts-interop-js2s-call-js-method",
     "arkts-interop-js2s-instanceof-js-type",
     "arkts-interop-js2s-self-addtion-reduction",
-    "arkts-promise-with-void-type-need-undefined-as-resolve-arg"
+    "arkts-promise-with-void-type-need-undefined-as-resolve-arg",
+    "arkts-class-same-type-prop-with-super"
   ],
   "ArkUI": [
     "arkui-no-!!-bidirectional-data-binding",
@@ -116,7 +133,15 @@
     "arkui-no-localbuilder-decorator",
     "arkui-statestyles-block-need-arrow-func",
     "arkui-repeat-disable-default-virtualscroll",
-    "arkui-wrapbuilder-require-arrow-func-generic"
+    "arkui-wrappedbuilder-require-arrow-func-generic",
+    "arkui-wrapbuilder-require-arrow-func-generic",
+    "arkui-no-deprecated-api",
+    "arkui-buildernode-generic-no-tuple",
+    "arkui-buildernode-update-no-literal",
+    "arkui-buildernode-no-nestingbuildersupported",
+    "arkui-sdk-common-deprecated-api",
+    "arkui-sdk-common-whitelist-api",
+    "arkui-sdk-common-behaviorchange-api"
   ],
   "builtin": [
     "arkts-builtin-thisArgs",
@@ -136,7 +161,9 @@
     "sdk-constructor-funcs",
     "sdk-no-literal-as-property-name",
     "sdk-no-decl-with-duplicate-name",
-    "sdk-type-query"
+    "sdk-type-query",
+    "sdk-ability-asynchronous-lifecycle",
+    "sdk-ability-lifecycle-monitor"
   ],
   "concurrent": [
     "arkts-no-need-stdlib-ason",

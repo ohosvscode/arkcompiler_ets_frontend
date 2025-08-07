@@ -90,7 +90,7 @@ static ETSObjectType *FunctionTypeToFunctionalInterfaceType(ETSChecker *checker,
         }
 
         auto substitution = Substitution {};
-        ES2PANDA_ASSERT(functionN != nullptr);
+        ES2PANDA_ASSERT(functionN != nullptr && nPosParams <= functionN->TypeArguments().size());
         for (size_t i = 0; i < nPosParams; i++) {
             substitution.emplace(functionN->TypeArguments()[i]->AsETSTypeParameter(),
                                  checker->MaybeBoxType(signature->Params()[i]->TsType()));
@@ -204,11 +204,17 @@ static Signature *EnhanceSignatureSubstitution(TypeRelation *relation, Signature
             return nullptr;
         }
     }
+
+    if (!enhance(sub->ReturnType(), super->ReturnType())) {
+        return nullptr;
+    }
+
     if (super->RestVar() != nullptr) {
         if (!enhance(sub->RestVar()->TsType(), super->RestVar()->TsType())) {
             return nullptr;
         }
     }
+
     return sub->Substitute(relation, &substitution);
 }
 

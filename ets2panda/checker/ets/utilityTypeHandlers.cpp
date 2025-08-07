@@ -22,6 +22,7 @@
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "varbinder/ETSBinder.h"
 #include "checker/types/ets/etsPartialTypeParameter.h"
+#include "util/nameMangler.h"
 
 #include <checker/types/gradualType.h>
 
@@ -90,7 +91,9 @@ static std::pair<util::StringView, util::StringView> GetPartialClassName(ETSChec
 {
     // Partial class name for class 'T' will be 'T$partial'
     auto const addSuffix = [checker](util::StringView name) {
-        return util::UString(name.Mutf8() + PARTIAL_CLASS_SUFFIX, checker->ProgramAllocator()).View();
+        std::string newName =
+            util::NameMangler::GetInstance()->CreateMangledNameByTypeAndName(util::NameMangler::PARTIAL, name);
+        return util::UString(newName, checker->ProgramAllocator()).View();
     };
 
     auto declIdent = typeNode->IsClassDefinition() ? typeNode->AsClassDefinition()->Ident()
@@ -120,11 +123,7 @@ static T *CloneNodeIfNotNullptr(T *node, ArenaAllocator *allocator)
 Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
 {
     ES2PANDA_ASSERT(typeToBePartial->IsETSReferenceType());
-    if (typeToBePartial->IsTypeError()) {
-        return typeToBePartial;
-    }
-
-    if (typeToBePartial->IsETSAnyType()) {
+    if (typeToBePartial->IsTypeError() || typeToBePartial->IsETSNeverType() || typeToBePartial->IsETSAnyType()) {
         return typeToBePartial;
     }
 
@@ -326,6 +325,7 @@ ir::ClassProperty *ETSChecker::CreateNullishProperty(ir::ClassProperty *const pr
     prop->SetValue(nullptr);
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const propClone = prop->Clone(ProgramAllocator(), newClassDefinition)->AsClassProperty();
+    propClone->CleanCheckInformation();
 
     // Revert original property value
     prop->SetValue(propSavedValue);
@@ -504,8 +504,12 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
              prop->AsMethodDefinition()->Function()->IsSetter())) {
             auto *method = prop->AsMethodDefinition();
             ES2PANDA_ASSERT(method->Id() != nullptr);
+            auto isBrokenSetter = method->Function()->IsSetter() && method->Function()->Params().size() != 1;
+            auto isBrokenGetter = method->Function()->IsGetter() && !method->Function()->Params().empty();
             if (newClassDefinition->Scope()->FindLocal(method->Id()->Name(),
-                                                       varbinder::ResolveBindingOptions::VARIABLES) != nullptr) {
+                                                       varbinder::ResolveBindingOptions::VARIABLES) != nullptr ||
+                isBrokenSetter || isBrokenGetter) {
+                ES2PANDA_ASSERT(IsAnyError());
                 continue;
             }
 
@@ -547,6 +551,7 @@ static void SetupFunctionParams(ir::ScriptFunction *function, varbinder::Functio
                          checker->ProgramAllocNode<ir::ETSUndefinedType>(checker->ProgramAllocator())},
                         checker->ProgramAllocator()->Adapter()),
                     checker->ProgramAllocator());
+            ES2PANDA_ASSERT(unionType != nullptr);
             paramExpr->Ident()->SetTsTypeAnnotation(unionType);
             unionType->SetParent(paramExpr->Ident());
         }

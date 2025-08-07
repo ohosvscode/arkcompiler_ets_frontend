@@ -197,9 +197,9 @@ ir::Statement *ParserImpl::ParseStatementBasedOnTokenType(StatementParsingFlags 
             lexer_->NextToken();
             return nullptr;
         case lexer::TokenType::KEYW_ENUM:
-            return ParseEnumDeclaration();
+            return ParseEnumStatement(flags);
         case lexer::TokenType::KEYW_INTERFACE:
-            return ParseInterfaceDeclaration(false);
+            return ParseInterfaceStatement(flags);
         case lexer::TokenType::PUNCTUATOR_AT:
             if (IsETSParser()) {
                 return ParseAnnotationsInStatement(flags);
@@ -324,6 +324,24 @@ ir::Statement *ParserImpl::ParseClassStatement(StatementParsingFlags flags, ir::
     }
 
     return ParseClassDeclaration(modifiers, modFlags);
+}
+
+ir::Statement *ParserImpl::ParseInterfaceStatement(StatementParsingFlags flags)
+{
+    if ((flags & StatementParsingFlags::ALLOW_LEXICAL) == 0) {
+        LogError(diagnostic::LEXICAL_DEC_NOT_ALLOWED_IN_SINGLE_STATEMENT_CONTEXT);
+    }
+
+    return ParseInterfaceDeclaration(false);
+}
+
+ir::Statement *ParserImpl::ParseEnumStatement(StatementParsingFlags flags)
+{
+    if ((flags & StatementParsingFlags::ALLOW_LEXICAL) == 0) {
+        LogError(diagnostic::LEXICAL_DEC_NOT_ALLOWED_IN_SINGLE_STATEMENT_CONTEXT);
+    }
+
+    return ParseEnumDeclaration();
 }
 
 ir::Statement *ParserImpl::ParseStructDeclaration(ir::ClassDefinitionModifiers modifiers, ir::ModifierFlags flags)
@@ -744,9 +762,6 @@ ir::Statement *ParserImpl::ParseExpressionStatement(StatementParsingFlags flags)
     }
 
     ir::Expression *exprNode = ParseExpression(ExpressionParseFlags::ACCEPT_COMMA);
-    if (exprNode == nullptr) {  // Error processing.
-        return AllocBrokenStatement(Lexer()->GetToken().Loc());
-    }
 
     context_.Status() = savedStatus;
     lexer::SourcePosition endPos = exprNode->End();
@@ -776,6 +791,15 @@ std::tuple<ForStatementKind, ir::Expression *, ir::Expression *> ParserImpl::Par
     ir::Expression *rightNode = nullptr;
 
     if (lexer_->GetToken().IsForInOf()) {
+        ES2PANDA_ASSERT(initNode != nullptr);
+        if (!initNode->IsVariableDeclaration()) {
+            LogError(diagnostic::INVALID_LEFT_HAND_IN_FOR_OF, {}, lexer_->GetToken().Start());
+            return {forKind, rightNode, updateNode};
+        }
+        if (initNode->AsVariableDeclaration()->Declarators().empty()) {
+            LogError(diagnostic::INVALID_LEFT_HAND_IN_FOR_OF, {}, initNode->Start());
+            return {forKind, rightNode, updateNode};
+        }
         const ir::VariableDeclarator *varDecl = initNode->AsVariableDeclaration()->Declarators().front();
 
         if (lexer_->GetToken().KeywordType() == lexer::TokenType::KEYW_IN) {
@@ -869,6 +893,8 @@ std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> 
 std::tuple<ForStatementKind, ir::AstNode *, ir::Expression *, ir::Expression *> ParserImpl::ParseForInOf(
     ir::Expression *leftNode, ExpressionParseFlags exprFlags, bool isAwait)
 {
+    ES2PANDA_ASSERT(lexer_ != nullptr);
+    ES2PANDA_ASSERT(leftNode != nullptr);
     ir::Expression *updateNode = nullptr;
     ir::Expression *rightNode = nullptr;
     if (lexer_->GetToken().IsForInOf()) {
@@ -1000,6 +1026,8 @@ bool ParserImpl::GetCanBeForInOf(ir::Expression *leftNode, ir::AstNode *initNode
         if (lexer_->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
             lexer_->NextToken();
             canBeForInOf = false;
+        } else if (!initNode->IsVariableDeclaration()) {
+            LogError(diagnostic::INVALID_LEFT_HAND_IN_FOR_OF);
         } else if (initNode->AsVariableDeclaration()->Declarators().size() > 1 && lexer_->GetToken().IsForInOf()) {
             LogError(diagnostic::INVALID_LEFT_HAND_IN_FOR_OF, {},
                      initNode->AsVariableDeclaration()->Declarators()[1]->Start());

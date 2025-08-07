@@ -348,6 +348,9 @@ ir::AstNode *EnumPostCheckLoweringPhase::GenerateValueOfCall(ir::AstNode *const 
         return node;
     }
     node->Parent()->AddAstNodeFlags(ir::AstNodeFlags::RECHECK);
+    if (node->AsExpression()->TsType()->IsTypeError()) {
+        return node;
+    }
     if (node->AsExpression()->TsType()->AsETSEnumType()->NodeIsEnumLiteral(node->AsExpression())) {
         return InlineValueOf(node->AsMemberExpression(), context_->Allocator());
     }
@@ -382,6 +385,36 @@ ir::SwitchStatement *EnumPostCheckLoweringPhase::GenerateGetOrdinalCallForSwitch
     return node;
 }
 
+static void RecheckNode(ir::AstNode *node, checker::ETSChecker *checker)
+{
+    // No parent class means that this node is not in the inheritance of the class
+    auto *parentClass = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION);
+    if (parentClass == nullptr) {
+        return;
+    }
+    if (node->IsExpression()) {
+        node->AsExpression()->SetTsType(nullptr);  // force recheck
+    }
+    checker::SavedCheckerContext savedContext(checker, checker->Context().Status(),
+                                              parentClass->AsClassDefinition()->TsType()->AsETSObjectType());
+    node->RemoveAstNodeFlags(ir::AstNodeFlags::RECHECK);
+    node->Check(checker);
+
+    if (node->IsExpression() && node->AsExpression()->TsType() != nullptr &&
+        !node->AsExpression()->TsType()->IsETSIntEnumType()) {
+        node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    }
+}
+
+ir::AstNode *EnumPostCheckLoweringPhase::BuildEnumCasting(ir::AstNode *const node)
+{
+    auto castFlag = NeedHandleEnumCasting(node->AsTSAsExpression());
+    if (castFlag == EnumCastType::NONE) {
+        return node;
+    }
+    return GenerateEnumCasting(node->AsTSAsExpression(), castFlag);
+};
+
 bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
     if (program->Extension() != ScriptExtension::ETS) {
@@ -397,28 +430,17 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
         // clang-format off
         [this](ir::AstNode *const node) -> ir::AstNode* {
             if (node->HasAstNodeFlags(ir::AstNodeFlags::RECHECK)) {
-                if (node->IsExpression()) {
-                    node->AsExpression()->SetTsType(nullptr);  // force recheck
-                }
-                auto *parentClass = util::Helpers::FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION);
-                checker::SavedCheckerContext savedContext(checker_, checker_->Context().Status(),
-                                              parentClass->AsClassDefinition()->TsType()->AsETSObjectType());
-                node->RemoveAstNodeFlags(ir::AstNodeFlags::RECHECK);
-                node->Check(checker_);
-                if (node->IsExpression() && node->AsExpression()->TsType() != nullptr &&
-                    !node->AsExpression()->TsType()->IsETSIntEnumType()) {
-                    node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
-                }
+                RecheckNode(node, checker_);
             }
             if (node->HasAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF)) {
-                return GenerateValueOfCall(node);
+                auto newNode = node;
+                if (node->IsTSAsExpression()) {
+                    newNode = BuildEnumCasting(newNode);
+                }
+                return GenerateValueOfCall(newNode);
             }
             if (node->IsTSAsExpression()) {
-                auto castFlag = NeedHandleEnumCasting(node->AsTSAsExpression());
-                if (castFlag == EnumCastType::NONE) {
-                    return node;
-                }
-                return GenerateEnumCasting(node->AsTSAsExpression(), castFlag);
+                return BuildEnumCasting(node);
             }
             if (node->IsSwitchStatement() && (node->AsSwitchStatement()->Discriminant()->TsType() != nullptr) &&
                 node->AsSwitchStatement()->Discriminant()->TsType()->IsETSEnumType()) {

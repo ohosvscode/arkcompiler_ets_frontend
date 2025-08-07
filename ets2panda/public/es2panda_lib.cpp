@@ -512,6 +512,16 @@ extern __attribute__((unused)) es2panda_Context *CreateContextGenerateAbcForExte
     return reinterpret_cast<es2panda_Context *>(res);
 }
 
+extern "C" __attribute__((unused)) es2panda_Context *CreateContextFromStringWithHistory(es2panda_Config *config,
+                                                                                        const char *source,
+                                                                                        char const *fileName)
+{
+    // NOTE: gogabr. avoid copying source.
+    es2panda_Context *context = CreateContextFromString(config, source, fileName);
+    ir::EnableContextHistory();
+    return context;
+}
+
 __attribute__((unused)) static Context *Parse(Context *ctx)
 {
     if (ctx->state != ES2PANDA_STATE_NEW) {
@@ -903,18 +913,20 @@ extern "C" const es2panda_DiagnosticKind *CreateDiagnosticKind(es2panda_Context 
 }
 
 extern "C" es2panda_DiagnosticInfo *CreateDiagnosticInfo(es2panda_Context *context, const es2panda_DiagnosticKind *kind,
-                                                         const char **args, size_t argc)
+                                                         const char **args, size_t argc, es2panda_SourcePosition *pos)
 {
     auto *allocator = reinterpret_cast<Context *>(context)->allocator;
     auto diagnosticInfo = allocator->New<es2panda_DiagnosticInfo>();
     diagnosticInfo->kind = kind;
     diagnosticInfo->args = args;
     diagnosticInfo->argc = argc;
+    diagnosticInfo->pos = pos;
     return diagnosticInfo;
 }
 
 extern "C" es2panda_SuggestionInfo *CreateSuggestionInfo(es2panda_Context *context, const es2panda_DiagnosticKind *kind,
-                                                         const char **args, size_t argc, const char *substitutionCode)
+                                                         const char **args, size_t argc, const char *substitutionCode,
+                                                         es2panda_SourceRange *range)
 {
     auto *allocator = reinterpret_cast<Context *>(context)->allocator;
     auto suggestionInfo = allocator->New<es2panda_SuggestionInfo>();
@@ -922,11 +934,12 @@ extern "C" es2panda_SuggestionInfo *CreateSuggestionInfo(es2panda_Context *conte
     suggestionInfo->args = args;
     suggestionInfo->argc = argc;
     suggestionInfo->substitutionCode = substitutionCode;
+    suggestionInfo->range = range;
     return suggestionInfo;
 }
 
 extern "C" void LogDiagnosticWithSuggestion(es2panda_Context *context, const es2panda_DiagnosticInfo *diagnosticInfo,
-                                            const es2panda_SuggestionInfo *suggestionInfo, es2panda_SourceRange *range)
+                                            const es2panda_SuggestionInfo *suggestionInfo)
 {
     auto ctx = reinterpret_cast<Context *>(context);
     auto diagnostickind = reinterpret_cast<const diagnostic::DiagnosticKind *>(diagnosticInfo->kind);
@@ -942,9 +955,8 @@ extern "C" void LogDiagnosticWithSuggestion(es2panda_Context *context, const es2
         suggestionParams.push_back(suggestionInfo->args[i]);
     }
 
-    auto *allocator = reinterpret_cast<Context *>(context)->allocator;
-    auto E2pRange = reinterpret_cast<lexer::SourceRange *>(range);
-    auto posE2p = allocator->New<lexer::SourcePosition>(E2pRange->start);
+    auto E2pRange = reinterpret_cast<lexer::SourceRange *>(suggestionInfo->range);
+    auto posE2p = reinterpret_cast<lexer::SourcePosition *>(diagnosticInfo->pos);
     auto suggestion = ctx->diagnosticEngine->CreateSuggestion(suggestionkind, suggestionParams,
                                                               suggestionInfo->substitutionCode, E2pRange);
     ctx->diagnosticEngine->LogDiagnostic(*diagnostickind, diagnosticParams, *posE2p, suggestion);
@@ -1257,7 +1269,7 @@ extern "C" es2panda_AstNode **AllDeclarationsByNameFromProgram([[maybe_unused]] 
 extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2panda_Context *ctx,
                                                                          const char *outputDeclEts,
                                                                          const char *outputEts, bool exportAll,
-                                                                         bool isolated)
+                                                                         bool isolated, const char *recordFile)
 {
     auto *ctxImpl = reinterpret_cast<Context *>(ctx);
     auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctxImpl->GetChecker());
@@ -1267,6 +1279,7 @@ extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2pand
     declgenOptions.outputDeclEts = outputDeclEts ? outputDeclEts : "";
     declgenOptions.outputEts = outputEts ? outputEts : "";
     declgenOptions.isolated = isolated;
+    declgenOptions.recordFile = recordFile ? recordFile : "";
 
     return ark::es2panda::declgen_ets2ts::GenerateTsDeclarations(checker, ctxImpl->parserProgram, declgenOptions) ? 0
                                                                                                                   : 1;
@@ -1343,6 +1356,7 @@ es2panda_Impl g_impl = {
     CreateContextFromFile,
     CreateCacheContextFromFile,
     CreateContextFromString,
+    CreateContextFromStringWithHistory,
     CreateCacheContextFromString,
     CreateContextGenerateAbcForExternalSourceFiles,
     ProceedToState,

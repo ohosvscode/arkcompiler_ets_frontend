@@ -319,11 +319,10 @@ bool ETSObjectType::ReplaceArgumentInSignature(std::vector<Signature *> &signatu
 void ETSObjectType::AddSignatureFromFunction(std::vector<Signature *> &signatures, PropertySearchFlags flags,
                                              ETSChecker *checker, varbinder::LocalVariable *found) const
 {
-    if (found == nullptr || found->TsType()->IsTypeError()) {
+    if (found == nullptr || !found->TsType()->IsETSFunctionType()) {
         return;
     }
 
-    ES2PANDA_ASSERT(found->TsType()->IsETSFunctionType());
     for (auto *it : found->TsType()->AsETSFunctionType()->CallSignatures()) {
         if (std::find(signatures.begin(), signatures.end(), it) != signatures.end()) {
             continue;
@@ -649,13 +648,12 @@ void ETSObjectType::SubstitutePartialTypes(TypeRelation *relation, Type *other)
 void ETSObjectType::IdenticalUptoTypeArguments(TypeRelation *relation, Type *other)
 {
     relation->Result(false);
+    if (!other->IsETSObjectType() || !CheckIdenticalFlags(other->AsETSObjectType())) {
+        return;
+    }
 
     if (IsPartial()) {
         SubstitutePartialTypes(relation, other);
-    }
-
-    if (!other->IsETSObjectType() || !CheckIdenticalFlags(other->AsETSObjectType())) {
-        return;
     }
 
     // NOTE: (DZ) only both Partial types can be compatible.
@@ -666,7 +664,7 @@ void ETSObjectType::IdenticalUptoTypeArguments(TypeRelation *relation, Type *oth
 
     auto *thisBase = GetOriginalBaseType();
     auto *otherBase = other->AsETSObjectType()->GetOriginalBaseType();
-    if (thisBase->Variable() != otherBase->Variable()) {
+    if (thisBase->Variable()->Declaration()->Node() != otherBase->Variable()->Declaration()->Node()) {
         return;
     }
 
@@ -1433,6 +1431,25 @@ ETSObjectType *ETSObjectType::SubstituteArguments(TypeRelation *relation, ArenaV
 ETSChecker *ETSObjectType::GetETSChecker()
 {
     return relation_->GetChecker()->AsETSChecker();
+}
+
+void ETSObjectType::CheckAndInstantiateProperties() const
+{
+    auto *checker = relation_->GetChecker()->AsETSChecker();
+    auto *declNode = GetDeclNode();
+    if (HasObjectFlag(ETSObjectFlags::BUILTIN_TYPE) && declNode == nullptr) {
+        declNode = SuperType()->GetDeclNode();
+    }
+    if (declNode == nullptr) {
+        ES2PANDA_ASSERT(checker->IsAnyError());
+        return;
+    }
+
+    TypeStackElement tse {checker, this, {{diagnostic::CYCLIC_INHERITANCE, {this->Name()}}}, declNode->Start()};
+    if (tse.HasTypeError()) {
+        return;
+    }
+    InstantiateProperties();
 }
 
 void ETSObjectType::InstantiateProperties() const

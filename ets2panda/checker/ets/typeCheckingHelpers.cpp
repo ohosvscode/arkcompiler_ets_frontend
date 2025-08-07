@@ -78,6 +78,10 @@ bool ETSChecker::CheckNonNullish(ir::Expression const *expr)
         return true;
     }
 
+    if (expr->TsType()->IsETSPartialTypeParameter()) {
+        return true;
+    }
+
     if (HasStatus(checker::CheckerStatus::IN_EXTENSION_ACCESSOR_CHECK)) {
         return false;
     }
@@ -124,6 +128,10 @@ Type *ETSChecker::RemoveNullType(Type *const type)
         return type;
     }
 
+    if (type->IsETSPartialTypeParameter()) {
+        return type;
+    }
+
     if (type->IsETSTypeParameter()) {
         // Strict equality produces incorrect NonNullish types #21526
         return type;
@@ -157,6 +165,10 @@ Type *ETSChecker::RemoveUndefinedType(Type *const type)
         return type;
     }
 
+    if (type->IsETSPartialTypeParameter()) {
+        return type;
+    }
+
     if (type->IsETSUndefinedType()) {
         return GetGlobalTypesHolder()->GlobalETSNeverType();
     }
@@ -182,6 +194,11 @@ std::pair<Type *, Type *> ETSChecker::RemoveNullishTypes(Type *type)
 
     if (type->IsETSAnyType()) {
         return {type, type};
+    }
+
+    if (type->IsETSPartialTypeParameter()) {
+        return {GetGlobalTypesHolder()->GlobalETSNeverType(),
+                ProgramAllocator()->New<ETSNonNullishType>(type->AsETSPartialTypeParameter()->GetUnderlying())};
     }
 
     if (type->IsETSTypeParameter()) {
@@ -568,7 +585,7 @@ static Type *GetTypeFromVarLikeVariableDeclaration(ETSChecker *checker, varbinde
         var->SetTsType(checker->GlobalTypeError());
         return checker->GlobalTypeError();
     }
-    return declNode->Check(checker);
+    return var->SetTsType(declNode->Check(checker));
 }
 
 Type *ETSChecker::GetTypeFromVariableDeclaration(varbinder::Variable *const var)
@@ -1028,19 +1045,18 @@ void ETSChecker::CheckFunctionSignatureAnnotations(const ArenaVector<ir::Express
                                                    ir::TSTypeParameterDeclaration *typeParams,
                                                    ir::TypeNode *returnTypeAnnotation)
 {
-    if (typeParams != nullptr) {
-        for (auto *typeParam : typeParams->Params()) {
-            std::ignore = SetUpParameterType(typeParam);
-            CheckAnnotations(typeParam->Annotations());
-        }
-    }
-
     for (auto *param : params) {
         if (param->IsETSParameterExpression()) {
             CheckAnnotations(param->AsETSParameterExpression()->Annotations());
             if (param->AsETSParameterExpression()->TypeAnnotation() != nullptr) {
                 CheckAnnotations(param->AsETSParameterExpression()->TypeAnnotation()->Annotations());
             }
+        }
+    }
+
+    if (typeParams != nullptr) {
+        for (auto *typeParam : typeParams->Params()) {
+            CheckAnnotations(typeParam->Annotations());
         }
     }
 
@@ -1193,7 +1209,8 @@ static auto IsNonArrayLiteral(ir::Expression *init)
         return true;
     }
 
-    if (init->TsType()->IsETSEnumType() && init->TsType()->AsETSEnumType()->NodeIsEnumLiteral(init)) {
+    if (init->TsType() != nullptr && init->TsType()->IsETSEnumType() &&
+        init->TsType()->AsETSEnumType()->NodeIsEnumLiteral(init)) {
         return true;
     }
     return false;
@@ -1600,6 +1617,9 @@ bool ETSChecker::ResolveLambdaArgumentType(Signature *signature, ir::Expression 
 
 bool ETSChecker::TrailingLambdaTypeInference(Signature *signature, const ArenaVector<ir::Expression *> &arguments)
 {
+    if (arguments.empty() || signature->GetSignatureInfo()->params.empty()) {
+        return false;
+    }
     ES2PANDA_ASSERT(arguments.back()->IsArrowFunctionExpression());
     const size_t lastParamPos = signature->GetSignatureInfo()->params.size() - 1;
     const size_t lastArgPos = arguments.size() - 1;

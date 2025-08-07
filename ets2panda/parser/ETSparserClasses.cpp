@@ -223,6 +223,9 @@ std::tuple<ir::ModifierFlags, bool, bool> ETSParser::ParseClassMemberAccessModif
             accessFlag = ir::ModifierFlags::INTERNAL_PROTECTED;
             break;
         }
+        case lexer::TokenType::EOS: {  // process invalid tokenType
+            return {ir::ModifierFlags::NONE, false, false};
+        }
         default: {
             ES2PANDA_UNREACHABLE();
         }
@@ -510,7 +513,7 @@ void ETSParser::ParseClassFieldDefinition(ir::Identifier *fieldName, ir::Modifie
     } else if (typeAnnotation == nullptr) {
         typeAnnotation = AllocNode<ir::BrokenTypeNode>(Allocator());
         typeAnnotation->SetRange({endLoc, endLoc});
-        LogError(diagnostic::FIELD_TPYE_ANNOTATION_MISSING, {}, endLoc);
+        LogError(diagnostic::FIELD_TYPE_ANNOTATION_MISSING, {}, endLoc);
     }
 
     ValidateFieldModifiers(modifiers, optionalField, initializer, start);
@@ -546,7 +549,7 @@ ir::OverloadDeclaration *ETSParser::ParseClassOverloadDeclaration(ir::ModifierFl
         modifiers |= ir::ModifierFlags::CONSTRUCTOR;
         Lexer()->NextToken();
     } else {
-        overloadName = ExpectIdentifier(false, true, TypeAnnotationParsingOptions::REPORT_ERROR);
+        overloadName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::REPORT_ERROR);
     }
 
     auto *overloadDef = AllocNode<ir::OverloadDeclaration>(overloadName->Clone(Allocator(), nullptr)->AsExpression(),
@@ -879,7 +882,7 @@ ir::Statement *ETSParser::ParseInterfaceDeclaration(bool isStatic)
     auto *declNode = ParseInterfaceBody(id, isStatic);
     ES2PANDA_ASSERT(declNode != nullptr);
 
-    declNode->SetRange({interfaceStart, Lexer()->GetToken().End()});
+    declNode->SetRange({interfaceStart, declNode->Body()->Range().end});
     return declNode;
 }
 
@@ -1043,6 +1046,11 @@ ir::AstNode *ETSParser::ParseInterfaceField()
 
     auto *name = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
 
+    if (name->IsErrorPlaceHolder()) {
+        Lexer()->NextToken();
+        return AllocBrokenExpression(Lexer()->GetToken().Loc());
+    }
+
     auto parseClassMethod = [&fieldModifiers, &startLoc, this](ir::Identifier *methodName) {
         auto *classMethod = ParseClassMethodDefinition(methodName, fieldModifiers, false);
         ES2PANDA_ASSERT(classMethod != nullptr);
@@ -1075,7 +1083,7 @@ ir::AstNode *ETSParser::ParseInterfaceField()
     if (optionalField) {
         field->AddModifier(ir::ModifierFlags::OPTIONAL);
     }
-    field->SetEnd(Lexer()->GetToken().End());
+    field->SetEnd(typeAnnotation->End());
 
     return field;
 }
@@ -1100,7 +1108,7 @@ static lexer::SourcePosition GetEndLoc(ir::BlockStatement *body, ir::ScriptFunct
 ir::OverloadDeclaration *ETSParser::ParseInterfaceOverload(ir::ModifierFlags modifiers)
 {
     ValidateOverloadDeclarationModifiers(modifiers);
-    auto *overloadName = ExpectIdentifier(false, true, TypeAnnotationParsingOptions::REPORT_ERROR);
+    auto *overloadName = ExpectIdentifier(false, false, TypeAnnotationParsingOptions::REPORT_ERROR);
     auto *overloadDef = AllocNode<ir::OverloadDeclaration>(overloadName->Clone(Allocator(), nullptr)->AsExpression(),
                                                            modifiers, Allocator());
     overloadDef->AddOverloadDeclFlag(ir::OverloadDeclFlags::INTERFACE_METHOD);
@@ -1121,6 +1129,13 @@ ir::OverloadDeclaration *ETSParser::ParseInterfaceOverload(ir::ModifierFlags mod
     ValidateOverloadList(overloadDef->OverloadedList());
     return overloadDef;
 }
+void ETSParser::ThrowOptionalMethodErrorIfNeeded()
+{
+    if ((Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_PAREN || Lexer()->Lookahead() == lexer::LEX_CHAR_LESS_THAN) &&
+        Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_QUESTION_MARK)) {
+        LogError(diagnostic::OPTIONAL_METHOD, {});
+    }
+}
 
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP) solid logic
 ir::MethodDefinition *ETSParser::ParseInterfaceMethod(ir::ModifierFlags flags, ir::MethodDefinitionKind methodKind)
@@ -1137,6 +1152,8 @@ ir::MethodDefinition *ETSParser::ParseInterfaceMethod(ir::ModifierFlags flags, i
         Lexer()->NextToken();
     }
     FunctionContext functionContext(this, ParserStatus::FUNCTION);
+
+    ThrowOptionalMethodErrorIfNeeded();
 
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
 
@@ -1173,7 +1190,7 @@ ir::MethodDefinition *ETSParser::ParseInterfaceMethod(ir::ModifierFlags flags, i
         func->AddModifier(ir::ModifierFlags::ABSTRACT);
     }
     ValidateGetterSetter(methodKind, func->Params().size());
-    func->SetRange({startLoc, GetEndLoc(body, func, Lexer())});
+    func->SetRange({name->Start(), GetEndLoc(body, func, Lexer())});
 
     auto *funcExpr = AllocNode<ir::FunctionExpression>(func);
     ES2PANDA_ASSERT(funcExpr != nullptr);
@@ -1212,6 +1229,18 @@ bool ETSParser::IsFieldStartToken(lexer::TokenType tokenType)
            tokenType == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS;
 }
 
+void ETSParser::LookForOptionalMethod(char32_t &nextCp)
+{
+    if (nextCp == lexer::LEX_CHAR_QUESTION) {
+        const auto startPos = Lexer()->Save();
+        Lexer()->NextToken();
+        if (Lexer()->Lookahead() == lexer::LEX_CHAR_LEFT_PAREN || Lexer()->Lookahead() == lexer::LEX_CHAR_LESS_THAN) {
+            nextCp = Lexer()->Lookahead();
+        }
+        Lexer()->Rewind(startPos);
+    }
+}
+
 ir::AstNode *ETSParser::ParseTypeLiteralOrInterfaceMember()
 {
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_AT) {
@@ -1235,6 +1264,7 @@ ir::AstNode *ETSParser::ParseTypeLiteralOrInterfaceMember()
         overloadDeclaration->SetStart(startLoc);
         return overloadDeclaration;
     }
+    LookForOptionalMethod(nextCp);
 
     if (nextCp == lexer::LEX_CHAR_LEFT_PAREN || nextCp == lexer::LEX_CHAR_LESS_THAN) {
         if (isReadonly) {
@@ -1367,6 +1397,45 @@ void ETSParser::CreateImplicitConstructor([[maybe_unused]] ir::MethodDefinition 
     properties.push_back(methodDef);
 }
 
+static bool DeclareIsModifier(lexer::Lexer *lexer)
+{
+    bool result = false;
+    auto currentPos = lexer->Save();
+    if (lexer->GetToken().KeywordType() == lexer::TokenType::KEYW_DECLARE) {
+        lexer->NextToken();  // eat 'declare'
+        switch (lexer->GetToken().KeywordType()) {
+            case lexer::TokenType::KEYW_LET:
+            case lexer::TokenType::KEYW_CONST:
+            case lexer::TokenType::KEYW_FUNCTION:
+            case lexer::TokenType::KEYW_CLASS:
+            case lexer::TokenType::KEYW_NAMESPACE:
+            case lexer::TokenType::KEYW_ENUM:
+            case lexer::TokenType::KEYW_ABSTRACT:
+            case lexer::TokenType::KEYW_FINAL:
+            case lexer::TokenType::KEYW_INTERFACE:
+            case lexer::TokenType::KEYW_TYPE:
+            case lexer::TokenType::KEYW_ASYNC:
+            case lexer::TokenType::KEYW_STRUCT: {
+                result = true;
+                break;
+            }
+            default: {
+                if (lexer->GetToken().Type() == lexer::TokenType::PUNCTUATOR_AT) {
+                    result = true;
+                    break;
+                }
+                if (lexer->GetToken().Type() == lexer::TokenType::LITERAL_IDENT &&
+                    lexer->GetToken().Ident().Is("module")) {
+                    result = true;
+                    break;
+                }
+            }
+        }
+    }
+    lexer->Rewind(currentPos);
+    return result;
+}
+
 std::pair<ir::ModifierFlags, lexer::SourcePosition> ETSParser::ParseMemberModifiers()
 {
     auto memberModifiers = ir::ModifierFlags::STATIC | ir::ModifierFlags::PUBLIC;
@@ -1390,7 +1459,7 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> ETSParser::ParseMemberModifi
 
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
 
-    if (Lexer()->GetToken().KeywordType() == lexer::TokenType::KEYW_DECLARE) {
+    if (DeclareIsModifier(Lexer())) {
         CheckDeclare();
         memberModifiers |= ir::ModifierFlags::DECLARE;
     }

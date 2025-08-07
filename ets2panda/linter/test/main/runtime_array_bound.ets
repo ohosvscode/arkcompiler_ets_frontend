@@ -295,3 +295,28 @@ let values: string[] = Object.values(arr);
 for (let i = 0; i < keys.length; i++) {
   values[i];
 }
+
+let concatArray: ConcatArray<number> = new Array<number>(1.0, 2.0, 3.0);
+
+let tempNum: number = concatArray[5];
+
+
+for (let i = 0; i < concatArray.length; i++) {
+    concatArray[i]
+};
+
+if (concatArray.length > 10) {
+    concatArray[10]
+};
+
+class DummyClass {
+    public a1: Array<number> = new Array<number>();
+
+    foo() {
+        this.a1[123] = 123;
+    }
+}
+
+let dc = new DummyClass();
+
+dc.a1[123] = 1234;

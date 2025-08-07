@@ -74,6 +74,7 @@ export interface ArkTS {
   };
   Context: {
     createFromString: Function;
+    createFromStringWithHistory: Function;
   };
   EtsScript: {
     fromContext: Function;
@@ -194,7 +195,7 @@ export interface BuildConfig extends BuildBaseConfig, DeclgenConfig, LoggerConfi
   compileFiles: string[];
   entryFiles?: string[];
   dependentModuleList: DependentModuleConfig[];
-  aliasConfig: Map<string, Map<string, AliasConfig>>;
+  aliasConfig: Record<string, Record<string, AliasConfig>>;
 }
 // ProjectConfig ends
 
@@ -327,3 +328,9 @@ export interface ArkTSConfigObject {
     useEmptyPackage?: boolean;
   }
 };
+
+export interface CompilePayload {
+  fileInfo: CompileFileInfo;
+  buildConfig: BuildConfig;
+  moduleInfos: [string, ModuleInfo][];
+}

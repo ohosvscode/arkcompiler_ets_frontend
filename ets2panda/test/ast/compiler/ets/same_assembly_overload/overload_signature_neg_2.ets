@@ -18,4 +18,4 @@ export class A<T> {}
 export declare function foo(a:A<number>):void
 export function foo(a:A<string>):number {}
 
-/* @@? 19:17 Error TypeError: Function with a non void return type must return a value. */
+/* @@? 19:8 Error TypeError: Method declaration `foo` must all ambient or non-ambient */

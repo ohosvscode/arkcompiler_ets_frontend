@@ -27,6 +27,10 @@ static bool HasDefaultParameters(const ir::ScriptFunction *function, util::Diagn
     bool hasRestParameter = false;
 
     for (auto *const it : function->Params()) {
+        if (it->IsBrokenExpression()) {
+            continue;
+        }
+
         auto const *const param = it->AsETSParameterExpression();
 
         if (param->IsRestParameter()) {
@@ -212,11 +216,13 @@ static void ExpandOptionalParameterAnnotationsToUnions(public_lib::Context *ctx,
     for (auto p : function->Params()) {
         auto param = p->AsETSParameterExpression();
         if (param->IsOptional() && param->Initializer() == nullptr) {
-            param->SetTypeAnnotation(util::NodeAllocator::ForceSetParent<ir::ETSUnionType>(
-                allocator,
-                ArenaVector<ir::TypeNode *>({param->TypeAnnotation(), allocator->New<ir::ETSUndefinedType>(allocator)},
-                                            allocator->Adapter()),
-                allocator));
+            ArenaVector<ir::TypeNode *> typeNodes(allocator->Adapter());
+            if (param->TypeAnnotation() != nullptr) {
+                typeNodes.emplace_back(param->TypeAnnotation());
+            }
+            typeNodes.emplace_back(allocator->New<ir::ETSUndefinedType>(allocator));
+            param->SetTypeAnnotation(
+                util::NodeAllocator::ForceSetParent<ir::ETSUnionType>(allocator, std::move(typeNodes), allocator));
             param->TypeAnnotation()->SetParent(param->Ident());
         }
     }
@@ -323,6 +329,9 @@ bool DefaultParametersInConstructorLowering::PostconditionForModule([[maybe_unus
             return false;
         }
         for (auto *const it : node->AsMethodDefinition()->Function()->Params()) {
+            if (it->IsBrokenExpression()) {
+                continue;
+            }
             auto const *const param = it->AsETSParameterExpression();
             if (param->IsOptional()) {
                 return true;

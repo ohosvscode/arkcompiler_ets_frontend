@@ -46,14 +46,17 @@ import { ETS } from './consts/TsSuffix';
 import { STRINGLITERAL_NUMBER, STRINGLITERAL_NUMBER_ARRAY } from './consts/StringLiteral';
 import { ETS_MODULE, PATH_SEPARATOR, VALID_OHM_COMPONENTS_MODULE_PATH } from './consts/OhmUrl';
 import { EXTNAME_ETS, EXTNAME_JS, EXTNAME_D_ETS } from './consts/ExtensionName';
-import { STRING_ERROR_LITERAL } from './consts/Literals';
+import { CONCAT_ARRAY, STRING_ERROR_LITERAL } from './consts/Literals';
+import { INT_MIN, INT_MAX } from './consts/NumericalConstants';
 
 export const PROMISE_METHODS = new Set(['all', 'race', 'any', 'resolve', 'allSettled']);
+export const PROMISE_METHODS_WITH_NO_TUPLE_SUPPORT = new Set(['all', 'race', 'any', 'allSettled']);
 export const SYMBOL = 'Symbol';
 export const SYMBOL_CONSTRUCTOR = 'SymbolConstructor';
 const ITERATOR = 'iterator';
 
 export type CheckType = (this: TsUtils, t: ts.Type) => boolean;
+
 export class TsUtils {
   constructor(
     private readonly tsTypeChecker: ts.TypeChecker,
@@ -115,12 +118,23 @@ export class TsUtils {
     return false;
   }
 
-  static isEnumType(tsType: ts.Type): boolean {
+  static isEnumType(tsType: ts.Type, checkUnion?: boolean): boolean {
     // when type equals `typeof <Enum>`, only symbol contains information about it's type.
     const isEnumSymbol = tsType.symbol && this.isEnum(tsType.symbol);
     // otherwise, we should analyze flags of the type itself
     const isEnumType = !!(tsType.flags & ts.TypeFlags.Enum) || !!(tsType.flags & ts.TypeFlags.EnumLiteral);
-    return isEnumSymbol || isEnumType;
+
+    if (isEnumSymbol || isEnumType) {
+      return true;
+    }
+
+    if (checkUnion && tsType.isUnion()) {
+      return tsType.types.some((t) => {
+        return TsUtils.isEnumType(t);
+      });
+    }
+
+    return false;
   }
 
   static isEnum(tsSymbol: ts.Symbol): boolean {
@@ -334,7 +348,7 @@ export class TsUtils {
       TsUtils.isTypeReference(tsType) &&
       tsType.typeArguments?.length === 1 &&
       tsType.target.typeParameters?.length === 1 &&
-      tsType.getSymbol()?.getName() === 'ConcatArray'
+      tsType.getSymbol()?.getName() === CONCAT_ARRAY
     );
   }
 
@@ -1361,13 +1375,18 @@ export class TsUtils {
 
   parentSymbolCache = new Map<ts.Symbol, string | undefined>();
 
-  getParentSymbolName(symbol: ts.Symbol): string | undefined {
+  getParentSymbolName(symbol: ts.Symbol | undefined): string | undefined {
+    if (!symbol) {
+      return undefined;
+    }
     const cached = this.parentSymbolCache.get(symbol);
     if (cached) {
       return cached;
     }
 
-    const name = this.tsTypeChecker.getFullyQualifiedName(symbol);
+    const fullName = this.tsTypeChecker.getFullyQualifiedName(symbol);
+    const match = fullName.match(/['"](.*)['"]\.(.*)/);
+    const name = match ? match[2] : fullName;
     const dotPosition = name.lastIndexOf('.');
     const result = dotPosition === -1 ? undefined : name.substring(0, dotPosition);
     this.parentSymbolCache.set(symbol, result);
@@ -1651,6 +1670,21 @@ export class TsUtils {
     }
 
     return false;
+  }
+
+  isStdLongType(type: ts.Type | undefined): boolean {
+    if (!type) {
+      return false;
+    }
+    const sym = type.aliasSymbol;
+    return !!sym && sym.getName() === 'long' && this.isGlobalSymbol(sym);
+  }
+
+  static ifLargerThanInt(node: ts.NumericLiteral, isPrefix: boolean): boolean {
+    const raw = node.getText();
+    const value = isPrefix ? Number(raw) * -1 : Number(raw);
+
+    return value < INT_MIN || value > INT_MAX;
   }
 
   isStdErrorType(type: ts.Type): boolean {
@@ -2898,13 +2932,6 @@ export class TsUtils {
       if (TsUtils.hasModifier(ts.getModifiers(propDecl.parent), ts.SyntaxKind.ExportKeyword)) {
         return false;
       }
-
-      if (
-        ts.isStringLiteral(propDecl.name) &&
-        (ts.isClassDeclaration(propDecl.parent) || ts.isInterfaceDeclaration(propDecl.parent))
-      ) {
-        return false;
-      }
     }
 
     return true;
@@ -3448,15 +3475,37 @@ export class TsUtils {
     }
   }
 
-  static isNumberLike(type: ts.Type, typeText: string, isEnum: boolean): boolean {
+  isNumberLike(type: ts.Type): boolean {
     const typeFlags = type.flags;
+    const typeText = this.tsTypeChecker.typeToString(type);
 
     const isNumberLike =
       typeText === STRINGLITERAL_NUMBER ||
       typeText === STRINGLITERAL_NUMBER_ARRAY ||
       (typeFlags & ts.TypeFlags.NumberLiteral) !== 0 ||
-      isEnum;
+      this.isNumericEnumType(type);
     return isNumberLike;
+  }
+
+  isNumericEnumType(type: ts.Type): boolean {
+    if (!TsUtils.isEnumType(type, true)) {
+      return false;
+    }
+    const declarations = type.symbol?.getDeclarations() || [];
+    const enumMemberDecl = declarations.find(ts.isEnumMember);
+    if (enumMemberDecl) {
+      const value = this.tsTypeChecker.getConstantValue(enumMemberDecl);
+      return typeof value === STRINGLITERAL_NUMBER;
+    }
+
+    const enumDecl = declarations.find(ts.isEnumDeclaration);
+    if (enumDecl) {
+      return enumDecl.members.every((member) => {
+        const memberType = this.tsTypeChecker.getTypeAtLocation(member.name);
+        return (memberType.flags & ts.TypeFlags.NumberLike) !== 0;
+      });
+    }
+    return false;
   }
 
   static getModuleName(node: ts.Node): string | undefined {
@@ -3777,5 +3826,69 @@ export class TsUtils {
     }
 
     return false;
+  }
+
+  collectPropertiesFromClass(
+    classDecl: ts.ClassDeclaration,
+    result: {
+      staticProps: Map<string, ts.Type>;
+      instanceProps: Map<string, ts.Type>;
+    },
+    isBase: boolean = false
+  ): void {
+    classDecl.members.forEach((member) => {
+      if (!ts.isPropertyDeclaration(member) || !member.name || !ts.isIdentifier(member.name)) {
+        return;
+      }
+
+      const propName = member.name.text;
+
+      const isPrivate = member.modifiers?.some((m) => {
+        return m.kind === ts.SyntaxKind.PrivateKeyword;
+      });
+      if (isBase && isPrivate) {
+        return;
+      }
+
+      const propType = this.tsTypeChecker.getTypeAtLocation(member);
+      const isStatic = member.modifiers?.some((m) => {
+        return m.kind === ts.SyntaxKind.StaticKeyword;
+      });
+
+      if (isStatic) {
+        result.staticProps.set(propName, propType);
+      } else {
+        result.instanceProps.set(propName, propType);
+      }
+    });
+
+    const heritage = classDecl.heritageClauses?.find((h) => {
+      return h.token === ts.SyntaxKind.ExtendsKeyword;
+    });
+    if (heritage) {
+      const baseTypeNode = heritage?.types[0];
+      if (baseTypeNode) {
+        const baseType = this.tsTypeChecker.getTypeAtLocation(baseTypeNode);
+        const baseSymbol = baseType.getSymbol();
+        const declarations = baseSymbol?.getDeclarations();
+        const baseClassDecl = declarations?.find(ts.isClassDeclaration);
+        if (baseClassDecl) {
+          this.collectPropertiesFromClass(baseClassDecl, result, true);
+        }
+      }
+    }
+  }
+
+  isNumberArrayType(type: ts.Type): boolean {
+    if (!type.symbol || !this.isGenericArrayType(type)) {
+      return false;
+    }
+
+    const typeArguments = this.tsTypeChecker.getTypeArguments(type);
+    if (!typeArguments || typeArguments.length === 0) {
+      return false;
+    }
+
+    return (typeArguments[0].flags & ts.TypeFlags.Number) !== 0;
   }
 }

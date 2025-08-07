@@ -86,8 +86,9 @@ void GenericBridgesPhase::AddGenericBridge(ir::ClassDefinition const *const clas
     auto const sourceCode = CreateMethodDefinitionString(classDefinition, baseSignature, derivedFunction, typeNodes);
 
     auto *const bridgeMethodDefinition = parser->CreateFormattedClassMethodDefinition(sourceCode, typeNodes);
+    ES2PANDA_ASSERT(bridgeMethodDefinition != nullptr);
     auto *const bridgeMethod = bridgeMethodDefinition->AsMethodDefinition();
-    ES2PANDA_ASSERT(bridgeMethodDefinition != nullptr && bridgeMethod != nullptr && methodDefinition->Id() != nullptr);
+    ES2PANDA_ASSERT(bridgeMethod != nullptr && methodDefinition->Id() != nullptr);
     bridgeMethod->AddModifier(methodDefinition->Modifiers());
     bridgeMethod->ClearModifier(ir::ModifierFlags::NATIVE | ir::ModifierFlags::ABSTRACT);
     bridgeMethod->AddAstNodeFlags(methodDefinition->GetAstNodeFlags());
@@ -208,7 +209,7 @@ static ir::MethodDefinition *FindBridgeCandidate(ir::ClassDefinition const *cons
 
     // Skip `static`, `final` and special methods...
     if (baseMethod->Kind() != ir::MethodDefinitionKind::METHOD || baseMethod->IsStatic() || baseMethod->IsFinal() ||
-        baseMethod->Id()->Name().Utf8().find("lambda$invoke$") != std::string_view::npos) {
+        baseMethod->Id()->Name().Utf8().find("lambda_invoke-") != std::string_view::npos) {
         return nullptr;
     }
 
@@ -264,7 +265,7 @@ void GenericBridgesPhase::CreateGenericBridges(ir::ClassDefinition const *const 
 }
 
 GenericBridgesPhase::Substitutions GenericBridgesPhase::GetSubstitutions(
-    checker::ETSObjectType const *const objectType, ArenaVector<checker::Type *> const &typeParameters) const noexcept
+    checker::ETSObjectType const *const objectType, ArenaVector<checker::Type *> const &typeParameters) const
 {
     auto const &typeArguments = objectType->TypeArguments();
     auto const parameterNumber = typeParameters.size();

@@ -325,7 +325,7 @@ const ir::ScriptFunction *Helpers::GetContainingFunction(const ir::AstNode *node
     return nullptr;
 }
 
-const ir::ClassDefinition *Helpers::GetClassDefiniton(const ir::ScriptFunction *node)
+const ir::ClassDefinition *Helpers::GetClassDefinition(const ir::ScriptFunction *node)
 {
     ES2PANDA_ASSERT(node->IsConstructor());
     ES2PANDA_ASSERT(node->Parent()->IsFunctionExpression());
@@ -821,6 +821,9 @@ ir::AstNode *Helpers::DerefETSTypeReference(ir::AstNode *node)
         auto *name = node->AsETSTypeReference()->Part()->GetIdent();
 
         ES2PANDA_ASSERT(name->IsIdentifier());
+        if (varbinder::ETSBinder::IsSpecialName(name->Name())) {
+            return node;
+        }
         auto *var = name->AsIdentifier()->Variable();
         ES2PANDA_ASSERT(var != nullptr);
         auto *declNode = var->Declaration()->Node();

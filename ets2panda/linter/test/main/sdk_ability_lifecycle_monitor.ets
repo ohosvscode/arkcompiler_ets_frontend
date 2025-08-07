@@ -13,23 +13,76 @@
  * limitations under the License.
  */
 
-import { UIAbility } from '@kit.AbilityKit';
-import { MyAbility } from 'X';
+import AbilityStage from './oh_modules/@ohos.app.ability.AbilityStage';
+import ApplicationContext from './oh_modules/ApplicationContext';
 
 class MyAbilityStage extends AbilityStage {
   onCreate() {
     let abilityLifecycleCallback: AbilityLifecycleCallback = {
-      onAbilityCreate(ability：UIAbility) {
-      let myAbility:MyAbility = ability as MyAbility;
-      myAbility.foo()
+      onAbilityCreate(ability) {
+      },
+      onWindowStageCreate: (ability: UIAbility, windowStage: window.WindowStage): void => {
+        throw new Error('Function not implemented.');
+      },
+      onWindowStageActive: (ability: UIAbility, windowStage: window.WindowStage): void => {
+        throw new Error('Function not implemented.');
+      },
+      onWindowStageInactive: (ability: UIAbility, windowStage: window.WindowStage): void => {
+        throw new Error('Function not implemented.');
+      },
+      onWindowStageDestroy: (ability: UIAbility, windowStage: window.WindowStage): void => {
+        throw new Error('Function not implemented.');
+      },
+      onAbilityDestroy: (ability: UIAbility): void => {
+        throw new Error('Function not implemented.');
+      },
+      onAbilityForeground: (ability: UIAbility): void => {
+        throw new Error('Function not implemented.');
+      },
+      onAbilityBackground: (ability: UIAbility): void => {
+        throw new Error('Function not implemented.');
+      },
+      onAbilityContinue: (ability: UIAbility): void => {
+        throw new Error('Function not implemented.');
+      }
     }
-  }
-    let applicationContext = appMgr.getApplicationContext();
-    try {
-      // 2.通过applicationContext注册监听应用内生命周期
-      lifecycleId = applicationContext.on('abilityLifecycle', abilityLifecycleCallback); // Error
-    } catch (paramError) {
-      console.error(`error: ${(paramError as BusinessError).code}, ${(paramError as BusinessError).message}`);
-    }
+    let applicationContext = this.context.getApplicationContext();
+    let lifecycleId = applicationContext.on('abilityLifecycle', abilityLifecycleCallback); // report error normally
   }
 }
+
+class MyAbilityStage extends AbilityStage {
+  onCreate() {
+    let abilityLifecycleCallback: AbilityLifecycleCallback = {
+      onAbilityCreate(ability) {
+      },
+      onWindowStageCreate: (ability: UIAbility, windowStage: window.WindowStage): void => {
+        throw new Error('Function not implemented.');
+      },
+      onWindowStageActive: (ability: UIAbility, windowStage: window.WindowStage): void => {
+        throw new Error('Function not implemented.');
+      },
+      onWindowStageInactive: (ability: UIAbility, windowStage: window.WindowStage): void => {
+        throw new Error('Function not implemented.');
+      },
+      onWindowStageDestroy: (ability: UIAbility, windowStage: window.WindowStage): void => {
+        throw new Error('Function not implemented.');
+      },
+      onAbilityDestroy: (ability: UIAbility): void => {
+        throw new Error('Function not implemented.');
+      },
+      onAbilityForeground: (ability: UIAbility): void => {
+        throw new Error('Function not implemented.');
+      },
+      onAbilityBackground: (ability: UIAbility): void => {
+        throw new Error('Function not implemented.');
+      },
+      onAbilityContinue: (ability: UIAbility): void => {
+        throw new Error('Function not implemented.');
+      }
+    }
+    let applicationContext = new ApplicationContext();
+    let lifecycleId = applicationContext.on('abilityLifecycle', abilityLifecycleCallback); // report error normally
+  }
+}
+

@@ -203,7 +203,7 @@ size_t SizeOfNodeTest::SizeOf<ClassProperty>()
     return SizeOf<AnnotationAllowed<ClassElement>>() +
         sizeof(node->typeAnnotation_) +
         Align(sizeof(node->isDefault_) +
-            sizeof(node->needInitInStaticBlock_));
+            sizeof(node->initMode_));
     // clang-format on
 }
 
@@ -248,6 +248,7 @@ size_t SizeOfNodeTest::SizeOf<ScriptFunction>()
         Align(sizeof(node->packed_)) +
         sizeof(node->signature_) +
         sizeof(node->preferredReturnType_) +
+        sizeof(node->asyncPairFunction_) +
         sizeof(node->returnStatements_);
     // clang-format on
 }

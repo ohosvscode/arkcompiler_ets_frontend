@@ -15,6 +15,7 @@
 
 #include "ETSAnalyzerHelpers.h"
 #include "checker/types/ets/etsAsyncFuncReturnType.h"
+#include "checker/types/typeError.h"
 
 namespace ark::es2panda::checker {
 
@@ -55,6 +56,9 @@ void CheckExtensionIsShadowedInCurrentClassOrInterface(checker::ETSChecker *chec
         return;
     }
 
+    if (methodVariable->TsType()->IsTypeError()) {
+        return;
+    }
     const auto *const funcType = methodVariable->TsType()->AsETSFunctionType();
     for (auto *funcSignature : funcType->CallSignatures()) {
         ES2PANDA_ASSERT(signature != nullptr);
@@ -213,7 +217,7 @@ void DoBodyTypeChecking(ETSChecker *checker, ir::MethodDefinition *node, ir::Scr
         checker->AddStatus(checker::CheckerStatus::IN_CONSTRUCTOR);
     }
 
-    if (node->IsExtensionMethod()) {
+    if (node->IsExtensionMethod() && scriptFunc->Signature() != nullptr) {
         CheckExtensionMethod(checker, scriptFunc, node);
     }
 
@@ -400,18 +404,19 @@ checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::E
     // For allCallSignatures in ClassMethodType, temporarily insert the dummyReceiver into their signatureInfo,
     // otherwise we can't get the most suitable classMethod signature if all the extensionFunction signature mismatched.
     ArenaVector<Signature *> signatures(checker->ProgramAllocator()->Adapter());
-    signatures.insert(signatures.end(), type->ClassMethodType()->CallSignatures().begin(),
-                      type->ClassMethodType()->CallSignatures().end());
-    signatures.insert(signatures.end(), type->ExtensionMethodType()->CallSignatures().begin(),
-                      type->ExtensionMethodType()->CallSignatures().end());
+    auto const &classMethodSignatures = type->ClassMethodType()->CallSignatures();
+    auto const &extensionMethodSignatures = type->ExtensionMethodType()->CallSignaturesOfMethodOrArrow();
+
+    signatures.insert(signatures.end(), classMethodSignatures.cbegin(), classMethodSignatures.cend());
+    signatures.insert(signatures.end(), extensionMethodSignatures.cbegin(), extensionMethodSignatures.cend());
 
     auto *memberExpr = expr->Callee()->AsMemberExpression();
     auto *dummyReceiver = memberExpr->Object();
-    auto *dummyReceiverVar = type->ExtensionMethodType()->CallSignatures()[0]->Params()[0];
+    auto *dummyReceiverVar = extensionMethodSignatures[0]->Params()[0];
     expr->Arguments().insert(expr->Arguments().begin(), dummyReceiver);
     const bool typeParamsNeeded = dummyReceiverVar->TsType()->IsETSObjectType();
 
-    for (auto *methodCallSig : type->ClassMethodType()->CallSignatures()) {
+    for (auto *methodCallSig : classMethodSignatures) {
         methodCallSig->GetSignatureInfo()->minArgCount++;
         auto &paramsVar = methodCallSig->Params();
         paramsVar.insert(paramsVar.begin(), dummyReceiverVar);
@@ -427,7 +432,7 @@ checker::Signature *GetMostSpecificSigFromExtensionFuncAndClassMethod(checker::E
     auto *signature = checker->ResolveCallExpressionAndTrailingLambda(signatures, expr, expr->Start(),
                                                                       checker::TypeRelationFlag::NO_THROW);
 
-    for (auto *methodCallSig : type->ClassMethodType()->CallSignatures()) {
+    for (auto *methodCallSig : classMethodSignatures) {
         methodCallSig->GetSignatureInfo()->minArgCount--;
         auto &paramsVar = methodCallSig->Params();
         paramsVar.erase(paramsVar.begin());
@@ -475,8 +480,8 @@ checker::Signature *ResolveCallForETSExtensionFuncHelperType(checker::ETSExtensi
 
     signature = GetMostSpecificSigFromExtensionFuncAndClassMethod(type, checker, expr);
     if (signature == nullptr) {
-        checker->ThrowSignatureMismatch(type->ExtensionMethodType()->CallSignatures(), expr->Arguments(), expr->Start(),
-                                        "call");
+        checker->ThrowSignatureMismatch(type->ExtensionMethodType()->CallSignaturesOfMethodOrArrow(), expr->Arguments(),
+                                        expr->Start(), "call");
     }
 
     return signature;
@@ -504,10 +509,7 @@ ArenaVector<checker::Signature *> GetUnionTypeSignatures(ETSChecker *checker, ch
 
 void ProcessExclamationMark(ETSChecker *checker, ir::UnaryExpression *expr, checker::Type *operandType)
 {
-    if (operandType == nullptr || operandType->IsTypeError()) {
-        expr->SetTsType(checker->GlobalTypeError());
-        return;
-    }
+    FORWARD_VALUE_ON_TYPE_ERROR(checker, operandType, expr, EMPTY_VALUE);
 
     expr->SetTsType(checker->GlobalETSBooleanBuiltinType());
 }
@@ -671,9 +673,7 @@ checker::Type *InferReturnType(ETSChecker *checker, ir::ScriptFunction *containi
 bool IsArrayExpressionValidInitializerForType(ETSChecker *checker, const Type *const arrayExprPreferredType)
 {
     const auto validForTarget = arrayExprPreferredType == nullptr  // preferred type will be inferred from elements
-                                || arrayExprPreferredType->IsETSArrayType()           // valid for fixed array type
-                                || arrayExprPreferredType->IsETSResizableArrayType()  // valid for resizable array type
-                                || arrayExprPreferredType->IsETSTupleType()           // valid for tuple type
+                                || arrayExprPreferredType->IsAnyETSArrayOrTupleType()  // valid for array or tuple types
                                 || checker->Relation()->IsSupertypeOf(arrayExprPreferredType,  // valid for 'Object'
                                                                       checker->GlobalETSObjectType());
 

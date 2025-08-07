@@ -545,12 +545,18 @@ typedef struct LSPAPI {
         ark::es2panda::lsp::CancellationToken *cancellationToken);
     InlayHintList (*provideInlayHints)(es2panda_Context *context, const TextSpan *span);
     SignatureHelpItems (*getSignatureHelpItems)(es2panda_Context *context, size_t position);
+    size_t (*getOffsetByColAndLine)(const std::string &sourceCode, size_t line, size_t column);
+    std::pair<size_t, size_t> (*getColAndLineByOffset)(const std::string &sourceCode, size_t offset);
     std::vector<CodeFixActionInfo> (*getCodeFixesAtPosition)(es2panda_Context *context, size_t start_position,
                                                              size_t end_position, std::vector<int> &errorCodes,
                                                              CodeFixOptions &codeFixOptions);
     CombinedCodeActionsInfo (*getCombinedCodeFix)(const char *fileName, const std::string &fixId,
                                                   CodeFixOptions &codeFixOptions);
     TextSpan *(*GetNameOrDottedNameSpan)(es2panda_Context *context, int startPos);
+    es2panda_AstNode *(*getProgramAst)(es2panda_Context *context);
+    es2panda_AstNode *(*getClassDefinition)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getIdentifier)(es2panda_AstNode *astNode, const std::string &nodeName);
+    DefinitionInfo (*getDefinitionDataFromNode)(es2panda_AstNode *astNode, const std::string &nodeName);
 } LSPAPI;
 CAPI_EXPORT LSPAPI const *GetImpl();
 // NOLINTEND

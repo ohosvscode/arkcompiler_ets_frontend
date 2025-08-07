@@ -104,6 +104,19 @@ export class Context extends ArktsObject {
     );
   }
 
+  static createFromStringWithHistory(source: string): Context {
+    if (!global.configIsInitialized()) {
+      throwError(`Config not initialized`);
+    }
+    return new Context(
+      global.es2panda._CreateContextFromStringWithHistory(
+        global.config,
+        passString(source),
+        passString(global.filePath)
+      )
+    );
+  }
+
   static lspCreateFromString(source: string, filePath: string, cfg: Config): KPtr {
     if (cfg === undefined) {
       throwError(`Config not initialized`);
@@ -155,7 +168,6 @@ export interface PathConfig {
 }
 
 export interface DeclgenConfig {
-  enableDeclgenEts2Ts: boolean;
   declgenV1OutPath?: string;
   declgenBridgeCodePath?: string;
 }
@@ -215,4 +227,13 @@ export interface TextDocumentChangeInfo {
   rangeStart?: number;
   rangeEnd?: number;
   updateText?: string;
+}
+
+export enum AstNodeType {
+  IDENTIFIER,
+  CLASS_DEFINITION
+}
+export interface NodeInfo {
+  name: string;
+  kind: AstNodeType;
 }

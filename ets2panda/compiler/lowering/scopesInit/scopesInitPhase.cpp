@@ -238,6 +238,15 @@ void ScopesInitPhase::VisitVariableDeclarator(ir::VariableDeclarator *varDecl)
     auto init = varDecl->Id();
     std::vector<ir::Identifier *> bindings = util::Helpers::CollectBindingNames(VarBinder(), init);
     for (auto *binding : bindings) {
+        auto name = binding->Name();
+        if (binding->Variable() == nullptr && !name.Is(ERROR_LITERAL) && VarBinder()->IsETSBinder()) {
+            auto var = VarBinder()->GetScope()->FindLocal(name, varbinder::ResolveBindingOptions::ALL_VARIABLES);
+            if (var != nullptr) {
+                VarBinder()->ThrowRedeclaration(binding->Start(), name, var->Declaration()->Type());
+                continue;
+            }
+        }
+
         auto [decl, var] = AddOrGetVarDecl(varDecl->Flag(), binding);
         BindVarDecl(binding, init, decl, var);
     }
@@ -294,7 +303,7 @@ void ScopesInitPhase::VisitAnnotationUsage(ir::AnnotationUsage *annoUsage)
     auto annoCtx = LexicalScopeCreateOrEnter<varbinder::AnnotationParamScope>(VarBinder(), annoUsage);
     auto *curScope = annoCtx.GetScope();
     BindScopeNode(curScope, annoUsage);
-    CallNode(annoUsage->Properties());
+    Iterate(annoUsage);
 }
 
 void ScopesInitPhase::VisitDoWhileStatement(ir::DoWhileStatement *doWhileStmt)
@@ -498,7 +507,7 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
         name = compiler::GenName(Allocator()).View();
     } else if (VarBinder()->IsETSBinder()) {
         if (auto var = scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL_VARIABLES); var != nullptr) {
-            VarBinder()->ThrowRedeclaration(id->Start(), name, var->Declaration()->Type());
+            ES2PANDA_ASSERT(ctx_->diagnosticEngine->IsAnyError());
             return {var->Declaration(), var};
         }
     }
@@ -713,13 +722,8 @@ void ScopeInitTyped::VisitTSTypeParameter(ir::TSTypeParameter *typeParam)
 
 void ScopeInitTyped::VisitTSTypeParameterDeclaration(ir::TSTypeParameterDeclaration *paramDecl)
 {
-    if (VarBinder()->GetScope()->IsFunctionParamScope() && VarBinder()->GetScope()->Parent()->IsLocalScope()) {
-        BindScopeNode(VarBinder()->GetScope()->Parent()->AsLocalScope(), paramDecl);
-        Iterate(paramDecl);
-    } else {
-        BindScopeNode(VarBinder()->GetScope()->AsLocalScope(), paramDecl);
-        Iterate(paramDecl);
-    }
+    BindScopeNode(VarBinder()->GetScope()->AsLocalScope(), paramDecl);
+    Iterate(paramDecl);
 }
 
 void ScopeInitTyped::VisitClassDefinition(ir::ClassDefinition *classDef)
@@ -961,12 +965,6 @@ void InitScopesPhaseETS::VisitImportNamespaceSpecifier(ir::ImportNamespaceSpecif
 
 void InitScopesPhaseETS::VisitImportSpecifier(ir::ImportSpecifier *importSpec)
 {
-    if (importSpec->Parent()->IsETSImportDeclaration() &&
-        importSpec->Parent()->AsETSImportDeclaration()->IsPureDynamic()) {
-        auto [decl, var] = VarBinder()->NewVarDecl<varbinder::LetDecl>(importSpec->Local()->Start(),
-                                                                       importSpec->Local()->Name(), importSpec);
-        var->AddFlag(varbinder::VariableFlags::INITIALIZED);
-    }
     Iterate(importSpec);
 }
 
@@ -1246,9 +1244,7 @@ void InitScopesPhaseETS::VisitETSNewClassInstanceExpression(ir::ETSNewClassInsta
 
 void InitScopesPhaseETS::VisitTSTypeParameter(ir::TSTypeParameter *typeParam)
 {
-    if (typeParam->Name()->Variable() != nullptr &&
-        VarBinder()->GetScope()->FindLocal(typeParam->Name()->Name(),
-                                           varbinder::ResolveBindingOptions::ALL_VARIABLES) != nullptr) {
+    if (typeParam->Name()->Variable() != nullptr) {
         return;
     }
     auto [decl, var] =
@@ -1257,7 +1253,7 @@ void InitScopesPhaseETS::VisitTSTypeParameter(ir::TSTypeParameter *typeParam)
     var->SetScope(VarBinder()->GetScope());
     var->AddFlag(varbinder::VariableFlags::TYPE_PARAMETER);
     decl->BindNode(typeParam);
-    CallNode(typeParam->Annotations());
+    Iterate(typeParam);
 }
 
 void InitScopesPhaseETS::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *interfaceDecl)

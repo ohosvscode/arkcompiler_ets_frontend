@@ -18,6 +18,7 @@
 #include <cstdint>
 
 #include "checker/ETSchecker.h"
+#include "checker/types/typeError.h"
 #include "compiler/lowering/util.h"
 #include "ir/expressions/literals/undefinedLiteral.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
@@ -628,6 +629,9 @@ static TargetType PerformMultiplicativeOperation(TargetType leftNum, TargetType 
                 return std::numeric_limits<TargetType>::max();
             }
             if constexpr (std::is_integral_v<TargetType>) {
+                if (isIntegralDivideResOverflow()) {
+                    return 0;
+                }
                 return leftNum % rightNum;
             } else {
                 return std::fmod(leftNum, rightNum);
@@ -927,7 +931,7 @@ static ir::AstNode *HandleBitwiseLogicalExpression(const ir::BinaryExpression *e
         return HandleNumericBitwiseLogicalExpression(expr, context);
     }
 
-    if (!left->IsBooleanLiteral() && !right->IsBooleanLiteral()) {
+    if (!left->IsBooleanLiteral() || !right->IsBooleanLiteral()) {
         LogError(context, diagnostic::WRONG_OPERAND_TYPE_FOR_BINARY_EXPRESSION, {}, expr->Start());
         return CreateErrorIdentifier(expr, context->allocator);
     }
@@ -1166,6 +1170,7 @@ static varbinder::Variable *ResolveIdentifier(const ir::Identifier *ident)
         varbinder::ResolveBindingOptions::ALL_DECLARATION | varbinder::ResolveBindingOptions::ALL_VARIABLES;
 
     varbinder::Scope *scope = NearestScope(ident);
+    ES2PANDA_ASSERT(scope != nullptr);
     auto *resolved = scope->Find(ident->Name(), option).variable;
     return resolved;
 }
@@ -1205,6 +1210,10 @@ static varbinder::Variable *ResolveMemberExpressionProperty(ir::MemberExpression
     } else if (decl->IsEnumLiteralDecl()) {
         scope = decl->AsEnumLiteralDecl()->Node()->AsTSEnumDeclaration()->Scope();
     } else {
+        return nullptr;
+    }
+
+    if (!me->Property()->IsIdentifier()) {
         return nullptr;
     }
 
@@ -1264,6 +1273,12 @@ static bool IsInTSEnumMemberInit(const ir::AstNode *n)
 
 ir::AstNode *ConstantExpressionLowering::UnfoldResolvedReference(ir::AstNode *resolved, ir::AstNode *node)
 {
+    checker::RecursionPreserver<const ir::AstNode> rPreserver(unfoldingSet_, resolved);
+    if (*rPreserver) {
+        isSelfDependence_ = true;
+        return node;
+    }
+
     ir::AstNode *resNode = nullptr;
     if (resolved->IsClassProperty()) {
         auto propVal = resolved->AsClassElement()->Value();
@@ -1286,7 +1301,13 @@ ir::AstNode *ConstantExpressionLowering::UnfoldResolvedReference(ir::AstNode *re
     }
 
     if (resNode != nullptr) {
-        return MaybeUnfold(resNode);
+        auto res = MaybeUnfold(resNode);
+        if (isSelfDependence_) {
+            isSelfDependence_ = false;
+            return node;
+        }
+
+        return res;
     }
 
     // failed to unfold
@@ -1310,6 +1331,14 @@ ir::AstNode *ConstantExpressionLowering::MaybeUnfoldIdentifier(ir::Identifier *n
 
     auto *resolved = ResolveIdentifier(node);
     if (resolved == nullptr || !(resolved->Declaration()->IsConstDecl() || resolved->Declaration()->IsReadonlyDecl())) {
+        return node;
+    }
+
+    auto *parent = node->Parent();
+    while (parent != nullptr && (parent->IsMemberExpression() || parent->IsTSQualifiedName())) {
+        parent = parent->Parent();
+    }
+    if (parent != nullptr && (parent->IsETSTypeReferencePart() || parent->IsETSTypeReference())) {
         return node;
     }
     return UnfoldResolvedReference(resolved->Declaration()->Node(), node);
@@ -1377,6 +1406,9 @@ ir::AstNode *ConstantExpressionLowering::Fold(ir::AstNode *constantNode)
         if (node->IsBinaryExpression()) {
             auto binop = node->AsBinaryExpression();
             if (IsSupportedLiteral(binop->Left()) && IsSupportedLiteral(binop->Right())) {
+                ERROR_SANITY_CHECK(context_->diagnosticEngine,
+                                   binop->OperatorType() != lexer::TokenType::PUNCTUATOR_NULLISH_COALESCING,
+                                   return node);
                 return FoldBinaryExpression(binop, context_);
             }
         }

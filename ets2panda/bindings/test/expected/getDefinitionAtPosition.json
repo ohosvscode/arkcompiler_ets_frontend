@@ -53,5 +53,15 @@
     "fileName": "taskpool.ets",
     "start": 686,
     "length": 4
+  },
+  "12": {
+    "fileName": "getDefinitionAtPosition1.ets",
+    "start": 0,
+    "length": 0
+  },
+  "13": {
+    "fileName": "getDefinitionAtPosition20.ets",
+    "start": 625,
+    "length": 3
   }
 }

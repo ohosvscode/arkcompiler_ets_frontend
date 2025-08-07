@@ -65,7 +65,8 @@ enum class TypeAnnotationParsingOptions : uint32_t {
     DISALLOW_UNION = 1U << 15U,
     POTENTIAL_NEW_ARRAY = 1U << 16U,
     ANNOTATION_NOT_ALLOW = 1U << 17U,
-    INSTANCEOF = 1U << 18U
+    INSTANCEOF = 1U << 18U,
+    TYPE_ALIAS_CONTEXT = 1U << 19U
 };
 
 class ParserImpl {
@@ -81,6 +82,11 @@ public:
     [[nodiscard]] virtual bool IsETSParser() const noexcept
     {
         return false;
+    }
+
+    [[nodiscard]] virtual bool IsValidIdentifierName([[maybe_unused]] const lexer::Token &token) const noexcept
+    {
+        return true;
     }
 
     ETSParser *AsETSParser()
@@ -112,7 +118,7 @@ public:
         ctx_ = ctx;
     }
 
-    public_lib::Context *Context()
+    public_lib::Context *Context() const
     {
         return ctx_;
     }
@@ -142,7 +148,8 @@ protected:
     // ExpressionParser.Cpp
 
     ir::Expression *ParseKeywordExpression();
-    ir::Expression *ParseBinaryExpression(ir::Expression *left, const lexer::TokenType operatorType);
+    ir::Expression *ParseBinaryExpression(ir::Expression *left,
+                                          ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
     void ValidateUpdateExpression(ir::Expression *returnExpression, bool isChainExpression);
     ir::Expression *ParseMemberExpression(bool ignoreCallExpression = false,
                                           ExpressionParseFlags flags = ExpressionParseFlags::NO_OPTS);
@@ -311,6 +318,8 @@ protected:
     // NOLINTNEXTLINE(google-default-arguments)
     virtual ir::Statement *ParseStructStatement(StatementParsingFlags flags, ir::ClassDefinitionModifiers modifiers,
                                                 ir::ModifierFlags modFlags = ir::ModifierFlags::NONE);
+    virtual ir::Statement *ParseInterfaceStatement(StatementParsingFlags flags);
+    virtual ir::Statement *ParseEnumStatement(StatementParsingFlags flags);
     ir::Statement *ParseStatementBasedOnTokenType(StatementParsingFlags flags);
     ir::Statement *ParseVarStatement();
     ir::Statement *ParseLetStatement(StatementParsingFlags flags);

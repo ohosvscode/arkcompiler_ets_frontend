@@ -146,15 +146,24 @@ typedef struct es2panda_SuggestionInfo {
     const char **args;
     size_t argc;
     const char *substitutionCode;
+    es2panda_SourceRange *range;
 } es2panda_SuggestionInfo;
 
 typedef struct es2panda_DiagnosticInfo {
     const es2panda_DiagnosticKind *kind;
     const char **args;
     size_t argc;
+    es2panda_SourcePosition *pos;
 } es2panda_DiagnosticInfo;
 
 enum es2panda_PluginDiagnosticType { ES2PANDA_PLUGIN_WARNING, ES2PANDA_PLUGIN_ERROR, ES2PANDA_PLUGIN_SUGGESTION };
+
+typedef enum Es2pandaLanguage {
+    LANGUAGE_AS,
+    LANGUAGE_JS,
+    LANGUAGE_TS,
+    LANGUAGE_ETS,
+} Es2pandaLanguage;
 
 typedef enum es2panda_PluginDiagnosticType es2panda_PluginDiagnosticType;
 typedef enum es2panda_ContextState es2panda_ContextState;
@@ -176,6 +185,8 @@ struct CAPI_EXPORT es2panda_Impl {
     es2panda_Context *(*CreateCacheContextFromFile)(es2panda_Config *config, char const *source_file_name,
                                                     es2panda_GlobalContext *globalContext, bool isExternal);
     es2panda_Context *(*CreateContextFromString)(es2panda_Config *config, const char *source, char const *file_name);
+    es2panda_Context *(*CreateContextFromStringWithHistory)(es2panda_Config *config, const char *source,
+                                                            char const *file_name);
     es2panda_Context *(*CreateCacheContextFromString)(es2panda_Config *config, const char *source,
                                                       char const *file_name, es2panda_GlobalContext *globalContext,
                                                       bool isExternal);
@@ -229,11 +240,12 @@ struct CAPI_EXPORT es2panda_Impl {
     const es2panda_DiagnosticKind *(*CreateDiagnosticKind)(es2panda_Context *context, const char *dmessage,
                                                            es2panda_PluginDiagnosticType etype);
     es2panda_DiagnosticInfo *(*CreateDiagnosticInfo)(es2panda_Context *context, const es2panda_DiagnosticKind *kind,
-                                                     const char **args, size_t argc);
+                                                     const char **args, size_t argc, es2panda_SourcePosition *position);
     es2panda_SuggestionInfo *(*CreateSuggestionInfo)(es2panda_Context *context, const es2panda_DiagnosticKind *kind,
-                                                     const char **args, size_t argc, const char *substitutionCode);
+                                                     const char **args, size_t argc, const char *substitutionCode,
+                                                     es2panda_SourceRange *range);
     void (*LogDiagnosticWithSuggestion)(es2panda_Context *context, const es2panda_DiagnosticInfo *diagnosticInfo,
-                                        const es2panda_SuggestionInfo *suggestionInfo, es2panda_SourceRange *range);
+                                        const es2panda_SuggestionInfo *suggestionInfo);
     void (*LogDiagnostic)(es2panda_Context *context, const es2panda_DiagnosticKind *kind, const char **args,
                           size_t argc, es2panda_SourcePosition *pos);
     const es2panda_DiagnosticStorage *(*GetSemanticErrors)(es2panda_Context *context);
@@ -260,7 +272,8 @@ struct CAPI_EXPORT es2panda_Impl {
                                                            const char *name, size_t *declsLen);
 
     int (*GenerateTsDeclarationsFromContext)(es2panda_Context *context, const char *outputDeclEts,
-                                             const char *outputEts, bool exportAll, bool isolated);
+                                             const char *outputEts, bool exportAll, bool isolated,
+                                             const char *recordFile);
     void (*InsertETSImportDeclarationAndParse)(es2panda_Context *context, es2panda_Program *program,
                                                es2panda_AstNode *importDeclaration);
     int (*GenerateStaticDeclarationsFromContext)(es2panda_Context *context, const char *outputPath);

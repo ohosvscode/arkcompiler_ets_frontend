@@ -18,32 +18,33 @@ import * as path from 'path';
 import * as fs from 'fs';
 import * as child_process from 'child_process';
 import * as crypto from 'crypto';
-
-
-import cluster, {
-  Cluster,
-  Worker,
-} from 'cluster';
 import { Worker as ThreadWorker } from 'worker_threads';
+
 import {
   ABC_SUFFIX,
   ARKTSCONFIG_JSON_FILE,
-  DEFAULT_WOKER_NUMS,
   DECL_ETS_SUFFIX,
+  DECL_TS_SUFFIX,
+  DEPENDENCY_INPUT_FILE,
   DEPENDENCY_JSON_FILE,
   LANGUAGE_VERSION,
   LINKER_INPUT_FILE,
   MERGED_ABC_FILE,
-  TS_SUFFIX,
-  DEPENDENCY_INPUT_FILE,
+  MERGED_INTERMEDIATE_FILE,
+  STATIC_RECORD_FILE,
+  STATIC_RECORD_FILE_CONTENT,
+  TS_SUFFIX
 } from '../pre_define';
 import {
   changeDeclgenFileExtension,
   changeFileExtension,
+  createFileIfNotExists,
   ensurePathExists,
   getFileHash,
-  isMac
-} from '../utils';
+  isMac,
+  isMixCompileProject,
+  serializeWithIgnore
+} from '../util/utils';
 import {
   PluginDriver,
   PluginHook
@@ -66,14 +67,16 @@ import {
   JobInfo,
   KPointer,
   ModuleInfo,
-  ES2PANDA_MODE
+  ES2PANDA_MODE,
+  CompilePayload
 } from '../types';
 import {
   ArkTSConfig,
   ArkTSConfigGenerator
 } from './generate_arktsconfig';
-import { SetupClusterOptions } from '../types';
 import { KitImportTransformer } from '../plugins/KitImportTransformer';
+import { TaskManager } from '../util/TaskManager';
+import { handleCompileWorkerExit } from '../util/worker_exit_handler';
 
 export abstract class BaseMode {
   public buildConfig: BuildConfig;
@@ -146,7 +149,11 @@ export abstract class BaseMode {
     this.isBuildConfigModified = buildConfig.isBuildConfigModified as boolean | undefined;
     this.hasCleanWorker = false;
     this.byteCodeHar = buildConfig.byteCodeHar as boolean;
-    this.es2pandaMode = buildConfig?.es2pandaMode ?? ES2PANDA_MODE.RUN_PARALLEL;
+    this.es2pandaMode = buildConfig?.es2pandaMode ?? (
+      isMixCompileProject(buildConfig)
+        ? ES2PANDA_MODE.RUN_PARALLEL
+        : ES2PANDA_MODE.RUN
+    );
     this.skipDeclCheck = buildConfig?.skipDeclCheck as boolean ?? true;
   }
 
@@ -168,6 +175,18 @@ export abstract class BaseMode {
     const arkts: ArkTS = this.buildConfig.arkts;
     let errorStatus = false;
     try {
+      const staticRecordPath = path.join(
+        moduleInfo.declgenV1OutPath as string,
+        STATIC_RECORD_FILE
+      )
+      const declEtsOutputDir = path.dirname(declEtsOutputPath);
+      const staticRecordRelativePath = changeFileExtension(
+        path.relative(declEtsOutputDir, staticRecordPath).replaceAll(/\\/g, '\/'),
+        "",
+        DECL_TS_SUFFIX
+      );
+      createFileIfNotExists(staticRecordPath, STATIC_RECORD_FILE_CONTENT);
+
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create([
         '_',
@@ -177,7 +196,7 @@ export abstract class BaseMode {
         fileInfo.arktsConfigFile,
         fileInfo.filePath
       ]).peer;
-      arktsGlobal.compilerContext = arkts.Context.createFromString(source);
+      arktsGlobal.compilerContext = arkts.Context.createFromStringWithHistory(source);
       PluginDriver.getInstance().getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
 
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer, this.skipDeclCheck);
@@ -196,7 +215,8 @@ export abstract class BaseMode {
         declEtsOutputPath,
         etsOutputPath,
         false,
-        false
+        false,
+        staticRecordRelativePath
       ); // Generate 1.0 declaration files & 1.0 glue code
       this.logger.printInfo('declaration files generated');
     } catch (error) {
@@ -234,6 +254,7 @@ export abstract class BaseMode {
 
     if (this.isDebug) {
       ets2pandaCmd.push('--debug-info');
+      ets2pandaCmd.push('--opt-level=0');
     }
     ets2pandaCmd.push(fileInfo.filePath);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
@@ -251,11 +272,15 @@ export abstract class BaseMode {
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
       this.logger.printInfo('es2panda proceedToState parsed');
       let ast = arkts.EtsScript.fromContext();
-      if (this.buildConfig.aliasConfig?.size > 0) {
+      if (this.buildConfig.aliasConfig && Object.keys(this.buildConfig.aliasConfig).length > 0) {
         // if aliasConfig is set, transform aliasName@kit.xxx to default@ohos.xxx through the plugin
         this.logger.printInfo('Transforming import statements with alias config');
-        let transformAst = new KitImportTransformer(arkts, arktsGlobal.compilerContext.program,
-          this.buildConfig.buildSdkPath, this.buildConfig.aliasConfig).transform(ast);
+        let transformAst = new KitImportTransformer(
+          arkts,
+          arktsGlobal.compilerContext.program,
+          this.buildConfig.buildSdkPath,
+          this.buildConfig.aliasConfig
+        ).transform(ast);
         PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
       } else {
         PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
@@ -269,7 +294,7 @@ export abstract class BaseMode {
       if (this.hasMainModule && (this.byteCodeHar || this.moduleType === OHOS_MODULE_TYPE.SHARED)) {
         let filePathFromModuleRoot: string = path.relative(this.moduleRootPath, fileInfo.filePath);
         let declEtsOutputPath: string = changeFileExtension(
-          path.join(this.declgenV2OutPath as string, this.packageName, filePathFromModuleRoot),
+          path.join(this.declgenV2OutPath as string, filePathFromModuleRoot),
           DECL_ETS_SUFFIX
         );
         ensurePathExists(declEtsOutputPath);
@@ -307,6 +332,10 @@ export abstract class BaseMode {
   }
 
   public compileMultiFiles(filePaths: string[], moduleInfo: ModuleInfo): void {
+    const intermediateFilePath = path.resolve(this.cacheDir, MERGED_INTERMEDIATE_FILE);
+    this.abcFiles.clear();
+    this.abcFiles.add(intermediateFilePath);
+
     let ets2pandaCmd: string[] = [
       '_',
       '--extension',
@@ -314,12 +343,13 @@ export abstract class BaseMode {
       '--arktsconfig',
       moduleInfo.arktsConfigFile,
       '--output',
-      path.resolve(this.outputDir, MERGED_ABC_FILE),
+      intermediateFilePath,
       '--simultaneous'
     ];
-    ensurePathExists(path.resolve(this.outputDir, MERGED_ABC_FILE));
+    ensurePathExists(intermediateFilePath);
     if (this.isDebug) {
       ets2pandaCmd.push('--debug-info');
+      ets2pandaCmd.push('--opt-level=0');
     }
     ets2pandaCmd.push(this.buildConfig.compileFiles[0]);
     this.logger.printInfo('ets2pandaCmd: ' + ets2pandaCmd.join(' '));
@@ -336,6 +366,21 @@ export abstract class BaseMode {
       arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer);
       this.logger.printInfo('es2panda proceedToState parsed');
       let ast = arkts.EtsScript.fromContext();
+
+      if (this.buildConfig.aliasConfig && Object.keys(this.buildConfig.aliasConfig).length > 0) {
+        // if aliasConfig is set, transform aliasName@kit.xxx to default@ohos.xxx through the plugin
+        this.logger.printInfo('Transforming import statements with alias config');
+        let transformAst = new KitImportTransformer(
+          arkts,
+          arktsGlobal.compilerContext.program,
+          this.buildConfig.buildSdkPath,
+          this.buildConfig.aliasConfig
+        ).transform(ast);
+        PluginDriver.getInstance().getPluginContext().setArkTSAst(transformAst);
+      } else {
+        PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
+      }
+
       PluginDriver.getInstance().getPluginContext().setArkTSAst(ast);
       PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
       this.logger.printInfo('plugin parsed finished');
@@ -370,7 +415,7 @@ export abstract class BaseMode {
       linkerInputContent += abcFile + os.EOL;
     });
     fs.writeFileSync(linkerInputFile, linkerInputContent);
-
+    this.abcLinkerCmd.push('--strip-unused');
     this.abcLinkerCmd.push('--output');
     this.abcLinkerCmd.push('"' + this.mergedAbcFile + '"');
     this.abcLinkerCmd.push('--');
@@ -534,9 +579,9 @@ export abstract class BaseMode {
     const mainModuleInfo = this.dependentModuleList.find((module: DependentModuleConfig) => module.packageName === this.packageName);
     return {
       isMainModule: this.hasMainModule,
-      packageName: this.packageName,
-      moduleRootPath: this.moduleRootPath,
-      moduleType: this.moduleType,
+      packageName: mainModuleInfo?.packageName ?? this.packageName,
+      moduleRootPath: mainModuleInfo?.modulePath ?? this.moduleRootPath,
+      moduleType: mainModuleInfo?.moduleType ?? this.moduleType,
       sourceRoots: this.sourceRoots,
       entryFile: '',
       arktsConfigFile: path.resolve(this.cacheDir, this.packageName, ARKTSCONFIG_JSON_FILE),
@@ -829,14 +874,11 @@ export abstract class BaseMode {
         this.logger.printErrorAndExit(logData);
       }
     }
+
+    this.mergeAbcFiles();
   }
 
   // -- runParallell code begins --
-  private terminateAllWorkers(): void {
-    Object.values(cluster.workers || {}).forEach(worker => {
-      worker?.kill();
-    });
-  };
 
   public generatedependencyFileMap(): void {
     if (this.enableDeclgenEts2Ts) {
@@ -904,17 +946,21 @@ export abstract class BaseMode {
   public async runParallel(): Promise<void> {
     this.generateModuleInfos();
 
-    if (!cluster.isPrimary) {
-      return;
-    }
+    const taskManager = new TaskManager<CompilePayload>(path.resolve(__dirname, 'compile_worker.js'), handleCompileWorkerExit);
 
     try {
-      this.setupCluster(cluster, {
-        clearExitListeners: true,
-        execPath: path.resolve(__dirname, 'compile_worker.js'),
-      });
-      await this.dispatchTasks();
-      this.logger.printInfo('All tasks complete, merging...');
+      taskManager.startWorkers();
+
+      const taskPromises = Array.from(this.compileFiles.values()).map(task =>
+        taskManager.submitTask({
+          fileInfo: task,
+          buildConfig: this.getSerializableConfig() as BuildConfig,
+          moduleInfos: Array.from(this.moduleInfos.entries())
+        })
+      );
+
+      await Promise.all(taskPromises);
+
       this.mergeAbcFiles();
     } catch (error) {
       this.logger.printError(LogDataFactory.newInstance(
@@ -922,136 +968,46 @@ export abstract class BaseMode {
         'Compile abc files failed.'
       ));
     } finally {
-      this.terminateAllWorkers();
+      await taskManager.shutdown();
     }
   }
 
   public async generateDeclarationParallell(): Promise<void> {
     this.generateModuleInfos();
-    this.generateArkTSConfigForModules();
 
-    if (!cluster.isPrimary) {
-      return;
-    }
+    const taskManager = new TaskManager<CompilePayload>(
+      path.resolve(__dirname, 'declgen_worker.js'),
+      handleCompileWorkerExit
+    );
 
     try {
-      this.setupCluster(cluster, {
-        clearExitListeners: true,
-        execPath: path.resolve(__dirname, 'declgen_worker.js'),
-      });
-      await this.dispatchTasks();
+      taskManager.startWorkers();
+
+      const taskPromises = Array.from(this.compileFiles.values()).map(task =>
+        taskManager.submitTask({
+          fileInfo: task,
+          buildConfig: this.getSerializableConfig() as BuildConfig,
+          moduleInfos: Array.from(this.moduleInfos.entries())
+        })
+      );
+
+      await Promise.all(taskPromises);
+
       this.logger.printInfo('All declaration generation tasks complete.');
     } catch (error) {
       this.logger.printError(LogDataFactory.newInstance(
         ErrorCode.BUILDSYSTEM_DECLGEN_FAIL,
-        'Generate declaration files failed.'
+        `Generate declaration files failed.\n${(error as Error)?.message || error}`
       ));
     } finally {
-      this.terminateAllWorkers();
+      await taskManager.shutdown();
     }
-  }
-
-  private async dispatchTasks(): Promise<void> {
-    const numCPUs = os.cpus().length;
-    const taskQueue = Array.from(this.compileFiles.values());
-
-    const configuredWorkers = this.buildConfig?.maxWorkers;
-    const defaultWorkers = DEFAULT_WOKER_NUMS;
-
-    let effectiveWorkers: number;
-
-    if (configuredWorkers) {
-      effectiveWorkers = Math.min(configuredWorkers, numCPUs - 1);
-    } else {
-      effectiveWorkers = Math.min(defaultWorkers, numCPUs - 1);
-    }
-
-    const maxWorkers = Math.min(taskQueue.length, effectiveWorkers);
-
-    const chunkSize = Math.ceil(taskQueue.length / maxWorkers);
-    const serializableConfig = this.getSerializableConfig();
-    const workerExitPromises: Promise<void>[] = [];
-
-    const moduleInfosArray = Array.from(this.moduleInfos.entries());
-
-    for (let i = 0; i < maxWorkers; i++) {
-      const taskChunk = taskQueue.slice(i * chunkSize, (i + 1) * chunkSize);
-      const worker = cluster.fork();
-
-      this.setupWorkerMessageHandler(worker);
-      worker.send({ taskList: taskChunk, buildConfig: serializableConfig, moduleInfos: moduleInfosArray });
-
-      const exitPromise = new Promise<void>((resolve, reject) => {
-        worker.on('exit', (status) => status === 0 ? resolve() : reject());
-      });
-
-      workerExitPromises.push(exitPromise);
-    }
-
-    await Promise.all(workerExitPromises);
-  }
-
-  private setupWorkerMessageHandler(worker: Worker): void {
-    worker.on('message', (message: {
-      success: boolean;
-      filePath?: string;
-      error?: string;
-      isDeclFile?: boolean;
-    }) => {
-      if (message.success) {
-        return;
-      }
-      if (message.isDeclFile) {
-        this.logger.printError(LogDataFactory.newInstance(
-          ErrorCode.BUILDSYSTEM_DECLGEN_FAIL,
-          'Generate declaration files failed in worker.',
-          message.error || 'Unknown error',
-          message.filePath
-        ));
-        return;
-      }
-      this.logger.printError(LogDataFactory.newInstance(
-        ErrorCode.BUILDSYSTEM_COMPILE_ABC_FAIL,
-        'Compile abc files failed in worker.',
-        message.error || 'Unknown error',
-        message.filePath
-      ));
-    });
   }
 
   private getSerializableConfig(): Object {
-    const ignoreList = [
-      'arkts',
-    ];
-    const jsonStr = JSON.stringify(this.buildConfig, (key, value) => {
-      if (typeof value === 'bigint') {
-        return undefined;
-      }
-      //remove useless data from buildConfig
-      if (ignoreList.includes(key)) {
-        return undefined;
-      }
-      return value;
-    });
-    return JSON.parse(jsonStr);
+    return serializeWithIgnore(this.buildConfig, ['arkts']);
   }
 
-  setupCluster(cluster: Cluster, options: SetupClusterOptions): void {
-    const {
-      clearExitListeners,
-      execPath,
-      execArgs = [],
-    } = options;
-
-    if (clearExitListeners) {
-      cluster.removeAllListeners('exit');
-    }
-
-    cluster.setupPrimary({
-      exec: execPath,
-      execArgv: execArgs,
-    });
-  }
   // -- runParallell code ends --
 
 
@@ -1372,6 +1328,7 @@ export abstract class BaseMode {
 
       if (this.isDebug) {
         ets2pandaCmd.push('--debug-info');
+        ets2pandaCmd.push('--opt-level=0');
       }
       ets2pandaCmd.push(fileInfo.filePath);
 

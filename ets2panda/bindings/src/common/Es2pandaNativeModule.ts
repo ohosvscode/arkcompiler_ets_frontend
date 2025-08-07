@@ -74,12 +74,16 @@ export class Es2pandaNativeModule {
   _CreateContextFromString(config: KPtr, source: String, filename: String): KPtr {
     throw new Error('Not implemented');
   }
+  _CreateContextFromStringWithHistory(config: KPtr, source: String, filename: String): KPtr {
+    throw new Error('Not implemented');
+  }
   _GenerateTsDeclarationsFromContext(
     config: KPtr,
     outputDeclEts: String,
     outputEts: String,
     exportAll: KBoolean,
-    isolated: KBoolean
+    isolated: KBoolean,
+    recordFile: String
   ): KPtr {
     throw new Error('Not implemented');
   }
@@ -626,6 +630,14 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
+  _getSourceLocationLine(ptr: KNativePointer): KInt {
+    throw new Error('Not implemented');
+  }
+
+  _getSourceLocationColumn(ptr: KNativePointer): KInt {
+    throw new Error('Not implemented');
+  }
+
   _getHighlightTextSpan(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
@@ -940,6 +952,14 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
+  _getOffsetByColAndLine(sourceCode: String, line: KInt, column: KInt): KInt {
+    throw new Error('Not implemented');
+  }
+
+  _getColAndLineByOffset(sourceCode: String, offset: KInt): KInt {
+    throw new Error('Not implemented');
+  }
+
   _MemInitialize(pandaLibPath: KStringPtr): void {
     throw new Error('Not implemented');
   }
@@ -975,6 +995,22 @@ export class Es2pandaNativeModule {
   }
 
   _InvalidateFileCache(globalContextPtr: KPtr, filename: String): void {
+    throw new Error('Not implemented');
+  }
+
+  _getProgramAst(context: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getClassDefinition(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getDefinitionDataFromNode(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getIdentifier(astNode: KPtr, nodeName: String): KPtr {
     throw new Error('Not implemented');
   }
 }

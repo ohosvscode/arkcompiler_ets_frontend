@@ -272,7 +272,9 @@ ir::Statement *ETSParser::ParseInitModuleStatement(StatementParsingFlags flags)
     // In order to build relationship between the current program and initModule program.
     importPathManager_->GatherImportMetadata(const_cast<parser::Program *>(GetContext().GetProgram()),
                                              util::ImportFlags::NONE, expr->Arguments().front()->AsStringLiteral());
-    return AllocNode<ir::ExpressionStatement>(expr);
+    auto initModuleStatement = AllocNode<ir::ExpressionStatement>(expr);
+    ConsumeSemicolon(initModuleStatement);
+    return initModuleStatement;
 }
 
 ir::Statement *ETSParser::ParseAnnotationsInStatement(StatementParsingFlags flags)
@@ -388,6 +390,33 @@ ir::Statement *ETSParser::ParseStructStatement([[maybe_unused]] StatementParsing
                               ir::ClassDefinitionModifiers::CLASS_DECL | ir::ClassDefinitionModifiers::LOCAL,
                           modFlags);
     return AllocBrokenStatement(rangeStruct);
+}
+
+ir::Statement *ETSParser::ParseInterfaceStatement([[maybe_unused]] StatementParsingFlags flags)
+{
+    auto &rangeClass = Lexer()->GetToken().Loc();
+    LogError(diagnostic::ILLEGAL_START_STRUCT_CLASS, {"INTERFACE"}, Lexer()->GetToken().Start());
+    ParseInterfaceDeclaration(false);
+    return AllocBrokenStatement(rangeClass);
+}
+
+ir::Statement *ETSParser::ParseEnumStatement([[maybe_unused]] StatementParsingFlags flags)
+{
+    auto &rangeClass = Lexer()->GetToken().Loc();
+    LogError(diagnostic::ILLEGAL_START_STRUCT_CLASS, {"ENUM"}, Lexer()->GetToken().Start());
+    ParseEnumDeclaration();
+    return AllocBrokenStatement(rangeClass);
+}
+
+ir::Statement *ETSParser::ParseTypeAliasStatement()
+{
+    auto &rangeClass = Lexer()->GetToken().Loc();
+    lexer::SourcePosition start = rangeClass.start;
+    if (ParseTypeAliasDeclaration() == nullptr) {
+        return nullptr;
+    }
+    LogError(diagnostic::ILLEGAL_START_STRUCT_CLASS, {"Type Alias"}, start);
+    return AllocBrokenStatement(rangeClass);
 }
 
 }  // namespace ark::es2panda::parser

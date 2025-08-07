@@ -65,7 +65,7 @@ TS_INTEROP_3(getClassPropertyInfo, KNativePointer, KNativePointer, KInt, KBoolea
 KNativePointer impl_getRenameLocationFileName(KNativePointer renameLocationPtr)
 {
     auto *renameLocationRef = reinterpret_cast<ark::es2panda::lsp::RenameLocation *>(renameLocationPtr);
-    return &renameLocationRef->fileName;
+    return new std::string(renameLocationRef->fileName);
 }
 TS_INTEROP_1(getRenameLocationFileName, KNativePointer, KNativePointer)
 
@@ -445,7 +445,7 @@ TS_INTEROP_1(getDiagRelatedInfo, KNativePointer, KNativePointer)
 KNativePointer impl_getRelatedInfoMsg(KNativePointer relatedInfoPtr)
 {
     auto *relatedInfoRef = reinterpret_cast<DiagnosticRelatedInformation *>(relatedInfoPtr);
-    return &relatedInfoRef->message_;
+    return new std::string(relatedInfoRef->message_);
 }
 TS_INTEROP_1(getRelatedInfoMsg, KNativePointer, KNativePointer)
 
@@ -459,7 +459,7 @@ TS_INTEROP_1(getRelatedInfoLoc, KNativePointer, KNativePointer)
 KNativePointer impl_getLocUri(KNativePointer locPtr)
 {
     auto *locRef = reinterpret_cast<Location *>(locPtr);
-    return &locRef->uri_;
+    return new std::string(locRef->uri_);
 }
 TS_INTEROP_1(getLocUri, KNativePointer, KNativePointer)
 
@@ -1617,7 +1617,7 @@ TS_INTEROP_3(getSpanOfEnclosingComment, KNativePointer, KNativePointer, KInt, KB
 KNativePointer impl_getInlayHintText(KNativePointer hintPtr)
 {
     auto *hint = reinterpret_cast<InlayHint *>(hintPtr);
-    return &hint->text;
+    return new std::string(hint->text);
 }
 TS_INTEROP_1(getInlayHintText, KNativePointer, KNativePointer)
 
@@ -1672,7 +1672,7 @@ TS_INTEROP_2(getInlayHintList, KNativePointer, KNativePointer, KNativePointer)
 KNativePointer impl_getSignatureHelpParameterName(KNativePointer parameterPtr)
 {
     auto *parameterRef = reinterpret_cast<SignatureHelpParameter *>(parameterPtr);
-    return &parameterRef->GetName();
+    return new std::string(parameterRef->GetName());
 }
 TS_INTEROP_1(getSignatureHelpParameterName, KNativePointer, KNativePointer)
 
@@ -1800,3 +1800,63 @@ KNativePointer impl_getSignatureHelpItems(KNativePointer context, KInt position)
     return textSpan;
 }
 TS_INTEROP_2(getSignatureHelpItems, KNativePointer, KNativePointer, KInt)
+
+KInt impl_getOffsetByColAndLine(KStringPtr &sourceCodePtr, KInt line, KInt column)
+{
+    LSPAPI const *impl = GetImpl();
+    return impl->getOffsetByColAndLine(sourceCodePtr.data(), line, column);
+}
+TS_INTEROP_3(getOffsetByColAndLine, KInt, KStringPtr, KInt, KInt)
+
+KNativePointer impl_getClassDefinition(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getClassDefinition(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getClassDefinition, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getIdentifier(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getIdentifier(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getIdentifier, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getProgramAst(KNativePointer contextPtr)
+{
+    auto context = reinterpret_cast<es2panda_Context *>(contextPtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getProgramAst(context);
+}
+TS_INTEROP_1(getProgramAst, KNativePointer, KNativePointer)
+
+KNativePointer impl_getDefinitionDataFromNode(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return new DefinitionInfo(impl->getDefinitionDataFromNode(ast, nodeNamePtr.data()));
+}
+TS_INTEROP_2(getDefinitionDataFromNode, KNativePointer, KNativePointer, KStringPtr)
+
+KInt impl_getSourceLocationLine(KNativePointer locationPtr)
+{
+    auto *location = reinterpret_cast<std::pair<size_t, size_t> *>(locationPtr);
+    return location->first;
+}
+TS_INTEROP_1(getSourceLocationLine, KInt, KNativePointer)
+
+KInt impl_getSourceLocationColumn(KNativePointer locationPtr)
+{
+    auto *location = reinterpret_cast<std::pair<size_t, size_t> *>(locationPtr);
+    return location->second;
+}
+TS_INTEROP_1(getSourceLocationColumn, KInt, KNativePointer)
+
+KNativePointer impl_getColAndLineByOffset(KStringPtr &sourceCodePtr, KInt offset)
+{
+    LSPAPI const *impl = GetImpl();
+    return new std::pair<size_t, size_t>(impl->getColAndLineByOffset(sourceCodePtr.data(), offset));
+}
+TS_INTEROP_2(getColAndLineByOffset, KNativePointer, KStringPtr, KInt)

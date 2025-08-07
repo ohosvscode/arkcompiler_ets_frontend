@@ -114,7 +114,8 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
       irSignature_(std::move(data.signature)),
       body_(data.body),
       packed_{static_cast<uint32_t>(data.funcFlags), static_cast<uint32_t>(data.lang.GetId()), 0},
-      returnStatements_(allocator->Adapter())
+      returnStatements_(allocator->Adapter()),
+      asyncPairFunction_(nullptr)
 {
     for (auto *param : irSignature_.Params()) {
         param->SetParent(this);
@@ -135,7 +136,8 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
       irSignature_(std::move(data.signature)),
       body_(data.body),
       packed_{static_cast<uint32_t>(data.funcFlags), static_cast<uint32_t>(data.lang.GetId()), 0},
-      returnStatements_(allocator->Adapter())
+      returnStatements_(allocator->Adapter()),
+      asyncPairFunction_(nullptr)
 {
     for (auto *param : irSignature_.Params()) {
         param->SetParent(this);
@@ -183,8 +185,11 @@ ScriptFunction *ScriptFunction::Clone(ArenaAllocator *allocator, AstNode *parent
     for (auto *param : Params()) {
         params.push_back(param->Clone(allocator, nullptr)->AsExpression());
     }
+    AnnotationUsage *clonedAnnotationUsage;
     for (auto *annotationUsage : Annotations()) {
-        annotationUsages.push_back(annotationUsage->Clone(allocator, nullptr)->AsAnnotationUsage());
+        clonedAnnotationUsage = annotationUsage->Clone(allocator, nullptr);
+        ES2PANDA_ASSERT(clonedAnnotationUsage != nullptr);
+        annotationUsages.push_back(clonedAnnotationUsage->AsAnnotationUsage());
     }
     auto *res = util::NodeAllocator::ForceSetParent<ScriptFunction>(
         allocator, allocator,
@@ -275,6 +280,10 @@ void ScriptFunction::DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const
     }
 
     if (IsConstructor()) {
+        return;
+    }
+
+    if (IsSetter()) {
         return;
     }
 

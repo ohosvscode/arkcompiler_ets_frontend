@@ -125,7 +125,8 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
         ctx->Allocator(), ir::ScriptFunction::ScriptFunctionData {
                               nullptr, std::move(signature),  // CC-OFF(G.FMT.02) project code style
                               // CC-OFFNXT(G.FMT.02) project code style
-                              isSetter ? ir::ScriptFunctionFlags::SETTER : ir::ScriptFunctionFlags::GETTER, flags});
+                              isSetter ? ir::ScriptFunctionFlags::SETTER : ir::ScriptFunctionFlags::GETTER, flags,
+                              classScope->Node()->AsTSInterfaceDeclaration()->Language()});
 
     func->SetRange(field->Range());
     func->SetScope(functionScope);
@@ -156,7 +157,9 @@ ir::MethodDefinition *InterfacePropertyDeclarationsPhase::GenerateGetterOrSetter
     if (!field->Annotations().empty()) {
         ArenaVector<ir::AnnotationUsage *> functionAnnotations(ctx->Allocator()->Adapter());
         for (auto *annotationUsage : field->Annotations()) {
-            functionAnnotations.push_back(annotationUsage->Clone(ctx->Allocator(), method)->AsAnnotationUsage());
+            auto annoClone = annotationUsage->Clone(ctx->Allocator(), method)->AsAnnotationUsage();
+            InitScopesPhaseETS::RunExternalNode(annoClone, varbinder);
+            functionAnnotations.push_back(annoClone);
         }
         method->Function()->SetAnnotations(std::move(functionAnnotations));
     }

@@ -18,8 +18,8 @@
 #include <string>
 #include <vector>
 #include "class_hierarchy.h"
+#include "get_node.h"
 #include "lsp/include/organize_imports.h"
-#include "compiler/lowering/util.h"
 #include "get_safe_delete_info.h"
 #include "internal_api.h"
 #include "ir/astNode.h"
@@ -41,6 +41,7 @@
 #include "signature_help.h"
 #include "completions_details.h"
 #include "get_name_or_dotted_name_span.h"
+#include "get_signature.h"
 
 using ark::es2panda::lsp::details::GetCompletionEntryDetailsImpl;
 
@@ -51,8 +52,15 @@ DefinitionInfo GetDefinitionAtPosition(es2panda_Context *context, size_t positio
 {
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
     SetPhaseManager(ctx->phaseManager);
+    auto importFilePath = GetImportFilePath(context, position);
+    if (!importFilePath.empty()) {
+        return {importFilePath, 0, 0};
+    }
     auto declInfo = GetDefinitionAtPositionImpl(context, position);
     DefinitionInfo result {};
+    if (declInfo.first == nullptr) {
+        return result;
+    }
     auto node = declInfo.first;
     auto targetNode = declInfo.first->FindChild([&declInfo](ir::AstNode *childNode) {
         return childNode->IsIdentifier() && childNode->AsIdentifier()->Name() == declInfo.second;
@@ -420,11 +428,21 @@ InlayHintList ProvideInlayHints(es2panda_Context *context, const TextSpan *span)
 
 SignatureHelpItems GetSignatureHelpItems(es2panda_Context *context, size_t position)
 {
-    const size_t defaultTime = 20;
-    auto invokedReason = ark::es2panda::lsp::SignatureHelpInvokedReason();
-    auto cancellationToken = ark::es2panda::lsp::CancellationToken(defaultTime, nullptr);
-    return ark::es2panda::lsp::GetSignatureHelpItems(context, position, invokedReason, cancellationToken);
+    return ark::es2panda::lsp::GetSignature(context, position);
 }
+
+size_t GetOffsetByColAndLine(const std::string &sourceCode, size_t line, size_t column)
+{
+    auto index = lexer::LineIndex(util::StringView(sourceCode));
+    return index.GetOffset(lexer::SourceLocation(line, column, nullptr));
+}
+
+std::pair<size_t, size_t> GetColAndLineByOffset(const std::string &sourceCode, size_t offset)
+{
+    auto index = lexer::LineIndex(util::StringView(sourceCode));
+    return index.GetLocation(offset);
+}
+
 std::vector<CodeFixActionInfo> GetCodeFixesAtPosition(es2panda_Context *context, size_t startPosition,
                                                       size_t endPosition, std::vector<int> &errorCodes,
                                                       CodeFixOptions &codeFixOptions)
@@ -447,6 +465,49 @@ CombinedCodeActionsInfo GetCombinedCodeFix(const char *fileName, const std::stri
 TextSpan *GetNameOrDottedNameSpan(es2panda_Context *context, int startPos)
 {
     auto result = ark::es2panda::lsp::GetNameOrDottedNameSpanImpl(context, startPos);
+    return result;
+}
+
+es2panda_AstNode *GetProgramAst(es2panda_Context *context)
+{
+    return GetProgramAstImpl(context);
+}
+
+es2panda_AstNode *GetClassDefinition(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetClassDefinitionImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetIdentifier(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetIdentifierImpl(astNode, nodeName);
+}
+
+DefinitionInfo GetDefinitionDataFromNode(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    DefinitionInfo result;
+    if (astNode == nullptr) {
+        return result;
+    }
+    auto node = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = node->IsIdentifier() ? node : node->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsIdentifier() && std::string(childNode->AsIdentifier()->Name()) == nodeName;
+    });
+    std::string filePath;
+    while (node != nullptr) {
+        if (node->Range().start.Program() != nullptr) {
+            filePath = std::string(node->Range().start.Program()->SourceFile().GetAbsolutePath().Utf8());
+            break;
+        }
+        if (node->IsETSModule()) {
+            filePath = std::string(node->AsETSModule()->Program()->SourceFilePath());
+            break;
+        }
+        node = node->Parent();
+    }
+    if (targetNode != nullptr) {
+        result = {filePath, targetNode->Start().index, targetNode->End().index - targetNode->Start().index};
+    }
     return result;
 }
 
@@ -487,9 +548,15 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetTodoComments,
                     ProvideInlayHints,
                     GetSignatureHelpItems,
+                    GetOffsetByColAndLine,
+                    GetColAndLineByOffset,
                     GetCodeFixesAtPosition,
                     GetCombinedCodeFix,
-                    GetNameOrDottedNameSpan};
+                    GetNameOrDottedNameSpan,
+                    GetProgramAst,
+                    GetClassDefinition,
+                    GetIdentifier,
+                    GetDefinitionDataFromNode};
 }  // namespace ark::es2panda::lsp
 
 CAPI_EXPORT LSPAPI const *GetImpl()
