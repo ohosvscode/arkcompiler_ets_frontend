@@ -373,19 +373,17 @@ ETSObjectType *ETSChecker::CreateETSObjectType(ir::AstNode *declNode, ETSObjectF
     ETSObjectType *objectType = nullptr;
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
         if (declNode->AsClassDefinition()->IsIntEnumTransformed()) {
-            objectType =
-                Allocator()->New<ETSIntEnumType>(Allocator(), name, internalName, declNode, Relation());
+            objectType = Allocator()->New<ETSIntEnumType>(Allocator(), name, internalName, declNode, Relation());
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-            objectType = Allocator()->New<ETSStringEnumType>(Allocator(), name, internalName, declNode,
-                                                                    Relation());
+            objectType = Allocator()->New<ETSStringEnumType>(Allocator(), name, internalName, declNode, Relation());
         }
     } else if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
-        objectType = Allocator()->New<ETSResizableArrayType>(Allocator(), name,
-                                                                    std::make_tuple(declNode, flags, Relation()));
+        objectType =
+            Allocator()->New<ETSResizableArrayType>(Allocator(), name, std::make_tuple(declNode, flags, Relation()));
     } else {
         objectType = Allocator()->New<ETSObjectType>(Allocator(), name, internalName,
-                                                            std::make_tuple(declNode, flags, Relation()));
+                                                     std::make_tuple(declNode, flags, Relation()));
     }
     return objectType;
 }

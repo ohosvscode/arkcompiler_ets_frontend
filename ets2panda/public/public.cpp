@@ -20,7 +20,7 @@ namespace ark::es2panda::public_lib {
 
 checker::Checker *Context::GetChecker() const
 {
-    return checkers_[compiler::GetPhaseManager()->GetCurrentMajor()];
+    return checker_.get();
 }
 
 checker::SemanticAnalyzer *Context::GetAnalyzer() const

@@ -23,10 +23,7 @@ namespace ark::es2panda::checker {
 class JSChecker : public Checker {
 public:
     // NOLINTNEXTLINE(readability-redundant-member-init)
-    explicit JSChecker(util::DiagnosticEngine &diagnosticEngine)
-        : Checker(diagnosticEngine)
-    {
-    }
+    explicit JSChecker(util::DiagnosticEngine &diagnosticEngine) : Checker(diagnosticEngine) {}
 
     bool StartChecker([[maybe_unused]] varbinder::VarBinder *varbinder, const util::Options &options) override;
 

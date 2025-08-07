@@ -170,16 +170,12 @@ struct Context {
 
     checker::Checker *GetChecker() const;
 
-    void PushChecker(checker::Checker *checker)
+    template <typename Checker>
+    checker::Checker *CreateChecker(util::DiagnosticEngine &diagEngine)
     {
-        parserProgram->PushChecker(checker);
-        checkers_.push_back(checker);
-    }
-
-    // NOTE(zhelyapov): It's calling side responsibility to release resources
-    void ClearCheckers()
-    {
-        checkers_.clear();
+        checker_ = std::make_unique<Checker>(diagEngine);
+        parserProgram->PushChecker(checker_.get());
+        return checker_.get();
     }
 
     checker::SemanticAnalyzer *GetAnalyzer() const;
@@ -237,7 +233,7 @@ struct Context {
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
-    std::vector<checker::Checker *> checkers_;
+    std::unique_ptr<checker::Checker> checker_;
     std::vector<checker::SemanticAnalyzer *> analyzers_;
 };
 
