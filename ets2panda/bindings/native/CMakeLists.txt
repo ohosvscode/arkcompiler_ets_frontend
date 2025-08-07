@@ -51,13 +51,6 @@ endfunction()
 set(NODE_VERSION "v18.13.0")
 set(DISTRO "linux-x64")
 
-execute_process(COMMAND ${PANDA_ROOT}/scripts/install-third-party --node
-        WORKING_DIRECTORY ${PANDA_ROOT}
-        RESULT_VARIABLE NODEJS_DOWNLOAD_OK)
-if (NOT NODEJS_DOWNLOAD_OK EQUAL 0)
-    message(FATAL_ERROR "Unable to install required nodejs dependencies")
-endif()
-
 set(NODE_THIRD_PARTY_SOURCES_DIR ${PANDA_THIRD_PARTY_SOURCES_DIR}/nodejs)
 set(NAPI_HEADERS_PATH ${NODE_THIRD_PARTY_SOURCES_DIR}/node-${NODE_VERSION}-${DISTRO}/include/node)
 set(NODE_BINARY ${PANDA_ROOT}/third_party/nodejs/node-${NODE_VERSION}-${DISTRO}/bin/node)
