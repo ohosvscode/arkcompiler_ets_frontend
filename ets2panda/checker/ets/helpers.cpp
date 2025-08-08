@@ -291,6 +291,50 @@ void ETSChecker::SaveCapturedVariable(varbinder::Variable *const var, ir::Identi
     }
 }
 
+static checker::Type *SubstituteTypeArgsIntoIdentifierType(ETSChecker *checker, const ir::Identifier *const expr,
+                                                           Type *const identType)
+{
+    if (LIKELY(expr->TypeParams() == nullptr)) {
+        return identType;
+    }
+
+    if (!identType->IsETSFunctionType() ||
+        identType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow().front()->TypeParams().empty()) {
+        return identType;
+    }
+
+    // NOTE (smartin): If there more than 1 call signature exist for a function type, then the reference is ambiguous,
+    // as inference from the context of a function reference is not implemented yet. This is thrown by
+    // 'TransformTypeForMethodReference'. As it'll only throw it after this check, return with error type here. This
+    // will need to be changed when the selection of the overloaded target signature is implemented based on the type
+    // inference from the context.
+
+    if (identType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow().size() != 1) {
+        checker->LogError(diagnostic::OVERLOADED_METHOD_AS_VALUE, expr->Start());
+        return checker->GlobalBuiltinErrorType();
+    }
+
+    auto identTypeParams = identType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow().front()->TypeParams();
+
+    auto newSub = Substitution {};
+    for (std::size_t idx = 0; idx < identTypeParams.size(); idx++) {
+        auto *const typeArgType = expr->TypeParams()->Params()[idx]->GetType(checker);
+        newSub.emplace(identTypeParams[idx]->AsETSTypeParameter(), typeArgType);
+    }
+
+    auto *const substitutedType = identType->Substitute(checker->Relation(), &newSub);
+    auto *const substitutedSig = substitutedType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow().front();
+
+    // After substituted the concrete type arguments into the signatures, they are not generic anymore, remove the
+    // type params
+    auto &callSigTypeParams = substitutedSig->TypeParams();
+    std::copy(callSigTypeParams.begin(), callSigTypeParams.end(),
+              back_inserter(substitutedSig->InstantiatedTypeParams()));
+    callSigTypeParams.clear();
+
+    return substitutedType;
+}
+
 Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
 {
     if (ident->Variable() != nullptr) {
@@ -338,7 +382,8 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
     ValidatePropertyAccess(resolved, Context().ContainingClass(), ident->Start());
     SaveCapturedVariable(resolved, ident);
 
-    return GetTypeOfVariable(resolved);
+    auto *const varType = GetTypeOfVariable(resolved);
+    return SubstituteTypeArgsIntoIdentifierType(this, ident, varType);
 }
 
 std::optional<checker::Type *> CheckLeftRightType(checker::ETSChecker *checker, checker::Type *unboxedL,

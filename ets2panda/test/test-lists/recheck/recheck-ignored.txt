@@ -88,6 +88,7 @@ runtime/ets/lambda_with_receiver/lambda_with_receiver_trailing_name_duplicated.e
 runtime/ets/generic_lambda_6.ets
 runtime/ets/implement_interface.ets
 runtime/ets/typealias_function_name_conflict.ets
+runtime/ets/generic_func_type_instantiation_1.ets
 #Test that failed before CheckerPhase (on ConstantExpressionLowering)
 ast/parser/ets/InvalidLexer.ets
 #Test that failed with abort before plugins-after-check phase

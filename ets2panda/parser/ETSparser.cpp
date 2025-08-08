@@ -2029,11 +2029,16 @@ bool ETSParser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, i
     }
 
     // unexpected_token_49,ets, 50, 51
-    if (!Lexer()->GetToken().NewLine() && Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
+    if (!Lexer()->GetToken().NewLine() && Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_SEMI_COLON &&
+        Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
     }
 
-    if (Lexer()->GetToken().NewLine()) {
+    if (Lexer()->GetToken().NewLine() || Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
+        // Set identifier type params only if it's not a call expr
+        if (primaryExpr->IsIdentifier()) {
+            primaryExpr->AsIdentifier()->SetTypeParams(typeParams);
+        }
         return true;
     }
 
@@ -2045,6 +2050,11 @@ bool ETSParser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, i
         }
 
         return true;
+    }
+
+    if (primaryExpr->IsIdentifier()) {
+        // Set identifier type params only if it's not a call expr
+        primaryExpr->AsIdentifier()->SetTypeParams(typeParams);
     }
 
     Lexer()->Rewind(savedPos);

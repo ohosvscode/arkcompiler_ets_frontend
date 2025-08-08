@@ -30,15 +30,21 @@ namespace ark::es2panda::checker {
 
 class SignatureInfo final {
 public:
-    explicit SignatureInfo(ArenaAllocator *allocator) : typeParams {allocator->Adapter()}, params {allocator->Adapter()}
+    explicit SignatureInfo(ArenaAllocator *allocator)
+        : typeParams {allocator->Adapter()},
+          instantiatedTypeParams {allocator->Adapter()},
+          params {allocator->Adapter()}
     {
     }
 
     SignatureInfo(const SignatureInfo *other, ArenaAllocator *allocator)
-        : typeParams(allocator->Adapter()), params(allocator->Adapter())
+        : typeParams(allocator->Adapter()), instantiatedTypeParams {allocator->Adapter()}, params(allocator->Adapter())
     {
         for (auto *it : other->typeParams) {
             typeParams.push_back(it);
+        }
+        for (auto *it : other->instantiatedTypeParams) {
+            instantiatedTypeParams.push_back(it);
         }
         for (auto *it : other->params) {
             params.push_back(it->Copy(allocator, it->Declaration()));
@@ -61,6 +67,7 @@ public:
 
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
     ArenaVector<Type *> typeParams;
+    ArenaVector<Type *> instantiatedTypeParams;
     uint32_t minArgCount {};
     varbinder::LocalVariable *restVar {};
     ArenaVector<varbinder::LocalVariable *> params;
@@ -137,6 +144,16 @@ public:
     [[nodiscard]] ArenaVector<Type *> &TypeParams() noexcept
     {
         return signatureInfo_->typeParams;
+    }
+
+    [[nodiscard]] const ArenaVector<Type *> &InstantiatedTypeParams() const noexcept
+    {
+        return signatureInfo_->instantiatedTypeParams;
+    }
+
+    [[nodiscard]] ArenaVector<Type *> &InstantiatedTypeParams() noexcept
+    {
+        return signatureInfo_->instantiatedTypeParams;
     }
 
     [[nodiscard]] const ArenaVector<varbinder::LocalVariable *> &Params() const noexcept

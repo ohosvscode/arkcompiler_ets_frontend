@@ -26,6 +26,15 @@ Identifier::Identifier([[maybe_unused]] Tag const tag, Identifier const &other, 
 {
     name_ = other.name_;
     flags_ = other.flags_;
+
+    if (other.TypeParams() != nullptr) {
+        ArenaVector<TypeNode *> clonedTypeParams(allocator->Adapter());
+        for (auto *typeParam : other.TypeParams()->Params()) {
+            clonedTypeParams.emplace_back(typeParam->Clone(allocator, nullptr));
+        }
+        SetTypeParams(allocator->New<ir::TSTypeParameterInstantiation>(std::move(clonedTypeParams)));
+    }
+
     InitHistory();
 }
 
@@ -120,7 +129,8 @@ void Identifier::Dump(ir::AstDumper *dumper) const
     dumper->Add({{"type", IsPrivateIdent() ? "PrivateIdentifier" : "Identifier"},
                  {"name", Name()},
                  {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
-                 {"optional", AstDumper::Optional(IsOptional())}});
+                 {"optional", AstDumper::Optional(IsOptional())},
+                 {"typeParams", AstDumper::Optional(TypeParams())}});
 }
 
 void Identifier::Dump(ir::SrcDumper *dumper) const
@@ -142,6 +152,9 @@ void Identifier::Dump(ir::SrcDumper *dumper) const
     dumper->Add(name);
     if (IsOptional()) {
         dumper->Add("?");
+    }
+    if (TypeParams() != nullptr) {
+        TypeParams()->Dump(dumper);
     }
 
     dumper->PushTask([dumper, name = std::string(name_)] { dumper->DumpNode(name); });
