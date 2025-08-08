@@ -37,9 +37,20 @@ struct DeclgenOptions {
     std::string recordFile;
 };
 
+struct TsDeclarationsResult {
+    std::string declContent;
+    std::string glueCodeContent;
+    bool isSuccess = false;
+};
+
 // Consume program after checker stage and generate out_path typescript file with declarations
 bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
                             const DeclgenOptions &declgenOptions);
+TsDeclarationsResult GenerateDeclarationsInternal(checker::ETSChecker *checker,
+                                                  const ark::es2panda::parser::Program *program,
+                                                  const DeclgenOptions &declgenOptions);
+std::string GetTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
+                              const DeclgenOptions &declgenOptions);
 bool ValidateDeclgenOptions(const DeclgenOptions &options, checker::ETSChecker *checker);
 bool WriteOutputFiles(const DeclgenOptions &options, const std::string &combinedEts, const std::string &combinedDEts,
                       checker::ETSChecker *checker);
