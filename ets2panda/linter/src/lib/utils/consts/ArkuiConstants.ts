@@ -104,3 +104,5 @@ export const STATE_MANAGEMENT_MODULE = '@ohos.arkui.StateManagement';
 
 export const BUILDERNODE_D_TS = 'BuilderNode.d.ts';
 export const NESTING_BUILDER_SUPPORTED = 'nestingBuilderSupported';
+
+export const USE_STATIC_STATEMENT = 'use static';
