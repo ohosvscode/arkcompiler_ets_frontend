@@ -49,9 +49,9 @@ public:
         : MaybeOptionalExpression(AstNodeType::CALL_EXPRESSION, optional),
           callee_(callee),
           arguments_(std::move(arguments)),
-          typeParams_(typeParams),
-          trailingComma_(trailingComma)
+          typeParams_(typeParams)
     {
+        flags_.trailingComma_ = trailingComma;
     }
 
     explicit CallExpression(CallExpression const &other, ArenaAllocator *allocator);
@@ -98,9 +98,9 @@ public:
         return arguments_;
     }
 
-    [[nodiscard]] bool HasTrailingComma() const noexcept
+    [[nodiscard]] bool TrailingComma() const noexcept
     {
-        return trailingComma_;
+        return flags_.trailingComma_;
     }
 
     [[nodiscard]] checker::Signature *Signature() noexcept
@@ -136,27 +136,27 @@ public:
 
     [[nodiscard]] ir::BlockStatement *TrailingBlock() const noexcept
     {
-        return trailingLambdaInfo_.block;
+        return trailingBlock_;
     }
 
     void SetIsTrailingBlockInNewLine(bool const isNewLine) noexcept
     {
-        trailingLambdaInfo_.isBlockInNewLine = isNewLine;
+        flags_.isBlockInNewLine_ = isNewLine;
     }
 
     [[nodiscard]] bool IsTrailingBlockInNewLine() const noexcept
     {
-        return trailingLambdaInfo_.isBlockInNewLine;
+        return flags_.isBlockInNewLine_;
     }
 
     void SetIsTrailingCall(bool const isTrailingCall) noexcept
     {
-        trailingLambdaInfo_.isTrailingCall = isTrailingCall;
+        flags_.isTrailingCall_ = isTrailingCall;
     }
 
     [[nodiscard]] bool IsTrailingCall() const noexcept
     {
-        return trailingLambdaInfo_.isTrailingCall;
+        return flags_.isTrailingCall_;
     }
 
     bool IsETSConstructorCall() const noexcept
@@ -191,10 +191,11 @@ public:
     }
 
 private:
-    struct TrailingLambdaInfo {
-        ir::BlockStatement *block {nullptr};
-        bool isTrailingCall {false};
-        bool isBlockInNewLine {false};
+    struct CallFlags {
+        bool trailingComma_ : 1;
+        bool isTrailingCall_ : 1;
+        bool isBlockInNewLine_ : 1;
+        uint32_t reserved_ : 29;
     };
 
 protected:
@@ -203,9 +204,8 @@ protected:
     ArenaVector<Expression *> arguments_;
     TSTypeParameterInstantiation *typeParams_;
     checker::Signature *signature_ {};
-    bool trailingComma_;
-    // for trailing lambda feature in ets
-    TrailingLambdaInfo trailingLambdaInfo_ {};
+    CallFlags flags_ {};
+    ir::BlockStatement *trailingBlock_ = nullptr;
     checker::Type *uncheckedType_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
