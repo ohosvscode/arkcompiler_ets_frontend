@@ -166,6 +166,20 @@ export class PluginDriver {
         }
         this.logger.printInfo(`Loaded plugin: ', ${key}, ${pluginObject}`);
 
+        if (pluginObject.initApiCheckConfig) {
+          try {
+            pluginObject.initApiCheckConfig(projectConfig);
+            this.logger.printInfo(`Called initApiCheckConfig for plugin: ${key}`);
+          } catch (apiCheckError) {
+            const logData: LogData = LogDataFactory.newInstance(
+              ErrorCode.BUILDSYSTEM_LOAD_PLUGIN_FAIL,
+              'Failed to call initApiCheckConfig.',
+              apiCheckError instanceof Error ? apiCheckError.message : String(apiCheckError)
+            );
+            this.logger.printError(logData);
+          }
+        }
+
         return {
           name: key,
           init: initFunction
