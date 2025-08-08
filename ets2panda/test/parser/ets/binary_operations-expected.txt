@@ -1616,7 +1616,7 @@
                 },
                 "end": {
                   "line": 39,
-                  "column": 46,
+                  "column": 35,
                   "program": "binary_operations.ets"
                 }
               }
@@ -1682,7 +1682,7 @@
               "loc": {
                 "start": {
                   "line": 40,
-                  "column": 28,
+                  "column": 39,
                   "program": "binary_operations.ets"
                 },
                 "end": {

@@ -975,18 +975,22 @@ static ir::AstNode *HandleConditionalExpression(const ir::BinaryExpression *expr
 
     auto allocator = context->allocator;
     auto parent = const_cast<ir::BinaryExpression *>(expr)->Parent();
-    auto loc = expr->Range();
 
     bool lhs = TestLiteral(left);
-    bool rhs = TestLiteral(right);
 
     auto opType = expr->OperatorType();
     switch (opType) {
         case lexer::TokenType::PUNCTUATOR_LOGICAL_AND: {
-            return CreateBooleanLiteral(lhs && rhs, parent, loc, allocator);
+            if (lhs) {
+                return right->Clone(allocator, parent);
+            }
+            return left->Clone(allocator, parent);
         }
         case lexer::TokenType::PUNCTUATOR_LOGICAL_OR: {
-            return CreateBooleanLiteral(lhs || rhs, parent, loc, allocator);
+            if (lhs) {
+                return left->Clone(allocator, parent);
+            }
+            return right->Clone(allocator, parent);
         }
         default: {
             ES2PANDA_UNREACHABLE();
