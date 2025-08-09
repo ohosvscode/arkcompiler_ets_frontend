@@ -483,6 +483,12 @@ es2panda_AstNode *GetIdentifier(es2panda_AstNode *astNode, const std::string &no
     return GetIdentifierImpl(astNode, nodeName);
 }
 
+es2panda_AstNode *GetMethodDefinition(es2panda_AstNode *astNode, const std::string &nodeName,
+                                      const std::string &methodName)
+{
+    return GetMethodDefinitionImpl(astNode, nodeName, methodName);
+}
+
 DefinitionInfo GetDefinitionDataFromNode(es2panda_AstNode *astNode, const std::string &nodeName)
 {
     DefinitionInfo result;
@@ -556,6 +562,7 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetProgramAst,
                     GetClassDefinition,
                     GetIdentifier,
+                    GetMethodDefinition,
                     GetDefinitionDataFromNode};
 }  // namespace ark::es2panda::lsp
 

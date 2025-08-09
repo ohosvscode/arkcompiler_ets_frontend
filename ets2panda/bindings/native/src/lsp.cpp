@@ -1832,6 +1832,14 @@ KNativePointer impl_getProgramAst(KNativePointer contextPtr)
 }
 TS_INTEROP_1(getProgramAst, KNativePointer, KNativePointer)
 
+KNativePointer impl_getMethodDefinition(KNativePointer astNodePtr, KStringPtr &nodeNamePtr, KStringPtr &mthodNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getMethodDefinition(ast, nodeNamePtr.data(), mthodNamePtr.data());
+}
+TS_INTEROP_3(getMethodDefinition, KNativePointer, KNativePointer, KStringPtr, KStringPtr)
+
 KNativePointer impl_getDefinitionDataFromNode(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
 {
     auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
@@ -1839,7 +1847,6 @@ KNativePointer impl_getDefinitionDataFromNode(KNativePointer astNodePtr, KString
     return new DefinitionInfo(impl->getDefinitionDataFromNode(ast, nodeNamePtr.Data()));
 }
 TS_INTEROP_2(getDefinitionDataFromNode, KNativePointer, KNativePointer, KStringPtr)
-
 KInt impl_getSourceLocationLine(KNativePointer locationPtr)
 {
     auto *location = reinterpret_cast<std::pair<size_t, size_t> *>(locationPtr);
@@ -1860,3 +1867,4 @@ KNativePointer impl_getColAndLineByOffset(KStringPtr &sourceCodePtr, KInt offset
     return new std::pair<size_t, size_t>(impl->getColAndLineByOffset(sourceCodePtr.Data(), offset));
 }
 TS_INTEROP_2(getColAndLineByOffset, KNativePointer, KStringPtr, KInt)
+
