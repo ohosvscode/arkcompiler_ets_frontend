@@ -15,21 +15,17 @@
 
 declare class A {
   private constructor()
-  internal constructor(x : int)
   private foo1() : int
-  internal foo2() : int
   private get x1() : int
-  internal get x2() : int
   private set x1(x : int)
-  internal set x2(x : int)
 }
 
 declare class CIterator implements Iterator<string> {
 
   public ind_: int;
-  public base_: C;
+  public base_: B;
 
-  constructor (base: C)
+  constructor (base: B)
 
   override next(): IteratorResult<string>
 }
@@ -39,26 +35,12 @@ declare class B {
 }
 
 declare class C {
-  internal [Symbol.iterator] () : CIterator;
-}
-
-declare class D {
   private [index: number]: number
 }
 
-declare class E {
-  internal [index: number]: number
-}
-
 /* @@? 17:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 18:3 Error SyntaxError: Methods or fields should not be decorated with internal in ambient class. */
+/* @@? 18:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
 /* @@? 19:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 20:3 Error SyntaxError: Methods or fields should not be decorated with internal in ambient class. */
-/* @@? 21:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 22:3 Error SyntaxError: Methods or fields should not be decorated with internal in ambient class. */
-/* @@? 23:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 24:3 Error SyntaxError: Methods or fields should not be decorated with internal in ambient class. */
+/* @@? 20:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
+/* @@? 34:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
 /* @@? 38:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 42:3 Error SyntaxError: Methods or fields should not be decorated with internal in ambient class. */
-/* @@? 46:3 Error SyntaxError: Methods or fields should not be decorated with private in ambient class. */
-/* @@? 50:3 Error SyntaxError: Methods or fields should not be decorated with internal in ambient class. */

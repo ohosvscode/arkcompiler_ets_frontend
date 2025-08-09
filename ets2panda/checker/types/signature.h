@@ -81,20 +81,18 @@ enum class SignatureFlags : uint32_t {
     FINAL = 1U << 7U,
     CONSTRUCTOR = 1U << 8U,
     PROXY = 1U << 9U,
-    INTERNAL = 1U << 10U,
-    NEED_RETURN_TYPE = 1U << 11U,
-    INFERRED_RETURN_TYPE = 1U << 12U,
-    THIS_RETURN_TYPE = 1U << 13U,
-    GETTER = 1U << 14U,
-    SETTER = 1U << 15U,
-    THROWS = 1U << 16U,
-    RETHROWS = 1U << 17U,
-    EXTENSION_FUNCTION = 1U << 18U,
-    DUPLICATE_ASM = 1U << 19U,
-    BRIDGE = 1U << 20U,
-    DEFAULT = 1U << 21U,
+    NEED_RETURN_TYPE = 1U << 10U,
+    INFERRED_RETURN_TYPE = 1U << 11U,
+    THIS_RETURN_TYPE = 1U << 12U,
+    GETTER = 1U << 13U,
+    SETTER = 1U << 14U,
+    THROWS = 1U << 15U,
+    RETHROWS = 1U << 16U,
+    EXTENSION_FUNCTION = 1U << 17U,
+    DUPLICATE_ASM = 1U << 18U,
+    BRIDGE = 1U << 19U,
+    DEFAULT = 1U << 20U,
 
-    INTERNAL_PROTECTED = INTERNAL | PROTECTED,
     GETTER_OR_SETTER = GETTER | SETTER,
     THROWING = THROWS | RETHROWS,
 };
@@ -242,11 +240,6 @@ public:
         }
 
         return 0;
-    }
-
-    [[nodiscard]] bool HasProtectionFlagInternal() const noexcept
-    {
-        return (flags_ & SignatureFlags::INTERNAL) != 0;
     }
 
     [[nodiscard]] SignatureFlags Flags() const noexcept

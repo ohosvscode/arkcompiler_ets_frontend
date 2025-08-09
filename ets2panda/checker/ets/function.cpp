@@ -775,13 +775,7 @@ Signature *ETSChecker::CollectParameterlessConstructor(ArenaVector<Signature *> 
 bool IsSignatureAccessible(Signature *sig, ETSObjectType *containingClass, TypeRelation *relation)
 {
     // NOTE(vivienvoros): this check can be removed if signature is implicitly declared as public according to the spec.
-    if (!sig->HasSignatureFlag(SignatureFlags::PUBLIC | SignatureFlags::PROTECTED | SignatureFlags::PRIVATE |
-                               SignatureFlags::INTERNAL)) {
-        return true;
-    }
-
-    // NOTE(vivienvoros): take care of SignatureFlags::INTERNAL and SignatureFlags::INTERNAL_PROTECTED
-    if (sig->HasSignatureFlag(SignatureFlags::INTERNAL) && !sig->HasSignatureFlag(SignatureFlags::PROTECTED)) {
+    if (!sig->HasSignatureFlag(SignatureFlags::PUBLIC | SignatureFlags::PROTECTED | SignatureFlags::PRIVATE)) {
         return true;
     }
 
@@ -1878,7 +1872,7 @@ bool ETSChecker::IsOverridableIn(Signature *signature)
     }
 
     // NOTE: #15095 workaround, separate internal visibility check
-    if (signature->HasSignatureFlag(SignatureFlags::PUBLIC | SignatureFlags::INTERNAL)) {
+    if (signature->HasSignatureFlag(SignatureFlags::PUBLIC)) {
         return true;
     }
 
@@ -1951,9 +1945,6 @@ OverrideErrorCode ETSChecker::CheckOverride(Signature *signature, Signature *oth
     if (signature->ProtectionFlag() > other->ProtectionFlag()) {
         return OverrideErrorCode::OVERRIDDEN_WEAKER;
     }
-    if (signature->HasProtectionFlagInternal() != other->HasProtectionFlagInternal()) {
-        return OverrideErrorCode::OVERRIDDEN_INTERNAL;
-    }
 
     return OverrideErrorCode::NO_ERROR;
 }
@@ -1993,12 +1984,6 @@ void ETSChecker::ReportOverrideError(Signature *signature, Signature *overridden
         }
         case OverrideErrorCode::OVERRIDDEN_WEAKER: {
             reason = "overridden method has weaker access privilege.";
-            break;
-        }
-        case OverrideErrorCode::OVERRIDDEN_INTERNAL: {
-            reason =
-                "internal members can only be overridden by internal members, "
-                "and non-internal members cannot be overridden by internal members.";
             break;
         }
         case OverrideErrorCode::INCOMPATIBLE_TYPEPARAM: {

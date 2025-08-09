@@ -1139,8 +1139,6 @@ static std::pair<ir::ModifierFlags, ir::ModifierFlags> ParseActualNextStatus(lex
             return {ir::ModifierFlags::PRIVATE, ASYNC_STATIC_READONLY_AMBIENT_ABSTRACT};
         case lexer::TokenType::KEYW_PROTECTED:
             return {ir::ModifierFlags::PROTECTED, ASYNC_STATIC_READONLY_AMBIENT_ABSTRACT};
-        case lexer::TokenType::KEYW_INTERNAL:
-            return {ir::ModifierFlags::INTERNAL, ASYNC_STATIC_READONLY_AMBIENT_ABSTRACT | ir::ModifierFlags::PROTECTED};
         case lexer::TokenType::KEYW_STATIC:
             return {ir::ModifierFlags::STATIC, ir::ModifierFlags::ASYNC | ir::ModifierFlags::READONLY |
                                                    ir::ModifierFlags::DECLARE | ir::ModifierFlags::ABSTRACT};

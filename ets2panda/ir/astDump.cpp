@@ -41,10 +41,6 @@ void AstDumper::Add(const AstDumper::Property &prop)
 
 const char *AstDumper::ModifierToString(ModifierFlags flags)
 {
-    if ((flags & ModifierFlags::INTERNAL) != 0) {
-        return "internal";
-    }
-
     if ((flags & ModifierFlags::PRIVATE) != 0) {
         return "private";
     }
