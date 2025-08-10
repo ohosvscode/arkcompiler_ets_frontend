@@ -91,6 +91,19 @@ public:
         }
         return false;
     }
+
+    [[nodiscard]] Type *EnumType() noexcept
+    {
+        return enumType_;
+    }
+
+    void SetEnumType(ir::TypeNode *typeNode, ETSChecker *checker) noexcept;
+
+    [[nodiscard]] const Type *EnumType() const noexcept
+    {
+        return enumType_;
+    }
+
     Type *GetBaseEnumElementType(ETSChecker *checker);
 
 private:
@@ -118,22 +131,23 @@ private:
 private:
     ArenaMap<util::StringView, size_t> memberNameToOrdinal_;
     ir::ArrayExpression *membersValues_;
+    Type *enumType_ {nullptr};
 };
 
-class ETSIntEnumType : public ETSEnumType {
+class ETSNumericEnumType : public ETSEnumType {
 public:
-    explicit ETSIntEnumType(ThreadSafeArenaAllocator *allocator, util::StringView name, util::StringView internalName,
-                            ir::AstNode *declNode, TypeRelation *relation)
-        : ETSEnumType(allocator, name, internalName, declNode, relation, ETSObjectFlags::INT_ENUM_OBJECT)
+    explicit ETSNumericEnumType(ThreadSafeArenaAllocator *allocator, util::StringView name,
+                                util::StringView internalName, ir::AstNode *declNode, TypeRelation *relation)
+        : ETSEnumType(allocator, name, internalName, declNode, relation, ETSObjectFlags::NUMERIC_ENUM_OBJECT)
     {
-        AddTypeFlag(checker::TypeFlag::ETS_INT_ENUM);
+        AddTypeFlag(checker::TypeFlag::ETS_NUMERIC_ENUM);
     }
 
-    NO_COPY_SEMANTIC(ETSIntEnumType);
-    NO_MOVE_SEMANTIC(ETSIntEnumType);
+    NO_COPY_SEMANTIC(ETSNumericEnumType);
+    NO_MOVE_SEMANTIC(ETSNumericEnumType);
 
-    ETSIntEnumType() = delete;
-    ~ETSIntEnumType() override = default;
+    ETSNumericEnumType() = delete;
+    ~ETSNumericEnumType() override = default;
 
     bool AssignmentSource(TypeRelation *relation, Type *target) override;
     void AssignmentTarget(TypeRelation *relation, Type *source) override;

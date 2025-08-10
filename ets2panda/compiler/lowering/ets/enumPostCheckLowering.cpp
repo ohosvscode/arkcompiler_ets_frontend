@@ -74,10 +74,13 @@ static bool IsValidEnumCasting(checker::Type *type, EnumCastType castType)
         case EnumCastType::CAST_TO_STRING: {
             return type->IsETSStringEnumType();
         }
-        case EnumCastType::CAST_TO_INT: {
-            return type->IsETSIntEnumType();
+        case EnumCastType::CAST_TO_INT:
+        case EnumCastType::CAST_TO_DOUBLE:
+        case EnumCastType::CAST_TO_BYTE:
+        case EnumCastType::CAST_TO_SHORT: {
+            return type->IsETSNumericEnumType();
         }
-        case EnumCastType::CAST_TO_INT_ENUM:
+        case EnumCastType::CAST_TO_NUMERIC_ENUM:
         case EnumCastType::CAST_TO_STRING_ENUM: {
             return true;
         }
@@ -97,9 +100,18 @@ static EnumCastType NeedHandleEnumCasting(ir::TSAsExpression *node)
     if (type->IsETSStringType()) {
         castType = EnumCastType::CAST_TO_STRING;
     } else if (type->HasTypeFlag(checker::TypeFlag::ETS_NUMERIC) || type->IsBuiltinNumeric()) {
-        castType = EnumCastType::CAST_TO_INT;
+        if (type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_DOUBLE)) {
+            castType = EnumCastType::CAST_TO_DOUBLE;
+        } else if (type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_INT)) {
+            castType = EnumCastType::CAST_TO_INT;
+        } else if (type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_BYTE)) {
+            castType = EnumCastType::CAST_TO_BYTE;
+        } else if (type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_SHORT)) {
+            castType = EnumCastType::CAST_TO_BYTE;
+        }
     } else if (type->IsETSEnumType()) {
-        castType = type->IsETSIntEnumType() ? EnumCastType::CAST_TO_INT_ENUM : EnumCastType::CAST_TO_STRING_ENUM;
+        castType =
+            type->IsETSNumericEnumType() ? EnumCastType::CAST_TO_NUMERIC_ENUM : EnumCastType::CAST_TO_STRING_ENUM;
     } else {
         return castType;
     }
@@ -249,8 +261,11 @@ void EnumPostCheckLoweringPhase::CreateStatementForUnionConstituentType(EnumCast
             }
             break;
         }
-        case EnumCastType::CAST_TO_INT: {
-            if (type->IsETSIntEnumType()) {
+        case EnumCastType::CAST_TO_INT:
+        case EnumCastType::CAST_TO_DOUBLE:
+        case EnumCastType::CAST_TO_BYTE:
+        case EnumCastType::CAST_TO_SHORT: {
+            if (type->IsETSNumericEnumType()) {
                 auto callExpr = CallInstanceEnumMethod(context_, checker::ETSEnumType::VALUE_OF_METHOD_NAME,
                                                        ident->Clone(context_->Allocator(), nullptr)->AsExpression());
                 callExpr->SetRange(tsAsExpr->Expr()->Range());
@@ -258,10 +273,18 @@ void EnumPostCheckLoweringPhase::CreateStatementForUnionConstituentType(EnumCast
             }
             break;
         }
-        case EnumCastType::CAST_TO_INT_ENUM: {
+        case EnumCastType::CAST_TO_NUMERIC_ENUM: {
             // int and Boxed Int can be casted to int enum
-            if (type->IsIntType() || (type->IsETSObjectType() &&
-                                      type->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_INT))) {
+            bool isNumeric = type->IsIntType() || type->IsDoubleType() || type->IsByteType() || type->IsShortType();
+            bool isBuiltinNumeric = false;
+
+            if (type->IsETSObjectType()) {
+                isBuiltinNumeric = type->AsETSObjectType()->HasObjectFlag(
+                    checker::ETSObjectFlags::BUILTIN_INT | checker::ETSObjectFlags::BUILTIN_DOUBLE |
+                    checker::ETSObjectFlags::BUILTIN_BYTE | checker::ETSObjectFlags::BUILTIN_SHORT);
+            }
+
+            if (isNumeric || isBuiltinNumeric) {
                 auto name = TypeAnnotationToString(tsAsExpr->TypeAnnotation()->AsETSTypeReference(), context_);
                 auto callExpr =
                     GenerateFromValueCall(ident->Clone(context_->Allocator(), nullptr)->AsExpression(), name);
@@ -398,8 +421,30 @@ static void RecheckNode(ir::AstNode *node, checker::ETSChecker *checker)
     node->Check(checker);
 
     if (node->IsExpression() && node->AsExpression()->TsType() != nullptr &&
-        !node->AsExpression()->TsType()->IsETSIntEnumType()) {
+        !node->AsExpression()->TsType()->IsETSNumericEnumType()) {
         node->RemoveAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    }
+}
+
+static void CheckAnnotation(ir::AstNode *node, checker::ETSChecker *checker)
+{
+    if (node->IsClassDefinition() &&
+        ((node->AsClassDefinition()->Modifiers() & (ir::ClassDefinitionModifiers::NUMERIC_ENUM_TRANSFORMED |
+                                                    ir::ClassDefinitionModifiers::STRING_ENUM_TRANSFORMED))) != 0U) {
+        if (!node->AsClassDefinition()->TsType()->IsETSEnumType()) {
+            return;
+        }
+        checker::Type *annotedType = node->AsClassDefinition()->TsType()->AsETSEnumType()->EnumType();
+        if (annotedType != nullptr) {
+            checker::Type *assignedType =
+                node->AsClassDefinition()->Super()->TsType()->AsETSObjectType()->TypeArguments().front();
+            auto *relation_ = checker->Relation();
+            if (!relation_->IsAssignableTo(assignedType, annotedType)) {
+                ir::TSEnumDeclaration *originalDecl = node->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
+                checker->LogError(diagnostic::WRONG_ENUM_TYPE, {assignedType, annotedType},
+                                  originalDecl->Members().front()->Start());
+            }
+        }
     }
 }
 
@@ -417,6 +462,8 @@ bool EnumPostCheckLoweringPhase::PerformForModule(public_lib::Context *ctx, pars
     program->Ast()->TransformChildrenRecursivelyPostorder(
         // clang-format off
         [this](ir::AstNode *const node) -> ir::AstNode* {
+            CheckAnnotation(node, checker_);
+
             if (node->HasAstNodeFlags(ir::AstNodeFlags::RECHECK)) {
                 RecheckNode(node, checker_);
             }

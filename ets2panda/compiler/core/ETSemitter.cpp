@@ -884,10 +884,10 @@ static pandasm::AnnotationElement ProcessETSEnumType(std::string &baseName, cons
     ES2PANDA_ASSERT(init->AsMemberExpression()->PropVar() != nullptr);
     auto declNode = init->AsMemberExpression()->PropVar()->Declaration()->Node();
     auto *initValue = declNode->AsClassProperty()->OriginEnumMember()->Init();
-    if (type->IsETSIntEnumType()) {
+    if (type->IsETSNumericEnumType()) {
         auto enumValue = static_cast<uint32_t>(initValue->AsNumberLiteral()->Number().GetInt());
-        auto intEnumValue = pandasm::ScalarValue::Create<pandasm::Value::Type::I32>(enumValue);
-        return pandasm::AnnotationElement {baseName, std::make_unique<pandasm::ScalarValue>(intEnumValue)};
+        auto numericEnumValue = pandasm::ScalarValue::Create<pandasm::Value::Type::I32>(enumValue);
+        return pandasm::AnnotationElement {baseName, std::make_unique<pandasm::ScalarValue>(numericEnumValue)};
     }
     ES2PANDA_ASSERT(type->IsETSStringEnumType());
     auto enumValue = initValue->AsStringLiteral()->Str().Mutf8();

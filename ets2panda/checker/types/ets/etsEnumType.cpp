@@ -21,6 +21,15 @@
 
 namespace ark::es2panda::checker {
 
+void ETSEnumType::SetEnumType(ir::TypeNode *typeNode, ETSChecker *checker) noexcept
+{
+    ES2PANDA_ASSERT(typeNode != nullptr);
+    ES2PANDA_ASSERT(checker != nullptr);
+
+    typeNode->Check(checker);
+    enumType_ = typeNode->GetType(checker);
+}
+
 Type *ETSEnumType::GetBaseEnumElementType(ETSChecker *checker)
 {
     return checker->MaybeUnboxType(SuperType()->TypeArguments()[0]);
@@ -78,7 +87,7 @@ void ETSStringEnumType::CastTarget(TypeRelation *relation, Type *source)
     conversion::Forbidden(relation);
 }
 
-bool ETSIntEnumType::AssignmentSource(TypeRelation *relation, Type *target)
+bool ETSNumericEnumType::AssignmentSource(TypeRelation *relation, Type *target)
 {
     bool result = false;
     if (target->IsETSObjectType()) {
@@ -105,12 +114,12 @@ bool ETSIntEnumType::AssignmentSource(TypeRelation *relation, Type *target)
     return relation->IsTrue();
 }
 
-void ETSIntEnumType::AssignmentTarget(TypeRelation *relation, Type *source)
+void ETSNumericEnumType::AssignmentTarget(TypeRelation *relation, Type *source)
 {
     relation->IsIdenticalTo(this, source) ? relation->Result(true) : relation->Result(false);
 }
 
-void ETSIntEnumType::Cast(TypeRelation *const relation, Type *const target)
+void ETSNumericEnumType::Cast(TypeRelation *const relation, Type *const target)
 {
     if (relation->IsIdenticalTo(this, target)) {
         relation->Result(true);
@@ -124,7 +133,7 @@ void ETSIntEnumType::Cast(TypeRelation *const relation, Type *const target)
     conversion::Forbidden(relation);
 }
 
-void ETSIntEnumType::CastTarget(TypeRelation *relation, Type *source)
+void ETSNumericEnumType::CastTarget(TypeRelation *relation, Type *source)
 {
     if (source->IsIntType() || source->IsBuiltinNumeric()) {
         relation->RaiseError(diagnostic::ENUM_DEPRECATED_CAST, {source, this}, relation->GetNode()->Start());
