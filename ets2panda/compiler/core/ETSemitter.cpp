@@ -178,11 +178,9 @@ pandasm::Function *ETSFunctionEmitter::GenFunctionSignature()
     return funcElement;
 }
 
-void ETSFunctionEmitter::GenVariableSignature(pandasm::debuginfo::LocalVariable &variableDebug,
+void ETSFunctionEmitter::GenVariableSignature([[maybe_unused]] pandasm::debuginfo::LocalVariable &variableDebug,
                                               [[maybe_unused]] varbinder::LocalVariable *variable) const
 {
-    variableDebug.signature = Signatures::ANY;
-    variableDebug.signatureType = Signatures::ANY;
 }
 
 void ETSFunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)

@@ -44,11 +44,9 @@ pandasm::Function *JSFunctionEmitter::GenFunctionSignature()
 #endif
 }
 
-void JSFunctionEmitter::GenVariableSignature(pandasm::debuginfo::LocalVariable &variableDebug,
+void JSFunctionEmitter::GenVariableSignature([[maybe_unused]] pandasm::debuginfo::LocalVariable &variableDebug,
                                              [[maybe_unused]] varbinder::LocalVariable *variable) const
 {
-    variableDebug.signature = "any";
-    variableDebug.signatureType = "any";
 }
 
 void JSFunctionEmitter::GenSourceFileDebugInfo(pandasm::Function *func)
