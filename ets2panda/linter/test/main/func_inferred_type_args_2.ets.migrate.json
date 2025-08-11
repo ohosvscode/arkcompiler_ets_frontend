@@ -305,6 +305,16 @@
             "severity": "ERROR"
         },
         {
+            "line": 134,
+            "column": 7,
+            "endLine": 134,
+            "endColumn": 8,
+            "problem": "VariableMissingInitializer",
+            "suggest": "",
+            "rule": "After a variable is declared, a value must be assigned before using it (arkts-var-assignment-before-use)",
+            "severity": "ERROR"
+        },
+        {
             "line": 110,
             "column": 22,
             "endLine": 110,
