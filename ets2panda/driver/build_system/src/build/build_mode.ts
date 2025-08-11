@@ -14,7 +14,7 @@
  */
 
 import { BaseMode } from './base_mode';
-import { 
+import {
   BuildConfig,
   ES2PANDA_MODE
 } from '../types';
@@ -22,24 +22,41 @@ import {
 export class BuildMode extends BaseMode {
   constructor(buildConfig: BuildConfig) {
     super(buildConfig);
+
+    super.processBuildConfig();
   }
 
   public async generateDeclaration(): Promise<void> {
-    await super.generateDeclarationParallell();
+    // await super.generateDeclarationParallell();
+    return;
   }
 
   public async run(): Promise<void> {
-    if (this.es2pandaMode === ES2PANDA_MODE.RUN_PARALLEL) {
+    if (this.entryFiles.size === 0) {
+        // Nothing to compile
+        return;
+    }
+
+    let buildMode = this.es2pandaMode
+    if (buildMode === ES2PANDA_MODE.RUN_PARALLEL) {
+      console.log("Run parallel")
       // RUN_PARALLEL: Executes tasks using multiple processes
       await super.runParallel();
-    } else if (this.es2pandaMode === ES2PANDA_MODE.RUN_CONCURRENT) {
-      // RUN_CONCURRENT: Executes tasks using multiple threads with astcache
+    } else if (buildMode === ES2PANDA_MODE.RUN_CONCURRENT) {
+      console.log("Run concurrent")
+      // RUN_CONCURRENT: Executes tasks using multiple threads with ast-cache
       await super.runConcurrent();
-    } else if (this.es2pandaMode === ES2PANDA_MODE.RUN) {
+    } else if (buildMode === ES2PANDA_MODE.RUN_SIMULTANEOUS) {
+      console.log("Run simultaneous")
+      // RUN: Build with specific es2panda mode 'simultaneous'
+      await super.runSimultaneous();
+    } else if (buildMode === ES2PANDA_MODE.RUN) {
+      console.log("Run ordinary")
       // RUN: Executes tasks sequentially in a single process and single thread
       await super.run();
     } else {
-      // Default fallback: Uses parallel execution (same as RUN_PARALLEL)
+      console.log("Run ordinary (default)")
+      // Default fallback: same as RUN
       await super.run();
     }
   }

@@ -13,16 +13,16 @@
  * limitations under the License.
  */
 
-import { ErrorCode } from "../error_code";
+import { ErrorCode } from "../util/error";
 import { getEs2pandaPath } from "../init/process_build_config";
 import { LogData, LogDataFactory, Logger } from "../logger";
-import { CompilePayload } from "../types";
+import { CompileTask } from "../types";
 import { Task, WorkerInfo } from "./TaskManager";
 
 export function handleCompileWorkerExit(
   workerInfo: WorkerInfo,
   code: number | null,
-  runningTasks: Map<string, Task<CompilePayload>>
+  runningTasks: Map<string, Task<CompileTask>>
 ): void {
   if (!code || code === 0) {
     return
@@ -35,14 +35,14 @@ export function handleCompileWorkerExit(
   const es2pandPath = getEs2pandaPath(payload.buildConfig);
   const cmd = [
     es2pandPath,
-    '--arktsconfig', payload.fileInfo.arktsConfigFile,
-    '--output', payload.fileInfo.abcFilePath,
-    payload.fileInfo.filePath
+    '--arktsconfig', payload.job.compileFileInfo.arktsConfigFile,
+    '--output', payload.job.compileFileInfo.outputFilePath,
+    payload.job.compileFileInfo.inputFilePath
   ];
 
   const logData: LogData = LogDataFactory.newInstance(
     ErrorCode.BUILDSYSTEM_COMPILE_FAILED_IN_WORKER,
-    `Compile file ${payload.fileInfo.filePath} crashed (exit code ${code})`,
+    `Compile file ${payload.job.compileFileInfo.inputFilePath} crashed (exit code ${code})`,
     "",
     "",
     [`Please try to run command locally : ${cmd.join(' ')}`]

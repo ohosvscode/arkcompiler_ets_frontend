@@ -15,8 +15,6 @@
 
 // This file has to mock a lot because compile_thread_worker.ts only runs a `process.on`.
 
-import { EventEmitter } from 'events';
-
 jest.mock('fs');
 jest.mock('path');
 jest.mock('../../../src/util/utils', () => ({
@@ -91,7 +89,7 @@ beforeEach(() => {
 // create a test to avoid throw error
 describe('mockSDK', () => {
   it('should load correctly', () => {
-    
+
   });
 });
 
@@ -214,6 +212,6 @@ describe('compile_thread_worker', () => {
         }).toThrow('exit');
         spy.mockRestore();
     });
-   
+
 });
  */
