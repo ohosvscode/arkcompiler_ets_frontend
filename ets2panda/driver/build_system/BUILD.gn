@@ -29,6 +29,12 @@ action("build_build_system") {
   ]
 
   outputs = [ "$target_gen_dir" ]
+
+  external_deps = [
+    "ace_engine:libarkts-sdk",
+    "ace_engine:memo-plugin-sdk",
+    "ace_engine:ui-plugin-sdk"
+  ]
 }
 
 ohos_copy("ets2panda_build_system") {
