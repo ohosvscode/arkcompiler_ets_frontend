@@ -558,6 +558,16 @@ es2panda_AstNode *GetMemberExpression(es2panda_AstNode *astNode, const std::stri
     return GetMemberExpressionImpl(astNode, nodeName);
 }
 
+es2panda_AstNode *GetCallExpression(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetInvocationExpressionImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetSpuerExpression(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetInvocationExpressionImpl(astNode, nodeName);
+}
+
 DefinitionInfo GetDefinitionDataFromNode(es2panda_AstNode *astNode, const std::string &nodeName)
 {
     DefinitionInfo result;
@@ -641,6 +651,8 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetTsTypeAliasDeclaration,
                     GetTsModuleDeclaration,
                     GetMemberExpression,
+                    GetCallExpression,
+                    GetSpuerExpression,
                     GetDefinitionDataFromNode};
 }  // namespace ark::es2panda::lsp
 

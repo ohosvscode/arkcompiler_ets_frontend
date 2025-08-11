@@ -23,9 +23,9 @@
 namespace {
 using ark::es2panda::lsp::Initializer;
 
-class LspGetNodeMemberExpressionTests : public LSPAPITests {};
+class LspGetNodeExpressionTests : public LSPAPITests {};
 
-TEST_F(LspGetNodeMemberExpressionTests, GetMemberExpression_PROPERTY_ACCESS)
+TEST_F(LspGetNodeExpressionTests, GetMemberExpression_PROPERTY_ACCESS)
 {
     ark::es2panda::lsp::Initializer initializer;
     const std::string sourceCode = R"(
@@ -35,7 +35,8 @@ class Foo {
 let foo = new Foo();
 foo.bar();
 )";
-    es2panda_Context *contexts = initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
+    es2panda_Context *contexts =
+        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts);
     auto ast = ctx->parserProgram->Ast();
     LSPAPI const *lspApi = GetImpl();
@@ -47,7 +48,7 @@ foo.bar();
     initializer.DestroyContext(contexts);
 }
 
-TEST_F(LspGetNodeMemberExpressionTests, GetMemberExpression_ELEMENT_ACCESS)
+TEST_F(LspGetNodeExpressionTests, GetMemberExpression_ELEMENT_ACCESS)
 {
     ark::es2panda::lsp::Initializer initializer;
     const std::string sourceCode = R"(
@@ -57,7 +58,8 @@ let obj: Record<string, string> = {
 let propName = "prop";
 obj[propName];
 )";
-    es2panda_Context *contexts = initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
+    es2panda_Context *contexts =
+        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts);
     auto ast = ctx->parserProgram->Ast();
     LSPAPI const *lspApi = GetImpl();
@@ -69,7 +71,7 @@ obj[propName];
     initializer.DestroyContext(contexts);
 }
 
-TEST_F(LspGetNodeMemberExpressionTests, GetMemberExpression_NotFound)
+TEST_F(LspGetNodeExpressionTests, GetMemberExpression_NotFound)
 {
     ark::es2panda::lsp::Initializer initializer;
     const std::string sourceCode = R"(
@@ -79,7 +81,8 @@ class Foo {
 let foo = new Foo();
 foo.bar();
 )";
-    es2panda_Context *contexts = initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
+    es2panda_Context *contexts =
+        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
     auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts);
     auto ast = ctx->parserProgram->Ast();
     LSPAPI const *lspApi = GetImpl();
@@ -89,4 +92,68 @@ foo.bar();
     initializer.DestroyContext(contexts);
 }
 
+TEST_F(LspGetNodeExpressionTests, GetCallExpression_SpuerExpression)
+{
+    ark::es2panda::lsp::Initializer initializer;
+    const std::string sourceCode = R"(
+class Parent {
+  name: string;
+  
+  constructor(name: string) {
+    this.name = name;
+  }
+}
+
+class Child extends Parent {
+  age: number;
+  
+  constructor(name: string, age: number) {
+    super(name);
+    this.age = age;
+  }
+}
+)";
+    es2panda_Context *contexts =
+        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts);
+    auto ast = ctx->parserProgram->Ast();
+    LSPAPI const *lspApi = GetImpl();
+    const std::string nodeName = "super";
+    auto res = lspApi->getSuperExpression(reinterpret_cast<es2panda_AstNode *>(ast), nodeName);
+    ASSERT_TRUE(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->IsCallExpression());
+    ASSERT_TRUE(reinterpret_cast<ark::es2panda::ir::AstNode *>(res)->AsCallExpression()->Callee()->IsSuperExpression());
+    initializer.DestroyContext(contexts);
+}
+
+TEST_F(LspGetNodeExpressionTests, GetSuperExpression_NotFound)
+{
+    ark::es2panda::lsp::Initializer initializer;
+    const std::string sourceCode = R"(
+class Parent {
+  name: string;
+  
+  constructor(name: string) {
+    this.name = name;
+  }
+}
+
+class Child extends Parent {
+  age: number;
+  
+  constructor(name: string, age: number) {
+    super(name);
+    this.age = age;
+  }
+}
+)";
+    es2panda_Context *contexts =
+        initializer.CreateContext("GetExpression.ets", ES2PANDA_STATE_CHECKED, sourceCode.c_str());
+    auto ctx = reinterpret_cast<ark::es2panda::public_lib::Context *>(contexts);
+    auto ast = ctx->parserProgram->Ast();
+    LSPAPI const *lspApi = GetImpl();
+    const std::string nodeName = "nonexistent";
+    auto res = lspApi->getSuperExpression(reinterpret_cast<es2panda_AstNode *>(ast), nodeName);
+    ASSERT_EQ(res, nullptr);
+    initializer.DestroyContext(contexts);
+}
 } // namespace

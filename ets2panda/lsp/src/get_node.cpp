@@ -158,34 +158,36 @@ es2panda_AstNode *GetTsModuleDeclarationImpl(es2panda_AstNode *astNode, const st
     return reinterpret_cast<es2panda_AstNode *>(targetNode);
 }
 
-bool findMenberExpression(ir::AstNode *childNode, const std::string &nodeName)
-{
-    if (childNode->IsMemberExpression()) {
-        auto memberExpr = childNode->AsMemberExpression();
-
-        std::string propertyName = memberExpr->Property()->ToString();
-        if (propertyName != nodeName) {
-            return false;
-        }
-        if (memberExpr->HasMemberKind(ir::MemberExpressionKind::PROPERTY_ACCESS)) {
-            return true;
-        }
-        if (memberExpr->HasMemberKind(ir::MemberExpressionKind::ELEMENT_ACCESS)) {
-            return true;
-        }
-        return false;
-    }
-    return false;
-}
-
 es2panda_AstNode *GetMemberExpressionImpl(es2panda_AstNode *astNode, const std::string &nodeName)
 {
     if (astNode == nullptr) {
         return nullptr;
     }
     auto ast = reinterpret_cast<ir::AstNode *>(astNode);
-    auto targetNode =
-        ast->FindChild([&nodeName](ir::AstNode *childNode) { return findMenberExpression(childNode, nodeName); });
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsMemberExpression() && childNode->AsMemberExpression()->Property()->ToString() == nodeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
+
+es2panda_AstNode *GetInvocationExpressionImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        if (childNode->IsCallExpression()) {
+            auto callExpr = childNode->AsCallExpression();
+            auto callee = callExpr->Callee();
+            if (callee->IsSuperExpression() && nodeName == "super") {
+                std::cout << "Found super() call" << std::endl;
+                return true;
+            }
+        }
+        return false;
+    });
+
     return reinterpret_cast<es2panda_AstNode *>(targetNode);
 }
 }  // namespace ark::es2panda::lsp

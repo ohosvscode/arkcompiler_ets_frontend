@@ -29,6 +29,7 @@ es2panda_AstNode *GetTsInterfaceDeclarationImpl(es2panda_AstNode *astNode, const
 es2panda_AstNode *GetTsTypeAliasDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeType);
 es2panda_AstNode *GetTsModuleDeclarationImpl(es2panda_AstNode *astNode, const std::string &nodeName);
 es2panda_AstNode *GetMemberExpressionImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetInvocationExpressionImpl(es2panda_AstNode *astNode, const std::string &nodeName);
 es2panda_AstNode *GetClassPropertyImpl(es2panda_AstNode *astNode, const std::string &nodeName);
 es2panda_AstNode *GetPropertyImpl(es2panda_AstNode *astNode, const std::string &nodeName);
 }  // namespace ark::es2panda::lsp

@@ -1907,6 +1907,22 @@ KNativePointer impl_getMemberExpression(KNativePointer astNodePtr, KStringPtr &n
 }
 TS_INTEROP_2(getMemberExpression, KNativePointer, KNativePointer, KStringPtr)
 
+KNativePointer impl_getCallExpression(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getCallExpression(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getCallExpression, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getSuperExpression(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getSuperExpression(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getSuperExpression, KNativePointer, KNativePointer, KStringPtr)
+
 KNativePointer impl_getDefinitionDataFromNode(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
 {
     auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
