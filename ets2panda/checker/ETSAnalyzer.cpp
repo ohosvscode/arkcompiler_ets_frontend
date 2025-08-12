@@ -1251,6 +1251,51 @@ bool ETSAnalyzer::SetAssignmentExpressionTarget(ir::AssignmentExpression *const 
     return true;
 }
 
+// Helper to check missing properties in object literal
+void ETSAnalyzer::ValidateObjectLiteralAgainstObjectType(ir::ObjectExpression *objExpr,
+                                                         checker::ETSObjectType *expected, ETSChecker *checker) const
+{
+    for (auto *expectedPropVar : expected->GetAllProperties()) {
+        const util::StringView expectedName = expectedPropVar->Name();
+
+        bool isOptional = false;
+        if (auto *propType = expectedPropVar->TsType(); propType && propType->PossiblyETSUndefined()) {
+            isOptional = true;
+        }
+        if (isOptional) {
+            continue;
+        }
+
+        bool existsInLiteral = false;
+        for (auto *node : objExpr->Properties()) {
+            if (!node->IsProperty()) {
+                continue;
+            }
+            auto *propNode = node->AsProperty();
+            util::StringView literalName;
+
+            if (propNode->Key()->IsIdentifier()) {
+                literalName = propNode->Key()->AsIdentifier()->Name();
+            } else if (propNode->Key()->IsStringLiteral()) {
+                literalName = propNode->Key()->AsStringLiteral()->Str();
+            } else {
+                continue;
+            }
+            if (literalName == expectedName) {
+                existsInLiteral = true;
+                break;
+            }
+        }
+
+        if (!existsInLiteral) {
+            checker->LogError(diagnostic::MISSING_REQUIRED_PROPERTY_IN_OBJECT_LITERAL, {expectedName},
+                              objExpr->Start());
+            objExpr->SetTsType(checker->GlobalTypeError());
+            return;
+        }
+    }
+}
+
 checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
 {
     if (expr->TsType() != nullptr) {
@@ -1283,6 +1328,17 @@ checker::Type *ETSAnalyzer::Check(ir::AssignmentExpression *const expr) const
     if (auto setterType = GetSetterType(expr->target_, checker); setterType != nullptr) {
         leftType = setterType;
         expr->Left()->SetTsType(leftType);
+    }
+
+    auto *rhs = expr->Right();
+    if (rhs && rhs->IsObjectExpression()) {
+        auto *mb = leftType ? leftType->MaybeBaseTypeOfGradualType() : nullptr;
+        if (mb && mb->IsETSObjectType()) {
+            ValidateObjectLiteralAgainstObjectType(rhs->AsObjectExpression(), mb->AsETSObjectType(), checker);
+            if (rhs->TsType() && rhs->TsType()->IsTypeError()) {
+                return expr->SetTsType(checker->GlobalTypeError());
+            }
+        }
     }
 
     auto [rightType, relationNode] = CheckAssignmentExprOperatorType(expr, leftType);
