@@ -19,8 +19,9 @@ if ((defined(ark_standalone_build) && ark_standalone_build) ||
   import(
       "//build/config/components/runtime_core/static_core/ark_common_config.gni")
 }
+import("//arkcompiler/ets_frontend/ets2panda/ets2abc_template.gni")
 
-ohos_executable("declgen_ets2ts") {
+ark_frontend_executable("declgen_ets2ts") {
   sources = [
     "isolatedDeclgenChecker.cpp",
     "declgenEts2Ts.cpp",
