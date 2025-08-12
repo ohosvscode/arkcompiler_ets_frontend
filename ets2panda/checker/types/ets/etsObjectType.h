@@ -16,6 +16,7 @@
 #ifndef ES2PANDA_COMPILER_CHECKER_TYPES_ETS_OBJECT_TYPE_H
 #define ES2PANDA_COMPILER_CHECKER_TYPES_ETS_OBJECT_TYPE_H
 
+#include <memory>
 #include <mutex>
 #include <shared_mutex>
 
@@ -39,7 +40,7 @@ public:
     using PropertyMap = ArenaUnorderedMap<util::StringView, varbinder::LocalVariable *>;
     using InstantiationMap = ArenaUnorderedMap<util::StringView, ETSObjectType *>;
     using PropertyTraverser = std::function<void(const varbinder::LocalVariable *)>;
-    using PropertyHolder = std::array<PropertyMap, static_cast<size_t>(PropertyType::COUNT)>;
+    using PropertyHolder = std::array<PropertyMap *, static_cast<size_t>(PropertyType::COUNT)>;
 
     explicit ETSObjectType(ThreadSafeArenaAllocator *allocator, util::StringView name, util::StringView internalName,
                            ir::AstNode *declNode, ETSObjectFlags flags)
@@ -101,37 +102,43 @@ public:
     PropertyMap &InstanceMethods() const
     {
         EnsurePropertiesInstantiated();
-        return properties_[static_cast<size_t>(PropertyType::INSTANCE_METHOD)];
+        EnsurePropertyMapInitialized(PropertyType::INSTANCE_METHOD);
+        return *properties_[static_cast<size_t>(PropertyType::INSTANCE_METHOD)];
     }
 
     PropertyMap &InstanceFields() const
     {
         EnsurePropertiesInstantiated();
-        return properties_[static_cast<size_t>(PropertyType::INSTANCE_FIELD)];
+        EnsurePropertyMapInitialized(PropertyType::INSTANCE_FIELD);
+        return *properties_[static_cast<size_t>(PropertyType::INSTANCE_FIELD)];
     }
 
     PropertyMap &InstanceDecls() const
     {
         EnsurePropertiesInstantiated();
-        return properties_[static_cast<size_t>(PropertyType::INSTANCE_DECL)];
+        EnsurePropertyMapInitialized(PropertyType::INSTANCE_DECL);
+        return *properties_[static_cast<size_t>(PropertyType::INSTANCE_DECL)];
     }
 
     PropertyMap &StaticMethods() const
     {
         EnsurePropertiesInstantiated();
-        return properties_[static_cast<size_t>(PropertyType::STATIC_METHOD)];
+        EnsurePropertyMapInitialized(PropertyType::STATIC_METHOD);
+        return *properties_[static_cast<size_t>(PropertyType::STATIC_METHOD)];
     }
 
     PropertyMap &StaticFields() const
     {
         EnsurePropertiesInstantiated();
-        return properties_[static_cast<size_t>(PropertyType::STATIC_FIELD)];
+        EnsurePropertyMapInitialized(PropertyType::STATIC_FIELD);
+        return *properties_[static_cast<size_t>(PropertyType::STATIC_FIELD)];
     }
 
     PropertyMap &StaticDecls() const
     {
         EnsurePropertiesInstantiated();
-        return properties_[static_cast<size_t>(PropertyType::STATIC_DECL)];
+        EnsurePropertyMapInitialized(PropertyType::STATIC_DECL);
+        return *properties_[static_cast<size_t>(PropertyType::STATIC_DECL)];
     }
 
     const ArenaVector<Type *> &TypeArguments() const
@@ -153,12 +160,14 @@ public:
 
     const ArenaVector<ETSObjectType *> &Interfaces() const
     {
-        return interfaces_;
+        EnsureInterfacesInitialized();
+        return *interfaces_;
     }
 
-    const ArenaVector<ETSObjectType *> &Interfaces()
+    ArenaVector<ETSObjectType *> &Interfaces()
     {
-        return interfaces_;
+        EnsureInterfacesInitialized();
+        return *interfaces_;
     }
 
     ir::AstNode *GetDeclNode() const
@@ -302,8 +311,9 @@ public:
     varbinder::LocalVariable *GetOwnProperty(const util::StringView name) const
     {
         EnsurePropertiesInstantiated();
-        auto found = properties_[static_cast<size_t>(TYPE)].find(name);
-        if (found != properties_[static_cast<size_t>(TYPE)].end()) {
+        EnsurePropertyMapInitialized(TYPE);
+        auto found = properties_[static_cast<size_t>(TYPE)]->find(name);
+        if (found != properties_[static_cast<size_t>(TYPE)]->end()) {
             return found->second;
         }
         return nullptr;
@@ -312,7 +322,8 @@ public:
     template <PropertyType TYPE>
     void AddProperty(varbinder::LocalVariable *prop) const
     {
-        properties_[static_cast<size_t>(TYPE)].emplace(prop->Name(), prop);
+        EnsurePropertyMapInitialized(TYPE);
+        properties_[static_cast<size_t>(TYPE)]->emplace(prop->Name(), prop);
         propertiesInstantiated_ = true;
     }
 
@@ -325,14 +336,16 @@ public:
             nameToAccess = localName;
         }
 
-        properties_[static_cast<size_t>(TYPE)].emplace(nameToAccess, prop);
+        EnsurePropertyMapInitialized(TYPE);
+        properties_[static_cast<size_t>(TYPE)]->emplace(nameToAccess, prop);
         propertiesInstantiated_ = true;
     }
 
     template <PropertyType TYPE>
     void RemoveProperty(varbinder::LocalVariable *prop)
     {
-        properties_[static_cast<size_t>(TYPE)].erase(prop->Name());
+        EnsurePropertyMapInitialized(TYPE);
+        properties_[static_cast<size_t>(TYPE)]->erase(prop->Name());
         propertiesInstantiated_ = true;
     }
 
@@ -425,15 +438,15 @@ private:
           name_(name),
           internalName_(assemblerName),
           declNode_(std::get<ir::AstNode *>(info)),
-          interfaces_(allocator->Adapter()),
-          reExports_(allocator->Adapter()),
-          reExportAlias_(allocator->Adapter()),
+          interfaces_(nullptr),
+          reExports_(nullptr),
+          reExportAlias_(nullptr),
           flags_(std::get<ETSObjectFlags>(info)),
           typeArguments_(allocator->Adapter()),
-          transitiveSupertypes_(allocator->Adapter()),
+          transitiveSupertypes_(nullptr),
           relation_(std::get<TypeRelation *>(info)),
           constructSignatures_(allocator->Adapter()),
-          properties_ {(void(IS), PropertyMap {allocator->Adapter()})...}
+          properties_ {}
     {
     }
 
@@ -445,6 +458,41 @@ private:
         if (!propertiesInstantiated_) {
             CheckAndInstantiateProperties();
             propertiesInstantiated_ = true;
+        }
+    }
+    void EnsurePropertyMapInitialized(PropertyType type) const
+    {
+        auto index = static_cast<size_t>(type);
+        if (properties_[index] == nullptr) {
+            properties_[index] = allocator_->New<PropertyMap>(allocator_->Adapter());
+        }
+    }
+
+    void EnsureInterfacesInitialized() const
+    {
+        if (interfaces_ == nullptr) {
+            interfaces_ = allocator_->New<ArenaVector<ETSObjectType *>>(allocator_->Adapter());
+        }
+    }
+
+    void EnsureReExportsInitialized() const
+    {
+        if (reExports_ == nullptr) {
+            reExports_ = allocator_->New<ArenaVector<ETSObjectType *>>(allocator_->Adapter());
+        }
+    }
+
+    void EnsureReExportAliasInitialized() const
+    {
+        if (reExportAlias_ == nullptr) {
+            reExportAlias_ = allocator_->New<ArenaMap<util::StringView, util::StringView>>(allocator_->Adapter());
+        }
+    }
+
+    void EnsureTransitiveSupertypesInitialized() const
+    {
+        if (transitiveSupertypes_ == nullptr) {
+            transitiveSupertypes_ = allocator_->New<ArenaSet<ETSObjectType *>>(allocator_->Adapter());
         }
     }
     bool CastWidening(TypeRelation *relation, Type *target, TypeFlag unboxFlags, TypeFlag wideningFlags);
@@ -473,9 +521,9 @@ private:
     util::StringView const name_;
     util::StringView const internalName_;
     ir::AstNode *const declNode_;
-    ArenaVector<ETSObjectType *> interfaces_;
-    ArenaVector<ETSObjectType *> reExports_;
-    ArenaMap<util::StringView, util::StringView> reExportAlias_;
+    mutable ArenaVector<ETSObjectType *> *interfaces_;
+    mutable ArenaVector<ETSObjectType *> *reExports_;
+    mutable ArenaMap<util::StringView, util::StringView> *reExportAlias_;
     ETSObjectFlags flags_;
     ArenaVector<Type *> typeArguments_;
     ETSObjectType *superType_ {};
@@ -483,7 +531,7 @@ private:
     ETSObjectType *baseType_ {};
 
     // optimized subtyping
-    ArenaSet<ETSObjectType *> transitiveSupertypes_;
+    mutable ArenaSet<ETSObjectType *> *transitiveSupertypes_;
 
     // for lazy properties instantiation
     TypeRelation *relation_ = nullptr;
