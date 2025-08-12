@@ -50,39 +50,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 17,
-                      "column": 8,
-                      "program": "array_creation_expression.ets"
-                    },
-                    "end": {
-                      "line": 17,
-                      "column": 14,
-                      "program": "array_creation_expression.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 17,
-                    "column": 8,
-                    "program": "array_creation_expression.ets"
-                  },
-                  "end": {
-                    "line": 17,
-                    "column": 14,
-                    "program": "array_creation_expression.ets"
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 17,
@@ -137,39 +105,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 8,
-                      "program": "array_creation_expression.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 14,
-                      "program": "array_creation_expression.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 8,
-                    "program": "array_creation_expression.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 14,
-                    "program": "array_creation_expression.ets"
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 18,
@@ -1442,39 +1378,7 @@
                           "init": {
                             "type": "ETSNewArrayInstanceExpression",
                             "typeReference": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 33,
-                                      "column": 17,
-                                      "program": "array_creation_expression.ets"
-                                    },
-                                    "end": {
-                                      "line": 33,
-                                      "column": 23,
-                                      "program": "array_creation_expression.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 33,
-                                    "column": 17,
-                                    "program": "array_creation_expression.ets"
-                                  },
-                                  "end": {
-                                    "line": 33,
-                                    "column": 23,
-                                    "program": "array_creation_expression.ets"
-                                  }
-                                }
-                              },
+                              "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 33,

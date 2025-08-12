@@ -34,7 +34,7 @@ a * b;
     const size_t position = 20;  // Position of the function body start
     const auto wordA = "a";
     const auto wordB = "b";
-    const auto wordNum = "number";
+    const auto wordNum = "double";
     auto info = ark::es2panda::lsp::GetInfo(ctx, position);
     const auto type = info.GetStatements().at(0)->AsExpressionStatement()->GetExpression()->Type();
     EXPECT_EQ(type, ark::es2panda::ir::AstNodeType::BINARY_EXPRESSION);
@@ -44,8 +44,14 @@ a * b;
     const auto right =
         info.GetStatements().at(0)->AsExpressionStatement()->GetExpression()->AsBinaryExpression()->Right()->ToString();
     EXPECT_EQ(right, wordB);
-    const auto returnTypeNode = info.GetReturnTypeNode()->AsETSTypeReference()->BaseName()->Name();
-    EXPECT_EQ(returnTypeNode, wordNum);
+    const auto returnTypeNode = info.GetReturnTypeNode();
+    std::string returnTypeString;
+    if (returnTypeNode->IsETSTypeReference()) {
+        returnTypeString = returnTypeNode->AsETSTypeReference()->BaseName()->Name().Mutf8();
+    } else if (returnTypeNode->IsETSPrimitiveType()) {
+        returnTypeString = returnTypeNode->AsETSPrimitiveType()->PrimitiveTypeToString();
+    }
+    EXPECT_EQ(returnTypeString, wordNum);
     initializer.DestroyContext(ctx);
 }
 

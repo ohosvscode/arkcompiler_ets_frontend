@@ -290,39 +290,7 @@
                           }
                         ],
                         "returnType": {
-                          "type": "ETSTypeReference",
-                          "part": {
-                            "type": "ETSTypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "number",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 27,
-                                  "program": "lambdaAsFunctionParam.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 33,
-                                  "program": "lambdaAsFunctionParam.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 27,
-                                "program": "lambdaAsFunctionParam.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 33,
-                                "program": "lambdaAsFunctionParam.ets"
-                              }
-                            }
-                          },
+                          "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
                               "line": 17,
@@ -1009,39 +977,7 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 23,
-                                              "column": 19,
-                                              "program": "lambdaAsFunctionParam.ets"
-                                            },
-                                            "end": {
-                                              "line": 23,
-                                              "column": 25,
-                                              "program": "lambdaAsFunctionParam.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 23,
-                                            "column": 19,
-                                            "program": "lambdaAsFunctionParam.ets"
-                                          },
-                                          "end": {
-                                            "line": 23,
-                                            "column": 25,
-                                            "program": "lambdaAsFunctionParam.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 23,
@@ -1208,39 +1144,7 @@
                                     "type": "Identifier",
                                     "name": "a",
                                     "typeAnnotation": {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 24,
-                                              "column": 13,
-                                              "program": "lambdaAsFunctionParam.ets"
-                                            },
-                                            "end": {
-                                              "line": 24,
-                                              "column": 19,
-                                              "program": "lambdaAsFunctionParam.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 24,
-                                            "column": 13,
-                                            "program": "lambdaAsFunctionParam.ets"
-                                          },
-                                          "end": {
-                                            "line": 24,
-                                            "column": 19,
-                                            "program": "lambdaAsFunctionParam.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 24,
@@ -1287,39 +1191,7 @@
                                     "type": "Identifier",
                                     "name": "b",
                                     "typeAnnotation": {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 24,
-                                              "column": 24,
-                                              "program": "lambdaAsFunctionParam.ets"
-                                            },
-                                            "end": {
-                                              "line": 24,
-                                              "column": 30,
-                                              "program": "lambdaAsFunctionParam.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 24,
-                                            "column": 24,
-                                            "program": "lambdaAsFunctionParam.ets"
-                                          },
-                                          "end": {
-                                            "line": 24,
-                                            "column": 30,
-                                            "program": "lambdaAsFunctionParam.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 24,
@@ -1362,39 +1234,7 @@
                                 }
                               ],
                               "returnType": {
-                                "type": "ETSTypeReference",
-                                "part": {
-                                  "type": "ETSTypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "number",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 24,
-                                        "column": 33,
-                                        "program": "lambdaAsFunctionParam.ets"
-                                      },
-                                      "end": {
-                                        "line": 24,
-                                        "column": 39,
-                                        "program": "lambdaAsFunctionParam.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 33,
-                                      "program": "lambdaAsFunctionParam.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 39,
-                                      "program": "lambdaAsFunctionParam.ets"
-                                    }
-                                  }
-                                },
+                                "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 24,

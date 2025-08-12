@@ -238,11 +238,11 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails5)
     expected.emplace_back("value", "functionParameter");
     expected.emplace_back(":", "punctuation");
     expected.emplace_back(" ", "space");
-    expected.emplace_back("string | number | boolean", "typeParameter");
+    expected.emplace_back("string | double | boolean", "typeParameter");
     expected.emplace_back(")", "punctuation");
     expected.emplace_back(":", "punctuation");
     expected.emplace_back(" ", "space");
-    expected.emplace_back("number", "returnType");
+    expected.emplace_back("double", "returnType");
 
     auto expectedCompletionEntryDetails = CompletionEntryDetails(entryName, kind, kindModifiers, expected, document,
                                                                  source, sourceDisplay, expectedFileName);
@@ -272,7 +272,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, GetCompletionEntryDetails6)
     expected.emplace_back("mqw1", "property");
     expected.emplace_back(":", "punctuation");
     expected.emplace_back(" ", "space");
-    expected.emplace_back("[string, number, number]", "typeName");
+    expected.emplace_back("[string, double, double]", "typeName");
     auto expectedCompletionEntryDetails = CompletionEntryDetails(entryName, kind, kindModifiers, expected, document,
                                                                  source, sourceDisplay, expectedFileName);
     initializer.DestroyContext(ctx);
@@ -358,7 +358,7 @@ TEST_F(LSPCompletionsEntryDetailsTests, CreateDisplayForUnionTypeAlias)
     expected.emplace_back(" ", "space");
     expected.emplace_back("=", "operator");
     expected.emplace_back(" ", "space");
-    expected.emplace_back("string | number", "typeName");
+    expected.emplace_back("string | double", "typeName");
     ASSERT_EQ(expected, display);
     initializer.DestroyContext(ctx);
 }

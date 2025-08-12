@@ -2725,11 +2725,17 @@ static checker::Type *GetTypeOfStringType(checker::Type *argType, ETSChecker *ch
             case TypeFlag::ETS_BOOLEAN:
                 return checker->CreateETSStringLiteralType("boolean");
             case TypeFlag::BYTE:
+                return checker->CreateETSStringLiteralType("byte");
             case TypeFlag::CHAR:
+                return checker->CreateETSStringLiteralType("char");
             case TypeFlag::SHORT:
+                return checker->CreateETSStringLiteralType("short");
             case TypeFlag::INT:
+                return checker->CreateETSStringLiteralType("int");
             case TypeFlag::LONG:
+                return checker->CreateETSStringLiteralType("long");
             case TypeFlag::FLOAT:
+                return checker->CreateETSStringLiteralType("float");
             case TypeFlag::DOUBLE:
                 return checker->CreateETSStringLiteralType("number");
             default:

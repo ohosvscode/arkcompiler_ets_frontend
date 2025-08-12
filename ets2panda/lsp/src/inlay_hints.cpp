@@ -299,6 +299,13 @@ void AddTypeParamIfTypeRef(const ir::AstNode *childNode, const ir::AstNode *para
     }
 }
 
+void AddTypeParamIfPrimitiveType(const ir::AstNode *childNode, const ir::AstNode *param, InlayHintList *result)
+{
+    if (childNode->IsETSPrimitiveType()) {
+        AddTypeHints(childNode->AsETSPrimitiveType()->PrimitiveTypeToString(), param->End().index, result);
+    }
+}
+
 void GetFunctionParameterTypeForHints(const ir::AstNode *node, InlayHintList *result)
 {
     const auto nodeParams = node->AsMethodDefinition()->Function()->Params();
@@ -309,6 +316,7 @@ void GetFunctionParameterTypeForHints(const ir::AstNode *node, InlayHintList *re
         if (param->IsETSParameterExpression()) {
             param->AsETSParameterExpression()->FindChild([param, &result](ark::es2panda::ir::AstNode *childNode) {
                 AddTypeParamIfTypeRef(childNode, param, result);
+                AddTypeParamIfPrimitiveType(childNode, param, result);
                 return false;
             });
         }

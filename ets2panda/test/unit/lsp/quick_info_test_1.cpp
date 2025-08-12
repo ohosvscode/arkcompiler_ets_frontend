@@ -173,7 +173,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForUnionTypeAlias)
     expected.emplace_back(" ", "space");
     expected.emplace_back("=", "operator");
     expected.emplace_back(" ", "space");
-    expected.emplace_back("string | number", "typeName");
+    expected.emplace_back("string | double", "typeName");
     ASSERT_EQ(expected, display);
     initializer.DestroyContext(ctx);
 }
@@ -308,7 +308,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForMethodDefinition)
     expected.emplace_back("a", "functionParameter");
     expected.emplace_back(":", "punctuation");
     expected.emplace_back(" ", "space");
-    expected.emplace_back("number", "typeParameter");
+    expected.emplace_back("double", "typeParameter");
     expected.emplace_back(")", "punctuation");
     expected.emplace_back(":", "punctuation");
     expected.emplace_back(" ", "space");
@@ -404,7 +404,7 @@ TEST_F(LspQuickInfoTests, CreateDisplayForClassProperty2)
     expected.emplace_back("myProp", "property");
     expected.emplace_back(":", "punctuation");
     expected.emplace_back(" ", "space");
-    expected.emplace_back("number", "typeName");
+    expected.emplace_back("double", "typeName");
 
     ASSERT_EQ(expected, display);
     initializer.DestroyContext(ctx);

@@ -24,39 +24,7 @@
         "type": "ETSTuple",
         "types": [
           {
-            "type": "ETSTypeReference",
-            "part": {
-              "type": "ETSTypeReferencePart",
-              "name": {
-                "type": "Identifier",
-                "name": "number",
-                "decorators": [],
-                "loc": {
-                  "start": {
-                    "line": 16,
-                    "column": 21,
-                    "program": "tuple_types_13.ets"
-                  },
-                  "end": {
-                    "line": 16,
-                    "column": 27,
-                    "program": "tuple_types_13.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 16,
-                  "column": 21,
-                  "program": "tuple_types_13.ets"
-                },
-                "end": {
-                  "line": 16,
-                  "column": 27,
-                  "program": "tuple_types_13.ets"
-                }
-              }
-            },
+            "type": "ETSPrimitiveType",
             "loc": {
               "start": {
                 "line": 16,

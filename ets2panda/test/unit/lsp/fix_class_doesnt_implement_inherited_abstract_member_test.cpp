@@ -92,7 +92,7 @@ class B extends A {
     const size_t start = 109;
     ark::es2panda::lsp::FixClassNotImplementingInheritedMembers handle;
     auto result = handle.MakeTextChange(ctx, start);
-    std::string expectedNewText = "  foo1(a: number, b: number) {}\n";
+    std::string expectedNewText = "  foo1(a: double, b: double) {}\n";
     const size_t expectedStart = 122;
     const size_t expectedLength = 0;
     ASSERT_EQ(result.newText, expectedNewText);
@@ -117,7 +117,7 @@ class C extends A {
     const size_t start = 109;
     const size_t length = 20;
     auto result = MockGetCodeActions(ctx, {start, length});
-    std::string expectedNewText = "  foo(a: number, b: number): number {}\n  foo1(a: number, b: number) {}\n";
+    std::string expectedNewText = "  foo(a: double, b: double): double {}\n  foo1(a: double, b: double) {}\n";
     std::string expectedFileName = "LspFixAbstractMemberTests_002.ets";
     const size_t expectedStart = 122;
     const size_t expectedLength = 0;
@@ -142,7 +142,7 @@ class B extends A {
 class C extends A {
 })");
     auto result = MockGetAllCodeActions(ctx);
-    std::string expectedNewText = "  foo(a: number, b: number): number {}\n  foo1(a: number, b: number) {}\n";
+    std::string expectedNewText = "  foo(a: double, b: double): double {}\n  foo1(a: double, b: double) {}\n";
     std::string expectedFileName = "LspFixAbstractMemberTests_003.ets";
     const size_t expectedStart = 122;
     const size_t expectedStart2 = 145;

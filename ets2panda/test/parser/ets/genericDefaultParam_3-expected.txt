@@ -502,39 +502,7 @@
                         }
                       },
                       "default": {
-                        "type": "ETSTypeReference",
-                        "part": {
-                          "type": "ETSTypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 16,
-                                "column": 19,
-                                "program": "genericDefaultParam_3.ets"
-                              },
-                              "end": {
-                                "line": 16,
-                                "column": 25,
-                                "program": "genericDefaultParam_3.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 16,
-                              "column": 19,
-                              "program": "genericDefaultParam_3.ets"
-                            },
-                            "end": {
-                              "line": 16,
-                              "column": 25,
-                              "program": "genericDefaultParam_3.ets"
-                            }
-                          }
-                        },
+                        "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
                             "line": 16,

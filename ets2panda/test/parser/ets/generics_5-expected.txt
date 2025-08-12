@@ -723,39 +723,7 @@
                                     "type": "TSTypeParameterInstantiation",
                                     "params": [
                                       {
-                                        "type": "ETSTypeReference",
-                                        "part": {
-                                          "type": "ETSTypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "number",
-                                            "decorators": [],
-                                            "loc": {
-                                              "start": {
-                                                "line": 19,
-                                                "column": 28,
-                                                "program": "generics_5.ets"
-                                              },
-                                              "end": {
-                                                "line": 19,
-                                                "column": 34,
-                                                "program": "generics_5.ets"
-                                              }
-                                            }
-                                          },
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 28,
-                                              "program": "generics_5.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 34,
-                                              "program": "generics_5.ets"
-                                            }
-                                          }
-                                        },
+                                        "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
                                             "line": 19,
@@ -960,39 +928,7 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 19,
-                                              "column": 11,
-                                              "program": "generics_5.ets"
-                                            },
-                                            "end": {
-                                              "line": 19,
-                                              "column": 17,
-                                              "program": "generics_5.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 19,
-                                            "column": 11,
-                                            "program": "generics_5.ets"
-                                          },
-                                          "end": {
-                                            "line": 19,
-                                            "column": 17,
-                                            "program": "generics_5.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 19,

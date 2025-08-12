@@ -184,39 +184,7 @@
                       "type": "Identifier",
                       "name": "index",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
-                        "part": {
-                          "type": "ETSTypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 5,
-                                "program": "ambient_indexer_1.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 2,
-                                "program": "ambient_indexer_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 5,
-                              "program": "ambient_indexer_1.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 2,
-                              "program": "ambient_indexer_1.ets"
-                            }
-                          }
-                        },
+                        "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
                             "line": 17,
@@ -402,39 +370,7 @@
                       "type": "Identifier",
                       "name": "index",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
-                        "part": {
-                          "type": "ETSTypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 5,
-                                "program": "ambient_indexer_1.ets"
-                              },
-                              "end": {
-                                "line": 18,
-                                "column": 2,
-                                "program": "ambient_indexer_1.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 17,
-                              "column": 5,
-                              "program": "ambient_indexer_1.ets"
-                            },
-                            "end": {
-                              "line": 18,
-                              "column": 2,
-                              "program": "ambient_indexer_1.ets"
-                            }
-                          }
-                        },
+                        "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
                             "line": 17,

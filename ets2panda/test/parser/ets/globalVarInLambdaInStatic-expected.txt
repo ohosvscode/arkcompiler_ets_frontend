@@ -79,39 +79,7 @@
                       "type": "Identifier",
                       "name": "n",
                       "typeAnnotation": {
-                        "type": "ETSTypeReference",
-                        "part": {
-                          "type": "ETSTypeReferencePart",
-                          "name": {
-                            "type": "Identifier",
-                            "name": "number",
-                            "decorators": [],
-                            "loc": {
-                              "start": {
-                                "line": 22,
-                                "column": 23,
-                                "program": "globalVarInLambdaInStatic.ets"
-                              },
-                              "end": {
-                                "line": 22,
-                                "column": 29,
-                                "program": "globalVarInLambdaInStatic.ets"
-                              }
-                            }
-                          },
-                          "loc": {
-                            "start": {
-                              "line": 22,
-                              "column": 23,
-                              "program": "globalVarInLambdaInStatic.ets"
-                            },
-                            "end": {
-                              "line": 22,
-                              "column": 29,
-                              "program": "globalVarInLambdaInStatic.ets"
-                            }
-                          }
-                        },
+                        "type": "ETSPrimitiveType",
                         "loc": {
                           "start": {
                             "line": 22,
@@ -469,39 +437,7 @@
                                     "type": "Identifier",
                                     "name": "len",
                                     "typeAnnotation": {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 31,
-                                              "column": 30,
-                                              "program": "globalVarInLambdaInStatic.ets"
-                                            },
-                                            "end": {
-                                              "line": 31,
-                                              "column": 36,
-                                              "program": "globalVarInLambdaInStatic.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 31,
-                                            "column": 30,
-                                            "program": "globalVarInLambdaInStatic.ets"
-                                          },
-                                          "end": {
-                                            "line": 31,
-                                            "column": 36,
-                                            "program": "globalVarInLambdaInStatic.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 31,
@@ -1232,39 +1168,7 @@
                               "type": "Identifier",
                               "name": "len",
                               "typeAnnotation": {
-                                "type": "ETSTypeReference",
-                                "part": {
-                                  "type": "ETSTypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "number",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 16,
-                                        "column": 37,
-                                        "program": "globalVarInLambdaInStatic.ets"
-                                      },
-                                      "end": {
-                                        "line": 16,
-                                        "column": 43,
-                                        "program": "globalVarInLambdaInStatic.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 16,
-                                      "column": 37,
-                                      "program": "globalVarInLambdaInStatic.ets"
-                                    },
-                                    "end": {
-                                      "line": 16,
-                                      "column": 43,
-                                      "program": "globalVarInLambdaInStatic.ets"
-                                    }
-                                  }
-                                },
+                                "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 16,
@@ -1374,39 +1278,7 @@
                             "type": "Identifier",
                             "name": "length",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 17,
-                                      "program": "globalVarInLambdaInStatic.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 23,
-                                      "program": "globalVarInLambdaInStatic.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 17,
-                                    "column": 17,
-                                    "program": "globalVarInLambdaInStatic.ets"
-                                  },
-                                  "end": {
-                                    "line": 17,
-                                    "column": 23,
-                                    "program": "globalVarInLambdaInStatic.ets"
-                                  }
-                                }
-                              },
+                              "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 17,

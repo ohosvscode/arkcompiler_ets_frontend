@@ -136,6 +136,7 @@ ir::TypeNode *ETSParser::GetTypeAnnotationOfPrimitiveType([[maybe_unused]] lexer
             typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveType::BOOLEAN);
             break;
         case lexer::TokenType::KEYW_DOUBLE:
+        case lexer::TokenType::KEYW_NUMBER:
             typeAnnotation = ParsePrimitiveType(options, ir::PrimitiveType::DOUBLE);
             break;
         case lexer::TokenType::KEYW_BYTE:

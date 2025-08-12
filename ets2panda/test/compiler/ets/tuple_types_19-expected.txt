@@ -2323,39 +2323,7 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 30,
-                                              "column": 27,
-                                              "program": "tuple_types_19.ets"
-                                            },
-                                            "end": {
-                                              "line": 30,
-                                              "column": 33,
-                                              "program": "tuple_types_19.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 30,
-                                            "column": 27,
-                                            "program": "tuple_types_19.ets"
-                                          },
-                                          "end": {
-                                            "line": 30,
-                                            "column": 33,
-                                            "program": "tuple_types_19.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 30,
@@ -2450,39 +2418,7 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 30,
-                                              "column": 55,
-                                              "program": "tuple_types_19.ets"
-                                            },
-                                            "end": {
-                                              "line": 30,
-                                              "column": 61,
-                                              "program": "tuple_types_19.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 30,
-                                            "column": 55,
-                                            "program": "tuple_types_19.ets"
-                                          },
-                                          "end": {
-                                            "line": 30,
-                                            "column": 61,
-                                            "program": "tuple_types_19.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 30,

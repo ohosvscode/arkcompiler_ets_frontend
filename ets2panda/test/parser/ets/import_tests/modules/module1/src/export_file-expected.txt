@@ -21,39 +21,7 @@
         }
       },
       "typeAnnotation": {
-        "type": "ETSTypeReference",
-        "part": {
-          "type": "ETSTypeReferencePart",
-          "name": {
-            "type": "Identifier",
-            "name": "number",
-            "decorators": [],
-            "loc": {
-              "start": {
-                "line": 16,
-                "column": 19,
-                "program": "export_file.ets"
-              },
-              "end": {
-                "line": 16,
-                "column": 25,
-                "program": "export_file.ets"
-              }
-            }
-          },
-          "loc": {
-            "start": {
-              "line": 16,
-              "column": 19,
-              "program": "export_file.ets"
-            },
-            "end": {
-              "line": 16,
-              "column": 25,
-              "program": "export_file.ets"
-            }
-          }
-        },
+        "type": "ETSPrimitiveType",
         "loc": {
           "start": {
             "line": 16,

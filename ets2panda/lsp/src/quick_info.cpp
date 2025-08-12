@@ -785,6 +785,10 @@ std::vector<SymbolDisplayPart> CreateDisplayOfReturnType(ark::es2panda::ir::Type
     if (returnType->Type() == ir::AstNodeType::TS_THIS_TYPE) {
         displayParts.emplace_back(CreateReturnType("this"));
     }
+    if (returnType->Type() == ir::AstNodeType::ETS_PRIMITIVE_TYPE) {
+        auto typeName = returnType->AsETSPrimitiveType()->PrimitiveTypeToString();
+        displayParts.emplace_back(CreateReturnType(typeName));
+    }
     return displayParts;
 }
 

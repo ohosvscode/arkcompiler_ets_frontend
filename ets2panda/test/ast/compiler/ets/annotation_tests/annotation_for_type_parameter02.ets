@@ -20,8 +20,8 @@ let array1: Array<@Anno() Int > = new Array < @Anno() Int > ()
 class A {
     foo<T>() { }
     bar() {
-        foo < @Anno number > ()
-        this.foo < @Anno number > ()
+        foo < @Anno Number > ()
+        this.foo < @Anno Number > ()
     }
 }
 

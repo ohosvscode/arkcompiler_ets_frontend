@@ -723,39 +723,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 18,
-                      "column": 13,
-                      "program": "package_module_1.ets"
-                    },
-                    "end": {
-                      "line": 18,
-                      "column": 19,
-                      "program": "package_module_1.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 18,
-                    "column": 13,
-                    "program": "package_module_1.ets"
-                  },
-                  "end": {
-                    "line": 18,
-                    "column": 19,
-                    "program": "package_module_1.ets"
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 18,
@@ -810,39 +778,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 20,
-                      "column": 13,
-                      "program": "package_module_1.ets"
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 19,
-                      "program": "package_module_1.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 20,
-                    "column": 13,
-                    "program": "package_module_1.ets"
-                  },
-                  "end": {
-                    "line": 20,
-                    "column": 19,
-                    "program": "package_module_1.ets"
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 20,
@@ -1092,39 +1028,7 @@
                             "type": "Identifier",
                             "name": "b",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 24,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 24,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 24,
-                                    "column": 12,
-                                    "program": "package_module_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 24,
-                                    "column": 18,
-                                    "program": "package_module_1.ets"
-                                  }
-                                }
-                              },
+                              "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 24,
@@ -1206,39 +1110,7 @@
                             "type": "Identifier",
                             "name": "c",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 25,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 25,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 25,
-                                    "column": 12,
-                                    "program": "package_module_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 25,
-                                    "column": 18,
-                                    "program": "package_module_1.ets"
-                                  }
-                                }
-                              },
+                              "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 25,
@@ -1320,39 +1192,7 @@
                             "type": "Identifier",
                             "name": "d",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 26,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 26,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 26,
-                                    "column": 12,
-                                    "program": "package_module_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 26,
-                                    "column": 18,
-                                    "program": "package_module_1.ets"
-                                  }
-                                }
-                              },
+                              "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 26,
@@ -1434,39 +1274,7 @@
                             "type": "Identifier",
                             "name": "e",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 27,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 27,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 27,
-                                    "column": 12,
-                                    "program": "package_module_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 27,
-                                    "column": 18,
-                                    "program": "package_module_1.ets"
-                                  }
-                                }
-                              },
+                              "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 27,
@@ -1548,39 +1356,7 @@
                             "type": "Identifier",
                             "name": "f",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 28,
-                                      "column": 12,
-                                      "program": "package_module_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 28,
-                                      "column": 18,
-                                      "program": "package_module_1.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 28,
-                                    "column": 12,
-                                    "program": "package_module_1.ets"
-                                  },
-                                  "end": {
-                                    "line": 28,
-                                    "column": 18,
-                                    "program": "package_module_1.ets"
-                                  }
-                                }
-                              },
+                              "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 28,
@@ -1899,39 +1675,7 @@
             "optional": false,
             "computed": false,
             "typeAnnotation": {
-              "type": "ETSTypeReference",
-              "part": {
-                "type": "ETSTypeReferencePart",
-                "name": {
-                  "type": "Identifier",
-                  "name": "number",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 19,
-                      "column": 17,
-                      "program": "package_module_2.ets"
-                    },
-                    "end": {
-                      "line": 19,
-                      "column": 17,
-                      "program": "package_module_2.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 19,
-                    "column": 17,
-                    "program": "package_module_2.ets"
-                  },
-                  "end": {
-                    "line": 19,
-                    "column": 17,
-                    "program": "package_module_2.ets"
-                  }
-                }
-              },
+              "type": "ETSPrimitiveType",
               "loc": {
                 "start": {
                   "line": 19,
@@ -2010,39 +1754,7 @@
                 "expression": false,
                 "params": [],
                 "returnType": {
-                  "type": "ETSTypeReference",
-                  "part": {
-                    "type": "ETSTypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 22,
-                          "column": 17,
-                          "program": "package_module_2.ets"
-                        },
-                        "end": {
-                          "line": 22,
-                          "column": 17,
-                          "program": "package_module_2.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 22,
-                        "column": 17,
-                        "program": "package_module_2.ets"
-                      },
-                      "end": {
-                        "line": 22,
-                        "column": 17,
-                        "program": "package_module_2.ets"
-                      }
-                    }
-                  },
+                  "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
                       "line": 22,
@@ -2068,39 +1780,7 @@
                             "type": "Identifier",
                             "name": "local_var",
                             "typeAnnotation": {
-                              "type": "ETSTypeReference",
-                              "part": {
-                                "type": "ETSTypeReferencePart",
-                                "name": {
-                                  "type": "Identifier",
-                                  "name": "number",
-                                  "decorators": [],
-                                  "loc": {
-                                    "start": {
-                                      "line": 23,
-                                      "column": 40,
-                                      "program": "package_module_2.ets"
-                                    },
-                                    "end": {
-                                      "line": 23,
-                                      "column": 40,
-                                      "program": "package_module_2.ets"
-                                    }
-                                  }
-                                },
-                                "loc": {
-                                  "start": {
-                                    "line": 23,
-                                    "column": 40,
-                                    "program": "package_module_2.ets"
-                                  },
-                                  "end": {
-                                    "line": 23,
-                                    "column": 40,
-                                    "program": "package_module_2.ets"
-                                  }
-                                }
-                              },
+                              "type": "ETSPrimitiveType",
                               "loc": {
                                 "start": {
                                   "line": 23,

@@ -148,39 +148,7 @@
                               "type": "Identifier",
                               "name": "y",
                               "typeAnnotation": {
-                                "type": "ETSTypeReference",
-                                "part": {
-                                  "type": "ETSTypeReferencePart",
-                                  "name": {
-                                    "type": "Identifier",
-                                    "name": "number",
-                                    "decorators": [],
-                                    "loc": {
-                                      "start": {
-                                        "line": 17,
-                                        "column": 35,
-                                        "program": "lambda_optional_param_1.ets"
-                                      },
-                                      "end": {
-                                        "line": 17,
-                                        "column": 41,
-                                        "program": "lambda_optional_param_1.ets"
-                                      }
-                                    }
-                                  },
-                                  "loc": {
-                                    "start": {
-                                      "line": 17,
-                                      "column": 35,
-                                      "program": "lambda_optional_param_1.ets"
-                                    },
-                                    "end": {
-                                      "line": 17,
-                                      "column": 41,
-                                      "program": "lambda_optional_param_1.ets"
-                                    }
-                                  }
-                                },
+                                "type": "ETSPrimitiveType",
                                 "loc": {
                                   "start": {
                                     "line": 17,
@@ -223,39 +191,7 @@
                           }
                         ],
                         "returnType": {
-                          "type": "ETSTypeReference",
-                          "part": {
-                            "type": "ETSTypeReferencePart",
-                            "name": {
-                              "type": "Identifier",
-                              "name": "number",
-                              "decorators": [],
-                              "loc": {
-                                "start": {
-                                  "line": 17,
-                                  "column": 44,
-                                  "program": "lambda_optional_param_1.ets"
-                                },
-                                "end": {
-                                  "line": 17,
-                                  "column": 50,
-                                  "program": "lambda_optional_param_1.ets"
-                                }
-                              }
-                            },
-                            "loc": {
-                              "start": {
-                                "line": 17,
-                                "column": 44,
-                                "program": "lambda_optional_param_1.ets"
-                              },
-                              "end": {
-                                "line": 17,
-                                "column": 50,
-                                "program": "lambda_optional_param_1.ets"
-                              }
-                            }
-                          },
+                          "type": "ETSPrimitiveType",
                           "loc": {
                             "start": {
                               "line": 17,

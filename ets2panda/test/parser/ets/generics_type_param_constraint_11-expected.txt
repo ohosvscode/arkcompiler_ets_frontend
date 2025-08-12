@@ -873,39 +873,7 @@
               "type": "TSTypeParameterInstantiation",
               "params": [
                 {
-                  "type": "ETSTypeReference",
-                  "part": {
-                    "type": "ETSTypeReferencePart",
-                    "name": {
-                      "type": "Identifier",
-                      "name": "number",
-                      "decorators": [],
-                      "loc": {
-                        "start": {
-                          "line": 20,
-                          "column": 28,
-                          "program": "generics_type_param_constraint_11.ets"
-                        },
-                        "end": {
-                          "line": 20,
-                          "column": 34,
-                          "program": "generics_type_param_constraint_11.ets"
-                        }
-                      }
-                    },
-                    "loc": {
-                      "start": {
-                        "line": 20,
-                        "column": 28,
-                        "program": "generics_type_param_constraint_11.ets"
-                      },
-                      "end": {
-                        "line": 20,
-                        "column": 34,
-                        "program": "generics_type_param_constraint_11.ets"
-                      }
-                    }
-                  },
+                  "type": "ETSPrimitiveType",
                   "loc": {
                     "start": {
                       "line": 20,

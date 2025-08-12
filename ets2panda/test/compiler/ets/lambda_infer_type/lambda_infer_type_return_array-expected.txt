@@ -215,39 +215,7 @@
                                   "type": "TSTypeParameterInstantiation",
                                   "params": [
                                     {
-                                      "type": "ETSTypeReference",
-                                      "part": {
-                                        "type": "ETSTypeReferencePart",
-                                        "name": {
-                                          "type": "Identifier",
-                                          "name": "number",
-                                          "decorators": [],
-                                          "loc": {
-                                            "start": {
-                                              "line": 1,
-                                              "column": 3,
-                                              "program": "lambda_infer_type_return_array.ets"
-                                            },
-                                            "end": {
-                                              "line": 1,
-                                              "column": 3,
-                                              "program": "lambda_infer_type_return_array.ets"
-                                            }
-                                          }
-                                        },
-                                        "loc": {
-                                          "start": {
-                                            "line": 1,
-                                            "column": 3,
-                                            "program": "lambda_infer_type_return_array.ets"
-                                          },
-                                          "end": {
-                                            "line": 1,
-                                            "column": 3,
-                                            "program": "lambda_infer_type_return_array.ets"
-                                          }
-                                        }
-                                      },
+                                      "type": "ETSPrimitiveType",
                                       "loc": {
                                         "start": {
                                           "line": 1,
@@ -578,39 +546,7 @@
                                     "type": "TSTypeParameterInstantiation",
                                     "params": [
                                       {
-                                        "type": "ETSTypeReference",
-                                        "part": {
-                                          "type": "ETSTypeReferencePart",
-                                          "name": {
-                                            "type": "Identifier",
-                                            "name": "number",
-                                            "decorators": [],
-                                            "loc": {
-                                              "start": {
-                                                "line": 1,
-                                                "column": 3,
-                                                "program": "lambda_infer_type_return_array.ets"
-                                              },
-                                              "end": {
-                                                "line": 1,
-                                                "column": 3,
-                                                "program": "lambda_infer_type_return_array.ets"
-                                              }
-                                            }
-                                          },
-                                          "loc": {
-                                            "start": {
-                                              "line": 1,
-                                              "column": 3,
-                                              "program": "lambda_infer_type_return_array.ets"
-                                            },
-                                            "end": {
-                                              "line": 1,
-                                              "column": 3,
-                                              "program": "lambda_infer_type_return_array.ets"
-                                            }
-                                          }
-                                        },
+                                        "type": "ETSPrimitiveType",
                                         "loc": {
                                           "start": {
                                             "line": 1,
