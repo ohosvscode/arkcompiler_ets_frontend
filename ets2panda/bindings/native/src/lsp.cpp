@@ -1817,6 +1817,22 @@ KNativePointer impl_getClassDefinition(KNativePointer astNodePtr, KStringPtr &no
 }
 TS_INTEROP_2(getClassDefinition, KNativePointer, KNativePointer, KStringPtr)
 
+KNativePointer impl_getClassProperty(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getClassProperty(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getClassProperty, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getProperty(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getProperty(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getProperty, KNativePointer, KNativePointer, KStringPtr)
+
 KNativePointer impl_getIdentifier(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
 {
     auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
@@ -1859,6 +1875,54 @@ KNativePointer impl_getKindByNodeInfo(KNativePointer nodeInfo)
 }
 TS_INTEROP_1(getKindByNodeInfo, KNativePointer, KNativePointer)
 
+KNativePointer impl_getMethodDefinition(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getMethodDefinition(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getMethodDefinition, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getTsEnumDeclaration(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getTsEnumDeclaration(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getTsEnumDeclaration, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getTsEnumMember(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getTsEnumMember(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getTsEnumMember, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getMemberExpression(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getMemberExpression(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getMemberExpression, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getCallExpression(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getCallExpression(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getCallExpression, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getSuperExpression(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getSuperExpression(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getSuperExpression, KNativePointer, KNativePointer, KStringPtr)
+
 KNativePointer impl_getDefinitionDataFromNode(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
 {
     auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
@@ -1887,3 +1951,27 @@ KNativePointer impl_getColAndLineByOffset(KStringPtr &sourceCodePtr, KInt offset
     return new std::pair<size_t, size_t>(impl->getColAndLineByOffset(sourceCodePtr.Data(), offset));
 }
 TS_INTEROP_2(getColAndLineByOffset, KNativePointer, KStringPtr, KInt)
+
+KNativePointer impl_getTsInterfaceDeclaration(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getTsInterfaceDeclaration(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getTsInterfaceDeclaration, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getTsModuleDeclaration(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getTsModuleDeclaration(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getTsModuleDeclaration, KNativePointer, KNativePointer, KStringPtr)
+
+KNativePointer impl_getTsTypeAliasDeclaration(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getTsTypeAliasDeclaration(ast, nodeNamePtr.data());
+}
+TS_INTEROP_2(getTsTypeAliasDeclaration, KNativePointer, KNativePointer, KStringPtr)

@@ -327,7 +327,18 @@ ets2panda_add_gtest(lsp_api_get_definition_from_node_test CPP_SOURCES
     get_definition_from_node_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_get_node_expression_test CPP_SOURCES
+    get_node_expression_test.cpp
+)
 
 ets2panda_add_gtest(lsp_api_test_constructor_for_derived_need_super_call CPP_SOURCES
     constructor_for_derived_need_super_call_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_interface_test CPP_SOURCES
+    get_node_interface_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_type_namespace_test CPP_SOURCES
+    get_node_type_namespace_test.cpp
 )

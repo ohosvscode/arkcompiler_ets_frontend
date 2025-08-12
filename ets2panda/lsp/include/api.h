@@ -563,7 +563,18 @@ typedef struct LSPAPI {
     es2panda_AstNode *(*getProgramAst)(es2panda_Context *context);
     std::vector<NodeInfo> (*getNodeInfosByDefinitionData)(es2panda_Context *context, size_t position);
     es2panda_AstNode *(*getClassDefinition)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getClassProperty)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getProperty)(es2panda_AstNode *astNode, const std::string &nodeName);
     es2panda_AstNode *(*getIdentifier)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getMethodDefinition)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getTsEnumDeclaration)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getTsEnumMember)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getTsInterfaceDeclaration)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getTsTypeAliasDeclaration)(es2panda_AstNode *astNode, const std::string &nodeType);
+    es2panda_AstNode *(*getTsModuleDeclaration)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getMemberExpression)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getCallExpression)(es2panda_AstNode *astNode, const std::string &nodeName);
+    es2panda_AstNode *(*getSuperExpression)(es2panda_AstNode *astNode, const std::string &nodeName);
     DefinitionInfo (*getDefinitionDataFromNode)(es2panda_AstNode *astNode, const std::string &nodeName);
 } LSPAPI;
 CAPI_EXPORT LSPAPI const *GetImpl();

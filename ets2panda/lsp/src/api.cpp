@@ -508,9 +508,64 @@ es2panda_AstNode *GetClassDefinition(es2panda_AstNode *astNode, const std::strin
     return GetClassDefinitionImpl(astNode, nodeName);
 }
 
+es2panda_AstNode *GetClassProperty(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetClassPropertyImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetProperty(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetPropertyImpl(astNode, nodeName);
+}
+
 es2panda_AstNode *GetIdentifier(es2panda_AstNode *astNode, const std::string &nodeName)
 {
     return GetIdentifierImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetMethodDefinition(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetMethodDefinitionImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetTsEnumDeclaration(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetTsEnumDeclarationImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetTsEnumMember(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetTsEnumMemberImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetTsInterfaceDeclaration(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetTsInterfaceDeclarationImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetTsTypeAliasDeclaration(es2panda_AstNode *astNode, const std::string &nodeType)
+{
+    return GetTsTypeAliasDeclarationImpl(astNode, nodeType);
+}
+
+es2panda_AstNode *GetTsModuleDeclaration(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetTsModuleDeclarationImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetMemberExpression(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetMemberExpressionImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetCallExpression(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetInvocationExpressionImpl(astNode, nodeName);
+}
+
+es2panda_AstNode *GetSpuerExpression(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetInvocationExpressionImpl(astNode, nodeName);
 }
 
 DefinitionInfo GetDefinitionDataFromNode(es2panda_AstNode *astNode, const std::string &nodeName)
@@ -586,7 +641,18 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetProgramAst,
                     GetNodeInfosByDefinitionData,
                     GetClassDefinition,
+                    GetClassProperty,
+                    GetProperty,
                     GetIdentifier,
+                    GetMethodDefinition,
+                    GetTsEnumDeclaration,
+                    GetTsEnumMember,
+                    GetTsInterfaceDeclaration,
+                    GetTsTypeAliasDeclaration,
+                    GetTsModuleDeclaration,
+                    GetMemberExpression,
+                    GetCallExpression,
+                    GetSpuerExpression,
                     GetDefinitionDataFromNode};
 }  // namespace ark::es2panda::lsp
 
