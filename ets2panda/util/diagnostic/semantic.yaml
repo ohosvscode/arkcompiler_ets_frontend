@@ -909,6 +909,10 @@ semantic:
   id: 67
   message: "'{}' is not an annotation."
 
+- name: NOT_CONSISTENT_ASYNC_OVERLOAD
+  id: 488
+  message: "All overloads of method '{}' must have the same async modifier (either all async or all synchronous)."
+
 - name: NOT_CONSTANT
   id: 163
   message: "Constant expression required"

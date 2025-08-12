@@ -162,6 +162,19 @@ ir::MethodDefinition *CreateAsyncProxy(checker::ETSChecker *checker, ir::MethodD
     return implMethod;
 }
 
+static ir::MethodDefinition *FindFirstAsyncMethod(ir::MethodDefinition *localNode)
+{
+    if (localNode->AsyncPairMethod() != nullptr) {
+        return localNode->AsyncPairMethod();
+    }
+    for (auto method : localNode->Overloads()) {
+        if (method->AsyncPairMethod() != nullptr) {
+            return method->AsyncPairMethod();
+        }
+    }
+    return nullptr;
+};
+
 void ComposeAsyncImplMethod(checker::ETSChecker *checker, ir::MethodDefinition *node)
 {
     ES2PANDA_ASSERT(checker->FindAncestorGivenByType(node, ir::AstNodeType::CLASS_DEFINITION));
@@ -173,19 +186,20 @@ void ComposeAsyncImplMethod(checker::ETSChecker *checker, ir::MethodDefinition *
     node->Function()->SetAsyncPairMethod(implMethod->Function());
 
     ES2PANDA_ASSERT(node->Function() != nullptr);
-    if (node->Function()->IsOverload() && node->BaseOverloadMethod()->AsyncPairMethod() != nullptr) {
-        auto *baseOverloadImplMethod = node->BaseOverloadMethod()->AsyncPairMethod();
-        ES2PANDA_ASSERT(implMethod->Function() != nullptr && baseOverloadImplMethod->Function() != nullptr);
-        implMethod->Function()->Id()->SetVariable(baseOverloadImplMethod->Function()->Id()->Variable());
-        baseOverloadImplMethod->AddOverload(implMethod);
-        implMethod->SetParent(baseOverloadImplMethod);
-    } else if (node->Function()->IsOverload() && node->BaseOverloadMethod()->AsyncPairMethod() == nullptr) {
-        // If it's base overload function doesnot marked as async,
-        // then current AsyncImpl should be treated as AsyncPairMethod in base overload.
-        node->BaseOverloadMethod()->SetAsyncPairMethod(implMethod);
-        classDef->EmplaceBody(implMethod);
+    if (node->Function()->IsOverload()) {
+        // reserved for async and non-async method overload.
+        auto firstAsyncMethod = FindFirstAsyncMethod(node->BaseOverloadMethod());
+        if (firstAsyncMethod != nullptr && firstAsyncMethod != implMethod) {
+            implMethod->Function()->Id()->SetVariable(firstAsyncMethod->Function()->Id()->Variable());
+            firstAsyncMethod->AddOverload(implMethod);
+            implMethod->SetParent(firstAsyncMethod);
+        } else {
+            classDef->EmplaceBody(implMethod);
+            implMethod->SetParent(classDef);
+        }
     } else {
         classDef->EmplaceBody(implMethod);
+        implMethod->SetParent(classDef);
     }
 }
 

@@ -214,6 +214,17 @@ static bool IsInitializerBlockTransfer(std::string_view str)
     return str.size() >= prefix.size() && str.compare(0, prefix.size(), prefix) == 0;
 }
 
+static bool CheckOverloadAsyncConsistence(ir::MethodDefinition *node)
+{
+    bool isAsync = util::Helpers::IsAsyncMethod(node);
+    for (auto method : node->Overloads()) {
+        if (isAsync != util::Helpers::IsAsyncMethod(method)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -248,6 +259,11 @@ checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 
     if (CheckReturnTypeNecessity(node) && scriptFunc->ReturnTypeAnnotation() == nullptr) {
         checker->LogError(diagnostic::MISSING_RETURN_TYPE, {}, scriptFunc->Start());
+        return returnErrorType();
+    }
+
+    if (!CheckOverloadAsyncConsistence(node)) {
+        checker->LogError(diagnostic::NOT_CONSISTENT_ASYNC_OVERLOAD, {node->Id()->Name()}, scriptFunc->Start());
         return returnErrorType();
     }
 

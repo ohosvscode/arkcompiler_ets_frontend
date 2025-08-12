@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -13,20 +13,15 @@
  * limitations under the License.
  */
 
-class A {
-  regularFunc1(param: () => boolean): Promise<boolean> {
-    return Promise.resolve<boolean>(true);
-  }
 
-  regularFunc1(): boolean {
-    return true;
-  }
+class Test {
+    regularFunc(): boolean {
+        return true
+    }
 
-  async regularFunc2(param: () => boolean): Promise<boolean> {
-    return Promise.resolve<boolean>(true);
-  }
-
-  regularFunc2(): boolean {
-    return true;
-  }
+    async regularFunc(param: () => boolean): Promise<boolean> {
+        return param();
+    }
 }
+
+/* @@? 18:16 Error TypeError: All overloads of method 'regularFunc' must have the same async modifier (either all async or all synchronous). */
