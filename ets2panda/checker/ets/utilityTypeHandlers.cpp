@@ -703,6 +703,7 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
     function->SetScope(functionScope);
     paramScope->BindNode(function);
     functionScope->BindNode(function);
+    VarBinder()->AsETSBinder()->AddCompilableFunction(function);
 
     if (function->IsGetter()) {
         auto *propTypeAnn = function->ReturnTypeAnnotation();
