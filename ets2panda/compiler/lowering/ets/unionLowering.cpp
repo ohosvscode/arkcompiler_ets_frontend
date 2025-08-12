@@ -13,9 +13,7 @@
  * limitations under the License.
  */
 
-#include <algorithm>
 #include "unionLowering.h"
-#include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "compiler/lowering/util.h"
 #include "varbinder/ETSBinder.h"
 #include "checker/ETSchecker.h"
@@ -23,70 +21,177 @@
 
 namespace ark::es2panda::compiler {
 
-static void ReplaceAll(std::string &str, std::string_view substr, std::string_view replacement)
+using UnionLubMap = std::unordered_map<util::StringView, checker::Type *>;
+
+static void TypeToString(std::stringstream &ss, const checker::Type *t);
+
+static void TypeParamsToString(std::stringstream &ss, const checker::Type *t)
 {
-    for (size_t pos = str.find(substr, 0); pos != std::string::npos; pos = str.find(substr, pos)) {
-        str.replace(pos, substr.size(), replacement);
-        pos += replacement.size();
+    auto &typeParams = t->AsETSObjectType()->TypeArguments();
+
+    if (typeParams.empty()) {
+        return;
     }
+
+    ss << "$";
+    for (auto it = typeParams.begin(); it != typeParams.end(); it++) {
+        TypeToString(ss, *it);
+        if (std::next(it) != typeParams.end()) {
+            ss << "_";
+        }
+    }
+    ss << "$";
+}
+
+static void TypeToString(std::stringstream &ss, const checker::Type *t)
+{
+    if (t->IsETSObjectType() && t->AsETSObjectType()->HasObjectFlag(checker::ETSObjectFlags::BUILTIN_TYPE)) {
+        ss << t->AsETSObjectType()->Name();
+    } else {
+        t->ToAssemblerType(ss);
+    }
+    TypeParamsToString(ss, t);
 }
 
 std::string GetAccessClassName(const checker::ETSUnionType *unionType)
 {
     std::stringstream ss;
-    unionType->ToString(ss, false);
-    std::string newName = util::NameMangler::GetInstance()->CreateMangledNameForUnionProperty(ss.str());
-    ReplaceAll(newName, "[]", "[$]$");
-    return newName;
+    auto &constituentTypes = unionType->ConstituentTypes();
+    for (auto ct = constituentTypes.begin(); ct != constituentTypes.end(); ct++) {
+        TypeToString(ss, *ct);
+        if (std::next(ct) != constituentTypes.end()) {
+            ss << "_";
+        }
+    }
+    return util::NameMangler::GetInstance()->CreateMangledNameForUnionProperty(ss.str());
 }
 
-static ir::ClassDefinition *GetUnionAccessClass(public_lib::Context *ctx, varbinder::VarBinder *varbinder,
-                                                std::string const &name)
+static checker::ETSObjectType *GetClosestCommonAncestor(checker::ETSChecker *checker, checker::ETSObjectType *source,
+                                                        checker::ETSObjectType *target)
+{
+    if (source->AsETSObjectType()->GetDeclNode() == target->AsETSObjectType()->GetDeclNode()) {
+        return source;
+    }
+    if (target->SuperType() == nullptr) {
+        return checker->GlobalETSObjectType();
+    }
+
+    auto *targetBase = checker->GetOriginalBaseType(target->SuperType());
+    auto *targetType = targetBase == nullptr ? target->SuperType() : targetBase;
+
+    auto *sourceBase = checker->GetOriginalBaseType(source);
+    auto *sourceType = sourceBase == nullptr ? source : sourceBase;
+
+    if (checker->Relation()->IsSupertypeOf(targetType, sourceType)) {
+        return targetType;
+    }
+
+    return GetClosestCommonAncestor(checker, sourceType, targetType);
+}
+
+static const checker::Type *GetUnionLUBType(UnionLubMap &unionLUBs, const checker::ETSUnionType *ut,
+                                            checker::ETSChecker *checker)
+{
+    if (auto found = unionLUBs.find(ut->GetAssemblerType()); found != unionLUBs.end()) {
+        return found->second;
+    }
+
+    auto *apparent = checker->GetApparentType(ut);
+    ES2PANDA_ASSERT(apparent != nullptr);
+    if (!apparent->IsETSUnionType()) {
+        return apparent;
+    }
+    if (apparent != ut) {
+        return GetUnionLUBType(unionLUBs, apparent->AsETSUnionType(), checker);
+    }
+    ut = apparent->AsETSUnionType();
+
+    checker::Type *lub = nullptr;
+    for (auto *t : ut->ConstituentTypes()) {
+        if (t->IsTypeError()) {
+            return checker->GlobalTypeError();
+        }
+        ES2PANDA_ASSERT(t->IsETSReferenceType() || t->IsETSVoidType());
+        t = t->IsETSVoidType() ? checker->GlobalETSUndefinedType() : t;
+
+        if (lub == nullptr || lub->IsETSUndefinedType()) {
+            lub = t;
+            continue;
+        }
+        if (lub == t || t->IsETSUndefinedType()) {
+            continue;
+        }
+        if (t->IsETSNullType()) {
+            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
+        }
+        if (t->IsETSObjectType() && lub->IsETSObjectType()) {
+            lub = GetClosestCommonAncestor(checker, lub->AsETSObjectType(), t->AsETSObjectType());
+        } else {
+            return checker->GetGlobalTypesHolder()->GlobalETSObjectType();
+        }
+    }
+    auto res = checker->GetNonConstantType(lub);
+    unionLUBs.emplace(ut->GetAssemblerType(), res);
+    return res;
+}
+
+static ir::ClassDefinition *GetOrCreateNamedAccessClass(public_lib::Context *ctx, varbinder::VarBinder *vbind,
+                                                        const checker::ETSUnionType *unionType)
 {
     auto *checker = ctx->GetChecker()->AsETSChecker();
     auto *allocator = ctx->Allocator();
+
+    auto className = util::UString(GetAccessClassName(unionType), allocator);
+    auto globScope = vbind->Program()->GlobalClassScope();
     // Create the name for the synthetic class node
-    if (auto foundVar = checker->Scope()->FindLocal(util::StringView(name), varbinder::ResolveBindingOptions::BINDINGS);
+    if (auto foundVar = globScope->FindLocal(className.View(), varbinder::ResolveBindingOptions::DECLARATION);
         foundVar != nullptr) {
         return foundVar->Declaration()->Node()->AsClassDefinition();
     }
-    util::UString unionFieldClassName(util::StringView(name), allocator);
-    auto *ident = ctx->AllocNode<ir::Identifier>(unionFieldClassName.View(), allocator);
-    auto [decl, var] = varbinder->NewVarDecl<varbinder::ClassDecl>(ident->Start(), ident->Name());
-    ES2PANDA_ASSERT(ident != nullptr);
-    ident->SetVariable(var);
 
-    auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>(varbinder);
-    auto *classDef = ctx->AllocNode<ir::ClassDefinition>(ctx->Allocator(), ident, ir::ClassDefinitionModifiers::GLOBAL,
-                                                         ir::ModifierFlags::ABSTRACT, Language(Language::Id::ETS));
-    ES2PANDA_ASSERT(classDef != nullptr);
-    classDef->SetScope(classCtx.GetScope());
+    auto *ident = ctx->AllocNode<ir::Identifier>(className.View(), allocator);
+
+    auto *classDef =
+        ctx->AllocNode<ir::ClassDefinition>(ctx->Allocator(), ident, ir::ClassDefinitionModifiers::CLASS_DECL,
+                                            ir::ModifierFlags::ABSTRACT, Language(Language::Id::ETS));
     auto *classDecl = ctx->AllocNode<ir::ClassDeclaration>(classDef, allocator);
-    ES2PANDA_ASSERT(classDecl != nullptr);
-    classDef->Scope()->BindNode(classDecl->Definition());
-    decl->BindNode(classDef);
-    var->SetScope(classDef->Scope());
 
-    varbinder->AsETSBinder()->BuildClassDefinition(classDef);
+    vbind->Program()->Ast()->AddStatement(classDecl);
 
-    auto globalBlock = varbinder->Program()->Ast();
-    classDecl->SetParent(globalBlock);
-    globalBlock->AddStatement(classDecl);
-    classDecl->Check(checker);
+    {
+        auto clsCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(vbind, globScope);
+        CheckLoweredNode(vbind->AsETSBinder(), checker, classDecl);
+    }
+
     return classDef;
 }
 
-static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedAccessMethod(
-    public_lib::Context *ctx, varbinder::VarBinder *varbinder, ir::MemberExpression *expr,
-    checker::Signature *signature)
+static varbinder::LocalVariable *CheckIfPropertyExists(const checker::Type *t, util::StringView name)
+{
+    if (t == nullptr || !t->IsETSObjectType()) {
+        return nullptr;
+    }
+
+    return t->AsETSObjectType()->GetProperty(
+        name, checker::PropertySearchFlags::SEARCH_INSTANCE_METHOD |
+                  checker::PropertySearchFlags::SEARCH_INSTANCE_FIELD | checker::PropertySearchFlags::SEARCH_IN_BASE |
+                  checker::PropertySearchFlags::DISALLOW_SYNTHETIC_METHOD_CREATION);
+}
+
+static varbinder::LocalVariable *CreateNamedAccessMethod(public_lib::Context *ctx, varbinder::VarBinder *vbind,
+                                                         ir::MemberExpression *expr, checker::Signature *signature)
 {
     auto *allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto apparentType = checker->GetApparentType(checker->GetNonNullishType(expr->Object()->TsType()));
-    ES2PANDA_ASSERT(apparentType != nullptr);
-    auto unionType = apparentType->AsETSUnionType();
-    auto *const accessClass = GetUnionAccessClass(ctx, varbinder, GetAccessClassName(unionType));
-    auto methodName = expr->TsType()->AsETSFunctionType()->Name();
+
+    auto methodName = expr->Property()->AsIdentifier()->Name();
+    auto unionType = checker->GetApparentType(checker->GetNonNullishType(expr->Object()->TsType()))->AsETSUnionType();
+
+    auto accessClass = GetOrCreateNamedAccessClass(ctx, vbind, unionType);
+    auto accessClassScope = accessClass->Scope()->AsClassScope();
+    if (auto var = CheckIfPropertyExists(accessClass->TsType(), methodName); var != nullptr) {
+        return var;
+    }
 
     // Create method name for synthetic class
     auto *methodIdent = ctx->AllocNode<ir::Identifier>(methodName, allocator);
@@ -115,69 +220,81 @@ static std::tuple<varbinder::LocalVariable *, checker::Signature *> CreateNamedA
                                              ir::ModifierFlags::PUBLIC | ir::ModifierFlags::ABSTRACT, allocator, false);
     ArenaVector<ir::AstNode *> methodDecl {allocator->Adapter()};
     methodDecl.push_back(method);
-    accessClass->AddProperties(std::move(methodDecl));
+    accessClassScope->Node()->AsClassDefinition()->AddProperties(std::move(methodDecl));
 
     {
-        auto clsCtx =
-            varbinder::LexicalScope<varbinder::ClassScope>::Enter(varbinder, accessClass->Scope()->AsClassScope());
-        auto boundCtx = varbinder::BoundContext(varbinder->AsETSBinder()->GetRecordTable(), accessClass, true);
-        CheckLoweredNode(varbinder->AsETSBinder(), checker, method);
+        auto clsCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(vbind, accessClassScope);
+        varbinder::BoundContext boundCtx {vbind->AsETSBinder()->GetRecordTable(), accessClass, true};
+        CheckLoweredNode(vbind->AsETSBinder(), checker, method);
     }
-    ES2PANDA_ASSERT(method->Id() != nullptr && method->TsType() != nullptr);
-    return {method->Id()->Variable()->AsLocalVariable(),
-            method->TsType()->AsETSFunctionType()->CallSignatures().front()};
+
+    auto res = method->Id()->Variable()->AsLocalVariable();
+    accessClass->TsType()->AsETSObjectType()->AddProperty<checker::PropertyType::INSTANCE_METHOD>(res);
+    return res;
 }
 
-static varbinder::LocalVariable *CreateNamedAccessProperty(public_lib::Context *ctx, varbinder::VarBinder *varbinder,
-                                                           ir::MemberExpression *expr)
+static varbinder::LocalVariable *CreateNamedAccessField(public_lib::Context *ctx, varbinder::VarBinder *vbind,
+                                                        ir::MemberExpression *expr)
 {
     auto *const allocator = ctx->Allocator();
     auto *checker = ctx->GetChecker()->AsETSChecker();
 
-    auto apparentType = checker->GetApparentType(checker->GetNonNullishType(expr->Object()->TsType()));
-    ES2PANDA_ASSERT(apparentType != nullptr);
-    auto unionType = apparentType->AsETSUnionType();
-    auto *const accessClass = GetUnionAccessClass(ctx, varbinder, GetAccessClassName(unionType));
-    auto propName = expr->Property()->AsIdentifier()->Name();
+    auto fieldName = expr->Property()->AsIdentifier()->Name();
+    auto unionType = checker->GetApparentType(checker->GetNonNullishType(expr->Object()->TsType()))->AsETSUnionType();
+
+    auto accessClass = GetOrCreateNamedAccessClass(ctx, vbind, unionType);
+    auto accessClassScope = accessClass->Scope()->AsClassScope();
+    if (auto var = CheckIfPropertyExists(accessClass->TsType(), fieldName); var != nullptr) {
+        return var;
+    }
+
     auto fieldType = expr->TsType();
     auto uncheckedType = expr->UncheckedType();
     auto *typeToSet = uncheckedType == nullptr ? fieldType : uncheckedType;
+    auto typeAnno = ctx->AllocNode<ir::OpaqueTypeNode>(typeToSet, allocator);
 
     // Create field name for synthetic class
-    auto *fieldIdent = ctx->AllocNode<ir::Identifier>(propName, allocator);
+    auto *fieldIdent = ctx->AllocNode<ir::Identifier>(fieldName, allocator);
 
     // Create the synthetic class property node
     auto *field =
-        ctx->AllocNode<ir::ClassProperty>(fieldIdent, nullptr, nullptr, ir::ModifierFlags::NONE, allocator, false);
-    ES2PANDA_ASSERT(field != nullptr);
-    // Add the declaration to the scope
-    auto [decl, var] = varbinder->NewVarDecl<varbinder::LetDecl>(fieldIdent->Start(), fieldIdent->Name());
-    var->AddFlag(varbinder::VariableFlags::PROPERTY);
-    var->SetTsType(typeToSet);
-    fieldIdent->SetVariable(var);
-    field->SetTsType(typeToSet);
-    decl->BindNode(field);
+        ctx->AllocNode<ir::ClassProperty>(fieldIdent, nullptr, typeAnno, ir::ModifierFlags::NONE, allocator, false);
 
     ArenaVector<ir::AstNode *> fieldDecl {allocator->Adapter()};
     fieldDecl.push_back(field);
     accessClass->AddProperties(std::move(fieldDecl));
-    return var->AsLocalVariable();
+
+    {
+        auto clsCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(vbind, accessClassScope);
+        CheckLoweredNode(vbind->AsETSBinder(), checker, field);
+    }
+
+    auto res = field->Key()->Variable()->AsLocalVariable();
+    accessClass->TsType()->AsETSObjectType()->AddProperty<checker::PropertyType::INSTANCE_FIELD>(res);
+    return res;
 }
 
-static varbinder::LocalVariable *CreateNamedAccess(public_lib::Context *ctx, varbinder::VarBinder *varbinder,
+static varbinder::LocalVariable *CreateNamedAccess(UnionLubMap &unionLUBs, public_lib::Context *ctx,
                                                    ir::MemberExpression *expr)
 {
     auto type = expr->TsType();
-    auto name = expr->Property()->AsIdentifier()->Name();
+    auto propName = expr->Property()->AsIdentifier()->Name();
     auto *checker = ctx->GetChecker()->AsETSChecker();
-    auto *apparentType = checker->GetApparentType(checker->GetNonNullishType(expr->Object()->TsType()));
-    ES2PANDA_ASSERT(apparentType != nullptr);
-    auto unionType = apparentType->AsETSUnionType();
-    auto *const accessClass = GetUnionAccessClass(ctx, varbinder, GetAccessClassName(unionType));
-    auto *classScope = accessClass->Scope()->AsClassScope();
+    auto *varbinder = checker->VarBinder();
 
-    if (auto *var = classScope->FindLocal(name, varbinder::ResolveBindingOptions::ALL_NON_STATIC); var != nullptr) {
-        return var->AsLocalVariable();
+    auto unionType = checker->GetApparentType(checker->GetNonNullishType(expr->Object()->TsType()))->AsETSUnionType();
+    if (auto found = CheckIfPropertyExists(GetUnionLUBType(unionLUBs, unionType, checker), propName);
+        found != nullptr) {
+        auto foundType = found->TsType();
+        // Update signatures of call expression since current signature belongs to one of the constituent types
+        // of the union type
+        if (foundType->IsETSMethodType() && !foundType->IsETSArrowType()) {
+            auto parent = expr->Parent()->AsCallExpression();
+            if (parent->Callee() == expr) {
+                parent->SetSignature(foundType->AsETSFunctionType()->CallSignatures().front());
+            }
+        }
+        return found;
     }
 
     // arrow type fields should be processed as property access not method invocation
@@ -185,38 +302,71 @@ static varbinder::LocalVariable *CreateNamedAccess(public_lib::Context *ctx, var
         auto parent = expr->Parent()->AsCallExpression();
         ES2PANDA_ASSERT(parent->Callee() == expr && parent->Signature()->HasFunction());
 
-        auto [var, sig] = CreateNamedAccessMethod(ctx, varbinder, expr, parent->Signature());
+        auto var = CreateNamedAccessMethod(ctx, varbinder, expr, parent->Signature());
+        // Update signatures of call expression since current signature belongs to one of the constituent types
+        // of the union type
+        auto sig = var->TsType()->AsETSFunctionType()->CallSignatures().front();
         parent->AsCallExpression()->SetSignature(sig);
         return var;
     }
 
-    // Enter the union filed class instance field scope
-    auto fieldCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(varbinder, classScope->InstanceFieldScope());
-    return CreateNamedAccessProperty(ctx, varbinder, expr);
+    return CreateNamedAccessField(ctx, varbinder, expr);
 }
 
-static void HandleUnionPropertyAccess(public_lib::Context *ctx, varbinder::VarBinder *vbind, ir::MemberExpression *expr)
+static void UpdateObjectEffectiveRuntimeRepresentation(ir::MemberExpression *expr)
+{
+    auto propVar = expr->PropVar();
+    auto containingClass = propVar->Declaration()->Node()->AsClassElement()->Parent();
+    // In case of 'abstract class %%union_prop-...'
+    if (containingClass->IsAbstract()) {
+        // Nothing to update
+        // Object type is etsUnionType
+        // 'ets.call.name'/'ets.ldobj.name' will be generated
+        return;
+    }
+
+    auto getType = [](ir::AstNode *node) {
+        if (node->IsTSInterfaceBody()) {
+            return node->Parent()->AsTSInterfaceDeclaration()->TsType()->AsETSObjectType();
+        }
+        if (node->IsClassDefinition()) {
+            return node->AsClassDefinition()->TsType()->AsETSObjectType();
+        }
+        ES2PANDA_UNREACHABLE();
+    };
+
+    // Object type is etsObjectType
+    // 'call.virt'/'ldobj' will be generated
+    expr->Object()->SetTsType(getType(containingClass));
+}
+
+static void HandleUnionPropertyAccess(UnionLubMap &unionLUBs, public_lib::Context *ctx, ir::MemberExpression *expr)
 {
     if (expr->PropVar() != nullptr) {
         return;
     }
 
-    [[maybe_unused]] auto const *const parent = expr->Parent();
-    expr->SetPropVar(CreateNamedAccess(ctx, vbind, expr));
-    ES2PANDA_ASSERT(expr->PropVar() != nullptr);
+    auto var = CreateNamedAccess(unionLUBs, ctx, expr);
+    ES2PANDA_ASSERT(var != nullptr);
+    expr->SetPropVar(var);
+    // Update object type in order to generate optimal bytecode
+    UpdateObjectEffectiveRuntimeRepresentation(expr);
 }
 
 bool UnionLowering::PerformForModule(public_lib::Context *ctx, parser::Program *program)
 {
+    // Map union types to their LUB types
+    UnionLubMap unionLUBs;
+
     checker::ETSChecker *checker = ctx->GetChecker()->AsETSChecker();
 
     program->Ast()->TransformChildrenRecursively(
-        [ctx, checker](checker::AstNodePtr ast) -> checker::AstNodePtr {
+        [ctx, checker, &unionLUBs](checker::AstNodePtr ast) -> checker::AstNodePtr {
             if (ast->IsMemberExpression() && ast->AsMemberExpression()->Object()->TsType() != nullptr) {
                 auto *objType =
                     checker->GetApparentType(checker->GetNonNullishType(ast->AsMemberExpression()->Object()->TsType()));
                 if (objType->IsETSUnionType()) {
-                    HandleUnionPropertyAccess(ctx, checker->VarBinder(), ast->AsMemberExpression());
+                    HandleUnionPropertyAccess(unionLUBs, ctx, ast->AsMemberExpression());
                     return ast;
                 }
             }

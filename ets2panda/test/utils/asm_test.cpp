@@ -289,7 +289,7 @@ void AsmTest::CheckClassFieldWithoutAnnotations(ark::pandasm::Program *program, 
 void AsmTest::SetCurrentProgram(std::string_view src)
 {
     int argc = 1;
-    const char *argv = "../../../../bin/es2panda";  // NOLINT(modernize-avoid-c-arrays)
+    const char *argv = BINARY_ROOT "/es2panda";  // NOLINT(modernize-avoid-c-arrays)
     static constexpr std::string_view FILE_NAME = "dummy.ets";
 
     program_ = GetProgram(argc, &argv, FILE_NAME, src);
@@ -299,8 +299,7 @@ void AsmTest::SetCurrentProgram(std::string_view src)
 std::unique_ptr<ark::pandasm::Program> AsmTest::GetCurrentProgram(std::string_view src)
 {
     static constexpr std::string_view FILE_NAME = "dummy.ets";
-    std::array<char const *, 2> args = {"../../../../../bin/es2panda",
-                                        "--ets-unnamed"};  // NOLINT(modernize-avoid-c-arrays)
+    std::array<char const *, 2> args = {BINARY_ROOT "/es2panda", "--ets-unnamed"};  // NOLINT(modernize-avoid-c-arrays)
 
     auto program = GetProgram(args.size(), args.data(), FILE_NAME, src);
     return program;

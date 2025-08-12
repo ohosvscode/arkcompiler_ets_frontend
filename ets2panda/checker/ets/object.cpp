@@ -2763,29 +2763,6 @@ Type const *ETSChecker::GetApparentType(Type const *type) const
     return const_cast<Type const *>(const_cast<ETSChecker *>(this)->GetApparentType(const_cast<Type *>(type)));
 }
 
-ETSObjectType *ETSChecker::GetClosestCommonAncestor(ETSObjectType *source, ETSObjectType *target)
-{
-    if (source->AsETSObjectType()->GetDeclNode() == target->AsETSObjectType()->GetDeclNode()) {
-        return source;
-    }
-    if (target->SuperType() == nullptr) {
-        return GlobalETSObjectType();
-    }
-
-    auto *targetBase = GetOriginalBaseType(target->SuperType());
-    auto *targetType = targetBase == nullptr ? target->SuperType() : targetBase;
-
-    auto *sourceBase = GetOriginalBaseType(source);
-    auto *sourceType = sourceBase == nullptr ? source : sourceBase;
-
-    if (Relation()->IsSupertypeOf(targetType, sourceType)) {
-        // NOTE: TorokG. Extending the search to find intersection types
-        return targetType;
-    }
-
-    return GetClosestCommonAncestor(sourceType, targetType);
-}
-
 void ETSChecker::CheckInvokeMethodsLegitimacy(ETSObjectType *const classType)
 {
     if (classType->HasObjectFlag(ETSObjectFlags::CHECKED_INVOKE_LEGITIMACY)) {

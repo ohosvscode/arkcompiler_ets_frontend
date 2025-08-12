@@ -75,3 +75,7 @@ add_subdirectory(ets_specific_optimizer)
 ets2panda_add_gtest(es2panda_checker_tests
     CPP_SOURCES checker_test.cpp
 )
+
+ets2panda_add_gtest(es2panda_union_common_property_access_test
+    CPP_SOURCES union_common_property_access.cpp
+)

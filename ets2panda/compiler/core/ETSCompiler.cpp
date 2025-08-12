@@ -731,13 +731,13 @@ void ETSCompiler::EmitCall(const ir::CallExpression *expr, compiler::VReg &calle
     } else if (expr->Callee()->IsMemberExpression()) {
         auto me = expr->Callee()->AsMemberExpression();
         auto obj = me->Object();
+        auto *objType = etsg->Checker()->GetApparentType(me->Object()->TsType());
         if (obj->IsSuperExpression()) {
             etsg->CallExact(expr, signature, calleeReg, expr->Arguments());
             // NOTE: need to refactor: type of member expression object can be obtained via
             // me->ObjType() or me->Object()->TsType() and they may differ!!!!
-        } else if (me->ObjType() == etsg->Checker()->GlobalETSObjectType() &&
-                   (etsg->Checker()->GetApparentType(me->Object()->TsType()) != nullptr) &&
-                   (etsg->Checker()->GetApparentType(me->Object()->TsType())->IsETSUnionType())) {
+        } else if (me->ObjType() == etsg->Checker()->GlobalETSObjectType() && (objType != nullptr) &&
+                   (objType->IsETSUnionType())) {
             etsg->CallByName(expr, signature, calleeReg, expr->Arguments());
         } else {
             etsg->CallVirtual(expr, signature, calleeReg, expr->Arguments());
@@ -929,8 +929,7 @@ void ETSCompiler::Compile(const ir::MemberExpression *expr) const
         return;
     }
 
-    auto *const objectType = etsg->Checker()->GetApparentType(expr->Object()->TsType());
-    auto &propName = expr->Property()->AsIdentifier()->Name();
+    auto *objectType = etsg->Checker()->GetApparentType(expr->Object()->TsType());
 
     auto ottctx = compiler::TargetTypeContext(etsg, expr->Object()->TsType());
     etsg->CompileAndCheck(expr->Object());
@@ -952,7 +951,7 @@ void ETSCompiler::Compile(const ir::MemberExpression *expr) const
     } else if (objectType->IsETSUnionType()) {
         etsg->LoadPropertyByName(expr, objReg, checker::ETSChecker::FormNamedAccessMetadata(expr->PropVar()));
     } else {
-        const auto fullName = etsg->FormClassPropReference(objectType->AsETSObjectType(), propName);
+        const auto fullName = etsg->FormClassPropReference(expr->PropVar());
         etsg->LoadProperty(expr, variableType, objReg, fullName);
     }
     etsg->GuardUncheckedType(expr, expr->UncheckedType(), expr->TsType());
