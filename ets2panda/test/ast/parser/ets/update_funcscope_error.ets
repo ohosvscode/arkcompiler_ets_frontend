@@ -36,11 +36,20 @@ export const updateIfChanged = (t: Record<string, Object>) => {
 
 /* @@? 21:19 Error TypeError: Unresolved reference u */
 /* @@? 21:19 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 24:7 Error TypeError: Type '(v: Record<String,Object>) => Boolean' is not compatible with type '(previousValue: Boolean, currentValue: Boolean, index: Double, array: FixedArray<Boolean>) => Boolean' at index 2 */
+/* @@? 22:26 Error TypeError: Expected 3 arguments, got 2. */
+/* @@? 22:26 Error TypeError: No matching call signature for reduce(Record<String,Object>, (v: Record<String,Object>) => void) */
+/* @@? 22:26 Error TypeError: Expected 3 arguments, got 2. */
+/* @@? 23:7 Error TypeError: Type 'Record<String,Object>' is not compatible with type 'FixedArray<Long>' at index 1 */
+/* @@? 23:7 Error TypeError: Type 'Record<String,Object>' is not compatible with type 'FixedArray<Int>' at index 1 */
+/* @@? 23:7 Error TypeError: Type 'Record<String,Object>' is not compatible with type 'FixedArray<Short>' at index 1 */
+/* @@? 23:7 Error TypeError: Type 'Record<String,Object>' is not compatible with type 'FixedArray<Byte>' at index 1 */
+/* @@? 23:7 Error TypeError: Type 'Record<String,Object>' is not compatible with type 'FixedArray<Boolean>' at index 1 */
+/* @@? 23:7 Error TypeError: Type 'Record<String,Object>' is not compatible with type 'FixedArray<Double>' at index 1 */
+/* @@? 23:7 Error TypeError: Type 'Record<String,Object>' is not compatible with type 'FixedArray<Char>' at index 1 */
+/* @@? 23:7 Error TypeError: Type 'Record<String,Object>' is not compatible with type 'FixedArray<Float>' at index 1 */
 /* @@? 27:11 Error TypeError: Invalid record property */
 /* @@? 28:11 Error SyntaxError: Unexpected token. */
 /* @@? 28:12 Error SyntaxError: Unexpected token. */
-/* @@? 28:12 Error TypeError: Type '*ERROR_TYPE*' is not compatible with type 'String' at index 1 */
 /* @@? 28:15 Error SyntaxError: Unexpected token. */
 /* @@? 28:16 Error SyntaxError: Unexpected token ':'. */
 /* @@? 28:18 Error SyntaxError: Unexpected token 'v'. */
