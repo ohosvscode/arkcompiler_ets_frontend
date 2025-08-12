@@ -166,7 +166,11 @@ void ETSTypeParameter::ToDebugInfoType(std::stringstream &ss) const
 
 ETSTypeParameter *ETSTypeParameter::GetOriginal() const
 {
-    return GetDeclNode()->Name()->Variable()->TsType()->AsETSTypeParameter();
+    auto type = GetDeclNode()->Name()->Variable()->TsType();
+    if (type == nullptr || type->HasTypeFlag(TypeFlag::TYPE_ERROR)) {
+        return nullptr;
+    }
+    return type->AsETSTypeParameter();
 }
 
 util::StringView const &ETSTypeParameter::Name() const noexcept
