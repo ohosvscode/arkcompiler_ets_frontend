@@ -292,7 +292,7 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
 {
     auto *ident = Allocator()->New<ir::Identifier>(enumDecl->Key()->Name(), Allocator());
     ident->SetRange(enumDecl->Key()->Range());
-    auto enumFlag = enumType == EnumType::INT || enumType == EnumType::LONG
+    auto enumFlag = enumType == EnumType::INT || enumType == EnumType::LONG || enumType == EnumType::DOUBLE
                         ? ir::ClassDefinitionModifiers::INT_ENUM_TRANSFORMED
                         : ir::ClassDefinitionModifiers::STRING_ENUM_TRANSFORMED;
     auto baseClassDefinitionFlag = ir::ClassDefinitionModifiers::CLASS_DECL | enumFlag;
