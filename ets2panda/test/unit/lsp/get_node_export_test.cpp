@@ -81,4 +81,46 @@ TEST_F(LspGetNodeExportTests, GetExportSpecifierDeclarationAsNameTest1)
     std::string extractedText(sourceCode_.substr(res.start, res.length));
     ASSERT_NE(extractedText.find(moduleName), std::string::npos);
 }
+
+TEST_F(LspGetNodeExportTests, GetReexportStatemenetDeclarationTest2)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const std::string moduleName = "PI";
+    std::vector<NodeInfo> nodeInfos;
+    nodeInfos.emplace_back(NodeInfo {moduleName, ark::es2panda::ir::AstNodeType::REEXPORT_STATEMENT});
+    std::vector<NodeInfo *> nodeInfoPtrs;
+    nodeInfoPtrs.push_back(&nodeInfos[0]);
+
+    auto res = lspApi->getDefinitionDataFromNode(contexts_, nodeInfoPtrs);
+    std::string extractedText(sourceCode_.substr(res.start, res.length));
+    ASSERT_NE(extractedText.find(moduleName), std::string::npos);
+}
+
+TEST_F(LspGetNodeExportTests, GetReexportStatemenetDeclarationTest3)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const std::string moduleName = "E";
+    std::vector<NodeInfo> nodeInfos;
+    nodeInfos.emplace_back(NodeInfo {moduleName, ark::es2panda::ir::AstNodeType::REEXPORT_STATEMENT});
+    std::vector<NodeInfo *> nodeInfoPtrs;
+    nodeInfoPtrs.push_back(&nodeInfos[0]);
+
+    auto res = lspApi->getDefinitionDataFromNode(contexts_, nodeInfoPtrs);
+    std::string extractedText(sourceCode_.substr(res.start, res.length));
+    ASSERT_NE(extractedText.find(moduleName), std::string::npos);
+}
+
+TEST_F(LspGetNodeExportTests, GetReexportStatemenetDeclarationTest4)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const std::string moduleName = "CircleE";
+    std::vector<NodeInfo> nodeInfos;
+    nodeInfos.emplace_back(NodeInfo {moduleName, ark::es2panda::ir::AstNodeType::REEXPORT_STATEMENT});
+    std::vector<NodeInfo *> nodeInfoPtrs;
+    nodeInfoPtrs.push_back(&nodeInfos[0]);
+
+    auto res = lspApi->getDefinitionDataFromNode(contexts_, nodeInfoPtrs);
+    std::string extractedText(sourceCode_.substr(res.start, res.length));
+    ASSERT_NE(extractedText.find(moduleName), std::string::npos);
+}
 }  // namespace

@@ -84,6 +84,10 @@ bool MatchExportSpecifier(ir::AstNode *childNode, const NodeInfo *info)
             importSpecifier->AsImportSpecifier()->Local()->Name().Mutf8() == info->name) {
             return true;
         }
+        if (importSpecifier->IsImportSpecifier() &&
+            importSpecifier->AsImportSpecifier()->Imported()->Name().Mutf8() == info->name) {
+            return true;
+        }
     }
     return false;
 }
@@ -100,6 +104,46 @@ bool MatchTSClassImplements(ir::AstNode *childNode, const NodeInfo *info)
     }
     auto dd = childNode->AsTSClassImplements()->Expr()->AsETSTypeReference()->Part();
     return std::string(dd->GetIdent()->Name()) == info->name;
+}
+
+bool MatchCallExpression(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (childNode->IsCallExpression()) {
+        auto callExpr = childNode->AsCallExpression();
+        auto callee = callExpr->Callee();
+        if (callee->IsIdentifier()) {
+            return std::string(callee->AsIdentifier()->Name()) == info->name;
+        }
+
+        if (callee->IsSuperExpression() && info->name == "super") {
+            return true;
+        }
+
+        if (callee->IsMemberExpression()) {
+            return callee->AsMemberExpression()->Property()->ToString() == info->name;
+        }
+    }
+    return false;
+}
+
+bool MatchTsTypeReference(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (childNode->IsETSTypeReference()) {
+        auto typeRef = childNode->AsETSTypeReference();
+        auto part = typeRef->Part();
+        if (part != nullptr && part->Name()->IsIdentifier()) {
+            auto identifier = part->Name()->AsIdentifier();
+            if (std::string(identifier->Name()) == info->name) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool MatchScriptFunction(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsScriptFunction() && std::string(childNode->AsScriptFunction()->Id()->Name()) == info->name;
 }
 
 ir::AstNode *ExtractExportSpecifierIdentifier(ir::AstNode *node, const NodeInfo *info)
@@ -120,6 +164,10 @@ ir::AstNode *ExtractExportSpecifierIdentifier(ir::AstNode *node, const NodeInfo 
 
         if (importSpecifier->AsImportSpecifier()->Local()->Name().Mutf8() == info->name) {
             return importSpecifier->AsImportSpecifier()->Local();
+        }
+
+        if (importSpecifier->AsImportSpecifier()->Imported()->Name().Mutf8() == info->name) {
+            return importSpecifier->AsImportSpecifier()->Imported();
         }
     }
 
@@ -146,6 +194,41 @@ ir::AstNode *ExtractTSClassImplementsIdentifier(ir::AstNode *node, const NodeInf
         return part->GetIdent();
     }
 
+    return node;
+}
+
+ir::AstNode *ExtractCallExpressionIdentifier(ir::AstNode *node, const NodeInfo *info)
+{
+    if (node->IsCallExpression()) {
+        auto callExpr = node->AsCallExpression();
+        auto callee = callExpr->Callee();
+        if (callee->IsIdentifier() && std::string(callee->AsIdentifier()->Name()) == info->name) {
+            return callee->AsIdentifier();
+        }
+
+        if (callee->IsSuperExpression() && info->name == "super") {
+            return callee->AsSuperExpression();
+        }
+
+        if (callee->IsMemberExpression() && callee->AsMemberExpression()->Property()->ToString() == info->name) {
+            return callee->AsMemberExpression()->Property()->AsIdentifier();
+        }
+    }
+    return node;
+}
+
+ir::AstNode *ExtractTsTypeReferenceIdentifier(ir::AstNode *node, const NodeInfo *info)
+{
+    if (node->IsETSTypeReference()) {
+        auto typeRef = node->AsETSTypeReference();
+        auto part = typeRef->Part();
+        if (part != nullptr && part->Name()->IsIdentifier()) {
+            auto identifier = part->Name()->AsIdentifier();
+            if (std::string(identifier->Name()) == info->name) {
+                return identifier;
+            }
+        }
+    }
     return node;
 }
 
@@ -184,12 +267,23 @@ const std::unordered_map<ir::AstNodeType, NodeExtractor> nodeExtractors = {
      }},
     {ir::AstNodeType::EXPORT_SPECIFIER,
      [](ir::AstNode *node, const NodeInfo *info) { return ExtractExportSpecifierIdentifier(node, info); }},
+    {ir::AstNodeType::REEXPORT_STATEMENT,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractExportSpecifierIdentifier(node, info); }},
     {ir::AstNodeType::MEMBER_EXPRESSION,
      [](ir::AstNode *node, const NodeInfo *) {
          return node->IsMemberExpression() ? node->AsMemberExpression()->Property()->AsIdentifier() : node;
      }},
     {ir::AstNodeType::TS_CLASS_IMPLEMENTS,
-     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTSClassImplementsIdentifier(node, info); }}};
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTSClassImplementsIdentifier(node, info); }},
+    {ir::AstNodeType::CALL_EXPRESSION,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractCallExpressionIdentifier(node, info); }},
+    {ir::AstNodeType::SUPER_EXPRESSION,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractCallExpressionIdentifier(node, info); }},
+    {ir::AstNodeType::TS_TYPE_REFERENCE,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTsTypeReferenceIdentifier(node, info); }},
+    {ir::AstNodeType::SCRIPT_FUNCTION, [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsScriptFunction() ? node->AsScriptFunction()->Id() : node;
+     }}};
 
 ir::AstNode *ExtractIdentifierFromNode(ir::AstNode *node, const NodeInfo *info)
 {
@@ -214,6 +308,11 @@ const std::unordered_map<ir::AstNodeType, NodeMatcher> nodeMatchers = {
     {ir::AstNodeType::TS_INTERFACE_DECLARATION, MatchTSInterfaceDeclaration},
     {ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION, MatchTSTypeAliasDeclaration},
     {ir::AstNodeType::EXPORT_SPECIFIER, MatchExportSpecifier},
+    {ir::AstNodeType::REEXPORT_STATEMENT, MatchExportSpecifier},
     {ir::AstNodeType::MEMBER_EXPRESSION, MatchMemberExpression},
-    {ir::AstNodeType::TS_CLASS_IMPLEMENTS, MatchTSClassImplements}};
+    {ir::AstNodeType::TS_CLASS_IMPLEMENTS, MatchTSClassImplements},
+    {ir::AstNodeType::CALL_EXPRESSION, MatchCallExpression},
+    {ir::AstNodeType::SUPER_EXPRESSION, MatchCallExpression},
+    {ir::AstNodeType::TS_TYPE_REFERENCE, MatchTsTypeReference},
+    {ir::AstNodeType::SCRIPT_FUNCTION, MatchScriptFunction}};
 }  // namespace ark::es2panda::lsp

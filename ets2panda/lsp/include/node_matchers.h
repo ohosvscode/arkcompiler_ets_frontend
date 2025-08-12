@@ -37,10 +37,15 @@ bool MatchTSTypeAliasDeclaration(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchExportSpecifier(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchMemberExpression(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchTSClassImplements(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchCallExpression(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchTsTypeReference(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchScriptFunction(ir::AstNode *childNode, const NodeInfo *info);
 
 ir::AstNode *ExtractExportSpecifierIdentifier(ir::AstNode *node, const NodeInfo *info);
 ir::AstNode *ExtractTSClassImplementsIdentifier(ir::AstNode *node, const NodeInfo *info);
 ir::AstNode *ExtractIdentifierFromNode(ir::AstNode *node, const NodeInfo *info);
+ir::AstNode *ExtractCallExpressionIdentifier(ir::AstNode *node, const NodeInfo *info);
+ir::AstNode *ExtractTsTypeReferenceIdentifier(ir::AstNode *node, const NodeInfo *info);
 extern const std::unordered_map<ir::AstNodeType, NodeMatcher> nodeMatchers;
 }  // namespace ark::es2panda::lsp
 #endif  // NODE_MATCHERS_H
