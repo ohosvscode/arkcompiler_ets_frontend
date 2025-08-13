@@ -24,9 +24,11 @@
 #include "checker/ETSchecker.h"
 #include "checker/ets/function_helpers.h"
 #include "checker/ets/typeRelationContext.h"
+#include "checker/types/ets/etsAwaitedType.h"
 #include "checker/types/ets/etsObjectType.h"
 #include "checker/types/ets/etsPartialTypeParameter.h"
 #include "checker/types/gradualType.h"
+#include "checker/types/typeError.h"
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
 #include "ir/base/catchClause.h"
 #include "ir/base/classDefinition.h"
@@ -96,21 +98,16 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
         argumentType = MaybeBoxInRelation(argumentType);
     }
     if (paramType->IsETSTypeParameter()) {
-        auto *const tparam = paramType->AsETSTypeParameter();
-        auto *const originalTparam = tparam->GetOriginal();
+        auto *const originalTparam = paramType->AsETSTypeParameter()->GetOriginal();
         if (std::find(typeParams.begin(), typeParams.end(), originalTparam) != typeParams.end() &&
             substitution->count(originalTparam) == 0) {
-            if (!IsReferenceType(argumentType)) {
-                LogError(diagnostic::INFERENCE_TYPE_INCOMPAT, {tparam, argumentType}, tparam->GetDeclNode()->Start());
-                return false;
-            }
-
-            // #23068 substitution happens before the constraint check, should be restored
-            EmplaceSubstituted(substitution, originalTparam, argumentType);
-            return IsCompatibleTypeArgument(tparam, argumentType, substitution);
+            return EnhanceSubstitutionTypeParameter(paramType->AsETSTypeParameter(), argumentType, substitution);
         }
     }
-
+    if (paramType->IsETSNonNullishType()) {
+        return EnhanceSubstitutionForNonNullish(typeParams, paramType->AsETSNonNullishType(), argumentType,
+                                                substitution);
+    }
     if (paramType->IsETSFunctionType()) {
         return EnhanceSubstitutionForFunction(typeParams, paramType->AsETSFunctionType(), argumentType, substitution);
     }
@@ -137,6 +134,9 @@ bool ETSChecker::EnhanceSubstitutionForType(const ArenaVector<Type *> &typeParam
     }
     if (paramType->IsETSArrayType()) {
         return EnhanceSubstitutionForArray(typeParams, paramType->AsETSArrayType(), argumentType, substitution);
+    }
+    if (paramType->IsETSAwaitedType()) {
+        return EnhanceSubstitutionForAwaited(typeParams, paramType->AsETSAwaitedType(), argumentType, substitution);
     }
 
     return true;
@@ -255,6 +255,31 @@ static void ResetInferredNode(ETSChecker *checker)
     arrowFunc->Check(checker);
 }
 
+bool ETSChecker::EnhanceSubstitutionForNonNullish(const ArenaVector<Type *> &typeParams, ETSNonNullishType *paramType,
+                                                  Type *argumentType, Substitution *substitution)
+{
+    if (argumentType->IsETSNonNullishType()) {
+        ES2PANDA_ASSERT(argumentType->AsETSNonNullishType()->GetUnderlying() != nullptr);
+        return EnhanceSubstitutionForType(typeParams, paramType->GetUnderlying(),
+                                          argumentType->AsETSNonNullishType()->GetUnderlying(), substitution);
+    }
+    return EnhanceSubstitutionForType(typeParams, paramType->GetUnderlying(), argumentType, substitution);
+}
+
+bool ETSChecker::EnhanceSubstitutionTypeParameter(ETSTypeParameter *paramType, Type *argumentType,
+                                                  Substitution *substitution)
+{
+    auto *const originalTparam = paramType->GetOriginal();
+    if (!IsReferenceType(argumentType)) {
+        LogError(diagnostic::INFERENCE_TYPE_INCOMPAT, {paramType, argumentType}, paramType->GetDeclNode()->Start());
+        return false;
+    }
+
+    // #23068 substitution happens before the constraint check, should be restored
+    EmplaceSubstituted(substitution, originalTparam, argumentType);
+    return IsCompatibleTypeArgument(paramType, argumentType, substitution);
+}
+
 bool ETSChecker::EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeParams, ETSFunctionType *paramType,
                                                 Type *argumentType, Substitution *substitution)
 {
@@ -292,6 +317,15 @@ bool ETSChecker::EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeP
     res &= enhance(paramSig->ReturnType(), argSig->ReturnType());
 
     return res;
+}
+
+bool ETSChecker::EnhanceSubstitutionForAwaited(const ArenaVector<Type *> &typeParams, ETSAwaitedType *paramType,
+                                               Type *argumentType, Substitution *substitution)
+{
+    auto *argumentAwaitedType =
+        argumentType->IsETSAwaitedType() ? argumentType->AsETSAwaitedType()->GetUnderlying() : argumentType;
+    auto *paramAwaitedType = paramType->GetUnderlying();
+    return EnhanceSubstitutionForType(typeParams, paramAwaitedType, argumentAwaitedType, substitution);
 }
 
 bool ETSChecker::EnhanceSubstitutionForPartialTypeParam(const ArenaVector<Type *> &typeParams,
@@ -528,6 +562,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             // Note: If the signatures are from lambdas, then they have no `Function`.
             ir::ScriptFunction *const lambda = argument->AsArrowFunctionExpression()->Function();
             auto targetParm = substitutedSig->GetSignatureInfo()->params[index]->Declaration()->Node();
+            ERROR_SANITY_CHECK(this, targetParm->IsETSParameterExpression(), return false);
             if (CheckLambdaAssignable(targetParm->AsETSParameterExpression(), lambda)) {
                 continue;
             }
@@ -875,7 +910,7 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
     return mostSpecificSignature;
 }
 
-void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
+void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> const &signatures,
                                         const ArenaVector<ir::Expression *> &arguments,
                                         const lexer::SourcePosition &pos, std::string_view signatureKind)
 {
@@ -885,7 +920,7 @@ void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
 
         if (someSignature->HasFunction()) {
             if (someSignature->Function()->IsConstructor()) {
-                msg.append(util::Helpers::GetClassDefiniton(someSignature->Function())->InternalName().Mutf8());
+                msg.append(util::Helpers::GetClassDefinition(someSignature->Function())->InternalName().Mutf8());
             } else {
                 msg.append(someSignature->Function()->Id()->Name().Mutf8());
             }
@@ -947,6 +982,16 @@ Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
     return nullptr;
 }
 
+//  Excluded from 'FindMostSpecificSignature' to reduce its size due to code-style check
+static std::size_t GetParameterNumber(Signature const *const sig)
+{
+    if (sig->HasFunction()) {
+        return sig->Function()->Params().size();
+    }
+    auto num = sig->Params().size();
+    return !sig->HasRestParameter() ? num : ++num;
+}
+
 Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> &signatures,
                                                  const ArenaMultiMap<size_t, Signature *> &bestSignaturesForParameter,
                                                  size_t paramCount)
@@ -971,25 +1016,25 @@ Signature *ETSChecker::FindMostSpecificSignature(const ArenaVector<Signature *> 
             continue;
         }
 
-        const auto candidateLength = candidate->Function()->Params().size();
+        const auto candidateLength = GetParameterNumber(candidate);
         if (candidateLength > currentMinLength && !candidate->HasRestParameter()) {
             continue;
         }
 
         if (result == nullptr) {
             result = candidate;  // First valid candidate
-            currentMinLength = result->Function()->Params().size();
+            currentMinLength = GetParameterNumber(result);
             continue;
         }
 
-        const auto currentLength = result->Function()->Params().size();
+        const auto currentLength = GetParameterNumber(result);
         if (candidate->HasRestParameter() && result->HasRestParameter()) {
             if (result->Owner() == candidate->Owner()) {
                 result = nullptr;
             }
         } else if (candidateLength < currentLength) {
             result = candidate;  // Shorter parameter count wins
-            currentMinLength = result->Function()->Params().size();
+            currentMinLength = GetParameterNumber(result);
         } else if (candidateLength >= currentLength) {
             continue;
             // NOTE (smartin): all other cases below are unreachable code
@@ -1080,7 +1125,7 @@ void ETSChecker::SearchAmongMostSpecificTypes(Type *&mostSpecificType, Signature
 {
     auto [pos, idx, sig] = info;
     Type *sigType = GetParameterTypeOrRestAtIdx(this, sig, idx);
-    if (prevSig->Function()->Params()[idx]->IsETSParameterExpression()) {
+    if (prevSig->HasFunction() && prevSig->Function()->Params()[idx]->IsETSParameterExpression()) {
         Relation()->SetNode(prevSig->Function()->Params()[idx]->AsETSParameterExpression());
     }
     const bool isClassType =
@@ -1664,8 +1709,11 @@ static bool AppendSignatureInfoParam(ETSChecker *checker, SignatureInfo *sigInfo
     if (!param->IsOptional()) {
         ++sigInfo->minArgCount;
     }
-    ES2PANDA_ASSERT(!param->IsOptional() || param->Ident()->TsType()->IsTypeError() ||
-                    checker->Relation()->IsSupertypeOf(param->Ident()->TsType(), checker->GlobalETSUndefinedType()));
+    ERROR_SANITY_CHECK(
+        checker,
+        !param->IsOptional() || param->Ident()->TsType()->IsTypeError() ||
+            checker->Relation()->IsSupertypeOf(param->Ident()->TsType(), checker->GlobalETSUndefinedType()),
+        return false);
     return true;
 }
 

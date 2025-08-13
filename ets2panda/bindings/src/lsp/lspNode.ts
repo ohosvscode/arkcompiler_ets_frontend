@@ -19,6 +19,7 @@ import { throwError } from '../common/utils';
 import { isNullPtr } from '../common/Wrapper';
 import { global } from '../common/global';
 import { NativePtrDecoder } from '../common/Platform';
+import { AstNodeType, NodeInfo } from '../common/types';
 
 enum HierarchyType {
   OTHERS,
@@ -137,13 +138,13 @@ export class LspDiagnosticNode extends LspNode {
       .map((elPeer: KNativePointer) => new LspRelatedInfo(elPeer));
     let codeVarPtr = global.es2panda._getDiagCode(peer);
     if (global.interop._getTypeOfVariant(codeVarPtr) === VariantTypes.VARIANT_INT) {
-      this.code = global.interop._getIntFromVariant(codeVarPtr);
+      this.code = global.interop._GetIntFromVariant(codeVarPtr);
     } else {
       this.code = unpackString(global.interop._getStringFromVariant(codeVarPtr));
     }
     let dataPtr = global.es2panda._getDiagData(peer);
     if (global.interop._getTypeOfVariant(dataPtr) === VariantTypes.VARIANT_INT) {
-      this.data = global.interop._getIntFromVariant(dataPtr);
+      this.data = global.interop._GetIntFromVariant(dataPtr);
     } else {
       this.data = unpackString(global.interop._getStringFromVariant(dataPtr));
     }
@@ -176,13 +177,14 @@ export class LspDiagsNode extends LspNode {
 export class LspDefinitionData extends LspNode {
   constructor(peer: KNativePointer) {
     super(peer);
-    this.fileName = unpackString(global.es2panda._getFileNameFromDef(peer));
-    this.start = global.es2panda._getStartFromDef(peer);
+    this.fileName = unpackString(global.es2panda._GetFileNameFromDef(peer));
+    this.start = global.es2panda._GetStartFromDef(peer);
     this.length = global.es2panda._getLengthFromDef(peer);
   }
   readonly fileName: String;
   readonly start: KInt;
   readonly length: KInt;
+  nodeInfos?: NodeInfo[];
 }
 
 export class LspReferenceData extends LspNode {
@@ -227,6 +229,16 @@ export class LspTextSpan extends LspNode {
   }
   readonly start: KInt;
   readonly length: KInt;
+}
+
+export class LspSourceLocation extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.line = global.es2panda._getSourceLocationLine(peer);
+    this.column = global.es2panda._getSourceLocationColumn(peer);
+  }
+  readonly line: number;
+  readonly column: number;
 }
 
 export interface TextSpan {
@@ -989,4 +1001,27 @@ export class LspRenameLocation extends LspNode {
   readonly line: number;
   readonly prefixText: string;
   readonly suffixText: string;
+}
+
+export function toAstNodeType(str: string) {
+  switch (str) {
+    case 'Identifier': {
+      return AstNodeType.IDENTIFIER;
+    }
+    case 'ClassDefinition': {
+      return AstNodeType.CLASS_DEFINITION;
+    }
+    default:
+      return AstNodeType.UNKNOWN;
+  }
+}
+
+export class LspNodeInfo extends LspNode {
+  constructor(peer: KNativePointer) {
+    super(peer);
+    this.name = unpackString(global.es2panda._getNameByNodeInfo(peer));
+    this.kind = toAstNodeType(unpackString(global.es2panda._getKindByNodeInfo(peer)));
+  }
+  readonly name: string;
+  readonly kind: AstNodeType;
 }

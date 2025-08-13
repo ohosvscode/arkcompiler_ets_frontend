@@ -216,6 +216,7 @@ DiagnosticReferences GetSemanticDiagnostics(es2panda_Context *context)
 {
     DiagnosticReferences result {};
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
+    ctx->diagnosticEngine->CleanDuplicateLog(util::DiagnosticType::SEMANTIC);
     SetPhaseManager(ctx->phaseManager);
     const auto &diagnostics = ctx->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::SEMANTIC);
     for (const auto &diagnostic : diagnostics) {
@@ -228,6 +229,7 @@ DiagnosticReferences GetSyntacticDiagnostics(es2panda_Context *context)
 {
     DiagnosticReferences result {};
     auto ctx = reinterpret_cast<public_lib::Context *>(context);
+    ctx->diagnosticEngine->CleanDuplicateLog(util::DiagnosticType::SYNTAX);
     SetPhaseManager(ctx->phaseManager);
     const auto &diagnostics = ctx->diagnosticEngine->GetDiagnosticStorage(util::DiagnosticType::SYNTAX);
     const auto &diagnosticsPluginError =
@@ -431,11 +433,16 @@ SignatureHelpItems GetSignatureHelpItems(es2panda_Context *context, size_t posit
     return ark::es2panda::lsp::GetSignature(context, position);
 }
 
-size_t GetOffsetByColAndLine(es2panda_Context *context, size_t line, size_t column)
+size_t GetOffsetByColAndLine(const std::string &sourceCode, size_t line, size_t column)
 {
-    auto ctx = reinterpret_cast<public_lib::Context *>(context);
-    auto index = lexer::LineIndex(ctx->parserProgram->SourceCode());
-    return index.GetOffset(lexer::SourceLocation(line, column, ctx->parserProgram));
+    auto index = lexer::LineIndex(util::StringView(sourceCode));
+    return index.GetOffset(lexer::SourceLocation(line, column, nullptr));
+}
+
+std::pair<size_t, size_t> GetColAndLineByOffset(const std::string &sourceCode, size_t offset)
+{
+    auto index = lexer::LineIndex(util::StringView(sourceCode));
+    return index.GetLocation(offset);
 }
 
 std::vector<CodeFixActionInfo> GetCodeFixesAtPosition(es2panda_Context *context, size_t startPosition,
@@ -466,6 +473,36 @@ TextSpan *GetNameOrDottedNameSpan(es2panda_Context *context, int startPos)
 es2panda_AstNode *GetProgramAst(es2panda_Context *context)
 {
     return GetProgramAstImpl(context);
+}
+
+std::vector<NodeInfo> GetNodeInfosByDefinitionData(es2panda_Context *context, size_t position)
+{
+    if (context == nullptr) {
+        return {};
+    }
+
+    auto node = GetTouchingToken(context, position, false);
+    if (node == nullptr) {
+        return {};
+    }
+
+    std::vector<NodeInfo> result;
+    while (node != nullptr) {
+        switch (node->Type()) {
+            case ir::AstNodeType::IDENTIFIER:
+                result.emplace_back(std::string(node->AsIdentifier()->Name()), ir::AstNodeType::IDENTIFIER);
+                break;
+            case ir::AstNodeType::CLASS_DEFINITION:
+                if (auto ident = node->AsClassDefinition()->Ident()) {
+                    result.emplace_back(std::string(ident->Name()), ir::AstNodeType::CLASS_DEFINITION);
+                }
+                break;
+            default:
+                break;
+        }
+        node = node->Parent();
+    }
+    return std::vector<NodeInfo>(result.rbegin(), result.rend());
 }
 
 es2panda_AstNode *GetClassDefinition(es2panda_AstNode *astNode, const std::string &nodeName)
@@ -544,10 +581,12 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     ProvideInlayHints,
                     GetSignatureHelpItems,
                     GetOffsetByColAndLine,
+                    GetColAndLineByOffset,
                     GetCodeFixesAtPosition,
                     GetCombinedCodeFix,
                     GetNameOrDottedNameSpan,
                     GetProgramAst,
+                    GetNodeInfosByDefinitionData,
                     GetClassDefinition,
                     GetIdentifier,
                     GetDefinitionDataFromNode};

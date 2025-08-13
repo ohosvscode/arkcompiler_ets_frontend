@@ -15,10 +15,10 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+
 import { AliasConfig, ArkTS } from '../types';
 import {
     Logger,
-    LogData,
     LogDataFactory
 } from '../logger';
 import { ErrorCode } from '../error_code';
@@ -131,7 +131,6 @@ export class KitImportTransformer {
             }
     
             const sourcePath = DYNAMIC_PREFIX + symbolEntry.source.replace(/\.d\.ts$/, '');
-            console.log('sourcePath',sourcePath);
             if (!grouped.has(sourcePath)) {
                 grouped.set(sourcePath, []);
             }

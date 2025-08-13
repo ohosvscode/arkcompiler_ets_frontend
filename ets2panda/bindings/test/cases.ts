@@ -97,7 +97,8 @@ export const basicCases: TestCases = {
     expectedFilePath: resolveTestPath('test/expected/getSyntacticDiagnostics.json'),
     '1': [resolveTestPath('test/testcases/getSyntacticDiagnostics/getSyntacticDiagnostics1.ets')],
     '2': [resolveTestPath('test/testcases/getSyntacticDiagnostics/getSyntacticDiagnostics2.ets')],
-    '3': [resolveTestPath('test/testcases/getSyntacticDiagnostics/getSyntacticDiagnostics3.ets')]
+    '3': [resolveTestPath('test/testcases/getSyntacticDiagnostics/getSyntacticDiagnostics3.ets')],
+    '4': [resolveTestPath('test/testcases/getSyntacticDiagnostics/getSyntacticDiagnostics4.ets')]
   },
   getSuggestionDiagnostics: {
     expectedFilePath: resolveTestPath('test/expected/getSuggestionDiagnostics.json'),
@@ -186,6 +187,10 @@ export const basicCases: TestCases = {
   getOffsetByColAndLine: {
     expectedFilePath: resolveTestPath('test/expected/getOffsetByColAndLine.json'),
     '1': [resolveTestPath('test/testcases/getOffsetByColAndLine/getOffsetByColAndLine1.ets'), 51, 14]
+  },
+  getColAndLineByOffset: {
+    expectedFilePath: resolveTestPath('test/expected/getColAndLineByOffset.json'),
+    '1': [resolveTestPath('test/testcases/getColAndLineByOffset/getColAndLineByOffset1.ets'), 1035]
   },
   entry: {
     expectedFilePath: '',

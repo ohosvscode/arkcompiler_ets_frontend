@@ -67,15 +67,12 @@ set(NAPI_BINDINGS_LIB "ts_bindings")
 set(BINDINGS_NAPI_SRC
   ./src/common-interop.cpp
   ./src/convertors-napi.cpp
-  ./src/callback-resource.cpp
   ./src/lsp.cpp
 )
 
 # PUBLIC arkbase es2panda-lib es2panda-public
 # PRIVATE arkbytecodeopt
 set(ES2PANDA_LIBS
-  es2panda-lib
-  es2panda-public
   es2panda_lsp
 )
 

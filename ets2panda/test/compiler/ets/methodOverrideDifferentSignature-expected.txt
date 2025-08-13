@@ -353,7 +353,7 @@
             "loc": {
               "start": {
                 "line": 21,
-                "column": 5,
+                "column": 14,
                 "program": "methodOverrideDifferentSignature.ets"
               },
               "end": {
@@ -597,7 +597,7 @@
                 "loc": {
                   "start": {
                     "line": 25,
-                    "column": 5,
+                    "column": 14,
                     "program": "methodOverrideDifferentSignature.ets"
                   },
                   "end": {
@@ -781,7 +781,7 @@
             "loc": {
               "start": {
                 "line": 24,
-                "column": 5,
+                "column": 14,
                 "program": "methodOverrideDifferentSignature.ets"
               },
               "end": {
@@ -1258,7 +1258,7 @@
                 "loc": {
                   "start": {
                     "line": 35,
-                    "column": 5,
+                    "column": 14,
                     "program": "methodOverrideDifferentSignature.ets"
                   },
                   "end": {
@@ -1273,7 +1273,7 @@
             "loc": {
               "start": {
                 "line": 32,
-                "column": 5,
+                "column": 14,
                 "program": "methodOverrideDifferentSignature.ets"
               },
               "end": {
@@ -1469,112 +1469,6 @@
                 "id": {
                   "type": "Identifier",
                   "name": "main",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 1,
-                      "column": 1,
-                      "program": null
-                    },
-                    "end": {
-                      "line": 1,
-                      "column": 1,
-                      "program": null
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "body": {
-                  "type": "BlockStatement",
-                  "statements": [],
-                  "loc": {
-                    "start": {
-                      "line": 1,
-                      "column": 1,
-                      "program": "methodOverrideDifferentSignature.ets"
-                    },
-                    "end": {
-                      "line": 1,
-                      "column": 1,
-                      "program": "methodOverrideDifferentSignature.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 1,
-                    "column": 1,
-                    "program": "methodOverrideDifferentSignature.ets"
-                  },
-                  "end": {
-                    "line": 1,
-                    "column": 1,
-                    "program": "methodOverrideDifferentSignature.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 1,
-                  "column": 1,
-                  "program": "methodOverrideDifferentSignature.ets"
-                },
-                "end": {
-                  "line": 1,
-                  "column": 1,
-                  "program": "methodOverrideDifferentSignature.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "decorators": [],
-            "loc": {
-              "start": {
-                "line": 1,
-                "column": 1,
-                "program": "methodOverrideDifferentSignature.ets"
-              },
-              "end": {
-                "line": 1,
-                "column": 1,
-                "program": "methodOverrideDifferentSignature.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "_$init$_",
-              "decorators": [],
-              "loc": {
-                "start": {
-                  "line": 1,
-                  "column": 1,
-                  "program": null
-                },
-                "end": {
-                  "line": 1,
-                  "column": 1,
-                  "program": null
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": true,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "_$init$_",
                   "decorators": [],
                   "loc": {
                     "start": {

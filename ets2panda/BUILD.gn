@@ -127,6 +127,7 @@ libes2panda_sources = [
   "checker/types/ets/etsObjectType.cpp",
   "checker/types/ets/etsPartialTypeParameter.cpp",
   "checker/types/ets/etsReadonlyType.cpp",
+  "checker/types/ets/etsAwaitedType.cpp",
   "checker/types/ets/etsResizableArrayType.cpp",
   "checker/types/ets/etsStringType.cpp",
   "checker/types/ets/etsTupleType.cpp",
@@ -1137,6 +1138,17 @@ config("libes2panda_config") {
     "-fexceptions",
     "-Werror=shadow",
   ]
+
+  if (!is_debug && !is_mac) {
+    cflags_cc += [
+      "-flto=thin",
+      "-O3",
+    ]
+    ldflags = [
+      "-flto=thin",
+      "-O3",
+    ]
+  }
 }
 
 if ((defined(ark_standalone_build) && ark_standalone_build) ||
@@ -1237,6 +1249,7 @@ ohos_source_set("libes2panda_frontend_static") {
 }
 
 ohos_shared_library("libes2panda_public") {
+  configs = [ ":libes2panda_config" ]
   deps = [ ":libes2panda_public_frontend_static" ]
   if (is_mingw || is_win) {
     output_extension = "dll"

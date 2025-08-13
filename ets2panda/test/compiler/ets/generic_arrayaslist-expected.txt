@@ -4836,7 +4836,7 @@
             "loc": {
               "start": {
                 "line": 39,
-                "column": 5,
+                "column": 13,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -6634,7 +6634,7 @@
             "loc": {
               "start": {
                 "line": 58,
-                "column": 5,
+                "column": 12,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -7226,7 +7226,7 @@
             "loc": {
               "start": {
                 "line": 68,
-                "column": 5,
+                "column": 13,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -8770,7 +8770,7 @@
             "loc": {
               "start": {
                 "line": 79,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -9252,7 +9252,7 @@
                               },
                               "end": {
                                 "line": 94,
-                                "column": 34,
+                                "column": 39,
                                 "program": "generic_arrayaslist.ets"
                               }
                             }
@@ -9265,7 +9265,7 @@
                             },
                             "end": {
                               "line": 94,
-                              "column": 34,
+                              "column": 39,
                               "program": "generic_arrayaslist.ets"
                             }
                           }
@@ -9886,7 +9886,7 @@
             "loc": {
               "start": {
                 "line": 92,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -11334,7 +11334,7 @@
             "loc": {
               "start": {
                 "line": 102,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -11863,7 +11863,7 @@
                           },
                           "end": {
                             "line": 117,
-                            "column": 39,
+                            "column": 44,
                             "program": "generic_arrayaslist.ets"
                           }
                         }
@@ -11926,7 +11926,7 @@
             "loc": {
               "start": {
                 "line": 114,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -12112,7 +12112,7 @@
             "loc": {
               "start": {
                 "line": 120,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -12411,7 +12411,7 @@
                           },
                           "end": {
                             "line": 125,
-                            "column": 32,
+                            "column": 37,
                             "program": "generic_arrayaslist.ets"
                           }
                         }
@@ -12474,7 +12474,7 @@
             "loc": {
               "start": {
                 "line": 124,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -13201,7 +13201,7 @@
             "loc": {
               "start": {
                 "line": 128,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -14017,7 +14017,7 @@
                                       },
                                       "end": {
                                         "line": 143,
-                                        "column": 43,
+                                        "column": 48,
                                         "program": "generic_arrayaslist.ets"
                                       }
                                     }
@@ -14166,7 +14166,7 @@
             "loc": {
               "start": {
                 "line": 141,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -15144,7 +15144,7 @@
                                         },
                                         "end": {
                                           "line": 151,
-                                          "column": 41,
+                                          "column": 46,
                                           "program": "generic_arrayaslist.ets"
                                         }
                                       }
@@ -15296,7 +15296,7 @@
             "loc": {
               "start": {
                 "line": 148,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -15939,7 +15939,7 @@
                                     },
                                     "end": {
                                       "line": 158,
-                                      "column": 35,
+                                      "column": 40,
                                       "program": "generic_arrayaslist.ets"
                                     }
                                   }
@@ -15952,7 +15952,7 @@
                                   },
                                   "end": {
                                     "line": 158,
-                                    "column": 35,
+                                    "column": 40,
                                     "program": "generic_arrayaslist.ets"
                                   }
                                 }
@@ -16358,7 +16358,7 @@
                                             },
                                             "end": {
                                               "line": 160,
-                                              "column": 48,
+                                              "column": 53,
                                               "program": "generic_arrayaslist.ets"
                                             }
                                           }
@@ -16728,7 +16728,7 @@
             "loc": {
               "start": {
                 "line": 156,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -17673,7 +17673,7 @@
                                       },
                                       "end": {
                                         "line": 173,
-                                        "column": 44,
+                                        "column": 49,
                                         "program": "generic_arrayaslist.ets"
                                       }
                                     }
@@ -17823,7 +17823,7 @@
             "loc": {
               "start": {
                 "line": 170,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -18804,7 +18804,7 @@
                                       },
                                       "end": {
                                         "line": 182,
-                                        "column": 52,
+                                        "column": 57,
                                         "program": "generic_arrayaslist.ets"
                                       }
                                     }
@@ -19904,7 +19904,7 @@
             "loc": {
               "start": {
                 "line": 178,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -20621,7 +20621,7 @@
             "loc": {
               "start": {
                 "line": 198,
-                "column": 5,
+                "column": 21,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -21234,7 +21234,7 @@
             "loc": {
               "start": {
                 "line": 203,
-                "column": 5,
+                "column": 13,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -23277,7 +23277,7 @@
             "loc": {
               "start": {
                 "line": 207,
-                "column": 5,
+                "column": 20,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -24857,7 +24857,7 @@
             "loc": {
               "start": {
                 "line": 225,
-                "column": 5,
+                "column": 20,
                 "program": "generic_arrayaslist.ets"
               },
               "end": {
@@ -25202,112 +25202,6 @@
                 "id": {
                   "type": "Identifier",
                   "name": "main",
-                  "decorators": [],
-                  "loc": {
-                    "start": {
-                      "line": 1,
-                      "column": 1,
-                      "program": null
-                    },
-                    "end": {
-                      "line": 1,
-                      "column": 1,
-                      "program": null
-                    }
-                  }
-                },
-                "generator": false,
-                "async": false,
-                "expression": false,
-                "params": [],
-                "body": {
-                  "type": "BlockStatement",
-                  "statements": [],
-                  "loc": {
-                    "start": {
-                      "line": 1,
-                      "column": 1,
-                      "program": "generic_arrayaslist.ets"
-                    },
-                    "end": {
-                      "line": 1,
-                      "column": 1,
-                      "program": "generic_arrayaslist.ets"
-                    }
-                  }
-                },
-                "loc": {
-                  "start": {
-                    "line": 1,
-                    "column": 1,
-                    "program": "generic_arrayaslist.ets"
-                  },
-                  "end": {
-                    "line": 1,
-                    "column": 1,
-                    "program": "generic_arrayaslist.ets"
-                  }
-                }
-              },
-              "loc": {
-                "start": {
-                  "line": 1,
-                  "column": 1,
-                  "program": "generic_arrayaslist.ets"
-                },
-                "end": {
-                  "line": 1,
-                  "column": 1,
-                  "program": "generic_arrayaslist.ets"
-                }
-              }
-            },
-            "overloads": [],
-            "decorators": [],
-            "loc": {
-              "start": {
-                "line": 1,
-                "column": 1,
-                "program": "generic_arrayaslist.ets"
-              },
-              "end": {
-                "line": 1,
-                "column": 1,
-                "program": "generic_arrayaslist.ets"
-              }
-            }
-          },
-          {
-            "type": "MethodDefinition",
-            "key": {
-              "type": "Identifier",
-              "name": "_$init$_",
-              "decorators": [],
-              "loc": {
-                "start": {
-                  "line": 1,
-                  "column": 1,
-                  "program": null
-                },
-                "end": {
-                  "line": 1,
-                  "column": 1,
-                  "program": null
-                }
-              }
-            },
-            "kind": "method",
-            "accessibility": "public",
-            "static": true,
-            "optional": false,
-            "computed": false,
-            "value": {
-              "type": "FunctionExpression",
-              "function": {
-                "type": "ScriptFunction",
-                "id": {
-                  "type": "Identifier",
-                  "name": "_$init$_",
                   "decorators": [],
                   "loc": {
                     "start": {

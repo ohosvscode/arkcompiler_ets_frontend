@@ -459,11 +459,11 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
-  _getFileNameFromDef(ptr: KNativePointer): KPtr {
+  _GetFileNameFromDef(ptr: KNativePointer): KPtr {
     throw new Error('Not implemented');
   }
 
-  _getStartFromDef(ptr: KPtr): KInt {
+  _GetStartFromDef(ptr: KPtr): KInt {
     throw new Error('Not implemented');
   }
 
@@ -627,6 +627,14 @@ export class Es2pandaNativeModule {
   }
 
   _getTextSpan(ptr: KNativePointer): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getSourceLocationLine(ptr: KNativePointer): KInt {
+    throw new Error('Not implemented');
+  }
+
+  _getSourceLocationColumn(ptr: KNativePointer): KInt {
     throw new Error('Not implemented');
   }
 
@@ -944,7 +952,11 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
-  _getOffsetByColAndLine(context: KPtr, line: KInt, column: KInt): KInt {
+  _getOffsetByColAndLine(sourceCode: String, line: KInt, column: KInt): KInt {
+    throw new Error('Not implemented');
+  }
+
+  _getColAndLineByOffset(sourceCode: String, offset: KInt): KInt {
     throw new Error('Not implemented');
   }
 
@@ -983,6 +995,18 @@ export class Es2pandaNativeModule {
   }
 
   _InvalidateFileCache(globalContextPtr: KPtr, filename: String): void {
+    throw new Error('Not implemented');
+  }
+
+  _getNameByNodeInfo(nodeInfo: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getKindByNodeInfo(nodeInfo: KPtr): KPtr {
+    throw new Error('Not implemented');
+  }
+
+  _getNodeInfosByDefinitionData(context: KPtr, position: KInt): KPtr {
     throw new Error('Not implemented');
   }
 

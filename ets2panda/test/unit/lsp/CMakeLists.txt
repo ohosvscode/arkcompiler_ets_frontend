@@ -270,9 +270,15 @@ ets2panda_add_gtest(lsp_api_test_fix_return_type_in_async_func CPP_SOURCES
 ets2panda_add_gtest(lsp_api_test_fix_abstract_member CPP_SOURCES
     fix_class_doesnt_implement_inherited_abstract_member_test.cpp
 )
+
+ets2panda_add_gtest(lsp_api_test_fix_class_incorrectly_implements_interface CPP_SOURCES
+    fix_class_incorrectly_implements_interface_test.cpp
+)
+
 ets2panda_add_gtest(lsp_api_test_fix_add_function_return_statement_test CPP_SOURCES
     fix_add_function_return_statement_test.cpp
 )
+
 ets2panda_add_gtest(lsp_api_test_get_name_or_dotted_name_span CPP_SOURCES
     get_name_or_dotted_name_span_test.cpp
 )
@@ -293,6 +299,10 @@ ets2panda_add_gtest(lsp_api_test_remove_accidental_call_parentheses CPP_SOURCES
     remove_accidental_call_parentheses_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_test_fix_remove_override_modifier_test CPP_SOURCES
+    fix_remove_override_modifier_test.cpp
+)
+
 ets2panda_add_gtest(lsp_api_add_missing_new_operator CPP_SOURCES
     add_missing_new_operator_test.cpp
 )
@@ -309,6 +319,15 @@ ets2panda_add_gtest(lsp_api_get_node_test CPP_SOURCES
     get_node_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_get_node_infos_test CPP_SOURCES
+    get_node_infos_test.cpp
+)
+
 ets2panda_add_gtest(lsp_api_get_definition_from_node_test CPP_SOURCES
     get_definition_from_node_test.cpp
+)
+
+
+ets2panda_add_gtest(lsp_api_test_constructor_for_derived_need_super_call CPP_SOURCES
+    constructor_for_derived_need_super_call_test.cpp
 )

@@ -151,16 +151,21 @@ static bool IsLeftHandSideExpression(lexer::TokenType &operatorType, lexer::Next
     }
 }
 
+ir::Expression *ETSParser::HandleDeepNesting()
+{
+    LogError(diagnostic::DEEP_NESTING);
+    while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
+        Lexer()->NextToken();
+    }
+    return AllocBrokenExpression(Lexer()->GetToken().Start());
+}
+
 // NOLINTNEXTLINE(google-default-arguments)
 ir::Expression *ETSParser::ParseUnaryOrPrefixUpdateExpression(ExpressionParseFlags flags)
 {
     TrackRecursive trackRecursive(RecursiveCtx());
     if (!trackRecursive) {
-        LogError(diagnostic::DEEP_NESTING);
-        while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
-            Lexer()->NextToken();
-        }
-        return AllocBrokenExpression(Lexer()->GetToken().Loc());
+        return HandleDeepNesting();
     }
     auto tokenFlags = lexer::NextTokenFlags::NONE;
     lexer::TokenType operatorType = Lexer()->GetToken().Type();
@@ -309,7 +314,8 @@ ir::Expression *ETSParser::ParseDefaultPrimaryExpression(ExpressionParseFlags fl
             Lexer()->NextToken();  // eat '.'
         }
 
-        if (Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS || IsStructKeyword()) {
+        if ((Lexer()->GetToken().Type() == lexer::TokenType::KEYW_CLASS || IsStructKeyword()) &&
+            potentialType->IsBrokenTypeNode()) {
             Lexer()->NextToken();  // eat 'class' and 'struct'
             auto *classLiteral = AllocNode<ir::ETSClassLiteral>(potentialType);
             ES2PANDA_ASSERT(classLiteral != nullptr);
@@ -624,8 +630,9 @@ ir::Expression *ETSParser::ParsePostPrimaryExpression(ir::Expression *primaryExp
                                                       [[maybe_unused]] bool *isChainExpression)
 {
     ir::Expression *returnExpression = primaryExpr;
+    WhileLoopGuard guard;
 
-    while (true) {
+    while (guard.ShouldContinue()) {
         auto expr = GetPostPrimaryExpression(returnExpression, startLoc, ignoreCallExpression, isChainExpression);
         if (expr.has_value()) {
             returnExpression = expr.value();
@@ -633,6 +640,10 @@ ir::Expression *ETSParser::ParsePostPrimaryExpression(ir::Expression *primaryExp
         }
 
         break;
+    }
+
+    if (guard.IsLimitReached()) {
+        return HandleDeepNesting();
     }
 
     return returnExpression;
@@ -657,7 +668,8 @@ ir::Expression *ETSParser::ParsePotentialAsExpression(ir::Expression *primaryExp
 
     auto *asExpression = AllocNode<ir::TSAsExpression>(primaryExpr, type, false);
     ES2PANDA_ASSERT(asExpression != nullptr);
-    asExpression->SetRange(primaryExpr->Range());
+    asExpression->SetStart(primaryExpr->Start());
+    asExpression->SetEnd(type->End());
     return asExpression;
 }
 
@@ -852,11 +864,7 @@ ir::Expression *ETSParser::ParseExpression(ExpressionParseFlags flags)
 {
     TrackRecursive trackRecursive(RecursiveCtx());
     if (!trackRecursive) {
-        LogError(diagnostic::DEEP_NESTING);
-        while (Lexer()->GetToken().Type() != lexer::TokenType::EOS) {
-            Lexer()->NextToken();
-        }
-        return AllocBrokenExpression(Lexer()->GetToken().Loc());
+        return HandleDeepNesting();
     }
     ArenaVector<ir::AnnotationUsage *> annotations {Allocator()->Adapter()};
     if (Lexer()->TryEatTokenType(lexer::TokenType::PUNCTUATOR_AT)) {

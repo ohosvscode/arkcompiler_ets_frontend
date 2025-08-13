@@ -453,8 +453,15 @@ public:
                                                               Substitution *substitution);
     [[nodiscard]] bool EnhanceSubstitutionForObject(const ArenaVector<Type *> &typeParams, ETSObjectType *paramType,
                                                     Type *argumentType, Substitution *substitution);
+    [[nodiscard]] bool EnhanceSubstitutionTypeParameter(ETSTypeParameter *paramType, Type *argumentType,
+                                                        Substitution *substitution);
+    [[nodiscard]] bool EnhanceSubstitutionForNonNullish(const ArenaVector<Type *> &typeParams,
+                                                        ETSNonNullishType *paramType, Type *argumentType,
+                                                        Substitution *substitution);
     [[nodiscard]] bool EnhanceSubstitutionForFunction(const ArenaVector<Type *> &typeParams, ETSFunctionType *paramType,
                                                       Type *argumentType, Substitution *substitution);
+    [[nodiscard]] bool EnhanceSubstitutionForAwaited(const ArenaVector<Type *> &typeParams, ETSAwaitedType *paramType,
+                                                     Type *argumentType, Substitution *substitution);
     [[nodiscard]] bool EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typeParams, ETSUnionType *paramUn,
                                                    Type *argumentType, Substitution *substitution);
     [[nodiscard]] bool EnhanceSubstitutionForArray(const ArenaVector<Type *> &typeParams, ETSArrayType *paramType,
@@ -483,8 +490,9 @@ public:
     bool SetPreferredTypeForArrayArgument(ir::ArrayExpression *arrayExpr, Signature *substitutedSig);
     bool ValidateSignatureRestParams(Signature *substitutedSig, const ArenaVector<ir::Expression *> &arguments,
                                      TypeRelationFlag flags, bool reportError, bool unique);
-    void ThrowSignatureMismatch(ArenaVector<Signature *> &signatures, const ArenaVector<ir::Expression *> &arguments,
-                                const lexer::SourcePosition &pos, std::string_view signatureKind);
+    void ThrowSignatureMismatch(ArenaVector<Signature *> const &signatures,
+                                const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
+                                std::string_view signatureKind);
     Signature *FirstMatchSignatures(ir::CallExpression *expr, checker::Type *calleeType);
     Signature *MatchOrderSignatures(ArenaVector<Signature *> &signatures,
                                     const ir::TSTypeParameterInstantiation *typeArguments,
@@ -643,6 +651,7 @@ public:
     void CheckSinglePropertyAnnotation(ir::AnnotationUsage *st, ir::AnnotationDeclaration *annoDecl);
     void CheckMultiplePropertiesAnnotation(ir::AnnotationUsage *st, util::StringView const &baseName,
                                            ArenaUnorderedMap<util::StringView, ir::ClassProperty *> &fieldMap);
+    void InferLambdaInAssignmentExpression(ir::AssignmentExpression *const expr);
     void InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::ArrowFunctionExpression *init);
     checker::Type *ApplyConditionalOperatorPromotion(checker::ETSChecker *checker, checker::Type *unboxedL,
                                                      checker::Type *unboxedR);
@@ -692,10 +701,13 @@ public:
     bool CompareIdentifiersValuesAreDifferent(ir::Expression *compareValue, const std::string &caseValue);
     void CheckIdentifierSwitchCase(ir::Expression *currentCase, ir::Expression *compareCase,
                                    const lexer::SourcePosition &pos);
-    varbinder::Variable *FindVariableInFunctionScope(util::StringView name);
+    varbinder::Variable *FindVariableInFunctionScope(
+        util::StringView name, const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
     std::pair<varbinder::Variable *, const ETSObjectType *> FindVariableInClassOrEnclosing(
         util::StringView name, const ETSObjectType *classType);
-    varbinder::Variable *FindVariableInGlobal(const ir::Identifier *identifier);
+    varbinder::Variable *FindVariableInGlobal(
+        const ir::Identifier *identifier,
+        const varbinder::ResolveBindingOptions options = varbinder::ResolveBindingOptions::ALL);
     varbinder::Variable *ExtraCheckForResolvedError(ir::Identifier *ident);
     void ValidateResolvedIdentifier(ir::Identifier *ident);
     static bool IsVariableStatic(const varbinder::Variable *var);
@@ -801,6 +813,11 @@ public:
     // Readonly
     Type *GetReadonlyType(Type *type);
     void MakePropertiesReadonly(ETSObjectType *classType);
+    // Awaited<T>
+    Type *HandleAwaitedUtilityType(Type *typeToBeAwaited);
+    Type *HandleAwaitExpression(Type *typeToBeAwaited, ir::AwaitExpression *expr);
+    Type *UnwrapPromiseType(checker::Type *type);
+    bool IsPromiseType(Type *type);
     // Required
     Type *HandleRequiredType(Type *typeToBeRequired);
     void MakePropertiesNonNullish(ETSObjectType *classType);
@@ -974,7 +991,8 @@ public:
     }
 
     // This helper finds the intersection of two callSignatures sets
-    // The result is stored in callSignatures of newly created ETSFunctionType
+    // The result is stored in callSignatures of newly created
+    // ETSFunctionType
     checker::ETSFunctionType *IntersectSignatureSets(const checker::ETSFunctionType *left,
                                                      const checker::ETSFunctionType *right);
 

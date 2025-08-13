@@ -25,7 +25,6 @@ async WeakMap => ...delete const { Intl } = [ { opt } = [({} ? 4 : Array[-=])];
 /* @@? 16:15 Error SyntaxError: Unexpected token, expected '('. */
 /* @@? 16:28 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
 /* @@? 16:28 Error SyntaxError: Rest parameter must be the last formal parameter. */
-/* @@? 16:36 Error SyntaxError: Namespace cannot be used as object. */
 /* @@? 16:43 Error SyntaxError: Unexpected token '='. */
 /* @@? 16:43 Error TypeError: Indexed access is not supported for such expression type. */
 /* @@? 16:74 Error SyntaxError: Unexpected token '-='. */
@@ -70,8 +69,8 @@ async WeakMap => ...delete const { Intl } = [ { opt } = [({} ? 4 : Array[-=])];
 /* @@? 18:24 Error SyntaxError: Unexpected token 'await'. */
 /* @@? 18:24 Error SyntaxError: Unexpected token, expected ',' or ')'. */
 /* @@? 18:24 Error TypeError: Invalid left-hand side of assignment expression */
+/* @@? 18:24 Error TypeError: Type 'ArrayBuffer' can not be awaited, it is not a Promise. */
 /* @@? 18:30 Error SyntaxError: Class cannot be used as object. */
-/* @@? 18:30 Error TypeError: 'await' expressions require Promise object as argument. */
 /* @@? 18:42 Error SyntaxError: Invalid left-hand side in assignment expression. */
 /* @@? 18:58 Error SyntaxError: Unexpected token ')'. */
 /* @@? 18:60 Error TypeError: Unresolved reference missing */

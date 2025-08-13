@@ -118,13 +118,16 @@ set(ES2PANDA_LSP_SRC
   ./src/register_code_fix/fix_return_type_in_async_function.cpp
   ./src/register_code_fix/add_missing_declare_property.cpp
   ./src/register_code_fix/convert_const_to_let.cpp
+  ./src/register_code_fix/constructor_for_derived_need_super_call
   ./src/register_code_fix/fix_missing_call_parantheses.cpp
   ./src/register_code_fix/fix_nan_equality.cpp
   ./src/register_code_fix/forgotten_this_property_access.cpp
   ./src/register_code_fix/import_fixes.cpp
   ./src/register_code_fix/remove_accidental_call_parentheses.cpp
+  ./src/register_code_fix/fix_remove_override_modifier.cpp
   ./src/register_code_fix/fix_add_function_return_statement.cpp
   ./src/register_code_fix/ui_plugin_suggest.cpp
+  ./src/register_code_fix/fix_class_incorrectly_implements_interface.cpp
   ./src/get_signature.cpp
   ./src/get_name_or_dotted_name_span.cpp
   ./src/get_node.cpp

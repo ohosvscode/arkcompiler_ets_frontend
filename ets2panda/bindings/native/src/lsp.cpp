@@ -14,6 +14,7 @@
  */
 
 #include "convertors-napi.h"
+#include "ir/astNode.h"
 #include "lsp/include/api.h"
 #include "common.h"
 #include "panda_types.h"
@@ -32,7 +33,7 @@ using ark::es2panda::lsp::ClassPropertyItem;
 
 char *GetStringCopy(KStringPtr &ptr)
 {
-    return strdup(ptr.c_str());
+    return strdup(ptr.CStr());
 }
 
 KNativePointer impl_getCurrentTokenValue(KNativePointer context, KInt position)
@@ -792,19 +793,19 @@ KNativePointer impl_getDefinitionAtPosition(KNativePointer context, KInt positio
 }
 TS_INTEROP_2(getDefinitionAtPosition, KNativePointer, KNativePointer, KInt)
 
-KNativePointer impl_getFileNameFromDef(KNativePointer defPtr)
+KNativePointer impl_GetFileNameFromDef(KNativePointer defPtr)
 {
     auto *defInfo = reinterpret_cast<DefinitionInfo *>(defPtr);
     return new std::string(defInfo->fileName);
 }
-TS_INTEROP_1(getFileNameFromDef, KNativePointer, KNativePointer)
+TS_INTEROP_1(GetFileNameFromDef, KNativePointer, KNativePointer)
 
-KInt impl_getStartFromDef(KNativePointer defPtr)
+KInt impl_GetStartFromDef(KNativePointer defPtr)
 {
     auto *defInfo = reinterpret_cast<DefinitionInfo *>(defPtr);
     return defInfo->start;
 }
-TS_INTEROP_1(getStartFromDef, KInt, KNativePointer)
+TS_INTEROP_1(GetStartFromDef, KInt, KNativePointer)
 
 KInt impl_getLengthFromDef(KNativePointer defPtr)
 {
@@ -1801,19 +1802,18 @@ KNativePointer impl_getSignatureHelpItems(KNativePointer context, KInt position)
 }
 TS_INTEROP_2(getSignatureHelpItems, KNativePointer, KNativePointer, KInt)
 
-KInt impl_getOffsetByColAndLine(KNativePointer contextPtr, KInt line, KInt column)
+KInt impl_getOffsetByColAndLine(KStringPtr &sourceCodePtr, KInt line, KInt column)
 {
-    auto context = reinterpret_cast<es2panda_Context *>(contextPtr);
     LSPAPI const *impl = GetImpl();
-    return impl->getOffsetByColAndLine(context, line, column);
+    return impl->getOffsetByColAndLine(sourceCodePtr.Data(), line, column);
 }
-TS_INTEROP_3(getOffsetByColAndLine, KInt, KNativePointer, KInt, KInt)
+TS_INTEROP_3(getOffsetByColAndLine, KInt, KStringPtr, KInt, KInt)
 
 KNativePointer impl_getClassDefinition(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
 {
     auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
     LSPAPI const *impl = GetImpl();
-    return impl->getClassDefinition(ast, nodeNamePtr.data());
+    return impl->getClassDefinition(ast, nodeNamePtr.Data());
 }
 TS_INTEROP_2(getClassDefinition, KNativePointer, KNativePointer, KStringPtr)
 
@@ -1821,7 +1821,7 @@ KNativePointer impl_getIdentifier(KNativePointer astNodePtr, KStringPtr &nodeNam
 {
     auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
     LSPAPI const *impl = GetImpl();
-    return impl->getIdentifier(ast, nodeNamePtr.data());
+    return impl->getIdentifier(ast, nodeNamePtr.Data());
 }
 TS_INTEROP_2(getIdentifier, KNativePointer, KNativePointer, KStringPtr)
 
@@ -1833,10 +1833,57 @@ KNativePointer impl_getProgramAst(KNativePointer contextPtr)
 }
 TS_INTEROP_1(getProgramAst, KNativePointer, KNativePointer)
 
+KNativePointer impl_getNodeInfosByDefinitionData(KNativePointer context, KInt position)
+{
+    auto ctx = reinterpret_cast<es2panda_Context *>(context);
+    LSPAPI const *impl = GetImpl();
+    std::vector<void *> ptrs;
+    for (auto &item : impl->getNodeInfosByDefinitionData(ctx, position)) {
+        ptrs.push_back(new NodeInfo(item));
+    }
+    return new std::vector<void *>(ptrs);
+}
+TS_INTEROP_2(getNodeInfosByDefinitionData, KNativePointer, KNativePointer, KInt)
+
+KNativePointer impl_getNameByNodeInfo(KNativePointer nodeInfo)
+{
+    auto *info = reinterpret_cast<NodeInfo *>(nodeInfo);
+    return new std::string(info->name);
+}
+TS_INTEROP_1(getNameByNodeInfo, KNativePointer, KNativePointer)
+
+KNativePointer impl_getKindByNodeInfo(KNativePointer nodeInfo)
+{
+    auto *info = reinterpret_cast<NodeInfo *>(nodeInfo);
+    return new std::string(ark::es2panda::ir::ToString(info->kind));
+}
+TS_INTEROP_1(getKindByNodeInfo, KNativePointer, KNativePointer)
+
 KNativePointer impl_getDefinitionDataFromNode(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
 {
     auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
     LSPAPI const *impl = GetImpl();
-    return new DefinitionInfo(impl->getDefinitionDataFromNode(ast, nodeNamePtr.data()));
+    return new DefinitionInfo(impl->getDefinitionDataFromNode(ast, nodeNamePtr.Data()));
 }
 TS_INTEROP_2(getDefinitionDataFromNode, KNativePointer, KNativePointer, KStringPtr)
+
+KInt impl_getSourceLocationLine(KNativePointer locationPtr)
+{
+    auto *location = reinterpret_cast<std::pair<size_t, size_t> *>(locationPtr);
+    return location->first;
+}
+TS_INTEROP_1(getSourceLocationLine, KInt, KNativePointer)
+
+KInt impl_getSourceLocationColumn(KNativePointer locationPtr)
+{
+    auto *location = reinterpret_cast<std::pair<size_t, size_t> *>(locationPtr);
+    return location->second;
+}
+TS_INTEROP_1(getSourceLocationColumn, KInt, KNativePointer)
+
+KNativePointer impl_getColAndLineByOffset(KStringPtr &sourceCodePtr, KInt offset)
+{
+    LSPAPI const *impl = GetImpl();
+    return new std::pair<size_t, size_t>(impl->getColAndLineByOffset(sourceCodePtr.Data(), offset));
+}
+TS_INTEROP_2(getColAndLineByOffset, KNativePointer, KStringPtr, KInt)

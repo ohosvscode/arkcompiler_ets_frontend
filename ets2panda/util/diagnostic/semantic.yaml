@@ -187,9 +187,9 @@ semantic:
   message: "Return type of async function must be 'Promise'."
   code_fix_ids: [FixReturnTypeInAsyncFunction]
 
-- name: AWAITED_NOT_PROMISE
+- name: AWAITED_TYPE_NOT_PROMISE
   id: 303
-  message: "'await' expressions require Promise object as argument."
+  message: "Type '{}' can not be awaited, it is not a Promise."
 
 - name: BINOP_INCOMPARABLE
   id: 114
@@ -303,6 +303,7 @@ semantic:
 - name: CTOR_MISSING_SUPER_CALL
   id: 192
   message: "Must call super constructor"
+  code_fix_ids: [ConstructorDerivedNeedSuper]
 
 - name: CTOR_REF_INVALID_CTX_GLOBAL
   id: 203
@@ -471,6 +472,7 @@ semantic:
 - name: FIELD_REASSIGNMENT
   id: 297
   message: "Cannot reassign {} {}"
+  code_fix_ids: [FixConvertConstToLet]
 
 - name: FINAL_METHOD_INVALID_MODIFIER
   id: 48
@@ -519,6 +521,7 @@ semantic:
 - name: GETTER_MISSING_IMPL
   id: 188
   message: "{} is not abstract and does not implement getter for {} property in {}"
+  code_fix_ids: [FixClassIncorrectlyImplementsInterfaceForSetter]
 
 - name: GETTER_VOID
   id: 86
@@ -847,6 +850,10 @@ semantic:
   id: 123
   message: "Spread argument for the rest parameter can be only one."
 
+- name: MUST_BE_CLASS_INTERFACE_TYPE
+  id: 124644
+  message: "T in {}<T> must be a class or an interface type."
+
 - name: NAMESPACE_AS_TYPE
   id: 158
   message: "Namespace '{}' cannot be used as a type."
@@ -973,6 +980,14 @@ semantic:
   id: 74
   message: "Class or interface methods cannot be initialized within an object literal."
 
+- name: OBJECT_LITERAL_NON_OPTIONAL_PROP_LOST
+  id: 400
+  message: "Non-optional property '{}' in type '{}' is missing in object literal."
+
+- name: OBJECT_LITERAL_NON_OPTIONAL_PROP_OF_SUPER_LOST
+  id: 401
+  message: "Non-optional property '{}' in super type '{}' of type '{}' is missing in object literal."
+
 - name: OBJECT_LITERAL_NOT_KV
   id: 64
   message: "The object literal properties must be key-value pairs"
@@ -1040,6 +1055,7 @@ semantic:
 - name: OVERRIDE_DOESNT_OVERRIDE
   id: 136
   message: "Method {}{} in {} not overriding any method"
+  code_fix_ids: [RemoveOverrideModifier]
 
 - name: PARAM_COUNT_MISMATCH
   id: 124
@@ -1057,9 +1073,9 @@ semantic:
   id: 266
   message: "Precondition check failed for {}"
 
-- name: PRIVATE_METHOD_AS_VALUE
+- name: PRIVATE_OR_PROTECTED_METHOD_AS_VALUE
   id: 306
-  message: "Private method is used as value"
+  message: "{} method is used as value"
 
 - name: PROPERTY_CAPTURE
   id: 146
@@ -1181,6 +1197,7 @@ semantic:
 - name: SETTER_MISSING_IMPL
   id: 189
   message: "{} is not abstract and does not implement setter for {} property in {}"
+  code_fix_ids: [FixClassIncorrectlyImplementsInterfaceForGetter]
 
 - name: SIG_INVISIBLE
   id: 139

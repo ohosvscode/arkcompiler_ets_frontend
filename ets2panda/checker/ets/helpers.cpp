@@ -18,6 +18,7 @@
 #include "checker/ETSchecker.h"
 
 #include "checker/types/globalTypesHolder.h"
+#include "checker/types/gradualType.h"
 #include "checker/checkerContext.h"
 #include "checker/ETSAnalyzerHelpers.h"
 #include "checker/types/ets/etsEnumType.h"
@@ -34,10 +35,10 @@
 
 namespace ark::es2panda::checker {
 
-varbinder::Variable *ETSChecker::FindVariableInFunctionScope(const util::StringView name)
+varbinder::Variable *ETSChecker::FindVariableInFunctionScope(const util::StringView name,
+                                                             const varbinder::ResolveBindingOptions options)
 {
-    return Scope() != nullptr ? Scope()->FindInFunctionScope(name, varbinder::ResolveBindingOptions::ALL).variable
-                              : nullptr;
+    return Scope() != nullptr ? Scope()->FindInFunctionScope(name, options).variable : nullptr;
 }
 
 std::pair<varbinder::Variable *, const ETSObjectType *> ETSChecker::FindVariableInClassOrEnclosing(
@@ -59,11 +60,10 @@ std::pair<varbinder::Variable *, const ETSObjectType *> ETSChecker::FindVariable
     return {resolved, classType};
 }
 
-varbinder::Variable *ETSChecker::FindVariableInGlobal(const ir::Identifier *const identifier)
+varbinder::Variable *ETSChecker::FindVariableInGlobal(const ir::Identifier *const identifier,
+                                                      const varbinder::ResolveBindingOptions options)
 {
-    return Scope() != nullptr
-               ? Scope()->FindInGlobal(identifier->Name(), varbinder::ResolveBindingOptions::ALL).variable
-               : nullptr;
+    return Scope() != nullptr ? Scope()->FindInGlobal(identifier->Name(), options).variable : nullptr;
 }
 
 bool ETSChecker::IsVariableStatic(const varbinder::Variable *var)
@@ -151,6 +151,7 @@ void ETSChecker::WrongContextErrorClassifyByType(ir::Identifier *ident)
             LogError(diagnostic::ID_WRONG_CTX, {ident->Name()}, ident->Start());
             return;
     }
+    ident->SetTsType(GlobalTypeError());
     LogError(diagnostic::ID_IN_WRONG_CTX, {identCategoryName.c_str(), ident->Name()}, ident->Start());
 }
 
@@ -298,11 +299,14 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
         return GetTypeOfVariable(resolved);
     }
 
-    auto *resolved = FindVariableInFunctionScope(ident->Name());
+    const auto options = varbinder::ResolveBindingOptions::ALL_VARIABLES |
+                         varbinder::ResolveBindingOptions::ALL_METHOD |
+                         varbinder::ResolveBindingOptions::ALL_DECLARATION;
+    auto *resolved = FindVariableInFunctionScope(ident->Name(), options);
     if (resolved == nullptr) {
         // If the reference is not found already in the current class, then it is not bound to the class, so we have to
         // find the reference in the global class first, then in the global scope
-        resolved = FindVariableInGlobal(ident);
+        resolved = FindVariableInGlobal(ident, options);
         if (UNLIKELY(resolved == nullptr && debugInfoPlugin_ != nullptr)) {
             // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             resolved = debugInfoPlugin_->FindIdentifier(ident);
@@ -594,6 +598,63 @@ checker::Type *ETSChecker::CheckArrayElements(ir::ArrayExpression *init)
 
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return CreateETSResizableArrayType(elementType);
+}
+
+static void SetTypeforLambdaParamWithoutTypeAnnotation(ir::ETSParameterExpression *param, Type *type)
+{
+    auto *const lambdaParam = param->Ident();
+    if (lambdaParam->TypeAnnotation() != nullptr) {
+        return;
+    }
+    if (lambdaParam->Variable() != nullptr) {
+        lambdaParam->Variable()->SetTsType(type);
+    }
+    lambdaParam->SetTsType(type);
+}
+
+void ETSChecker::InferLambdaInAssignmentExpression(ir::AssignmentExpression *const expr)
+{
+    auto *left = expr->Left();
+    auto *right = expr->Right();
+
+    if (!right->IsArrowFunctionExpression()) {
+        return;
+    }
+
+    if (left->TsType() == nullptr || !left->TsType()->IsETSFunctionType() ||
+        left->TsType()->AsETSFunctionType()->CallSignaturesOfMethodOrArrow().empty()) {
+        return;
+    }
+
+    ArenaVector<ir::Expression *> lambdaParams = right->AsArrowFunctionExpression()->Function()->Params();
+    Signature *sig = left->TsType()->AsETSFunctionType()->CallSignaturesOfMethodOrArrow()[0];
+
+    size_t paramCount = sig->Params().size();
+    if (sig->RestVar() != nullptr) {
+        paramCount++;
+    }
+
+    if (paramCount != lambdaParams.size()) {
+        return;
+    }
+
+    if (std::any_of(lambdaParams.begin(), lambdaParams.end(),
+                    [](auto &param) { return !param->IsETSParameterExpression(); })) {
+        return;
+    }
+
+    if (sig->RestVar() != nullptr) {
+        if (!lambdaParams.back()->AsETSParameterExpression()->IsRestParameter()) {
+            return;
+        }
+        SetTypeforLambdaParamWithoutTypeAnnotation(lambdaParams.back()->AsETSParameterExpression(),
+                                                   sig->RestVar()->TsType());
+        paramCount--;
+    }
+    for (size_t i = 0; i < paramCount; i++) {
+        auto *inferredType = sig->Params()[i]->TsType();
+        SetTypeforLambdaParamWithoutTypeAnnotation(lambdaParams[i]->AsETSParameterExpression(), inferredType);
+    }
 }
 
 void ETSChecker::InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::ArrowFunctionExpression *init)
@@ -1706,6 +1767,26 @@ std::pair<bool, util::StringView> FindSpecifierForModuleObject(ir::ETSImportDecl
     return std::make_pair(false, util::StringView());
 }
 
+static void BuildExportedFunctionSignature(ETSChecker *checker, varbinder::Variable *var)
+{
+    auto method = var->AsLocalVariable()->Declaration()->Node()->AsMethodDefinition();
+    ES2PANDA_ASSERT(method->Parent()->IsClassDefinition() &&
+                    method->Parent()->AsClassDefinition()->Ident()->Name().Is(compiler::Signatures::ETS_GLOBAL));
+    auto classDef = method->Parent()->AsClassDefinition();
+    if (classDef->TsType() == nullptr) {
+        checker->BuildBasicClassProperties(classDef);
+    }
+
+    auto containingClass = classDef->TsType()->IsGradualType()
+                               ? classDef->TsType()->AsGradualType()->GetBaseType()->AsETSObjectType()
+                               : classDef->TsType()->AsETSObjectType();
+    SavedCheckerContext scc(checker, checker->Context().Status(), containingClass);
+    auto funcType = checker->BuildMethodSignature(method);
+    funcType->SetVariable(var);
+    var->SetTsType(funcType);
+    method->SetTsType(funcType);
+}
+
 template <checker::PropertyType TYPE>
 void ETSChecker::BindingsModuleObjectAddProperty(checker::ETSObjectType *moduleObjType,
                                                  ir::ETSImportDeclaration *importDecl,
@@ -1721,6 +1802,10 @@ void ETSChecker::BindingsModuleObjectAddProperty(checker::ETSObjectType *moduleO
         if ((var->AsLocalVariable()->Declaration()->Node()->IsExported() ||
              var->AsLocalVariable()->Declaration()->Node()->HasExportAlias()) &&
             found) {
+            if (var->AsLocalVariable()->Declaration()->Node()->IsMethodDefinition()) {
+                BuildExportedFunctionSignature(this, var);
+            }
+
             if (!aliasedName.Empty()) {
                 moduleObjType->AddReExportAlias(var->Declaration()->Name(), aliasedName);
             }
@@ -1854,7 +1939,8 @@ Type *ETSChecker::ResolveReferencedType(varbinder::LocalVariable *refVar, const 
         case ir::AstNodeType::CLASS_DECLARATION:
         case ir::AstNodeType::STRUCT_DECLARATION:
         case ir::AstNodeType::CLASS_DEFINITION:
-            if (refVar->Declaration()->Node()->AsClassDefinition()->IsNamespaceTransformed()) {
+            if (refVar->Declaration()->Node()->IsClassDefinition() &&
+                refVar->Declaration()->Node()->AsClassDefinition()->IsNamespaceTransformed()) {
                 LogError(diagnostic::NAMESPACE_AS_TYPE, {refVar->Name()}, name->Start());
                 return GlobalTypeError();
             }
@@ -2718,6 +2804,7 @@ ir::ClassProperty *ETSChecker::ClassPropToImplementationProp(ir::ClassProperty *
     auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(VarBinder(), scope);
     ReInitScopesForTypeAnnotation(this, classProp->TypeAnnotation(), scope);
     compiler::InitScopesPhaseETS::RunExternalNode(classProp->Value(), VarBinder());
+    VarBinder()->AsETSBinder()->ResolveReferencesForScopeWithContext(classProp, scope);
 
     return classProp;
 }
@@ -2922,12 +3009,13 @@ ir::ClassProperty *GetImplementationClassProp(ETSChecker *checker, ir::ClassProp
         return classProp;
     }
 
-    auto *const classProp = classType
-                                ->GetProperty(interfaceProp->Key()->AsIdentifier()->Name(),
-                                              PropertySearchFlags::SEARCH_ALL | PropertySearchFlags::SEARCH_IN_BASE)
-                                ->Declaration()
-                                ->Node()
-                                ->AsClassProperty();
+    auto *const classProp =
+        classType
+            ->GetProperty(interfaceProp->Key()->AsIdentifier()->Name(),
+                          PropertySearchFlags::SEARCH_INSTANCE_FIELD | PropertySearchFlags::SEARCH_IN_BASE)
+            ->Declaration()
+            ->Node()
+            ->AsClassProperty();
     classProp->AddModifier(ir::ModifierFlags::SUPER_OWNER);
     return classProp;
 }
