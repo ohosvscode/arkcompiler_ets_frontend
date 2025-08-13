@@ -974,6 +974,68 @@ static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(
     return preferredType;
 }
 
+static inline bool IsFixedArrayType(const Type *type)
+{
+    return type != nullptr && type->IsETSArrayType() && !type->IsETSResizableArrayType() && !type->IsETSTupleType();
+}
+
+static Type *SelectFixedArrayPreferredTypeForLiteral(ETSChecker *checker, ir::ArrayExpression *arrayLiteral,
+                                                     Type *contextualType)
+{
+    if (checker == nullptr || arrayLiteral == nullptr || contextualType == nullptr ||
+        !contextualType->IsETSUnionType()) {
+        return nullptr;
+    }
+
+    auto &unionAlternatives = contextualType->AsETSUnionType()->ConstituentTypes();
+
+    Type *chosenFixedArray = nullptr;
+    bool multipleDifferentMatches = false;
+
+    for (Type *candidate : unionAlternatives) {
+        if (!IsFixedArrayType(candidate)) {
+            continue;
+        }
+
+        Type *candidateElementType = candidate->AsETSArrayType()->ElementType();
+        if (candidateElementType == nullptr) {
+            continue;
+        }
+
+        bool allElementsAssignable = true;
+
+        for (auto *elementNode : arrayLiteral->Elements()) {
+            if (elementNode == nullptr || elementNode->IsSpreadElement()) {
+                allElementsAssignable = false;
+                break;
+            }
+
+            Type *elementType = elementNode->TsType();
+            if (elementType == nullptr) {
+                elementType = elementNode->Check(checker);
+            }
+
+            if (elementType == nullptr || !checker->Relation()->IsAssignableTo(elementType, candidateElementType)) {
+                allElementsAssignable = false;
+                break;
+            }
+        }
+
+        if (!allElementsAssignable) {
+            continue;
+        }
+
+        if (chosenFixedArray != nullptr && !checker->Relation()->IsIdenticalTo(chosenFixedArray, candidate)) {
+            multipleDifferentMatches = true;
+            break;
+        }
+
+        chosenFixedArray = candidate;
+    }
+
+    return (chosenFixedArray != nullptr && !multipleDifferentMatches) ? chosenFixedArray : nullptr;
+}
+
 checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
 {
     ETSChecker *checker = GetETSChecker();
@@ -982,6 +1044,16 @@ checker::Type *ETSAnalyzer::Check(ir::ArrayExpression *expr) const
     }
 
     auto *preferredType = GetAppropriatePreferredType(expr->PreferredType(), &Type::IsAnyETSArrayOrTupleType);
+
+    if (preferredType == nullptr || preferredType->IsETSUnionType()) {
+        Type *contextualType = (preferredType != nullptr) ? preferredType : expr->PreferredType();
+        if (contextualType != nullptr && contextualType->IsETSUnionType()) {
+            if (Type *fixedArrayChoice = SelectFixedArrayPreferredTypeForLiteral(checker, expr, contextualType)) {
+                preferredType = fixedArrayChoice;
+                expr->SetPreferredType(preferredType);
+            }
+        }
+    }
 
     if (preferredType != nullptr && preferredType->IsETSReadonlyArrayType()) {
         const auto elementType = preferredType->AsETSObjectType()->TypeArguments().front();
