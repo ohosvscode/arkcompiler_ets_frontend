@@ -113,8 +113,7 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
     : AnnotationAllowed<AstNode>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
       irSignature_(std::move(data.signature)),
       body_(data.body),
-      funcFlags_(data.funcFlags),
-      lang_(data.lang),
+      packed_{static_cast<uint32_t>(data.funcFlags), static_cast<uint32_t>(data.lang.GetId()), 0},
       returnStatements_(allocator->Adapter()),
       asyncPairFunction_(nullptr)
 {
@@ -136,8 +135,7 @@ ScriptFunction::ScriptFunction(ArenaAllocator *allocator, ScriptFunctionData &&d
     : AnnotationAllowed<AstNode>(AstNodeType::SCRIPT_FUNCTION, data.flags, allocator),
       irSignature_(std::move(data.signature)),
       body_(data.body),
-      funcFlags_(data.funcFlags),
-      lang_(data.lang),
+      packed_{static_cast<uint32_t>(data.funcFlags), static_cast<uint32_t>(data.lang.GetId()), 0},
       returnStatements_(allocator->Adapter()),
       asyncPairFunction_(nullptr)
 {
@@ -401,10 +399,9 @@ void ScriptFunction::CopyTo(AstNode *other) const
 
     otherImpl->body_ = body_;
     otherImpl->scope_ = scope_;
-    otherImpl->funcFlags_ = funcFlags_;
+    otherImpl->packed_ = packed_;
     otherImpl->signature_ = signature_;
     otherImpl->preferredReturnType_ = preferredReturnType_;
-    otherImpl->lang_ = lang_;
     otherImpl->returnStatements_ = returnStatements_;
 
     AnnotationAllowed<AstNode>::CopyTo(other);

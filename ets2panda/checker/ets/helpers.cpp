@@ -1077,7 +1077,7 @@ Signature *ETSChecker::FindRelativeExtensionGetter(ir::MemberExpression *const e
     ArenaVector<ir::Expression *> arguments(ProgramAllocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-    Signature *signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(),
+    Signature *signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(this), nullptr, arguments, expr->Start(),
                                               "call", TypeRelationFlag::NO_THROW);
     if (signature != nullptr) {
         InsertExtensionGetterToMap(funcType->Name(), expr->ObjType(), signature);
@@ -1101,7 +1101,7 @@ Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, E
     if (expr->Parent()->IsAssignmentExpression()) {
         arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(), "call",
+        signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(this), nullptr, arguments, expr->Start(), "call",
                                        TypeRelationFlag::NO_THROW);
     } else {
         // When handle ++a.m, a.m++, is mean to check whether a.m(xx, 1) existed.
@@ -1109,7 +1109,7 @@ Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, E
         Type *getterReturnType = ResolveGetter(this, expr, funcType);
         expr->SetTsType(getterReturnType);
         arguments.emplace_back(expr);
-        signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(), "call",
+        signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(this), nullptr, arguments, expr->Start(), "call",
                                        TypeRelationFlag::NO_THROW);
     }
 

@@ -16,8 +16,6 @@
 #ifndef ES2PANDA_IR_AST_NODE_HISTORY_H
 #define ES2PANDA_IR_AST_NODE_HISTORY_H
 
-#include <mutex>
-
 #include "ir/astNode.h"
 #include "compiler/lowering/phase_id.h"
 #include "util/doubleLinkedList.h"
@@ -50,7 +48,6 @@ private:
 
     HistoryList list_;                   // Node history list
     HistoryList::Item *item_ {nullptr};  // Last accessed history record
-    std::mutex itemMutex_ {};
 };
 }  // namespace ark::es2panda::ir
 #endif

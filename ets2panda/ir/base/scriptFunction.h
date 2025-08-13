@@ -265,7 +265,7 @@ public:
 
     [[nodiscard]] ir::ScriptFunctionFlags Flags() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->funcFlags_;
+        return static_cast<ir::ScriptFunctionFlags>(GetHistoryNodeAs<ScriptFunction>()->packed_.funcFlags);
     }
 
     [[nodiscard]] bool HasReceiver() const noexcept
@@ -280,15 +280,25 @@ public:
     void AddFlag(ir::ScriptFunctionFlags flags) noexcept
     {
         if (!All(Flags(), flags)) {
-            GetOrCreateHistoryNode()->AsScriptFunction()->funcFlags_ |= flags;
+            GetOrCreateHistoryNode()->AsScriptFunction()->packed_.funcFlags |= static_cast<uint32_t>(flags);
         }
     }
 
     void ClearFlag(ir::ScriptFunctionFlags flags) noexcept
     {
         if (Any(Flags(), flags)) {
-            GetOrCreateHistoryNode()->AsScriptFunction()->funcFlags_ &= ~flags;
+            GetOrCreateHistoryNode()->AsScriptFunction()->packed_.funcFlags &= ~static_cast<uint32_t>(flags);
         }
+    }
+
+    void SetFlag(ir::ScriptFunctionFlags flags) noexcept
+    {
+        GetOrCreateHistoryNode()->AsScriptFunction()->packed_.funcFlags = static_cast<uint32_t>(flags);
+    }
+
+    void SetLanguage(es2panda::Language lang) noexcept
+    {
+        GetOrCreateHistoryNode()->AsScriptFunction()->packed_.lang = static_cast<uint32_t>(lang.GetId());
     }
 
     [[nodiscard]] std::size_t FormalParamsLength() const noexcept;
@@ -312,7 +322,7 @@ public:
 
     [[nodiscard]] es2panda::Language Language() const noexcept
     {
-        return GetHistoryNodeAs<ScriptFunction>()->lang_;
+        return es2panda::Language(static_cast<es2panda::Language::Id>(GetHistoryNodeAs<ScriptFunction>()->packed_.lang));
     }
 
     void SetPreferredReturnType(checker::Type *preferredReturnType);
@@ -382,14 +392,21 @@ private:
     void DumpBody(ir::SrcDumper *dumper) const;
     void DumpCheckerTypeForDeclGen(ir::SrcDumper *dumper) const;
     friend class SizeOfNodeTest;
+    
+    // Bit-field optimization: pack funcFlags_ and lang_ into 32 bits
+    struct PackedData {
+        uint32_t funcFlags : 25;  // ScriptFunctionFlags needs 25 bits (0-24)
+        uint32_t lang : 3;       // Language::Id needs 3 bits (AS, JS, TS, ETS, COUNT)
+        uint32_t reserved : 4;   // Reserved for future use
+    };
+    
     Identifier *id_ {};
     FunctionSignature irSignature_;
     AstNode *body_;
     varbinder::FunctionScope *scope_ {nullptr};
-    ir::ScriptFunctionFlags funcFlags_;
+    PackedData packed_ {};
     checker::Signature *signature_ {};
     checker::Type *preferredReturnType_ {};
-    es2panda::Language lang_;
     ArenaVector<ReturnStatement *> returnStatements_;
     ScriptFunction *asyncPairFunction_;
 };
