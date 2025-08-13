@@ -37,12 +37,14 @@ export interface WorkerInfo {
 type OnWorkerExitCallback<T> = (
   workerInfo: WorkerInfo,
   code: number | null,
+  signal: NodeJS.Signals | null,
   runningTasks: Map<string, Task<T>>
 ) => void;
 
 interface WorkerMessage {
   id: string;
   success: boolean;
+  shouldKill: boolean;
   error?: LogData;
 }
 
@@ -77,27 +79,11 @@ export class TaskManager<T> {
       const workerInfo: WorkerInfo = { worker, id: i, isKilled: false };
 
       worker.on('message', (message: WorkerMessage) => {
-        const { id, success, error } = message;
-        if (!success) {
-          this.shutdown();
-          Logger.getInstance().printErrorAndExit(error!);
-        }
-        const task = this.runningTasks.get(id);
-        task?.resolve(true);
-        this.runningTasks.delete(id);
-        workerInfo.currentTaskId = undefined;
-        this.idleWorkers.push(workerInfo);
-        this.dispatchNext();
+        this.handleWorkerMessage(workerInfo, message);
       });
 
-      worker.on('exit', (code) => {
-        if (workerInfo.isKilled) {
-          return;
-        }
-        if (this.onWorkerExit) {
-          this.onWorkerExit(workerInfo, code, this.runningTasks);
-          return;
-        }
+      worker.on('exit', (code, signal) => {
+        this.handleWorkerExit(workerInfo, code, signal);
       });
 
       this.workers.push(workerInfo);
@@ -107,6 +93,105 @@ export class TaskManager<T> {
     this.dispatchNext();
   }
 
+
+  private settleTask(taskId: string, success: boolean, error?: string) {
+    const task = this.runningTasks.get(taskId);
+    if (!task) {
+      return;
+    }
+    if (success) {
+      task.resolve(true);
+    }
+    else {
+      task.reject(error ?? new Error(error))
+    }
+    this.runningTasks.delete(taskId);
+  }
+
+  private handleSignals(workerInfo: WorkerInfo, signal: NodeJS.Signals | null) {
+    if (!signal) {
+      return;
+    }
+    switch (signal) {
+      case "SIGTERM":
+        break;
+      case "SIGSEGV":
+        this.reconfigureWorker(workerInfo);
+        break;
+      default:
+        break;
+    }
+  }
+
+  private reconfigureWorker(workerInfo: WorkerInfo) {
+    const worker = fork(this.workerPath, [], {
+      stdio: ['inherit', 'inherit', 'inherit', 'ipc']
+    });
+    workerInfo.currentTaskId = undefined;
+    workerInfo.worker = worker;
+    worker.on('message', (message: WorkerMessage) => {
+      this.handleWorkerMessage(workerInfo, message);
+    });
+    worker.on('exit', (code, signal) => {
+      this.handleWorkerExit(workerInfo, code, signal);
+    });
+    this.idleWorkers.push(workerInfo);
+  }
+
+  private handleWorkerExit(workerInfo: WorkerInfo, code: number | null, signal: NodeJS.Signals | null) {
+    const taskId = workerInfo.currentTaskId;
+    if (taskId) {
+      const success = code === 0 && !signal;
+      const reason = this.getWorkerExitReason(code, signal);
+      this.settleTask(taskId, success, reason);
+    }
+
+    this.handleSignals(workerInfo, signal);
+
+    if (this.onWorkerExit) {
+      this.onWorkerExit(workerInfo, code, signal, this.runningTasks);
+    }
+  }
+
+  private logErrorMessage(message: WorkerMessage): void {
+    const err = message.error;
+    if (!err) {
+      return;
+    }
+    const logData = new LogData(
+      err.code,
+      err.description,
+      err.cause,
+      err.position,
+      err.solutions,
+      err.moreInfo
+    );
+    if (message.shouldKill) {
+      this.shutdown();
+      Logger.getInstance().printErrorAndExit(logData);
+    } else {
+      Logger.getInstance().printError(logData);
+    }
+  }
+
+  private handleWorkerMessage(workerInfo: WorkerInfo, message: WorkerMessage) {
+    const { id, success } = message;
+    if (!success) {
+      this.logErrorMessage(message);
+    }
+    this.settleTask(id, success);
+    workerInfo.currentTaskId = undefined;
+    this.idleWorkers.push(workerInfo);
+    this.dispatchNext();
+  }
+
+  private getWorkerExitReason(code: number | null, signal: NodeJS.Signals | null):
+    string | undefined {
+    if (signal && signal !== 'SIGKILL') {
+      return `Worker killed by signal ${signal}`;
+    }
+    return code !== 0 ? `Worker exited with code ${code}` : undefined;
+  }
 
   private dispatchNext(): void {
     while (this.taskQueue.length > 0 && this.idleWorkers.length > 0) {
