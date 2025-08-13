@@ -369,6 +369,13 @@ bool Options::DetermineExtension()
             }
             return true;
         }
+#ifndef ES2PANDA_WITH_OTHER_EXTENSION
+        case ScriptExtension::AS:
+        case ScriptExtension::TS: {
+            diagnosticEngine_.LogDiagnostic(diagnostic::UNKNOWN_EXT, util::DiagnosticMessageParams {});
+            return false;
+        }
+#endif
         default:
             return true;
     }

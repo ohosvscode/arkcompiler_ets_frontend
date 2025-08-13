@@ -14,6 +14,7 @@
 cmake_minimum_required (VERSION 3.5.0)
 
 include(cmake/coverage.cmake)
+include(cmake/extensionOption.cmake)
 
 project (es2panda)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
