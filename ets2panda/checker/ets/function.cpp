@@ -1544,9 +1544,9 @@ static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *
         auto overloadSig = currentFunc->Function()->Signature();
         funcType->AddCallSignature(overloadSig);
         if (overloadSig->IsExtensionAccessor()) {
-            funcType->GetExtensionAccessorSigs().emplace_back(overloadSig);
+            funcType->GetExtensionAccessorSigs(checker).emplace_back(overloadSig);
         } else if (overloadSig->IsExtensionFunction()) {
-            funcType->GetExtensionFunctionSigs().emplace_back(overloadSig);
+            funcType->GetExtensionFunctionSigs(checker).emplace_back(overloadSig);
         }
         overloads.push_back(overloadType);
 

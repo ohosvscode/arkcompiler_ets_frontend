@@ -387,7 +387,7 @@ ArrowFunctionDescriptor ParserImpl::ConvertToArrowParameter(ir::Expression *expr
                 auto *callExpression = expr->AsCallExpression();
                 auto &arguments = callExpression->Arguments();
 
-                if (callExpression->HasTrailingComma()) {
+                if (callExpression->TrailingComma()) {
                     ES2PANDA_ASSERT(!arguments.empty());
                     LogError(diagnostic::REST_PARAM_NOT_LAST, {}, arguments.back()->End());
                 }

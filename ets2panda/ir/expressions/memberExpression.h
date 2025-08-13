@@ -38,7 +38,7 @@ inline constexpr char const PREDEFINED_METHOD[] = "The special predefined method
 
 using ENUMBITOPS_OPERATORS;
 
-enum class MemberExpressionKind : uint32_t {
+enum class MemberExpressionKind : uint8_t {
     NONE = 0,
     ELEMENT_ACCESS = 1U << 0U,
     PROPERTY_ACCESS = 1U << 1U,
