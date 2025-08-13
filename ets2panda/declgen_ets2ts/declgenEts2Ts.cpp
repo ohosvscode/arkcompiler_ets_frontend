@@ -2539,9 +2539,12 @@ bool WriteToFile(const std::string &path, const std::string &content, checker::E
     return true;
 }
 
-bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
-                            const DeclgenOptions &declgenOptions)
+TsDeclarationsResult GenerateDeclarationsInternal(checker::ETSChecker *checker,
+                                                  const ark::es2panda::parser::Program *program,
+                                                  const DeclgenOptions &declgenOptions)
 {
+    TsDeclarationsResult result;
+
     declgen::IsolatedDeclgenChecker isolatedDeclgenChecker(checker->DiagnosticEngine(), *program);
     if (declgenOptions.isolated) {
         isolatedDeclgenChecker.Check();
@@ -2551,16 +2554,15 @@ bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::p
     declBuilder.SetDeclgenOptions(declgenOptions);
 
     if (!ValidateDeclgenOptions(declBuilder.GetDeclgenOptions(), checker)) {
-        return false;
+        return result;
     }
 
     if (!declBuilder.Generate()) {
-        return false;
+        return result;
     }
 
     std::string outputEts = declBuilder.GetTsOutput();
     std::string outputDEts = declBuilder.GetDtsOutput();
-
     declBuilder.ResetTsOutput();
     declBuilder.ResetDtsOutput();
 
@@ -2568,30 +2570,44 @@ bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::p
     int32_t firstPhaseId = -1;
     compiler::GetPhaseManager()->SetCurrentPhaseIdWithoutReCheck(firstPhaseId);
     declBuilder.GenExportNamedDeclarations();
-
     std::string exportOutputEts = declBuilder.GetTsOutput();
     std::string exportOutputDEts = declBuilder.GetDtsOutput();
-
     declBuilder.ResetTsOutput();
     declBuilder.ResetDtsOutput();
 
     compiler::GetPhaseManager()->SetCurrentPhaseIdWithoutReCheck(afterCheckerId);
     declBuilder.GenImportDeclarations();
-
     std::string importOutputEts = declBuilder.GetTsOutput();
     std::string importOutputDEts = declBuilder.GetDtsOutput();
 
-    std::string combineEts = importOutputEts + outputEts + exportOutputEts;
-    std::string combinedDEts = importOutputDEts + outputDEts + exportOutputDEts;
+    result.glueCodeContent = importOutputEts + outputEts + exportOutputEts;
+    result.declContent = importOutputDEts + outputDEts + exportOutputDEts;
 
     if (!declBuilder.GetDeclgenOptions().recordFile.empty()) {
         declBuilder.ResetDtsOutput();
         declBuilder.GenImportRecordDeclarations(declBuilder.GetDeclgenOptions().recordFile);
-        std::string recordImportOutputDEts = declBuilder.GetDtsOutput();
-        combinedDEts = recordImportOutputDEts + combinedDEts;
+        result.declContent = declBuilder.GetDtsOutput() + result.declContent;
     }
 
-    return WriteOutputFiles(declBuilder.GetDeclgenOptions(), combineEts, combinedDEts, checker);
+    result.isSuccess = true;
+    return result;
+}
+
+bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
+                            const DeclgenOptions &declgenOptions)
+{
+    auto result = GenerateDeclarationsInternal(checker, program, declgenOptions);
+    if (!result.isSuccess) {
+        return false;
+    }
+    return WriteOutputFiles(declgenOptions, result.glueCodeContent, result.declContent, checker);
+}
+
+std::string GetTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,
+                              const DeclgenOptions &declgenOptions)
+{
+    auto result = GenerateDeclarationsInternal(checker, program, declgenOptions);
+    return result.isSuccess ? result.declContent : "";
 }
 
 bool ValidateDeclgenOptions(const DeclgenOptions &options, checker::ETSChecker *checker)

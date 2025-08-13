@@ -1285,6 +1285,25 @@ extern "C" __attribute__((unused)) int GenerateTsDeclarationsFromContext(es2pand
                                                                                                                   : 1;
 }
 
+extern "C" __attribute__((unused)) char *GetTsDeclarationsFromContext(es2panda_Context *ctx, const char *outputDeclEts,
+                                                                      const char *outputEts, bool exportAll,
+                                                                      bool isolated, const char *recordFile)
+{
+    auto *allocator = reinterpret_cast<Context *>(ctx)->allocator;
+    auto *ctxImpl = reinterpret_cast<Context *>(ctx);
+    auto *checker = reinterpret_cast<ark::es2panda::checker::ETSChecker *>(ctxImpl->GetChecker());
+
+    ark::es2panda::declgen_ets2ts::DeclgenOptions declgenOptions;
+    declgenOptions.exportAll = exportAll;
+    declgenOptions.outputDeclEts = outputDeclEts ? outputDeclEts : "";
+    declgenOptions.outputEts = outputEts ? outputEts : "";
+    declgenOptions.isolated = isolated;
+    declgenOptions.recordFile = recordFile ? recordFile : "";
+
+    return StringViewToCString(
+        allocator, ark::es2panda::declgen_ets2ts::GetTsDeclarations(checker, ctxImpl->parserProgram, declgenOptions));
+}
+
 // Will be removed after binary import support is fully implemented.
 extern "C" __attribute__((unused)) int GenerateStaticDeclarationsFromContext(es2panda_Context *ctx,
                                                                              const char *outputPath)
@@ -1414,6 +1433,7 @@ es2panda_Impl g_impl = {
     AllDeclarationsByNameFromNode,
     AllDeclarationsByNameFromProgram,
     GenerateTsDeclarationsFromContext,
+    GetTsDeclarationsFromContext,
     InsertETSImportDeclarationAndParse,
     GenerateStaticDeclarationsFromContext,
     InvalidateFileCache,
