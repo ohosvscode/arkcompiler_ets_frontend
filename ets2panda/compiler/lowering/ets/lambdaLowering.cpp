@@ -565,11 +565,35 @@ static void CreateLambdaClassFields(public_lib::Context *ctx, ir::ClassDefinitio
     }
 
     for (auto *captured : *info->capturedVars) {
+        util::UString privateName(checker->Allocator());
+        privateName.Append(u8"_").Append(captured->Name().Utf8());
+
         auto *varDeclaration = parser->CreateFormattedClassFieldDefinition(
-            "@@I1: @@T2", AvoidMandatoryThis(captured->Name()),
+            "private @@I1: @@T2", AvoidMandatoryThis(privateName.View()),
             captured->TsType()->Substitute(checker->Relation(), substitution));
+
         varDeclaration->SetRange(captured->Declaration()->Node()->Range());
         props.push_back(varDeclaration);
+
+        std::stringstream getterSourceCode;
+        getterSourceCode << "public get @@I1():@@T2{" << std::endl;
+        getterSourceCode << "return this.@@I3" << std::endl;
+        getterSourceCode << "}" << std::endl;
+
+        auto *varGetterDeclaration = parser->CreateFormattedClassMethodDefinition(
+            getterSourceCode.str(), AvoidMandatoryThis(captured->Name()),
+            captured->TsType()->Substitute(checker->Relation(), substitution), AvoidMandatoryThis(privateName.View()));
+        props.push_back(varGetterDeclaration);
+
+        std::stringstream setterSourceCode;
+        setterSourceCode << "public set @@I1 (anonParam:@@T2){" << std::endl;
+        setterSourceCode << "this.@@I3 = anonParam" << std::endl;
+        setterSourceCode << "}" << std::endl;
+
+        auto *varSetterDeclaration = parser->CreateFormattedClassMethodDefinition(
+            setterSourceCode.str(), AvoidMandatoryThis(captured->Name()),
+            captured->TsType()->Substitute(checker->Relation(), substitution), AvoidMandatoryThis(privateName.View()));
+        props.push_back(varSetterDeclaration);
     }
 
     classDefinition->AddProperties(std::move(props));
@@ -604,15 +628,16 @@ static void CreateLambdaClassConstructor(public_lib::Context *ctx, ir::ClassDefi
     }
 
     auto bodyStmts = ArenaVector<ir::Statement *>(allocator->Adapter());
-    auto makeStatement = [&parser, &bodyStmts](util::StringView name) {
-        auto adjustedName = AvoidMandatoryThis(name);
-        bodyStmts.push_back(parser->CreateFormattedStatement("this.@@I1 = @@I2", adjustedName, adjustedName));
-    };
+
     if (info->callReceiver != nullptr) {
-        makeStatement("$this");
+        bodyStmts.push_back(parser->CreateFormattedStatement("this.@@I1 = @@I2", AvoidMandatoryThis("$this"),
+                                                             AvoidMandatoryThis("$this")));
     }
     for (auto *var : *info->capturedVars) {
-        makeStatement(var->Name());
+        util::UString privateVarName(checker->Allocator());
+        privateVarName.Append(u8"_").Append(var->Name().Utf8());
+        bodyStmts.push_back(parser->CreateFormattedStatement(
+            "this.@@I1 = @@I2", AvoidMandatoryThis(privateVarName.View()), AvoidMandatoryThis(var->Name())));
     }
 
     auto *body = util::NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator, allocator, std::move(bodyStmts));

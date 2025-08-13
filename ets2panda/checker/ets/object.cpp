@@ -83,6 +83,15 @@ static bool CheckGetterSetterDecl(varbinder::LocalVariable const *child, varbind
         return true;
     };
 
+    if (parent->TsType()->IsETSMethodType() && child->Declaration()->Node()->IsClassProperty()) {
+        const ir::ClassDefinition *classDefOfParent =
+            util::Helpers::GetContainingClassDefinition(parent->Declaration()->Node());
+        if (classDefOfParent != nullptr &&
+            ETSChecker::CheckInterfaceProp(parent->Declaration()->Node(), classDefOfParent) == nullptr) {
+            return false;
+        }
+    }
+
     bool checkChild = readonlyCheck(child, false, parent->Declaration()->Type() == varbinder::DeclType::READONLY);
     bool checkParent = readonlyCheck(parent, true, child->Declaration()->Type() == varbinder::DeclType::READONLY);
     return checkChild && checkParent && (child->TsType()->IsETSFunctionType() || parent->TsType()->IsETSFunctionType());
@@ -634,6 +643,26 @@ ETSObjectType *ETSChecker::BuildAnonymousClassProperties(ir::ClassDefinition *cl
     classType->AddObjectFlag(checker::ETSObjectFlags::RESOLVED_SUPER);
 
     return classType;
+}
+
+const ir::AstNode *ETSChecker::CheckInterfaceProp(const ark::es2panda::ir::AstNode *const node,
+                                                  const ir::ClassDefinition *classDef)
+{
+    util::StringView methodName = node->AsMethodDefinition()->Key()->AsIdentifier()->Name();
+    // the property from interface should start with <property> to distinguish from its getter/setter.
+    std::string interfaceProp = std::string("<property>") + std::string(methodName.Utf8());
+    for (const auto it : classDef->Body()) {
+        // Check if there is corresponding class property in the same class.
+        if (it->IsClassProperty() && !it->IsStatic()) {
+            const auto *prop = it->AsClassProperty();
+            auto *propIdentifier = prop->Key()->AsIdentifier();
+            if (propIdentifier->Name().Is(interfaceProp)) {
+                // Use property node as declNode to ensure obtaining NodeId and add it to inits.
+                return prop;
+            }
+        }
+    }
+    return nullptr;
 }
 
 static void ResolveDeclaredFieldsOfObject(ETSChecker *checker, const ETSObjectType *type, varbinder::ClassScope *scope)
