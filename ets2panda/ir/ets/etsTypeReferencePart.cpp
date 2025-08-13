@@ -208,6 +208,11 @@ checker::Type *ETSTypeReferencePart::HandleInternalTypes(checker::ETSChecker *co
     if (name->IsIdentifier()) {
         variable = ident->Variable();
     } else {
+        checker::TypeStackElement tse {
+            checker, this, {{diagnostic::CIRCULAR_DEPENDENCY, {GetIdent()->Name()}}}, Start()};
+        if (tse.HasTypeError()) {
+            return checker->GlobalTypeError();
+        }
         if (name->AsTSQualifiedName()->Left()->Variable() != nullptr &&
             name->AsTSQualifiedName()->Left()->Variable()->TsType() != nullptr &&
             name->AsTSQualifiedName()->Left()->Variable()->TsType()->IsETSObjectType()) {

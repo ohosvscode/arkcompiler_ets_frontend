@@ -1436,18 +1436,13 @@ ETSChecker *ETSObjectType::GetETSChecker()
 
 void ETSObjectType::CheckAndInstantiateProperties() const
 {
-    auto *checker = relation_->GetChecker()->AsETSChecker();
+    [[maybe_unused]] auto *checker = relation_->GetChecker()->AsETSChecker();
     auto *declNode = GetDeclNode();
     if (HasObjectFlag(ETSObjectFlags::BUILTIN_TYPE) && declNode == nullptr) {
         declNode = SuperType()->GetDeclNode();
     }
     if (declNode == nullptr) {
         ES2PANDA_ASSERT(checker->IsAnyError());
-        return;
-    }
-
-    TypeStackElement tse {checker, this, {{diagnostic::CYCLIC_INHERITANCE, {this->Name()}}}, declNode->Start()};
-    if (tse.HasTypeError()) {
         return;
     }
     InstantiateProperties();
@@ -1463,7 +1458,7 @@ void ETSObjectType::InstantiateProperties() const
         return;
     }
 
-    ES2PANDA_ASSERT(!propertiesInstantiated_);
+    ES2PANDA_ASSERT(!propertiesInstantiated_ && declNode_ != nullptr);
     declNode_->Check(checker);
 
     auto subst = effectiveSubstitution_ == nullptr
