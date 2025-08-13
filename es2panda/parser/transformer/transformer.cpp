@@ -1365,13 +1365,6 @@ std::vector<ir::AstNode *> Transformer::CreateVariableDeclarationForDecorators(i
             return res;
         }
         case ir::AstNodeType::CLASS_DECLARATION: {
-            auto classDecorators = node->AsClassDeclaration()->Decorators();
-            for (size_t i = 0; i < classDecorators.size(); i++) {
-                util::StringView varName = CreateNewVariable(false);
-                res.push_back(CreateVariableDeclarationWithIdentify(varName, VariableParsingFlags::LET, nullptr,
-                                                                    false, classDecorators[i]->Expr(), true));
-            }
-
             auto ctorParamsDecorators = node->AsClassDeclaration()->Definition()->Ctor()->GetParamDecorators();
             for (size_t i = 0; i < ctorParamsDecorators.size(); i++) {
                 auto ctorParamDecorators = ctorParamsDecorators[i].decorators;

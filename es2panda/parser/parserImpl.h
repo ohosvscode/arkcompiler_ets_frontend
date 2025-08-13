@@ -476,7 +476,6 @@ private:
     ir::ExportAllDeclaration *ParseExportAllDeclaration(const lexer::SourcePosition &startLoc);
     ir::ExportNamedDeclaration *ParseExportNamedSpecifiers(const lexer::SourcePosition &startLoc, bool isType);
     ir::ExportNamedDeclaration *ParseNamedExportDeclaration(const lexer::SourcePosition &startLoc,
-                                                            ArenaVector<ir::Decorator *> &&decorators,
                                                             ArenaVector<ir::Annotation *> &&annotations);
     ir::Identifier *ParseNamedExport(const lexer::Token &exportedToken);
     void CheckStrictReservedWord() const;
@@ -576,8 +575,7 @@ private:
     ir::ClassDeclaration *ParseClassStatement(StatementParsingFlags flags, bool isDeclare,
                                               ArenaVector<ir::Decorator *> &&decorators,
                                               ArenaVector<ir::Annotation *> &&annotations, bool isAbstract = false);
-    ir::ClassDeclaration *ParseClassDeclaration(bool idRequired, ArenaVector<ir::Decorator *> &&decorators,
-                                                ArenaVector<ir::Annotation *> &&annotations, bool isDeclare = false,
+    ir::ClassDeclaration *ParseClassDeclaration(bool idRequired, ArenaVector<ir::Annotation *> &&annotations, bool isDeclare = false,
                                                 bool isAbstract = false, bool isExported = false,
                                                 bool isAnnotation = false);
     ir::TSTypeAliasDeclaration *ParseTsTypeAliasDeclaration(bool isDeclare);
