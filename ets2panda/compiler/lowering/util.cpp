@@ -16,6 +16,7 @@
 #include "util.h"
 
 #include "compiler/lowering/scopesInit/scopesInitPhase.h"
+#include "generated/signatures.h"
 #include "ir/expressions/identifier.h"
 
 namespace ark::es2panda::compiler {
@@ -69,6 +70,10 @@ void ClearTypesVariablesAndScopes(ir::AstNode *node) noexcept
         if (nn->IsIdentifier()) {
             nn->AsIdentifier()->SetVariable(nullptr);
         }
+        if (nn->IsClassDefinition()) {
+            nn->AsClassDefinition()->SetModifiers(static_cast<ir::ClassDefinitionModifiers>(
+                nn->AsClassDefinition()->Modifiers() & ~ir::ClassDefinitionModifiers::CLASSDEFINITION_CHECKED));
+        }
         if (!nn->IsETSTypeReference()) {
             nn->Iterate([&](ir::AstNode *child) { doNode(child); });
         }
@@ -110,11 +115,85 @@ ArenaSet<varbinder::Variable *> FindCaptured(ArenaAllocator *allocator, ir::AstN
 // Rerun varbinder on the node. (First clear typesVariables and scopes)
 varbinder::Scope *Rebind(varbinder::ETSBinder *varBinder, ir::AstNode *node)
 {
-    auto *scope = NearestScope(node->Parent());
-    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
+    if (node->IsProgram()) {
+        auto program = node->AsETSModule()->Program();
+        if (program->IsPackage()) {
+            return nullptr;
+        }
 
-    ClearTypesVariablesAndScopes(node);
-    InitScopesPhaseETS::RunExternalNode(node, varBinder);
+        for (auto [_, program_list] : program->ExternalSources()) {
+            for (auto prog : program_list) {
+                prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+                prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void {
+                    if (ast->IsClassDefinition()) {
+                        ast->AsClassDefinition()->AddPendingToBody();
+                    } else if (ast->IsTSInterfaceBody()) {
+                        ast->AsTSInterfaceBody()->AddPendingToBody();
+                    }
+                });
+                prog->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+                prog->Ast()->ClearScope();
+                for (auto *statement : prog->Ast()->Statements()) {
+                    if (statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal()) {
+                        prog->SetGlobalClass(statement->AsClassDeclaration()->Definition());
+                        break;
+                    }
+                }
+            }
+        }
+
+        program->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+        program->Ast()->IterateRecursively([](ir::AstNode *ast) -> void {
+            if (ast->IsClassDefinition()) {
+                ast->AsClassDefinition()->AddPendingToBody();
+            } else if (ast->IsTSInterfaceBody()) {
+                ast->AsTSInterfaceBody()->AddPendingToBody();
+            }
+        });
+        program->Ast()->IterateRecursively([](ir::AstNode *ast) -> void { ast->CleanUp(); });
+        program->Ast()->ClearScope();
+        for (auto *statement : program->Ast()->Statements()) {
+            if (statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal()) {
+                program->SetGlobalClass(statement->AsClassDeclaration()->Definition());
+                break;
+            }
+        }
+
+        varBinder->CleanUp();
+        for (auto *phase : GetRebindPhase()) {
+            phase->Apply(varBinder->GetContext(), program);
+        }
+        return varBinder->TopScope();
+    }
+
+    auto *scope = NearestScope(node->Parent());
+    if (node->IsProgram()) {
+        ES2PANDA_ASSERT(node->IsETSModule());
+        auto module = node->AsETSModule();
+        auto topScope = module->Program()->GlobalScope();
+        ClearTypesVariablesAndScopes(node);
+        varBinder->Functions().clear();
+        varBinder->ResetAllScopes(topScope, topScope, topScope);
+        for (auto [bindingName, _] : topScope->Bindings()) {
+            if (!topScope->IsForeignBinding(bindingName)) {
+                topScope->EraseBinding(bindingName);
+            }
+        }
+        for (auto *statement : module->Program()->Ast()->Statements()) {
+            if (statement->IsClassDeclaration() && statement->AsClassDeclaration()->Definition()->IsGlobal()) {
+                module->Program()->SetGlobalClass(statement->AsClassDeclaration()->Definition());
+                break;
+            }
+        }
+        auto scopePhase = compiler::InitScopesPhaseETS();
+        scopePhase.PrepareTopScopeForRecheck(varBinder->GetContext(), module->Program());
+        scope = varBinder->GetScope();
+        scopePhase.HandleETSModule(module);
+    } else {
+        ClearTypesVariablesAndScopes(node);
+        auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, scope);
+        InitScopesPhaseETS::RunExternalNode(node, varBinder);
+    }
     varBinder->ResolveReferencesForScopeWithContext(node, scope);
 
     return scope;

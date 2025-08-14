@@ -46,6 +46,7 @@
 #include "checker/ASchecker.h"
 #include "checker/JSchecker.h"
 #include "public/public.h"
+#include "compiler/lowering/util.h"
 
 namespace ark::es2panda::compiler {
 

@@ -25,7 +25,7 @@
 
 static es2panda_Impl *impl = nullptr;
 
-static auto source = std::string("function main() { \nlet a = 5;\n assert(a == 5);\n  }");
+static auto source = std::string("class A { foo() { \nlet a = 5;\n a == 5; } } function main() {}");
 
 static es2panda_AstNode *letStatement = nullptr;
 static es2panda_AstNode *assertStatement = nullptr;
@@ -46,7 +46,7 @@ static void FindLet(es2panda_AstNode *ast)
 
 static void FindAssert(es2panda_AstNode *ast)
 {
-    if (!impl->IsAssertStatement(ast)) {
+    if (!impl->IsBinaryExpression(ast)) {
         impl->AstNodeIterateConst(ctx, ast, FindAssert);
         return;
     }
@@ -61,7 +61,7 @@ static void FindMainDef(es2panda_AstNode *ast)
     }
     auto scriptFunc = impl->MethodDefinitionFunction(ctx, ast);
     if (scriptFunc == nullptr ||
-        std::string("main") != impl->IdentifierName(ctx, impl->ScriptFunctionId(ctx, scriptFunc))) {
+        std::string("foo") != impl->IdentifierName(ctx, impl->ScriptFunctionId(ctx, scriptFunc))) {
         impl->AstNodeIterateConst(ctx, ast, FindMainDef);
         return;
     }
@@ -88,16 +88,13 @@ static bool ChangeAst(es2panda_Context *context)
     size_t n = 0;
     ctx = context;
     impl->AstNodeIterateConst(context, Ast, FindLet);
-    impl->AstNodeIterateConst(context, Ast, FindAssert);
     impl->AstNodeIterateConst(context, Ast, FindMainDef);
+    impl->AstNodeIterateConst(context, mainScriptFunc, FindAssert);
     if (mainScriptFunc == nullptr || letStatement == nullptr || assertStatement == nullptr) {
         return false;
     }
     auto mainFuncBody = impl->ScriptFunctionBody(context, mainScriptFunc);
     std::cout << impl->AstNodeDumpJSONConst(context, mainScriptFunc) << std::endl;
-    auto assertStatementTest = impl->AssertStatementTest(context, assertStatement);
-    std::cout << impl->AstNodeDumpJSONConst(context, letStatement) << std::endl;
-    std::cout << impl->AstNodeDumpJSONConst(context, assertStatementTest) << std::endl;
 
     std::string className = std::string("b");
     auto *memForName = static_cast<char *>(impl->AllocMemory(context, className.size() + 1, 1));
@@ -111,18 +108,15 @@ static bool ChangeAst(es2panda_Context *context)
     auto declaration = impl->CreateVariableDeclaration(
         context, Es2pandaVariableDeclarationKind::VARIABLE_DECLARATION_KIND_LET, &declarator, 1);
 
-    impl->BinaryExpressionSetLeft(context, assertStatementTest, assertIdent);
-    auto newAssertStatement = impl->CreateAssertStatement(context, assertStatementTest, nullptr);
+    impl->BinaryExpressionSetLeft(context, assertStatement, assertIdent);
 
-    es2panda_AstNode *newMainStatements[2] = {declaration, newAssertStatement};
+    es2panda_AstNode *newMainStatements[2] = {declaration, assertStatement};
     impl->BlockStatementSetStatements(context, mainFuncBody, newMainStatements, 2U);
     impl->AstNodeForEach(Ast, SetRightParent, context);
     std::cout << impl->AstNodeDumpJSONConst(context, Ast) << std::endl;
-
-    impl->AstNodeRecheck(context, declaration);
-    impl->AstNodeRecheck(context, newAssertStatement);
-
     std::cout << impl->AstNodeDumpEtsSrcConst(context, Ast) << std::endl;
+
+    impl->AstNodeRecheck(context, Ast);
     return true;
 }
 

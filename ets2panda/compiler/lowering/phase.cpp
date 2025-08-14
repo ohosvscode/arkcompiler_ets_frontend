@@ -114,6 +114,13 @@ static InitScopesPhaseTs g_initScopesPhaseTs;
 static InitScopesPhaseJs g_initScopesPhaseJs;
 // NOLINTEND(fuchsia-statically-constructed-objects)
 
+std::vector<Phase *> GetRebindPhase(){
+    return {
+        &g_initScopesPhaseEts,
+        &g_resolveIdentifiers,
+    };
+}
+
 std::vector<Phase *> GetETSPhaseList()
 {
     // clang-format off

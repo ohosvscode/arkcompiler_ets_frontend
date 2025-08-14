@@ -246,4 +246,12 @@ void AstNode::SetTransformedNode(std::string_view const transformationName, AstN
     transformedNode->SetOriginalNode(this);
     transformedNode_ = std::make_optional(std::make_pair(transformationName, transformedNode));
 }
+
+void AstNode::CleanUp()
+{
+    SetVariable(nullptr);
+    if (IsScopeBearer()) {
+        ClearScope();
+    }
+}
 }  // namespace ark::es2panda::ir
