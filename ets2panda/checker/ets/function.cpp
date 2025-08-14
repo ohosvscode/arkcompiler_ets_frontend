@@ -573,7 +573,7 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             return false;
         }
 
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (!ValidateSignatureInvocationContext(substitutedSig, argument, index, flags)) {
             return false;
         }
@@ -586,7 +586,7 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
                                                     std::size_t index, TypeRelationFlag flags)
 {
     Type *targetType = substitutedSig->Params()[index]->TsType();
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Type *argumentType = argument->Check(this);
 
     flags |= (TypeRelationFlag::ONLY_CHECK_WIDENING);
@@ -739,7 +739,7 @@ Signature *ETSChecker::ValidateSignature(
     }
     auto count = std::min(signature->ArgCount(), argCount);
     // Check all required formal parameter(s) first
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     if (!ValidateSignatureRequiredParams(signature, arguments, flags, argTypeInferenceRequired, reportError)) {
         return nullptr;
     }
@@ -833,7 +833,7 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
                 // Bridges are never invoked direcly
                 continue;
             }
-            
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *concreteSig = ValidateSignature(std::make_tuple(sig, typeArguments, relationFlags), arguments, pos,
                                                   argTypeInferenceRequired, signatures.size() == 1);
             if (concreteSig == nullptr) {
@@ -896,7 +896,7 @@ Signature *ETSChecker::GetMostSpecificSignature(ArenaVector<Signature *> &compat
         return nullptr;
     }
 
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     if (!TypeInference(mostSpecificSignature, arguments, resolveFlags)) {
         return nullptr;
     }
@@ -954,10 +954,10 @@ Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
                                           const lexer::SourcePosition &pos, std::string_view signatureKind,
                                           TypeRelationFlag resolveFlags)
 {
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto compatibleSignatures = CollectSignatures(signatures, typeArguments, arguments, pos, resolveFlags);
     if (!compatibleSignatures.empty()) {
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *sig = GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
         // NOTE (DZ):   skip Promise<T> constructor/then/catch check -
         //              temporary solution, need to be removed after fixing OHOS code!
@@ -1347,7 +1347,7 @@ Signature *ETSChecker::ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpres
         auto *currentReceiver = candidateFunctionType->Params()[0];
         trailingLambda->Function()->EmplaceParams(currentReceiver);
         sigContainLambdaWithReceiverAsParam.emplace_back(sig);
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         signature = ValidateSignatures(sigContainLambdaWithReceiverAsParam, callExpr->TypeParams(), arguments,
                                        callExpr->Start(), "call",
                                        TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
@@ -1357,7 +1357,7 @@ Signature *ETSChecker::ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpres
         sigContainLambdaWithReceiverAsParam.clear();
         trailingLambda->Function()->ClearParams();
     }
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return ValidateSignatures(normalSig, callExpr->TypeParams(), arguments, callExpr->Start(), "call",
                               TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
 }
@@ -1432,28 +1432,28 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
 {
     if (callExpr->TrailingBlock() == nullptr) {
         auto sig =
-            
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
         sig = MakeSignatureInvocable(sig, callExpr);
         UpdateDeclarationFromSignature(callExpr, sig);
         return sig;
     }
 
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto arguments = ExtendArgumentsWithFakeLamda(callExpr);
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto sig = ResolvePotentialTrailingLambdaWithReceiver(callExpr, signatures, arguments);
     if (sig != nullptr) {
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         TransformTraillingLambda(callExpr, sig);
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         TrailingLambdaTypeInference(sig, callExpr->Arguments());
         UpdateDeclarationFromSignature(callExpr, sig);
         callExpr->SetIsTrailingCall(true);
         return sig;
     }
 
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     sig = ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
     sig = MakeSignatureInvocable(sig, callExpr);
     if (sig != nullptr) {
@@ -1476,7 +1476,7 @@ Signature *ETSChecker::ResolveConstructExpression(ETSObjectType *type, const Are
         }
         return sig;
     }
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return ValidateSignatures(type->ConstructSignatures(), nullptr, arguments, pos, "construct");
 }
 
@@ -2308,12 +2308,12 @@ ir::MethodDefinition *ETSChecker::CreateMethod(const util::StringView &name, ir:
                                                varbinder::FunctionParamScope *paramScope, ir::TypeNode *returnType,
                                                ir::AstNode *body)
 {
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *nameId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *scope = ProgramAllocator()->New<varbinder::FunctionScope>(ProgramAllocator(), paramScope);
     // clang-format off
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *const func = ProgramAllocNode<ir::ScriptFunction>(
         ProgramAllocator(), ir::ScriptFunction::ScriptFunctionData {
             // CC-OFFNXT(G.FMT.05-CPP) project codestyle clang format off
@@ -2337,11 +2337,11 @@ ir::MethodDefinition *ETSChecker::CreateMethod(const util::StringView &name, ir:
         func->Scope()->Find(varbinder::VarBinder::MANDATORY_PARAM_THIS).variable->SetTsType(classDef->TsType());
     }
 
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcExpr = ProgramAllocNode<ir::FunctionExpression>(func);
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *nameClone = nameId->Clone(ProgramAllocator(), nullptr);
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *method = util::NodeAllocator::ForceSetParent<ir::MethodDefinition>(
         ProgramAllocator(), ir::MethodDefinitionKind::METHOD, nameClone, funcExpr, modifiers, ProgramAllocator(),
         false);
@@ -2357,7 +2357,7 @@ varbinder::FunctionParamScope *ETSChecker::CopyParams(
 
     for (auto *const it : params) {
         auto *const paramOld = it->AsETSParameterExpression();
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *typeOld = paramOld->Clone(ProgramAllocator(), paramOld->Parent());
         ES2PANDA_ASSERT(typeOld != nullptr);
         auto *const paramNew = typeOld->AsETSParameterExpression();
@@ -2451,7 +2451,7 @@ ir::ScriptFunction *ETSChecker::CreateLambdaFunction(ir::BlockStatement *trailin
     if (IsLastParameterLambdaWithReceiver(sig)) {
         auto *actualLambdaType =
             sig->Function()->Params().back()->AsETSParameterExpression()->TypeAnnotation()->AsETSFunctionType();
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *receiverOfTrailingBlock =
             actualLambdaType->Params()[0]->Clone(ProgramAllocator(), nullptr)->AsExpression();
         auto *receiverVar = receiverOfTrailingBlock->AsETSParameterExpression()->Ident()->Variable();
@@ -2464,7 +2464,7 @@ ir::ScriptFunction *ETSChecker::CreateLambdaFunction(ir::BlockStatement *trailin
         params.emplace_back(receiverOfTrailingBlock);
         trailingLambdaHasReceiver = true;
     }
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcNode = ProgramAllocNode<ir::ScriptFunction>(
         ProgramAllocator(),
         SFunctionData {trailingBlock,
@@ -2483,13 +2483,13 @@ void ETSChecker::TransformTraillingLambda(ir::CallExpression *callExpr, Signatur
     auto *trailingBlock = callExpr->TrailingBlock();
     ES2PANDA_ASSERT(trailingBlock != nullptr);
 
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcNode = CreateLambdaFunction(trailingBlock, sig);
     funcNode->AddFlag(ir::ScriptFunctionFlags::TRAILING_LAMBDA);
     ReplaceScope(funcNode->Body(), trailingBlock, funcNode->Scope());
     callExpr->SetTrailingBlock(nullptr);
 
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *arrowFuncNode = ProgramAllocNode<ir::ArrowFunctionExpression>(funcNode, ProgramAllocator());
     arrowFuncNode->SetRange(trailingBlock->Range());
     arrowFuncNode->SetParent(callExpr);
@@ -2503,12 +2503,12 @@ ArenaVector<ir::Expression *> ETSChecker::ExtendArgumentsWithFakeLamda(ir::CallE
     ArenaVector<ir::Expression *> params(ProgramAllocator()->Adapter());
 
     ArenaVector<ir::Statement *> statements(ProgramAllocator()->Adapter());
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *body = ProgramAllocNode<ir::BlockStatement>(ProgramAllocator(), std::move(statements));
     ES2PANDA_ASSERT(body != nullptr);
     body->SetScope(funcScope);
 
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *funcNode = ProgramAllocNode<ir::ScriptFunction>(
         ProgramAllocator(),
         ir::ScriptFunction::ScriptFunctionData {body, ir::FunctionSignature(nullptr, std::move(params), nullptr),
@@ -2516,7 +2516,7 @@ ArenaVector<ir::Expression *> ETSChecker::ExtendArgumentsWithFakeLamda(ir::CallE
     ES2PANDA_ASSERT(funcNode != nullptr);
     funcNode->SetScope(funcScope);
     funcScope->BindNode(funcNode);
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto *arrowFuncNode = ProgramAllocNode<ir::ArrowFunctionExpression>(funcNode, ProgramAllocator());
     ES2PANDA_ASSERT(arrowFuncNode != nullptr);
     arrowFuncNode->SetParent(callExpr);
@@ -2647,7 +2647,7 @@ Signature *ETSChecker::FirstMatchSignatures(ir::CallExpression *expr, checker::T
 
     auto &signatures = expr->IsETSConstructorCall() ? calleeType->AsETSObjectType()->ConstructSignatures()
                                                     : calleeType->AsETSFunctionType()->CallSignaturesOfMethodOrArrow();
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return ResolveTrailingLambda(signatures, expr, expr->Start());
 }
 
@@ -2666,7 +2666,7 @@ Signature *ETSChecker::MatchOrderSignatures(ArenaVector<Signature *> &signatures
                 !IsSignatureAccessible(sig, Context().ContainingClass(), Relation())) {
                 continue;
             }
-            
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
             auto *concreteSig = ValidateOrderSignature(std::make_tuple(sig, typeArguments, relationFlags), arguments,
                                                        pos, argTypeInferenceRequired, signatures.size() == 1);
 
@@ -2737,7 +2737,7 @@ Signature *ETSChecker::ValidateOrderSignature(
 
     auto count = std::min(signature->ArgCount(), argCount);
     // Check all required formal parameter(s) first
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     if (!ValidateOrderSignatureRequiredParams(signature, arguments, flags, argTypeInferenceRequired) ||
         !signatureMatchContext.ValidSignatureMatchStatus()) {
         return nullptr;
@@ -2825,7 +2825,7 @@ bool ETSChecker::ValidateOrderSignatureRequiredParams(Signature *substitutedSig,
             return false;
         }
 
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         if (!ValidateOrderSignatureInvocationContext(substitutedSig, argument, index, flags)) {
             return false;
         }
@@ -2855,7 +2855,7 @@ bool ETSChecker::ValidateOrderSignatureInvocationContext(Signature *substitutedS
                                                          std::size_t index, TypeRelationFlag flags)
 {
     Type *targetType = substitutedSig->Params()[index]->TsType();
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Type *argumentType = argument->Check(this);
 
     flags |= TypeRelationFlag::ONLY_CHECK_WIDENING;
@@ -2870,21 +2870,21 @@ bool ETSChecker::ValidateOrderSignatureInvocationContext(Signature *substitutedS
 Signature *ETSChecker::ResolveTrailingLambda(ArenaVector<Signature *> &signatures, ir::CallExpression *callExpr,
                                              const lexer::SourcePosition &pos, const TypeRelationFlag reportFlag)
 {
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto arguments = ExtendArgumentsWithFakeLamda(callExpr);
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     auto sig = ResolvePotentialTrailingLambda(callExpr, signatures, arguments);
     if (sig != nullptr) {
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         TransformTraillingLambda(callExpr, sig);
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         TrailingLambdaTypeInference(sig, callExpr->Arguments());
         UpdateDeclarationFromSignature(callExpr, sig);
         callExpr->SetIsTrailingCall(true);
         return sig;
     }
 
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     sig = MatchOrderSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, reportFlag);
     if (sig != nullptr) {
         EnsureValidCurlyBrace(callExpr);
@@ -2913,7 +2913,7 @@ Signature *ETSChecker::ResolvePotentialTrailingLambda(ir::CallExpression *callEx
         auto *currentReceiver = candidateFunctionType->Params()[0];
         trailingLambda->Function()->EmplaceParams(currentReceiver);
         sigContainLambdaWithReceiverAsParam.emplace_back(sig);
-        
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         signature = MatchOrderSignatures(sigContainLambdaWithReceiverAsParam, callExpr->TypeParams(), arguments,
                                          callExpr->Start(),
                                          TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
@@ -2923,7 +2923,7 @@ Signature *ETSChecker::ResolvePotentialTrailingLambda(ir::CallExpression *callEx
         sigContainLambdaWithReceiverAsParam.clear();
         trailingLambda->Function()->ClearParams();
     }
-    
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     return MatchOrderSignatures(normalSig, callExpr->TypeParams(), arguments, callExpr->Start(),
                                 TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
 }
