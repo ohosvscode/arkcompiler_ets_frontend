@@ -328,14 +328,14 @@ bool ETSChecker::StartChecker(varbinder::VarBinder *varbinder, const util::Optio
 
     bool isEvalMode = (debugInfoPlugin_ != nullptr);
     if (UNLIKELY(isEvalMode)) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         debugInfoPlugin_->PreCheck();
     }
 
     CheckProgram(Program(), true);
 
     if (UNLIKELY(isEvalMode)) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         debugInfoPlugin_->PostCheck();
     }
 
@@ -772,7 +772,7 @@ Type *ETSChecker::TypeError(varbinder::Variable *var, const diagnostic::Diagnost
 
 void ETSChecker::HandleUpdatedCallExpressionNode(ir::CallExpression *callExpr)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     VarBinder()->AsETSBinder()->HandleCustomNodes(callExpr);
 }
 
