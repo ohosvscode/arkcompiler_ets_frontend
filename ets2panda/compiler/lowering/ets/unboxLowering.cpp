@@ -1354,7 +1354,13 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
             ReplaceInParent(nnexpr, nnexpr->Expr());
             return;
         }
-        nnexpr->SetTsType(uctx_->checker->GetNonNullishType(nnexpr->Expr()->TsType()));
+
+        // Keep the behavior consistent with Check(ir::TSNonNullExpression *expr)
+        // If the actual [smart] type is definitely 'null' or 'undefined', throw a warning and return originalType
+        auto *exprType =
+            nnexpr->Expr()->TsType()->DefinitelyETSNullish() ? nnexpr->Check(uctx_->checker) : nnexpr->Expr()->TsType();
+
+        nnexpr->SetTsType(uctx_->checker->GetNonNullishType(exprType));
         nnexpr->SetOriginalType(nnexpr->TsType());
     }
 
