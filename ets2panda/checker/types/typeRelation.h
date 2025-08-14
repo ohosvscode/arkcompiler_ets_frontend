@@ -122,6 +122,11 @@ public:
         cached_.clear();
     }
 
+    void Reserve(size_t cnt)
+    {
+        cached_.reserve(cnt);
+    }
+
 private:
     ArenaUnorderedMap<RelationKey, RelationEntry> cached_;
 };

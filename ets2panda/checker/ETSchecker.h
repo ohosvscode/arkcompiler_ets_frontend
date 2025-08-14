@@ -106,6 +106,7 @@ public:
           overloadSigContainer_(Allocator()->Adapter()),
           readdedChecker_(Allocator()->Adapter())
     {
+        apparentTypes_.reserve(50000);
     }
 
     ~ETSChecker() override = default;

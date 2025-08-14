@@ -29,6 +29,10 @@ Checker::Checker(ThreadSafeArenaAllocator *allocator, util::DiagnosticEngine &di
 {
     relation_ = ProgramAllocator()->New<TypeRelation>(this);
     globalTypes_ = ProgramAllocator()->New<GlobalTypesHolder>(ProgramAllocator());
+    identicalResults_.Reserve(800000);      // Preallocate for large type relationships
+    assignableResults_.Reserve(500);         // Base capacity for assignments
+    uncheckedCastableResults_.Reserve(50000); // Mid-sized cast buffer
+    supertypeResults_.Reserve(800000);      // Match identicalResults_ capacity
 }
 
 void Checker::Initialize(varbinder::VarBinder *varbinder)

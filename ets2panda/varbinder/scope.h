@@ -73,7 +73,7 @@ public:
     NO_COPY_SEMANTIC(Scope);
     NO_MOVE_SEMANTIC(Scope);
 
-    using VariableMap = ArenaUnorderedMap<util::StringView, Variable *>;
+    using VariableMap = ArenaMap<util::StringView, Variable *>;
     using InsertResult = std::pair<VariableMap::const_iterator, bool>;
 
     virtual ScopeType Type() const = 0;
