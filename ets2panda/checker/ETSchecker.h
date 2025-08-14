@@ -285,6 +285,8 @@ public:
     varbinder::Variable *GetExtensionFuncVarInFunctionScope(const ir::MemberExpression *const memberExpr);
     varbinder::Variable *ResolveInstanceExtension(const ir::MemberExpression *memberExpr);
     void CheckImplicitSuper(ETSObjectType *classType, Signature *ctorSig);
+    ArenaVector<ark::es2panda::ir::Statement *> ExtractFromIfStatement(
+        const ArenaVector<ark::es2panda::ir::Statement *> &stmts);
     void CheckThisOrSuperCallInConstructor(ETSObjectType *classType, Signature *ctorSig);
     void CheckExpressionsInConstructor(const ArenaVector<const ir::Expression *> &arguments);
     ArenaVector<const ir::Expression *> CheckMemberOrCallOrObjectExpressionInConstructor(const ir::Expression *arg);
