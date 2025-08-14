@@ -15,5 +15,5 @@
 
 function test<T>(){}
 async function foo(){
-    return test<void>();
+    test<void>();
 }
