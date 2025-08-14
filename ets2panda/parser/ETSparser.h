@@ -202,7 +202,7 @@ private:
     bool ParseNamedSpecifiesImport(ArenaVector<ir::ImportSpecifier *> *result,
                                    ArenaVector<ir::ExportSpecifier *> *resultExportDefault,
                                    const std::string &fileName);
-    SpecifiersInfo ParseNamedSpecifiers();
+    SpecifiersInfo ParseNamedSpecifiers(ir::ImportKinds importKind);
     ir::ExportNamedDeclaration *ParseSingleExport(ir::ModifierFlags modifiers);
     ir::ExportNamedDeclaration *ParseSingleExportForAnonymousConst(ir::ModifierFlags modifiers);
     ArenaVector<ir::ETSImportDeclaration *> ParseImportDeclarations();
@@ -301,7 +301,10 @@ private:
     ir::Statement *ParseTryStatement() override;
     ir::Statement *ParseDebuggerStatement() override;
     ir::Statement *ParseDefaultIfSingleExport(ir::ModifierFlags modifiers);
-    ir::Statement *ParseExport(lexer::SourcePosition startLoc, ir::ModifierFlags modifiers);
+    ir::Statement *ParseExport(lexer::SourcePosition startLoc, ir::ModifierFlags modifiers,
+                               lexer::PreviousTokenFlags &pTFlags);
+    ir::ExportNamedDeclaration *CreateExportNamedDeclaration(SpecifiersInfo specs, ir::ModifierFlags modifiers,
+                                                             lexer::SourcePosition startLoc);
     ir::Statement *ParseImportDeclaration(StatementParsingFlags flags) override;
     ir::Statement *ParseExportDeclaration(StatementParsingFlags flags) override;
     ir::AnnotatedExpression *ParseVariableDeclaratorKey(VariableParsingFlags flags) override;
@@ -431,7 +434,7 @@ private:
     bool ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, ir::Expression **returnExpression,
                                            const lexer::SourcePosition &startLoc, bool ignoreCallExpression) override;
     bool ParsePotentialNonNullExpression(ir::Expression **expression, lexer::SourcePosition startLoc) override;
-    std::pair<ir::ModifierFlags, lexer::SourcePosition> ParseMemberModifiers();
+    std::pair<ir::ModifierFlags, lexer::SourcePosition> ParseMemberModifiers(lexer::PreviousTokenFlags &pTFlags);
     void SkipInvalidType() const;
     bool IsStructKeyword() const;
 

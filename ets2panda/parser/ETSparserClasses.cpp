@@ -565,7 +565,10 @@ ir::OverloadDeclaration *ETSParser::ParseClassOverloadDeclaration(ir::ModifierFl
 
     ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::NONE,
-        [this, &overloads, overloadDef]() { return ParseOverloadListElement(overloads, overloadDef); }, &endLoc, true);
+        [this, &overloads, overloadDef](lexer::PreviousTokenFlags &) {
+            return ParseOverloadListElement(overloads, overloadDef);
+        },
+        &endLoc, ParseListOptions::ALLOW_TRAILING_SEP);
     overloadDef->SetOverloadedList(std::move(overloads));
     overloadDef->SetRange({startLoc, endLoc});
     ValidateOverloadList(overloadDef->OverloadedList());
@@ -1122,7 +1125,10 @@ ir::OverloadDeclaration *ETSParser::ParseInterfaceOverload(ir::ModifierFlags mod
 
     ParseList(
         lexer::TokenType::PUNCTUATOR_RIGHT_BRACE, lexer::NextTokenFlags::NONE,
-        [this, &overloads, overloadDef]() { return ParseOverloadListElement(overloads, overloadDef); }, &endLoc, true);
+        [this, &overloads, overloadDef](lexer::PreviousTokenFlags &) {
+            return ParseOverloadListElement(overloads, overloadDef);
+        },
+        &endLoc, ParseListOptions::ALLOW_TRAILING_SEP);
 
     overloadDef->SetOverloadedList(std::move(overloads));
     overloadDef->SetRange({startLoc, endLoc});
@@ -1442,7 +1448,7 @@ static bool DeclareIsModifier(lexer::Lexer *lexer)
     return result;
 }
 
-std::pair<ir::ModifierFlags, lexer::SourcePosition> ETSParser::ParseMemberModifiers()
+std::pair<ir::ModifierFlags, lexer::SourcePosition> ETSParser::ParseMemberModifiers(lexer::PreviousTokenFlags &pTFlags)
 {
     auto memberModifiers = ir::ModifierFlags::STATIC | ir::ModifierFlags::PUBLIC;
 
@@ -1451,6 +1457,7 @@ std::pair<ir::ModifierFlags, lexer::SourcePosition> ETSParser::ParseMemberModifi
         if (Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_DEFAULT)) {
             memberModifiers |= ir::ModifierFlags::DEFAULT_EXPORT;
         } else if (Lexer()->TryEatTokenKeyword(lexer::TokenType::KEYW_TYPE)) {
+            pTFlags = lexer::PreviousTokenFlags::KEYWORD_TYPE;
             if (Lexer()->GetToken().Type() == lexer::TokenType::LITERAL_IDENT) {
                 Lexer()->Rewind(savedPos);
             }
