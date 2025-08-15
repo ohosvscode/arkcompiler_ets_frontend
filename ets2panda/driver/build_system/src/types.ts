@@ -96,11 +96,16 @@ export interface ArkTS {
   ETSImportDeclaration: ETSImportDeclaration;
   isEtsScript: Function;
   isImportSpecifier: Function;
+  isImportDefaultSpecifier: Function;
+  isImportNamespaceSpecifier: Function;
   isETSImportDeclaration: Function;
+  ImportSpecifier: Object;
   factory: {
     createEtsScript: Function;
     createImportDeclaration: Function;
     createImportSpecifier: Function;
+    createImportDefaultSpecifier: Function;
+    createImportNamespaceSpecifier: Function;
     createLiteral: Function;
     createIdentifier: Function;
     updateEtsScript: Function;
@@ -287,6 +292,7 @@ export interface IdentifierNode {
 
 export interface ImportSpecifierNode {
   imported?: IdentifierNode;
+  local?: IdentifierNode;
 }
 
 export interface ETSImportDeclaration extends AstNode {

@@ -5,6 +5,12 @@
       },
       "bar": {
         "source": "@ohos.app.ability.ConfigurationConstant.d.ts"
+      },
+      "defaultFoo": {
+        "source": "@ohos.app.ability.common.d.ts"
+      },
+      "NSKit": {
+        "source": "@ohos.app.ability.ConfigurationConstant.d.ts"
       }
     }
 }

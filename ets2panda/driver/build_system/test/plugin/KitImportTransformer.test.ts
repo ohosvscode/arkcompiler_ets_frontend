@@ -35,8 +35,12 @@ export const arktsMock: Partial<ArkTS> = {
     isEtsScript: jest.fn((node) => true),
     isETSImportDeclaration: jest.fn((node) => true),
     isImportSpecifier: jest.fn(() => true),
+    isImportDefaultSpecifier: jest.fn(() => false),
+    isImportNamespaceSpecifier: jest.fn(() => false),
     factory: {
       createImportSpecifier: jest.fn((id) => ({ imported: id })),
+      createImportDefaultSpecifier: jest.fn((id) => ({ imported: id })),
+      createImportNamespaceSpecifier: jest.fn((id) => ({ imported: id })),
       createIdentifier: jest.fn((name) => ({ name })),
       createLiteral: jest.fn((str) => ({ str })),
       createImportDeclaration: jest.fn((source, specifiers) => ({
@@ -129,4 +133,55 @@ describe('KitImportTransformer', () => {
     const result = transformer.transform(astInput as any);
     expect(result.statements).toEqual(astInput.statements);
   });
+
+  it('should transform default import correctly', () => {
+    const arkts = { ...arktsMock };
+
+    arkts.isImportDefaultSpecifier = jest.fn(() => true);
+    arkts.isImportSpecifier = jest.fn(() => false);
+    arkts.isImportNamespaceSpecifier = jest.fn(() => false);
+
+    const transformer = new KitImportTransformer(arkts as ArkTS, mockProgram, './test', mockAliasConfig);
+
+    const astInput = {
+      statements: [
+        {
+          source: { str: 'dynamic@ohos.app.ability.common' },
+          specifiers: [
+            { imported: { name: 'defaultFoo' } }
+          ],
+        },
+      ],
+    };
+
+    const result = transformer.transform(astInput as any);
+
+    expect(result.statements).toEqual(astInput.statements);
+  });
+
+  it('should transform namespace import correctly', () => {
+    const arkts = { ...arktsMock };
+
+    arkts.isImportDefaultSpecifier = jest.fn(() => false);
+    arkts.isImportSpecifier = jest.fn(() => false);
+    arkts.isImportNamespaceSpecifier = jest.fn(() => true);
+
+    const transformer = new KitImportTransformer(arkts as ArkTS, mockProgram, './test', mockAliasConfig);
+
+    const astInput = {
+      statements: [
+        {
+          source: { str: 'dynamic/@ohos.app.ability.ConfigurationConstant' },
+          specifiers: [
+            { imported: { name: 'NSKit' } }
+          ],
+        },
+      ],
+    };
+
+    const result = transformer.transform(astInput as any);
+
+    expect(result.statements).toEqual(astInput.statements);
+  });
+
 });
