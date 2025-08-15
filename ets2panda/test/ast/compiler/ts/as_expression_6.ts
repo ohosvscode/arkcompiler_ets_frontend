@@ -17,4 +17,4 @@
 var a = [5, 5, 5, 5] as const;
 a = [5, 5, 5, /* @@ label */4];
 
-/* @@@ label Error TypeError: Type '4' is not assignable to type '5'.  */
+/* @@@ label Error Semantic error ESE0000: Type '4' is not assignable to type '5'. */

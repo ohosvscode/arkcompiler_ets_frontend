@@ -21,4 +21,4 @@ function b(): [string, number] {
 }
 
 /* @@ label */a = b();
-/* @@@ label Error TypeError: Type '[string, number]' is not assignable to type '[number, string]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[string, number]' is not assignable to type '[number, string]'. */

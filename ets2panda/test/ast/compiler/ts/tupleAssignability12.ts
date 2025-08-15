@@ -17,4 +17,4 @@
 var a: [a: number, b: string, c?: number];
 var b: [a: number, b: string, c: number, d: number];
 /* @@ label */a = b;
-/* @@@ label Error TypeError: Type '[a: number, b: string, c: number, d: number]' is not assignable to type '[a: number, b: string, c?: number]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '[a: number, b: string, c: number, d: number]' is not assignable to type '[a: number, b: string, c?: number]'. */

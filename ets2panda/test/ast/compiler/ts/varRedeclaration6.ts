@@ -16,4 +16,4 @@
 
 var a: [number, string, number];
 var /* @@ label */a: [a: number, b: string, c?: number];
-/* @@@ label Error TypeError: Subsequent variable declaration must have the same type. Variable 'a' must be of type '[number, string, number]', but here has type '[a: number, b: string, c?: number]'.  */
+/* @@@ label Error Semantic error ESE0316: Subsequent variable declaration must have the same type. Variable 'a' must be of type '[number, string, number]', but here has type '[a: number, b: string, c?: number]'. */

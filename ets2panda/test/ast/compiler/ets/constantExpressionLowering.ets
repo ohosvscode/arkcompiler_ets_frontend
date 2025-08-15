@@ -22,6 +22,6 @@ const a = +(flag)
 const b = -(flag)
 const c = ~(flag)
 
-/* @@? 21:11 Error TypeError: Wrong operand type for unary expression */
-/* @@? 22:11 Error TypeError: Wrong operand type for unary expression */
-/* @@? 23:11 Error TypeError: Wrong operand type for unary expression */
+/* @@? 21:11 Error Semantic error ESE0347: Wrong operand type for unary expression */
+/* @@? 22:11 Error Semantic error ESE0347: Wrong operand type for unary expression */
+/* @@? 23:11 Error Semantic error ESE0347: Wrong operand type for unary expression */

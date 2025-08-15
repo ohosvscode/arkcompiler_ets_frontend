@@ -15,4 +15,4 @@
 
 
 function foo(a?/* @@ label */= 5) { }
-/* @@@ label Error SyntaxError: Parameter cannot have question mark and initializer  */
+/* @@@ label Error Syntax error ESY0000: Parameter cannot have question mark and initializer */

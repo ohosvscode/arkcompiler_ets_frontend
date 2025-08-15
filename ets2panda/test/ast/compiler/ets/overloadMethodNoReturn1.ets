@@ -31,4 +31,4 @@ function /*@@ label */foo(x: int, y: int): int{
 function main() {
 }
 
-/* @@@ label Error TypeError: Not all code paths return a value. */
+/* @@? 21:23 Error Semantic error ESE0104: Not all code paths return a value. */

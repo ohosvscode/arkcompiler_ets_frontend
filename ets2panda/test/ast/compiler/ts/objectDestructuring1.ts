@@ -15,4 +15,4 @@
 
 
 var { a } = {};
-/* @@? 17:5 Error TypeError: Property a does not exist on type { }.  */
+/* @@? 17:5 Error Semantic error ESE0000: Property a does not exist on type { }. */

@@ -15,4 +15,4 @@
 
 
 var ctor1: new /* @@ label */abstract (a: number, b: string) => number;
-/* @@@ label Error SyntaxError: '(' expected  */
+/* @@@ label Error Syntax error ESY0000: '(' expected */

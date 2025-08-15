@@ -382,3 +382,4 @@
     }
   }
 }
+Warning: 'foo' has already imported [/workspaces/arkcompiler/ets_frontend/ets2panda/test/parser/ets/import_tests/import_several_2.ets:15:623]

@@ -435,4 +435,4 @@
     }
   }
 }
-Warning: The catch statement with type annotation is deprecated, use catch(e). [tryDefaultCatches.ets:19:15]
+[tryDefaultCatches.ets:19:15] Warning W33781: The catch statement with type annotation is deprecated, use catch(e).

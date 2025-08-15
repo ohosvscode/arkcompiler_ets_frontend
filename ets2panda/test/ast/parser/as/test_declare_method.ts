@@ -18,4 +18,4 @@ class A {
     declare foo/* @@ label */(a: i32): i32 { }
 }
 
-/* @@@ label Error SyntaxError: 'declare' modifier cannot appear on class elements of this kind  */
+/* @@@ label Error Syntax error ESY0000: 'declare' modifier cannot appear on class elements of this kind */

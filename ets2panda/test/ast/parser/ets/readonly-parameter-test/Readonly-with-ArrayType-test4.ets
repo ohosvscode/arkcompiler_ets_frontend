@@ -18,4 +18,4 @@ function foo (x: Readonly<int[]>) {
     let x1 : int[]
     x1 = /* @@ label */x
 }
-/* @@@ label Error TypeError: Type 'readonly Array<Int>' cannot be assigned to type 'Array<Int>' */
+/* @@@ label Error Semantic error ESE0318: Type 'readonly Array<Int>' cannot be assigned to type 'Array<Int>' */

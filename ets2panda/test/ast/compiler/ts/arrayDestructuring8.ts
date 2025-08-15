@@ -16,4 +16,4 @@
 
 var [a = [1, "foo"], b] = [[true, false], ["foo", "bar"]];
 /* @@ label */a = {};
-/* @@@ label Error TypeError: Type '{ }' is not assignable to type 'boolean[] | (number | string)[]'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ }' is not assignable to type 'boolean[] | (number | string)[]'. */

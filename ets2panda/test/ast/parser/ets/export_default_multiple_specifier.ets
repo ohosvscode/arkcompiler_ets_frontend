@@ -18,4 +18,4 @@ function foo(): void {}
 
 export default {myFunc as default, foo as default}
 
-/* @@? 22:1 Error SyntaxError: export default is not allowed to export multiple specifiers. */
+/* @@? 22:1 Error Syntax error ESY0005: export default is not allowed to export multiple specifiers. */

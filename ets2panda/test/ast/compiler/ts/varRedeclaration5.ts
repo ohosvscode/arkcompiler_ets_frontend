@@ -20,4 +20,4 @@ var a: { a: number, b: string };
 var a: { a: string, b: number };
 */
 /* @@ label */a;
-/* @@@ label Error TypeError: Cannot find name a  */
+/* @@@ label Error Semantic error ESE0000: Cannot find name a */

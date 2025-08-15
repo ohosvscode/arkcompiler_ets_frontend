@@ -18,4 +18,4 @@ var a: any;
 var b: undefined;
 a in /* @@ label */b;
 
-/* @@@ label Error TypeError: Object is possibly 'undefined'.  */
+/* @@@ label Error Semantic error ESE0000: Object is possibly 'undefined'. */

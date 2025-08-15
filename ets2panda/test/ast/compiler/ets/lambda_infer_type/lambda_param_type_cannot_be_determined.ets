@@ -19,4 +19,4 @@ function main() {
     /* @@ label */foo((value) => {})
 }
 
-/* @@@ label Error TypeError: No matching call signature for foo((value: *ERROR_TYPE*) => void)  */
+/* @@? 19:34 Error Semantic error ESE0091: Type 'void' is not compatible with the enclosing method's return type 'undefined' */

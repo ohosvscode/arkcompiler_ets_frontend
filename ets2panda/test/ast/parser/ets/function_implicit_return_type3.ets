@@ -17,4 +17,4 @@
 function void1(i: int) {}
 let fn: (i: int) => int = /* @@ label */void1;
 
-/* @@@ label Error TypeError: Type '(i: Int) => void' cannot be assigned to type '(i: Int) => Int'  */
+/* @@@ label Error Semantic error ESE0318: Type '(i: Int) => void' cannot be assigned to type '(i: Int) => Int' */

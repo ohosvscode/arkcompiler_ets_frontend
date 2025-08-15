@@ -25,4 +25,4 @@ interface B extends A {
 interface C extends B {
 
 }
-/* @@@ label Error TypeError: Type A recursively references itself as a base type.  */
+/* @@@ label Error Semantic error ESE0312: Type A recursively references itself as a base type. */

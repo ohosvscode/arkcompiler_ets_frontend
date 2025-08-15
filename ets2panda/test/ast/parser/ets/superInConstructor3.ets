@@ -44,4 +44,4 @@ function foo(arg : A) {
     return arg;
 }
 
-/* @@@ label Error TypeError: Using super is not allowed in constructor  */
+/* @@@ label Error Semantic error ESE0235: Using super is not allowed in constructor */

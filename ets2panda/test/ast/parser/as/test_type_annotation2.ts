@@ -16,5 +16,5 @@
 
 let a: i32[
 
-/* @@@ label Error SyntaxError: ']' expected  */
+/* @@@ label Error Syntax error ESY0000: ']' expected */
 /* @@ label */

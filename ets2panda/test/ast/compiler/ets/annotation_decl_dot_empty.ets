@@ -17,5 +17,5 @@
 {
 }
 
-/* @@? 16:12 Error SyntaxError: Invalid annotation name. */
-/* @@? 17:1 Error SyntaxError: Identifier expected. */
+/* @@? 16:12 Error Syntax error ESY0329: Invalid annotation name. */
+/* @@? 17:1 Error Syntax error ESY0122: Identifier expected. */

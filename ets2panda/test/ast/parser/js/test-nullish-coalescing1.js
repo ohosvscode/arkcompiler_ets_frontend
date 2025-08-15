@@ -15,4 +15,4 @@
 
 
 (null ?? null || null/* @@ label */)
-/* @@@ label Error SyntaxError: Nullish coalescing operator ?? requires parens when mixing with logical operators.  */
+/* @@@ label Error Syntax error ESY0059: Nullish coalescing operator ?? requires parens when mixing with logical operators. */

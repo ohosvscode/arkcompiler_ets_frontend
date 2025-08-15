@@ -23,4 +23,4 @@ class B extends A {
     }
 }
 
-/* @@@ label Error SyntaxError: Private field 'a' must be declared in an enclosing class  */
+/* @@@ label Error Syntax error ESY0000: Private field 'a' must be declared in an enclosing class */

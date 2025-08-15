@@ -40,7 +40,7 @@ function main(): void {
 }
 
 
-/* @@@ label1 Error TypeError: No matching call signature for foo("field2")  */
-/* @@@ label2 Error TypeError: Type '"field2"' is not compatible with type '"abcd"|A|undefined|"foo"|"field1"' at index 1  */
-/* @@@ label3 Error TypeError: No matching call signature for foo("other field")  */
-/* @@@ label4 Error TypeError: Type '"other field"' is not compatible with type '"abcd"|A|undefined|"foo"|"field1"' at index 1  */
+/* @@@ label1 Error Semantic error ESE0127: No matching call signature for foo("field2") */
+/* @@@ label2 Error Semantic error ESE0046: Type '"field2"' is not compatible with type '"abcd"|A|undefined|"foo"|"field1"' at index 1 */
+/* @@@ label3 Error Semantic error ESE0127: No matching call signature for foo("other field") */
+/* @@@ label4 Error Semantic error ESE0046: Type '"other field"' is not compatible with type '"abcd"|A|undefined|"foo"|"field1"' at index 1 */

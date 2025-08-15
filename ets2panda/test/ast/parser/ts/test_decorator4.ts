@@ -17,4 +17,4 @@
 class Foo {
     /* @@ label */@dec a();
 }
-/* @@@ label Error SyntaxError: A decorator can only decorate a method implementation, not an overload.  */
+/* @@@ label Error Syntax error ESY0000: A decorator can only decorate a method implementation, not an overload. */

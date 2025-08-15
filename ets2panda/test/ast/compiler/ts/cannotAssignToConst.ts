@@ -17,4 +17,4 @@
 const a = 5;
 /* @@ label */a = 5;
 
-/* @@@ label Error TypeError: Cannot assign to a because it is a constant.  */
+/* @@@ label Error Semantic error ESE0000: Cannot assign to a because it is a constant. */

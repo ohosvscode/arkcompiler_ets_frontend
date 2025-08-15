@@ -15,4 +15,4 @@
 
 
 var var1: (is: number | string) => asserts is/* @@ label */;
-/* @@@ label Error SyntaxError: Type expected  */
+/* @@@ label Error Syntax error ESY0000: Type expected */

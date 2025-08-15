@@ -18,4 +18,4 @@ interface foo {
     [/* @@ label */5]: void
 }
 
-/* @@@ label Error SyntaxError: Identifier expected.  */
+/* @@@ label Error Syntax error ESY0000: Identifier expected. */

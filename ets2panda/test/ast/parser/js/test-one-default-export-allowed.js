@@ -19,4 +19,4 @@ flags: [module]
 
 export default a = 1;
 export default /* @@ label */b = 2;
-/* @@@ label Error SyntaxError: Variable '*default*' has already been declared.  */
+/* @@@ label Error Syntax error ESY0000: Variable '*default*' has already been declared. */

@@ -18,4 +18,4 @@ function foo() {
     this./* @@ label */#bar = "baz";
 }
 
-/* @@@ label Error SyntaxError: Private field 'bar' must be declared in an enclosing class  */
+/* @@@ label Error Syntax error ESY0000: Private field 'bar' must be declared in an enclosing class */

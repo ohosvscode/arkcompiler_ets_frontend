@@ -16,4 +16,4 @@
 
 let a = { "foo" /* @@ label */}
 
-/* @@@ label Error SyntaxError: ':' expected  */
+/* @@@ label Error Syntax error ESY0000: ':' expected */

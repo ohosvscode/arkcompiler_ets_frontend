@@ -19,4 +19,4 @@ var /* @@ label */{ a: { b: [c = 2, d] = ["foo", true] } = { b: [2, "foo"] } } =
 
 
 
-/* @@@ label Error TypeError: Object literal may only specify known properties, and property 't' does not exist in the pattern.  */
+/* @@@ label Error Semantic error ESE0000: Object literal may only specify known properties, and property 't' does not exist in the pattern. */

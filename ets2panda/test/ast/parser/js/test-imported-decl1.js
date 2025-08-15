@@ -20,4 +20,4 @@ flags: [module]
 
 import * as b from "foo"
 import {/* @@ label */b} from "bar"
-/* @@@ label Error SyntaxError: Variable 'b' has already been declared.  */
+/* @@@ label Error Syntax error ESY0000: Variable 'b' has already been declared. */

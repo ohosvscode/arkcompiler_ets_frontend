@@ -16,4 +16,4 @@
 export /* @@ label */{foo} from "./export"
 export {foo} from "./export_2"
 
-/* @@@ label Error TypeError: Ambiguous export 'foo' */
+/* @@@ label Error Semantic error ESE0362: Ambiguous export 'foo' */

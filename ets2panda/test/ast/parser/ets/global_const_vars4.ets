@@ -27,4 +27,4 @@ class ABC {
     public main(): void {}
 }
 
-/* @@@ label Error TypeError: Cannot assign to a readonly variable date  */
+/* @@@ label Error Semantic error ESE0298: Cannot assign to a readonly variable date */

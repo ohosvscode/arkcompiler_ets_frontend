@@ -114,3 +114,6 @@ function main(): void {
 }
 
 
+/* @@? 30:19 Error Semantic error ESE0124: Expected 0 arguments, got 1. */
+/* @@? 30:19 Error Semantic error ESE0127: No matching construct signature for std.core.Char(String) */
+/* @@? 30:28 Error Semantic error ESE0046: Type 'String' is not compatible with type 'Char' at index 1 */

@@ -16,4 +16,4 @@
 
 a + 2;
 const a = 6;
-/* @@? 18:7 Error TypeError: Block-scoped variable 'a' used before its declaration  */
+/* @@? 18:7 Error Semantic error ESE0000: Block-scoped variable 'a' used before its declaration */

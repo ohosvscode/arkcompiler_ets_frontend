@@ -15,4 +15,4 @@
 
 
 ~a /* @@ label */b
-/* @@@ label Error SyntaxError: Unexpected token 'b'. */
+/* @@@ label Error Syntax error ESY0227: Unexpected token 'b'. */

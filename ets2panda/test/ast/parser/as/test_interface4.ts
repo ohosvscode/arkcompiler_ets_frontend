@@ -18,4 +18,4 @@ interface foo {
     [key/* @@ label */]: externref
 }
 
-/* @@@ label Error SyntaxError: ':' expected.  */
+/* @@@ label Error Syntax error ESY0000: ':' expected. */

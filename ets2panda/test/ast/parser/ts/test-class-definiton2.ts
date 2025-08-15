@@ -17,4 +17,4 @@
 class Foo {
     private readonly [a]/* @@ label */(){}
 }
-/* @@@ label Error SyntaxError: Class method can not be declare nor readonly  */
+/* @@@ label Error Syntax error ESY0000: Class method can not be declare nor readonly */

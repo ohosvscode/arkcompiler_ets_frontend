@@ -18,4 +18,4 @@ var a: bigint;
 var b: any;
 /* @@ label */a in b;
 
-/* @@@ label Error TypeError: The left-hand side of an 'in' expression must be of type 'any', 'string', 'number', or 'symbol'.  */
+/* @@@ label Error Semantic error ESE0000: The left-hand side of an 'in' expression must be of type 'any', 'string', 'number', or 'symbol'. */

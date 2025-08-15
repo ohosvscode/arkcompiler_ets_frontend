@@ -18,4 +18,4 @@ function main(): void {
     /* @@ label */++c;
 }
 
-/* @@@ label Error TypeError: Cannot assign to a constant variable c */
+/* @@@ label Error Semantic error ESE0298: Cannot assign to a constant variable c */

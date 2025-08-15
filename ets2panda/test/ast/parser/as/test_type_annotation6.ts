@@ -16,5 +16,5 @@
 
 let b: ((a: i32, b?: void, c: u8) => i32) |
 
-/* @@@ label Error SyntaxError: 'null' expected  */
+/* @@@ label Error Syntax error ESY0000: 'null' expected */
 /* @@ label */

@@ -17,4 +17,4 @@
 class Foo {
     constructor(/* @@ label */private readonly [bar]) { };
 }
-/* @@@ label Error SyntaxError: A parameter property may not be declared using a binding pattern.  */
+/* @@@ label Error Syntax error ESY0000: A parameter property may not be declared using a binding pattern. */

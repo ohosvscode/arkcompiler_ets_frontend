@@ -28,4 +28,4 @@ var o: {
     }
 };
 
-/* @@@ label Error TypeError: 'c' is referenced directly or indirectly in its own initializer ot type annotation.  */
+/* @@@ label Error Semantic error ESE0314: 'c' is referenced directly or indirectly in its own initializer ot type annotation. */

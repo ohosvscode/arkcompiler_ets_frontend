@@ -18,11 +18,11 @@
 }
 let x = [1, 2, 3].map(identity)[0];
 
-/* @@? 19:9 Error TypeError: No matching call signature for map(<A>(a: A) => A) */
-/* @@? 19:9 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 19:9 Error TypeError: No matching call signature for map(<A>(a: A) => A) */
-/* @@? 19:9 Error TypeError: Indexed access is not supported for such expression type. */
-/* @@? 19:23 Error TypeError: Type '<A>(a: A) => A' is not compatible with type '(value: Int, index: Double, array: Array<Int>) => A' at index 1 */
-/* @@? 19:23 Error TypeError: Type '<A>(a: A) => A' is not compatible with type '(value: Int, index: Double, array: ReadonlyArray<Int>) => A' at index 1 */
-/* @@? 19:23 Error TypeError: Type '<A>(a: A) => A' is not compatible with type '(value: Int, index: Double, array: Array<Int>) => A' at index 1 */
-/* @@? 19:23 Error TypeError: Type '<A>(a: A) => A' is not compatible with type '(value: Int, index: Double, array: ReadonlyArray<Int>) => A' at index 1 */
+/* @@? 19:9 Error Semantic error ESE0127: No matching call signature for map(<A>(a: A) => A) */
+/* @@? 19:9 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+/* @@? 19:9 Error Semantic error ESE0127: No matching call signature for map(<A>(a: A) => A) */
+/* @@? 19:9 Error Semantic error ESE0252: Indexed access is not supported for such expression type. */
+/* @@? 19:23 Error Semantic error ESE0046: Type '<A>(a: A) => A' is not compatible with type '(value: Int, index: Double, array: Array<Int>) => A' at index 1 */
+/* @@? 19:23 Error Semantic error ESE0046: Type '<A>(a: A) => A' is not compatible with type '(value: Int, index: Double, array: ReadonlyArray<Int>) => A' at index 1 */
+/* @@? 19:23 Error Semantic error ESE0046: Type '<A>(a: A) => A' is not compatible with type '(value: Int, index: Double, array: Array<Int>) => A' at index 1 */
+/* @@? 19:23 Error Semantic error ESE0046: Type '<A>(a: A) => A' is not compatible with type '(value: Int, index: Double, array: ReadonlyArray<Int>) => A' at index 1 */

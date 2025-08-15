@@ -17,4 +17,4 @@
 var a = [5, 5, 5, 5] as const;
 a = [5, 5, 5, /* @@ label */"bar"];
 
-/* @@@ label Error TypeError: Type '"bar"' is not assignable to type '5'.  */
+/* @@@ label Error Semantic error ESE0000: Type '"bar"' is not assignable to type '5'. */

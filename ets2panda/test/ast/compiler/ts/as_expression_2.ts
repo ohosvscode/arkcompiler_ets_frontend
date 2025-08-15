@@ -17,4 +17,4 @@
 var a: any;
 /* @@ label */a as const;
 
-/* @@@ label Error TypeError: A 'const' assertions can only be applied to references to enum members, or string, number, boolean, array, or object literals.  */
+/* @@@ label Error Semantic error ESE0000: A 'const' assertions can only be applied to references to enum members, or string, number, boolean, array, or object literals. */

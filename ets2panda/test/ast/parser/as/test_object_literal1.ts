@@ -16,4 +16,4 @@
 
 let a = { /* @@ label */[5 + 6] }
 
-/* @@@ label Error SyntaxError: Identifier expected  */
+/* @@@ label Error Syntax error ESY0000: Identifier expected */

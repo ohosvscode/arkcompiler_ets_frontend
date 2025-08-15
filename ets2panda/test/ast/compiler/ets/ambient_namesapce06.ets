@@ -23,5 +23,5 @@ declare namespace MySpace{
     authorName: string = "Jima"
 }
 
-/* @@? 23:26 Error TypeError: The initial value does not match the expected value.  */
-/* @@? 23:5 Error TypeError: Initializer for field 'authorName' does not match the expected definition in the ambient annotation 'ClassAuthor'.  */
+/* @@? 23:5 Error Semantic error ESE0039: Initializer for field 'authorName' does not match the expected definition in the ambient annotation 'ClassAuthor'. */
+/* @@? 23:26 Error Semantic error ESE0036: The initial value does not match the expected value. */

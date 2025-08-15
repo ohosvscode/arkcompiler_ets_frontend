@@ -25,4 +25,4 @@ interface c {
 }
 var a5: c;
 /* @@ label */a5.bar.foo[0].a.bar = false;
-/* @@@ label Error TypeError: Type 'boolean' is not assignable to type 'string | number'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'boolean' is not assignable to type 'string | number'. */

@@ -17,4 +17,4 @@
 var a: boolean[];
 a = [/* @@ label */5n,false];
 
-/* @@@ label Error TypeError: Type 'bigint' is not assignable to type 'boolean'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'bigint' is not assignable to type 'boolean'. */

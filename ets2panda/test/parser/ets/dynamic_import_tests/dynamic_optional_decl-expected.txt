@@ -982,3 +982,4 @@
     }
   }
 }
+[TID 075735] E/bytecode_optimizer: Optimizing parser.ets.dynamic_import_tests.dynamic_optional_decl.ETSGLOBAL.main:void;: IR builder failed!

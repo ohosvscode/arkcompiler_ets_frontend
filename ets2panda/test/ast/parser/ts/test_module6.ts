@@ -17,4 +17,4 @@
 declare module "foo" {
     import a = require("bar"/* @@ label */[0]);
 }
-/* @@@ label Error SyntaxError: ')' expected.  */
+/* @@@ label Error Syntax error ESY0000: ')' expected. */

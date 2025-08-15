@@ -18,4 +18,4 @@ interface A {
     [x: string]: boolean,
     /* @@ label */a: string;
 }
-/* @@@ label Error TypeError: Property 'a' of type 'string' is not assignable to string index type 'boolean'.  */
+/* @@@ label Error Semantic error ESE0327: Property 'a' of type 'string' is not assignable to string index type 'boolean'. */

@@ -21,4 +21,4 @@ interface A {
 }
 
 var /* @@ label */a: A = { a: 5, b: "foo" };
-/* @@@ label Error TypeError: Type '{ a: 5; b: "foo"; }' is not assignable to type 'A'.  */
+/* @@@ label Error Semantic error ESE0000: Type '{ a: 5; b: "foo"; }' is not assignable to type 'A'. */

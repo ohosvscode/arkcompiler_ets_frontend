@@ -17,4 +17,4 @@
 a = 2;
 let /* @@ label */a: number;
 
-/* @@@ label Error TypeError: Block-scoped variable 'a' used before its declaration  */
+/* @@@ label Error Semantic error ESE0000: Block-scoped variable 'a' used before its declaration */

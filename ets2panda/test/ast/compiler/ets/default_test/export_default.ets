@@ -18,9 +18,9 @@ export { val as default };
 
 export { default } from '.'; 
 
-/* @@? 19:8 Error TypeError: Only one default export is allowed in a module  */
-/* @@? 19:18 Error SyntaxError: Unexpected token, expected 'as'.  */
-/* @@? 19:18 Error SyntaxError: Unexpected token '}'.  */
-/* @@? 19:20 Error SyntaxError: Cannot find name 'from' to export.  */
-/* @@? 19:20 Error SyntaxError: Cannot find name 'gensym%%_anonymous_const' to export.  */
-/* @@? 19:25 Error SyntaxError: Unexpected token, expected ',' or '}'.  */
+/* @@? 19:8 Error Semantic error ESE0374: Only one default export is allowed in a module */
+/* @@? 19:18 Error Syntax error ESY0095: Unexpected token, expected 'as'. */
+/* @@? 19:18 Error Syntax error ESY0227: Unexpected token '}'. */
+/* @@? 19:20 Error Syntax error ESY0279: Cannot find name 'from' to export. */
+/* @@? 19:20 Error Syntax error ESY0279: Cannot find name 'gensym%%_anonymous_const' to export. */
+/* @@? 19:25 Error Syntax error ESY0229: Unexpected token, expected ',' or '}'. */

@@ -19,4 +19,4 @@ class Person {
 }
 let a = [1, { a: 1, b: 2 } : /* @@ label */Person];
 
-/* @@@ label Error SyntaxError: Unexpected token.  */
+/* @@@ label Error Syntax error ESY0000: Unexpected token. */

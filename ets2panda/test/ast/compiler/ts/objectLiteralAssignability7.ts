@@ -15,4 +15,4 @@
 
 
 var a: { a: number } | { a: string } | { a: boolean } = { /* @@ label */b: "foo" };
-/* @@@ label Error TypeError: Object literal may only specify known properties, and "b" does not exist in type '{ a: number; } | { a: string; } | { a: boolean; }'.  */
+/* @@@ label Error Semantic error ESE0000: Object literal may only specify known properties, and "b" does not exist in type '{ a: number; } | { a: string; } | { a: boolean; }'. */

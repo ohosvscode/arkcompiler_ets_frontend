@@ -24,4 +24,4 @@ final class B extends A {
     }
 }
 
-/* @@@ label Error TypeError: 'foo_in_A' is an instance property of 'B'  */
+/* @@@ label Error Semantic error ESE0208: 'foo_in_A' is an instance property of 'B' */

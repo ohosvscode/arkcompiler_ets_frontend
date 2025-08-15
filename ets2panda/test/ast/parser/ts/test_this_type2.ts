@@ -17,4 +17,4 @@
 class A {
     static a: number | /* @@ label */this;
 }
-/* @@@ label Error SyntaxError: A 'this' type is available only in a non-static member of a class or interface.  */
+/* @@@ label Error Syntax error ESY0000: A 'this' type is available only in a non-static member of a class or interface. */

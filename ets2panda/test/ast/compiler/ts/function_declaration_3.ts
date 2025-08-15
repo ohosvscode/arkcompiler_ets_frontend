@@ -18,4 +18,4 @@ function foo(): string {
 /* @@ label */return false;
 }
 
-/* @@@ label Error TypeError: Type 'boolean' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'boolean' is not assignable to type 'string'. */

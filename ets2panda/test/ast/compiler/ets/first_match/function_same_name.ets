@@ -23,5 +23,5 @@ function foo(a:number){}
 function foo2(a:string){}
 overload foo{foo2}
 
-/* @@? 19:24 Error TypeError: Method with the same name as overload declaration 'foo', overloadlist must list this medhod. */
-/* @@? 24:13 Error TypeError: Method with the same name as overload declaration 'foo', overloadlist must list this medhod. */
+/* @@? 19:24 Error Semantic error ESE0397: Method with the same name as overload declaration 'foo', overloadlist must list this medhod. */
+/* @@? 24:13 Error Semantic error ESE0397: Method with the same name as overload declaration 'foo', overloadlist must list this medhod. */

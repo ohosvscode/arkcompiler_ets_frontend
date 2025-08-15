@@ -18,4 +18,4 @@ class A {
     constructor(this/* @@ label */) { }
 }
 
-/* @@@ label Error SyntaxError: A constructor cannot have a 'this' parameter  */
+

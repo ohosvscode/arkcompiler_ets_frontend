@@ -16,5 +16,5 @@
 
 var var1: (is: number | string) => (number | string) /* @@ label */is /* @@ label1 */number;
 
-/* @@@ label Error SyntaxError: Unexpected token 'is'. */
-/* @@@ label1 Error SyntaxError: Unexpected token 'number'. */
+/* @@@ label Error Syntax error ESY0227: Unexpected token 'is'. */
+/* @@@ label1 Error Syntax error ESY0227: Unexpected token 'number'. */

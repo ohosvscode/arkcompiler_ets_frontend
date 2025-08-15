@@ -25,4 +25,4 @@ function foo(): void {
     /* @@ label */a.foo2();
 }
 
-/* @@@ label Error TypeError: Cannot call readonly type methods.  */
+

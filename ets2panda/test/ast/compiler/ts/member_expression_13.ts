@@ -18,4 +18,4 @@ var a = {foo : {bar : {baz : 5}}};
 var b: string;
 /* @@ label */b = a?.foo?.bar?.['baz'];
 
-/* @@@ label Error TypeError: Type 'number' is not assignable to type 'string'.  */
+/* @@@ label Error Semantic error ESE0000: Type 'number' is not assignable to type 'string'. */

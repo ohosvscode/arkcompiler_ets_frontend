@@ -15,4 +15,4 @@
 
 
 type bar /* @@ label */number;
-/* @@@ label Error SyntaxError: '=' expected  */
+/* @@@ label Error Syntax error ESY0000: '=' expected */

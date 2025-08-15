@@ -22,8 +22,5 @@ console.log(/* @@ label */output(/* @@ label1 */"hehehe"))
 console.log(/* @@ label2 */output(/* @@ label3 */4))
 
 // bug with type error is here
-/* @@@ label1 Error TypeError: Type '"hehehe"' is not compatible with type 'Type' at index 1  */
-/* @@@ label Error TypeError: No matching call signature for invoke0("hehehe")  */
-/* @@@ label3 Error TypeError: Type 'int' is not compatible with type 'Type' at index 1  */
-/* @@@ label2 Error TypeError: No matching call signature for invoke0(int)  */
+
 

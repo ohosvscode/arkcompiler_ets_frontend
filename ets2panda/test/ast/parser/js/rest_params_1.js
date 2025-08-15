@@ -18,7 +18,7 @@ function f4(a, b,...c^ {
 }
 
 
-/* @@? 16:22 Error SyntaxError: Unexpected token, expected an identifier.  */
+/* @@? 16:22 Error Syntax error ESY0067: Rest parameter must be the last formal parameter. */
 /* @@? 1:1 Node {
     "type": "Program"
 }  */

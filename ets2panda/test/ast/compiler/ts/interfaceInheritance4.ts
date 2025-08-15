@@ -25,4 +25,4 @@ interface B {
 }
 
 interface /* @@ label */C extends A, B { }
-/* @@@ label Error TypeError: Interface 'C' incorrectly extends interface 'B'  */
+/* @@@ label Error Semantic error ESE0320: Interface 'C' incorrectly extends interface 'B' */

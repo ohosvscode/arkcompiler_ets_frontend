@@ -18,4 +18,4 @@ var c: string;
 ({ a: { c } } = { a: { /* @@ label */b } })
 
 
-/* @@@ label Error TypeError: Cannot find name b  */
+/* @@@ label Error Semantic error ESE0000: Cannot find name b */

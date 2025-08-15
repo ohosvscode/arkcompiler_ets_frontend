@@ -15,4 +15,4 @@
 
 const z = null
 
-/* @@? 16:7 Error TypeError: Cannot infer type for variable 'z'.  */
+/* @@? 16:7 Error Semantic error ESE0000: Cannot infer type for variable 'z'. */

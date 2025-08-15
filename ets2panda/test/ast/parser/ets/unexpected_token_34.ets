@@ -23,5 +23,6 @@ switch (a /* @@ label */{
         console.log("bbb")
 }
 
-/* @@@ label Error SyntaxError: Unexpected token '{', expected ')'  */
+/* @@? 18:9 Error Semantic error ESE0162: Incompatible types. Found: boolean, required: char , byte , short , int, long , Char , Byte , Short , Int, Long , String or an enum type */
+/* @@@ label Error Syntax error ESY0230: Expected ')', got '{'. */
 
