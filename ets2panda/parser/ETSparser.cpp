@@ -1415,6 +1415,9 @@ ir::ExportNamedDeclaration *ETSParser::ParseSingleExport(ir::ModifierFlags modif
 
     exports.emplace_back(AllocNode<ir::ExportSpecifier>(exported, ParseNamedExport(&token)));
     exports.back()->SetRange(exported->Range());
+    if ((modifiers & ir::ModifierFlags::DEFAULT_EXPORT) != 0) {
+        exports[0]->AddModifier(ir::ModifierFlags::DEFAULT_EXPORT);
+    }
     auto result = AllocNode<ir::ExportNamedDeclaration>(Allocator(), static_cast<ir::StringLiteral *>(nullptr),
                                                         std::move(exports));
     result->SetRange(exported->Range());

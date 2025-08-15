@@ -17,8 +17,7 @@
 #define ES2PANDA_IR_SRCDUMP_H
 
 #include <ir/astNode.h>
-#include <lexer/token/sourceLocation.h>
-#include "generated/tokenType.h"
+#include "parser/JsdocHelper.h"
 #include <util/ustring.h>
 
 #include <sstream>
@@ -42,7 +41,7 @@ using NodeVariant =
 class SrcDumper {
 public:
     explicit SrcDumper(const ir::AstNode *node);
-    explicit SrcDumper(const ir::AstNode *node, bool isDeclgen);
+    explicit SrcDumper(const ir::AstNode *node, bool isDeclgen, bool needDumpJsdoc = false);
 
     void Add(const std::string &str);
     void Add(int8_t i);
@@ -84,6 +83,13 @@ public:
         return isIndirectDepPhase_;
     }
 
+    bool NeedDumpJsdoc() const
+    {
+        return jsdocGetter != nullptr;
+    }
+
+    void DumpJsdocBeforeTargetNode(const ir::AstNode *inputNode);
+
     template <typename T>
     void PushTask(T &&task)
     {
@@ -98,6 +104,7 @@ private:
     bool isDeclgen_ = false;
     bool isIndirectDepPhase_ = false;
     std::unordered_map<std::string, NodeVariant> unExportNode_;
+    std::unique_ptr<parser::JsdocHelper> jsdocGetter {};
 
     std::queue<std::function<void()>> taskQueue_;
 };
