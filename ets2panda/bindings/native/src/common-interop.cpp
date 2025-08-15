@@ -148,6 +148,7 @@ KNativePointer impl_GetPtrVectorElement(KNativePointer ptr, KInt index)
 }
 TS_INTEROP_2(GetPtrVectorElement, KNativePointer, KNativePointer, KInt)
 
+// NOLINTBEGIN
 inline KUInt UnpackUInt(const KByte *bytes)
 {
     const KUInt oneByte = 8U;
@@ -156,6 +157,7 @@ inline KUInt UnpackUInt(const KByte *bytes)
     return (static_cast<KUInt>(bytes[0]) | (static_cast<KUInt>(bytes[1]) << oneByte) |
             (static_cast<KUInt>(bytes[2]) << twoByte) | (static_cast<KUInt>(bytes[3]) << threeByte));
 }
+// NOLINTEND
 
 std::vector<KStringPtr> MakeStringVector(KStringArray strArray)
 {

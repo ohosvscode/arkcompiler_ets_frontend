@@ -21,7 +21,8 @@ import {
 import { BuildConfig } from '../types';
 import { ErrorCode } from '../error_code';
 import { FileManager } from './FileManager';
-import { initKoalaPlugins } from '../init/init_koala_modules';
+import path from 'path'
+import { MEMO_PLUGIN_PATH_FROM_SDK, UI_PLUGIN_PATH_FROM_SDK } from '../pre_define';
 
 export enum PluginHook {
   NEW = 'afterNew',
@@ -67,14 +68,18 @@ type RawPlugins = {
   init: PluginInitFunction | undefined
 };
 
+type ptr = Uint8Array | number | bigint
+
 class PluginContext {
+  private readonly ctxPeer: ptr;
   private ast: object | undefined;
   private program: object | undefined;
   private projectConfig: object | undefined;
   private fileManager: FileManager | undefined;
   private contextPtr: number | undefined;
 
-  constructor() {
+  constructor(ctxPeer: ptr) {
+    this.ctxPeer = ctxPeer
     this.ast = undefined;
     this.program = undefined;
     this.projectConfig = undefined;
@@ -130,13 +135,12 @@ export class PluginDriver {
   private static instance: PluginDriver | undefined;
   private sortedPlugins: Map<PluginHook, PluginExecutor[] | undefined>;
   private allPlugins: Map<string, Plugins>;
-  private context: PluginContext;
+  private context: PluginContext | undefined;
   private logger: Logger = Logger.getInstance();
 
   constructor() {
     this.sortedPlugins = new Map<PluginHook, PluginExecutor[] | undefined>();
     this.allPlugins = new Map<string, Plugins>();
-    this.context = new PluginContext();
   }
 
   public static getInstance(): PluginDriver {
@@ -148,6 +152,10 @@ export class PluginDriver {
 
   public static destroyInstance(): void {
     PluginDriver.instance = undefined;
+  }
+
+  public setPluginContext(ctxPeer: ptr): void {
+    this.context = new PluginContext(ctxPeer)
   }
 
   public initPlugins(projectConfig: BuildConfig): void {
@@ -165,7 +173,6 @@ export class PluginDriver {
           throw ('Failed to load plugin: plugin in wrong format');
         }
         this.logger.printInfo(`Loaded plugin: ', ${key}, ${pluginObject}`);
-
         return {
           name: key,
           init: initFunction
@@ -190,11 +197,13 @@ export class PluginDriver {
       }
     });
 
-    this.context.setProjectConfig(projectConfig);
-    this.context.setFileManager(projectConfig);
+    if (this.context !== undefined) {
+      this.context.setProjectConfig(projectConfig);
+      this.context.setFileManager(projectConfig);
+    }
   }
 
-  private getPlugins(hook: PluginHook) : PluginExecutor[] | undefined {
+  private getPlugins(hook: PluginHook): PluginExecutor[] | undefined {
     if (!this.sortedPlugins.has(hook)) {
       const sortedPlugins: PluginExecutor[] = this.getSortedPlugins(hook);
       if (sortedPlugins.length === 0) {
@@ -245,11 +254,14 @@ export class PluginDriver {
     }
     plugins.forEach((executor: PluginExecutor) => {
       this.logger.printInfo(`executing plugin: ${executor.name}`);
-      return (executor.handler as Function).apply(this.context);
+      return (executor.handler as Function).apply(this.getPluginContext());
     });
   }
 
   public getPluginContext(): PluginContext {
+    if (this.context == undefined) {
+      throw new Error("Plugin context not initialized, pls call setPluginContext before")
+    }
     return this.context;
   }
 }

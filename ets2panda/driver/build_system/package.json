@@ -18,7 +18,7 @@
     "demo_entry1.2_har1.2_hsp1.2:gen_abc": "npm run build && node ./dist/entry.js test/e2e/demo_entry1.2_har1.2_hsp1.2/build_config1.json && node ./dist/entry.js test/e2e/demo_entry1.2_har1.2_hsp1.2/build_config2.json",
     "demo_entry1.2_har1.2_hsp1.1:gen_abc": "npm run build && node ./dist/entry.js test/e2e/demo_entry1.2_har1.2_hsp1.1/build_config.json",
     "demo_entry1.1_har1.1_hsp1.2:gen_abc": "npm run build && node ./dist/entry.js test/e2e/demo_entry1.1_har1.1_hsp1.2/build_config1.json && node ./dist/entry.js test/e2e/demo_entry1.1_har1.1_hsp1.2/build_config2.json",
-    
+
     "demo_entry1.1_har1.2_hsp1.1:gen_abc": "npm run build && node ./dist/entry.js test/e2e/demo_entry1.1_har1.2_hsp1.1/build_config1.json && node ./dist/entry.js test/e2e/demo_entry1.1_har1.2_hsp1.1/build_config2.json",
     "demo_entry1.1_har1.2_hsp1.2:gen_abc": "npm run build && node ./dist/entry.js test/e2e/demo_entry1.1_har1.2_hsp1.2/build_config1.json && node ./dist/entry.js test/e2e/demo_entry1.1_har1.2_hsp1.2/build_config2.json",
     "demo_entry1.2_har1.1_hsp1.2:gen_abc": "npm run build && node ./dist/entry.js test/e2e/demo_entry1.2_har1.1_hsp1.2/build_config1.json && node ./dist/entry.js test/e2e/demo_entry1.2_har1.1_hsp1.2/build_config2.json",
@@ -44,6 +44,8 @@
     "mixed_hap:run": "npm run mixed_hap:gen_decl && npm run mixed_hap:gen_abc",
 
     "demo_hap:gen_abc": "npm run build && node ./dist/entry.js test/demo_hap/build_config.json",
+    "gen_abc_single": "npm run build && node ./dist/entry.js test/single_file/build_config.json",
+    "gen_abc_two": "npm run build && node ./dist/entry.js test/two_files/build_config.json",
 
     "interop_sdk": "npm run build && node ./dist/entry.js test/e2e/demo_interop_sdk/build_config.json",
 
@@ -64,11 +66,13 @@
     "@types/jest": "^29.5.12",
     "@types/node": "22.10.7",
     "babel-jest": "^29.7.0",
+    "babel-loader": "^8.0.5",
     "jest": "^29.7.0",
     "rimraf": "6.0.1",
     "ts-node": "^10.9.2",
     "ts-jest": "^29.1.1",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "json5": "^2.2.3"
   },
   "babel": {
     "presets": [

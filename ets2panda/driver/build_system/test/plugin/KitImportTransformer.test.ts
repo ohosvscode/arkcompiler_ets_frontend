@@ -28,7 +28,6 @@ jest.mock('../../src/pre_define', () => ({
     DYNAMIC_PREFIX: 'dynamic/',
     KIT_CONFIGS_PATH_FROM_SDK: './plugin'
 }));
-import { KitImportTransformer } from '../../src/plugins/KitImportTransformer';
 import { DYNAMIC_PREFIX } from '../../src/pre_define';
 
 export const arktsMock: Partial<ArkTS> = {

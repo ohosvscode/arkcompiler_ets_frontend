@@ -32,7 +32,7 @@ import {
   TS_SUFFIX
 } from '../pre_define';
 import { PluginDriver, PluginHook } from '../plugins/plugins_driver';
-import { initKoalaModules } from '../init/init_koala_modules';
+import { DriverHelper, Es2pandaContextState } from "@es2panda/bindings";
 
 process.on('message', async (message: {
   id: string;
@@ -53,80 +53,69 @@ process.on('message', async (message: {
   const pluginDriver = PluginDriver.getInstance();
   pluginDriver.initPlugins(buildConfig);
 
-  let { arkts, arktsGlobal } = initKoalaModules(buildConfig)
+  const source = fs.readFileSync(fileInfo.filePath, 'utf8');
+  let moduleInfo = moduleInfosMap.get(fileInfo.packageName)!;
+  let filePathFromModuleRoot: string = path.relative(moduleInfo.moduleRootPath, fileInfo.filePath);
+  let declEtsOutputPath: string = path.join(
+  moduleInfo.declgenV1OutPath as string,
+  moduleInfo.packageName,
+  filePathFromModuleRoot
+  );
+  declEtsOutputPath = changeDeclgenFileExtension(declEtsOutputPath, DECL_ETS_SUFFIX);
+  let etsOutputPath: string = path.join(
+  moduleInfo.declgenBridgeCodePath as string,
+  moduleInfo.packageName,
+  filePathFromModuleRoot
+  );
+  etsOutputPath = changeDeclgenFileExtension(etsOutputPath, TS_SUFFIX);
+
+  ensurePathExists(declEtsOutputPath);
+  ensurePathExists(etsOutputPath);
+
+  const staticRecordPath = path.join(
+  moduleInfo.declgenV1OutPath as string,
+  STATIC_RECORD_FILE
+  )
+  const declEtsOutputDir = path.dirname(declEtsOutputPath);
+  const staticRecordRelativePath = changeFileExtension(
+  path.relative(declEtsOutputDir, staticRecordPath).replace(/\\/g, '\/'),
+  '',
+  DECL_TS_SUFFIX
+  );
+  createFileIfNotExists(staticRecordPath, STATIC_RECORD_FILE_CONTENT);
+  let ets2pandaDeclGenCmd: string[] = [
+  '_',
+  '--extension',
+  'ets',
+  '--arktsconfig',
+  fileInfo.arktsConfigFile,
+  fileInfo.filePath
+  ]
+  let helper = new DriverHelper(fileInfo.filePath, ets2pandaDeclGenCmd)
 
   try {
-    const source = fs.readFileSync(fileInfo.filePath, 'utf8');
-    const moduleInfo = moduleInfosMap.get(fileInfo.packageName)!;
-
-    let filePathFromModuleRoot = path.relative(moduleInfo.moduleRootPath, fileInfo.filePath);
-    let declEtsOutputPath = path.join(moduleInfo.declgenV1OutPath!, moduleInfo.packageName, filePathFromModuleRoot);
-    declEtsOutputPath = changeDeclgenFileExtension(declEtsOutputPath, DECL_ETS_SUFFIX);
-
-    let etsOutputPath = path.join(moduleInfo.declgenBridgeCodePath!, moduleInfo.packageName, filePathFromModuleRoot);
-    etsOutputPath = changeDeclgenFileExtension(etsOutputPath, TS_SUFFIX);
-
-    ensurePathExists(declEtsOutputPath);
-    ensurePathExists(etsOutputPath);
-
-    const staticRecordPath = path.join(moduleInfo.declgenV1OutPath!, STATIC_RECORD_FILE);
-    const declEtsOutputDir = path.dirname(declEtsOutputPath);
-    const staticRecordRelativePath = changeFileExtension(
-      path.relative(declEtsOutputDir, staticRecordPath).replace(/\\/g, '/'),
-      '',
-      DECL_TS_SUFFIX
-    );
-    createFileIfNotExists(staticRecordPath, STATIC_RECORD_FILE_CONTENT);
-
-    arktsGlobal.filePath = fileInfo.filePath;
-    arktsGlobal.config = arkts.Config.create([
-      '_',
-      '--extension',
-      'ets',
-      '--arktsconfig',
-      fileInfo.arktsConfigFile,
-      fileInfo.filePath
-    ]).peer;
-
-    arktsGlobal.compilerContext = arkts.Context.createFromStringWithHistory(source);
-    pluginDriver.getPluginContext().setArkTSProgram(arktsGlobal.compilerContext.program);
-    const skipDeclCheck = buildConfig?.skipDeclCheck ?? true;
-
-    arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_PARSED, arktsGlobal.compilerContext.peer, skipDeclCheck);
-    let ast = arkts.EtsScript.fromContext();
-    pluginDriver.getPluginContext().setArkTSAst(ast);
-    pluginDriver.runPluginHook(PluginHook.PARSED);
-
-    arkts.proceedToState(arkts.Es2pandaContextState.ES2PANDA_STATE_CHECKED, arktsGlobal.compilerContext.peer, skipDeclCheck);
-    ast = arkts.EtsScript.fromContext();
-    pluginDriver.getPluginContext().setArkTSAst(ast);
-    pluginDriver.runPluginHook(PluginHook.CHECKED);
-
-    arkts.generateTsDeclarationsFromContext(
-      declEtsOutputPath,
-      etsOutputPath,
-      false,
-      false,
-      staticRecordRelativePath
-    );
+    helper.createCtx(source)
+    helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_PARSED)
+    PluginDriver.getInstance().runPluginHook(PluginHook.PARSED);
+    helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED)
+    PluginDriver.getInstance().runPluginHook(PluginHook.CHECKED);
+    helper.proceedToState(Es2pandaContextState.ES2PANDA_STATE_CHECKED)
+    // Generate 1.0 declaration files & 1.0 glue code
+    helper.generateTsDecl(declEtsOutputPath, etsOutputPath, false, false, staticRecordRelativePath)
 
     logger.printInfo(`[declgen] ${fileInfo.filePath} processed successfully`);
 
-    process.send({ id, success: true });
+    process.send({ success: true, filePath: fileInfo.filePath });
   } catch (err) {
     if (err instanceof Error) {
-      process.send({
+        process.send({
         id,
         success: false,
-        error: `Generate declaration files failed.\n${err?.message || err}`
-      });
+        error: 'Generate declaration files failed.\n' + err.message
+        });
     }
   } finally {
-    if (arktsGlobal?.compilerContext?.peer) {
-      arktsGlobal.es2panda._DestroyContext(arktsGlobal.compilerContext.peer);
-    }
-    if (arktsGlobal?.config) {
-      arkts.destroyConfig(arktsGlobal.config);
-    }
+    helper.finalize();
+    logger.printInfo("declaration files generated")
   }
 });

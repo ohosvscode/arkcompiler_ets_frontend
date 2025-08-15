@@ -30,7 +30,7 @@ set(GENERATED_STAMP ${CHECK_OUTPUT_DIR}/build_consistency_check.stamp)
 find_package(Python3 REQUIRED)
 add_custom_command(
     OUTPUT ${GENERATED_STAMP}
-    COMMAND ${Python3_EXECUTABLE} 
+    COMMAND ${Python3_EXECUTABLE}
            ./../scripts/check_build_system_consistency.py
            "${CMAKE_CURRENT_SOURCE_DIR}/.."
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CHECK_OUTPUT_DIR}
@@ -635,7 +635,6 @@ add_custom_target(gen_yamls DEPENDS es2panda_options_gen es2panda_keywords ${ES2
 
 set(ES2PANDA_PUBLIC_SOURCES
     ${LIB_NAME}.cpp
-    ../declgen_ets2ts/declgenEts2Ts.cpp
     ../declgen_ets2ts/isolatedDeclgenChecker.cpp
     ../util/generateBin.cpp
     ../util/options.cpp

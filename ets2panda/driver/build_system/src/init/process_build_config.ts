@@ -41,12 +41,11 @@ import {
   BUILD_MODE,
   AliasConfig
 } from '../types';
-import { initKoalaModules } from './init_koala_modules';
 
 export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
-  let buildConfig: BuildConfig = { 
+  let buildConfig: BuildConfig = {
     ...projectConfig,
-    isBuildConfigModified: false 
+    isBuildConfigModified: false
   };
   let buildSdkPath: string = buildConfig.buildSdkPath as string;
   buildConfig.pandaSdkPath = buildConfig.pandaSdkPath ?? path.resolve(buildSdkPath, PANDA_SDK_PATH_FROM_SDK);
@@ -58,7 +57,6 @@ export function processBuildConfig(projectConfig: BuildConfig): BuildConfig {
   checkCacheProjectConfig(buildConfig);
   initPlatformSpecificConfig(buildConfig);
   initBuildEnv(buildConfig);
-  initKoalaModules(buildConfig);
   PluginDriver.getInstance().initPlugins(buildConfig);
   initAliasConfig(buildConfig);
   initInteropSDKInfo(buildConfig);
@@ -103,8 +101,14 @@ function initPlatformSpecificConfig(buildConfig: BuildConfig): void {
   }
 
   if (isMac() || isLinux()) {
-    buildConfig.abcLinkerPath = path.join(pandaSdkPath, 'bin', 'ark_link');
-    buildConfig.dependencyAnalyzerPath = path.join(pandaSdkPath, 'bin', 'dependency_analyzer');
+    if (process.env.BUILD_DIR != undefined) {
+      buildConfig.abcLinkerPath = path.join(process.env.BUILD_DIR, 'bin', 'ark_link')
+      buildConfig.dependencyAnalyzerPath = path.join(process.env.BUILD_DIR, 'bin', 'dependency_analyzer');
+
+    } else {
+      buildConfig.abcLinkerPath = path.join(pandaSdkPath, 'bin', 'ark_link');
+      buildConfig.dependencyAnalyzerPath = path.join(pandaSdkPath, 'bin', 'dependency_analyzer');
+    }
   }
 
   if (!buildConfig.enableDeclgenEts2Ts && !fs.existsSync(buildConfig.abcLinkerPath as string)) {

@@ -32,6 +32,7 @@
 #include "ir/ts/tsInterfaceBody.h"
 #include "ir/ts/tsTypeAliasDeclaration.h"
 #include "ir/ts/tsTypeParameter.h"
+#include "public/public.h"
 #include "compiler/lowering/util.h"
 
 #define DEBUG_PRINT 0
@@ -2539,6 +2540,13 @@ bool WriteToFile(const std::string &path, const std::string &content, checker::E
     outStream << content;
     outStream.close();
     return true;
+}
+
+bool GenerateTsDeclarations(es2panda_Context *ctx, const DeclgenOptions &declgenOptions)
+{
+    auto ctxImpl_ = reinterpret_cast<public_lib::Context *>(ctx);
+    auto *checker = reinterpret_cast<checker::ETSChecker *>(ctxImpl_->GetChecker());
+    return GenerateTsDeclarations(checker, ctxImpl_->parserProgram, declgenOptions);
 }
 
 bool GenerateTsDeclarations(checker::ETSChecker *checker, const ark::es2panda::parser::Program *program,

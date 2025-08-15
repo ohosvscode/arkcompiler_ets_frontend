@@ -68,12 +68,17 @@ set(BINDINGS_NAPI_SRC
   ./src/common-interop.cpp
   ./src/convertors-napi.cpp
   ./src/lsp.cpp
+  ./src/common.cpp
+  ./src/bridges.cpp
+  ./../../declgen_ets2ts/declgenEts2Ts.cpp
 )
 
 # PUBLIC arkbase es2panda-lib es2panda-public
 # PRIVATE arkbytecodeopt
 set(ES2PANDA_LIBS
   es2panda_lsp
+  arkbase
+  arkbytecodeopt
 )
 
 set(TS_INTEROP_MODULE 
