@@ -30,9 +30,9 @@ using ark::es2panda::ir::ModifierFlags;
 
 namespace ark::es2panda::lsp {
 
-ArenaVector<AstNode *> GetChildren(AstNode *node, ArenaAllocator *allocator)
+std::vector<AstNode *> GetChildren(AstNode *node, [[maybe_unused]] ArenaAllocator *allocator)
 {
-    ArenaVector<AstNode *> children(allocator->Adapter());
+    std::vector<AstNode *> children {};
 
     if (node == nullptr) {
         return children;
@@ -92,7 +92,7 @@ bool IsDeclarationOrModifier(AstNode *node, AstNode *parent, bool forRename)
 }
 
 std::optional<AstNode *> HandleTSAsExpression(AstNode *node, AstNode *parent,
-                                              const ArenaVector<AstNode *> &parentChildren)
+                                              const std::vector<AstNode *> &parentChildren)
 {
     if (!node->IsTSAsExpression()) {
         return std::nullopt;
@@ -114,7 +114,7 @@ std::optional<AstNode *> HandleTSAsExpression(AstNode *node, AstNode *parent,
 }
 
 std::optional<AstNode *> HandleTSImportType(AstNode *node, AstNode *parent,
-                                            const ArenaVector<AstNode *> &parentChildren, bool forRename,
+                                            const std::vector<AstNode *> &parentChildren, bool forRename,
                                             ArenaAllocator *allocator)
 {
     if (!node->IsTSImportType()) {
@@ -133,7 +133,7 @@ std::optional<AstNode *> HandleTSImportType(AstNode *node, AstNode *parent,
 }
 
 std::optional<AstNode *> HandleImportDeclaration(AstNode *node, AstNode *parent,
-                                                 const ArenaVector<AstNode *> &parentChildren, bool forRename)
+                                                 const std::vector<AstNode *> &parentChildren, bool forRename)
 {
     if (!node->IsImportDeclaration() || !parent->IsImportDeclaration()) {
         return std::nullopt;
@@ -142,7 +142,7 @@ std::optional<AstNode *> HandleImportDeclaration(AstNode *node, AstNode *parent,
 }
 
 inline std::optional<AstNode *> HandleExportAllDeclaration(AstNode *node, AstNode *parent, bool forRename,
-                                                           const ArenaVector<AstNode *> &parentChildren)
+                                                           const std::vector<AstNode *> &parentChildren)
 {
     if (!node->IsExportAllDeclaration() || !parent->IsExportAllDeclaration()) {
         return std::nullopt;
@@ -159,7 +159,7 @@ inline std::optional<AstNode *> HandleTSClassImplements(AstNode *node, AstNode *
 }
 
 inline std::optional<AstNode *> HandleTSInferType(AstNode *node, AstNode *parent,
-                                                  const ArenaVector<AstNode *> &parentChildren)
+                                                  const std::vector<AstNode *> &parentChildren)
 {
     if (!node->IsTSInferType() || !parent->IsTSInferType()) {
         return std::nullopt;
@@ -171,7 +171,7 @@ inline std::optional<AstNode *> HandleTSInferType(AstNode *node, AstNode *parent
 }
 
 inline std::optional<AstNode *> HandleTSTypeParameterDeclaration(AstNode *parent,
-                                                                 const ArenaVector<AstNode *> &parentChildren)
+                                                                 const std::vector<AstNode *> &parentChildren)
 {
     if (!parent->IsTSTypeParameterDeclaration() || !parent->Parent()->IsTSTypeParameterDeclaration()) {
         return std::nullopt;
@@ -179,7 +179,7 @@ inline std::optional<AstNode *> HandleTSTypeParameterDeclaration(AstNode *parent
     return std::make_optional(FindFirstIdentifier(parent, false, parentChildren));
 }
 
-std::optional<AstNode *> HandleTSTypeOperator(AstNode *parent, const ArenaVector<AstNode *> &parentChildren)
+std::optional<AstNode *> HandleTSTypeOperator(AstNode *parent, const std::vector<AstNode *> &parentChildren)
 {
     if (!parent->IsTSTypeOperator()) {
         return std::nullopt;
@@ -196,7 +196,7 @@ std::optional<AstNode *> HandleTSTypeOperator(AstNode *parent, const ArenaVector
 }
 
 std::optional<AstNode *> HandleBasicExpressions(AstNode *node, AstNode *parent,
-                                                const ArenaVector<AstNode *> &parentChildren)
+                                                const std::vector<AstNode *> &parentChildren)
 {
     if ((node->IsNewExpression() && parent->IsNewExpression()) ||
         (node->IsTSVoidKeyword() && parent->IsTSVoidKeyword()) ||
@@ -211,7 +211,7 @@ std::optional<AstNode *> HandleBasicExpressions(AstNode *node, AstNode *parent,
 }
 
 std::optional<AstNode *> HandleBinaryExpressions(AstNode *node, AstNode *parent,
-                                                 const ArenaVector<AstNode *> &parentChildren)
+                                                 const std::vector<AstNode *> &parentChildren)
 {
     if (!parent->IsBinaryExpression()) {
         return std::nullopt;
@@ -227,7 +227,7 @@ std::optional<AstNode *> HandleBinaryExpressions(AstNode *node, AstNode *parent,
 }
 
 std::optional<AstNode *> HandleForStatements(AstNode *node, AstNode *parent,
-                                             const ArenaVector<AstNode *> &parentChildren)
+                                             const std::vector<AstNode *> &parentChildren)
 {
     if ((node->IsForInStatement() && parent->IsForInStatement()) ||
         (node->IsForOfStatement() && parent->IsForOfStatement())) {
@@ -239,7 +239,7 @@ std::optional<AstNode *> HandleForStatements(AstNode *node, AstNode *parent,
 }
 
 std::optional<AstNode *> HandleNonRenameExpressions(AstNode *node, AstNode *parent,
-                                                    const ArenaVector<AstNode *> &parentChildren, bool forRename)
+                                                    const std::vector<AstNode *> &parentChildren, bool forRename)
 {
     if (forRename) {
         return std::nullopt;
@@ -298,7 +298,7 @@ std::optional<AstNode *> HandleDefaultExport(AstNode *node, ArenaAllocator *allo
     return std::nullopt;
 }
 
-inline std::optional<AstNode *> HandleVariableDeclaration(AstNode *parent, const ArenaVector<AstNode *> &parentChildren)
+inline std::optional<AstNode *> HandleVariableDeclaration(AstNode *parent, const std::vector<AstNode *> &parentChildren)
 {
     if (parent->IsVariableDeclaration()) {
         if (auto *identifier = FindFirstIdentifier(parent, false, parentChildren)) {
@@ -309,7 +309,7 @@ inline std::optional<AstNode *> HandleVariableDeclaration(AstNode *parent, const
 }
 
 inline std::optional<AstNode *> HandleExternalModuleReference(AstNode *parent,
-                                                              const ArenaVector<AstNode *> &parentChildren)
+                                                              const std::vector<AstNode *> &parentChildren)
 {
     if (parent->IsTSExternalModuleReference()) {
         if (auto *expr = FindFirstExpression(parent, parentChildren)) {
@@ -319,7 +319,7 @@ inline std::optional<AstNode *> HandleExternalModuleReference(AstNode *parent,
     return std::nullopt;
 }
 
-inline std::optional<AstNode *> HandleModuleSpecifier(AstNode *parent, const ArenaVector<AstNode *> &parentChildren)
+inline std::optional<AstNode *> HandleModuleSpecifier(AstNode *parent, const std::vector<AstNode *> &parentChildren)
 {
     if ((parent->IsImportDeclaration() || parent->IsExportAllDeclaration())) {
         if (auto *moduleSpecifier = FindNodeOfType(parent, AstNodeType::STRING_LITERAL, parentChildren)) {
@@ -330,7 +330,7 @@ inline std::optional<AstNode *> HandleModuleSpecifier(AstNode *parent, const Are
 }
 
 std::optional<AstNode *> HandleExpressionAndTypes(AstNode *node, AstNode *parent,
-                                                  const ArenaVector<AstNode *> &parentChildren, bool forRename,
+                                                  const std::vector<AstNode *> &parentChildren, bool forRename,
                                                   ArenaAllocator *allocator)
 {
     // Expression handlers
@@ -358,7 +358,7 @@ std::optional<AstNode *> HandleExpressionAndTypes(AstNode *node, AstNode *parent
 }
 
 std::optional<AstNode *> HandleModulesAndExports(AstNode *node, AstNode *parent,
-                                                 const ArenaVector<AstNode *> &parentChildren, bool forRename,
+                                                 const std::vector<AstNode *> &parentChildren, bool forRename,
                                                  ArenaAllocator *allocator)
 {
     // Import/Export handlers
@@ -392,7 +392,7 @@ std::optional<AstNode *> GetAdjustedLocation(AstNode *node, bool forRename, Aren
         return std::make_optional(node);
     }
 
-    ArenaVector<AstNode *> parentChildren = GetChildren(parent, allocator);
+    std::vector<AstNode *> parentChildren = GetChildren(parent, allocator);
 
     // Declaration handlers
     if (IsDeclarationOrModifier(node, parent, forRename)) {
@@ -419,7 +419,7 @@ std::optional<AstNode *> GetAdjustedLocation(AstNode *node, bool forRename, Aren
 }
 
 std::optional<AstNode *> GetAdjustedLocationForDeclaration(AstNode *node, bool forRename,
-                                                           const ArenaVector<AstNode *> &children,
+                                                           const std::vector<AstNode *> &children,
                                                            ArenaAllocator *allocator)
 {
     if (!forRename) {
@@ -444,7 +444,7 @@ std::optional<AstNode *> GetAdjustedLocationForDeclaration(AstNode *node, bool f
 }
 
 std::optional<AstNode *> GetAdjustedLocationForImportDeclaration(AstNode *node, bool forRename,
-                                                                 const ArenaVector<AstNode *> &children)
+                                                                 const std::vector<AstNode *> &children)
 {
     if (!node->IsImportDeclaration()) {
         return std::nullopt;
@@ -469,7 +469,7 @@ std::optional<AstNode *> GetAdjustedLocationForImportDeclaration(AstNode *node, 
 }
 
 std::optional<AstNode *> GetAdjustedLocationForExportDeclaration(AstNode *node, bool forRename,
-                                                                 const ArenaVector<AstNode *> &children)
+                                                                 const std::vector<AstNode *> &children)
 {
     if (!node->IsExportAllDeclaration()) {
         return std::nullopt;
@@ -625,7 +625,7 @@ bool CanHaveModifiers(const AstNode &node)
     }
 }
 
-AstNode *FindFirstIdentifier(AstNode *node, bool skipModifiers, const ArenaVector<AstNode *> &children)
+AstNode *FindFirstIdentifier(AstNode *node, bool skipModifiers, const std::vector<AstNode *> &children)
 {
     if (node->IsIdentifier() && (!skipModifiers || !IsModifier(node))) {
         return node;
@@ -638,7 +638,7 @@ AstNode *FindFirstIdentifier(AstNode *node, bool skipModifiers, const ArenaVecto
     return nullptr;
 }
 
-AstNode *FindFirstExpression(AstNode *node, const ArenaVector<AstNode *> &children)
+AstNode *FindFirstExpression(AstNode *node, const std::vector<AstNode *> &children)
 {
     if (node->IsExpression()) {
         return node;
@@ -651,7 +651,7 @@ AstNode *FindFirstExpression(AstNode *node, const ArenaVector<AstNode *> &childr
     return nullptr;
 }
 
-AstNode *FindFirstExpressionAfter(AstNode *node, AstNode *after, const ArenaVector<AstNode *> &children)
+AstNode *FindFirstExpressionAfter(AstNode *node, AstNode *after, const std::vector<AstNode *> &children)
 {
     if (node->IsExpression() && node != after) {
         return node;
@@ -669,7 +669,7 @@ AstNode *FindFirstExpressionAfter(AstNode *node, AstNode *after, const ArenaVect
     return nullptr;
 }
 
-AstNode *FindNodeOfType(AstNode *node, AstNodeType type, const ArenaVector<AstNode *> &children)
+AstNode *FindNodeOfType(AstNode *node, AstNodeType type, const std::vector<AstNode *> &children)
 {
     if (node->Type() == type) {
         return node;
@@ -682,7 +682,7 @@ AstNode *FindNodeOfType(AstNode *node, AstNodeType type, const ArenaVector<AstNo
     return nullptr;
 }
 
-AstNode *FindTypeReference(AstNode *node, const ArenaVector<AstNode *> &children)
+AstNode *FindTypeReference(AstNode *node, const std::vector<AstNode *> &children)
 {
     if (node != nullptr && node->IsTSTypeReference()) {
         return node;
@@ -695,7 +695,7 @@ AstNode *FindTypeReference(AstNode *node, const ArenaVector<AstNode *> &children
     return nullptr;
 }
 
-AstNode *FindTypeParameter(AstNode *node, const ArenaVector<AstNode *> &children)
+AstNode *FindTypeParameter(AstNode *node, const std::vector<AstNode *> &children)
 {
     if (node->IsTSTypeParameterDeclaration()) {
         return node;
@@ -713,7 +713,7 @@ AstNode *FindTypeParameter(AstNode *node, const ArenaVector<AstNode *> &children
     return nullptr;
 }
 
-AstNode *FindArrayType(AstNode *node, const ArenaVector<AstNode *> &children)
+AstNode *FindArrayType(AstNode *node, const std::vector<AstNode *> &children)
 {
     if (node->IsTSArrayType()) {
         return node;
