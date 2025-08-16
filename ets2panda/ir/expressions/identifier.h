@@ -62,8 +62,8 @@ public:
 
 public:
     explicit Identifier(ArenaAllocator *const allocator);
-    explicit Identifier(util::StringView const name, ArenaAllocator *const allocator);
-    explicit Identifier(util::StringView const name, TypeNode *const typeAnnotation, ArenaAllocator *const allocator);
+    explicit Identifier(util::StringView name, ArenaAllocator *allocator);
+    explicit Identifier(util::StringView name, TypeNode *typeAnnotation, ArenaAllocator *allocator);
     explicit Identifier(Tag tag, Identifier const &other, ArenaAllocator *allocator);
 
     [[nodiscard]] const util::StringView &Name() const noexcept
@@ -184,6 +184,16 @@ public:
     [[nodiscard]] Identifier *Clone(ArenaAllocator *allocator, AstNode *parent) override;
     [[nodiscard]] Identifier *CloneReference(ArenaAllocator *allocator, AstNode *parent);
 
+    TSTypeParameterInstantiation *TypeParams() const
+    {
+        return typeParams_;
+    }
+
+    void SetTypeParams(TSTypeParameterInstantiation *newTypeParams)
+    {
+        typeParams_ = newTypeParams;
+    }
+
     [[nodiscard]] ValidationInfo ValidateExpression();
 
     void TransformChildren(const NodeTransformer &cb, std::string_view transformationName) override;
@@ -245,6 +255,7 @@ private:
 
     util::StringView name_;
     IdentifierFlags flags_ {IdentifierFlags::NONE};
+    TSTypeParameterInstantiation *typeParams_ = nullptr;
 };
 }  // namespace ark::es2panda::ir
 

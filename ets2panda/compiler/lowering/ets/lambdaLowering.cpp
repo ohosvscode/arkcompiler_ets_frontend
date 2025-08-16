@@ -824,6 +824,23 @@ static ArenaVector<ir::Expression *> CreateCallArgumentsForLambdaClassInvokeN(pu
     return callArguments;
 }
 
+static void SetTypeParamsForInvokeSignature(public_lib::Context *ctx, LambdaClassInvokeInfo const *lciInfo,
+                                            ir::CallExpression *call)
+{
+    auto *allocator = ctx->allocator;
+
+    auto origCallTypeParams = lciInfo->lambdaSignature->InstantiatedTypeParams();
+    auto typeArgs = ArenaVector<ir::TypeNode *>(allocator->Adapter());
+    for (auto *tp : origCallTypeParams) {
+        typeArgs.push_back(allocator->New<ir::OpaqueTypeNode>(
+            tp->Substitute(ctx->GetChecker()->Relation(), lciInfo->substitution), allocator));
+    }
+    auto *typeArg =
+        util::NodeAllocator::ForceSetParent<ir::TSTypeParameterInstantiation>(allocator, std::move(typeArgs));
+    call->SetTypeParams(typeArg);
+    typeArg->SetParent(call);
+}
+
 static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *ctx, LambdaInfo const *info,
                                                           LambdaClassInvokeInfo const *lciInfo, bool wrapToObject,
                                                           bool isInvokeN)
@@ -833,12 +850,10 @@ static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *c
 
     auto callArguments = isInvokeN ? CreateCallArgumentsForLambdaClassInvokeN(ctx, info, lciInfo)
                                    : CreateCallArgumentsForLambdaClassInvoke(ctx, info, lciInfo, wrapToObject);
-    ir::Expression *calleeReceiver;
-    if (info->callReceiver != nullptr) {
-        calleeReceiver = parser->CreateFormattedExpression("this.@@I1", "$this");
-    } else {
-        calleeReceiver = lciInfo->callee->Parent()->AsClassDefinition()->Ident()->Clone(allocator, nullptr);
-    }
+    ir::Expression *const calleeReceiver =
+        info->callReceiver != nullptr
+            ? parser->CreateFormattedExpression("this.@@I1", "$this")
+            : lciInfo->callee->Parent()->AsClassDefinition()->Ident()->Clone(allocator, nullptr);
 
     auto *calleeMemberExpr = util::NodeAllocator::ForceSetParent<ir::MemberExpression>(
         allocator, calleeReceiver, lciInfo->callee->Key()->Clone(allocator, nullptr)->AsExpression(),
@@ -847,10 +862,7 @@ static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *c
     auto *call = util::NodeAllocator::ForceSetParent<ir::CallExpression>(allocator, calleeMemberExpr,
                                                                          std::move(callArguments), nullptr, false);
 
-    // NOTE (smartin): the condition would be better to check the size of the signature's type parameters. But currently
-    // generic lambdas don't allocate type parameters for they global invoke function, so fix this when the generation
-    // will be corrected
-    if (lciInfo->callee->Function()->TypeParams() != nullptr) {
+    if (!lciInfo->lambdaSignature->TypeParams().empty()) {
         auto origCallTypeParams = lciInfo->lambdaSignature->TypeParams();
         auto typeArgs = ArenaVector<ir::TypeNode *>(allocator->Adapter());
         for (auto *tp : origCallTypeParams) {
@@ -861,6 +873,8 @@ static ir::CallExpression *CreateCallForLambdaClassInvoke(public_lib::Context *c
             util::NodeAllocator::ForceSetParent<ir::TSTypeParameterInstantiation>(allocator, std::move(typeArgs));
         call->SetTypeParams(typeArg);
         typeArg->SetParent(call);
+    } else if (!lciInfo->lambdaSignature->InstantiatedTypeParams().empty()) {
+        SetTypeParamsForInvokeSignature(ctx, lciInfo, call);
     }
 
     if (lciInfo->classDefinition->TypeParams() != nullptr) {

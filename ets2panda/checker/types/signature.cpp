@@ -43,6 +43,13 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
             anyChange |= (newTparam != tparam);
         }
     }
+    if (!signatureInfo_->instantiatedTypeParams.empty()) {
+        for (auto *tparam : signatureInfo_->instantiatedTypeParams) {
+            auto *newTparam = tparam->Substitute(relation, substitution);
+            newSigInfo->instantiatedTypeParams.push_back(newTparam);
+            anyChange |= (newTparam != tparam);
+        }
+    }
     newSigInfo->minArgCount = signatureInfo_->minArgCount;
 
     for (auto *param : signatureInfo_->params) {
