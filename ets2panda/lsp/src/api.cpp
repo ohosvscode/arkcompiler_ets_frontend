@@ -524,6 +524,10 @@ es2panda_AstNode *GetIdentifier(es2panda_AstNode *astNode, const std::string &no
 {
     return GetIdentifierImpl(astNode, nodeName);
 }
+es2panda_AstNode *GetTsQualifiedName(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    return GetTsQualifiedNameImpl(astNode, nodeName);
+}
 
 DefinitionInfo GetDefinitionDataFromNode(es2panda_AstNode *astNode, const std::string &nodeName)
 {
@@ -601,6 +605,7 @@ LSPAPI g_lspImpl = {GetDefinitionAtPosition,
                     GetNodeInfosByDefinitionData,
                     GetClassDefinition,
                     GetIdentifier,
+                    GetTsQualifiedName,
                     GetDefinitionDataFromNode};
 }  // namespace ark::es2panda::lsp
 

@@ -22,6 +22,7 @@ namespace ark::es2panda::lsp {
 es2panda_AstNode *GetProgramAstImpl(es2panda_Context *context);
 es2panda_AstNode *GetClassDefinitionImpl(es2panda_AstNode *astNode, const std::string &nodeName);
 es2panda_AstNode *GetIdentifierImpl(es2panda_AstNode *astNode, const std::string &nodeName);
+es2panda_AstNode *GetTsQualifiedNameImpl(es2panda_AstNode *astNode, const std::string &nodeName);
 }  // namespace ark::es2panda::lsp
 
 #endif

@@ -1041,6 +1041,9 @@ export class Es2pandaNativeModule {
   _getIdentifier(astNode: KPtr, nodeName: String): KPtr {
     throw new Error('Not implemented');
   }
+  _getTsQualifiedName(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
 }
 
 export function initEs2panda(): Es2pandaNativeModule {

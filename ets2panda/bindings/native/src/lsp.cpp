@@ -1923,3 +1923,11 @@ KNativePointer impl_getColAndLineByOffset(KStringPtr &sourceCodePtr, KInt offset
     return new std::pair<size_t, size_t>(impl->getColAndLineByOffset(sourceCodePtr.Data(), offset));
 }
 TS_INTEROP_2(getColAndLineByOffset, KNativePointer, KStringPtr, KInt)
+
+KNativePointer impl_getTsQualifiedName(KNativePointer astNodePtr, KStringPtr &nodeNamePtr)
+{
+    auto ast = reinterpret_cast<es2panda_AstNode *>(astNodePtr);
+    LSPAPI const *impl = GetImpl();
+    return impl->getTsQualifiedName(ast, nodeNamePtr.Data());
+}
+TS_INTEROP_2(getTsQualifiedName, KNativePointer, KNativePointer, KStringPtr)

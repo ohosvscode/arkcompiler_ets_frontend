@@ -341,3 +341,7 @@ ets2panda_add_gtest(lsp_api_spelling_test CPP_SOURCES
 ets2panda_add_gtest(lsp_api_test_constructor_for_derived_need_super_call CPP_SOURCES
     constructor_for_derived_need_super_call_test.cpp
 )
+
+ets2panda_add_gtest(lsp_api_get_node_ts_qualified_name_test CPP_SOURCES
+    get_node_ts_qualified_name_test.cpp
+)

@@ -52,4 +52,15 @@ es2panda_AstNode *GetIdentifierImpl(es2panda_AstNode *astNode, const std::string
     return reinterpret_cast<es2panda_AstNode *>(targetNode);
 }
 
+es2panda_AstNode *GetTsQualifiedNameImpl(es2panda_AstNode *astNode, const std::string &nodeName)
+{
+    if (astNode == nullptr) {
+        return nullptr;
+    }
+    auto ast = reinterpret_cast<ir::AstNode *>(astNode);
+    auto targetNode = ast->FindChild([&nodeName](ir::AstNode *childNode) {
+        return childNode->IsTSQualifiedName() && std::string(childNode->AsTSQualifiedName()->Name()) == nodeName;
+    });
+    return reinterpret_cast<es2panda_AstNode *>(targetNode);
+}
 }  // namespace ark::es2panda::lsp
