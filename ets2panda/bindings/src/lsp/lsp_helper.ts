@@ -110,6 +110,7 @@ export class Lsp {
   private pathConfig: PathConfig;
   private lspDriverHelper = new LspDriverHelper();
   private declFileMap: Record<string, string> = {}; // Map<declFilePath, sourceFilePath>
+  private typeAliasMap: Partial<Record<AstNodeType, (astNode: KPointer, name: string) => KPointer>> = {};
 
   constructor(pathConfig: PathConfig, getContentCallback?: (filePath: string) => string, modules?: ModuleDescriptor[]) {
     initBuildEnv();
@@ -131,6 +132,7 @@ export class Lsp {
     this.defaultBuildConfig = Object.values(this.buildConfigs)[0];
     PluginDriver.getInstance().initPlugins(this.defaultBuildConfig);
     this.initDeclFile();
+    this.initTypeAliasMap();
   }
 
   // Partially update for new file
@@ -240,6 +242,11 @@ export class Lsp {
       this.generateDeclFile(filePath);
     }
   }
+  private initTypeAliasMap(): void {
+    this.typeAliasMap = {
+        [AstNodeType.TS_QUALIFIED_NAME]: global.es2panda._getTsQualifiedName,
+    };
+  }
 
   updateDeclFile(filePath: string): void {
     if (!Object.prototype.hasOwnProperty.call(this.moduleInfos, filePath)) {
@@ -296,10 +303,11 @@ export class Lsp {
     try {
       nodeInfos.forEach((nodeInfo) => {
         currentNodeName = nodeInfo.name;
-        if (nodeInfo.kind === AstNodeType.CLASS_DEFINITION) {
-          astNode = global.es2panda._getClassDefinition(astNode, currentNodeName);
-        } else if (nodeInfo.kind === AstNodeType.IDENTIFIER) {
-          astNode = global.es2panda._getIdentifier(astNode, currentNodeName);
+        const handler = this.typeAliasMap[nodeInfo.kind];
+        if (handler) {
+          astNode = handler(astNode, currentNodeName);
+        } else {
+          console.warn(`No handler found for node type: ${nodeInfo.kind}`);
         }
       });
     } finally {
