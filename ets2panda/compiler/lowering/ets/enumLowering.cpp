@@ -292,9 +292,16 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
 {
     auto *ident = Allocator()->New<ir::Identifier>(enumDecl->Key()->Name(), Allocator());
     ident->SetRange(enumDecl->Key()->Range());
-    auto enumFlag = enumType == EnumType::INT || enumType == EnumType::LONG
-                        ? ir::ClassDefinitionModifiers::INT_ENUM_TRANSFORMED
-                        : ir::ClassDefinitionModifiers::STRING_ENUM_TRANSFORMED;
+
+    ir::ClassDefinitionModifiers enumFlag = ir::ClassDefinitionModifiers::NONE;
+    if (enumType == EnumType::INT || enumType == EnumType::LONG) {
+        enumFlag = ir::ClassDefinitionModifiers::INT_ENUM_TRANSFORMED;
+    } else if (enumType == EnumType::DOUBLE) {
+        enumFlag = ir::ClassDefinitionModifiers::DOUBLE_ENUM_TRANSFORMED;
+    } else if (enumType == EnumType::STRING) {
+        enumFlag = ir::ClassDefinitionModifiers::STRING_ENUM_TRANSFORMED;
+    }
+
     auto baseClassDefinitionFlag = ir::ClassDefinitionModifiers::CLASS_DECL | enumFlag;
 
     auto typeParamsVector = ArenaVector<ir::TypeNode *>(Allocator()->Adapter());

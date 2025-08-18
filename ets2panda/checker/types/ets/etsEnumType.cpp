@@ -134,4 +134,61 @@ void ETSIntEnumType::CastTarget(TypeRelation *relation, Type *source)
     conversion::Forbidden(relation);
 }
 
+bool ETSDoubleEnumType::AssignmentSource(TypeRelation *relation, Type *target)
+{
+    bool result = false;
+    if (target->IsETSObjectType()) {
+        if (target->AsETSObjectType()->IsGlobalETSObjectType() ||
+            target->AsETSObjectType()->Name() == compiler::Signatures::BUILTIN_DOUBLE_CLASS) {
+            result = true;
+            relation->GetNode()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        } else if (target->IsDoubleType()) {
+            result = true;
+            relation->GetNode()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+        }
+    } else if (target->HasTypeFlag(TypeFlag::DOUBLE)) {
+        result = true;
+        relation->GetNode()->AddAstNodeFlags(ir::AstNodeFlags::GENERATE_VALUE_OF);
+    } else if (target->IsETSUnionType()) {
+        auto &unionConstituentTypes = target->AsETSUnionType()->ConstituentTypes();
+        for (auto *constituentType : unionConstituentTypes) {
+            if (relation->IsIdenticalTo(this, constituentType)) {
+                result = true;
+                break;
+            }
+        }
+    }
+    relation->Result(result);
+    return relation->IsTrue();
+}
+
+void ETSDoubleEnumType::AssignmentTarget(TypeRelation *relation, Type *source)
+{
+    relation->IsIdenticalTo(this, source) ? relation->Result(true) : relation->Result(false);
+}
+
+void ETSDoubleEnumType::Cast(TypeRelation *const relation, Type *const target)
+{
+    if (relation->IsIdenticalTo(this, target)) {
+        relation->Result(true);
+        return;
+    }
+    if (target->HasTypeFlag(TypeFlag::ETS_NUMERIC) || target->IsBuiltinNumeric()) {
+        relation->RaiseError(diagnostic::ENUM_DEPRECATED_CAST, {this, target}, relation->GetNode()->Start());
+        relation->Result(true);
+        return;
+    }
+    conversion::Forbidden(relation);
+}
+
+void ETSDoubleEnumType::CastTarget(TypeRelation *relation, Type *source)
+{
+    if (source->IsFloatType() || source->IsBuiltinNumeric()) {
+        relation->RaiseError(diagnostic::ENUM_DEPRECATED_CAST, {source, this}, relation->GetNode()->Start());
+        relation->Result(true);
+        return;
+    }
+    conversion::Forbidden(relation);
+}
+
 }  // namespace ark::es2panda::checker
