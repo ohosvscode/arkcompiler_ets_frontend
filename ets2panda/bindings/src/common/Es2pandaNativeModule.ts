@@ -1026,6 +1026,10 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
+  _CreateNodeInfoPtr(nodeName: String, nodeKind: KInt): KPtr {
+    throw new Error('Not implemented');
+  }
+
   _getProgramAst(context: KPtr): KPtr {
     throw new Error('Not implemented');
   }
@@ -1034,11 +1038,14 @@ export class Es2pandaNativeModule {
     throw new Error('Not implemented');
   }
 
-  _getDefinitionDataFromNode(astNode: KPtr, nodeName: String): KPtr {
+  _getDefinitionDataFromNode(context: KPtr, nodeInfoPtrs: Uint8Array, arraySize: KInt): KPtr {
     throw new Error('Not implemented');
   }
 
   _getIdentifier(astNode: KPtr, nodeName: String): KPtr {
+    throw new Error('Not implemented');
+  }
+  _getTsQualifiedName(astNode: KPtr, nodeName: String): KPtr {
     throw new Error('Not implemented');
   }
 }

@@ -235,7 +235,8 @@ export interface TextDocumentChangeInfo {
 export enum AstNodeType {
   UNKNOWN,
   IDENTIFIER,
-  CLASS_DEFINITION
+  CLASS_DEFINITION,
+  TS_QUALIFIED_NAME,
 }
 export interface NodeInfo {
   name: string;
