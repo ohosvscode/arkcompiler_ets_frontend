@@ -33,7 +33,7 @@ export class BuildFrameworkMode extends BaseMode {
   }
 
   public async run(): Promise<void> {
-    super.run();
+    super.runSimultaneous();
   }
 
   protected generateModuleInfos(): void {

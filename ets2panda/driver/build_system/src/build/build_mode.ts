@@ -35,12 +35,15 @@ export class BuildMode extends BaseMode {
     } else if (this.es2pandaMode === ES2PANDA_MODE.RUN_CONCURRENT) {
       // RUN_CONCURRENT: Executes tasks using multiple threads with astcache
       await super.runConcurrent();
-    } else if (this.es2pandaMode === ES2PANDA_MODE.RUN) {
+    } else if (this.es2pandaMode === ES2PANDA_MODE.RUN_SEQUENTIAL) {
       // RUN: Executes tasks sequentially in a single process and single thread
-      await super.run();
+      await super.runSequential();
+    } else if (this.es2pandaMode === ES2PANDA_MODE.RUN_SIMULTANEOUS) {
+      // RUN: Executes tasks simultaneously
+      await super.runSimultaneous();
     } else {
-      // Default fallback: Uses parallel execution (same as RUN_PARALLEL)
-      await super.run();
+      // Default fallback
+      await super.runSequential();
     }
   }
 }

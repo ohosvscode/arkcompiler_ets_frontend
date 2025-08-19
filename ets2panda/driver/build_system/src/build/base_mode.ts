@@ -152,7 +152,7 @@ export abstract class BaseMode {
     this.es2pandaMode = buildConfig?.es2pandaMode ?? (
       isMixCompileProject(buildConfig)
         ? ES2PANDA_MODE.RUN_PARALLEL
-        : ES2PANDA_MODE.RUN
+        : ES2PANDA_MODE.RUN_SIMULTANEOUS
     );
     this.skipDeclCheck = buildConfig?.skipDeclCheck as boolean ?? true;
   }
@@ -263,6 +263,7 @@ export abstract class BaseMode {
     const arkts = this.buildConfig.arkts;
     let errorStatus = false;
     try {
+      console.log("compiling " + fileInfo.filePath)
       arktsGlobal.filePath = fileInfo.filePath;
       arktsGlobal.config = arkts.Config.create(ets2pandaCmd).peer;
       const source = fs.readFileSync(fileInfo.filePath).toString();
@@ -850,7 +851,22 @@ export abstract class BaseMode {
     await Promise.all(compilePromises);
   }
 
-  public async run(): Promise<void> {
+  public async runSequential(): Promise<void> {
+    this.generateModuleInfos();
+
+    const compilePromises: Promise<void>[] = [];
+    this.compileFiles.forEach((fileInfo: CompileFileInfo, _: string) => {
+      compilePromises.push(new Promise<void>((resolve) => {
+        this.compile(fileInfo);
+        resolve();
+      }));
+    });
+    await Promise.all(compilePromises);
+
+    this.mergeAbcFiles();
+  }
+
+  public async runSimultaneous(): Promise<void> {
     this.generateModuleInfos();
 
     const compilePromises: Promise<void>[] = [];
