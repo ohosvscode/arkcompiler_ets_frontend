@@ -36,6 +36,7 @@ struct LambdaInfo {
     ir::Expression *callReceiver = nullptr;
     bool isFunctionReference = false;
     checker::ETSObjectType *objType = nullptr;
+    const ArenaVector<ir::Expression *> *srcParamList = nullptr;
 };
 
 struct CalleeMethodInfo {
@@ -56,6 +57,72 @@ struct LambdaClassInvokeInfo {
     util::StringView restArgumentIdentifier = "";
     ArenaVector<util::UString> *argNames = nullptr;
 };
+
+using UAlloc = util::NodeAllocator;
+
+static ir::ETSTypeReference *GenDefaultAnnoNameRef(ArenaAllocator *allocator)
+{
+    auto leftId = UAlloc::ForceSetParent<ir::Identifier>(allocator, Signatures::DEFAULT_ANNO_QUALIFIED_LEFT, allocator);
+    auto annoId = UAlloc::ForceSetParent<ir::Identifier>(allocator, Signatures::DEFAULT_ANNO_FOR_FUNC, allocator);
+    auto qualifiedAnnoName = UAlloc::ForceSetParent<ir::TSQualifiedName>(allocator, leftId, annoId, allocator);
+    auto defaultRefPart =
+        UAlloc::ForceSetParent<ir::ETSTypeReferencePart>(allocator, qualifiedAnnoName, nullptr, nullptr, allocator);
+
+    auto defaultRef = UAlloc::ForceSetParent<ir::ETSTypeReference>(allocator, defaultRefPart, allocator);
+    return defaultRef;
+}
+
+static ir::AstNode *GenMinArgCountItem(ArenaAllocator *allocator, const int32_t requiredArgs)
+{
+    auto *minArgsCountId =
+        UAlloc::ForceSetParent<ir::Identifier>(allocator, Signatures::MIN_ARGSCOUNT_OF_FUNC, allocator);
+    auto *minArgsCountValue = UAlloc::ForceSetParent<ir::NumberLiteral>(allocator, lexer::Number(requiredArgs));
+    auto *minArgsCount = UAlloc::ForceSetParent<ir::ClassProperty>(
+        allocator, minArgsCountId, minArgsCountValue, nullptr, ir::ModifierFlags::ANNOTATION_USAGE, allocator, false);
+    return minArgsCount;
+}
+
+// Note: for lambda that contain optional param or rest param, need to create a default annotation usage for them.
+// the annotation usage in the same format: `@std.functions.OptionalParametersAnnotation({minArgCount: ??})`
+// the annotation will be inserted in the method `$_invoke` of related lambda class `ETSGLOBAL$lambda$invoke$x`.
+static void TryInsertDefaultAnnotation(public_lib::Context *ctx, ir::MethodDefinition *methodDef,
+                                       LambdaInfo const *info)
+{
+    auto allocator = ctx->allocator;
+    auto *varBinder = ctx->GetChecker()->VarBinder()->AsETSBinder();
+    auto methodFunc = methodDef->Function();
+    int32_t requiredArgsCnt = 0;
+    bool needInsert = false;
+    for (auto const param : *info->srcParamList) {
+        ES2PANDA_ASSERT(param->IsETSParameterExpression());
+        if (param->AsETSParameterExpression()->IsOptional() || param->AsETSParameterExpression()->IsRestParameter()) {
+            needInsert = param->AsETSParameterExpression()->IsOptional();
+            break;
+        }
+        ++requiredArgsCnt;
+    }
+
+    if (!needInsert) {
+        // Note: no optional param, no need to generate and insert OptionalParametersAnnotation.
+        return;
+    }
+
+    ir::ETSTypeReference *defaultRef = GenDefaultAnnoNameRef(allocator);
+    auto *minArgsCount = GenMinArgCountItem(allocator, requiredArgsCnt);
+    ArenaVector<ir::AstNode *> properties(allocator->Adapter());
+    properties.emplace_back(minArgsCount);
+    auto defaultAnno = UAlloc::ForceSetParent<ir::AnnotationUsage>(allocator, defaultRef, std::move(properties));
+    methodFunc->EmplaceAnnotations(defaultAnno->AsAnnotationUsage());
+    defaultAnno->SetParent(methodFunc);
+    RefineSourceRanges(defaultAnno);
+    varBinder->ResolveReference(defaultRef);
+    auto annoClassDef =
+        defaultRef->Part()->Name()->AsTSQualifiedName()->Left()->Variable()->Declaration()->Node()->AsClassDefinition();
+    auto annoDecl = annoClassDef->Scope()->FindDecl(Signatures::DEFAULT_ANNO_FOR_FUNC)->AsAnnotationDecl()->Node();
+    auto annoPropVar =
+        annoDecl->Scope()->FindLocal(Signatures::MIN_ARGSCOUNT_OF_FUNC, varbinder::ResolveBindingOptions::ALL);
+    minArgsCount->AsClassProperty()->Key()->SetVariable(annoPropVar);
+}
 
 static std::pair<ir::ClassDeclaration *, ir::ScriptFunction *> FindEnclosingClassAndFunction(ir::AstNode *ast)
 {
@@ -906,9 +973,9 @@ static ir::BlockStatement *CreateLambdaClassInvokeBody(public_lib::Context *ctx,
     return util::NodeAllocator::ForceSetParent<ir::BlockStatement>(allocator, allocator, std::move(bodyStmts));
 }
 
-static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo const *info,
-                                          LambdaClassInvokeInfo *lciInfo, util::StringView methodName,
-                                          bool wrapToObject)
+static ir::MethodDefinition *CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo const *info,
+                                                           LambdaClassInvokeInfo *lciInfo, util::StringView methodName,
+                                                           bool wrapToObject)
 {
     auto *allocator = ctx->allocator;
     auto *checker = ctx->GetChecker()->AsETSChecker();
@@ -956,6 +1023,7 @@ static void CreateLambdaClassInvokeMethod(public_lib::Context *ctx, LambdaInfo c
 
     lciInfo->classDefinition->EmplaceBody(invokeMethod);
     invokeMethod->SetParent(lciInfo->classDefinition);
+    return invokeMethod;
 }
 
 static ir::BlockStatement *CreateLambdaClassInvokeNBody(public_lib::Context *ctx, LambdaInfo const *info,
@@ -1154,9 +1222,8 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
 
     auto lexScope = varbinder::LexicalScope<varbinder::Scope>::Enter(varBinder, ctx->parserProgram->GlobalClassScope());
 
-    auto classDeclaration =
-        CreateEmptyLambdaClassDeclaration(ctx, info, newTypeParams, fnInterface, lambdaProviderClass);
-    auto classDefinition = classDeclaration->Definition();
+    auto classDecl = CreateEmptyLambdaClassDeclaration(ctx, info, newTypeParams, fnInterface, lambdaProviderClass);
+    auto classDefinition = classDecl->Definition();
     SetModifiersForFunctionReference(classDefinition, callee, info);
 
     CreateLambdaClassFields(ctx, classDefinition, info, &substitution);
@@ -1192,14 +1259,14 @@ static ir::ClassDeclaration *CreateLambdaClass(public_lib::Context *ctx, checker
                 .View();
         CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, invokeMethodName, true);
     }
-    CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, compiler::Signatures::LAMBDA_OBJECT_INVOKE, false);
+    auto lambdaObjInvoke = CreateLambdaClassInvokeMethod(ctx, info, &lciInfo, Signatures::LAMBDA_OBJECT_INVOKE, false);
+    TryInsertDefaultAnnotation(ctx, lambdaObjInvoke, info);
 
-    InitScopesPhaseETS::RunExternalNode(classDeclaration, varBinder);
-    varBinder->ResolveReferencesForScopeWithContext(classDeclaration, varBinder->TopScope());
-    classDeclaration->Check(checker);
-    CorrectTheTrueThisForExtensionLambda(ctx, classDeclaration, signature->MinArgCount(),
-                                         signature->HasRestParameter());
-    return classDeclaration;
+    InitScopesPhaseETS::RunExternalNode(classDecl, varBinder);
+    varBinder->ResolveReferencesForScopeWithContext(classDecl, varBinder->TopScope());
+    classDecl->Check(checker);
+    CorrectTheTrueThisForExtensionLambda(ctx, classDecl, signature->MinArgCount(), signature->HasRestParameter());
+    return classDecl;
 }
 
 static ir::ETSNewClassInstanceExpression *CreateConstructorCall(public_lib::Context *ctx,
@@ -1261,6 +1328,7 @@ static ir::AstNode *ConvertLambda(public_lib::Context *ctx, ir::ArrowFunctionExp
     ES2PANDA_ASSERT(lambda->TsType()->IsETSFunctionType());
 
     LambdaInfo info;
+    info.srcParamList = &lambda->Function()->Params();
     std::tie(info.calleeClass, info.enclosingFunction) = FindEnclosingClassAndFunction(lambda);
     info.name = CreateCalleeName(allocator);
 
@@ -1380,6 +1448,7 @@ static LambdaInfo GenerateLambdaInfoForFunctionReference(public_lib::Context *ct
     info.originalFuncName = method->Id()->Name();
     info.capturedVars = allocator->New<ArenaSet<varbinder::Variable *>>(allocator->Adapter());
     info.isFunctionReference = true;
+    info.srcParamList = &method->Function()->Params();
     if (method->IsStatic()) {
         info.callReceiver = nullptr;
     } else {
