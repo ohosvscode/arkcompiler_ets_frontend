@@ -368,6 +368,10 @@ semantic:
   id: 219
   message: "Duplicate accessor definition"
 
+- name: DUPLICATE_INDEX_SIGNATURE
+  id: 392
+  message: "Duplicate index signature in interface"
+
 - name: DUPLICATE_OVERLOADED_NAME
   id: 385
   message: "Duplicate overloaded method."

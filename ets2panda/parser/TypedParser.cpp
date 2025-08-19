@@ -591,6 +591,14 @@ ArenaVector<ir::AstNode *> TypedParser::ParseTypeLiteralOrInterfaceBody()
             CheckObjectTypeForDuplicatedProperties(member->AsTSPropertySignature()->Key(), members);
         } else if (member->IsTSMethodSignature()) {
             CheckObjectTypeForDuplicatedProperties(member->AsTSMethodSignature()->Key(), members);
+        } else if (member->IsDummyNode()) {
+            auto dummyNodeExist =
+                std::find_if(members.cbegin(), members.cend(), [](ir::AstNode *node) { return node->IsDummyNode(); });
+
+            if (dummyNodeExist != members.cend()) {
+                LogError(diagnostic::DUPLICATE_INDEX_SIGNATURE, {}, member->Start());
+                break;
+            }
         }
 
         members.push_back(member);
