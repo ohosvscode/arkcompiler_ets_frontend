@@ -827,6 +827,10 @@ semantic:
   message: "{} is not abstract and does not override abstract method {}{} in {}"
   code_fix_ids: [FixClassNotImplementingInheritedMembers]
 
+- name: MISSING_REQUIRED_PROPERTY_IN_OBJECT_LITERAL
+  id: 153912
+  message: "Missing required property '{}' in object literal."
+
 - name: MISSING_RETURN_STMT
   id: 103
   message: "Function with a non void return type must return a value."
