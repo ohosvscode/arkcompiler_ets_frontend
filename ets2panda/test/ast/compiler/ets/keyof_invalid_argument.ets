@@ -30,7 +30,7 @@ type NestedKey<T, K extends keyof T> = T[K] extends object ? keyof T[K] : never;
 /* @@? 18:33 Error TypeError: The super type of 'ObservableImpl' class is not extensible. */
 /* @@? 20:24 Error SyntaxError: Using object literals to declare types in place is not supported. Please declare types and interfaces explicitly! */
 /* @@? 20:27 Error SyntaxError: Unexpected token 'K'. */
-/* @@? 20:32 Error SyntaxError: Field type annotation expected. */
+/* @@? 20:31 Error SyntaxError: Field type annotation expected. */
 /* @@? 20:41 Error SyntaxError: Unexpected token '&'. */
 /* @@? 20:41 Error SyntaxError: Unexpected token, expected ',' or ')'. */
 /* @@? 20:41 Error SyntaxError: Parameter declaration should have an explicit type annotation. */
@@ -39,7 +39,7 @@ type NestedKey<T, K extends keyof T> = T[K] extends object ? keyof T[K] : never;
 /* @@? 20:45 Error SyntaxError: Unexpected token ']'. */
 /* @@? 20:46 Error SyntaxError: Unexpected token ':'. */
 /* @@? 20:48 Error SyntaxError: Unexpected token '('. */
-/* @@? 20:51 Error SyntaxError: Field type annotation expected. */
+/* @@? 20:50 Error SyntaxError: Field type annotation expected. */
 /* @@? 20:51 Error SyntaxError: Unexpected token '&'. */
 /* @@? 20:54 Error SyntaxError: Field type annotation expected. */
 /* @@? 20:54 Error SyntaxError: Unexpected token ')'. */

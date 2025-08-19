@@ -35,15 +35,15 @@ class A<T> {
 
 }
 
+/* @@? 29:8 Error SyntaxError: Field type annotation expected. */
 /* @@? 30:9 Error SyntaxError: Unexpected token 'return'. */
-/* @@? 30:9 Error SyntaxError: Field type annotation expected. */
 /* @@? 30:16 Error SyntaxError: Unexpected token 'this'. */
 /* @@? 30:20 Error SyntaxError: Unexpected token '.'. */
 /* @@? 30:43 Error SyntaxError: Field type annotation expected. */
 /* @@? 32:1 Error SyntaxError: Unexpected token '('. */
 /* @@? 32:2 Error SyntaxError: Unexpected token ')'. */
 /* @@? 32:3 Error SyntaxError: Unexpected token ':'. */
-/* @@? 32:7 Error SyntaxError: Field type annotation expected. */
+/* @@? 32:6 Error SyntaxError: Field type annotation expected. */
 /* @@? 32:7 Error SyntaxError: Unexpected token '{'. */
 /* @@? 33:9 Error SyntaxError: Unexpected token 'return'. */
 /* @@? 33:19 Error TypeError: Only abstract or native methods can't have body. */
