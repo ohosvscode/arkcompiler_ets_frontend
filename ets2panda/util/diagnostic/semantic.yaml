@@ -1543,3 +1543,11 @@ semantic:
 - name: TYPEOF_IN_ANNOTATION
   id: 395
   message: "'typeof' is not allowed in type annotations."
+
+- name: OBJECT_LITERAL_NON_OPTIONAL_PROP_LOST
+  id: 400
+  message: "Non-optional property '{}' in type '{}' is missing in object literal."
+
+- name: OBJECT_LITERAL_NON_OPTIONAL_PROP_OF_SUPER_LOST
+  id: 401
+  message: "Non-optional property '{}' in super type '{}' of type '{}' is missing in object literal."
