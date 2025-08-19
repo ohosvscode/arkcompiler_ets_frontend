@@ -38,7 +38,7 @@ slotNum = 0x4
 	stmodulevar 0x1
 	ldhole
 	sta v0
-	defineclasswithbuffer 0x1, &bytecodehar1/bytecodehar1-file1&2.0.0.#~A=#A, &bytecodehar1/bytecodehar1-file1&2.0.0_1844, 0x0, v0
+	defineclasswithbuffer 0x1, &bytecodehar1/bytecodehar1-file1&2.0.0.#~A=#A, &bytecodehar1/bytecodehar1-file1&2.0.0_1846, 0x0, v0
 	ldobjbyname 0x2, prototype
 	returnundefined
 }
@@ -46,9 +46,9 @@ slotNum = 0x4
 
 ======> literal array buffer <======
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file1&2.0.0_1782
+slot &bytecodehar1/bytecodehar1-file1&2.0.0_1784
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file1&2.0.0_1786
+slot &bytecodehar1/bytecodehar1-file1&2.0.0_1788
 {
   index: 0
     tag: 2
@@ -120,7 +120,7 @@ slot &bytecodehar1/bytecodehar1-file1&2.0.0_1786
     val: 0
 },
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file1&2.0.0_1844
+slot &bytecodehar1/bytecodehar1-file1&2.0.0_1846
 {
   index: 0
     tag: 0
@@ -165,7 +165,7 @@ slotNum = 0x4
 	stmodulevar 0x1
 	ldhole
 	sta v0
-	defineclasswithbuffer 0x1, &bytecodehar1/bytecodehar1-file2&2.0.0.#~A=#A, &bytecodehar1/bytecodehar1-file2&2.0.0_1915, 0x0, v0
+	defineclasswithbuffer 0x1, &bytecodehar1/bytecodehar1-file2&2.0.0.#~A=#A, &bytecodehar1/bytecodehar1-file2&2.0.0_1917, 0x0, v0
 	ldobjbyname 0x2, prototype
 	returnundefined
 }
@@ -173,9 +173,9 @@ slotNum = 0x4
 
 ======> literal array buffer <======
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file2&2.0.0_1853
+slot &bytecodehar1/bytecodehar1-file2&2.0.0_1855
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file2&2.0.0_1857
+slot &bytecodehar1/bytecodehar1-file2&2.0.0_1859
 {
   index: 0
     tag: 2
@@ -247,7 +247,7 @@ slot &bytecodehar1/bytecodehar1-file2&2.0.0_1857
     val: 0
 },
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file2&2.0.0_1915
+slot &bytecodehar1/bytecodehar1-file2&2.0.0_1917
 {
   index: 0
     tag: 0
@@ -302,7 +302,7 @@ slotNum = 0x4
 	stmodulevar 0x1
 	ldhole
 	sta v0
-	defineclasswithbuffer 0x1, &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0.#~A=#A, &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1655, 0x0, v0
+	defineclasswithbuffer 0x1, &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0.#~A=#A, &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1657, 0x0, v0
 	ldobjbyname 0x2, prototype
 	returnundefined
 }
@@ -310,9 +310,9 @@ slotNum = 0x4
 
 ======> literal array buffer <======
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1607
+slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1609
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1611
+slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1613
 {
   index: 0
     tag: 2
@@ -364,7 +364,7 @@ slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1611
     val: 0
 },
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1655
+slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1657
 {
   index: 0
     tag: 0
@@ -407,7 +407,7 @@ slotNum = 0x4
 	stmodulevar 0x1
 	ldhole
 	sta v0
-	defineclasswithbuffer 0x1, &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0.#~A=#A, &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1712, 0x0, v0
+	defineclasswithbuffer 0x1, &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0.#~A=#A, &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1714, 0x0, v0
 	ldobjbyname 0x2, prototype
 	returnundefined
 }
@@ -415,9 +415,9 @@ slotNum = 0x4
 
 ======> literal array buffer <======
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1664
+slot &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1666
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1668
+slot &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1670
 {
   index: 0
     tag: 2
@@ -469,7 +469,7 @@ slot &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1668
     val: 0
 },
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1712
+slot &@ohos/bytecodehar2/bytecodehar2-file2&2.0.0_1714
 {
   index: 0
     tag: 0
@@ -837,7 +837,7 @@ slotNum = 0x4
 	stmodulevar 0x1
 	ldhole
 	sta v0
-	defineclasswithbuffer 0x1, &bytecodehar1/bytecodehar1-file1&2.0.0.#~A=#A, &bytecodehar1/bytecodehar1-file1&2.0.0_1844, 0x0, v0
+	defineclasswithbuffer 0x1, &bytecodehar1/bytecodehar1-file1&2.0.0.#~A=#A, &bytecodehar1/bytecodehar1-file1&2.0.0_1846, 0x0, v0
 	ldobjbyname 0x2, prototype
 	returnundefined
 }
@@ -845,9 +845,9 @@ slotNum = 0x4
 
 ======> literal array buffer <======
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file1&2.0.0_1782
+slot &bytecodehar1/bytecodehar1-file1&2.0.0_1784
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file1&2.0.0_1786
+slot &bytecodehar1/bytecodehar1-file1&2.0.0_1788
 {
   index: 0
     tag: 2
@@ -919,7 +919,7 @@ slot &bytecodehar1/bytecodehar1-file1&2.0.0_1786
     val: 0
 },
 ------------------------------------
-slot &bytecodehar1/bytecodehar1-file1&2.0.0_1844
+slot &bytecodehar1/bytecodehar1-file1&2.0.0_1846
 {
   index: 0
     tag: 0
@@ -962,7 +962,7 @@ slotNum = 0x4
 	stmodulevar 0x1
 	ldhole
 	sta v0
-	defineclasswithbuffer 0x1, &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0.#~A=#A, &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1655, 0x0, v0
+	defineclasswithbuffer 0x1, &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0.#~A=#A, &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1657, 0x0, v0
 	ldobjbyname 0x2, prototype
 	returnundefined
 }
@@ -970,9 +970,9 @@ slotNum = 0x4
 
 ======> literal array buffer <======
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1607
+slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1609
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1611
+slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1613
 {
   index: 0
     tag: 2
@@ -1024,7 +1024,7 @@ slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1611
     val: 0
 },
 ------------------------------------
-slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1655
+slot &@ohos/bytecodehar2/bytecodehar2-file1&2.0.0_1657
 {
   index: 0
     tag: 0
