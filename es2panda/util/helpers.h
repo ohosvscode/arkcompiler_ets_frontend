@@ -61,6 +61,12 @@ struct CompileContextInfo {
     bool needModifyRecord {false};
     std::string bundleName {};
 };
+
+struct CompileAbcContextInfo {
+    std::string packageName {};
+    std::string version {};
+    std::unordered_map<std::string, std::map<std::string, PkgInfo>> updateVersionInfo {};
+};
 }  // namespace panda::es2panda
 
 namespace panda::es2panda::binder {

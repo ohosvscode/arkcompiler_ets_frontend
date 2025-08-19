@@ -111,6 +111,9 @@ void Compiler::CompileAbcFileInParallel(SourceFile *src, const CompilerOptions &
     if (!options.modifiedPkgName.empty()) {
         abcToAsmCompiler_->SetModifyPkgName(options.modifiedPkgName);
     }
+    if (!options.compileAbcContextInfoPath.empty()) {
+        abcToAsmCompiler_->SetFixVersion(options.compileAbcContextInfo.version);
+    }
 
     auto *compileAbcClassQueue = new compiler::CompileAbcClassQueue(options.abcClassThreadCount,
                                                                     options,

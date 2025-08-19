@@ -273,6 +273,53 @@ void Options::ParseUpdateVersionInfo(nlohmann::json &compileContextInfoJson)
     }
 }
 
+void Options::ParseAbcCompileContextInfo(const std::string compileAbcContextInfoPath)
+{
+    std::stringstream ss;
+    std::string buffer;
+    if (!util::Helpers::ReadFileToBuffer(compileAbcContextInfoPath, ss)) {
+        return;
+    }
+
+    buffer = ss.str();
+    if (buffer.empty() || !nlohmann::json::accept(buffer)) {
+        std::cerr << "The input file '" << compileAbcContextInfoPath <<"' is incomplete format of json" << std::endl;
+        return;
+    }
+    // Parser compile context info base on the input json file.
+    nlohmann::json compileContextInfoJson = nlohmann::json::parse(buffer);
+
+    if (compileContextInfoJson.contains("packageName") &&
+        compileContextInfoJson["packageName"].is_string()) {
+        compilerOptions_.compileAbcContextInfo.packageName = compileContextInfoJson["packageName"];
+    }
+    if (compileContextInfoJson.contains("version") &&
+        compileContextInfoJson["version"].is_string()) {
+        compilerOptions_.compileAbcContextInfo.version = compileContextInfoJson["version"];
+    }
+    if (compileContextInfoJson.contains("updateVersionInfo") &&
+        compileContextInfoJson["updateVersionInfo"].is_object()) {
+        std::unordered_map<std::string, std::map<std::string, PkgInfo>> updateVersionInfo {};
+        std::map<std::string, PkgInfo> pkgContextMap {};
+
+        for (const auto& [pkgName, version] : compileContextInfoJson["updateVersionInfo"].items()) {
+            PkgInfo pkgInfo;
+            pkgInfo.version = version;
+            pkgInfo.packageName = pkgName;
+            pkgContextMap[pkgName] = pkgInfo;
+        }
+        updateVersionInfo[compilerOptions_.compileAbcContextInfo.packageName] = pkgContextMap;
+        compilerOptions_.compileAbcContextInfo.updateVersionInfo = updateVersionInfo;
+    }
+
+    std::cerr << "[DEBUG] Parsed packageName = " << compilerOptions_.compileAbcContextInfo.packageName << std::endl;
+    std::cerr << "[DEBUG] updateVersionInfo contains keys: ";
+    for (const auto& [key, _] : compilerOptions_.compileAbcContextInfo.updateVersionInfo) {
+        std::cerr << key << " ";
+    }
+    std::cerr << std::endl;
+}
+
 void Options::ParseCompileContextInfo(const std::string compileContextInfoPath)
 {
     std::stringstream ss;
@@ -439,6 +486,8 @@ bool Options::Parse(int argc, const char **argv)
     // compile entries and pkg context info
     panda::PandArg<std::string> compileContextInfoPath("compile-context-info", "", "The path to compile context"\
         "info file");
+    panda::PandArg<std::string> compileAbcContextInfoPath("compile-abc-context-info", "", "The path to compile abc"\
+        "context info file");
     panda::PandArg<bool> opDumpDepsInfo("dump-deps-info", false, "Dump all dependency files and records "\
         "including source files and bytecode files");
     panda::PandArg<bool> opRemoveRedundantFile("remove-redundant-file", false, "Remove redundant info"\
@@ -519,6 +568,7 @@ bool Options::Parse(int argc, const char **argv)
     argparser_->Add(&enableAnnotations);
 
     argparser_->Add(&compileContextInfoPath);
+    argparser_->Add(&compileAbcContextInfoPath);
     argparser_->Add(&opDumpDepsInfo);
     argparser_->Add(&opRemoveRedundantFile);
     argparser_->Add(&opDumpString);
@@ -724,6 +774,10 @@ bool Options::Parse(int argc, const char **argv)
     compilerOptions_.compileContextInfoPath = compileContextInfoPath.GetValue();
     if (!compileContextInfoPath.GetValue().empty()) {
         ParseCompileContextInfo(compileContextInfoPath.GetValue());
+    }
+    compilerOptions_.compileAbcContextInfoPath = compileAbcContextInfoPath.GetValue();
+    if (!compileAbcContextInfoPath.GetValue().empty()) {
+        ParseAbcCompileContextInfo(compileAbcContextInfoPath.GetValue());
     }
     compilerOptions_.dumpDepsInfo = opDumpDepsInfo.GetValue();
     compilerOptions_.updatePkgVersionForAbcInput = compilerOptions_.enableAbcInput &&
