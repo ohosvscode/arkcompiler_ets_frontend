@@ -289,6 +289,9 @@ export class ArkTSConfigGenerator {
           name: dependencyKey,
           item: depItem
         });
+        if (!fs.existsSync(files[file].declPath)) {
+          console.log("declPath not exist", files[file].declPath)
+        }
 
         const absFilePath: string = path.resolve(depModuleInfo.moduleRootPath, file);
         const entryFileWithoutExtension: string = changeFileExtension(depModuleInfo.entryFile, '');
