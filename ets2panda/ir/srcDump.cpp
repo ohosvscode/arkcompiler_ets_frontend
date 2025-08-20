@@ -31,8 +31,12 @@ SrcDumper::SrcDumper(const ir::AstNode *node)
     node->Dump(this);
 }
 
-SrcDumper::SrcDumper(const ir::AstNode *node, bool isDeclgen) : isDeclgen_(isDeclgen)
+SrcDumper::SrcDumper(const ir::AstNode *node, bool isDeclgen, bool needDumpJsdoc)
+    : isDeclgen_(isDeclgen)
 {
+    if (needDumpJsdoc) {
+        jsdocGetter = std::make_unique<parser::JsdocHelper>(node);
+    }
     node->Dump(this);
 }
 
@@ -111,6 +115,19 @@ void SrcDumper::DumpVariant(NodeVariant &node)
             }
         },
         node);
+}
+
+void SrcDumper::DumpJsdocBeforeTargetNode(const ir::AstNode *inputNode)
+{
+    if (!NeedDumpJsdoc()) {
+        return;
+    }
+    jsdocGetter->InitNode(inputNode);
+    auto resJsdoc = jsdocGetter->GetJsdocBackward();
+    if (!resJsdoc.Empty()) {
+        ss_ << resJsdoc.Mutf8();
+        ss_ << std::endl;
+    }
 }
 
 template <typename T>

@@ -71,6 +71,17 @@ void ExportNamedDeclaration::Dump(ir::AstDumper *dumper) const
 
 void ExportNamedDeclaration::Dump(ir::SrcDumper *dumper) const
 {
+    if (specifiers_.size() == 1 && specifiers_[0]->IsDefaultExported()) {
+        dumper->Add("export default ");
+        const auto singleSpec = specifiers_[0];
+        if (singleSpec->GetConstantExpression() != nullptr) {
+            singleSpec->GetConstantExpression()->Dump(dumper);
+        } else {
+            singleSpec->Exported()->Dump(dumper);
+        }
+        return;
+    }
+
     dumper->Add("export { ");
     for (const auto *spec : specifiers_) {
         spec->Dump(dumper);

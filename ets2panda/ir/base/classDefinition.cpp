@@ -412,6 +412,8 @@ void ClassDefinition::Dump(ir::SrcDumper *dumper) const
 
     ES2PANDA_ASSERT(ident_ != nullptr);
 
+    dumper->DumpJsdocBeforeTargetNode(this);
+
     if (RegisterUnexportedForDeclGen(dumper)) {
         return;
     }

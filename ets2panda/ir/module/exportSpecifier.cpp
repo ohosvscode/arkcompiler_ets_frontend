@@ -57,6 +57,10 @@ void ExportSpecifier::Dump(ir::SrcDumper *dumper) const
     exported_->Dump(dumper);
 
     if (local_ != nullptr) {
+        if (local_->IsIdentifier() && exported_->IsIdentifier() &&
+            local_->AsIdentifier()->Name() == exported_->AsIdentifier()->Name()) {
+            return;
+        }
         dumper->Add(" as ");
         local_->Dump(dumper);
     }
