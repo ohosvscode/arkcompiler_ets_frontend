@@ -149,6 +149,29 @@ ir::AstNode *ExtractTSClassImplementsIdentifier(ir::AstNode *node, const NodeInf
     return node;
 }
 
+bool MatchImportSpecifier(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsImportSpecifier() &&
+           std::string(childNode->AsImportSpecifier()->Imported()->Name()) == info->name;
+}
+
+bool MatchImportDefaultSpecifier(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsImportDefaultSpecifier() &&
+           std::string(childNode->AsImportDefaultSpecifier()->Local()->Name()) == info->name;
+}
+
+bool MatchImportNamespaceSpecifier(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsImportNamespaceSpecifier() &&
+           std::string(childNode->AsImportNamespaceSpecifier()->Local()->Name()) == info->name;
+}
+
+bool MatchTSTypeParameter(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsTSTypeParameter() && std::string(childNode->AsTSTypeParameter()->Name()->Name()) == info->name;
+}
+
 const std::unordered_map<ir::AstNodeType, NodeExtractor> nodeExtractors = {
     {ir::AstNodeType::CLASS_DEFINITION,
      [](ir::AstNode *node, const NodeInfo *) {
@@ -189,7 +212,22 @@ const std::unordered_map<ir::AstNodeType, NodeExtractor> nodeExtractors = {
          return node->IsMemberExpression() ? node->AsMemberExpression()->Property()->AsIdentifier() : node;
      }},
     {ir::AstNodeType::TS_CLASS_IMPLEMENTS,
-     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTSClassImplementsIdentifier(node, info); }}};
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTSClassImplementsIdentifier(node, info); }},
+    {ir::AstNodeType::IMPORT_SPECIFIER,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsImportSpecifier() ? node->AsImportSpecifier()->Imported() : node;
+     }},
+    {ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsImportDefaultSpecifier() ? node->AsImportDefaultSpecifier()->Local() : node;
+     }},
+    {ir::AstNodeType::IMPORT_NAMESPACE_SPECIFIER,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsImportNamespaceSpecifier() ? node->AsImportNamespaceSpecifier()->Local() : node;
+     }},
+    {ir::AstNodeType::TS_TYPE_PARAMETER, [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsTSTypeParameter() ? node->AsTSTypeParameter()->Name() : node;
+     }}};
 
 ir::AstNode *ExtractIdentifierFromNode(ir::AstNode *node, const NodeInfo *info)
 {
@@ -215,5 +253,9 @@ const std::unordered_map<ir::AstNodeType, NodeMatcher> nodeMatchers = {
     {ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION, MatchTSTypeAliasDeclaration},
     {ir::AstNodeType::EXPORT_SPECIFIER, MatchExportSpecifier},
     {ir::AstNodeType::MEMBER_EXPRESSION, MatchMemberExpression},
-    {ir::AstNodeType::TS_CLASS_IMPLEMENTS, MatchTSClassImplements}};
+    {ir::AstNodeType::TS_CLASS_IMPLEMENTS, MatchTSClassImplements},
+    {ir::AstNodeType::IMPORT_SPECIFIER, MatchImportSpecifier},
+    {ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER, MatchImportDefaultSpecifier},
+    {ir::AstNodeType::IMPORT_NAMESPACE_SPECIFIER, MatchImportNamespaceSpecifier},
+    {ir::AstNodeType::TS_TYPE_PARAMETER, MatchTSTypeParameter}};
 }  // namespace ark::es2panda::lsp

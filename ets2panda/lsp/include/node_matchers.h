@@ -37,6 +37,10 @@ bool MatchTSTypeAliasDeclaration(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchExportSpecifier(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchMemberExpression(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchTSClassImplements(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchImportSpecifier(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchImportDefaultSpecifier(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchImportNamespaceSpecifier(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchTSTypeParameter(ir::AstNode *childNode, const NodeInfo *info);
 
 ir::AstNode *ExtractExportSpecifierIdentifier(ir::AstNode *node, const NodeInfo *info);
 ir::AstNode *ExtractTSClassImplementsIdentifier(ir::AstNode *node, const NodeInfo *info);
