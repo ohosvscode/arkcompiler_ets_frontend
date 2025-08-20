@@ -556,7 +556,8 @@ void ETSChecker::IterateInVariableContext(varbinder::Variable *const var)
             }
 
             ES2PANDA_ASSERT(classDef->TsType());
-            if (!containingClass->IsTypeError()) {
+            // Note: find the classType of the nearest classScope and then set it as the containingClass.
+            if (!containingClass->IsTypeError() && Context().ContainingClass() == nullptr) {
                 Context().SetContainingClass(containingClass->AsETSObjectType());
             }
         }
