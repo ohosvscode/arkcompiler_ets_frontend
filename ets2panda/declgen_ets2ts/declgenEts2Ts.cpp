@@ -383,7 +383,8 @@ void TSDeclGen::GenDeclarations()
         const auto jsdoc = compiler::JsdocStringFromDeclaration(globalStatement);
         if (jsdoc.Utf8().find(NON_INTEROP_FLAG) != std::string_view::npos) {
             continue;
-        } else if (globalStatement->IsClassDeclaration()) {
+        }
+        if (globalStatement->IsClassDeclaration()) {
             GenClassDeclaration(globalStatement->AsClassDeclaration());
         } else if (globalStatement->IsTSInterfaceDeclaration()) {
             GenInterfaceDeclaration(globalStatement->AsTSInterfaceDeclaration());
@@ -1096,9 +1097,9 @@ std::string TSDeclGen::RemoveModuleExtensionName(const std::string &filepath)
 }
 
 template <class T>
-void TSDeclGen::GenAnnotations(const T *node)
+void TSDeclGen::GenAnnotations(const ir::AnnotationAllowed<T> *node)
 {
-    if (node == nullptr) {
+    if (node == nullptr || !node->HasAnnotations()) {
         return;
     }
     GenSeparated(
@@ -2126,7 +2127,8 @@ void TSDeclGen::ProcessClassBody(const ir::ClassDefinition *classDef)
         const auto jsdoc = compiler::JsdocStringFromDeclaration(prop);
         if (jsdoc.Utf8().find(NON_INTEROP_FLAG) != std::string_view::npos) {
             continue;
-        } else if (classDef->IsEnumTransformed()) {
+        }
+        if (classDef->IsEnumTransformed()) {
             if (prop->IsClassProperty()) {
                 state_.inEnum = true;
                 GenPropDeclaration(prop->AsClassProperty());
@@ -2279,7 +2281,7 @@ void TSDeclGen::GenMethodDeclaration(const ir::MethodDefinition *methodDef)
     }
     const auto methodIdent = GetKeyIdent(methodDef->Key());
     auto methodName = methodIdent->Name().Mutf8();
-    if (methodName.compare("$_iterator") == 0) {
+    if (methodName == "$_iterator") {
         methodName = "[Symbol.iterator]";
     }
     if (GenMethodDeclarationPrefix(methodDef, methodIdent, methodName)) {
@@ -2316,9 +2318,7 @@ bool TSDeclGen::GenMethodDeclarationPrefix(const ir::MethodDefinition *methodDef
             return true;
         }
         auto methDefFunc = methodDef->Function();
-        if (methDefFunc != nullptr && !methDefFunc->Annotations().empty()) {
-            GenAnnotations(methDefFunc);
-        }
+        GenAnnotations(methDefFunc);
         ProcessIndent();
         GenModifier(methodDef);
     }
@@ -2448,9 +2448,7 @@ void TSDeclGen::ProcessClassPropDeclaration(const ir::ClassProperty *classProp)
             GenPropAccessor(classProp, "set ");
         }
     } else {
-        if (!classProp->Annotations().empty()) {
-            GenAnnotations(classProp);
-        }
+        GenAnnotations(classProp);
         ProcessIndent();
         if (!classNode_.isStruct) {
             GenModifier(classProp, true);
@@ -2473,9 +2471,7 @@ void TSDeclGen::GenPropAccessor(const ir::ClassProperty *classProp, const std::s
     if (accessorKind != "set " && accessorKind != "get ") {
         return;
     }
-    if (!classProp->Annotations().empty()) {
-        GenAnnotations(classProp);
-    }
+    GenAnnotations(classProp);
     ProcessIndent();
     GenModifier(classProp);
 

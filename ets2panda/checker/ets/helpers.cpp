@@ -1863,8 +1863,13 @@ void ETSChecker::SetPropertiesForModuleObject(checker::ETSObjectType *moduleObjT
         if (!VarBinder()->AsETSBinder()->GetGlobalRecordTable()->IsExternal()) {
             RemoveStatus(CheckerStatus::IN_EXTERNAL);
         }
+        auto savedProgram = Program();
+        VarBinder()->AsETSBinder()->SetProgram(program);
+        VarBinder()->AsETSBinder()->ResetTopScope(program->GlobalScope());
         program->SetASTChecked();
         program->Ast()->Check(this);
+        VarBinder()->AsETSBinder()->SetProgram(savedProgram);
+        VarBinder()->AsETSBinder()->ResetTopScope(savedProgram->GlobalScope());
     }
 
     BindingsModuleObjectAddProperty<checker::PropertyType::STATIC_FIELD>(
@@ -2641,14 +2646,14 @@ bool ETSChecker::CheckLambdaAssignableUnion(ir::AstNode *typeAnn, ir::ScriptFunc
     bool assignable = false;
     for (auto *type : typeAnn->AsETSUnionType()->Types()) {
         if (type->IsETSFunctionType()) {
-            assignable |= lambda->Params().size() == type->AsETSFunctionType()->Params().size();
+            assignable |= lambda->Params().size() <= type->AsETSFunctionType()->Params().size();
             continue;
         }
 
         if (type->IsETSTypeReference()) {
             auto aliasType = util::Helpers::DerefETSTypeReference(type);
             assignable |= aliasType->IsETSFunctionType() &&
-                          lambda->Params().size() == aliasType->AsETSFunctionType()->Params().size();
+                          lambda->Params().size() <= aliasType->AsETSFunctionType()->Params().size();
         }
     }
 

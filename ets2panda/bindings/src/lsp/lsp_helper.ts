@@ -289,24 +289,18 @@ export class Lsp {
 
   private getDefinitionAtPositionByNodeInfos(declFilePath: String, nodeInfos: NodeInfo[]): LspDefinitionData {
     let ptr: KPointer;
+    let nodeInfoPtrs: KPointer[] = [];
     const sourceFilePath = this.declFileMap[declFilePath.valueOf()];
     const [cfg, ctx] = this.createContext(sourceFilePath, false);
-    let astNode = global.es2panda._getProgramAst(ctx);
-    let currentNodeName: string = '';
     try {
       nodeInfos.forEach((nodeInfo) => {
-        currentNodeName = nodeInfo.name;
-        if (nodeInfo.kind === AstNodeType.CLASS_DEFINITION) {
-          astNode = global.es2panda._getClassDefinition(astNode, currentNodeName);
-        } else if (nodeInfo.kind === AstNodeType.IDENTIFIER) {
-          astNode = global.es2panda._getIdentifier(astNode, currentNodeName);
-        }
+        nodeInfoPtrs.push(global.es2panda._CreateNodeInfoPtr(nodeInfo.name, nodeInfo.kind));
       });
+      ptr = global.es2panda._getDefinitionDataFromNode(ctx, passPointerArray(nodeInfoPtrs), nodeInfoPtrs.length);
     } finally {
-      ptr = global.es2panda._getDefinitionDataFromNode(astNode, currentNodeName);
       this.destroyContext(cfg, ctx);
     }
-    return new LspDefinitionData(ptr);
+    return new LspDefinitionData(ptr, sourceFilePath);
   }
 
   private getMergedCompileFiles(filename: String): string[] {
@@ -676,24 +670,43 @@ export class Lsp {
   }
 
   findRenameLocations(filename: String, offset: number): LspRenameLocation[] {
-    let compileFiles = this.getMergedCompileFiles(filename);
-    const fileContexts: KPointer[] = [];
-    const fileConfigs: Config[] = [];
-    for (let i = 0; i < compileFiles.length; i++) {
-      const [compileFileCfg, compileFileCtx] = this.createContext(compileFiles[i]);
-      fileContexts.push(compileFileCtx);
-      fileConfigs.push(compileFileCfg);
-    }
     const [cfg, ctx] = this.createContext(filename);
-    const ptr = global.es2panda._findRenameLocations(fileContexts.length, passPointerArray(fileContexts), ctx, offset);
-    const result: LspRenameLocation[] = new NativePtrDecoder().decode(ptr).map((elPeer: KPointer) => {
-      return new LspRenameLocation(elPeer);
-    });
-    for (let i = 0; i < fileContexts.length; i++) {
-      this.destroyContext(fileConfigs[i], fileContexts[i]);
+    const needsCrossFileRename = global.es2panda._needsCrossFileRename(ctx, offset);
+    if (!needsCrossFileRename) {
+      let ptr: KPointer;
+      try {
+        ptr = global.es2panda._findRenameLocationsInCurrentFile(ctx, offset);
+      } finally {
+        this.destroyContext(cfg, ctx);
+      }
+      const result = new NativePtrDecoder().decode(ptr).map((elPeer: KPointer) => {
+        return new LspRenameLocation(elPeer);
+      });
+      return Array.from(new Set(result));
+    } else {
+      let compileFiles = this.getMergedCompileFiles(filename);
+      const fileContexts: KPointer[] = [];
+      const fileConfigs: Config[] = [];
+      for (let i = 0; i < compileFiles.length; i++) {
+        const [compileFileCfg, compileFileCtx] = this.createContext(compileFiles[i]);
+        fileContexts.push(compileFileCtx);
+        fileConfigs.push(compileFileCfg);
+      }
+      const ptr = global.es2panda._findRenameLocations(
+        fileContexts.length,
+        passPointerArray(fileContexts),
+        ctx,
+        offset
+      );
+      const result: LspRenameLocation[] = new NativePtrDecoder().decode(ptr).map((elPeer: KPointer) => {
+        return new LspRenameLocation(elPeer);
+      });
+      for (let i = 0; i < fileContexts.length; i++) {
+        this.destroyContext(fileConfigs[i], fileContexts[i]);
+      }
+      this.destroyContext(cfg, ctx);
+      return Array.from(new Set(result));
     }
-    this.destroyContext(cfg, ctx);
-    return Array.from(new Set(result));
   }
 
   getRenameInfo(filename: String, offset: number): LspRenameInfoType {

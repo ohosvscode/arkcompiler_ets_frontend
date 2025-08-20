@@ -59,21 +59,7 @@ void ClassProperty::TransformChildren(const NodeTransformer &cb, std::string_vie
         }
     }
 
-    auto const &decorators = Decorators();
-    for (size_t ix = 0; ix < decorators.size(); ix++) {
-        if (auto *transformedNode = cb(decorators[ix]); decorators[ix] != transformedNode) {
-            decorators[ix]->SetTransformedNode(transformationName, transformedNode);
-            SetValueDecorators(transformedNode->AsDecorator(), ix);
-        }
-    }
-
-    auto const &annotations = Annotations();
-    for (size_t ix = 0; ix < annotations.size(); ix++) {
-        if (auto *transformedNode = cb(annotations[ix]); annotations[ix] != transformedNode) {
-            annotations[ix]->SetTransformedNode(transformationName, transformedNode);
-            SetValueAnnotations(transformedNode->AsAnnotationUsage(), ix);
-        }
-    }
+    TransformAnnotations(cb, transformationName);
 }
 
 void ClassProperty::Iterate(const NodeTraverser &cb) const
@@ -90,13 +76,7 @@ void ClassProperty::Iterate(const NodeTraverser &cb) const
         cb(TypeAnnotation());
     }
 
-    for (auto *it : VectorIterationGuard(Decorators())) {
-        cb(it);
-    }
-
-    for (auto *it : Annotations()) {
-        cb(it);
-    }
+    IterateAnnotations(cb);
 }
 
 void ClassProperty::Dump(ir::AstDumper *dumper) const
@@ -112,7 +92,6 @@ void ClassProperty::Dump(ir::AstDumper *dumper) const
                  {"computed", IsComputed()},
                  {"typeAnnotation", AstDumper::Optional(TypeAnnotation())},
                  {"definite", IsDefinite()},
-                 {"decorators", Decorators()},
                  {"annotations", AstDumper::Optional(Annotations())}});
 }
 
@@ -178,9 +157,7 @@ bool ClassProperty::DumpNamespaceForDeclGen(ir::SrcDumper *dumper) const
 
 void ClassProperty::DumpPrefix(ir::SrcDumper *dumper) const
 {
-    for (auto *anno : Annotations()) {
-        anno->Dump(dumper);
-    }
+    DumpAnnotations(dumper);
     if (DumpNamespaceForDeclGen(dumper)) {
         return;
     }
@@ -313,16 +290,8 @@ ClassProperty *ClassProperty::Clone(ArenaAllocator *const allocator, AstNode *co
         typeAnnotation->SetParent(clone);
     }
 
-    for (auto *const decorator : Decorators()) {
-        clone->AddDecorator(decorator->Clone(allocator, clone));
-    }
-
-    if (!Annotations().empty()) {
-        ArenaVector<AnnotationUsage *> annotationUsages {allocator->Adapter()};
-        for (auto *annotationUsage : Annotations()) {
-            annotationUsages.push_back(annotationUsage->Clone(allocator, clone)->AsAnnotationUsage());
-        }
-        clone->SetAnnotations(std::move(annotationUsages));
+    if (HasAnnotations()) {
+        clone->SetAnnotations(Annotations());
     }
 
     clone->SetRange(Range());

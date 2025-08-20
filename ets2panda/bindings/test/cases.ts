@@ -62,7 +62,123 @@ export const basicCases: TestCases = {
           name: 'Foo'
         }
       ] as NodeInfo[]
-    ]
+    ],
+    '14': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition21.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.CLASS_DEFINITION,
+          name: 'Foo'
+        },
+        {
+          kind: AstNodeType.METHOD_DEFINITION,
+          name: 'bar'
+        }
+      ] as NodeInfo[]
+    ],
+    '15': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition22.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.CLASS_DEFINITION,
+          name: 'Foo'
+        },
+        {
+          kind: AstNodeType.CLASS_PROPERTY,
+          name: 'staticProperty'
+        }
+      ] as NodeInfo[]
+    ],
+    '16': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition23.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.MEMBER_EXPRESSION,
+          name: 'bar'
+        }
+      ] as NodeInfo[]
+    ],
+    '17': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition24.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.EXPORT_SPECIFIER,
+          name: 'PI'
+        }
+      ] as NodeInfo[]
+    ],
+    '18': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition25.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.TS_INTERFACE_DECLARATION,
+          name: 'User'
+        }
+      ] as NodeInfo[]
+    ],
+    '19': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition26.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.TS_TYPE_ALIAS_DECLARATION,
+          name: 'ID'
+        }
+      ] as NodeInfo[]
+    ],
+    '20': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition27.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.TS_ENUM_DECLARATION,
+          name: 'Color'
+        }
+      ] as NodeInfo[]
+    ],
+    '21': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition28.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.TS_ENUM_MEMBER,
+          name: 'Green'
+        }
+      ] as NodeInfo[]
+    ],
+    '22': [
+      resolveTestPath(
+        'test/testcases/.idea/.deveco/getDefinitionAtPosition/declgen/static/getDefinitionAtPosition30.d.ets'
+      ),
+      0,
+      [
+        {
+          kind: AstNodeType.TS_CLASS_IMPLEMENTS,
+          name: 'Printable'
+        }
+      ] as NodeInfo[]
+    ],
   },
   getSemanticDiagnostics: {
     expectedFilePath: resolveTestPath('test/expected/getSemanticDiagnostics.json'),
@@ -104,6 +220,12 @@ export const basicCases: TestCases = {
     expectedFilePath: resolveTestPath('test/expected/getSuggestionDiagnostics.json'),
     '1': [resolveTestPath('test/testcases/getSuggestionDiagnostics/getSuggestionDiagnostics1.ets')]
   },
+  getOrganizeImports: {
+    expectedFilePath: resolveTestPath('test/expected/getOrganizeImports.json'),
+    '1': [resolveTestPath('test/testcases/getOrganizeImports/getOrganizeImports1.ets')],
+    '2': [resolveTestPath('test/testcases/getOrganizeImports/ExtractDefaultImport1_import.ets')],
+    '3': [resolveTestPath('test/testcases/getOrganizeImports/ExtractDefaultImport2_import.ets')]
+  },
   getQuickInfoAtPosition: {
     expectedFilePath: resolveTestPath('test/expected/getQuickInfoAtPosition.json'),
     '1': [resolveTestPath('test/testcases/getQuickInfoAtPosition/getQuickInfoAtPosition1.ets'), 626],
@@ -120,7 +242,8 @@ export const basicCases: TestCases = {
     '5': [resolveTestPath('test/testcases/getDocumentHighlights/getDocumentHighlights5.ets'), 619],
     '6': [resolveTestPath('test/testcases/getDocumentHighlights/getDocumentHighlights6.ets'), 657],
     '7': [resolveTestPath('test/testcases/getDocumentHighlights/getDocumentHighlights7.ets'), 733],
-    '8': [resolveTestPath('test/testcases/getDocumentHighlights/getDocumentHighlights8.ets'), 677]
+    '8': [resolveTestPath('test/testcases/getDocumentHighlights/getDocumentHighlights8.ets'), 677],
+    '9': [resolveTestPath('test/testcases/getDocumentHighlights/getDocumentHighlights9.ets'), 620]
   },
   getCompletionAtPosition: {
     expectedFilePath: resolveTestPath('test/expected/getCompletionAtPosition.json'),
@@ -138,7 +261,9 @@ export const basicCases: TestCases = {
     '12': [resolveTestPath('test/testcases/getCompletionAtPosition/getCompletionsAtPosition12.ets'), 720],
     '13': [resolveTestPath('test/testcases/getCompletionAtPosition/getCompletionsAtPosition13.ets'), 658],
     '14': [resolveTestPath('test/testcases/getCompletionAtPosition/getCompletionsAtPosition14.ets'), 659],
-    '15': [resolveTestPath('test/testcases/getCompletionAtPosition/getCompletionsAtPosition15.ets'), 722]
+    '15': [resolveTestPath('test/testcases/getCompletionAtPosition/getCompletionsAtPosition15.ets'), 722],
+    '16': [resolveTestPath('test/testcases/getCompletionAtPosition/getCompletionsAtPosition17.ets'), 764],
+    '17': [resolveTestPath('test/testcases/getCompletionAtPosition/getCompletionsAtPosition17.ets'), 782]
   },
   toLineColumnOffset: {
     expectedFilePath: resolveTestPath('test/expected/toLineColumnOffset.json'),
@@ -176,7 +301,11 @@ export const basicCases: TestCases = {
     '1': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations2.ets'), 632],
     '2': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations1.ets'), 627],
     '3': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations1.ets'), 670],
-    '4': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations1.ets'), 721]
+    '4': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations1.ets'), 721],
+    '5': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations2.ets'), 676],
+    '6': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations2.ets'), 868],
+    '7': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations1.ets'), 720],
+    '8': [resolveTestPath('test/testcases/findRenameLocations/findRenameLocations3.ets'), 627]
   },
   getRenameInfo: {
     expectedFilePath: resolveTestPath('test/expected/getRenameInfo.json'),

@@ -212,6 +212,10 @@ ets2panda_add_gtest(lsp_api_test_find_rename_locations CPP_SOURCES
     find_rename_locations_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_test_find_rename_locations_2 CPP_SOURCES
+    find_rename_locations_test_2.cpp
+)
+
 ets2panda_add_gtest(lsp_api_test_fix_expected_comma CPP_SOURCES
     fix_expected_comma_test.cpp
 )
@@ -242,6 +246,18 @@ ets2panda_add_gtest(lsp_api_test_formatting_context CPP_SOURCES
 
 ets2panda_add_gtest(lsp_api_test_formatting CPP_SOURCES
     formatting_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_test_formatting_1 CPP_SOURCES
+    formatting_test_1.cpp
+)
+
+ets2panda_add_gtest(lsp_api_test_formatting_2 CPP_SOURCES
+    formatting_test_2.cpp
+)
+
+ets2panda_add_gtest(lsp_api_test_rulesmap CPP_SOURCES
+    rules_map_cache_test.cpp
 )
 
 ets2panda_add_gtest(lsp_api_test_todo_comments CPP_SOURCES
@@ -307,6 +323,10 @@ ets2panda_add_gtest(lsp_api_add_missing_new_operator CPP_SOURCES
     add_missing_new_operator_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_test_add_local_variable CPP_SOURCES
+    add_local_variable_test.cpp
+)
+
 ets2panda_add_gtest(lsp_get_import_file_path_test CPP_SOURCES
     get_import_file_path_test.cpp
 )
@@ -315,6 +335,9 @@ ets2panda_add_gtest(lsp_get_signature_test CPP_SOURCES
     get_signature_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_test_fix_import_non_exported_member CPP_SOURCES
+    fix_import_non_exported_member_test.cpp
+)
 ets2panda_add_gtest(lsp_api_get_node_test CPP_SOURCES
     get_node_test.cpp
 )
@@ -327,7 +350,34 @@ ets2panda_add_gtest(lsp_api_get_definition_from_node_test CPP_SOURCES
     get_definition_from_node_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_spelling_test CPP_SOURCES
+    fix_spelling_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_expression_test CPP_SOURCES
+    get_node_expression_test.cpp
+)
 
 ets2panda_add_gtest(lsp_api_test_constructor_for_derived_need_super_call CPP_SOURCES
     constructor_for_derived_need_super_call_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_test_add_name_to_nameless_parameter CPP_SOURCES
+    add_name_to_nameless_parameter_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_interface_test CPP_SOURCES
+    get_node_interface_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_type_namespace_test CPP_SOURCES
+    get_node_type_namespace_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_export_test CPP_SOURCES
+    get_node_export_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_ts_class_Implements_test CPP_SOURCES
+    get_node_ts_class_Implements_test.cpp
 )

@@ -1653,12 +1653,9 @@ ir::AnnotatedExpression *ETSParser::GetAnnotatedExpressionFromParam()
         case lexer::TokenType::LITERAL_IDENT: {
             parameter = AllocNode<ir::Identifier>(Lexer()->GetToken().Ident(), Allocator());
             ES2PANDA_ASSERT(parameter != nullptr);
-            if (parameter->AsIdentifier()->Decorators().empty()) {
-                parameter->SetRange(Lexer()->GetToken().Loc());
-            } else {
-                parameter->SetRange(
-                    {parameter->AsIdentifier()->Decorators().front()->Start(), Lexer()->GetToken().End()});
-            }
+
+            parameter->SetRange(Lexer()->GetToken().Loc());
+
             break;
         }
 
@@ -1721,6 +1718,10 @@ ir::Expression *ETSParser::ParseFunctionReceiver()
         return AllocBrokenExpression(thisLoc);
     }
 
+    if (typeAnnotation->IsBrokenTypeNode()) {
+        return AllocBrokenExpression(thisLoc);
+    }
+
     return CreateParameterThis(typeAnnotation);
 }
 
@@ -1763,6 +1764,7 @@ ir::Expression *ETSParser::ParseFunctionParameter()
         case lexer::TokenType::KEYW_PROTECTED:
             LogError(diagnostic::FIELD_IN_PARAM);
             Lexer()->NextToken();
+            [[fallthrough]];
         default:
             break;
     }
@@ -2027,13 +2029,18 @@ bool ETSParser::ParsePotentialGenericFunctionCall(ir::Expression *primaryExpr, i
         return true;
     }
 
+    if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_SEMI_COLON) {
+        Lexer()->NextToken();
+        return true;
+    }
+
+    if (Lexer()->GetToken().Type() == lexer::TokenType::EOS || Lexer()->GetToken().NewLine()) {
+        return true;
+    }
+
     // unexpected_token_49,ets, 50, 51
     if (!Lexer()->GetToken().NewLine() && Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
         LogExpectedToken(lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS);
-    }
-
-    if (Lexer()->GetToken().NewLine()) {
-        return true;
     }
 
     if (Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {

@@ -241,7 +241,7 @@ ir::ArrowFunctionExpression *TypedParser::ParseGenericArrowFunction()
     ES2PANDA_ASSERT(Lexer()->GetToken().Type() == lexer::TokenType::PUNCTUATOR_LESS_THAN);
     lexer::SourcePosition startLoc = Lexer()->GetToken().Start();
 
-    auto typeParamDeclOptions = TypeAnnotationParsingOptions::NO_OPTS;
+    auto typeParamDeclOptions = TypeAnnotationParsingOptions::REPORT_ERROR;
     ir::TSTypeParameterDeclaration *typeParamDecl = ParseTypeParameterDeclaration(&typeParamDeclOptions);
 
     if (Lexer()->GetToken().Type() != lexer::TokenType::PUNCTUATOR_LEFT_PARENTHESIS) {
@@ -984,9 +984,9 @@ ir::ClassDefinition *TypedParser::ParseClassDefinition(ir::ClassDefinitionModifi
         flags |= ir::ModifierFlags::DECLARE;
     }
 
-    auto *classDefinition =
-        AllocNode<ir::ClassDefinition>(identNode, typeParamDecl, superTypeParams, std::move(implements), ctor,
-                                       superClass, std::move(properties), modifiers, flags, GetContext().GetLanguage());
+    auto *classDefinition = AllocNode<ir::ClassDefinition>(
+        Allocator(), identNode, typeParamDecl, superTypeParams, std::move(implements), ctor, superClass,
+        std::move(properties), modifiers, flags, GetContext().GetLanguage());
     ES2PANDA_ASSERT(classDefinition != nullptr);
     classDefinition->SetInternalName(privateBinding.View());
 
