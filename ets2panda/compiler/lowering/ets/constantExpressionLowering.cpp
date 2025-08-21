@@ -1319,6 +1319,11 @@ ir::AstNode *ConstantExpressionLowering::MaybeUnfoldIdentifier(ir::Identifier *n
         return node;
     }
 
+    // Unfolding call expressions is temporatily disabled (#29043).
+    if (node->Parent()->IsCallExpression() && node->Parent()->AsCallExpression()->Callee() == node) {
+        return node;
+    }
+
     // Left-Hand-Side identifiers in UpdateExpression or BinaryExpression cannot be unfolded
     if (node->Parent()->IsUpdateExpression() && node->Parent()->AsUpdateExpression()->Argument() == node) {
         return node;
