@@ -57,11 +57,13 @@ static void CompileSourceBlock(PandaGen *pg, const ir::BlockStatement *block)
         return;
     }
 
-    const ir::AstNode *associatedNode = block;
+    const ir::AstNode *lastNode = block;
     if (!statements.empty()) {
-        FindLastStatement(associatedNode, statements.back());
+        FindLastStatement(lastNode, statements.back());
     }
-    pg->ImplicitReturn(associatedNode);
+    pg->SetLastStmt(lastNode->AsStatement());
+
+    pg->ImplicitReturn(lastNode);
 }
 
 static void CompileFunctionParameterDeclaration(PandaGen *pg, const ir::ScriptFunction *func)
