@@ -1235,7 +1235,15 @@ static bool IsConstantExpression(ir::AstNode *expr)
 
     if (expr->IsIdentifier()) {
         auto var = ResolveIdentifier(expr->AsIdentifier());
-        return var != nullptr && var->Declaration()->IsConstDecl();
+        if (var == nullptr || !var->Declaration()->IsConstDecl()) {
+            return false;
+        }
+        // ermolaevavarvara: Identifier is not constant if the variable is ArrowFunction (f.e. const foo = (n: number)
+        // => {} is not constant expr)
+        if (var->Declaration()->Node()->IsClassProperty()) {
+            return !var->Declaration()->Node()->AsClassProperty()->Value()->IsArrowFunctionExpression();
+        }
+        return true;
     }
 
     if (expr->IsMemberExpression()) {
