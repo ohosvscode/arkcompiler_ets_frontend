@@ -90,10 +90,15 @@ public:
         : Checker(allocator, diagnosticEngine, programAllocator),
           arrayTypes_(Allocator()->Adapter()),
           objectInstantiationMap_(Allocator()->Adapter()),
+          linkedObjectInstantiationMap_(Allocator()->Adapter()),
           invokeToArrowSignatures_(Allocator()->Adapter()),
+          linkedInvokeToArrowSignatures_(Allocator()->Adapter()),
           arrowToFuncInterfaces_(Allocator()->Adapter()),
+          linkedArrowToFuncInterfaces_(Allocator()->Adapter()),
           globalArraySignatures_(Allocator()->Adapter()),
+          linkedGlobalArraySignatures_(Allocator()->Adapter()),
           unionAssemblerTypes_(Allocator()->Adapter()),
+          linkedCachedComputedAbstracts_(Allocator()->Adapter()),
           dynamicIntrinsics_ {DynamicCallIntrinsicsMap {Allocator()->Adapter()},
                               DynamicCallIntrinsicsMap {Allocator()->Adapter()}},
           dynamicClasses_ {DynamicClassIntrinsicsMap(Allocator()->Adapter()),
@@ -101,6 +106,7 @@ public:
           dynamicLambdaSignatureCache_(Allocator()->Adapter()),
           functionalInterfaceCache_(Allocator()->Adapter()),
           apparentTypes_(Allocator()->Adapter()),
+          linkedApparentTypes_(Allocator()->Adapter()),
           dynamicCallNames_ {
               {DynamicCallNamesMap(Allocator()->Adapter()), DynamicCallNamesMap(Allocator()->Adapter())}},
           overloadSigContainer_(Allocator()->Adapter()),
@@ -172,8 +178,11 @@ public:
 
     ETSObjectType *GlobalBuiltinDynamicType(Language lang) const;
 
-    GlobalArraySignatureMap &GlobalArrayTypes();
-    const GlobalArraySignatureMap &GlobalArrayTypes() const;
+    Signature *FindGlobalArrayTypes(const ETSArrayType *key);
+    Signature *AddGlobalArrayTypes(const ETSArrayType *key, Signature *value);
+
+    using GlobalArraySignatureMapTraverser = std::function<void(const ETSArrayType *, Signature *)>;
+    void Iterate(const GlobalArraySignatureMapTraverser &cb) const;
 
     const ArenaSet<util::StringView> &UnionAssemblerTypes() const;
     ArenaSet<util::StringView> &UnionAssemblerTypes();
@@ -952,20 +961,19 @@ public:
         return overloadSigContainer_;
     }
 
-    ObjectInstantiationMap &GetObjectInstantiationMap()
-    {
-        return objectInstantiationMap_;
-    }
+    bool TryFindObjectInstantiationMap(ETSObjectType *key,
+                                       ArenaUnorderedMap<util::StringView, ETSObjectType *> *&value);
+    ArenaUnorderedMap<util::StringView, ETSObjectType *> &AddObjectInstantiationMap(
+        ETSObjectType *key, ArenaUnorderedMap<util::StringView, ETSObjectType *> &&value);
 
-    FunctionSignatureMap &GetInvokeToArrowSignatures()
-    {
-        return invokeToArrowSignatures_;
-    }
+    ETSFunctionType *FindInvokeToArrowSignatures(ETSFunctionType *key);
+    ETSFunctionType *AddInvokeToArrowSignatures(ETSFunctionType *key, ETSFunctionType *value);
 
-    FunctionInterfaceMap &GetArrowToFuncInterfaces()
-    {
-        return arrowToFuncInterfaces_;
-    }
+    ETSObjectType *FindArrowToFuncInterfaces(ETSFunctionType *key);
+    ETSObjectType *AddArrowToFuncInterfaces(ETSFunctionType *key, ETSObjectType *value);
+
+    Type *FindApparentTypes(Type const *key);
+    Type *AddApparentTypes(Type const *key, Type *value);
 
     void ClearApparentTypes() noexcept
     {
@@ -1003,6 +1011,11 @@ public:
     // ETSFunctionType
     checker::ETSFunctionType *IntersectSignatureSets(const checker::ETSFunctionType *left,
                                                      const checker::ETSFunctionType *right);
+
+    bool TryFindCachedComputedAbstracts(
+        ETSObjectType *key, std::pair<ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>> *&value);
+    std::pair<ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>> &AddCachedComputedAbstracts(
+        ETSObjectType *key, std::pair<ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>> &&value);
 
     ComputedAbstracts *GetCachedComputedAbstracts()
     {
@@ -1136,18 +1149,24 @@ private:
     ArrayMap arrayTypes_;
     std::vector<ConstraintCheckRecord> pendingConstraintCheckRecords_ {};
     ObjectInstantiationMap objectInstantiationMap_;
+    ArenaSet<ObjectInstantiationMap *> linkedObjectInstantiationMap_;
     FunctionSignatureMap invokeToArrowSignatures_;
+    ArenaSet<FunctionSignatureMap *> linkedInvokeToArrowSignatures_;
     FunctionInterfaceMap arrowToFuncInterfaces_;
+    ArenaSet<FunctionInterfaceMap *> linkedArrowToFuncInterfaces_;
     size_t constraintCheckScopesCount_ {0};
     GlobalArraySignatureMap globalArraySignatures_;
+    ArenaSet<GlobalArraySignatureMap *> linkedGlobalArraySignatures_;
     ArenaSet<util::StringView> unionAssemblerTypes_;
     ComputedAbstracts *cachedComputedAbstracts_ {nullptr};
+    ArenaSet<ComputedAbstracts *> linkedCachedComputedAbstracts_;
     // NOTE(aleksisch): Extract dynamic from checker to separate class
     std::array<DynamicCallIntrinsicsMap, 2U> dynamicIntrinsics_;
     std::array<DynamicClassIntrinsicsMap, 2U> dynamicClasses_;
     DynamicLambdaObjectSignatureMap dynamicLambdaSignatureCache_;
     FunctionalInterfaceMap functionalInterfaceCache_;
     TypeMapping apparentTypes_;
+    ArenaSet<TypeMapping *> linkedApparentTypes_;
     std::array<DynamicCallNamesMap, 2U> dynamicCallNames_;
     std::recursive_mutex mtx_;
     evaluate::ScopedDebugInfoPlugin *debugInfoPlugin_ {nullptr};

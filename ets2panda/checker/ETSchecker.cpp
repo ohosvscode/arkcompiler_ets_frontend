@@ -60,36 +60,13 @@ void ETSChecker::ReputCheckerData()
             continue;
         }
         readdedChecker_.insert(eChecker->readdedChecker_.begin(), eChecker->readdedChecker_.end());
-        auto computedAbstractMapToCopy = eChecker->GetCachedComputedAbstracts();
-        for (auto &[key, value] : *computedAbstractMapToCopy) {
-            if (GetCachedComputedAbstracts()->find(key) != GetCachedComputedAbstracts()->end()) {
-                continue;
-            }
-            auto &[v1, v2] = value;
-            ArenaVector<ETSFunctionType *> newV1(Allocator()->Adapter());
-            ArenaUnorderedSet<ETSObjectType *> newV2(Allocator()->Adapter());
-            newV1.assign(v1.cbegin(), v1.cend());
-            newV2.insert(v2.cbegin(), v2.cend());
-            GetCachedComputedAbstracts()->try_emplace(key, newV1, newV2);
-        }
 
-        auto &globalArraySigs = eChecker->globalArraySignatures_;
-        globalArraySignatures_.insert(globalArraySigs.cbegin(), globalArraySigs.cend());
-
-        auto &apparentTypes = eChecker->apparentTypes_;
-        apparentTypes_.insert(apparentTypes.cbegin(), apparentTypes.cend());
-
-        auto &objectInstantiationMap = eChecker->objectInstantiationMap_;
-        for (auto &[key, value] : objectInstantiationMap) {
-            if (objectInstantiationMap_.find(key) == objectInstantiationMap_.end()) {
-                objectInstantiationMap_.insert(objectInstantiationMap.cbegin(), objectInstantiationMap.cend());
-            }
-        }
-
-        auto &invokeToArrowSignatures = eChecker->invokeToArrowSignatures_;
-        invokeToArrowSignatures_.insert(invokeToArrowSignatures.cbegin(), invokeToArrowSignatures.cend());
-        auto &arrowToFuncInterfaces = eChecker->arrowToFuncInterfaces_;
-        arrowToFuncInterfaces_.insert(arrowToFuncInterfaces.cbegin(), arrowToFuncInterfaces.cend());
+        linkedCachedComputedAbstracts_.insert(eChecker->cachedComputedAbstracts_);
+        linkedGlobalArraySignatures_.insert(&eChecker->globalArraySignatures_);
+        linkedApparentTypes_.insert(&eChecker->apparentTypes_);
+        linkedObjectInstantiationMap_.insert(&eChecker->objectInstantiationMap_);
+        linkedInvokeToArrowSignatures_.insert(&eChecker->invokeToArrowSignatures_);
+        linkedArrowToFuncInterfaces_.insert(&eChecker->arrowToFuncInterfaces_);
     }
 }
 
@@ -713,14 +690,153 @@ ETSObjectType *ETSChecker::GlobalBuiltinBoxType(Type *contents)
     }
 }
 
-GlobalArraySignatureMap &ETSChecker::GlobalArrayTypes()
+Signature *ETSChecker::FindGlobalArrayTypes(const ETSArrayType *key)
 {
-    return globalArraySignatures_;
+    if (auto found = globalArraySignatures_.find(key); LIKELY(found != globalArraySignatures_.end())) {
+        return found->second;
+    }
+
+    for (auto globalArraySignatures : linkedGlobalArraySignatures_) {
+        if (auto found = globalArraySignatures->find(key); LIKELY(found != globalArraySignatures->end())) {
+            return found->second;
+        }
+    }
+
+    return nullptr;
 }
 
-const GlobalArraySignatureMap &ETSChecker::GlobalArrayTypes() const
+Signature *ETSChecker::AddGlobalArrayTypes(const ETSArrayType *key, Signature *value)
 {
-    return globalArraySignatures_;
+    return globalArraySignatures_.emplace(key, value).first->second;
+}
+
+void ETSChecker::Iterate(const ETSChecker::GlobalArraySignatureMapTraverser &cb) const
+{
+    for (auto &[key, value] : globalArraySignatures_) {
+        cb(key, value);
+    }
+
+    for (auto globalArraySignatures : linkedGlobalArraySignatures_) {
+        for (auto &[key, value] : *globalArraySignatures) {
+            cb(key, value);
+        }
+    }
+}
+
+bool ETSChecker::TryFindObjectInstantiationMap(ETSObjectType *key,
+                                               ArenaUnorderedMap<util::StringView, ETSObjectType *> *&value)
+{
+    if (auto found = objectInstantiationMap_.find(key); LIKELY(found != objectInstantiationMap_.end())) {
+        value = &found->second;
+        return true;
+    }
+
+    for (auto objectInstantiationMap : linkedObjectInstantiationMap_) {
+        if (auto found = objectInstantiationMap->find(key); LIKELY(found != objectInstantiationMap->end())) {
+            value = &found->second;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+ArenaUnorderedMap<util::StringView, ETSObjectType *> &ETSChecker::AddObjectInstantiationMap(
+    ETSObjectType *key, ArenaUnorderedMap<util::StringView, ETSObjectType *> &&value)
+{
+    return objectInstantiationMap_.emplace(key, std::move(value)).first->second;
+}
+
+ETSFunctionType *ETSChecker::FindInvokeToArrowSignatures(ETSFunctionType *key)
+{
+    if (auto found = invokeToArrowSignatures_.find(key); LIKELY(found != invokeToArrowSignatures_.end())) {
+        return found->second;
+    }
+
+    for (auto invokeToArrowSignatures : linkedInvokeToArrowSignatures_) {
+        if (auto found = invokeToArrowSignatures->find(key); LIKELY(found != invokeToArrowSignatures->end())) {
+            return found->second;
+        }
+    }
+
+    return nullptr;
+}
+
+ETSFunctionType *ETSChecker::AddInvokeToArrowSignatures(ETSFunctionType *key, ETSFunctionType *value)
+{
+    return invokeToArrowSignatures_.emplace(key, value).first->second;
+}
+
+ETSObjectType *ETSChecker::FindArrowToFuncInterfaces(ETSFunctionType *key)
+{
+    if (auto found = arrowToFuncInterfaces_.find(key); LIKELY(found != arrowToFuncInterfaces_.end())) {
+        return found->second;
+    }
+
+    for (auto arrowToFuncInterfaces : linkedArrowToFuncInterfaces_) {
+        if (auto found = arrowToFuncInterfaces->find(key); LIKELY(found != arrowToFuncInterfaces->end())) {
+            return found->second;
+        }
+    }
+
+    return nullptr;
+}
+
+ETSObjectType *ETSChecker::AddArrowToFuncInterfaces(ETSFunctionType *key, ETSObjectType *value)
+{
+    return arrowToFuncInterfaces_.emplace(key, value).first->second;
+}
+
+Type *ETSChecker::FindApparentTypes(Type const *key)
+{
+    if (auto found = apparentTypes_.find(key); LIKELY(found != apparentTypes_.end())) {
+        return found->second;
+    }
+
+    for (auto apparentTypes : linkedApparentTypes_) {
+        if (auto found = apparentTypes->find(key); LIKELY(found != apparentTypes->end())) {
+            return found->second;
+        }
+    }
+
+    return nullptr;
+}
+
+Type *ETSChecker::AddApparentTypes(Type const *key, Type *value)
+{
+    return apparentTypes_.emplace(key, value).first->second;
+}
+
+bool ETSChecker::TryFindCachedComputedAbstracts(
+    ETSObjectType *key, std::pair<ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>> *&value)
+{
+    if (cachedComputedAbstracts_ == nullptr) {
+        InitCachedComputedAbstracts();
+    }
+
+    if (auto found = cachedComputedAbstracts_->find(key); LIKELY(found != cachedComputedAbstracts_->end())) {
+        value = &found->second;
+        return true;
+    }
+
+    for (auto cachedComputedAbstracts : linkedCachedComputedAbstracts_) {
+        if (auto found = cachedComputedAbstracts->find(key); LIKELY(found != cachedComputedAbstracts->end())) {
+            value = &found->second;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+std::pair<ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>> &ETSChecker::AddCachedComputedAbstracts(
+    ETSObjectType *key, std::pair<ArenaVector<ETSFunctionType *>, ArenaUnorderedSet<ETSObjectType *>> &&value)
+{
+    if (cachedComputedAbstracts_ == nullptr) {
+        InitCachedComputedAbstracts();
+    }
+
+    return cachedComputedAbstracts_->emplace(key, value).first->second;
 }
 
 const ArenaSet<util::StringView> &ETSChecker::UnionAssemblerTypes() const

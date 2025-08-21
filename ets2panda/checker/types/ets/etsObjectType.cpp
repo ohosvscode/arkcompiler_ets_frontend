@@ -1678,15 +1678,14 @@ void ETSObjectType::CheckVarianceRecursively(TypeRelation *relation, VarianceFla
 
 ETSObjectType *ETSObjectType::GetInstantiatedType(util::StringView hash)
 {
-    auto &instantiationMap =
-        compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->GetObjectInstantiationMap();
-    auto found = instantiationMap.find(this);
-    if (found == instantiationMap.end()) {
+    auto checker = compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker();
+    ArenaUnorderedMap<util::StringView, ETSObjectType *> *found = nullptr;
+    if (!checker->TryFindObjectInstantiationMap(this, found)) {
         return nullptr;
     }
 
-    auto found2 = instantiationMap.at(this).find(hash);
-    if (found2 == instantiationMap.at(this).end()) {
+    auto found2 = found->find(hash);
+    if (found2 == found->end()) {
         return nullptr;
     }
 
@@ -1695,21 +1694,15 @@ ETSObjectType *ETSObjectType::GetInstantiatedType(util::StringView hash)
 
 void ETSObjectType::InsertInstantiationMap(util::StringView key, ETSObjectType *value)
 {
-    auto &instantiationMap =
-        compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->GetObjectInstantiationMap();
-    if (instantiationMap.find(this) == instantiationMap.end()) {
-        ArenaUnorderedMap<util::StringView, ETSObjectType *> instantiation(
-            compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker()->Allocator()->Adapter());
+    auto checker = compiler::GetPhaseManager()->Context()->GetChecker()->AsETSChecker();
+    ArenaUnorderedMap<util::StringView, ETSObjectType *> *found = nullptr;
+    if (!checker->TryFindObjectInstantiationMap(this, found)) {
+        ArenaUnorderedMap<util::StringView, ETSObjectType *> instantiation(checker->Allocator()->Adapter());
         instantiation.emplace(key, value);
-        instantiationMap.emplace(this, std::move(instantiation));
+        found = &checker->AddObjectInstantiationMap(this, std::move(instantiation));
     }
-    compiler::GetPhaseManager()
-        ->Context()
-        ->GetChecker()
-        ->AsETSChecker()
-        ->GetObjectInstantiationMap()
-        .at(this)
-        .try_emplace(key, value);
+
+    found->try_emplace(key, value);
 }
 
 }  // namespace ark::es2panda::checker

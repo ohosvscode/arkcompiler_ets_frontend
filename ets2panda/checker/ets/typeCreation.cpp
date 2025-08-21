@@ -425,17 +425,16 @@ Signature *ETSChecker::CreateBuiltinArraySignature(const ETSArrayType *arrayType
 {
     auto currentChecker =
         compiler::GetPhaseManager()->Context() != nullptr ? compiler::GetPhaseManager()->Context()->GetChecker() : this;
-    auto &globalArraySignatures = currentChecker->AsETSChecker()->globalArraySignatures_;
-    auto res = globalArraySignatures.find(arrayType);
-    if (res != globalArraySignatures.end()) {
-        return res->second;
+
+    if (auto found = currentChecker->AsETSChecker()->FindGlobalArrayTypes(arrayType); found != nullptr) {
+        return found;
     }
 
     auto [internalName, info] = CreateBuiltinArraySignatureInfo(arrayType, dim);
     auto *signature = CreateSignature(info, GlobalVoidType(), ir::ScriptFunctionFlags::NONE, false);
     ES2PANDA_ASSERT(signature != nullptr);
     signature->SetInternalName(internalName);
-    globalArraySignatures.insert({arrayType, signature});
+    currentChecker->AsETSChecker()->AddGlobalArrayTypes(arrayType, signature);
 
     return signature;
 }

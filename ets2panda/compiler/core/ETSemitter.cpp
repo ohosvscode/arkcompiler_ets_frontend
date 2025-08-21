@@ -292,9 +292,9 @@ void ETSEmitter::GenAnnotation()
 
     const auto *checker = static_cast<checker::ETSChecker *>(Context()->GetChecker());
 
-    for (auto [arrType, signature] : checker->GlobalArrayTypes()) {
+    checker->Iterate([this](const checker::ETSArrayType *arrType, checker::Signature *signature) {
         GenGlobalArrayRecord(arrType, signature);
-    }
+    });
     for (auto unionType : checker->UnionAssemblerTypes()) {
         auto unionRecord = pandasm::Record(unionType.Mutf8(), Program()->lang);
         unionRecord.metadata->SetAttribute(Signatures::EXTERNAL);
