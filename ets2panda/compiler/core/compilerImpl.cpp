@@ -83,10 +83,9 @@ static public_lib::Context::CodeGenCb MakeCompileJob()
     return [](public_lib::Context *context, varbinder::FunctionScope *scope,
               compiler::ProgramElement *programElement) -> void {
         RegSpiller regSpiller;
-        ArenaAllocator allocator(SpaceType::SPACE_TYPE_COMPILER, nullptr, true);
         AstCompiler astcompiler;
         compiler::SetPhaseManager(context->phaseManager);
-        CodeGen cg(&allocator, &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
+        CodeGen cg(context->Allocator(), &regSpiller, context, std::make_tuple(scope, programElement, &astcompiler));
         FunctionEmitter funcEmitter(&cg, programElement);
         funcEmitter.Generate();
     };

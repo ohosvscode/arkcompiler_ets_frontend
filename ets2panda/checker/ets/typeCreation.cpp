@@ -180,7 +180,34 @@ ETSTypeAliasType *ETSChecker::CreateETSTypeAliasType(util::StringView name, cons
 
 ETSFunctionType *ETSChecker::CreateETSArrowType(Signature *signature)
 {
-    return ProgramAllocator()->New<ETSFunctionType>(this, signature);
+    // ASSERT(!signature->HasFunction());
+    // ASSERT(signature->Owner() == nullptr);
+
+    std::stringstream ss;
+    ss << "/" << helpers::ToUnderlying(signature->Flags());
+    ss << "/";
+    for (auto p : signature->GetSignatureInfo()->typeParams) {
+        ss << ":" << p;
+    }
+    ss << "/" << signature->GetSignatureInfo()->minArgCount;
+    ss << "/r" << signature->ReturnType();
+    ss << "/";
+    for (auto p : signature->GetSignatureInfo()->params) {
+        ss << ":" << p->TsType();
+    }
+    auto restVar = signature->GetSignatureInfo()->restVar;
+    if (restVar != nullptr) {
+        ss << "/" << restVar->TsType();
+    }
+    auto hash = ss.str();
+
+    auto &cache = functionTypeInstantiationMap_;
+    if (auto it = cache.find(hash); it != cache.end()) {
+        return it->second;
+    }
+    auto type = ProgramAllocator()->New<ETSFunctionType>(this, signature);
+    cache.insert({hash, type});
+    return type;
 }
 
 ETSFunctionType *ETSChecker::CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)

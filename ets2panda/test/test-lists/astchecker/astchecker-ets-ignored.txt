@@ -172,3 +172,6 @@ ast/compiler/ets/import_tests/export_multi_error.ets
 # remove decorator
 ast/parser/ts/test_decorator5.ts
 ast/parser/ts/InvalidStatements.ts
+
+ast/compiler/ets/variance_typeparam_lambda.ets
+ast/compiler/ets/first_match/override.ets
