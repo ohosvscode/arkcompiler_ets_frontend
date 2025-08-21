@@ -92,7 +92,7 @@ export class Logger {
     if (!this.loggerMap[subsystemCode]) {
       throw new Error('Invalid subsystemCode.');
     }
-    return this.loggerMap[subsystemCode];
+    return this.loggerMap[subsystemCode]!;
   }
 
   public hasErrors(): boolean {

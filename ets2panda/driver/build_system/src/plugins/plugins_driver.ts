@@ -21,8 +21,7 @@ import {
 import { BuildConfig } from '../types';
 import { ErrorCode } from '../error_code';
 import { FileManager } from './FileManager';
-import path from 'path'
-import { MEMO_PLUGIN_PATH_FROM_SDK, UI_PLUGIN_PATH_FROM_SDK } from '../pre_define';
+import { initKoalaPlugins } from '../init/init_koala_modules';
 
 export enum PluginHook {
   NEW = 'afterNew',
@@ -227,7 +226,7 @@ export class PluginDriver {
       }
 
       let pluginName: string = pluginObject.name;
-      let handler: PluginHandler = pluginObject[hook];
+      let handler: PluginHandler = pluginObject[hook]!;
       let order: string | undefined = typeof handler === 'object' ? handler.order : undefined;
 
       let rawPluginHook: PluginExecutor = {

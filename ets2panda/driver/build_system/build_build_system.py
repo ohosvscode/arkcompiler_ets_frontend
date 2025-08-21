@@ -43,6 +43,7 @@ def run_cmd(cmd, execution_path=None):
 
 
 def build(options):
+    subprocess.run([options.npm, 'install'])
     build_cmd = [options.npm, 'run', 'build']
     run_cmd(build_cmd, options.source_path)
 
