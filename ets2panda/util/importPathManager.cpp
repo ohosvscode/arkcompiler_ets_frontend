@@ -75,7 +75,7 @@ void ImportPathManager::ProcessExternalModuleImport(ImportMetadata &importData)
     // process emptry "path" in dependencies, since in interop we allow imports without typecheck
     if (!Helpers::EndsWith(std::string(externalModuleImportData.Path()), ".abc")) {
         importData.importFlags |= ImportFlags::EXTERNAL_SOURCE_IMPORT;
-        importData.ohmUrl = externalModuleImportData.OhmUrl();
+        importData.ohmUrl.assign(externalModuleImportData.OhmUrl(), externalModuleImportData.OhmUrl().size());
         return;
     }
 
