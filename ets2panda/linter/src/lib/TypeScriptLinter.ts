@@ -221,10 +221,9 @@ import { ERROR_TASKPOOL_PROP_LIST } from './utils/consts/ErrorProp';
 import { COMMON_UNION_MEMBER_ACCESS_WHITELIST } from './utils/consts/ArktsWhiteApiPaths';
 import type { BaseClassConstructorInfo, ConstructorParameter, ExtendedIdentifierInfo } from './utils/consts/Types';
 import { ExtendedIdentifierType } from './utils/consts/Types';
-import { COMPONENT_DECORATOR, SELECT_IDENTIFIER, SELECT_OPTIONS, STRING_ERROR_LITERAL } from './utils/consts/Literals';
+import { STRING_ERROR_LITERAL } from './utils/consts/Literals';
 import { ES_OBJECT } from './utils/consts/ESObject';
 import { cookBookMsg } from './CookBookMsg';
-import { getCommonApiInfoMap } from './utils/functions/CommonApiInfo';
 
 export class TypeScriptLinter extends BaseTypeScriptLinter {
   supportedStdCallApiChecker: SupportedStdCallApiChecker;
@@ -1829,48 +1828,61 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
-
-    // Safeguard: only process the outermost property access, not nested chains
-    if (ts.isPropertyAccessExpression(propertyAccessNode.parent)) {
-      return;
-    }
-
     const baseExprType = this.tsTypeChecker.getTypeAtLocation(propertyAccessNode.expression);
     const baseExprSym = baseExprType.aliasSymbol || baseExprType.getSymbol();
     const symbolName = baseExprSym ? baseExprSym.name : this.tsTypeChecker.typeToString(baseExprType);
-
     if (!baseExprType.isUnion() || COMMON_UNION_MEMBER_ACCESS_WHITELIST.has(symbolName)) {
       return;
     }
-
-    const allTypes = baseExprType.types;
-    const propName = propertyAccessNode.name.getText();
-
-    // Only keep union members that have the property
-    const typesWithProp = allTypes.filter((type) => {
-      return this.tsUtils.findProperty(type, propName) !== undefined;
+    const allType = baseExprType.types;
+    const commonPropertyType = allType.filter((type) => {
+      return this.tsUtils.findProperty(type, propertyAccessNode.name.getText()) !== undefined;
     });
-
-    if (typesWithProp.length !== allTypes.length) {
-      // Not all members have this property, nothing to check
-      return;
-    }
-
-    // Extract the type of the property for each member
-    const propTypes: string[] = [];
-    for (const t of typesWithProp) {
-      const propSym = this.tsUtils.findProperty(t, propName);
-      if (propSym) {
-        const propType = this.tsTypeChecker.getTypeOfSymbolAtLocation(propSym, propertyAccessNode);
-        propTypes.push(this.tsTypeChecker.typeToString(propType));
+    const typeMap = new Map();
+    if (commonPropertyType.length === allType.length) {
+      allType.forEach((type) => {
+        this.handleTypeMember(type, propertyAccessNode.name.getText(), typeMap);
+      });
+      if (typeMap.size > 1) {
+        this.incrementCounters(propertyAccessNode, FaultID.AvoidUnionTypes);
       }
     }
+  }
 
-    // If there's more than one distinct property type signature, flag it
-    const distinctPropTypes = new Set(propTypes);
-    if (distinctPropTypes.size > 1) {
-      this.incrementCounters(propertyAccessNode, FaultID.AvoidUnionTypes);
+  private handleTypeMember(
+    type: ts.Type,
+    memberName: string,
+    typeMap: Map<string | ts.Type | undefined, string>
+  ): void {
+    const propertySymbol = this.tsUtils.findProperty(type, memberName);
+    if (!propertySymbol?.declarations) {
+      return;
     }
+    const propertyType = this.tsTypeChecker.getTypeOfSymbolAtLocation(propertySymbol, propertySymbol.declarations[0]);
+    const symbol = propertySymbol.valueDeclaration;
+    if (!symbol) {
+      return;
+    }
+    if (ts.isMethodDeclaration(symbol)) {
+      const returnType = this.getMethodReturnType(propertySymbol);
+      typeMap.set(returnType, memberName);
+    } else {
+      typeMap.set(propertyType, memberName);
+    }
+  }
+
+  private getMethodReturnType(symbol: ts.Symbol): string | undefined {
+    const declaration = symbol.valueDeclaration ?? (symbol.declarations?.[0] as ts.Node | undefined);
+    if (!declaration) {
+      return undefined;
+    }
+    const methodType = this.tsTypeChecker.getTypeOfSymbolAtLocation(symbol, declaration);
+    const signatures = methodType.getCallSignatures();
+    if (signatures.length === 0) {
+      return 'void';
+    }
+    const returnType = signatures[0].getReturnType();
+    return this.tsTypeChecker.typeToString(returnType);
   }
 
   private handleLiteralAsPropertyName(node: ts.PropertyDeclaration | ts.PropertySignature): void {
@@ -1914,81 +1926,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handlePropertyDeclarationForProp(node);
     this.handleSdkGlobalApi(node);
     this.handleObjectLiteralAssignmentToClass(node);
-    this.checkPropertyDeclarationReadonlyUsage(node);
-  }
-
-  private checkPropertyDeclarationReadonlyUsage(propDecl: ts.PropertyDeclaration): void {
-    if (!this.options.arkts2) {
-      return;
-    }
-
-    const { parent, name } = propDecl;
-
-    if (!ts.isClassDeclaration(parent)) {
-      return;
-    }
-
-    if (!parent.heritageClauses) {
-      return;
-    }
-
-    const extendedIdent = parent.heritageClauses.at(0);
-
-    if (!TsUtils.hasModifier(propDecl.modifiers, ts.SyntaxKind.ReadonlyKeyword)) {
-      return;
-    }
-
-    const extendedProp = this.getExtendedProperty(name, extendedIdent);
-    if (!extendedProp) {
-      return;
-    }
-
-    if (TsUtils.hasModifier(extendedProp.modifiers, ts.SyntaxKind.ReadonlyKeyword)) {
-      return;
-    }
-
-    this.incrementCounters(propDecl, FaultID.NoClassSuperPropReadonly);
-  }
-
-  private getExtendedProperty(
-    propertyName: ts.PropertyName,
-    extended: ts.HeritageClause | undefined
-  ): ts.PropertySignature | undefined {
-    if (!extended) {
-      return undefined;
-    }
-
-    const extendedType = extended.types.at(0);
-    if (!extendedType) {
-      return undefined;
-    }
-
-    const extendedIdent = extendedType.expression;
-    if (!ts.isIdentifier(extendedIdent)) {
-      return undefined;
-    }
-
-    const extendedDeclaration = this.tsUtils.getDeclarationNode(extendedIdent);
-    if (!extendedDeclaration) {
-      return undefined;
-    }
-
-    if (!ts.isInterfaceDeclaration(extendedDeclaration)) {
-      return undefined;
-    }
-
-    for (const member of extendedDeclaration.members) {
-      if (!ts.isPropertySignature(member)) {
-        continue;
-      }
-      if (member.name.getText() !== propertyName.getText()) {
-        continue;
-      }
-
-      return member;
-    }
-
-    return undefined;
   }
 
   private handleSendableClassProperty(node: ts.PropertyDeclaration): void {
@@ -3903,19 +3840,9 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       return;
     }
 
-    this.checkOptionalTupleType(node);
-
     node.elements.forEach((elementType) => {
       if (elementType.kind === ts.SyntaxKind.VoidKeyword) {
         this.incrementCounters(elementType, FaultID.LimitedVoidType);
-      }
-    });
-  }
-
-  private checkOptionalTupleType(node: ts.TupleTypeNode): void {
-    node.elements.forEach((elementType) => {
-      if (elementType.kind === ts.SyntaxKind.OptionalType) {
-        this.incrementCounters(elementType, FaultID.OptionalTupleType);
       }
     });
   }
@@ -4069,7 +3996,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     const classDecl = node.parent;
     if (!ts.isClassDeclaration(classDecl)) {
-      this.handleMethodInheritForCommonApi(node);
       return;
     }
     const isStatic =
@@ -4087,16 +4013,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       this.checkMethodType(allBaseTypes, methodName, node, isStatic);
     }
     this.checkIncompatibleFunctionTypes(node);
-  }
-
-  private handleMethodInheritForCommonApi(node: ts.MethodDeclaration): void {
-    const commonApiInfos = getCommonApiInfoMap();
-    commonApiInfos?.forEach((apiNode) => {
-      if (node.name.getText() === apiNode.name.getText()) {
-        this.checkMethodParameters(node, apiNode);
-        this.checkMethodReturnType(node, apiNode);
-      }
-    });
   }
 
   private checkMethodType(
@@ -5654,64 +5570,102 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.handleNoDeprecatedApi(callExpr);
     this.handleFunctionReturnThisCall(callExpr);
     this.handlePromiseTupleGeneric(callExpr);
-    this.isSelectOfArkUI(callExpr, callSignature);
+    this.checkArgumentTypeOfCallExpr(callExpr, callSignature);
     this.handleTupleGeneric(callExpr);
   }
 
-  private isSelectOfArkUI(callExpr: ts.CallExpression, signature: ts.Signature | undefined): void {
+  private checkArgumentTypeOfCallExpr(callExpr: ts.CallExpression, signature: ts.Signature | undefined): void {
     if (!this.options.arkts2) {
       return;
     }
-
-    if (callExpr.expression.getText() !== SELECT_IDENTIFIER) {
-      return;
-    }
-
-    /*
-     * for some reason UI component methods signatures cannot be accessed through here,
-     * there should be no signature declaration of this callExpression,
-     * if there is signature declaration we will assume this is not an ArkUI component
-     */
-    if (signature?.getDeclaration()) {
-      return;
-    }
-
-    const insideArkUi = this.isInComponentBlock(callExpr.getSourceFile());
-    if (!insideArkUi) {
+    if (!signature) {
       return;
     }
 
     const args = callExpr.arguments;
-    if (args.length !== 1) {
+    if (args.length === 0) {
       return;
     }
 
-    const arg = args[0];
-    const argumentType = this.tsTypeChecker.getTypeAtLocation(arg);
-    const argumentTypeString = this.tsTypeChecker.typeToString(argumentType);
-
-    if (SELECT_OPTIONS.includes(argumentTypeString)) {
-      return;
+    for (const [idx, arg] of args.entries()) {
+      this.isArgumentAndParameterMatch(signature, arg, idx);
     }
-
-    this.incrementCounters(arg, FaultID.StructuralIdentity);
   }
 
-  private isInComponentBlock(sourceFile: ts.SourceFile): boolean {
-    void this;
-    let isInside = false;
-    for (const statement of sourceFile.statements) {
-      statement.forEachChild((node) => {
-        if (node.getText() === COMPONENT_DECORATOR) {
-          isInside = true;
-        }
-      });
-      if (isInside) {
-        break;
+  private isArgumentAndParameterMatch(signature: ts.Signature, arg: ts.Expression, idx: number): void {
+    if (!ts.isPropertyAccessExpression(arg)) {
+      return;
+    }
+
+    let rootObject = arg.expression;
+
+    while (ts.isPropertyAccessExpression(rootObject)) {
+      rootObject = rootObject.expression;
+    }
+
+    if (rootObject.kind !== ts.SyntaxKind.ThisKeyword) {
+      return;
+    }
+
+    const param = signature.parameters.at(idx);
+    if (!param) {
+      return;
+    }
+    const paramDecl = param.getDeclarations();
+    if (!paramDecl || paramDecl.length === 0) {
+      return;
+    }
+
+    const paramFirstDecl = paramDecl[0];
+    if (!ts.isParameter(paramFirstDecl)) {
+      return;
+    }
+
+    const paramTypeNode = paramFirstDecl.type;
+    const argumentType = this.tsTypeChecker.getTypeAtLocation(arg);
+    if (!paramTypeNode) {
+      return;
+    }
+
+    if (!paramTypeNode) {
+      return;
+    }
+
+    const argumentTypeString = this.tsTypeChecker.typeToString(argumentType);
+    if (ts.isUnionTypeNode(paramTypeNode)) {
+      this.checkUnionTypesMatching(arg, paramTypeNode, argumentTypeString);
+    } else {
+      this.checkSingleTypeMatching(paramTypeNode, arg, argumentTypeString);
+    }
+  }
+
+  private checkSingleTypeMatching(paramTypeNode: ts.TypeNode, arg: ts.Node, argumentTypeString: string): void {
+    const paramType = this.tsTypeChecker.getTypeFromTypeNode(paramTypeNode);
+    const paramTypeString = this.tsTypeChecker.typeToString(paramType);
+    if (TsUtils.isIgnoredTypeForParameterType(paramTypeString, paramType)) {
+      return;
+    }
+
+    if (argumentTypeString !== paramTypeString) {
+      this.incrementCounters(arg, FaultID.StructuralIdentity);
+    }
+  }
+
+  private checkUnionTypesMatching(arg: ts.Node, paramTypeNode: ts.UnionTypeNode, argumentTypeString: string): void {
+    let notMatching = true;
+    for (const type of paramTypeNode.types) {
+      const paramType = this.tsTypeChecker.getTypeFromTypeNode(type);
+      const paramTypeString = this.tsTypeChecker.typeToString(paramType);
+      notMatching = !TsUtils.isIgnoredTypeForParameterType(paramTypeString, paramType);
+
+      if (argumentTypeString === paramTypeString) {
+        notMatching = false;
       }
     }
 
-    return isInside;
+    if (notMatching) {
+      this.incrementCounters(arg, FaultID.StructuralIdentity);
+    }
   }
 
   private handleTupleGeneric(callExpr: ts.CallExpression): void {
@@ -6319,72 +6273,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         this.checkAssignmentMatching(tsArg, tsParamType, tsArg);
       }
     }
-    this.checkOnClickCallback(tsCallOrNewExpr);
-  }
-
-  private checkOnClickCallback(tsCallOrNewExpr: ts.CallExpression | ts.NewExpression): void {
-    if (!tsCallOrNewExpr.arguments || tsCallOrNewExpr.arguments.length === 0 && this.options.arkts2) {
-      return;
-    }
-
-    const isOnClick =
-      ts.isPropertyAccessExpression(tsCallOrNewExpr.expression) && tsCallOrNewExpr.expression.name.text === 'onClick';
-    if (!isOnClick) {
-      return;
-    }
-
-    const objType = this.tsTypeChecker.getTypeAtLocation(tsCallOrNewExpr.expression.expression);
-    const declNode = TsUtils.getDeclaration(objType.getSymbol());
-    if (declNode) {
-      const fileName = declNode.getSourceFile().fileName;
-      if (!fileName.includes('@ohos/')) {
-        return;
-      }
-    }
-
-    const callback = tsCallOrNewExpr.arguments[0];
-    if (!ts.isArrowFunction(callback)) {
-      return;
-    }
-
-    this.checkAsyncOrPromiseFunction(callback);
-  }
-
-  private checkAsyncOrPromiseFunction(callback: ts.ArrowFunction): void {
-    const returnsPromise = this.checkReturnsPromise(callback);
-    const isAsync = callback.modifiers?.some((m) => {
-      return m.kind === ts.SyntaxKind.AsyncKeyword;
-    });
-
-    if (isAsync || returnsPromise) {
-      const startPos = callback.modifiers?.[0]?.getStart() ?? callback.getStart();
-      const endPos = callback.body.getEnd();
-
-      const errorNode = {
-        getStart: () => {
-          return startPos;
-        },
-        getEnd: () => {
-          return endPos;
-        },
-        getSourceFile: () => {
-          return callback.getSourceFile();
-        }
-      } as ts.Node;
-
-      this.incrementCounters(errorNode, FaultID.IncompationbleFunctionType);
-    }
-  }
-
-  private checkReturnsPromise(callback: ts.ArrowFunction): boolean {
-    const callbackType = this.tsTypeChecker.getTypeAtLocation(callback);
-    const signatures = this.tsTypeChecker.getSignaturesOfType(callbackType, ts.SignatureKind.Call);
-    if (signatures.length === 0) {
-      return false;
-    }
-
-    const returnType = this.tsTypeChecker.getReturnTypeOfSignature(signatures[0]);
-    return !!returnType.getProperty('then');
   }
 
   private static readonly LimitedApis = new Map<string, { arr: Array<string> | null; fault: FaultID }>([
@@ -7603,8 +7491,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
    * 'arkts-no-structural-typing' check was missing in some scenarios,
    * in order not to cause incompatibility,
    * only need to strictly match the type of filling the check again
-   *
-   * Also delegates the object-literal → union rule to `handleObjectLiteralUnionArg`.
    */
   private checkAssignmentMatching(
     contextNode: ts.Node,
@@ -7613,10 +7499,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     isNewStructuralCheck: boolean = false
   ): void {
     const rhsType = this.tsTypeChecker.getTypeAtLocation(rhsExpr);
-
-    // Object-literal to union rule (non-call contexts)
-    this.handleObjectLiteralUnionArg(lhsType, rhsExpr);
-
     this.handleNoTuplesArrays(contextNode, lhsType, rhsType);
     this.handleArrayTypeImmutable(contextNode, lhsType, rhsType, rhsExpr);
     // check that 'sendable typeAlias' is assigned correctly
@@ -7630,59 +7512,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     }
     this.handleStructuralTyping(contextNode, lhsType, rhsType, rhsExpr, isStrict);
     this.checkFunctionalTypeCompatibility(lhsType, rhsType, rhsExpr);
-  }
-
-  /**
-   * Flags `{ ... }` used where the LHS type is a union with
-   * more than one non-nullish member and the object literal
-   * is not already asserted (e.g., `{...} as A`).
-   * Applies to variable initializers, assignments, call expressions and returns
-   * that route through `checkAssignmentMatching`.
-   */
-  private handleObjectLiteralUnionArg(lhsType: ts.Type, rhsExpr: ts.Expression): void {
-    if (!this.options.arkts2) {
-      return;
-    }
-
-    if (!ts.isObjectLiteralExpression(rhsExpr) || !lhsType?.isUnion()) {
-      return;
-    }
-
-    // Already asserted/cast? Allowed.
-    const parent = rhsExpr.parent;
-    if (ts.isAsExpression(parent) || ts.isTypeAssertionExpression(parent)) {
-      return;
-    }
-
-    // Allow nullish unions like 'T | null | undefined'
-    const nonNullishMembers = lhsType.types.filter((t) => {
-      return !TsUtils.isNullishType(t);
-    });
-    if (nonNullishMembers.length <= 1) {
-      return;
-    }
-
-    // Skip any types that are from standard lib
-    const nonStdlibMembers = nonNullishMembers.filter((t) => {
-      return !(t.getSymbol() && isStdLibrarySymbol(t.getSymbol()));
-    });
-
-    const hasClassOrInterfaceMember = nonStdlibMembers.some((t) => {
-      const sym = t.aliasSymbol ?? t.getSymbol();
-      if (!sym) {
-        return false;
-      }
-      const decls = sym.getDeclarations() ?? [];
-
-      return decls.some((d) => {
-        return ts.isClassDeclaration(d) || ts.isInterfaceDeclaration(d);
-      });
-    });
-    if (!hasClassOrInterfaceMember) {
-      return;
-    }
-
-    this.incrementCounters(rhsExpr, FaultID.ObjectLiteralUnionNeedsCast);
   }
 
   private handleStructuralTyping(
@@ -10846,166 +10675,59 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   /**
    * Checks that each field in a subclass matches the type of the same-named field
-   * in its base class or implemented interfaces.
+   * in its base class. If the subclass field's type is not assignable to the
+   * base class field type, emit a diagnostic.
    */
   private handleFieldTypesMatchingBetweenDerivedAndBaseClass(node: ts.HeritageClause): void {
-    if (node.token !== ts.SyntaxKind.ExtendsKeyword && node.token !== ts.SyntaxKind.ImplementsKeyword) {
+    // Only process "extends" clauses
+    if (node.token !== ts.SyntaxKind.ExtendsKeyword) {
       return;
     }
-
     const derivedClass = node.parent;
     if (!ts.isClassDeclaration(derivedClass)) {
       return;
     }
 
+    // Locate the base class declaration
+    const baseExpr = node.types[0]?.expression;
+    if (!ts.isIdentifier(baseExpr)) {
+      return;
+    }
+    const baseSym = this.tsUtils.trueSymbolAtLocation(baseExpr);
+    const baseClassDecl = baseSym?.declarations?.find(ts.isClassDeclaration);
+    if (!baseClassDecl) {
+      return;
+    }
+
+    // Compare each property in the derived class against the base class
     for (const member of derivedClass.members) {
       if (!ts.isPropertyDeclaration(member) || !ts.isIdentifier(member.name) || !member.type) {
         continue;
       }
       const propName = member.name.text;
+      // Find the first declaration of this property in the base-class chain
+      const baseProp = this.findPropertyDeclarationInBaseChain(baseClassDecl, propName);
+      if (!baseProp) {
+        continue;
+      }
 
-      // Delegate heritage comparison logic
-      if (this.hasFieldTypeMismatchWithBases(node, propName, member)) {
+      // Get the types
+      const derivedType = this.tsTypeChecker.getTypeAtLocation(member.type);
+      const baseType = this.tsTypeChecker.getTypeAtLocation(baseProp.type!);
+
+      // If the derived type is not assignable to the base type, report
+      if (!this.isFieldTypeMatchingBetweenDerivedAndBaseClass(derivedType, baseType)) {
         this.incrementCounters(member.name, FaultID.FieldTypeMismatch);
       }
     }
   }
 
   /**
-   * Checks the given derived property against all base classes/interfaces
-   * in the heritage clause. Returns true if a mismatch is found.
-   */
-  private hasFieldTypeMismatchWithBases(
-    node: ts.HeritageClause,
-    propName: string,
-    member: ts.PropertyDeclaration
-  ): boolean {
-    for (const hType of node.types) {
-      const baseExpr = hType?.expression;
-      if (!ts.isIdentifier(baseExpr)) {
-        continue;
-      }
-
-      const baseSym = this.tsUtils.trueSymbolAtLocation(baseExpr);
-      const baseDecl = baseSym?.declarations?.find(TsUtils.isClassOrInterfaceDeclaration);
-      if (!baseDecl) {
-        continue;
-      }
-
-      const baseProp = this.findPropertyDeclarationInBaseChain(baseDecl, propName);
-      if (!baseProp?.type) {
-        continue;
-      }
-
-      const derivedType = this.tsTypeChecker.getTypeAtLocation(member.type!);
-      const baseType = this.tsTypeChecker.getTypeAtLocation(baseProp.type);
-
-      if (!this.isFieldTypeMatchingBetweenDerivedAndBase(derivedType, baseType)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
-   * Searches the base chain (classes or interfaces) to find the first declaration
-   * of the given property (with a type annotation). Avoids cycles.
-   */
-  private findPropertyDeclarationInBaseChain(
-    decl: ts.ClassDeclaration | ts.InterfaceDeclaration,
-    propName: string,
-    visited: Set<ts.Node> = new Set()
-  ): ts.PropertyDeclaration | ts.PropertySignature | undefined {
-    if (visited.has(decl)) {
-      return undefined;
-    }
-    visited.add(decl);
-
-    if (ts.isClassDeclaration(decl)) {
-      return this.findPropertyInClassChain(decl, propName, visited);
-    }
-
-    // Interface path
-    return this.findPropertyInInterfaceChain(decl, propName, visited);
-  }
-
-  /** Look for a property in a class declaration or its base classes */
-  private findPropertyInClassChain(
-    decl: ts.ClassDeclaration,
-    propName: string,
-    visited: Set<ts.Node>
-  ): ts.PropertyDeclaration | ts.PropertySignature | undefined {
-    // Check current class members
-    const member = decl.members.find((m): m is ts.PropertyDeclaration => {
-      return ts.isPropertyDeclaration(m) && ts.isIdentifier(m.name) && m.name.text === propName && !!m.type;
-    });
-    if (member) {
-      return member;
-    }
-
-    // Otherwise, follow the extends clause (single inheritance)
-    const ext = decl.heritageClauses?.find((c) => {
-      return c.token === ts.SyntaxKind.ExtendsKeyword;
-    });
-    if (!ext || ext.types.length === 0) {
-      return undefined;
-    }
-
-    const expr = ext.types[0].expression;
-    if (!ts.isIdentifier(expr)) {
-      return undefined;
-    }
-
-    const sym = this.tsUtils.trueSymbolAtLocation(expr);
-    const nextDecl = sym?.declarations?.find(ts.isClassDeclaration);
-    return nextDecl ? this.findPropertyInClassChain(nextDecl, propName, visited) : undefined;
-  }
-
-  /** Look for a property in an interface declaration or its extended interfaces */
-  private findPropertyInInterfaceChain(
-    decl: ts.InterfaceDeclaration,
-    propName: string,
-    visited: Set<ts.Node>
-  ): ts.PropertySignature | ts.PropertyDeclaration | undefined {
-    // Check current interface members
-    const member = decl.members.find((m): m is ts.PropertySignature => {
-      return ts.isPropertySignature(m) && ts.isIdentifier(m.name) && m.name.text === propName && !!m.type;
-    });
-    if (member) {
-      return member;
-    }
-
-    // Otherwise, follow extended interfaces
-    const ext = decl.heritageClauses?.find((c) => {
-      return c.token === ts.SyntaxKind.ExtendsKeyword;
-    });
-    if (!ext) {
-      return undefined;
-    }
-
-    for (const t of ext.types) {
-      const expr = t.expression;
-      if (!ts.isIdentifier(expr)) {
-        continue;
-      }
-      const sym = this.tsUtils.trueSymbolAtLocation(expr);
-      const nextDecl = sym?.declarations?.find(ts.isInterfaceDeclaration);
-      if (nextDecl) {
-        const found = this.findPropertyInInterfaceChain(nextDecl, propName, visited);
-        if (found) {
-          return found;
-        }
-      }
-    }
-    return undefined;
-  }
-
-  /**
    * Returns true if the union type members of subclass field's type
-   * exactly match those of the base field's type (order-insensitive).
+   * exactly match those of the base class field's type (order-insensitive).
    * So `number|string` ↔ `string|number` passes, but `number` ↔ `number|string` fails.
    */
-  private isFieldTypeMatchingBetweenDerivedAndBase(derivedType: ts.Type, baseType: ts.Type): boolean {
+  private isFieldTypeMatchingBetweenDerivedAndBaseClass(derivedType: ts.Type, baseType: ts.Type): boolean {
     // Split union type strings into trimmed member names
     const derivedNames = this.tsTypeChecker.
       typeToString(derivedType).
@@ -11032,6 +10754,43 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         return derivedNames.includes(name);
       })
     );
+  }
+
+  /**
+   * Recursively searches base classes to find a property declaration
+   * with the given name and a type annotation.
+   */
+  private findPropertyDeclarationInBaseChain(
+    classDecl: ts.ClassDeclaration,
+    propName: string
+  ): ts.PropertyDeclaration | undefined {
+    let current: ts.ClassDeclaration | undefined = classDecl;
+    while (current) {
+      // Look for the property in this class
+      const member = current.members.find((m) => {
+        return ts.isPropertyDeclaration(m) && ts.isIdentifier(m.name) && m.name.text === propName && !!m.type;
+      }) as ts.PropertyDeclaration | undefined;
+      if (member) {
+        return member;
+      }
+
+      // Move to the next base class if it exists
+      const extendsClause = current.heritageClauses?.find((c) => {
+        return c.token === ts.SyntaxKind.ExtendsKeyword;
+      });
+      if (!extendsClause) {
+        break;
+      }
+      const baseExpr = extendsClause.types[0]?.expression;
+      if (!ts.isIdentifier(baseExpr)) {
+        break;
+      }
+
+      const sym = this.tsUtils.trueSymbolAtLocation(baseExpr);
+      const decl = sym?.declarations?.find(ts.isClassDeclaration);
+      current = decl;
+    }
+    return undefined;
   }
 
   /**
@@ -11307,8 +11066,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       errorMsg = `The "${name}" in SDK is no longer supported.(sdk-method-not-supported)`;
     } else if (faultID === FaultID.SdkCommonApiBehaviorChange) {
       errorMsg = `The "${name}" in SDK has been changed.(sdk-method-changed)`;
-    } else if (faultID === FaultID.NoDeprecatedApi) {
-      errorMsg = `The ArkUI interface "${name}" is deprecated (arkui-deprecated-interface)`;
     }
     return errorMsg;
   }
@@ -12134,8 +11891,11 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
   private isTargetStorageType(storage: ts.Identifier, targetTypes: string[]): boolean {
     const decl = this.tsUtils.getDeclarationNode(storage);
-    if (!decl || decl.getSourceFile() !== storage.getSourceFile()) {
-      return targetTypes.includes(storage.getText());
+    if (!decl) {
+      if (targetTypes.includes(storage.getText())) {
+        return true;
+      }
+      return false;
     }
 
     if (!ts.isVariableDeclaration(decl)) {
@@ -12466,16 +12226,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     staticProps: Map<string, ts.Type>,
     instanceProps: Map<string, ts.Type>
   ): void {
-    const stopCondition = (node: ts.Node): boolean => {
-      return (
-        ts.isFunctionDeclaration(node) ||
-        ts.isFunctionExpression(node) ||
-        ts.isMethodDeclaration(node) ||
-        ts.isAccessor(node) ||
-        ts.isArrowFunction(node)
-      );
-    };
-    const callback = (node: ts.Node): void => {
+    forEachNodeInSubtree(body, (node) => {
       if (!ts.isReturnStatement(node) || !node.expression) {
         return;
       }
@@ -12483,6 +12234,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         if (ts.isPropertyAccessExpression(expr)) {
           return expr;
         }
+
         if (ts.isCallExpression(expr) && ts.isPropertyAccessExpression(expr.expression)) {
           return expr.expression;
         }
@@ -12506,8 +12258,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       if (isInstancePropertyAccess(node.expression)) {
         this.checkPropertyAccess(node, node.expression as ts.PropertyAccessExpression, instanceProps, methodReturnType);
       }
-    };
-    forEachNodeInSubtree(body, callback, stopCondition);
+    });
   }
 
   private checkPropertyAccess(
@@ -12689,12 +12440,6 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     const parent = node.parent;
     const isPrefix = ts.isPrefixUnaryExpression(parent) && parent.operator === ts.SyntaxKind.MinusToken;
 
-    if (TsUtils.isLargeNumericLiteral(node, isPrefix)) {
-      this.incrementCounters(node, FaultID.LargeNumericLiteral);
-      return;
-    }
-
-    // Check for int overflow (existing logic)
     const type = isPrefix ? this.tsTypeChecker.getContextualType(parent) : this.tsTypeChecker.getContextualType(node);
     const isLarge = TsUtils.ifLargerThanInt(node, isPrefix);
     if (!isLarge) {
@@ -14311,9 +14056,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         name,
         faultID,
         isSdkCommon || apiType === BUILTIN_TYPE ? undefined : autofix,
-        isSdkCommon || apiType === undefined ?
-          TypeScriptLinter.getErrorMsgForSdkCommonApi(name.text, faultID) :
-          undefined
+        isSdkCommon ? TypeScriptLinter.getErrorMsgForSdkCommonApi(name.text, faultID) : undefined
       );
     }
   }
@@ -14404,12 +14147,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
           }
         }
         if (paramMatch) {
-          this.incrementCounters(
-            expression,
-            FaultID.NoDeprecatedApi,
-            undefined,
-            TypeScriptLinter.getErrorMsgForSdkCommonApi(expression.getText(), FaultID.NoDeprecatedApi)
-          );
+          this.incrementCounters(expression, FaultID.NoDeprecatedApi);
           return;
         }
       }
@@ -14674,7 +14412,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
         errorNode,
         faultID,
         isSdkCommon || apiType === BUILTIN_TYPE ? undefined : autofix,
-        isSdkCommon || apiType === undefined ? TypeScriptLinter.getErrorMsgForSdkCommonApi(apiName, faultID) : undefined
+        isSdkCommon ? TypeScriptLinter.getErrorMsgForSdkCommonApi(apiName, faultID) : undefined
       );
     }
   }
