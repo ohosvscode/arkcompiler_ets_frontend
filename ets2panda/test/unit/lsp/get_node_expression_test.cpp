@@ -102,4 +102,40 @@ TEST_F(LspGetNodeExpressionTests, GetMemberExpression_NotFound)
     std::string extractedText(sourceCode_.substr(res.start, res.length));
     ASSERT_EQ(extractedText.find(nodeName), std::string::npos);
 }
+
+TEST_F(LspGetNodeExpressionTests, GetMemberExpressionInfo_Error)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const size_t errorOffset = 160;
+    auto result = lspApi->getNodeInfosByDefinitionData(contexts_, errorOffset);
+    ASSERT_TRUE(result.empty());
+}
+
+TEST_F(LspGetNodeExpressionTests, GetMemberExpressionInfo_PROPERTY)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const size_t offset = 53;
+    auto result = lspApi->getNodeInfosByDefinitionData(contexts_, offset);
+    std::vector<NodeInfo> expectedResult = {{"bar", ark::es2panda::ir::AstNodeType::MEMBER_EXPRESSION},
+                                            {"bar", ark::es2panda::ir::AstNodeType::IDENTIFIER}};
+    ASSERT_EQ(result.size(), 2);
+    for (size_t i = 0; i < result.size(); i++) {
+        ASSERT_EQ(result[i].name, expectedResult[i].name);
+        ASSERT_EQ(result[i].kind, expectedResult[i].kind);
+    }
+}
+
+TEST_F(LspGetNodeExpressionTests, GetMemberExpressionInfo_ELEMENT)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const size_t offset = 145;
+    auto result = lspApi->getNodeInfosByDefinitionData(contexts_, offset);
+    std::vector<NodeInfo> expectedResult = {{"propName", ark::es2panda::ir::AstNodeType::MEMBER_EXPRESSION},
+                                            {"propName", ark::es2panda::ir::AstNodeType::IDENTIFIER}};
+    ASSERT_EQ(result.size(), 2);
+    for (size_t i = 0; i < result.size(); i++) {
+        ASSERT_EQ(result[i].name, expectedResult[i].name);
+        ASSERT_EQ(result[i].kind, expectedResult[i].kind);
+    }
+}
 }  // namespace
