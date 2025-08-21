@@ -112,4 +112,32 @@ let ccc = /*1*/foo.bar ? foo.bar.baz: "whenFalse";/*2*/
     ASSERT_EQ(std::string(TO_NAMED_CHAIN_NAME), result[0].action.name);
 }
 
+TEST_F(LspChainRefTests, ConvertChainRefactor4)
+{
+    std::vector<std::string> files = {"ConvertChainRefactor4.ets"};
+    std::vector<std::string> texts = {R"(interface A { baz?: string }
+interface Foo{
+bar?: A
+}
+declare let foo: Foo;
+let ccc = /*1*/foo.bar ? foo.bar.baz: "whenFalse";/*2*/
+ )"};
+
+    auto filePaths = CreateTempFile(files, texts);
+    size_t const expectedFileCount = 1;
+    ASSERT_EQ(filePaths.size(), expectedFileCount);
+
+    auto pos = texts[0].find("/*1*/");
+    ASSERT_NE(pos, std::string::npos);
+    Initializer initializer = Initializer();
+    auto ctx = initializer.CreateContext(filePaths[0].c_str(), ES2PANDA_STATE_CHECKED);
+    ark::es2panda::lsp::RefactorContext refactorContext;
+    refactorContext.context = ctx;
+    refactorContext.kind = std::string(TO_NAMED_CHAIN_KIND);
+    refactorContext.span.pos = pos + REFACTOR_CHAIN_POSITION_OFFSET;
+    auto result = GetApplicableRefactorsImpl(&refactorContext);
+    initializer.DestroyContext(ctx);
+    ASSERT_EQ(1, result.size());
+}
+
 }  // namespace
