@@ -437,7 +437,7 @@ private:
 
     bool IsExternal() const override
     {
-        return util::Helpers::IsStdLib(GetProgram());
+        return util::Helpers::IsStdLib(GetProgram(), this);
     }
 
     // NOLINTNEXTLINE(google-default-arguments)

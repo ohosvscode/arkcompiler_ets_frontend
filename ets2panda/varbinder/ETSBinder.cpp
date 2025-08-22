@@ -643,7 +643,7 @@ void ETSBinder::ImportAllForeignBindings(const varbinder::Scope::VariableMap &gl
                                          const varbinder::GlobalScope *const importGlobalScope,
                                          const ir::ETSImportDeclaration *const import)
 {
-    bool const isStdLib = util::Helpers::IsStdLib(Program());
+    bool const isStdLib = util::Helpers::IsStdLib(Program(), GetContext()->parser->AsETSParser());
 
     for (const auto [bindingName, var] : globalBindings) {
         if (!var->Declaration()->Node()->IsValidInCurrentPhase()) {
@@ -929,7 +929,8 @@ bool ETSBinder::DetectNameConflict(const util::StringView localName, Variable *c
     }
 
     if (var->Declaration()->IsFunctionDecl() && otherVar->Declaration()->IsFunctionDecl()) {
-        AddOverloadFlag(Allocator(), util::Helpers::IsStdLib(Program()), var, otherVar);
+        AddOverloadFlag(Allocator(), util::Helpers::IsStdLib(Program(), GetContext()->parser->AsETSParser()), var,
+                        otherVar);
         return true;
     }
 
@@ -1527,7 +1528,7 @@ bool ETSBinder::ImportGlobalPropertiesForNotDefaultedExports(varbinder::Variable
 
     auto variable = Program()->GlobalClassScope()->FindLocal(name, ResolveBindingOptions::ALL);
 
-    bool isStdLib = util::Helpers::IsStdLib(Program());
+    bool isStdLib = util::Helpers::IsStdLib(Program(), GetContext()->parser);
     if (variable != nullptr && var != variable) {
         if (variable->Declaration()->IsFunctionDecl() && var->Declaration()->IsFunctionDecl()) {
             AddOverloadFlag(Allocator(), isStdLib, var, variable);

@@ -101,7 +101,7 @@ bool ETSParser::IsETSParser() const noexcept
 
 bool ETSParser::IsValidIdentifierName(const lexer::Token &token) const noexcept
 {
-    return !token.IsPredefinedType() || util::Helpers::IsStdLib(GetProgram());
+    return !token.IsPredefinedType() || util::Helpers::IsStdLib(GetProgram(), this);
 }
 
 std::unique_ptr<lexer::Lexer> ETSParser::InitLexer(const SourceFile &sourceFile)
@@ -828,7 +828,7 @@ ir::TSTypeAliasDeclaration *ETSParser::ParseTypeAliasDeclaration()
         return nullptr;
     }
 
-    if (Lexer()->GetToken().IsReservedTypeName() && !util::Helpers::IsStdLib(GetProgram())) {
+    if (Lexer()->GetToken().IsReservedTypeName() && !util::Helpers::IsStdLib(GetProgram(), this)) {
         LogError(diagnostic::TYPE_ALIAS_INVALID_NAME, {TokenToString(Lexer()->GetToken().KeywordType())});
     }
 

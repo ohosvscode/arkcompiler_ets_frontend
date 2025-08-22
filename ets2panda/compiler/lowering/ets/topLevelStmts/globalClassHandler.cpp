@@ -410,7 +410,7 @@ void GlobalClassHandler::SetupGlobalClass(const ArenaVector<parser::Program *> &
     // NOTE(vpukhov): stdlib checks are to be removed - do not extend the existing logic
     if (globalProgram_->Kind() != parser::ScriptKind::STDLIB) {
         AddStaticBlockToClass(globalClass);
-        if (!util::Helpers::IsStdLib(globalProgram_)) {
+        if (!util::Helpers::IsStdLib(globalProgram_, parser_)) {
             auto initStatements = FormInitMethodStatements(moduleDependencies, std::move(immediateInitializers));
             SetupGlobalMethods(std::move(initStatements));
         }
@@ -550,7 +550,7 @@ ArenaVector<ArenaVector<ir::Statement *>> GlobalClassHandler::FormInitStaticBloc
     ArenaVector<ArenaVector<ir::Statement *>> staticBlocks(allocator_->Adapter());
     for (const auto &[p, ps] : initStatements) {
         ArenaVector<ir::Statement *> statements(allocator_->Adapter());
-        if (!util::Helpers::IsStdLib(globalProgram_) && moduleDependencies != nullptr) {
+        if (!util::Helpers::IsStdLib(globalProgram_, parser_) && moduleDependencies != nullptr) {
             FormDependentInitTriggers(statements, moduleDependencies);
         }
         statements.insert(statements.end(), ps.begin(), ps.end());
@@ -564,7 +564,7 @@ ArenaVector<ir::Statement *> GlobalClassHandler::FormInitMethodStatements(const 
                                                                           ArenaVector<GlobalStmts> &&initStatements)
 {
     ArenaVector<ir::Statement *> statements(allocator_->Adapter());
-    if (!util::Helpers::IsStdLib(globalProgram_) && moduleDependencies != nullptr) {
+    if (!util::Helpers::IsStdLib(globalProgram_, parser_) && moduleDependencies != nullptr) {
         FormDependentInitTriggers(statements, moduleDependencies);
     }
     for (const auto &[p, ps] : initStatements) {

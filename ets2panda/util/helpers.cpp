@@ -768,23 +768,30 @@ bool Helpers::IsNumericGlobalBuiltIn(checker::Type *type, checker::ETSChecker *c
            CheckTypeRelation(checker, type, checker->GetGlobalTypesHolder()->GlobalFloatBuiltinType());
 }
 
-bool Helpers::IsStdLib(const parser::Program *program)
+bool Helpers::IsStdLib(parser::Program *program, const parser::ParserImpl *parser)
 {
-    // NOTE(rsipka): early check: if program is not in a package then it is not part of the stdlib either
-    if (!program->IsPackage()) {
+    if (program->GetIsInStdLib().has_value()) {
+        return program->GetIsInStdLib().value();
+    }
+
+    if (program->Extension() != ScriptExtension::ETS || !program->IsPackage()) {
+        program->SetIsInStdLib(false);
         return false;
     }
 
-    auto fileFolder = program->ModuleName().Mutf8();
-    std::replace(fileFolder.begin(), fileFolder.end(), *compiler::Signatures::METHOD_SEPARATOR.begin(),
-                 *compiler::Signatures::NAMESPACE_SEPARATOR.begin());
-
-    if (fileFolder == "std/math/consts") {
-        return true;
+    if (!parser->GetStdLibDirs().has_value()) {
+        parser->CollectStdLibPaths();
     }
 
-    auto const &stdlib = StdLib();
-    return std::count(stdlib.begin(), stdlib.end(), fileFolder) != 0;
+    for (auto stdPath : *parser->GetStdLibDirs()) {
+        if (program->AbsoluteName().StartsWith(stdPath.Mutf8())) {
+            program->SetIsInStdLib(true);
+            return true;
+        }
+    }
+
+    program->SetIsInStdLib(false);
+    return false;
 }
 
 checker::Type *Helpers::CheckReturnTypeOfCheck([[maybe_unused]] const ir::AstNode *const node,

@@ -303,6 +303,16 @@ public:
                (FileName().Is("etsstdlib"));
     }
 
+    void SetIsInStdLib(bool isInStdLib)
+    {
+        isInStdLib_ = isInStdLib;
+    }
+
+    std::optional<bool> GetIsInStdLib()
+    {
+        return isInStdLib_;
+    }
+
     bool IsGenAbcForExternal() const;
 
     void SetGenAbcForExternalSources(bool genAbc = true)
@@ -393,6 +403,7 @@ private:
     compiler::CFG *cfg_;
     ArenaVector<varbinder::FunctionScope *> functionScopes_;
     std::unordered_map<std::string, std::unordered_set<std::string>> fileDependencies_;
+    std::optional<bool> isInStdLib_ {};
 
 private:
     ArenaMap<int32_t, varbinder::VarBinder *> varbinders_;
