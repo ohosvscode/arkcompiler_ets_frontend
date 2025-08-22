@@ -1618,6 +1618,10 @@ bool ETSChecker::TrailingLambdaTypeInference(Signature *signature, const ArenaVe
         return false;
     }
     ES2PANDA_ASSERT(arguments.back()->IsArrowFunctionExpression());
+    if (signature->Params().empty()) {
+        LogError(diagnostic::NO_SUCH_SIG_WITH_TRAILING_LAMBDA, {}, arguments.front()->Parent()->Start());
+        return false;
+    }
     const size_t lastParamPos = signature->GetSignatureInfo()->params.size() - 1;
     const size_t lastArgPos = arguments.size() - 1;
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
