@@ -64,7 +64,7 @@ function readJsoncFile(filePath: string): any {
  */
 function loadResources(): { userRules: Record<string, any>; bundles: Record<string, string[]> } {
   // 修正路径以包含 'dist' 目录，确保能找到正确位置
-  const resourcesDir = path.join(__dirname, '../../package/dist/resources');
+  const resourcesDir = path.join(__dirname, '../../package/');
 
   if (!fs.existsSync(resourcesDir)) {
     throw new Error(`Critical Error: 'resources' directory not found at expected path: ${resourcesDir}. Please check your project structure.`);
@@ -228,7 +228,7 @@ export function getHomeCheckConfigInfo(cmdOptions: CommandLineOptions): {
     ohosSdkPath: cmdOptions.sdkDefaultApiPath ? cmdOptions.sdkDefaultApiPath : '',
     hmsSdkPath: cmdOptions.sdkExternalApiPath ? cmdOptions.sdkExternalApiPath[0] : '',
     reportDir: './',
-    languageTags,
+    languageTags: languageTags,
     fileOrFolderToCheck: fliesTocheck,
     logLevel: cmdOptions.verbose ? 'DEBUG' : 'INFO',
     arkAnalyzerLogLevel: cmdOptions.verbose ? 'DEBUG' : 'ERROR'
