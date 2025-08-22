@@ -2296,3 +2296,5 @@
     }
   }
 }
+Warning: Unreachable statement. [async_with_lambda.ets:33:5]
+Warning: Unreachable statement. [async_with_lambda.ets:38:5]

@@ -1667,3 +1667,5 @@
     }
   }
 }
+Warning: Unreachable statement. [loopWithinLambda.ets:22:5]
+Warning: Unreachable statement. [loopWithinLambda.ets:24:5]

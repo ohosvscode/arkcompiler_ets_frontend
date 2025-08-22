@@ -2489,3 +2489,6 @@
     }
   }
 }
+Warning: Unreachable statement. [await_keyword.ets:18:5]
+Warning: Unreachable statement. [await_keyword.ets:19:5]
+Warning: Unreachable statement. [await_keyword.ets:30:5]

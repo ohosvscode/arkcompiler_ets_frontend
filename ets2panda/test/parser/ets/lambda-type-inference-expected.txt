@@ -2708,3 +2708,6 @@
     }
   }
 }
+Warning: Unreachable statement. [lambda-type-inference.ets:39:5]
+Warning: Unreachable statement. [lambda-type-inference.ets:43:5]
+Warning: Unreachable statement. [lambda-type-inference.ets:46:5]

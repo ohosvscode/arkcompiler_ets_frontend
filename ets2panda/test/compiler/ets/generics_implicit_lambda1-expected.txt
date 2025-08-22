@@ -2351,3 +2351,5 @@
     }
   }
 }
+Warning: Unreachable statement. [generics_implicit_lambda1.ets:38:5]
+Warning: Unreachable statement. [generics_implicit_lambda1.ets:40:5]

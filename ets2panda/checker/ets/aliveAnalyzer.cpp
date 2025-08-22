@@ -81,8 +81,20 @@ void AliveAnalyzer::AnalyzeNode(const ir::AstNode *node)
             AnalyzeMethodDef(node->AsMethodDefinition());
             break;
         }
+        case ir::AstNodeType::ARROW_FUNCTION_EXPRESSION: {
+            AnalyzeArrFuncExp(node->AsArrowFunctionExpression());
+            break;
+        }
         case ir::AstNodeType::VARIABLE_DECLARATION: {
             AnalyzeVarDef(node->AsVariableDeclaration());
+            break;
+        }
+        case ir::AstNodeType::ASSIGNMENT_EXPRESSION: {
+            AnalyzeAssignExp(node->AsAssignmentExpression());
+            break;
+        }
+        case ir::AstNodeType::CLASS_PROPERTY: {
+            AnalyzeClassProp(node->AsClassProperty());
             break;
         }
         case ir::AstNodeType::BLOCK_STATEMENT: {
@@ -273,6 +285,48 @@ void AliveAnalyzer::AnalyzeMethodDef(const ir::MethodDefinition *methodDef)
     ClearPendingExits();
 }
 
+void AliveAnalyzer::AnalyzeArrFuncExp(const ir::ArrowFunctionExpression *arrFuncExp)
+{
+    auto *func = arrFuncExp->Function();
+
+    if (func->Body() == nullptr || func->IsProxy()) {
+        return;
+    }
+
+    status_ = LivenessStatus::ALIVE;
+    AnalyzeStat(func->Body());
+    ES2PANDA_ASSERT(arrFuncExp->TsType() && arrFuncExp->TsType()->IsETSFunctionType());
+    const auto *returnType = arrFuncExp->TsType()->AsETSFunctionType()->ArrowSignature()->ReturnType();
+    const auto isVoid = returnType->IsETSVoidType() || returnType == checker_->GlobalVoidType();
+    const auto unionHasVoid =
+        returnType->IsETSUnionType() &&
+        std::find_if(returnType->AsETSUnionType()->ConstituentTypes().begin(),
+                     returnType->AsETSUnionType()->ConstituentTypes().end(), [this](const Type *type) {
+                         return type->IsETSVoidType() || type == checker_->GlobalVoidType();
+                     }) != returnType->AsETSUnionType()->ConstituentTypes().end();
+
+    auto isPromiseVoid = false;
+
+    if (returnType->IsETSObjectType() &&
+        returnType->AsETSObjectType()->AssemblerName() == compiler::Signatures::BUILTIN_PROMISE) {
+        const auto *asAsync = returnType->AsETSObjectType();
+        isPromiseVoid = asAsync->TypeArguments().front() == checker_->GlobalETSUndefinedType() ||
+                        asAsync->TypeArguments().front() == checker_->GlobalVoidType();
+    }
+
+    const bool isAsyncArrow = func->IsAsync();
+    if (status_ == LivenessStatus::ALIVE && !isVoid && !isPromiseVoid && !isAsyncArrow && !unionHasVoid) {
+        if (!func->HasReturnStatement()) {
+            checker_->LogError(diagnostic::MISSING_RETURN_STMT, {}, arrFuncExp->Start());
+            ClearPendingExits();
+            return;
+        }
+        checker_->LogError(diagnostic::NONRETURNING_PATHS, {}, arrFuncExp->Start());
+    }
+
+    ClearPendingExits();
+}
+
 void AliveAnalyzer::AnalyzeVarDef(const ir::VariableDeclaration *varDef)
 {
     for (auto *it : varDef->Declarators()) {
@@ -281,6 +335,25 @@ void AliveAnalyzer::AnalyzeVarDef(const ir::VariableDeclaration *varDef)
         }
 
         AnalyzeNode(it->Init());
+    }
+}
+
+void AliveAnalyzer::AnalyzeAssignExp(const ir::AssignmentExpression *assignExp)
+{
+    if (assignExp->Left() != nullptr) {
+        AnalyzeNode(assignExp->Left());
+    }
+    if (assignExp->Right() != nullptr) {
+        AnalyzeNode(assignExp->Right());
+    }
+}
+
+void AliveAnalyzer::AnalyzeClassProp(const ir::ClassProperty *prop)
+{
+    if (!prop->NeedInitInStaticBlock()) {
+        if (prop->Value() != nullptr) {
+            AnalyzeNode(prop->Value());
+        }
     }
 }
 
@@ -383,7 +456,8 @@ void AliveAnalyzer::AnalyzeCall(const ir::CallExpression *callExpr)
     for (const auto *it : callExpr->Arguments()) {
         AnalyzeNode(it);
     }
-    if (callExpr->Signature()->ReturnType() == checker_->GetGlobalTypesHolder()->GlobalETSNeverType()) {
+    if (callExpr->Signature() != nullptr &&
+        callExpr->Signature()->ReturnType() == checker_->GetGlobalTypesHolder()->GlobalETSNeverType()) {
         MarkDead();
     }
 }
