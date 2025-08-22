@@ -3202,6 +3202,7 @@ static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassP
         }
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
         auto *clone = entry.second->Clone(checker->Allocator(), st);
+        clone->CleanCheckInformation();
         st->AddProperty(clone);
         clone->Check(checker);
     }
