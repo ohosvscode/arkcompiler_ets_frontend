@@ -15,7 +15,7 @@
 
 #include "rename.h"
 #include "get_adjusted_location.h"
-#include "macros.h"
+#include "libarkbase/macros.h"
 #include "lexer/token/letters.h"
 #include "compiler/lowering/util.h"
 #include "public/public.h"

@@ -18,9 +18,9 @@
 #include "assembler/assembly-program.h"
 #include "es2panda.h"
 #include "generated/signatures.h"
-#include "libpandabase/mem/mem.h"
-#include "macros.h"
-#include "mem/pool_manager.h"
+#include "libarkbase/mem/mem.h"
+#include "libarkbase/macros.h"
+#include "libarkbase/mem/pool_manager.h"
 #include "test/utils/asm_test.h"
 
 namespace ark::es2panda::compiler::test {
