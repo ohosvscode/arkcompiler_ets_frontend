@@ -1459,21 +1459,23 @@ void ETSChecker::CheckImplicitSuper(ETSObjectType *classType, Signature *ctorSig
     }
 
     auto &stmts = ctorSig->Function()->Body()->AsBlockStatement()->Statements();
-    const auto thisCall = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
+
+    auto extendStmts = ExtractFromIfStatement(stmts);
+    const auto thisCall = std::find_if(extendStmts.begin(), extendStmts.end(), [](const ir::Statement *stmt) {
         return stmt->IsExpressionStatement() && stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
                stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsThisExpression();
     });
     // There is an alternate constructor invocation, no need for super constructor invocation
-    if (thisCall != stmts.end()) {
+    if (thisCall != extendStmts.end()) {
         return;
     }
 
-    const auto superExpr = std::find_if(stmts.begin(), stmts.end(), [](const ir::Statement *stmt) {
+    const auto superExpr = std::find_if(extendStmts.begin(), extendStmts.end(), [](const ir::Statement *stmt) {
         return stmt->IsExpressionStatement() && stmt->AsExpressionStatement()->GetExpression()->IsCallExpression() &&
                stmt->AsExpressionStatement()->GetExpression()->AsCallExpression()->Callee()->IsSuperExpression();
     });
     // There is no super expression
-    if (superExpr == stmts.end()) {
+    if (superExpr == extendStmts.end()) {
         const auto superTypeCtorSigs = classType->SuperType()->ConstructSignatures();
         const auto superTypeCtorSig = std::find_if(superTypeCtorSigs.begin(), superTypeCtorSigs.end(),
                                                    [](const Signature *sig) { return sig->MinArgCount() == 0; });
@@ -1484,6 +1486,36 @@ void ETSChecker::CheckImplicitSuper(ETSObjectType *classType, Signature *ctorSig
 
         ctorSig->Function()->AddFlag(ir::ScriptFunctionFlags::IMPLICIT_SUPER_CALL_NEEDED);
     }
+}
+
+// Extract statements under the if and else conditions of one or more layers in 'stmts'
+ArenaVector<ark::es2panda::ir::Statement *> ETSChecker::ExtractFromIfStatement(
+    const ArenaVector<ark::es2panda::ir::Statement *> &stmts)
+{
+    ArenaVector<ark::es2panda::ir::Statement *> newStmts(ProgramAllocator()->Adapter());
+    auto tryExtractFromIfStatement = [&](const auto &self, const ir::Statement *stmt) -> bool {
+        if (!stmt->IsIfStatement()) {
+            return false;
+        }
+        auto ifStmt = stmt->AsIfStatement();
+        if (ifStmt->Consequent() != nullptr && ifStmt->Consequent()->IsBlockStatement()) {
+            self(self, ifStmt->Consequent()->AsBlockStatement()->Statements());
+        }
+        if (ifStmt->Alternate() && ifStmt->Alternate()->IsBlockStatement()) {
+            self(self, ifStmt->Alternate()->AsBlockStatement()->Statements());
+        }
+
+        return true;
+    };
+    auto extractor = [&](const auto &self, const ArenaVector<ark::es2panda::ir::Statement *> &statements) -> void {
+        for (const auto &stmt : statements) {
+            if (!tryExtractFromIfStatement(self, stmt)) {
+                newStmts.push_back(stmt);
+            }
+        }
+    };
+    extractor(extractor, stmts);
+    return newStmts;
 }
 
 void ETSChecker::CheckThisOrSuperCallInConstructor(ETSObjectType *classType, Signature *ctorSig)
@@ -1867,11 +1899,6 @@ ETSObjectType *ETSChecker::CheckThisOrSuperAccess(ir::Expression *node, ETSObjec
         ES2PANDA_ASSERT(sig->Function()->Body() && sig->Function()->Body()->IsBlockStatement());
 
         if (!sig->HasSignatureFlag(SignatureFlags::CONSTRUCT)) {
-            LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
-            return classType;
-        }
-
-        if (sig->Function()->Body()->AsBlockStatement()->Statements().front() != node->Parent()->Parent()) {
             LogError(diagnostic::CTOR_CLASS_NOT_FIRST, {msg}, node->Start());
             return classType;
         }
