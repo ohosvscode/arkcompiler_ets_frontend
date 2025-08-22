@@ -215,7 +215,7 @@ import {
   ABILITY_LIFECYCLE_SDK
 } from './utils/consts/AsyncLifecycleSDK';
 import { ERROR_PROP_LIST } from './utils/consts/ErrorProp';
-import { D_ETS, D_TS } from './utils/consts/TsSuffix';
+import { ETS, D_ETS, D_TS } from './utils/consts/TsSuffix';
 import { arkTsBuiltInTypeName } from './utils/consts/ArkuiImportList';
 import { ERROR_TASKPOOL_PROP_LIST } from './utils/consts/ErrorProp';
 import { COMMON_UNION_MEMBER_ACCESS_WHITELIST } from './utils/consts/ArktsWhiteApiPaths';
@@ -2238,7 +2238,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       this.incrementCounters(funcExpr, FaultID.GeneratorFunction);
     }
     if (!hasPredecessor(funcExpr, TypeScriptLinter.isClassLikeOrIface)) {
-      this.reportThisKeywordsInScope(funcExpr.body);
+      this.reportThisSuperKeywordsInScope(funcExpr.body, true);
     }
     if (hasUnfixableReturnType) {
       this.incrementCounters(funcExpr, FaultID.LimitedReturnTypeInference);
@@ -2249,7 +2249,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
   private handleArrowFunction(node: ts.Node): void {
     const arrowFunc = node as ts.ArrowFunction;
     if (!hasPredecessor(arrowFunc, TypeScriptLinter.isClassLikeOrIface)) {
-      this.reportThisKeywordsInScope(arrowFunc.body);
+      this.reportThisSuperKeywordsInScope(arrowFunc.body, true);
     }
     const contextType = this.tsTypeChecker.getContextualType(arrowFunc);
     if (!(contextType && this.tsUtils.isLibraryType(contextType))) {
@@ -2279,7 +2279,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       this.countDeclarationsWithDuplicateName(tsFunctionDeclaration.name, tsFunctionDeclaration);
     }
     if (tsFunctionDeclaration.body) {
-      this.reportThisKeywordsInScope(tsFunctionDeclaration.body);
+      this.reportThisSuperKeywordsInScope(tsFunctionDeclaration.body, true);
     }
     if (this.options.arkts2) {
       this.handleParamType(tsFunctionDeclaration);
@@ -2532,6 +2532,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       case ts.SyntaxKind.InstanceOfKeyword:
         this.processBinaryInstanceOf(node, tsLhsExpr, leftOperandType);
         this.handleInstanceOfExpression(tsBinaryExpr);
+        this.handleInstanceOfFunction(tsBinaryExpr);
         break;
       case ts.SyntaxKind.InKeyword:
         this.incrementCounters(tsBinaryExpr.operatorToken, FaultID.InOperator);
@@ -3969,7 +3970,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
       this.handleParamType(tsMethodDecl);
     }
     if (tsMethodDecl.body && isStatic) {
-      this.reportThisKeywordsInScope(tsMethodDecl.body);
+      this.reportThisSuperKeywordsInScope(tsMethodDecl.body, false);
     }
     if (!tsMethodDecl.type) {
       this.handleMissingReturnType(tsMethodDecl);
@@ -4743,7 +4744,7 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!ts.isClassDeclaration(classStaticBlockDecl.parent)) {
       return;
     }
-    this.reportThisKeywordsInScope(classStaticBlockDecl.body);
+    this.reportThisSuperKeywordsInScope(classStaticBlockDecl.body, false);
   }
 
   private handleIdentifier(node: ts.Node): void {
@@ -7321,10 +7322,13 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     this.incrementCounters(entry.range as ts.CommentRange, FaultID.ErrorSuppression);
   }
 
-  private reportThisKeywordsInScope(scope: ts.Block | ts.Expression): void {
+  private reportThisSuperKeywordsInScope(scope: ts.Block | ts.Expression, isFunction: boolean): void {
     const callback = (node: ts.Node): void => {
       if (node.kind === ts.SyntaxKind.ThisKeyword) {
         this.incrementCounters(node, FaultID.FunctionContainsThis);
+      }
+      if (!isFunction && node.kind === ts.SyntaxKind.SuperKeyword) {
+        this.incrementCounters(node, FaultID.SupperInStaticContext);
       }
     };
     const stopCondition = (node: ts.Node): boolean => {
@@ -11558,6 +11562,50 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
 
     const autofix = this.autofixer?.fixInteropJsInstanceOfExpression(node);
     this.incrementCounters(node, FaultID.InteropJsInstanceof, autofix);
+  }
+
+  handleInstanceOfFunction(node: ts.BinaryExpression): void {
+    const right = node.right;
+    const symbol = this.tsUtils.trueSymbolAtLocation(right);
+    if (!symbol) {
+      return;
+    }
+
+    const visitedSymbols = new Set<ts.Symbol>();
+    if (this.checkSymbolDeclarationsForInstanceOfFunction(symbol, visitedSymbols)) {
+      this.incrementCounters(right, FaultID.InstanceOfFunction);
+    }
+  }
+
+  private checkSymbolDeclarationsForInstanceOfFunction(symbol: ts.Symbol, visited: Set<ts.Symbol>): boolean {
+    if (visited.has(symbol)) {
+      return false;
+    }
+    visited.add(symbol);
+    const declarations = symbol.getDeclarations() || [];
+    for (const decl of declarations) {
+      const sourceFile = decl.getSourceFile();
+      if (!sourceFile?.fileName) {
+        continue;
+      }
+
+      if (!sourceFile.fileName.endsWith(ETS)) {
+        continue;
+      }
+
+      if (ts.isFunctionDeclaration(decl)) {
+        return true;
+      }
+
+      if (ts.isVariableDeclaration(decl) && decl.initializer) {
+        const initSymbol = this.tsUtils.trueSymbolAtLocation(decl.initializer);
+        if (!!initSymbol && this.checkSymbolDeclarationsForInstanceOfFunction(initSymbol, visited)) {
+          return true;
+        }
+        continue;
+      }
+    }
+    return false;
   }
 
   private checkAutoIncrementDecrement(unaryExpr: ts.PostfixUnaryExpression | ts.PrefixUnaryExpression): void {
