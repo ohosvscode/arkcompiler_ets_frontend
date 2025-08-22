@@ -74,7 +74,7 @@ ark::pandasm::Program *CompilerImpl::Emit(public_lib::Context *context)
     auto *emitter = context->emitter;
     queue_.Wait([emitter](CompileJob *job) { emitter->AddProgramElement(job->GetProgramElement()); });
 
-    return emitter->Finalize(context->config->options->IsDumpDebugInfo(), Signatures::ETS_GLOBAL);
+    return nullptr;
 }
 
 template <typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename AstCompiler>
@@ -354,8 +354,9 @@ static pandasm::Program *EmitProgram(CompilerImpl *compilerImpl, public_lib::Con
                                      const CompilationUnit &unit)
 {
     ES2PANDA_PERF_SCOPE("@EmitProgram");
+    compilerImpl->Emit(context);
     context->emitter->GenAnnotation();
-    auto result = compilerImpl->Emit(context);
+    auto result = context->emitter->Finalize(context->config->options->IsDumpDebugInfo(), Signatures::ETS_GLOBAL);
     if (unit.ext == ScriptExtension::ETS && context->compilingState != public_lib::CompilingState::SINGLE_COMPILING) {
         SavePermanents(context, context->parserProgram);
     }
@@ -379,9 +380,8 @@ static bool ExecuteParsingAndCompiling(const CompilationUnit &unit, public_lib::
         context->sourceFileNames.emplace_back(absolutePath.View().Utf8());
         parser::ETSParser::AddGenExtenralSourceToParseList(context);
         context->MarkGenAbcForExternal(sourceFileNamesSet, context->parserProgram->ExternalSources());
-    } else {
-        context->parser->ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
     }
+    context->parser->ParseScript(unit.input, unit.options.GetCompilationMode() == CompilationMode::GEN_STD_LIB);
 
     //  We have to check the return status of 'RunVerifierAndPhase` and 'RunPhases` separately because there can be
     //  some internal errors (say, in Post-Conditional check) or terminate options (say in 'CheckOptionsAfterPhase')

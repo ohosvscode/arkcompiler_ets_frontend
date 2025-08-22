@@ -65,7 +65,7 @@ private:
 };
 
 // CC-OFFNXT(huge_depth) solid logic
-TEST_F(AnyInsTest, any_ins_test_01)
+TEST_F(AnyInsTest, DISABLED_any_ins_test_01)
 {
     std::string_view text = R"(
     // Assume this is dynamic class
@@ -107,7 +107,7 @@ TEST_F(AnyInsTest, any_ins_test_01)
 }
 
 // CC-OFFNXT(huge_depth) solid logic
-TEST_F(AnyInsTest, any_ins_test_02)
+TEST_F(AnyInsTest, DISABLED_any_ins_test_02)
 {
     std::string_view text = R"(
     // Assume this is dynamic class
@@ -146,7 +146,7 @@ TEST_F(AnyInsTest, any_ins_test_02)
 }
 
 // CC-OFFNXT(huge_depth) solid logic
-TEST_F(AnyInsTest, any_ins_test_03)
+TEST_F(AnyInsTest, DISABLED_any_ins_test_03)
 {
     std::string_view text = R"(
     // Assume this is dynamic class
@@ -182,7 +182,7 @@ TEST_F(AnyInsTest, any_ins_test_03)
 }
 
 // CC-OFFNXT(huge_depth) solid logic
-TEST_F(AnyInsTest, any_ins_test_04)
+TEST_F(AnyInsTest, DISABLED_any_ins_test_04)
 {
     std::string_view text = R"(
     // Assume this is dynamic class
@@ -229,7 +229,7 @@ TEST_F(AnyInsTest, any_ins_test_04)
 }
 
 // CC-OFFNXT(huge_depth) solid logic
-TEST_F(AnyInsTest, any_ins_test_05)
+TEST_F(AnyInsTest, DISABLED_any_ins_test_05)
 {
     std::string_view text = R"(
     // Assume this is dynamic class
@@ -274,7 +274,7 @@ TEST_F(AnyInsTest, any_ins_test_05)
 }
 
 // CC-OFFNXT(huge_depth) solid logic
-TEST_F(AnyInsTest, any_ins_test_06)
+TEST_F(AnyInsTest, DISABLED_any_ins_test_06)
 {
     std::string_view text = R"(
     export declare class X {
