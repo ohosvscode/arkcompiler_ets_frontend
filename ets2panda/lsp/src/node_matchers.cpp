@@ -18,6 +18,8 @@
 #include "public/es2panda_lib.h"
 #include "public/public.h"
 #include "ir/ets/etsReExportDeclaration.h"
+#include "ir/statements/annotationDeclaration.h"
+#include "ir/statements/annotationUsage.h"
 
 namespace ark::es2panda::lsp {
 
@@ -84,6 +86,10 @@ bool MatchExportSpecifier(ir::AstNode *childNode, const NodeInfo *info)
             importSpecifier->AsImportSpecifier()->Local()->Name().Mutf8() == info->name) {
             return true;
         }
+        if (importSpecifier->IsImportSpecifier() &&
+            importSpecifier->AsImportSpecifier()->Imported()->Name().Mutf8() == info->name) {
+            return true;
+        }
     }
     return false;
 }
@@ -100,6 +106,44 @@ bool MatchTSClassImplements(ir::AstNode *childNode, const NodeInfo *info)
     }
     auto dd = childNode->AsTSClassImplements()->Expr()->AsETSTypeReference()->Part();
     return std::string(dd->GetIdent()->Name()) == info->name;
+}
+
+bool MatchCallExpression(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (childNode->IsCallExpression()) {
+        auto callExpr = childNode->AsCallExpression();
+        auto callee = callExpr->Callee();
+        if (callee->IsIdentifier()) {
+            return std::string(callee->AsIdentifier()->Name()) == info->name;
+        }
+        if (callee->IsSuperExpression() && info->name == "super") {
+            return true;
+        }
+        if (callee->IsMemberExpression()) {
+            return callee->AsMemberExpression()->Property()->ToString() == info->name;
+        }
+    }
+    return false;
+}
+
+bool MatchTsTypeReference(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (childNode->IsETSTypeReference()) {
+        auto typeRef = childNode->AsETSTypeReference();
+        auto part = typeRef->Part();
+        if (part != nullptr && part->Name()->IsIdentifier()) {
+            auto identifier = part->Name()->AsIdentifier();
+            if (std::string(identifier->Name()) == info->name) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool MatchScriptFunction(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsScriptFunction() && std::string(childNode->AsScriptFunction()->Id()->Name()) == info->name;
 }
 
 ir::AstNode *ExtractExportSpecifierIdentifier(ir::AstNode *node, const NodeInfo *info)
@@ -120,6 +164,9 @@ ir::AstNode *ExtractExportSpecifierIdentifier(ir::AstNode *node, const NodeInfo 
 
         if (importSpecifier->AsImportSpecifier()->Local()->Name().Mutf8() == info->name) {
             return importSpecifier->AsImportSpecifier()->Local();
+        }
+        if (importSpecifier->AsImportSpecifier()->Imported()->Name().Mutf8() == info->name) {
+            return importSpecifier->AsImportSpecifier()->Imported();
         }
     }
 
@@ -147,6 +194,292 @@ ir::AstNode *ExtractTSClassImplementsIdentifier(ir::AstNode *node, const NodeInf
     }
 
     return node;
+}
+
+bool getNodeNameIsStringLiteralType(ir::AstNode *childNode, const std::string &nodeName)
+{
+    if (childNode->Parent() == nullptr) {
+        return false;
+    }
+    auto parentNode = reinterpret_cast<ir::AstNode *>(childNode->Parent());
+    if (parentNode->IsClassProperty()) {
+        return std::string(parentNode->AsClassProperty()->Id()->Name()) == nodeName;
+    } else if (parentNode->IsIdentifier()) {
+        return std::string(parentNode->AsIdentifier()->Name()) == nodeName;
+    } else if (parentNode->IsETSUnionType()) {
+        auto unionTypeParentAst = reinterpret_cast<ir::AstNode *>(parentNode->Parent());
+        if (unionTypeParentAst->IsTSTypeAliasDeclaration()) {
+            return std::string(unionTypeParentAst->AsTSTypeAliasDeclaration()->Id()->Name()) == nodeName;
+        }
+    } else if (parentNode->IsETSParameterExpression()) {
+        return std::string(parentNode->AsETSParameterExpression()->Name()) == nodeName;
+    } else if (parentNode->IsTSTypeAliasDeclaration()) {
+        return std::string(parentNode->AsTSTypeAliasDeclaration()->Id()->Name()) == nodeName;
+    }
+    return false;
+}
+
+bool MatchEtsStringLiteralType(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsETSStringLiteralType()) {
+        return false;
+    }
+    if (getNodeNameIsStringLiteralType(childNode, std::string(info->name))) {
+        return true;
+    }
+    return false;
+}
+
+ir::AstNode *ExtractETSStringLiteralTypeIdentifier(ir::AstNode *node, const NodeInfo *info)
+{
+    if (!node->IsETSStringLiteralType()) {
+        return nullptr;
+    }
+    if (getNodeNameIsStringLiteralType(node, std::string(info->name))) {
+        return node->Parent();
+    }
+    return nullptr;
+}
+
+bool MatchEtsTypeReference(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsETSTypeReference()) {
+        return false;
+    }
+    return std::string(childNode->AsETSTypeReference()->Part()->Name()->ToString()) == info->name;
+}
+
+bool MatchEtsKeyofType(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsETSKeyofType()) {
+        return false;
+    }
+
+    auto typeRef = childNode->AsETSKeyofType()->GetTypeRef();
+    if (typeRef == nullptr) {
+        return false;
+    }
+    return typeRef->IsETSTypeReference() &&
+           std::string(typeRef->AsETSTypeReference()->Part()->Name()->ToString()) == info->name;
+}
+
+ir::AstNode *ExtractETSKeyofTypeIdentifier(ir::AstNode *node, const NodeInfo *info)
+{
+    if (!node->IsETSKeyofType()) {
+        return nullptr;
+    }
+    auto typeRef = node->AsETSKeyofType()->GetTypeRef();
+    if (typeRef == nullptr) {
+        return nullptr;
+    }
+    bool result = typeRef->IsETSTypeReference() &&
+                  std::string(typeRef->AsETSTypeReference()->Part()->Name()->ToString()) == info->name;
+    if (result) {
+        return node->Parent();
+    }
+    return nullptr;
+}
+
+bool MatchEtsNewClassInstanceExpression(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsETSNewClassInstanceExpression()) {
+        return false;
+    }
+
+    auto typeRef = childNode->AsETSNewClassInstanceExpression()->GetTypeRef();
+    if (typeRef == nullptr) {
+        return false;
+    }
+    return typeRef->IsETSTypeReference() &&
+           std::string(typeRef->AsETSTypeReference()->Part()->Name()->ToString()) == info->name;
+}
+
+bool MatchEtsStructDeclaration(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsETSStructDeclaration()) {
+        return false;
+    }
+    return std::string(childNode->AsETSStructDeclaration()->Definition()->Ident()->Name()) == info->name;
+}
+
+bool MatchSpreadElement(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsSpreadElement()) {
+        return false;
+    }
+    auto argument = childNode->AsSpreadElement()->Argument();
+    if (argument == nullptr) {
+        return false;
+    }
+
+    if (argument->IsIdentifier()) {
+        return std::string(argument->AsIdentifier()->Name()) == info->name;
+    } else if (argument->IsMemberExpression()) {
+        return std::string(argument->AsMemberExpression()->Property()->ToString()) == info->name;
+    }
+
+    return false;
+}
+
+ir::AstNode *ExtractCallExpressionIdentifier(ir::AstNode *node, const NodeInfo *info)
+{
+    if (node->IsCallExpression()) {
+        auto callExpr = node->AsCallExpression();
+        auto callee = callExpr->Callee();
+        if (callee->IsIdentifier() && std::string(callee->AsIdentifier()->Name()) == info->name) {
+            return callee->AsIdentifier();
+        }
+        if (callee->IsSuperExpression() && info->name == "super") {
+            return callee->AsSuperExpression();
+        }
+        if (callee->IsMemberExpression() && callee->AsMemberExpression()->Property()->ToString() == info->name) {
+            return callee->AsMemberExpression()->Property()->AsIdentifier();
+        }
+    }
+    return node;
+}
+
+bool MatchVariableDeclarator(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsVariableDeclarator() &&
+           std::string(childNode->AsVariableDeclarator()->Id()->AsIdentifier()->Name()) == info->name;
+}
+
+bool MatchVariableDeclaration(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsVariableDeclaration() &&
+           std::string(childNode->AsVariableDeclaration()->Declarators()[0]->Id()->AsIdentifier()->Name()) ==
+               info->name;
+}
+
+bool MatchClassDeclaration(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsClassDeclaration() &&
+           std::string(childNode->AsClassDeclaration()->Definition()->Ident()->Name()) == info->name;
+}
+
+bool MatchAnnotationDeclaration(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsAnnotationDeclaration() &&
+           std::string(childNode->AsAnnotationDeclaration()->GetBaseName()->Name()) == info->name;
+}
+
+bool MatchAnnotationUsage(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsAnnotationUsage() &&
+           std::string(childNode->AsAnnotationUsage()->GetBaseName()->Name()) == info->name;
+}
+
+bool MatchAwaitExpression(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsAwaitExpression()) {
+        return false;
+    }
+    auto awaitExpr = childNode->AsAwaitExpression();
+    if (awaitExpr && awaitExpr->Argument() && awaitExpr->Argument()->IsIdentifier()) {
+        auto identifier = awaitExpr->Argument()->AsIdentifier();
+        return identifier && std::string(identifier->Name()) == info->name;
+    }
+    return false;
+}
+
+bool MatchBigIntLiteral(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsBigIntLiteral()) {
+        return false;
+    }
+    std::string bigIntLiteral = std::string(childNode->AsBigIntLiteral()->Str());
+    if (childNode->Parent()->IsUnaryExpression()) {
+        bigIntLiteral.insert(0, lexer::TokenToString(childNode->Parent()->AsUnaryExpression()->OperatorType()));
+        return bigIntLiteral == info->name;
+    }
+    return bigIntLiteral == info->name;
+}
+
+ir::AstNode *ExtractAwaitExpressionIdentifier(ir::AstNode *node, const NodeInfo *)
+{
+    if (!node->IsAwaitExpression()) {
+        return node;
+    }
+
+    if (node->AsAwaitExpression()->Argument() && node->AsAwaitExpression()->Argument()->IsIdentifier()) {
+        return const_cast<ir::Identifier *>(node->AsAwaitExpression()->Argument()->AsIdentifier());
+    }
+    return node;
+}
+
+bool MatchImportSpecifier(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsImportSpecifier() &&
+           std::string(childNode->AsImportSpecifier()->Imported()->Name()) == info->name;
+}
+
+bool MatchImportDefaultSpecifier(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsImportDefaultSpecifier() &&
+           std::string(childNode->AsImportDefaultSpecifier()->Local()->Name()) == info->name;
+}
+
+bool MatchImportNamespaceSpecifier(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsImportNamespaceSpecifier() &&
+           std::string(childNode->AsImportNamespaceSpecifier()->Local()->Name()) == info->name;
+}
+
+bool MatchTSTypeParameter(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsTSTypeParameter() && std::string(childNode->AsTSTypeParameter()->Name()->Name()) == info->name;
+}
+
+bool MatchEtsParameterExpression(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsETSParameterExpression() &&
+           std::string(childNode->AsETSParameterExpression()->Ident()->Name()) == info->name;
+}
+
+bool MatchSwitchStatement(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsSwitchStatement()) {
+        return false;
+    }
+    auto discriminant = childNode->AsSwitchStatement()->Discriminant();
+    if (discriminant == nullptr) {
+        return false;
+    }
+    if (discriminant->IsIdentifier()) {
+        return std::string(discriminant->AsIdentifier()->Name()) == info->name;
+    }
+    if (discriminant->IsMemberExpression()) {
+        return std::string(discriminant->AsMemberExpression()->Object()->AsIdentifier()->Name()) == info->name;
+    }
+    return false;
+}
+
+bool MatchTsNonNullExpression(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsTSNonNullExpression()) {
+        return false;
+    }
+    auto expression = childNode->AsTSNonNullExpression()->Expr();
+    if (expression == nullptr) {
+        return false;
+    }
+    if (expression->IsIdentifier()) {
+        return std::string(expression->AsIdentifier()->Name()) == info->name;
+    }
+    if (expression->IsMemberExpression()) {
+        return std::string(expression->AsMemberExpression()->Object()->AsIdentifier()->Name()) == info->name ||
+               std::string(expression->AsMemberExpression()->Property()->AsIdentifier()->Name()) == info->name;
+    }
+    return false;
+}
+
+bool MatchFunctionDeclaration(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsFunctionDeclaration()) {
+        return false;
+    }
+    return std::string(childNode->AsFunctionDeclaration()->Function()->Id()->Name()) == info->name;
 }
 
 const std::unordered_map<ir::AstNodeType, NodeExtractor> nodeExtractors = {
@@ -189,7 +522,64 @@ const std::unordered_map<ir::AstNodeType, NodeExtractor> nodeExtractors = {
          return node->IsMemberExpression() ? node->AsMemberExpression()->Property()->AsIdentifier() : node;
      }},
     {ir::AstNodeType::TS_CLASS_IMPLEMENTS,
-     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTSClassImplementsIdentifier(node, info); }}};
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTSClassImplementsIdentifier(node, info); }},
+    {ir::AstNodeType::ETS_STRING_LITERAL_TYPE,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractETSStringLiteralTypeIdentifier(node, info); }},
+    {ir::AstNodeType::ETS_KEYOF_TYPE,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractETSKeyofTypeIdentifier(node, info); }},
+    {ir::AstNodeType::REEXPORT_STATEMENT,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractExportSpecifierIdentifier(node, info); }},
+    {ir::AstNodeType::CALL_EXPRESSION,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractCallExpressionIdentifier(node, info); }},
+    {ir::AstNodeType::SUPER_EXPRESSION,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractCallExpressionIdentifier(node, info); }},
+    {ir::AstNodeType::TS_TYPE_REFERENCE,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsETSTypeReference() ? node->AsETSTypeReference()->Part()->Name()->AsIdentifier() : node;
+     }},
+    {ir::AstNodeType::SCRIPT_FUNCTION, [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsScriptFunction() ? node->AsScriptFunction()->Id() : node;
+     }},
+    {ir::AstNodeType::VARIABLE_DECLARATOR,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsVariableDeclarator() ? node->AsVariableDeclarator()->Id()->AsIdentifier() : node;
+     }},
+    {ir::AstNodeType::VARIABLE_DECLARATION,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsVariableDeclaration() ? node->AsVariableDeclaration()->Declarators()[0]->Id()->AsIdentifier()
+                                              : node;
+     }},
+    {ir::AstNodeType::CLASS_DECLARATION,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsClassDeclaration() ? node->AsClassDeclaration()->Definition()->Ident() : node;
+     }},
+    {ir::AstNodeType::ANNOTATION_DECLARATION,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsAnnotationDeclaration() ? node->AsAnnotationDeclaration()->GetBaseName() : node;
+     }},
+    {ir::AstNodeType::ANNOTATION_USAGE,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsAnnotationUsage() ? node->AsAnnotationUsage()->GetBaseName() : node;
+     }},
+    {ir::AstNodeType::AWAIT_EXPRESSION,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractAwaitExpressionIdentifier(node, info); }},
+    {ir::AstNodeType::BIGINT_LITERAL,
+     [](ir::AstNode *node, const NodeInfo *) { return node->IsBigIntLiteral() ? node->AsBigIntLiteral() : node; }},
+    {ir::AstNodeType::IMPORT_SPECIFIER,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsImportSpecifier() ? node->AsImportSpecifier()->Imported() : node;
+     }},
+    {ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsImportDefaultSpecifier() ? node->AsImportDefaultSpecifier()->Local() : node;
+     }},
+    {ir::AstNodeType::IMPORT_NAMESPACE_SPECIFIER,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsImportNamespaceSpecifier() ? node->AsImportNamespaceSpecifier()->Local() : node;
+     }},
+    {ir::AstNodeType::TS_TYPE_PARAMETER, [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsTSTypeParameter() ? node->AsTSTypeParameter()->Name() : node;
+     }}};
 
 ir::AstNode *ExtractIdentifierFromNode(ir::AstNode *node, const NodeInfo *info)
 {
@@ -215,5 +605,31 @@ const std::unordered_map<ir::AstNodeType, NodeMatcher> nodeMatchers = {
     {ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION, MatchTSTypeAliasDeclaration},
     {ir::AstNodeType::EXPORT_SPECIFIER, MatchExportSpecifier},
     {ir::AstNodeType::MEMBER_EXPRESSION, MatchMemberExpression},
-    {ir::AstNodeType::TS_CLASS_IMPLEMENTS, MatchTSClassImplements}};
+    {ir::AstNodeType::TS_CLASS_IMPLEMENTS, MatchTSClassImplements},
+    {ir::AstNodeType::ETS_STRING_LITERAL_TYPE, MatchEtsStringLiteralType},
+    {ir::AstNodeType::ETS_TYPE_REFERENCE, MatchEtsTypeReference},
+    {ir::AstNodeType::ETS_KEYOF_TYPE, MatchEtsKeyofType},
+    {ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION, MatchEtsNewClassInstanceExpression},
+    {ir::AstNodeType::STRUCT_DECLARATION, MatchEtsStructDeclaration},
+    {ir::AstNodeType::SPREAD_ELEMENT, MatchSpreadElement},
+    {ir::AstNodeType::REEXPORT_STATEMENT, MatchExportSpecifier},
+    {ir::AstNodeType::CALL_EXPRESSION, MatchCallExpression},
+    {ir::AstNodeType::SUPER_EXPRESSION, MatchCallExpression},
+    {ir::AstNodeType::TS_TYPE_REFERENCE, MatchTsTypeReference},
+    {ir::AstNodeType::SCRIPT_FUNCTION, MatchScriptFunction},
+    {ir::AstNodeType::VARIABLE_DECLARATOR, MatchVariableDeclarator},
+    {ir::AstNodeType::VARIABLE_DECLARATION, MatchVariableDeclaration},
+    {ir::AstNodeType::CLASS_DECLARATION, MatchClassDeclaration},
+    {ir::AstNodeType::ANNOTATION_DECLARATION, MatchAnnotationDeclaration},
+    {ir::AstNodeType::ANNOTATION_USAGE, MatchAnnotationUsage},
+    {ir::AstNodeType::AWAIT_EXPRESSION, MatchAwaitExpression},
+    {ir::AstNodeType::BIGINT_LITERAL, MatchBigIntLiteral},
+    {ir::AstNodeType::IMPORT_SPECIFIER, MatchImportSpecifier},
+    {ir::AstNodeType::IMPORT_DEFAULT_SPECIFIER, MatchImportDefaultSpecifier},
+    {ir::AstNodeType::IMPORT_NAMESPACE_SPECIFIER, MatchImportNamespaceSpecifier},
+    {ir::AstNodeType::TS_TYPE_PARAMETER, MatchTSTypeParameter},
+    {ir::AstNodeType::ETS_PARAMETER_EXPRESSION, MatchEtsParameterExpression},
+    {ir::AstNodeType::SWITCH_STATEMENT, MatchSwitchStatement},
+    {ir::AstNodeType::TS_NON_NULL_EXPRESSION, MatchTsNonNullExpression},
+    {ir::AstNodeType::FUNCTION_DECLARATION, MatchFunctionDeclaration}};
 }  // namespace ark::es2panda::lsp
