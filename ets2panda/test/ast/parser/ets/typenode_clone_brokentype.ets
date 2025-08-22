@@ -51,5 +51,5 @@ declare const broken2: AnotherBroken<any>;
 /* @@? 32:26 Error SyntaxError: Unexpected token ']'. */
 /* @@? 32:27 Error SyntaxError: Unexpected token ']'. */
 /* @@? 36:27 Error TypeError: Cannot find type 'UndefinedInterface'. */
-/* @@? 39:35 Error TypeError: Cannot find type 'any'. */
-/* @@? 40:38 Error TypeError: Cannot find type 'any'. */
+/* @@? 39:35 Error SyntaxError: 'any' and 'unknown' types are not supported. Specify types explicitly. */
+/* @@? 40:38 Error SyntaxError: 'any' and 'unknown' types are not supported. Specify types explicitly. */
