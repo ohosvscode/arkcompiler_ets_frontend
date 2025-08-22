@@ -3474,6 +3474,14 @@ static bool CheckIsValidReturnTypeAnnotation(ir::ReturnStatement *st, ir::Script
 
     // only extension function and class method could return `this`;
     bool inValidNormalFuncReturnThisType = st->Argument() == nullptr || !st->Argument()->IsThisExpression();
+
+    if (st->Argument() != nullptr && st->Argument()->IsCallExpression() &&
+        st->Argument()->AsCallExpression()->Callee()->IsMemberExpression() &&
+        st->Argument()->AsCallExpression()->Callee()->AsMemberExpression()->Object() != nullptr &&
+        st->Argument()->AsCallExpression()->Callee()->AsMemberExpression()->Object()->IsThisExpression()) {
+        inValidNormalFuncReturnThisType = false;
+    }
+
     bool inValidExtensionFuncReturnThisType =
         !containingFunc->HasReceiver() ||
         (containingFunc->HasReceiver() && (st->Argument() == nullptr || !st->Argument()->IsIdentifier() ||
