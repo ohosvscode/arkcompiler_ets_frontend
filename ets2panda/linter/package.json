@@ -15,7 +15,7 @@
     "clean": "rimraf build dist bundle",
     "compile": "npm run tsc",
     "postcompile": "node scripts/testRunner/post-compile.mjs",
-    "build": "npm run clean && npm run compile && npm run webpack  && npm run pack:linter",
+    "build": "npm run clean && npm run compile && npm run webpack && npm run pack:linter",
     "install-ohos-typescript": "node scripts/install-ohos-typescript-and-homecheck.mjs",
     "pack:linter": "rimraf bundle && mkdir bundle && npm pack && mv panda-tslinter-*.tgz bundle",
     "pretest": " npm run fix",
