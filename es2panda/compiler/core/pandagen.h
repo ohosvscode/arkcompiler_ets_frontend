@@ -74,6 +74,7 @@ public:
 
     ArenaVector<const binder::Scope *> variableDebugInfo;
     const ir::Statement *firstStmt {};
+    const ir::Statement *lastStmt {};
 };
 
 class PandaGen {
@@ -492,6 +493,11 @@ public:
     void SetFirstStmt(const ir::Statement *stmt)
     {
         debugInfo_.firstStmt = stmt;
+    }
+
+    void SetLastStmt(const ir::Statement *stmt)
+    {
+        debugInfo_.lastStmt = stmt;
     }
 
     [[noreturn]] static void Unimplemented()

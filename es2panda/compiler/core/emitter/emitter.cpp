@@ -188,10 +188,19 @@ uint32_t FunctionEmitter::UpdateForReturnIns(const ir::AstNode *astNode, panda::
                 astNode = astNode->AsBlockStatement()->Scope()->Node();
                 break;
             }
+            if (astNode->IsProgram()) {
+                break;
+            }
             astNode = astNode->Parent();
         }
-        pandaIns->ins_debug.line_number = astNode ? astNode->Range().end.line : INVALID_LINE;
-        columnNum = astNode ? (GetLineIndex().GetLocation(astNode->Range().end).col - OFFSET_COL) : INVALID_COL;
+
+        if (astNode != nullptr && astNode->IsProgram()) {
+            pandaIns->ins_debug.line_number = pg_->Debuginfo().lastStmt->Range().end.line;
+            columnNum = GetLineIndex().GetLocation(pg_->Debuginfo().lastStmt->Range().end).col - OFFSET_COL;
+        } else {
+            pandaIns->ins_debug.line_number = astNode ? astNode->Range().end.line : INVALID_LINE;
+            columnNum = astNode ? (GetLineIndex().GetLocation(astNode->Range().end).col - OFFSET_COL) : INVALID_COL;
+        }
     } else {
         pandaIns->ins_debug.line_number = astNode ? astNode->Range().start.line : INVALID_LINE;
         columnNum = astNode ? (GetLineIndex().GetLocation(astNode->Range().start).col - OFFSET_COL) : INVALID_COL;
@@ -467,12 +476,25 @@ void FunctionEmitter::GenAnnotations()
 
 void FunctionEmitter::GenFunctionInstructions()
 {
+    constexpr size_t INVALID_LINE = -1;
+
     func_->ins.reserve(pg_->Insns().size());
+
+    std::vector<panda::pandasm::Ins *> pendingInvalidLineIns;
 
     for (const auto *ins : pg_->Insns()) {
         auto *pandaIns = ins->Transform();
         func_->ins.emplace_back(pandaIns);
         GenInstructionDebugInfo(ins, pandaIns);
+
+        if (pandaIns->ins_debug.line_number == INVALID_LINE) {
+            pendingInvalidLineIns.push_back(pandaIns);
+        } else if (!pendingInvalidLineIns.empty()) {
+            for (auto *invalidIns : pendingInvalidLineIns) {
+                invalidIns->ins_debug.line_number = pandaIns->ins_debug.line_number;
+            }
+            pendingInvalidLineIns.clear();
+        }
     }
 }
 
