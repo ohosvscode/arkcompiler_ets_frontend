@@ -12367,12 +12367,60 @@ export class TypeScriptLinter extends BaseTypeScriptLinter {
     if (!this.options.arkts2) {
       return;
     }
+    let outside: boolean = false;
+    const isInfor = TypeScriptLinter.isInForLoopBody(tsAsExpr);
+    if (isInfor) {
+      const identifers: ts.Identifier[] = TypeScriptLinter.getIdentifiersFromAsExpression(tsAsExpr);
+      outside = this.isDeclaredOutsideForLoop(identifers[0]);
+    }
+    if (outside) {
+      return;
+    }
+
     const asType = this.tsTypeChecker.getTypeAtLocation(tsAsExpr.type);
     const originType = this.tsTypeChecker.getTypeAtLocation(tsAsExpr.expression);
     const originTypeStr = this.tsTypeChecker.typeToString(originType);
     if (originTypeStr === 'never' && this.tsTypeChecker.typeToString(asType) !== originTypeStr) {
       this.incrementCounters(tsAsExpr, FaultID.NoTsLikeSmartType);
     }
+  }
+
+  private isDeclaredOutsideForLoop(identifier: ts.Identifier): boolean {
+    const symbol = this.tsTypeChecker.getSymbolAtLocation(identifier);
+    if (!symbol) {
+      return false;
+    }
+
+    const declarations = symbol.declarations ?? [];
+    for (const decl of declarations) {
+      let current: ts.Node | undefined = decl;
+      while (current) {
+        if (ts.isForStatement(current)) {
+          return false;
+        }
+        current = current.parent;
+      }
+    }
+
+    return true;
+  }
+
+  private static getIdentifiersFromAsExpression(asExpr: ts.AsExpression): ts.Identifier[] {
+    const identifiers: ts.Identifier[] = [];
+
+    const expr = asExpr.expression;
+
+    if (ts.isIdentifier(expr)) {
+      // case: data as Type
+      identifiers.push(expr);
+    } else if (ts.isElementAccessExpression(expr)) {
+      // case: data[i] as Type
+      if (ts.isIdentifier(expr.expression)) {
+        identifiers.push(expr.expression);
+      }
+    }
+
+    return identifiers;
   }
 
   private handleAssignmentNotsLikeSmartType(tsBinaryExpr: ts.BinaryExpression): void {
