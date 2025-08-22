@@ -346,6 +346,14 @@ ets2panda_add_gtest(lsp_api_get_node_infos_test CPP_SOURCES
     get_node_infos_test.cpp
 )
 
+ets2panda_add_gtest(lsp_api_get_node_ts_type_reference_test CPP_SOURCES
+    get_node_ts_type_reference_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_script_function_test CPP_SOURCES
+    get_node_script_function_test.cpp
+)
+
 ets2panda_add_gtest(lsp_api_get_definition_from_node_test CPP_SOURCES
     get_definition_from_node_test.cpp
 )
