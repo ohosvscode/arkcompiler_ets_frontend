@@ -28,3 +28,5 @@ let promise2 = promise1.catch((value: string): string => {
     return "bye";
 })
 
+/* @@? 25:16 Error TypeError: No matching call signature for catch((value: String) => String) */
+/* @@? 25:16 Error TypeError: No matching call signature for catch((value: String) => String) */

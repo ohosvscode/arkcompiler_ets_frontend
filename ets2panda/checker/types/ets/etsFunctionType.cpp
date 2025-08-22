@@ -228,11 +228,14 @@ static bool SignatureIsSupertypeOf(TypeRelation *relation, Signature *super, Sig
             return false;
         }
     }
-    for (size_t idx = 0; idx != sub->MinArgCount(); idx++) {
+
+    const size_t commonArgCount = std::min(super->ArgCount(), sub->ArgCount());
+    for (size_t idx = 0; idx < commonArgCount; idx++) {
         if (!relation->IsSupertypeOf(sub->Params()[idx]->TsType(), super->Params()[idx]->TsType())) {
             return false;
         }
     }
+
     if (super->RestVar() != nullptr && !relation->IsSupertypeOf(sub->RestVar()->TsType(), super->RestVar()->TsType())) {
         return false;
     }

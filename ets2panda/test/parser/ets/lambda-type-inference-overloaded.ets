@@ -32,3 +32,6 @@ function main(): void {
         return y.length == x;
     });
 }
+
+// NOTE (smartin): most specific selection should resolve the '() => void' parameter case,
+// and infer the param types in the second case

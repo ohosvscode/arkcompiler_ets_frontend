@@ -19,7 +19,7 @@ let p = new Promise<string>((resolve: (value: string) => void, reject: (error: E
 });
 
 p.then<void, void>((value: string): void => {
-    console.log("Test failed. The promise should not be fulfilled.");
+    arktest.assertTrue(false);
 }, (err: Error): void => {
     if (err !== error) {
         return;

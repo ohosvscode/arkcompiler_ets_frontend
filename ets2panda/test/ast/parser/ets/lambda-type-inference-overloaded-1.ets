@@ -36,4 +36,3 @@ function main(): void {
 
 /* @@@ label Error TypeError: Function foo with this assembly signature already declared.  */
 /* @@@ label1 Error TypeError: Type 'void' is not compatible with the enclosing method's return type 'Boolean' */
-/* @@? 28:9 Error TypeError: Type '(x: Double, y: String) => Boolean' is not compatible with type '(x: Int, y: String) => Boolean' at index 1  */

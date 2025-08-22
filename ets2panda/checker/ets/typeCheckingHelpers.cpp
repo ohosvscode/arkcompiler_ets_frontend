@@ -1447,34 +1447,24 @@ void ETSChecker::CheckUnboxedSourceTypeWithWideningAssignable(TypeRelation *rela
 }
 
 // #22952: optional arrow leftovers
-bool ETSChecker::CheckLambdaAssignable(ir::Expression *param, ir::ScriptFunction *lambda)
+bool ETSChecker::DoesLambdaMatchRequiredArity(const Type *const targetType,
+                                              const ir::ScriptFunction *const callingLambda)
 {
-    ES2PANDA_ASSERT(param->IsETSParameterExpression());
-    ir::AstNode *typeAnn = param->AsETSParameterExpression()->Ident()->TypeAnnotation();
-    if (typeAnn == nullptr) {
-        return false;
-    }
-    if (typeAnn->IsETSTypeReference() && !typeAnn->AsETSTypeReference()->TsType()->IsETSArrayType()) {
-        typeAnn = util::Helpers::DerefETSTypeReference(typeAnn);
+    // NOTE (smartin): still need a full solution for the inference, but it needs to be completely reworked with the
+    // most specific signature selection
+    if (targetType->IsETSFunctionType()) {
+        const auto *const targetFunctionType = targetType->AsETSFunctionType();
+        return callingLambda->Params().size() <= targetFunctionType->ArrowSignature()->Params().size();
     }
 
-    if (!typeAnn->IsETSFunctionType()) {
-        // the surrounding function is made so we can *bypass* the typecheck in the "inference" context,
-        // however the body of the function has to be checked in any case
-        if (typeAnn->IsETSUnionType()) {
-            return CheckLambdaAssignableUnion(typeAnn, lambda);
-        }
-
-        Type *paramType = param->AsETSParameterExpression()->Ident()->TsType();
-        if (Relation()->IsSupertypeOf(paramType, GlobalBuiltinFunctionType())) {
-            lambda->Parent()->Check(this);
-            return true;
-        }
-        return false;
+    if (targetType->IsETSUnionType()) {
+        const auto &typesInUnion = targetType->AsETSUnionType()->ConstituentTypes();
+        return std::any_of(typesInUnion.begin(), typesInUnion.end(), [this, &callingLambda](const Type *const type) {
+            return DoesLambdaMatchRequiredArity(type, callingLambda);
+        });
     }
 
-    ir::ETSFunctionType *calleeType = typeAnn->AsETSFunctionType();
-    return lambda->Params().size() <= calleeType->Params().size();
+    return targetType->IsETSObjectType() && Relation()->IsSupertypeOf(targetType, GlobalBuiltinFunctionType());
 }
 
 bool ETSChecker::CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunctionExpression *const arrowFuncExpr,
@@ -1496,6 +1486,18 @@ bool ETSChecker::CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunction
     return true;
 }
 
+// Extracted because of function line limit on CI
+bool CheckIfLambdaIsInvokable(ETSChecker *checker, ir::ArrowFunctionExpression *const arrowFuncExpr,
+                              Type *const parameterType, TypeRelationFlag functionFlags)
+{
+    Type *const argumentType = arrowFuncExpr->Check(checker);
+    functionFlags |= TypeRelationFlag::NO_THROW;
+
+    InvocationContext invocationCtx(checker->Relation(), arrowFuncExpr, argumentType, parameterType,
+                                    arrowFuncExpr->Start(), std::nullopt, functionFlags);
+    return invocationCtx.IsInvocable();
+}
+
 bool ETSChecker::CheckLambdaTypeAnnotation(ir::ETSParameterExpression *param,
                                            ir::ArrowFunctionExpression *const arrowFuncExpr, Type *const parameterType,
                                            TypeRelationFlag flags)
@@ -1504,14 +1506,6 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::ETSParameterExpression *param,
     if (typeAnnotation->IsETSTypeReference()) {
         typeAnnotation = util::Helpers::DerefETSTypeReference(typeAnnotation);
     }
-    auto checkInvocable = [&arrowFuncExpr, &parameterType, this](TypeRelationFlag functionFlags) {
-        Type *const argumentType = arrowFuncExpr->Check(this);
-        functionFlags |= TypeRelationFlag::NO_THROW;
-
-        checker::InvocationContext invocationCtx(Relation(), arrowFuncExpr, argumentType, parameterType,
-                                                 arrowFuncExpr->Start(), std::nullopt, functionFlags);
-        return invocationCtx.IsInvocable();
-    };
 
     //  process `single` type as usual.
     if (!typeAnnotation->IsETSUnionType()) {
@@ -1523,7 +1517,8 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::ETSParameterExpression *param,
             return true;
         }
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        return CheckLambdaInfer(typeAnnotation, arrowFuncExpr, nonNullishParam) && checkInvocable(flags);
+        return CheckLambdaInfer(typeAnnotation, arrowFuncExpr, nonNullishParam) &&
+               CheckIfLambdaIsInvokable(this, arrowFuncExpr, parameterType, flags);
     }
 
     // Preserve actual lambda types
@@ -1546,7 +1541,8 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::ETSParameterExpression *param,
         auto *typeNode = typeAnnsOfUnion[ix];
         auto *paramNode = typeParamOfUnion[ix];
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        if (CheckLambdaInfer(typeNode, arrowFuncExpr, paramNode) && checkInvocable(flags)) {
+        if (CheckLambdaInfer(typeNode, arrowFuncExpr, paramNode) &&
+            CheckIfLambdaIsInvokable(this, arrowFuncExpr, parameterType, flags)) {
             return true;
         }
 

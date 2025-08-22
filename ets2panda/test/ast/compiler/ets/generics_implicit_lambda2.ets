@@ -16,7 +16,8 @@
 function foo<T, U>(first: (a: U, b: T, c: U) => T): T {}
 
 function main() {
-    foo(/* @@ label */(a: int, b: String, c: String): String => { return "XXX" });
+    /* @@ label */foo(/* @@ label1 */(a: int, b: String, c: String): String => { return "XXX" });
 }
 
-/* @@@ label Error TypeError: Type '(a: Int, b: String, c: String) => String' is not compatible with type '(a: Int, b: String, c: Int) => String' at index 1  */
+/* @@@ label Error TypeError: No matching call signature for foo((a: Int, b: String, c: String) => String) */
+/* @@@ label1 Error TypeError: Type '(a: Int, b: String, c: String) => String' is not compatible with type '(a: Int, b: String, c: Int) => String' at index 1  */

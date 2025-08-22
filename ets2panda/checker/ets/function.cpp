@@ -418,21 +418,6 @@ Signature *ETSChecker::ValidateParameterlessConstructor(Signature *signature, co
     return signature;
 }
 
-// #22952: remove optional arrow leftovers
-bool ETSChecker::CheckOptionalLambdaFunction(ir::Expression *argument, Signature *substitutedSig, std::size_t index)
-{
-    if (argument->IsArrowFunctionExpression()) {
-        auto *const arrowFuncExpr = argument->AsArrowFunctionExpression();
-
-        if (ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-            CheckLambdaAssignable(substitutedSig->Params()[index]->Declaration()->Node()->AsExpression(), lambda)) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
 static bool IsInvalidArgumentAsIdentifier(varbinder::Scope *scope, const ir::Identifier *identifier)
 {
     auto result = scope->Find(identifier->Name());
@@ -467,8 +452,8 @@ static bool CheckArrowFunctionParamIfNeeded(ETSChecker *checker, Signature *subs
 {
     if ((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0 && arguments.back()->IsArrowFunctionExpression()) {
         ir::ScriptFunction *const lambda = arguments.back()->AsArrowFunctionExpression()->Function();
-        auto targetParm = substitutedSig->GetSignatureInfo()->params.back()->Declaration()->Node();
-        if (!checker->CheckLambdaAssignable(targetParm->AsETSParameterExpression(), lambda)) {
+        auto paramType = substitutedSig->Params().back()->TsType();
+        if (!checker->DoesLambdaMatchRequiredArity(paramType, lambda)) {
             return false;
         }
     }
@@ -549,19 +534,17 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
         commonArity = commonArity - 1;
     }
     for (size_t index = 0; index < commonArity; ++index) {
-        auto &argument = arguments[index];
+        auto *const argument = arguments[index];
 
         // #22952: infer optional parameter heuristics
-        auto const paramType =
+        auto *const paramType =
             GetNonNullishType(substitutedSig->Params()[index]->TsType())->MaybeBaseTypeOfGradualType();
         if (argument->IsObjectExpression()) {
             ES2PANDA_ASSERT(paramType != nullptr);
-            if (!paramType->IsETSObjectType()) {
+            if (!paramType->IsETSObjectType() || paramType->AsETSObjectType()->IsBoxedPrimitive()) {
                 return false;
             }
-            if (paramType->AsETSObjectType()->IsBoxedPrimitive()) {
-                return false;
-            }
+
             argument->SetPreferredType(paramType);
         }
 
@@ -578,11 +561,18 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
 
         if (argTypeInferenceRequired[index]) {
             ES2PANDA_ASSERT(argument->IsArrowFunctionExpression());
+            auto *const arrowFunExpr = argument->AsArrowFunctionExpression();
+            // There are cases, where we could infer the correct overload based on parameter number. We still
+            // need to check the body of the lambda, but it could be moved to a more appropriate place
+            if (paramType->IsETSUnionType() ||
+                (paramType->IsETSObjectType() && Relation()->IsSupertypeOf(paramType, GlobalBuiltinFunctionType()))) {
+                // NOTE (smartin): this check with the if condition is completely wrong here, and need to be put into
+                // the appropriate place, but we need to rework the whole most specific signature selection for that.
+                // Until then it stays here, because some code already depend on this
+                arrowFunExpr->Check(this);
+            }
             // Note: If the signatures are from lambdas, then they have no `Function`.
-            ir::ScriptFunction *const lambda = argument->AsArrowFunctionExpression()->Function();
-            auto targetParm = substitutedSig->GetSignatureInfo()->params[index]->Declaration()->Node();
-            ERROR_SANITY_CHECK(this, targetParm->IsETSParameterExpression(), return false);
-            if (CheckLambdaAssignable(targetParm->AsETSParameterExpression(), lambda)) {
+            if (DoesLambdaMatchRequiredArity(paramType, arrowFunExpr->Function())) {
                 continue;
             }
             return false;
@@ -617,7 +607,7 @@ bool ETSChecker::ValidateSignatureInvocationContext(Signature *substitutedSig, i
         checker::InvocationContext(Relation(), argument, argumentType, targetType, argument->Start(),
                                    {{diagnostic::TYPE_MISMATCH_AT_IDX, {argumentType, targetType, index + 1}}}, flags);
 
-    return invocationCtx.IsInvocable() || CheckOptionalLambdaFunction(argument, substitutedSig, index);
+    return invocationCtx.IsInvocable();
 }
 
 bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *const substitutedSig,
@@ -2866,7 +2856,7 @@ bool ETSChecker::ValidateOrderSignatureRequiredParams(Signature *substitutedSig,
     if ((flags & TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA) != 0 && arguments.back()->IsArrowFunctionExpression()) {
         ir::ScriptFunction *const lambda = arguments.back()->AsArrowFunctionExpression()->Function();
         auto targetParm = substitutedSig->GetSignatureInfo()->params.back()->Declaration()->Node();
-        if (!CheckLambdaAssignable(targetParm->AsETSParameterExpression(), lambda)) {
+        if (!DoesLambdaMatchRequiredArity(targetParm->Check(this), lambda)) {
             return false;
         }
     }

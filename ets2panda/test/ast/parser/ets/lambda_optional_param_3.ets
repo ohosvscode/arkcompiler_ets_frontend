@@ -18,8 +18,9 @@ function gf(x: String, fn: (x: String = /* @@ label */"TEST") => Int): Int {
 }
 
 function main(): void {
-   gf("abc" as String, (x: String): Int => { return x=="TEST"?0:1})
+   /* @@ label2 */gf("abc" as String, /* @@ label3 */(x: String): Int => { return x=="TEST"?0:1})
 }
 
-/* @@@ label Error SyntaxError: Default value is allowed only for optional parameters.  */
-/* @@? 21:24 Error TypeError: Type '(x: String) => Int' is not compatible with type '(x: String|undefined) => Int' at index 2 */
+/* @@@ label Error SyntaxError: Default value is allowed only for optional parameters. */
+/* @@@ label2 Error TypeError: No matching call signature for gf(String, (x: String) => Int) */
+/* @@@ label3 Error TypeError: Type '(x: String) => Int' is not compatible with type '(x: String|undefined) => Int' at index 2 */
