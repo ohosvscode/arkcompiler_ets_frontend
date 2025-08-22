@@ -83,7 +83,7 @@ public:
         Language::Id lang {Language::Id::COUNT};
         std::string_view resolvedSource {};
         std::string_view declPath {};
-        std::string ohmUrl {};
+        std::string_view ohmUrl {};
         std::string declText {};
         // NOLINTEND(misc-non-private-member-variables-in-classes)
 
