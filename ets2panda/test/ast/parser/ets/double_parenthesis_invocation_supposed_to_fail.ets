@@ -21,8 +21,8 @@ interface Test {
 /* @@? 18:5 Error TypeError: Function proc is already declared. */
 /* @@? 18:11 Error SyntaxError: Unexpected token '('. */
 /* @@? 18:11 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:11 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:11 Error SyntaxError: Identifier expected, got 'end of stream'. */
 /* @@? 18:12 Error SyntaxError: Identifier expected. */
 /* @@? 18:12 Error SyntaxError: Unexpected token, expected ','. */
-/* @@? 18:12 Error SyntaxError: Unexpected token, expected 'private' or identifier. */
+/* @@? 18:12 Error SyntaxError: Identifier expected, got 'end of stream'. */
 /* @@? 19:1 Error SyntaxError: Identifier expected. */
