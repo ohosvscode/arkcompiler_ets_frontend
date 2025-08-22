@@ -22,7 +22,7 @@ import { Logger } from './Logger';
 import { shouldProcessFile } from './LinterRunner';
 
 interface RuleConfigInfo {
-  ruleSet: string[];
+  ruleSet?: string[];
   rules?: Record<string, number>;
   files: string[];
 }
@@ -276,3 +276,6 @@ export function transferIssues2ProblemInfo(fileIssuesArray: FileIssues[]): Map<s
   });
   return result;
 }
+
+
+
