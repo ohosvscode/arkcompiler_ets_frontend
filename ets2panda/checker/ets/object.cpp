@@ -116,6 +116,12 @@ static bool CheckOverloadDecl(varbinder::LocalVariable *child, varbinder::LocalV
     return true;
 }
 
+static bool CheckOverrideFieldDecl(varbinder::LocalVariable *child, varbinder::LocalVariable *parent)
+{
+    return !(child->HasFlag(varbinder::VariableFlags::PROPERTY) && child->Declaration()->Node()->IsOverride() &&
+             parent->HasFlag(varbinder::VariableFlags::PRIVATE));
+}
+
 static bool CheckFunctionDecl(varbinder::LocalVariable *child, varbinder::LocalVariable *parent)
 {
     if (child->Declaration()->Node()->IsOverloadDeclaration() ||
@@ -124,7 +130,7 @@ static bool CheckFunctionDecl(varbinder::LocalVariable *child, varbinder::LocalV
     }
     ES2PANDA_ASSERT(child->Declaration()->Type() == parent->Declaration()->Type());
     if (!child->TsType()->IsETSMethodType() || !parent->TsType()->IsETSMethodType()) {
-        return true;
+        return CheckOverrideFieldDecl(child, parent);
     }
 
     const auto *childType = child->TsType()->AsETSFunctionType();
@@ -2521,6 +2527,50 @@ void ETSChecker::CheckValidInheritance(ETSObjectType *classType, ir::ClassDefini
     }
 }
 
+static const char *GetTargetType(varbinder::LocalVariable *it)
+{
+    if (it->HasFlag(varbinder::VariableFlags::PROPERTY)) {
+        return "field";
+    }
+    if (it->HasFlag(varbinder::VariableFlags::METHOD)) {
+        return "method";
+    }
+    if (it->HasFlag(varbinder::VariableFlags::CLASS)) {
+        return "class";
+    }
+    if (it->HasFlag(varbinder::VariableFlags::INTERFACE)) {
+        return "interface";
+    }
+    if (it->HasFlag(varbinder::VariableFlags::NAMESPACE)) {
+        return "namespace";
+    }
+    if (it->HasFlag(varbinder::VariableFlags::ENUM_LITERAL)) {
+        return "enum";
+    }
+    if (it->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
+        return "overload";
+    }
+    ES2PANDA_UNREACHABLE();
+}
+
+void ETSChecker::LogInheritedMismatchError(ETSObjectType *classType, ir::ClassDefinition *classDef,
+                                           varbinder::LocalVariable *it, varbinder::LocalVariable *found,
+                                           ETSObjectType *interfaceFound)
+{
+    auto pos = classDef->Super() == nullptr ? classDef->Ident()->Start() : classDef->Super()->Start();
+    const auto targetType = GetTargetType(it);
+    if (interfaceFound != nullptr) {
+        LogError(diagnostic::INHERITED_INTERFACE_TYPE_MISMATCH, {interfaceFound->Name(), targetType, it->Name()},
+                 interfaceFound->GetDeclNode()->Start());
+    } else if (!CheckOverrideFieldDecl(it, found)) {
+        LogError(diagnostic::INHERITED_CLASS_OVERRIDE_PRIVATE, {classType->SuperType()->Name(), targetType, it->Name()},
+                 pos);
+    } else {
+        LogError(diagnostic::INHERITED_CLASS_TYPE_MISMATCH, {classType->SuperType()->Name(), targetType, it->Name()},
+                 pos);
+    }
+}
+
 void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *classDef, varbinder::LocalVariable *it,
                                  varbinder::LocalVariable *found, ETSObjectType *interfaceFound)
 {
@@ -2546,34 +2596,7 @@ void ETSChecker::CheckProperties(ETSObjectType *classType, ir::ClassDefinition *
     } else if (CheckFunctionDecl(it, found)) {
         return;
     }
-
-    const char *targetType {};
-
-    if (it->HasFlag(varbinder::VariableFlags::PROPERTY)) {
-        targetType = "field";
-    } else if (it->HasFlag(varbinder::VariableFlags::METHOD)) {
-        targetType = "method";
-    } else if (it->HasFlag(varbinder::VariableFlags::CLASS)) {
-        targetType = "class";
-    } else if (it->HasFlag(varbinder::VariableFlags::INTERFACE)) {
-        targetType = "interface";
-    } else if (it->HasFlag(varbinder::VariableFlags::NAMESPACE)) {
-        targetType = "namespace";
-    } else if (it->HasFlag(varbinder::VariableFlags::ENUM_LITERAL)) {
-        targetType = "enum";
-    } else if (it->HasFlag(varbinder::VariableFlags::OVERLOAD)) {
-        targetType = "overload";
-    } else {
-        ES2PANDA_UNREACHABLE();
-    }
-
-    if (interfaceFound != nullptr) {
-        LogError(diagnostic::INHERITED_INTERFACE_TYPE_MISMATCH, {interfaceFound->Name(), targetType, it->Name()},
-                 interfaceFound->GetDeclNode()->Start());
-        return;
-    }
-    auto pos = classDef->Super() == nullptr ? classDef->Ident()->Start() : classDef->Super()->Start();
-    LogError(diagnostic::INHERITED_CLASS_TYPE_MISMATCH, {classType->SuperType()->Name(), targetType, it->Name()}, pos);
+    LogInheritedMismatchError(classType, classDef, it, found, interfaceFound);
 }
 
 void ETSChecker::CheckReadonlyClassPropertyInImplementedInterface(ETSObjectType *classType,

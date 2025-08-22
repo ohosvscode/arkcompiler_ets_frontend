@@ -597,6 +597,10 @@ semantic:
   id: 132
   message: "The type of parameter '{}' cannot be inferred"
 
+- name: INHERITED_CLASS_OVERRIDE_PRIVATE
+  id: 402
+  message: "Cannot inherit from class {}, because {} '{}' is attempting to override a private member."
+
 - name: INHERITED_CLASS_TYPE_MISMATCH
   id: 216
   message: "Cannot inherit from class {}, because {} {} is inherited with a different declaration type"

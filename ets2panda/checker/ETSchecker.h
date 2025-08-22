@@ -1030,6 +1030,9 @@ private:
     std::pair<const ir::Identifier *, ir::TypeNode *> GetTargetIdentifierAndType(ir::Identifier *ident);
     void NotResolvedError(ir::Identifier *const ident, const varbinder::Variable *classVar,
                           const ETSObjectType *classType);
+    void LogInheritedMismatchError(ETSObjectType *classType, ir::ClassDefinition *classDef,
+                                   varbinder::LocalVariable *it, varbinder::LocalVariable *found,
+                                   ETSObjectType *interfaceFound);
     void ValidateNewClassInstanceIdentifier(ir::Identifier *const ident);
     void ValidateMemberIdentifier(ir::Identifier *const ident);
     void ValidateAssignmentIdentifier(ir::Identifier *const ident, Type *const type);
