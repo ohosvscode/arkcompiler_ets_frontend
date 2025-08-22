@@ -28,7 +28,7 @@ namespace ark::es2panda::ir {
 
 using ENUMBITOPS_OPERATORS;
 
-enum class IdentifierFlags : uint32_t {
+enum class IdentifierFlags : uint16_t {
     NONE = 0U,
     OPTIONAL = 1U << 0U,
     TDZ = 1U << 1U,
