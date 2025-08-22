@@ -240,6 +240,7 @@ function migrate(
   const updatedSourceTexts: Map<string, string> = new Map();
   let lintResult: LintRunResult = initialLintResult;
   const problemsInfosBeforeMigrate = lintResult.problemsInfos;
+  tiggerGc();
 
   const migrationMaxPass = cmdOptions.linterOptions.migrationMaxPass ?? qEd.DEFAULT_MAX_AUTOFIX_PASSES;
   for (let pass = 0; pass < migrationMaxPass; pass++) {
@@ -254,6 +255,7 @@ function migrate(
     // Re-compile and re-lint project after applying the fixes.
     linterConfig = compileLintOptions(cmdOptions, getMigrationCreateProgramCallback(updatedSourceTexts));
     lintResult = lintImpl(linterConfig, { currentPass: pass, maxPasses: migrationMaxPass });
+    tiggerGc();
   }
 
   // Write new text for updated source files.
@@ -267,6 +269,12 @@ function migrate(
   }
 
   return lintResult;
+}
+
+function tiggerGc(): void {
+  if (global && global.gc && typeof global.gc === 'function') {
+    global.gc();
+  }
 }
 
 function filterLinterProblemsWithAutofixConfig(
