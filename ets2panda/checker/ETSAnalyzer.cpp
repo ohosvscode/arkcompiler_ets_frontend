@@ -2776,6 +2776,7 @@ static checker::Type *GetTypeOfStringType(checker::Type *argType, ETSChecker *ch
 
 static checker::Type *ComputeTypeOfType(ETSChecker *checker, checker::Type *argType)
 {
+    ERROR_SANITY_CHECK(checker, argType, return argType);
     checker::Type *ret = nullptr;
     ArenaVector<checker::Type *> types(checker->ProgramAllocator()->Adapter());
     ES2PANDA_ASSERT(argType != nullptr);

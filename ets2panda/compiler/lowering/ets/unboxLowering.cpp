@@ -949,20 +949,22 @@ struct UnboxVisitor : public ir::visitor::EmptyAstVisitor {
 
     void HandleArithmeticLike(ir::BinaryExpression *bexpr)
     {
+        auto leftTp = bexpr->Left()->Check(uctx_->checker);
+        auto rightTp = bexpr->Right()->Check(uctx_->checker);
         bexpr->SetTsType(uctx_->checker->MaybeUnboxType(bexpr->TsType()));
         bexpr->SetOperationType(uctx_->checker->MaybeUnboxType(bexpr->OperationType()));
-        if (TypeIsBoxedPrimitive(bexpr->Left()->TsType())) {
+        if (TypeIsBoxedPrimitive(leftTp)) {
             bexpr->SetLeft(InsertUnboxing(uctx_, bexpr->Left()));
         }
-        if (TypeIsBoxedPrimitive(bexpr->Right()->TsType())) {
+        if (TypeIsBoxedPrimitive(rightTp)) {
             bexpr->SetRight(InsertUnboxing(uctx_, bexpr->Right()));
         }
     }
 
     void HandleEqualityOrInequality(ir::BinaryExpression *bexpr)
     {
-        auto *leftTp = bexpr->Left()->TsType();
-        auto *rightTp = bexpr->Right()->TsType();
+        auto leftTp = bexpr->Left()->Check(uctx_->checker);
+        auto rightTp = bexpr->Right()->Check(uctx_->checker);
 
         checker::Type *opType = nullptr;
         if ((leftTp->IsETSPrimitiveType() || TypeIsBoxedPrimitive(leftTp)) &&
