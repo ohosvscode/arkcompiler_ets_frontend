@@ -381,3 +381,35 @@ ets2panda_add_gtest(lsp_api_get_node_export_test CPP_SOURCES
 ets2panda_add_gtest(lsp_api_get_node_ts_class_Implements_test CPP_SOURCES
     get_node_ts_class_Implements_test.cpp
 )
+
+ets2panda_add_gtest(lsp_api_get_node_declaration_test CPP_SOURCES
+    get_node_declaration_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_declarator_test CPP_SOURCES
+    get_node_declarator_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_class_declaration_test CPP_SOURCES
+    get_node_class_declaration_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_class_static_block_test CPP_SOURCES
+    get_node_class_static_block_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_annotation_declaration_test CPP_SOURCES
+    get_node_annotation_declaration_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_annotation_usage_test CPP_SOURCES
+    get_node_annotation_usage_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_await_expression_test CPP_SOURCES
+    get_node_await_expression_test.cpp
+)
+
+ets2panda_add_gtest(lsp_api_get_node_bigInt_literal_test CPP_SOURCES
+    get_node_bigInt_literal_test.cpp
+)

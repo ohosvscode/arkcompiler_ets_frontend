@@ -18,6 +18,8 @@
 #include "public/es2panda_lib.h"
 #include "public/public.h"
 #include "ir/ets/etsReExportDeclaration.h"
+#include "ir/statements/annotationDeclaration.h"
+#include "ir/statements/annotationUsage.h"
 
 namespace ark::es2panda::lsp {
 
@@ -102,6 +104,72 @@ bool MatchTSClassImplements(ir::AstNode *childNode, const NodeInfo *info)
     return std::string(dd->GetIdent()->Name()) == info->name;
 }
 
+bool MatchVariableDeclarator(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsVariableDeclarator() &&
+           std::string(childNode->AsVariableDeclarator()->Id()->AsIdentifier()->Name()) == info->name;
+}
+
+bool MatchVariableDeclaration(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsVariableDeclaration() &&
+           std::string(childNode->AsVariableDeclaration()->Declarators()[0]->Id()->AsIdentifier()->Name()) ==
+               info->name;
+}
+
+bool MatchClassStaticBlock(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsClassStaticBlock()) {
+        return false;
+    }
+    auto parent = childNode->AsClassStaticBlock()->Parent();
+    return parent->IsClassDefinition() && std::string(parent->AsClassDefinition()->Ident()->Name()) == info->name;
+}
+
+bool MatchClassDeclaration(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsClassDeclaration() &&
+           std::string(childNode->AsClassDeclaration()->Definition()->Ident()->Name()) == info->name;
+}
+
+bool MatchAnnotationDeclaration(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsAnnotationDeclaration() &&
+           std::string(childNode->AsAnnotationDeclaration()->GetBaseName()->Name()) == info->name;
+}
+
+bool MatchAnnotationUsage(ir::AstNode *childNode, const NodeInfo *info)
+{
+    return childNode->IsAnnotationUsage() &&
+           std::string(childNode->AsAnnotationUsage()->GetBaseName()->Name()) == info->name;
+}
+
+bool MatchAwaitExpression(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsAwaitExpression()) {
+        return false;
+    }
+    auto awaitExpr = childNode->AsAwaitExpression();
+    if (awaitExpr && awaitExpr->Argument() && awaitExpr->Argument()->IsIdentifier()) {
+        auto identifier = awaitExpr->Argument()->AsIdentifier();
+        return identifier && std::string(identifier->Name()) == info->name;
+    }
+    return false;
+}
+
+bool MatchBigIntLiteral(ir::AstNode *childNode, const NodeInfo *info)
+{
+    if (!childNode->IsBigIntLiteral()) {
+        return false;
+    }
+    std::string bigIntLiteral = std::string(childNode->AsBigIntLiteral()->Str());
+    if (childNode->Parent()->IsUnaryExpression()) {
+        bigIntLiteral.insert(0, lexer::TokenToString(childNode->Parent()->AsUnaryExpression()->OperatorType()));
+        return bigIntLiteral == info->name;
+    }
+    return bigIntLiteral == info->name;
+}
+
 ir::AstNode *ExtractExportSpecifierIdentifier(ir::AstNode *node, const NodeInfo *info)
 {
     if (!node->IsETSReExportDeclaration()) {
@@ -149,6 +217,36 @@ ir::AstNode *ExtractTSClassImplementsIdentifier(ir::AstNode *node, const NodeInf
     return node;
 }
 
+ir::AstNode *ExtractClassStaticBlockIdentifier(ir::AstNode *node, const NodeInfo *info)
+{
+    if (!node->IsClassStaticBlock()) {
+        return node;
+    }
+
+    auto parent = node->AsClassStaticBlock()->Parent();
+    if (parent == nullptr) {
+        return node;
+    }
+
+    if (parent->IsClassDefinition() && std::string(parent->AsClassDefinition()->Ident()->Name()) == info->name) {
+        return node->AsClassStaticBlock()->Id();
+    }
+
+    return node;
+}
+
+ir::AstNode *ExtractAwaitExpressionIdentifier(ir::AstNode *node, const NodeInfo *)
+{
+    if (!node->IsAwaitExpression()) {
+        return node;
+    }
+
+    if (node->AsAwaitExpression()->Argument() && node->AsAwaitExpression()->Argument()->IsIdentifier()) {
+        return const_cast<ir::Identifier *>(node->AsAwaitExpression()->Argument()->AsIdentifier());
+    }
+    return node;
+}
+
 const std::unordered_map<ir::AstNodeType, NodeExtractor> nodeExtractors = {
     {ir::AstNodeType::CLASS_DEFINITION,
      [](ir::AstNode *node, const NodeInfo *) {
@@ -188,9 +286,35 @@ const std::unordered_map<ir::AstNodeType, NodeExtractor> nodeExtractors = {
      [](ir::AstNode *node, const NodeInfo *) {
          return node->IsMemberExpression() ? node->AsMemberExpression()->Property()->AsIdentifier() : node;
      }},
+    {ir::AstNodeType::VARIABLE_DECLARATOR,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsVariableDeclarator() ? node->AsVariableDeclarator()->Id()->AsIdentifier() : node;
+     }},
     {ir::AstNodeType::TS_CLASS_IMPLEMENTS,
-     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTSClassImplementsIdentifier(node, info); }}};
-
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractTSClassImplementsIdentifier(node, info); }},
+    {ir::AstNodeType::VARIABLE_DECLARATION,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsVariableDeclaration() ? node->AsVariableDeclaration()->Declarators()[0]->Id()->AsIdentifier()
+                                              : node;
+     }},
+    {ir::AstNodeType::CLASS_DECLARATION,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsClassDeclaration() ? node->AsClassDeclaration()->Definition()->Ident() : node;
+     }},
+    {ir::AstNodeType::CLASS_STATIC_BLOCK,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractClassStaticBlockIdentifier(node, info); }},
+    {ir::AstNodeType::ANNOTATION_DECLARATION,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsAnnotationDeclaration() ? node->AsAnnotationDeclaration()->GetBaseName() : node;
+     }},
+    {ir::AstNodeType::ANNOTATION_USAGE,
+     [](ir::AstNode *node, const NodeInfo *) {
+         return node->IsAnnotationUsage() ? node->AsAnnotationUsage()->GetBaseName() : node;
+     }},
+    {ir::AstNodeType::AWAIT_EXPRESSION,
+     [](ir::AstNode *node, const NodeInfo *info) { return ExtractAwaitExpressionIdentifier(node, info); }},
+    {ir::AstNodeType::BIGINT_LITERAL,
+     [](ir::AstNode *node, const NodeInfo *) { return node->IsBigIntLiteral() ? node->AsBigIntLiteral() : node; }}};
 ir::AstNode *ExtractIdentifierFromNode(ir::AstNode *node, const NodeInfo *info)
 {
     if (!node)
@@ -215,5 +339,13 @@ const std::unordered_map<ir::AstNodeType, NodeMatcher> nodeMatchers = {
     {ir::AstNodeType::TS_TYPE_ALIAS_DECLARATION, MatchTSTypeAliasDeclaration},
     {ir::AstNodeType::EXPORT_SPECIFIER, MatchExportSpecifier},
     {ir::AstNodeType::MEMBER_EXPRESSION, MatchMemberExpression},
-    {ir::AstNodeType::TS_CLASS_IMPLEMENTS, MatchTSClassImplements}};
+    {ir::AstNodeType::TS_CLASS_IMPLEMENTS, MatchTSClassImplements},
+    {ir::AstNodeType::VARIABLE_DECLARATOR, MatchVariableDeclarator},
+    {ir::AstNodeType::VARIABLE_DECLARATION, MatchVariableDeclaration},
+    {ir::AstNodeType::CLASS_DECLARATION, MatchClassDeclaration},
+    {ir::AstNodeType::CLASS_STATIC_BLOCK, MatchClassStaticBlock},
+    {ir::AstNodeType::ANNOTATION_DECLARATION, MatchAnnotationDeclaration},
+    {ir::AstNodeType::ANNOTATION_USAGE, MatchAnnotationUsage},
+    {ir::AstNodeType::AWAIT_EXPRESSION, MatchAwaitExpression},
+    {ir::AstNodeType::BIGINT_LITERAL, MatchBigIntLiteral}};
 }  // namespace ark::es2panda::lsp

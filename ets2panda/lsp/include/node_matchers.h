@@ -37,6 +37,14 @@ bool MatchTSTypeAliasDeclaration(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchExportSpecifier(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchMemberExpression(ir::AstNode *childNode, const NodeInfo *info);
 bool MatchTSClassImplements(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchVariableDeclarator(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchVariableDeclaration(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchClassDeclaration(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchClassStaticBlock(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchAnnotationDeclaration(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchAnnotationUsage(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchAwaitExpression(ir::AstNode *childNode, const NodeInfo *info);
+bool MatchBigIntLiteral(ir::AstNode *childNode, const NodeInfo *info);
 
 ir::AstNode *ExtractExportSpecifierIdentifier(ir::AstNode *node, const NodeInfo *info);
 ir::AstNode *ExtractTSClassImplementsIdentifier(ir::AstNode *node, const NodeInfo *info);
