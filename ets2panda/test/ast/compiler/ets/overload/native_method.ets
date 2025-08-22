@@ -13,18 +13,31 @@
  * limitations under the License.
  */
 
-namespace NS {
-    export function foo1(a: number) {
-        return "invoke1";
+class A {
+    native foo1(x: number): void;
+    foo2(x: string) {
+        return "invoke1"
     }
-
-    function foo2(a: string) {
-        return "invoke2";
-    }
-
-    export overload overloadfoo{ foo1, foo2 }
+    overload foo{ foo1, foo2 }
 }
+
+namespace NS {
+    native function foo1(x: number): void;
+    export function foo2(x: string) {
+        return "invoke2"
+    }
+    export overload foo{ foo1, foo2 }
+}
+
+native function foo1(x: number): void;
+function foo2(x: string) {
+    return "invoke3"
+}
+overload foo{ foo1, foo2 }
 
 function main() {
-    arktest.assertEQ(NS.overloadfoo(1), "invoke1");
+    let a = new A();
 }
+
+
+/* @@? 29:26 Error TypeError: Overload alias is exported, then overload functions must also be exported. */

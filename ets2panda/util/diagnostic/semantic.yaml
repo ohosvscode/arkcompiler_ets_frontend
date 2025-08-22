@@ -1026,6 +1026,10 @@ semantic:
   id: 307
   message: "Overloaded method is used as value"
 
+- name: OVERLOADED_NAME_MUST_ALSO_EXPORTED
+  id: 148271
+  message: "Overload alias is exported, then overload functions must also be exported."
+
 - name: OVERLOADED_NAME_MUST_FUNCTION
   id: 384
   message: "overloaded name must refer to an accessible method."
@@ -1405,7 +1409,7 @@ semantic:
 - name: UNRESOLVED_REF
   id: 143
   message: "Unresolved reference {}"
-  code_fix_ids: [FixSpelling,AddLocalVariable]
+  code_fix_ids: [FixSpelling, AddLocalVariable]
 
 - name: UNSUPPORTED_CLASS_LITERAL
   id: 20
