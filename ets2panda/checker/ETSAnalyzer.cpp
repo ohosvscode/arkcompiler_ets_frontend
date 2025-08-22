@@ -220,10 +220,32 @@ static bool IsInitializerBlockTransfer(std::string_view str)
     return str.size() >= prefix.size() && str.compare(0, prefix.size(), prefix) == 0;
 }
 
+void ETSAnalyzer::CheckOutdatedOverload(ir::MethodDefinition *node) const
+{
+    if (node->Overloads().empty()) {
+        return;
+    }
+    ETSChecker *checker = GetETSChecker();
+    auto overloadMethods = node->Overloads();
+    if (node->IsConstructor() &&
+        std::none_of(overloadMethods.begin(), overloadMethods.end(),
+                     [](ir::MethodDefinition *overloadMethod) { return !overloadMethod->Function()->IsSynthetic(); })) {
+        return;
+    }
+    if (node->IsGetter() && overloadMethods.size() == 1 && overloadMethods.front()->IsSetter()) {
+        return;
+    }
+
+    auto filePath = checker->GetProgram()->SourceFilePath();
+    auto methodName = node->Id()->Name();
+    checker->LogError(diagnostic::OVERLOAD_OUTDATED, {filePath, methodName}, node->Start());
+}
+
 checker::Type *ETSAnalyzer::Check(ir::MethodDefinition *node) const
 {
     ETSChecker *checker = GetETSChecker();
     auto *scriptFunc = node->Function();
+    CheckOutdatedOverload(node);
 
     // CC-OFFNXT(G.FMT.14-CPP) project code style
     auto const returnErrorType = [checker, node]() -> checker::Type * {

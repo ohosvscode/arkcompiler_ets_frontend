@@ -54,6 +54,7 @@ private:
     ETSChecker *GetETSChecker() const;
     void CheckInstantatedClass(ir::ETSNewClassInstanceExpression *expr, ETSObjectType *&calleeObj) const;
     void CheckMethodModifiers(ir::MethodDefinition *node) const;
+    void CheckOutdatedOverload(ir::MethodDefinition *node) const;
     checker::Signature *ResolveSignature(ETSChecker *checker, ir::CallExpression *expr,
                                          checker::Type *calleeType) const;
     checker::Type *GetReturnType(ir::CallExpression *expr, checker::Type *calleeType) const;

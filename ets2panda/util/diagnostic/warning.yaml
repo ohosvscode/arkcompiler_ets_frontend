@@ -93,6 +93,10 @@ warning:
   id: 14
   message: "Bad operand type, the operand of the non-nullish expression is 'null' or 'undefined'."
 
+- name: OVERLOAD_OUTDATED
+  id: 31
+  message: "Outdated overload, file path: '{}', method names: '{}'"
+
 - name: PROHIBIT_TOP_LEVEL_STATEMENTS
   id: 3
   message: "Prohibit top-level statements."
