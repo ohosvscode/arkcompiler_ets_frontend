@@ -17,3 +17,5 @@ import type {A, C} from /* @@ label */'./export_type.ets'
 
 let a = new A();
 let b = new C();
+
+/* @@? 16:39 Error TypeError: Imported element not exported 'C' */

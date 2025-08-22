@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import type { B } from './file1';
+import type { A } from './file1';
+
+/* @@? 16:24 Error TypeError: Imported element not exported 'B' */
+/* @@? 17:24 Error TypeError: Imported element not exported 'A' */
+/* @@? 17:24 Error TypeError: Use the default import syntax to import a default exported element */

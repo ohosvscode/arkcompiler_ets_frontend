@@ -19,3 +19,5 @@ import type {StandardExportedClass as IT1, ClassForExport as IT2} from /* @@ lab
 function main () {
     let c2 = new IT2 // compile-time error: cannot create objects of type IT2
 }
+
+/* @@? 17:86 Error TypeError: Imported element not exported 'StandardExportedClass' */

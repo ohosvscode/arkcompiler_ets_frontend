@@ -1019,8 +1019,12 @@ bool ETSBinder::AddImportSpecifiersToTopBindings(Span<parser::Program *const> re
         return false;
     }
 
-    ValidateImportVariable(exportNode != nullptr ? exportNode : var->Declaration()->Node(), var->Declaration()->Node(),
-                           imported, importPath);
+    auto *targetNode = exportNode != nullptr ? exportNode : var->Declaration()->Node();
+    if (import->IsTypeKind() && !targetNode->IsExportedType()) {
+        ThrowError(importPath->Start(), diagnostic::IMPORTED_NOT_EXPORTED, {imported});
+    }
+
+    ValidateImportVariable(targetNode, var->Declaration()->Node(), imported, importPath);
 
     const auto localName = importSpecifier->Local()->Name();
     auto varInGlobalClassScope = Program()->GlobalClassScope()->FindLocal(localName, ResolveBindingOptions::ALL);
