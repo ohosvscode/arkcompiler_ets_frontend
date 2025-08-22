@@ -217,10 +217,7 @@ void DebugInfoDumper::WritePosInfo(const pandasm::debuginfo::Ins &posInfo)
     ss_ << std::endl;
     Indent();
     ss_ << "\"debug_pos_info\": {";
-    WriteProperty("boundLeft", posInfo.BoundLeft());
-    WriteProperty("boundRight", posInfo.BoundRight());
     WriteProperty("sourceLineNum", posInfo.LineNumber());
-    WriteProperty("wholeLine", posInfo.WholeLine(), false);
     Indent();
     ss_ << "}" << std::endl;
 }
@@ -229,8 +226,6 @@ void DebugInfoDumper::WriteVariableInfo(const pandasm::debuginfo::LocalVariable 
 {
     ss_ << "{";
     WriteProperty("name", localVariableDebug.name);
-    WriteProperty("signature", localVariableDebug.signature);
-    WriteProperty("signatureType", localVariableDebug.signatureType);
     WriteProperty("reg", localVariableDebug.reg);
     WriteProperty("start", static_cast<size_t>(localVariableDebug.start));
     WriteProperty("length", static_cast<size_t>(localVariableDebug.length), false);
