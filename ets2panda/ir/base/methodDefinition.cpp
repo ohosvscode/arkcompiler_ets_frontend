@@ -26,7 +26,7 @@ namespace ark::es2panda::ir {
 
 void MethodDefinition::SetDefaultAccessModifier(bool isDefault)
 {
-    this->GetOrCreateHistoryNodeAs<MethodDefinition>()->isDefault_ = isDefault;
+    this->GetOrCreateHistoryNodeAs<MethodDefinition>()->kindFlags_.isDefault = isDefault;
 }
 
 void MethodDefinition::SetBaseOverloadMethod(MethodDefinition *const baseOverloadMethod)
@@ -455,8 +455,7 @@ void MethodDefinition::CopyTo(AstNode *other) const
 {
     auto otherImpl = other->AsMethodDefinition();
 
-    otherImpl->isDefault_ = isDefault_;
-    otherImpl->kind_ = kind_;
+    otherImpl->kindFlags_ = kindFlags_;
     otherImpl->overloads_ = overloads_;
     otherImpl->baseOverloadMethod_ = baseOverloadMethod_;
     otherImpl->asyncPairMethod_ = asyncPairMethod_;

@@ -212,8 +212,7 @@ size_t SizeOfNodeTest::SizeOf<MethodDefinition>()
 
     // clang-format off
     return SizeOf<ClassElement>() +
-        Align(sizeof(node->isDefault_) +
-            sizeof(node->kind_)) +
+        Align(sizeof(node->kindFlags_)) +
         sizeof(node->overloads_) +
         sizeof(node->baseOverloadMethod_) +
         sizeof(node->asyncPairMethod_) +

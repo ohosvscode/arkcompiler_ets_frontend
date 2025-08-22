@@ -51,10 +51,10 @@ void CallExpression::TransformChildren(const NodeTransformer &cb, std::string_vi
         }
     }
 
-    if (trailingLambdaInfo_.block != nullptr) {
-        if (auto *transformedNode = cb(trailingLambdaInfo_.block); trailingLambdaInfo_.block != transformedNode) {
-            trailingLambdaInfo_.block->SetTransformedNode(transformationName, transformedNode);
-            trailingLambdaInfo_.block = transformedNode->AsBlockStatement();
+    if (trailingBlock_ != nullptr) {
+        if (auto *transformedNode = cb(trailingBlock_); trailingBlock_ != transformedNode) {
+            trailingBlock_->SetTransformedNode(transformationName, transformedNode);
+            trailingBlock_ = transformedNode->AsBlockStatement();
         }
     }
 }
@@ -71,8 +71,8 @@ void CallExpression::Iterate(const NodeTraverser &cb) const
         cb(it);
     }
 
-    if (trailingLambdaInfo_.block != nullptr) {
-        cb(trailingLambdaInfo_.block);
+    if (trailingBlock_ != nullptr) {
+        cb(trailingBlock_);
     }
 }
 
@@ -106,11 +106,11 @@ void CallExpression::Dump(ir::SrcDumper *dumper) const
         }
     }
     dumper->Add(")");
-    if (trailingLambdaInfo_.block != nullptr) {
-        if (trailingLambdaInfo_.isBlockInNewLine) {
+    if (trailingBlock_ != nullptr) {
+        if (callFlags_.isBlockInNewLine) {
             dumper->Endl();
         }
-        trailingLambdaInfo_.block->Dump(dumper);
+        trailingBlock_->Dump(dumper);
     }
 }
 
@@ -138,9 +138,7 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
     : MaybeOptionalExpression(static_cast<MaybeOptionalExpression const &>(other)),
       arguments_(allocator->Adapter()),
       signature_(other.signature_),
-      trailingComma_(other.trailingComma_),
-      trailingLambdaInfo_({other.trailingLambdaInfo_.block, other.trailingLambdaInfo_.isBlockInNewLine,
-                           other.trailingLambdaInfo_.isTrailingCall})
+      callFlags_(other.callFlags_)
 {
     callee_ = other.callee_->Clone(allocator, this)->AsExpression();
     typeParams_ = other.typeParams_ != nullptr ? other.typeParams_->Clone(allocator, this) : nullptr;
@@ -149,9 +147,8 @@ CallExpression::CallExpression(CallExpression const &other, ArenaAllocator *cons
         arguments_.emplace_back(argument->Clone(allocator, this)->AsExpression());
     }
 
-    trailingLambdaInfo_.block = other.trailingLambdaInfo_.block != nullptr
-                                    ? other.trailingLambdaInfo_.block->Clone(allocator, this)->AsBlockStatement()
-                                    : nullptr;
+    trailingBlock_ =
+        other.trailingBlock_ != nullptr ? other.trailingBlock_->Clone(allocator, this)->AsBlockStatement() : nullptr;
 }
 
 CallExpression *CallExpression::Clone(ArenaAllocator *const allocator, AstNode *const parent)
@@ -176,9 +173,9 @@ void CallExpression::SetTypeParams(TSTypeParameterInstantiation *typeParams) noe
 
 void CallExpression::SetTrailingBlock(ir::BlockStatement *const block) noexcept
 {
-    trailingLambdaInfo_.block = block;
-    if (trailingLambdaInfo_.block != nullptr) {
-        trailingLambdaInfo_.block->SetParent(this);
+    trailingBlock_ = block;
+    if (trailingBlock_ != nullptr) {
+        trailingBlock_->SetParent(this);
     }
 }
 

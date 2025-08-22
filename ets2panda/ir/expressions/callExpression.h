@@ -50,7 +50,7 @@ public:
           callee_(callee),
           arguments_(std::move(arguments)),
           typeParams_(typeParams),
-          trailingComma_(trailingComma)
+          callFlags_ {trailingComma, false, false, 0}
     {
     }
 
@@ -102,7 +102,7 @@ public:
 
     [[nodiscard]] bool HasTrailingComma() const noexcept
     {
-        return trailingComma_;
+        return callFlags_.trailingComma;
     }
 
     [[nodiscard]] checker::Signature *Signature() noexcept
@@ -138,27 +138,27 @@ public:
 
     [[nodiscard]] ir::BlockStatement *TrailingBlock() const noexcept
     {
-        return trailingLambdaInfo_.block;
+        return trailingBlock_;
     }
 
     void SetIsTrailingBlockInNewLine(bool const isNewLine) noexcept
     {
-        trailingLambdaInfo_.isBlockInNewLine = isNewLine;
+        callFlags_.isBlockInNewLine = isNewLine;
     }
 
     [[nodiscard]] bool IsTrailingBlockInNewLine() const noexcept
     {
-        return trailingLambdaInfo_.isBlockInNewLine;
+        return callFlags_.isBlockInNewLine;
     }
 
     void SetIsTrailingCall(bool const isTrailingCall) noexcept
     {
-        trailingLambdaInfo_.isTrailingCall = isTrailingCall;
+        callFlags_.isTrailingCall = isTrailingCall;
     }
 
     [[nodiscard]] bool IsTrailingCall() const noexcept
     {
-        return trailingLambdaInfo_.isTrailingCall;
+        return callFlags_.isTrailingCall;
     }
 
     bool IsETSConstructorCall() const noexcept
@@ -193,10 +193,11 @@ public:
     }
 
 private:
-    struct TrailingLambdaInfo {
-        ir::BlockStatement *block {nullptr};
-        bool isTrailingCall {false};
-        bool isBlockInNewLine {false};
+    struct CallFlags {
+        bool trailingComma : 1;
+        bool isTrailingCall : 1;
+        bool isBlockInNewLine : 1;
+        unsigned reserved : 5;
     };
 
 protected:
@@ -205,10 +206,9 @@ protected:
     ArenaVector<Expression *> arguments_;
     TSTypeParameterInstantiation *typeParams_;
     checker::Signature *signature_ {};
-    bool trailingComma_;
-    // for trailing lambda feature in ets
-    TrailingLambdaInfo trailingLambdaInfo_ {};
+    ir::BlockStatement *trailingBlock_ = nullptr;
     checker::Type *uncheckedType_ {};
+    CallFlags callFlags_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 };
 }  // namespace ark::es2panda::ir

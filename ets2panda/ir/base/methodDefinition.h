@@ -62,7 +62,7 @@ public:
                               ModifierFlags const modifiers, [[maybe_unused]] ArenaAllocator *const allocator,
                               bool const isComputed)
         : ClassElement(AstNodeType::METHOD_DEFINITION, key, value, modifiers, allocator, isComputed),
-          kind_(kind),
+          kindFlags_ {kind, false},
           overloads_(allocator->Adapter()),
           baseOverloadMethod_(nullptr),
           asyncPairMethod_(nullptr)
@@ -75,7 +75,7 @@ public:
                               ModifierFlags const modifiers, [[maybe_unused]] ArenaAllocator *const allocator,
                               bool const isComputed, AstNodeHistory *history)
         : ClassElement(AstNodeType::METHOD_DEFINITION, key, value, modifiers, allocator, isComputed),
-          kind_(kind),
+          kindFlags_ {kind, false},
           overloads_(allocator->Adapter()),
           baseOverloadMethod_(nullptr),
           asyncPairMethod_(nullptr)
@@ -92,7 +92,7 @@ public:
 
     MethodDefinitionKind Kind() const
     {
-        return GetHistoryNodeAs<MethodDefinition>()->kind_;
+        return GetHistoryNodeAs<MethodDefinition>()->kindFlags_.kind;
     }
 
     [[nodiscard]] bool IsConstructor() const noexcept
@@ -124,7 +124,7 @@ public:
 
     [[nodiscard]] bool IsDefaultAccessModifier() const noexcept
     {
-        return GetHistoryNodeAs<MethodDefinition>()->isDefault_;
+        return GetHistoryNodeAs<MethodDefinition>()->kindFlags_.isDefault;
     }
 
     void SetDefaultAccessModifier(bool isDefault);
@@ -253,8 +253,14 @@ private:
     bool FilterForDeclGen(ir::SrcDumper *dumper) const;
 
     friend class SizeOfNodeTest;
-    bool isDefault_ = false;
-    MethodDefinitionKind kind_;
+
+    // Bit-field optimization: pack kind_ and isDefault_  into 8 bits
+    struct Flags {
+        MethodDefinitionKind kind : 4;  // MethodDefinitionKind needs 8bits (NONE, CONSTRUCTOR, METHOD,
+                                        // EXTENSION_METHOD, GET, SET, EXTENSION_GET, EXTENSION_SET)
+        bool isDefault : 1;             // bool needs 1 bit
+        unsigned : 3;                   // Reserved for future use
+    } kindFlags_;
     // Overloads are stored like in an 1:N fashion.
     // The very firstly processed method becomes the base(1) and the others tied into it as overloads(N).
     OverloadsT overloads_;
