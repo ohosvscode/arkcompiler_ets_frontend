@@ -27,6 +27,7 @@
 #include "util/perfMetrics.h"
 #include "libpandabase/os/stacktrace.h"
 #include "generated/diagnostic.h"
+#include "generated/options.h"
 
 #include <iostream>
 #include <memory>
@@ -212,6 +213,15 @@ static int Run(Span<const char *const> args)
             sourceFile = options->SourceFileName();
             auto [buf, size] = options->CStrParserInputContents();
             parserInput = std::string_view(buf, size);
+        }
+        if (options->WasSetArktsconfig()) {
+            auto compilationList = FindProjectSources(options->ArkTSConfig());
+            for (auto &[src, dst] : compilationList) {
+                if (src == sourceFile) {
+                    options->SetOutput(std::string(dst));
+                    break;
+                }
+            }
         }
         es2panda::SourceFile input(sourceFile, parserInput, options->IsModule(), options->GetOutput());
         res = CompileFromSource(compiler, input, *options.get(), diagnosticEngine);
