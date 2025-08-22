@@ -45,7 +45,16 @@ interface ParsedCommand {
   opts: OptionValues;
   args: ProcessedArguments;
 }
-
+//test
+function formHomecheckRulesOptions(cmdOptions: CommandLineOptions, commanderOpts: OptionValues): void {
+  if (commanderOpts.homecheckRuleConfig) {
+    cmdOptions.homecheckRuleConfigPath = path.normalize(commanderOpts.homecheckRuleConfig);
+  }
+  if (commanderOpts.homecheckRuleBundles) {
+    cmdOptions.homecheckRuleBundlesPath = path.normalize(commanderOpts.homecheckRuleBundles);
+  }
+}
+//test
 const getFiles = (dir: string): string[] => {
   const resultFiles: string[] = [];
   if (dir.includes(ARKTS_IGNORE_DIRS_OH_MODULES)) {
@@ -202,6 +211,8 @@ function formCommandLineOptions(parsedCmd: ParsedCommand): CommandLineOptions {
   formSdkOptions(opts, options);
   formMigrateOptions(opts, options);
   formArkts2Options(opts, options);
+  formHomecheckRulesOptions(opts, options); // ← 新增这一行
+
   return opts;
 }
 
@@ -258,6 +269,10 @@ function createCommand(): Command {
     option('--migrate', 'run as ArkTS migrator').
     option('--skip-linter', 'skip linter rule validation and autofix').
     option('--homecheck', 'added homecheck rule validation').
+    //test
+    option('--homecheck-rule-config <path>', 'Path to HomeCheck rule config (JSON/JSONC)').
+    option('--homecheck-rule-bundles <path>', 'Path to rulebundles mapping JSON').
+    //test
     option('--no-migration-backup-file', 'Disable the backup files in migration mode').
     option('--migration-max-pass <num>', 'Maximum number of migration passes').
     option('--migration-report', 'Generate migration report').

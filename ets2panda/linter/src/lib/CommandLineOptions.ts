@@ -35,4 +35,6 @@ export interface CommandLineOptions {
   scanWholeProjectInHomecheck?: boolean;
   ruleConfig?: string;
   autofixCheck?: boolean;
+  homecheckRuleConfigPath?: string;     // 用户传入的启用规则清单（JSON/JSONC）
+  homecheckRuleBundlesPath?: string;    // 一对多映射（rulebundles.json），可选
 }
