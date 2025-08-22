@@ -427,6 +427,10 @@ std::tuple<T *, varbinder::Variable *> VarBinder::NewVarDecl(const lexer::Source
         var = scope_->FindLocal(decl->Name(), ResolveBindingOptions::BINDINGS);
     }
 
+    if (var == nullptr && decl->IsVarDecl()) {
+        var = scope_->Find(decl->Name(), ResolveBindingOptions::BINDINGS).variable;
+    }
+
     ES2PANDA_ASSERT(var != nullptr);
     return {decl, var};
 }
