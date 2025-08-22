@@ -21,9 +21,9 @@
 namespace ark::es2panda::varbinder {
 class ASBinder : public VarBinder {
 public:
-    explicit ASBinder(ArenaAllocator *allocator) : VarBinder(allocator) {}
+    explicit ASBinder() : VarBinder() {}
 
-    ASBinder() = delete;
+    ASBinder(ArenaAllocator *allocator) = delete;
     NO_COPY_SEMANTIC(ASBinder);
     NO_MOVE_SEMANTIC(ASBinder);
     ~ASBinder() override = default;

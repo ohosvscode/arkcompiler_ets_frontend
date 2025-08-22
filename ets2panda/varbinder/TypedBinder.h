@@ -21,9 +21,10 @@
 namespace ark::es2panda::varbinder {
 class TypedBinder : public VarBinder {
 public:
-    explicit TypedBinder(ArenaAllocator *allocator) : VarBinder(allocator) {}
+    // NOLINTNEXTLINE
+    explicit TypedBinder() : VarBinder() {};
 
-    TypedBinder() = delete;
+    TypedBinder(ArenaAllocator *allocator) = delete;
     NO_COPY_SEMANTIC(TypedBinder);
     NO_MOVE_SEMANTIC(TypedBinder);
     ~TypedBinder() override = default;

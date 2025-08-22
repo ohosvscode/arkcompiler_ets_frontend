@@ -79,7 +79,7 @@ public:
     static Program NewProgram(ArenaAllocator *allocator, varbinder::VarBinder *varBinder = nullptr)
     {
         if (varBinder == nullptr) {
-            auto *vb = allocator->New<T>(allocator);
+            auto *vb = allocator->New<T>();
             return Program(allocator, vb);
         }
         return Program(allocator, varBinder);

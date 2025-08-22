@@ -21,9 +21,9 @@
 namespace ark::es2panda::varbinder {
 class JSBinder : public VarBinder {
 public:
-    explicit JSBinder(ArenaAllocator *allocator) : VarBinder(allocator) {}
+    explicit JSBinder() : VarBinder() {}
 
-    JSBinder() = delete;
+    JSBinder(ArenaAllocator *allocator) = delete;
     NO_COPY_SEMANTIC(JSBinder);
     NO_MOVE_SEMANTIC(JSBinder);
     ~JSBinder() override = default;

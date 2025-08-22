@@ -58,7 +58,7 @@ TEST_F(ScopesInitPhaseTest, TestForUpdateLoop)
     /*
      * for (int x = 0; x < 10; x++ ) { let x; }
      */
-    auto varbinder = varbinder::VarBinder(Allocator());
+    auto varbinder = varbinder::VarBinder();
     auto forNode = NodeGen().CreateForUpdate();
     compiler::InitScopesPhaseETS::RunExternalNode(forNode, &varbinder);
 
@@ -87,7 +87,7 @@ TEST_F(ScopesInitPhaseTest, CreateWhile)
     /*
      * while (x < 10) { let x; }
      */
-    auto varbinder = varbinder::VarBinder(Allocator());
+    auto varbinder = varbinder::VarBinder();
     auto whileNode = NodeGen().CreateWhile();
 
     compiler::InitScopesPhaseETS::RunExternalNode(whileNode, &varbinder);

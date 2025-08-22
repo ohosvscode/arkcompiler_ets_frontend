@@ -251,11 +251,15 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
         phaseManager->SetCurrentPhaseId(0);
         auto program = node->AsETSModule()->Program();
 
-        auto newVarbinder = ctx->allocator->New<varbinder::ETSBinder>(ctx->allocator);
+        auto newVarbinder = ctx->allocator->New<varbinder::ETSBinder>();
         newVarbinder->SetProgram(program);
         newVarbinder->SetContext(ctx);
         program->PushVarBinder(newVarbinder);
         varBinder->CopyTo(newVarbinder);
+
+        // Reclaim memory from old varbinder's allocator after copying
+        varBinder->~ETSBinder();
+
         HandleExternalProgram(newVarbinder, program);
 
         ClearHelper(program);

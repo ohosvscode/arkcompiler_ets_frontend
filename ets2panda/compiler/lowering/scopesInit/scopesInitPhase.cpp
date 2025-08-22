@@ -447,8 +447,8 @@ void ScopesInitPhase::LogDiagnostic(const diagnostic::DiagnosticKind &kind, cons
 
 void ScopesInitPhase::CreateFuncDecl(ir::ScriptFunction *func)
 {
-    AddOrGetDecl<varbinder::FunctionDecl>(VarBinder(), func->Id()->Name(), func, func->Id()->Start(), Allocator(),
-                                          func->Id()->Name(), func);
+    AddOrGetDecl<varbinder::FunctionDecl>(VarBinder(), func->Id()->Name(), func, func->Id()->Start(),
+                                          VarBinder()->Allocator(), func->Id()->Name(), func);
 }
 
 util::StringView ScopesInitPhase::FormInterfaceOrEnumDeclarationIdBinding(ir::Identifier *id)
@@ -499,13 +499,13 @@ std::tuple<varbinder::Decl *, varbinder::Variable *> ScopesInitPhase::AddOrGetVa
     if (auto var = id->Variable(); var != nullptr) {
         if (!name.Is(ERROR_LITERAL) &&
             (scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL_VARIABLES) == nullptr)) {
-            var = scope->AddDecl(Allocator(), var->Declaration(), VarBinder()->Extension());
+            var = scope->AddDecl(VarBinder()->Allocator(), var->Declaration(), VarBinder()->Extension());
         }
         return {var->Declaration(), var};
     }
 
     if (name.Is(ERROR_LITERAL)) {
-        name = compiler::GenName(Allocator()).View();
+        name = compiler::GenName(VarBinder()->Allocator()).View();
     } else if (VarBinder()->IsETSBinder()) {
         if (auto var = scope->FindLocal(name, varbinder::ResolveBindingOptions::ALL_VARIABLES); var != nullptr) {
             ES2PANDA_ASSERT(ctx_->diagnosticEngine->IsAnyError());
@@ -637,7 +637,7 @@ void ScopeInitTyped::VisitTSInterfaceDeclaration(ir::TSInterfaceDeclaration *int
 
     bool alreadyExists = false;
     if (res == bindings.end()) {
-        decl = VarBinder()->AddTsDecl<varbinder::InterfaceDecl>(ident->Start(), Allocator(), name);
+        decl = VarBinder()->AddTsDecl<varbinder::InterfaceDecl>(ident->Start(), VarBinder()->Allocator(), name);
     } else if (!AllowInterfaceRedeclaration()) {
         LogDiagnostic(diagnostic::INTERFACE_REDECLARED, interfDecl->Start());
         return;
@@ -779,7 +779,8 @@ void InitScopesPhaseTs::CreateFuncDecl(ir::ScriptFunction *func)
     varbinder::FunctionDecl *decl {};
 
     if (res == bindings.end()) {
-        decl = VarBinder()->AddDecl<varbinder::FunctionDecl>(startLoc, Allocator(), identNode->Name(), func);
+        decl =
+            VarBinder()->AddDecl<varbinder::FunctionDecl>(startLoc, VarBinder()->Allocator(), identNode->Name(), func);
     } else {
         varbinder::Decl *currentDecl = res->second->Declaration();
 
@@ -946,8 +947,8 @@ void InitScopesPhaseETS::VisitClassStaticBlock(ir::ClassStaticBlock *staticBlock
     varbinder::Variable *var;
     if (var = VarBinder()->GetScope()->FindLocal(func->Id()->Name(), varbinder::ResolveBindingOptions::STATIC_METHODS);
         var == nullptr) {
-        var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(func->Id()->Start(), Allocator(),
-                                                                           func->Id()->Name(), staticBlock));
+        var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(
+            func->Id()->Start(), VarBinder()->Allocator(), func->Id()->Name(), staticBlock));
         var->AddFlag(varbinder::VariableFlags::METHOD);
     }
 
@@ -1022,8 +1023,8 @@ void InitScopesPhaseETS::MaybeAddOverload(ir::MethodDefinition *method, ir::Iden
 
         auto *var = methodName->Variable();
         if (var == nullptr) {
-            var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(methodName->Start(), Allocator(),
-                                                                               methodName->Name(), method));
+            var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(
+                methodName->Start(), VarBinder()->Allocator(), methodName->Name(), method));
             var->SetScope(clsScope);
             if (targetScope->HasFlag(varbinder::ScopeFlags::STATIC)) {
                 var->AddFlag(varbinder::VariableFlags::STATIC);
@@ -1131,8 +1132,8 @@ void InitScopesPhaseETS::DeclareClassOverload(ir::OverloadDeclaration *overloadd
     }
 
     auto classCtx = varbinder::LexicalScope<varbinder::LocalScope>::Enter(VarBinder(), targetScope);
-    auto var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(overloadName->Start(), Allocator(),
-                                                                            overloadName->Name(), overloaddecl));
+    auto var = std::get<1>(VarBinder()->NewVarDecl<varbinder::FunctionDecl>(
+        overloadName->Start(), VarBinder()->Allocator(), overloadName->Name(), overloaddecl));
     var->SetScope(clsScope);
     if (targetScope->HasFlag(varbinder::ScopeFlags::STATIC)) {
         var->AddFlag(varbinder::VariableFlags::STATIC);
