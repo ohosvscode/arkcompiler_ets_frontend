@@ -423,4 +423,25 @@ void ETSFunctionType::CheckVarianceRecursively(TypeRelation *relation, VarianceF
     }
 }
 
+bool ETSFunctionType::IsOverlapWith([[maybe_unused]] TypeRelation *relation, Type *type)
+{
+    if (!type->IsETSFunctionType()) {
+        return false;
+    }
+    bool isOverlap = true;
+    auto *leftSig = CallSignaturesOfMethodOrArrow().front();
+    auto *rightSig = type->AsETSFunctionType()->CallSignaturesOfMethodOrArrow().front();
+    auto minArgCount = std::min(leftSig->MinArgCount(), rightSig->MinArgCount());
+    for (size_t idx = 0; idx < minArgCount; idx++) {
+        auto *leftParamType = leftSig->Params().at(idx)->TsType();
+        auto *rightParamType = rightSig->Params().at(idx)->TsType();
+        isOverlap &= leftParamType->IsOverlapWith(relation, rightParamType) ||
+                     rightParamType->IsOverlapWith(relation, leftParamType);
+    }
+
+    isOverlap &= leftSig->ReturnType()->IsOverlapWith(relation, rightSig->ReturnType()) ||
+                 rightSig->ReturnType()->IsOverlapWith(relation, leftSig->ReturnType());
+
+    return isOverlap;
+}
 }  // namespace ark::es2panda::checker

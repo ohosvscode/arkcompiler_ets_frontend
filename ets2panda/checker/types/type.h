@@ -288,6 +288,7 @@ public:
     virtual Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes);
     [[nodiscard]] virtual Type *Clone(Checker *checker);
     virtual Type *Substitute(TypeRelation *relation, const Substitution *substitution);
+    virtual bool IsOverlapWith(TypeRelation *relation, Type *type);
 
 protected:
     // NOLINTBEGIN(misc-non-private-member-variables-in-classes)

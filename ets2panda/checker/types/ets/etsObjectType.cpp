@@ -1712,4 +1712,47 @@ void ETSObjectType::InsertInstantiationMap(util::StringView key, ETSObjectType *
         .try_emplace(key, value);
 }
 
+static bool ContainsNumeric(ETSChecker *checker, Type *left, Type *right)
+{
+    auto isSubtypeOfNumeric = [checker](Type *type) {
+        return checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), type) ||
+               checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalCharBuiltinType(), type);
+    };
+
+    return isSubtypeOfNumeric(left) && isSubtypeOfNumeric(right);
+}
+
+bool ETSObjectType::IsOverlapWith(TypeRelation *relation, Type *type)
+{
+    // Equality expression is always allowed for *magic types*
+    if (IsGlobalETSObjectType() || (type->IsETSObjectType() && type->AsETSObjectType()->IsGlobalETSObjectType())) {
+        return true;
+    }
+
+    if (!type->IsETSObjectType()) {
+        return false;
+    }
+
+    // Any two types that can be numeric are comparable
+    if (ContainsNumeric(GetETSChecker(), this, type)) {
+        return true;
+    }
+
+    // 7.25 If it is known at compile-time, that comparison of values of types A and B always evaluates to false, a
+    // compile-time error occurs
+    SavedTypeRelationFlagsContext const savedFlags(relation, relation->GetTypeRelationFlags() |
+                                                                 TypeRelationFlag::IGNORE_TYPE_PARAMETERS);
+    if (!relation->IsSupertypeOf(this, type) && !relation->IsSupertypeOf(type, this)) {
+        return false;
+    }
+
+    // NOTE (mxlgv): Skip for generic. Required implementation of the specification section:
+    // 7.25.6 Reference Equality Based on Actual Type (Type Parameter Equality Operators)
+    if (HasTypeFlag(TypeFlag::GENERIC) || type->HasTypeFlag(TypeFlag::GENERIC)) {
+        return true;
+    };
+
+    return true;
+}
+
 }  // namespace ark::es2panda::checker

@@ -45,10 +45,10 @@ public:
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;
     void IsSubtypeOf(TypeRelation *relation, Type *target) override;
     void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
+    bool IsOverlapWith(TypeRelation *relation, Type *type) override;
+    bool IsOverlapWithRemoveNullishType(TypeRelation *relation, Type *type);
 
     [[nodiscard]] Type *FindUnboxableType() const noexcept;
-
-    [[nodiscard]] bool IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept;
 
     static void NormalizeTypes(TypeRelation *relation, ArenaVector<Type *> &types);
 

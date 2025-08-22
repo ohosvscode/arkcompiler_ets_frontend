@@ -20,28 +20,30 @@ class C<T, U> {
   public field : boolean
 
   constructor(...p: [A<T>, B<U>]) {
-    this.field = p[0] == p[1]
+    this.field = /* @@ label1 */p[0] == p[1]
   }
 
   constructor(a: int, ...p: [A<T>, B<U>]) {
-    this.field = p[0] == p[1]
+    this.field = /* @@ label2 */p[0] == p[1]
   }
 }
 
 function main() {
-  /* @@ label1 */new C<Long, Error>
-  /* @@ label2 */new C<Long, Error>(new A<Long>)
-  /* @@ label3 */new C<Long, Error>(new A<Long>, new B<Error>, new B<Error>)
+  /* @@ label3 */new C<Long, Error>
+  /* @@ label4 */new C<Long, Error>(/* @@ label5 */new A<Long>)
+  /* @@ label6 */new C<Long, Error>(/* @@ label7 */new A<Long>, new B<Error>, new B<Error>)
 }
 
-/* @@@ label1 Error TypeError: Expected 1 arguments, got 0. */
-/* @@@ label1 Error TypeError: Expected 2 arguments, got 0. */
-/* @@@ label1 Error TypeError: Expected 3 arguments, got 0. */
-/* @@@ label1 Error TypeError: No matching construct signature */
-/* @@@ label2 Error TypeError: Expected 2 arguments, got 1. */
-/* @@@ label2 Error TypeError: Expected 3 arguments, got 1. */
-/* @@@ label2 Error TypeError: No matching construct signature for rest_parameter_13.C(A<Long>) */
-/* @@? 33:37 Error TypeError: Type 'A<Long>' is not compatible with type 'Int' at index 1 */
-/* @@@ label3 Error TypeError: Expected 2 arguments, got 3. */
-/* @@@ label3 Error TypeError: No matching construct signature for rest_parameter_13.C(A<Long>, B<Error>, B<Error>) */
-/* @@? 34:37 Error TypeError: Type 'A<Long>' is not compatible with type 'Int' at index 1 */
+/* @@@ label1 Error TypeError: Operator '==' cannot be applied to types 'A<T>' and 'B<U>'. */
+/* @@@ label2 Error TypeError: Operator '==' cannot be applied to types 'A<T>' and 'B<U>'. */
+/* @@@ label3 Error TypeError: Expected 1 arguments, got 0. */
+/* @@@ label3 Error TypeError: Expected 2 arguments, got 0. */
+/* @@@ label3 Error TypeError: Expected 3 arguments, got 0. */
+/* @@@ label3 Error TypeError: No matching construct signature */
+/* @@@ label4 Error TypeError: Expected 2 arguments, got 1. */
+/* @@@ label4 Error TypeError: Expected 3 arguments, got 1. */
+/* @@@ label4 Error TypeError: No matching construct signature for rest_parameter_13.C(A<Long>) */
+/* @@@ label5 Error TypeError: Type 'A<Long>' is not compatible with type 'Int' at index 1 */
+/* @@@ label6 Error TypeError: Expected 2 arguments, got 3. */
+/* @@@ label6 Error TypeError: No matching construct signature for rest_parameter_13.C(A<Long>, B<Error>, B<Error>) */
+/* @@@ label7 Error TypeError: Type 'A<Long>' is not compatible with type 'Int' at index 1 */

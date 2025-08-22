@@ -78,6 +78,16 @@ void ETSStringEnumType::CastTarget(TypeRelation *relation, Type *source)
     conversion::Forbidden(relation);
 }
 
+bool ETSStringEnumType::IsOverlapWith(TypeRelation *relation, Type *type)
+{
+    auto *const checker = relation->GetChecker()->AsETSChecker();
+    if (relation->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalETSStringBuiltinType(), type) ||
+        relation->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalETSStringLiteralType(), type)) {
+        return true;
+    }
+    return type->IsETSStringEnumType();
+}
+
 bool ETSIntEnumType::AssignmentSource(TypeRelation *relation, Type *target)
 {
     bool result = false;
@@ -132,6 +142,15 @@ void ETSIntEnumType::CastTarget(TypeRelation *relation, Type *source)
         return;
     }
     conversion::Forbidden(relation);
+}
+
+bool ETSIntEnumType::IsOverlapWith(TypeRelation *relation, Type *type)
+{
+    auto *const checker = relation->GetChecker()->AsETSChecker();
+    if (relation->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), type)) {
+        return true;
+    }
+    return type->IsETSIntEnumType();
 }
 
 }  // namespace ark::es2panda::checker

@@ -392,6 +392,7 @@ public:
     void ToDebugInfoType(std::stringstream &ss) const override;
     void ToDebugInfoSignatureType(std::stringstream &ss) const;
     void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
+    bool IsOverlapWith(TypeRelation *relation, Type *type) override;
 
     void AddReExports(ETSObjectType *reExport);
     void AddReExportAlias(util::StringView const &value, util::StringView const &key);

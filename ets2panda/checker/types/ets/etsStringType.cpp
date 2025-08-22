@@ -74,4 +74,16 @@ void ETSStringType::IsSubtypeOf(TypeRelation *relation, Type *source)
     auto *const checker = relation->GetChecker()->AsETSChecker();
     relation->IsSupertypeOf(source, checker->GlobalBuiltinETSStringType());
 }
+
+bool ETSStringType::IsOverlapWith(TypeRelation *relation, Type *type)
+{
+    // Equality expression can only be applied to String and String
+    if (!type->IsETSStringType()) {
+        return false;
+    }
+    auto *const checker = relation->GetChecker()->AsETSChecker();
+    auto *const nonConstLhs = checker->GetNonConstantType(this);
+    auto *const nonConstRhs = checker->GetNonConstantType(type);
+    return relation->IsIdenticalTo(nonConstLhs, nonConstRhs) || relation->IsIdenticalTo(nonConstRhs, nonConstLhs);
+}
 }  // namespace ark::es2panda::checker

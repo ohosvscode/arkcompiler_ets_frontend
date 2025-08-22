@@ -162,6 +162,11 @@ Type *Type::Substitute([[maybe_unused]] TypeRelation *relation, [[maybe_unused]]
     return this;
 }
 
+bool Type::IsOverlapWith([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *type)
+{
+    return relation->IsSupertypeOf(this, type) || relation->IsSupertypeOf(type, this);
+}
+
 bool IsTypeError(Type const *tp)
 {
     return tp != nullptr && tp->IsTypeError();

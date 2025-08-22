@@ -139,6 +139,7 @@ public:
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     void Cast(TypeRelation *relation, Type *target) override;
     void CastTarget(TypeRelation *relation, Type *source) override;
+    bool IsOverlapWith(TypeRelation *relation, Type *type) override;
 };
 
 class ETSStringEnumType : public ETSEnumType {
@@ -160,6 +161,7 @@ public:
     void AssignmentTarget(TypeRelation *relation, Type *source) override;
     void Cast(TypeRelation *relation, Type *target) override;
     void CastTarget(TypeRelation *relation, Type *source) override;
+    bool IsOverlapWith(TypeRelation *relation, Type *type) override;
 };
 
 }  // namespace ark::es2panda::checker

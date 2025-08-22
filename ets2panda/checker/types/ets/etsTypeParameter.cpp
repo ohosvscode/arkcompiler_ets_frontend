@@ -173,4 +173,9 @@ util::StringView const &ETSTypeParameter::Name() const noexcept
 {
     return GetDeclNode()->Name()->Name();
 }
+
+bool ETSTypeParameter::IsOverlapWith([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *type)
+{
+    return true;
+}
 }  // namespace ark::es2panda::checker

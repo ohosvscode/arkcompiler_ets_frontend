@@ -109,4 +109,10 @@ Type *ETSAnyType::Instantiate(ArenaAllocator *allocator, [[maybe_unused]] TypeRe
 {
     return isRelaxedAny_ ? allocator->New<ETSAnyType>(true) : allocator->New<ETSAnyType>();
 }
+
+bool ETSAnyType::IsOverlapWith([[maybe_unused]] TypeRelation *relation, [[maybe_unused]] Type *type)
+{
+    // Equality expression is always allowed for *magic types*
+    return true;
+}
 }  // namespace ark::es2panda::checker

@@ -56,6 +56,7 @@ public:
     Type *Instantiate(ArenaAllocator *allocator, TypeRelation *relation, GlobalTypesHolder *globalTypes) override;
     void IsSupertypeOf(TypeRelation *relation, Type *source) override;
     void IsSubtypeOf(TypeRelation *relation, Type *source) override;
+    bool IsOverlapWith(TypeRelation *relation, Type *type) override;
 
     void ToString(std::stringstream &ss, [[maybe_unused]] bool precise) const override
     {

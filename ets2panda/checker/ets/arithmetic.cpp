@@ -570,84 +570,11 @@ checker::Type *ETSChecker::CheckBinaryOperatorLogical(ir::Expression *left, ir::
     return CreateETSUnionType({MaybeBoxExpression(left), MaybeBoxExpression(right)});
 }
 
-static bool ContainsNumbers(ETSChecker *checker, Type *tp)
-{
-    auto isSubtypeOfNumeric = [checker](Type *tp2) {
-        return checker->Relation()->IsSupertypeOf(checker->GetGlobalTypesHolder()->GlobalNumericBuiltinType(), tp2);
-    };
-    if (isSubtypeOfNumeric(tp)) {
-        return true;
-    }
-    if (tp->IsETSUnionType()) {
-        for (auto *constituent : tp->AsETSUnionType()->ConstituentTypes()) {
-            if (isSubtypeOfNumeric(constituent)) {
-                return true;
-            }
-        }
-    }
-
-    return false;
-}
-
 // CC-OFFNXT(huge_cyclomatic_complexity, huge_cca_cyclomatic_complexity[C++]) solid logic
 // NOTE: code inside this function follows the broken logic
 bool ETSChecker::CheckValidEqualReferenceType(checker::Type *const leftType, checker::Type *const rightType)
 {
-    auto isRelaxedType {[&](checker::Type *const type) -> bool {
-        return (type->IsETSObjectType() && type->AsETSObjectType()->IsGlobalETSObjectType()) || type->IsETSAnyType() ||
-               type->IsETSNullType() || type->IsETSUndefinedType();
-    }};
-
-    // Equality expression is always allowed for *magic types*
-    if (isRelaxedType(leftType) || isRelaxedType(rightType)) {
-        return true;
-    }
-
-    // Any two types that can be numeric are comparable
-    if (ContainsNumbers(this, leftType) && ContainsNumbers(this, rightType)) {
-        return true;
-    }
-
-    // Boolean and any type that can be numeric or char are not comparable
-    if ((FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalNumericBuiltinType()) ||
-         FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalCharBuiltinType())) &&
-        FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalETSBooleanBuiltinType())) {
-        return false;
-    }
-
-    // NOTE (mxlgv): Skip for unions. Required implementation of the specification section:
-    // 7.25.6 Reference Equality Based on Actual Type (Union Equality Operators)
-    if (leftType->IsETSUnionType()) {
-        return leftType->AsETSUnionType()->IsOverlapWith(Relation(), rightType);
-    }
-    if (rightType->IsETSUnionType()) {
-        return rightType->AsETSUnionType()->IsOverlapWith(Relation(), leftType);
-    }
-
-    // NOTE (mxlgv): Skip for generic. Required implementation of the specification section:
-    // 7.25.6 Reference Equality Based on Actual Type (Type Parameter Equality Operators)
-    if (leftType->HasTypeFlag(TypeFlag::GENERIC) || rightType->HasTypeFlag(TypeFlag::GENERIC)) {
-        return true;
-    }
-
-    // Equality expression can only be applied to String and String, and BigInt and BigInt
-    if (leftType->IsETSStringType() || rightType->IsETSStringType() || leftType->IsETSBigIntType() ||
-        rightType->IsETSBigIntType()) {
-        auto *const nonConstLhs = GetNonConstantType(leftType);
-        auto *const nonConstRhs = GetNonConstantType(rightType);
-        if (!Relation()->IsIdenticalTo(nonConstLhs, nonConstRhs) &&
-            !Relation()->IsIdenticalTo(nonConstRhs, nonConstLhs)) {
-            return false;
-        }
-    }
-
-    if (FindOpArgsType(this, leftType, rightType, GetGlobalTypesHolder()->GlobalNumericBuiltinType()) &&
-        (leftType->IsETSEnumType() || rightType->IsETSEnumType())) {
-        return true;
-    }
-
-    // 7.24.5 Enumeration Relational Operators
-    return leftType->IsETSEnumType() == rightType->IsETSEnumType();
+    return leftType->IsOverlapWith(Relation(), rightType) || rightType->IsOverlapWith(Relation(), leftType);
 }
 
 std::tuple<Type *, Type *> ETSChecker::CheckBinaryOperatorStrictEqual(ir::Expression *left,

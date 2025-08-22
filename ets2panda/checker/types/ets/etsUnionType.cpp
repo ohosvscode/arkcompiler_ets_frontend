@@ -495,24 +495,47 @@ Type *ETSUnionType::FindUnboxableType() const noexcept
     return FindSpecificType([](Type *t) { return t->IsETSUnboxableObject(); });
 }
 
-bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type const *type) const noexcept
+static bool HasNullishType(TypeRelation *relation, ETSUnionType *unionType, Type *nullishType)
 {
-    // NOTE(aakmaev): replace this func with intersection type when it will be implemented
-    for (auto *ct : constituentTypes_) {
-        if (type->IsETSUnionType() && type->AsETSUnionType()->IsOverlapWith(relation, ct)) {
-            return true;
-        }
-        if (type->IsETSObjectType() && ct->IsETSObjectType()) {
-            if (type->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC) &&
-                ct->AsETSObjectType()->HasObjectFlag(ETSObjectFlags::BUILTIN_NUMERIC)) {
-                return true;
-            }
-        }
-        if (relation->IsSupertypeOf(ct, type) || relation->IsSupertypeOf(type, ct)) {
-            return true;
-        }
+    const auto &types = unionType->ConstituentTypes();
+    return std::any_of(types.begin(), types.end(),
+                       [relation, nullishType](Type *t) { return relation->IsIdenticalTo(t, nullishType); });
+}
+
+bool ETSUnionType::IsOverlapWithRemoveNullishType(TypeRelation *relation, Type *type)
+{
+    auto *checker = relation->GetChecker()->AsETSChecker();
+    auto *globalTypes = checker->GetGlobalTypesHolder();
+
+    if (HasNullishType(relation, this, globalTypes->GlobalETSUndefinedType()) &&
+        HasNullishType(relation, type->AsETSUnionType(), globalTypes->GlobalETSUndefinedType())) {
+        return true;
     }
-    return false;
+    if (HasNullishType(relation, this, globalTypes->GlobalETSNullType()) &&
+        HasNullishType(relation, type->AsETSUnionType(), globalTypes->GlobalETSNullType())) {
+        return true;
+    }
+
+    return checker->GetNonNullishType(this)->IsOverlapWith(relation, checker->GetNonNullishType(type));
+}
+
+bool ETSUnionType::IsOverlapWith(TypeRelation *relation, Type *type)
+{
+    auto needRemoveNullishType = [relation](ETSUnionType *unionType) {
+        auto *globalTypes = relation->GetChecker()->AsETSChecker()->GetGlobalTypesHolder();
+        return HasNullishType(relation, unionType, globalTypes->GlobalETSUndefinedType()) ||
+               HasNullishType(relation, unionType, globalTypes->GlobalETSNullType());
+    };
+    if (type->IsETSUnionType() && (needRemoveNullishType(this) || needRemoveNullishType(type->AsETSUnionType()))) {
+        return IsOverlapWithRemoveNullishType(relation, type);
+    }
+
+    bool isOverlap = false;
+    for (auto *ct : constituentTypes_) {
+        isOverlap |= ct->IsOverlapWith(relation, type);
+        isOverlap |= type->IsOverlapWith(relation, ct);
+    }
+    return isOverlap;
 }
 
 ArenaVector<Type *> ETSUnionType::GetNonConstantTypes(ETSChecker *checker) const noexcept

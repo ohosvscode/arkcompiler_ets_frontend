@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,6 +14,7 @@
  */
 
 #include "etsBigIntType.h"
+#include "checker/ETSchecker.h"
 
 namespace ark::es2panda::checker {
 void ETSBigIntType::Identical(TypeRelation *relation, Type *other)
@@ -40,5 +41,17 @@ Type *ETSBigIntType::Instantiate([[maybe_unused]] ArenaAllocator *allocator, [[m
                                  [[maybe_unused]] GlobalTypesHolder *globalTypes)
 {
     return this;
+}
+
+bool ETSBigIntType::IsOverlapWith(TypeRelation *relation, Type *type)
+{
+    // Equality expression can only be applied to BigInt and BigInt
+    if (!type->IsETSBigIntType()) {
+        return false;
+    }
+    auto *const checker = relation->GetChecker()->AsETSChecker();
+    auto *const nonConstLhs = checker->GetNonConstantType(this);
+    auto *const nonConstRhs = checker->GetNonConstantType(type);
+    return relation->IsIdenticalTo(nonConstLhs, nonConstRhs) || relation->IsIdenticalTo(nonConstRhs, nonConstLhs);
 }
 }  // namespace ark::es2panda::checker

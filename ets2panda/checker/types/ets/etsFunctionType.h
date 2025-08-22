@@ -133,6 +133,7 @@ public:
     void CheckVarianceRecursively(TypeRelation *relation, VarianceFlag varianceFlag) override;
     void Cast(TypeRelation *relation, Type *target) override;
     void CastTarget(TypeRelation *relation, Type *source) override;
+    bool IsOverlapWith(TypeRelation *relation, Type *type) override;
 
     void SetHelperSignature(Signature *signature) noexcept
     {

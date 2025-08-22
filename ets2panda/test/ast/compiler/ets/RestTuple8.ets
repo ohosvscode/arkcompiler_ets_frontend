@@ -13,21 +13,19 @@
  * limitations under the License.
  */
 
-class A<T> { }
-class B<T> { }
+class A<T> {}
+class B<T> {}
 
 class C<T, U> {
-    public field: boolean
+  public field : boolean
 
-    constructor constructor2(...p: [A<T>, B<U>]) {
-        this.field = p[0] == p[1]
-    }
-
-    constructor constructor1(a: int, ...p: [A<T>, B<U>]) {
-        this.field = p[0] == p[1]
-    }
-
-  overload constructor{ constructor1, constructor2 }
+  constructor(...p: [A<T>, B<U>]) {
+    this.field = /* @@ label1 */p[0] == p[1]
+  }
+  
+  constructor(a: int, ...p: [A<T>, B<U>]) {
+    this.field = /* @@ label2 */p[0] == p[1]
+  }
 }
 
 function main() {
@@ -45,3 +43,6 @@ function main() {
     arktest.assertTrue((new C<Long, Error>(new A<Long>, new B<Error>)).field == false)
     arktest.assertTrue((new C<Long, Error>(22, new A<Long>, new B<Error>)).field == false)
 }
+
+/* @@@ label1 Error TypeError: Operator '==' cannot be applied to types 'A<T>' and 'B<U>'. */
+/* @@@ label2 Error TypeError: Operator '==' cannot be applied to types 'A<T>' and 'B<U>'. */
