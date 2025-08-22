@@ -20,14 +20,16 @@ namespace test::utils {
 
 checker_alias::Type *CheckerTest::FindClassType(varbinder_alias::ETSBinder *varbinder, std::string_view className)
 {
-    auto classDefs = varbinder->AsETSBinder()->GetRecordTable()->ClassDefinitions();
-    auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ir_alias::ClassDefinition *cdef) {
-        return cdef->Ident()->Name().Is(className);
+    ir_alias::ClassDefinition *baseClass = nullptr;
+    varbinder->AsETSBinder()->GetRecordTable()->Iterate([className, &baseClass](ir_alias::ClassDefinition *cdef) {
+        if (cdef->Ident()->Name().Is(className)) {
+            baseClass = cdef;
+        }
     });
-    if (baseClass == classDefs.end()) {
+    if (baseClass == nullptr) {
         return nullptr;
     }
-    return (*baseClass)->TsType();
+    return baseClass->TsType();
 }
 
 checker_alias::Type *CheckerTest::FindTypeAlias(checker_alias::ETSChecker *checker, std::string_view aliasName)

@@ -131,14 +131,16 @@ public:
 
     static checker::Type *FindClassType(varbinder::ETSBinder *varbinder, std::string_view className)
     {
-        auto classDefs = varbinder->AsETSBinder()->GetRecordTable()->ClassDefinitions();
-        auto baseClass = std::find_if(classDefs.begin(), classDefs.end(), [className](ir::ClassDefinition *cdef) {
-            return cdef->Ident()->Name().Is(className);
+        ir::ClassDefinition *baseClass = nullptr;
+        varbinder->AsETSBinder()->GetRecordTable()->Iterate([className, &baseClass](ir::ClassDefinition *cdef) {
+            if (cdef->Ident()->Name().Is(className)) {
+                baseClass = cdef;
+            }
         });
-        if (baseClass == classDefs.end()) {
+        if (baseClass == nullptr) {
             return nullptr;
         }
-        return (*baseClass)->TsType();
+        return baseClass->TsType();
     }
 
     static checker::Type *FindTypeAlias(checker::ETSChecker *checker, std::string_view aliasName)
