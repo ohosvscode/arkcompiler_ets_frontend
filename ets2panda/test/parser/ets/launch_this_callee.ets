@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
+import { concurrency as cnc } from "std/core"
 import {launch} from "std/concurrency"
-import {Job} from "std/core"
 
 class Foo {
-  public  bar(): Job<Foo> {
+  public  bar(): cnc.Job<Foo> {
     return launch<Foo, (f: Foo) => Foo>(this.baz, this);
   }
 
@@ -25,7 +25,7 @@ class Foo {
     return x;
   }
 
-  public  bar2(): Job<Foo> {
+  public  bar2(): cnc.Job<Foo> {
     return launch<Foo, (f: Foo, i: int) => Foo>(this.baz2, this, 1);
   }
 

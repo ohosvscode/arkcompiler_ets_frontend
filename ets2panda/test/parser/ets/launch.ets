@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
+import { concurrency as cnc } from "std/core"
 import {launch} from "std/concurrency"
-import {Job} from "std/core"
 
 class Example {
     public static foobar(): Object {
@@ -36,7 +36,7 @@ function foo(x: int): Object {
 }
 
 function main(): void {
-  let p: Job<Object>;
+  let p: cnc.Job<Object>;
   p = launch<Object, (i:int) => Object>(foo, 11);
   p = launch<Object, () => Object>(Example.foobar);
   p = launch<Object, () => Object>(Example.baz);

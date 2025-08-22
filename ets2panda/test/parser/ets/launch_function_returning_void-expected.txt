@@ -5,15 +5,95 @@
       "type": "ImportDeclaration",
       "source": {
         "type": "StringLiteral",
-        "value": "std/concurrency",
+        "value": "std/core",
         "loc": {
           "start": {
             "line": 16,
-            "column": 22,
+            "column": 36,
             "program": "launch_function_returning_void.ets"
           },
           "end": {
             "line": 16,
+            "column": 46,
+            "program": "launch_function_returning_void.ets"
+          }
+        }
+      },
+      "specifiers": [
+        {
+          "type": "ImportSpecifier",
+          "local": {
+            "type": "Identifier",
+            "name": "cnc",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 25,
+                "program": "launch_function_returning_void.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 28,
+                "program": "launch_function_returning_void.ets"
+              }
+            }
+          },
+          "imported": {
+            "type": "Identifier",
+            "name": "concurrency",
+            "loc": {
+              "start": {
+                "line": 16,
+                "column": 10,
+                "program": "launch_function_returning_void.ets"
+              },
+              "end": {
+                "line": 16,
+                "column": 21,
+                "program": "launch_function_returning_void.ets"
+              }
+            }
+          },
+          "loc": {
+            "start": {
+              "line": 16,
+              "column": 10,
+              "program": "launch_function_returning_void.ets"
+            },
+            "end": {
+              "line": 16,
+              "column": 28,
+              "program": "launch_function_returning_void.ets"
+            }
+          }
+        }
+      ],
+      "loc": {
+        "start": {
+          "line": 16,
+          "column": 1,
+          "program": "launch_function_returning_void.ets"
+        },
+        "end": {
+          "line": 16,
+          "column": 46,
+          "program": "launch_function_returning_void.ets"
+        }
+      }
+    },
+    {
+      "type": "ImportDeclaration",
+      "source": {
+        "type": "StringLiteral",
+        "value": "std/concurrency",
+        "loc": {
+          "start": {
+            "line": 17,
+            "column": 22,
+            "program": "launch_function_returning_void.ets"
+          },
+          "end": {
+            "line": 17,
             "column": 39,
             "program": "launch_function_returning_void.ets"
           }
@@ -27,12 +107,12 @@
             "name": "launch",
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "launch_function_returning_void.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 15,
                 "program": "launch_function_returning_void.ets"
               }
@@ -43,12 +123,12 @@
             "name": "launch",
             "loc": {
               "start": {
-                "line": 16,
+                "line": 17,
                 "column": 9,
                 "program": "launch_function_returning_void.ets"
               },
               "end": {
-                "line": 16,
+                "line": 17,
                 "column": 15,
                 "program": "launch_function_returning_void.ets"
               }
@@ -56,12 +136,12 @@
           },
           "loc": {
             "start": {
-              "line": 16,
+              "line": 17,
               "column": 9,
               "program": "launch_function_returning_void.ets"
             },
             "end": {
-              "line": 16,
+              "line": 17,
               "column": 15,
               "program": "launch_function_returning_void.ets"
             }
@@ -70,93 +150,13 @@
       ],
       "loc": {
         "start": {
-          "line": 16,
+          "line": 17,
           "column": 1,
           "program": "launch_function_returning_void.ets"
         },
         "end": {
-          "line": 16,
+          "line": 17,
           "column": 39,
-          "program": "launch_function_returning_void.ets"
-        }
-      }
-    },
-    {
-      "type": "ImportDeclaration",
-      "source": {
-        "type": "StringLiteral",
-        "value": "std/core",
-        "loc": {
-          "start": {
-            "line": 17,
-            "column": 19,
-            "program": "launch_function_returning_void.ets"
-          },
-          "end": {
-            "line": 17,
-            "column": 29,
-            "program": "launch_function_returning_void.ets"
-          }
-        }
-      },
-      "specifiers": [
-        {
-          "type": "ImportSpecifier",
-          "local": {
-            "type": "Identifier",
-            "name": "Job",
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 9,
-                "program": "launch_function_returning_void.ets"
-              },
-              "end": {
-                "line": 17,
-                "column": 12,
-                "program": "launch_function_returning_void.ets"
-              }
-            }
-          },
-          "imported": {
-            "type": "Identifier",
-            "name": "Job",
-            "loc": {
-              "start": {
-                "line": 17,
-                "column": 9,
-                "program": "launch_function_returning_void.ets"
-              },
-              "end": {
-                "line": 17,
-                "column": 12,
-                "program": "launch_function_returning_void.ets"
-              }
-            }
-          },
-          "loc": {
-            "start": {
-              "line": 17,
-              "column": 9,
-              "program": "launch_function_returning_void.ets"
-            },
-            "end": {
-              "line": 17,
-              "column": 12,
-              "program": "launch_function_returning_void.ets"
-            }
-          }
-        }
-      ],
-      "loc": {
-        "start": {
-          "line": 17,
-          "column": 1,
-          "program": "launch_function_returning_void.ets"
-        },
-        "end": {
-          "line": 17,
-          "column": 29,
           "program": "launch_function_returning_void.ets"
         }
       }
@@ -349,8 +349,39 @@
                               "part": {
                                 "type": "ETSTypeReferencePart",
                                 "name": {
-                                  "type": "Identifier",
-                                  "name": "Job",
+                                  "type": "TSQualifiedName",
+                                  "left": {
+                                    "type": "Identifier",
+                                    "name": "cnc",
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 12,
+                                        "program": "launch_function_returning_void.ets"
+                                      },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 15,
+                                        "program": "launch_function_returning_void.ets"
+                                      }
+                                    }
+                                  },
+                                  "right": {
+                                    "type": "Identifier",
+                                    "name": "Job",
+                                    "loc": {
+                                      "start": {
+                                        "line": 22,
+                                        "column": 16,
+                                        "program": "launch_function_returning_void.ets"
+                                      },
+                                      "end": {
+                                        "line": 22,
+                                        "column": 19,
+                                        "program": "launch_function_returning_void.ets"
+                                      }
+                                    }
+                                  },
                                   "loc": {
                                     "start": {
                                       "line": 22,
@@ -359,7 +390,7 @@
                                     },
                                     "end": {
                                       "line": 22,
-                                      "column": 15,
+                                      "column": 20,
                                       "program": "launch_function_returning_void.ets"
                                     }
                                   }
@@ -372,12 +403,12 @@
                                       "loc": {
                                         "start": {
                                           "line": 22,
-                                          "column": 16,
+                                          "column": 20,
                                           "program": "launch_function_returning_void.ets"
                                         },
                                         "end": {
                                           "line": 22,
-                                          "column": 20,
+                                          "column": 24,
                                           "program": "launch_function_returning_void.ets"
                                         }
                                       }
@@ -386,12 +417,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 22,
-                                      "column": 15,
+                                      "column": 19,
                                       "program": "launch_function_returning_void.ets"
                                     },
                                     "end": {
                                       "line": 22,
-                                      "column": 21,
+                                      "column": 25,
                                       "program": "launch_function_returning_void.ets"
                                     }
                                   }
@@ -404,7 +435,7 @@
                                   },
                                   "end": {
                                     "line": 22,
-                                    "column": 21,
+                                    "column": 25,
                                     "program": "launch_function_returning_void.ets"
                                   }
                                 }
@@ -417,7 +448,7 @@
                                 },
                                 "end": {
                                   "line": 22,
-                                  "column": 21,
+                                  "column": 25,
                                   "program": "launch_function_returning_void.ets"
                                 }
                               }
@@ -443,12 +474,12 @@
                               "loc": {
                                 "start": {
                                   "line": 22,
-                                  "column": 24,
+                                  "column": 28,
                                   "program": "launch_function_returning_void.ets"
                                 },
                                 "end": {
                                   "line": 22,
-                                  "column": 30,
+                                  "column": 34,
                                   "program": "launch_function_returning_void.ets"
                                 }
                               }
@@ -460,12 +491,12 @@
                                 "loc": {
                                   "start": {
                                     "line": 22,
-                                    "column": 49,
+                                    "column": 53,
                                     "program": "launch_function_returning_void.ets"
                                   },
                                   "end": {
                                     "line": 22,
-                                    "column": 52,
+                                    "column": 56,
                                     "program": "launch_function_returning_void.ets"
                                   }
                                 }
@@ -480,12 +511,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 22,
-                                      "column": 31,
+                                      "column": 35,
                                       "program": "launch_function_returning_void.ets"
                                     },
                                     "end": {
                                       "line": 22,
-                                      "column": 35,
+                                      "column": 39,
                                       "program": "launch_function_returning_void.ets"
                                     }
                                   }
@@ -498,12 +529,12 @@
                                     "loc": {
                                       "start": {
                                         "line": 22,
-                                        "column": 43,
+                                        "column": 47,
                                         "program": "launch_function_returning_void.ets"
                                       },
                                       "end": {
                                         "line": 22,
-                                        "column": 47,
+                                        "column": 51,
                                         "program": "launch_function_returning_void.ets"
                                       }
                                     }
@@ -511,12 +542,12 @@
                                   "loc": {
                                     "start": {
                                       "line": 22,
-                                      "column": 37,
+                                      "column": 41,
                                       "program": "launch_function_returning_void.ets"
                                     },
                                     "end": {
                                       "line": 22,
-                                      "column": 47,
+                                      "column": 51,
                                       "program": "launch_function_returning_void.ets"
                                     }
                                   }
@@ -525,12 +556,12 @@
                               "loc": {
                                 "start": {
                                   "line": 22,
-                                  "column": 30,
+                                  "column": 34,
                                   "program": "launch_function_returning_void.ets"
                                 },
                                 "end": {
                                   "line": 22,
-                                  "column": 48,
+                                  "column": 52,
                                   "program": "launch_function_returning_void.ets"
                                 }
                               }
@@ -538,12 +569,12 @@
                             "loc": {
                               "start": {
                                 "line": 22,
-                                "column": 24,
+                                "column": 28,
                                 "program": "launch_function_returning_void.ets"
                               },
                               "end": {
                                 "line": 22,
-                                "column": 53,
+                                "column": 57,
                                 "program": "launch_function_returning_void.ets"
                               }
                             }
@@ -556,7 +587,7 @@
                             },
                             "end": {
                               "line": 22,
-                              "column": 53,
+                              "column": 57,
                               "program": "launch_function_returning_void.ets"
                             }
                           }
@@ -571,7 +602,7 @@
                         },
                         "end": {
                           "line": 22,
-                          "column": 53,
+                          "column": 57,
                           "program": "launch_function_returning_void.ets"
                         }
                       }
