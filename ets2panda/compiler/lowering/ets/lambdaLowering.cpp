@@ -336,6 +336,27 @@ ParamsAndVarMap CreateLambdaCalleeParameters(public_lib::Context *ctx, ir::Arrow
     return {resParams, varMap};
 }
 
+static void ProcessIdentifierNode(ir::Identifier *id, checker::ETSChecker *checker,
+                                  const ArenaMap<varbinder::Variable *, varbinder::Variable *> &varMap,
+                                  const std::unordered_set<varbinder::Variable *> &declValSet)
+{
+    bool shouldCheck = false;
+
+    if (auto ref = varMap.find(id->Variable()); ref != varMap.end()) {
+        id->SetVariable(ref->second);
+        shouldCheck = true;
+    } else if (declValSet.count(id->Variable()) != 0U) {
+        shouldCheck = true;
+    }
+
+    if (shouldCheck) {
+        id->Check(checker);
+        if (auto *parent = id->Parent(); parent->IsMemberExpression()) {
+            parent->AsMemberExpression()->Check(checker);
+        }
+    }
+}
+
 static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *checker, varbinder::Scope *paramScope,
                                     checker::Substitution *substitution,
                                     ArenaMap<varbinder::Variable *, varbinder::Variable *> const &varMap)
@@ -343,14 +364,11 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *chec
     if (body == nullptr) {
         return;
     }
+    std::unordered_set<varbinder::Variable *> declVarSet;
     body->Scope()->SetParent(paramScope);
     body->IterateRecursively([&](ir::AstNode *node) {
         if (node->IsIdentifier()) {
-            auto *id = node->AsIdentifier();
-            if (auto ref = varMap.find(id->Variable()); ref != varMap.end()) {
-                id->SetVariable(ref->second);
-                id->Check(checker);
-            }
+            ProcessIdentifierNode(node->AsIdentifier(), checker, varMap, declVarSet);
         }
         if (substitution == nullptr) {
             return;
@@ -376,7 +394,9 @@ static void ProcessCalleeMethodBody(ir::AstNode *body, checker::ETSChecker *chec
         }
         if (node->IsVariableDeclarator()) {
             auto *id = node->AsVariableDeclarator()->Id();
+            declVarSet.emplace(id->Variable());
             id->Variable()->SetTsType(id->Variable()->TsType()->Substitute(checker->Relation(), substitution));
+            node->Check(checker);
         }
     });
 }
