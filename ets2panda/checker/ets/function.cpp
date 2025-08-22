@@ -625,7 +625,21 @@ bool ETSChecker::IsValidRestArgument(ir::Expression *const argument, Signature *
 {
     auto *restParamType = substitutedSig->RestVar()->TsType();
     if (restParamType->IsETSTupleType()) {
-        return false;
+        auto *tupleType = restParamType->AsETSTupleType();
+        const size_t tupleSize = tupleType->GetTupleSize();
+        size_t totalRestArgs = 0;
+
+        if (argument->Parent()->IsCallExpression()) {
+            totalRestArgs = argument->Parent()->AsCallExpression()->Arguments().size();
+        } else if (argument->Parent()->IsETSNewClassInstanceExpression()) {
+            totalRestArgs = argument->Parent()->AsETSNewClassInstanceExpression()->GetArguments().size();
+        } else {
+            return false;
+        }
+
+        return !(
+            totalRestArgs != tupleSize ||
+            (index < tupleSize && argument->Check(this)->TypeFlags() != tupleType->GetTypeAtIndex(index)->TypeFlags()));
     }
     if (argument->IsObjectExpression()) {
         argument->SetPreferredType(GetElementTypeOfArray(restParamType));
