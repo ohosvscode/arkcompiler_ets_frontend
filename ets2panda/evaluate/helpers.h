@@ -85,7 +85,7 @@ static inline constexpr std::string_view DEBUGGER_API_CLASS_NAME = "DebuggerAPI"
             case panda_file::Type::TypeId::I8:         \
                 /* CC-OFFNXT(G.PRE.05) function gen */ \
                 return #TYPE_NAME_BASE "Byte";         \
-            case panda_file::Type::TypeId::U16:        \
+            case panda_file::Type::TypeId::U32:        \
                 /* CC-OFFNXT(G.PRE.05) function gen */ \
                 return #TYPE_NAME_BASE "Char";         \
             case panda_file::Type::TypeId::I16:        \

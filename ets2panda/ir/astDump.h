@@ -84,13 +84,13 @@ public:
         };
 
         using Val = std::variant<const char *, lexer::TokenType, std::initializer_list<Property>, util::StringView,
-                                 bool, char16_t, lexer::Number, const ir::AstNode *, std::vector<const ir::AstNode *>,
+                                 bool, char32_t, lexer::Number, const ir::AstNode *, std::vector<const ir::AstNode *>,
                                  Constant, Nullish, Ignore>;
 
         Property(const char *key, const char *string) : key_(key), value_(string) {}
         Property(const char *key, util::StringView str) : key_(key), value_(str) {}
         Property(const char *key, bool boolean) : key_(key), value_(boolean) {}
-        Property(const char *key, char16_t c16) : key_(key), value_(c16) {}
+        Property(const char *key, char32_t c16) : key_(key), value_(c16) {}
         Property(const char *key, lexer::Number number) : key_(key), value_(number) {}
         Property(const char *key, lexer::TokenType token) : key_(key), value_(token) {}
         Property(const char *key, std::initializer_list<Property> props) : key_(key), value_(props) {}
@@ -229,7 +229,7 @@ private:
     void SerializeString(const util::StringView &str);
     void SerializeNumber(size_t number);
     void SerializeNumber(lexer::Number number);
-    void SerializeChar16(char16_t c16);
+    void SerializeChar32(char32_t c32);
     void SerializeBoolean(bool boolean);
     void SerializeObject(const ir::AstNode *object);
     void SerializeToken(lexer::TokenType token);

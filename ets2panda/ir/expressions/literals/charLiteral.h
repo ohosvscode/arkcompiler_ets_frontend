@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -28,9 +28,9 @@ public:
     NO_MOVE_SEMANTIC(CharLiteral);
 
     explicit CharLiteral() : CharLiteral(u'\u0000') {}
-    explicit CharLiteral(char16_t const character) : Literal(AstNodeType::CHAR_LITERAL), char_(character) {}
+    explicit CharLiteral(char32_t const character) : Literal(AstNodeType::CHAR_LITERAL), char_(character) {}
 
-    [[nodiscard]] char16_t Char() const noexcept
+    [[nodiscard]] char32_t Char() const noexcept
     {
         return char_;
     }
@@ -58,7 +58,7 @@ public:
     }
 
 private:
-    char16_t const char_;
+    char32_t const char_;
 };
 }  // namespace ark::es2panda::ir
 

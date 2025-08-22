@@ -567,6 +567,7 @@ module Es2pandaLibApi
         'uint8_t' => 'u8',
         'int16_t' => 'i16',
         'char16_t' => 'i16',
+        'char32_t' => 'i32',
         'int32_t' => 'i32',
         'uint32_t' => 'u32',
         'int64_t' => 'i64',
@@ -1346,6 +1347,7 @@ module Es2pandaLibApi
     %w[
       char
       char16_t
+      char32_t
       short
       int
       long

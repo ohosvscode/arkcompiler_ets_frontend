@@ -62,7 +62,7 @@ ShortType *ETSChecker::CreateShortType(int16_t value)
     return ProgramAllocator()->New<ShortType>(value);
 }
 
-CharType *ETSChecker::CreateCharType(char16_t value)
+CharType *ETSChecker::CreateCharType(char32_t value)
 {
     return ProgramAllocator()->New<CharType>(value);
 }

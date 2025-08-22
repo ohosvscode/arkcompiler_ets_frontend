@@ -38,12 +38,12 @@ function main(): void {
   let c : long = 1193046;              // 1193046 == 0x123456
   arktest.assertEQ(Long.toInt(c), 1193046)
   arktest.assertEQ(Long.toShort(c), 13398)          // 13398 == 0x3456
-  arktest.assertEQ(Long.toChar(c), c'\u3456')
+  arktest.assertEQ(Long.toChar(c), 1193046) // 0x123456 is invalid Unicode sequence
   arktest.assertEQ(Long.toByte(c), 86)              // 86 == 0x56
 
   let d : int = 126977;                // 65537 == 0x1F001
   arktest.assertEQ(Int.toShort(d), -4095)          // -4095 == 0xF001
-  arktest.assertEQ(Int.toChar(d), c'\uF001')
+  arktest.assertEQ(Int.toChar(d), c'\u{1F001}')
   arktest.assertEQ(Int.toByte(d), 1)               // 1 == 0x01
 
   let e : short = -30875;              // -30875 == 0x8765
@@ -51,7 +51,7 @@ function main(): void {
   arktest.assertEQ(Short.toFloat(e), -30875.0)
   arktest.assertEQ(Short.toLong(e), -30875)          // -30875 == 0xFFFFFFFFFFFF8765
   arktest.assertEQ(Short.toInt(e), -30875)           // -30875 == 0xFFFF8765
-  arktest.assertEQ(Short.toChar(e), c'\u8765')
+  arktest.assertEQ(Short.toChar(e), 4294936421)
   arktest.assertEQ(Short.toByte(e), 101)             // 101 == 0x65
 
   let f : char = c'\uF001';
@@ -68,7 +68,7 @@ function main(): void {
   arktest.assertEQ(Byte.toLong(g), -128)
   arktest.assertEQ(Byte.toInt(g), -128)
   arktest.assertEQ(Byte.toShort(g), -128)
-  arktest.assertEQ(Byte.toChar(g), c'\uFF80')
+  arktest.assertEQ(Byte.toChar(g), 4294967168)
   arktest.assertEQ(Int.toByte(-128), -128)
   arktest.assertEQ(Int.toByte(-129), 127)
 

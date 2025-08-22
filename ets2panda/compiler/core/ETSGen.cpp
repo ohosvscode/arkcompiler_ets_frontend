@@ -1068,22 +1068,18 @@ void ETSGen::CastToChar([[maybe_unused]] const ir::AstNode *node)
         case checker::TypeFlag::BYTE:
         case checker::TypeFlag::SHORT:
         case checker::TypeFlag::INT: {
-            Sa().Emit<I32tou16>(node);
             break;
         }
         case checker::TypeFlag::LONG: {
             Sa().Emit<I64toi32>(node);
-            Sa().Emit<I32tou16>(node);
             break;
         }
         case checker::TypeFlag::FLOAT: {
-            Sa().Emit<F32toi32>(node);
-            Sa().Emit<I32tou16>(node);
+            Sa().Emit<F32tou32>(node);
             break;
         }
         case checker::TypeFlag::DOUBLE: {
-            Sa().Emit<F64toi32>(node);
-            Sa().Emit<I32tou16>(node);
+            Sa().Emit<F64tou32>(node);
             break;
         }
         case checker::TypeFlag::ETS_OBJECT: {
@@ -2013,7 +2009,6 @@ void ETSGen::UpdateOperator(const ir::AstNode *node)
         }
         case checker::TypeFlag::CHAR: {
             Sa().Emit<IntOp>(node, 1);
-            Sa().Emit<I32tou16>(node);
             break;
         }
         case checker::TypeFlag::SHORT: {
@@ -2188,7 +2183,7 @@ void ETSGen::LoadAccumulatorNull([[maybe_unused]] const ir::AstNode *node)
 #endif  // PANDA_WITH_ETS
 }
 
-void ETSGen::LoadAccumulatorChar(const ir::AstNode *node, char16_t value)
+void ETSGen::LoadAccumulatorChar(const ir::AstNode *node, char32_t value)
 {
     Sa().Emit<Ldai>(node, value);
     SetAccumulatorType(Checker()->GlobalCharType());
@@ -2652,7 +2647,7 @@ void ETSGen::LoadArrayElement(const ir::AstNode *node, VReg objectReg)
             break;
         }
         case checker::TypeFlag::CHAR: {
-            Ra().Emit<Ldarru16>(node, objectReg);
+            Ra().Emit<Ldarr>(node, objectReg);
             break;
         }
         case checker::TypeFlag::SHORT: {
@@ -2697,7 +2692,10 @@ void ETSGen::StoreArrayElement(const ir::AstNode *node, VReg objectReg, VReg ind
             Ra().Emit<Starr8>(node, objectReg, index);
             break;
         }
-        case checker::TypeFlag::CHAR:
+        case checker::TypeFlag::CHAR: {
+            Ra().Emit<Starr>(node, objectReg, index);
+            break;
+        }
         case checker::TypeFlag::SHORT: {
             Ra().Emit<Starr16>(node, objectReg, index);
             break;

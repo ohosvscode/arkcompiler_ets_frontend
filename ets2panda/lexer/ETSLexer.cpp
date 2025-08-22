@@ -64,9 +64,7 @@ bool ETSLexer::ScanCharLiteral()
         }
     }
 
-    if (CheckUtf16Compatible(cp)) {
-        GetToken().c16_ = cp;
-    }
+    GetToken().c32_ = cp;
 
     if (Iterator().Peek() != LEX_CHAR_SINGLE_QUOTE) {
         LogError(diagnostic::UNSUPPORTED_CHAR_LIT);
@@ -91,16 +89,6 @@ void ETSLexer::CheckNumberLiteralEnd()
     } else {
         Lexer::CheckNumberLiteralEnd();
     }
-}
-
-bool ETSLexer::CheckUtf16Compatible(char32_t cp) const
-{
-    if (cp >= util::StringView::Constants::CELESTIAL_OFFSET) {
-        // lexer_invalid_characters.ets
-        LogError(diagnostic::UNSUPPORTED_CHAR_LIT);
-        return false;
-    }
-    return true;
 }
 
 void ETSLexer::ScanAsteriskPunctuator()

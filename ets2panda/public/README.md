@@ -501,6 +501,7 @@ Other types/classes are represented in the same way as in C-API.
 - `uint8_t` => `u8`
 - `int16_t` => `i16`
 - `char16_t` => `i16`
+- `char32_t` => `i16`
 - `int32_t` => `i32`
 - `uint32_t` => `u32`
 - `int64_t` => `i64`

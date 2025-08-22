@@ -90,8 +90,8 @@ void AstDumper::Serialize(const AstDumper::Property &prop)
         SerializeBoolean(std::get<bool>(value));
     } else if (std::holds_alternative<lexer::Number>(value)) {
         SerializeNumber(std::get<lexer::Number>(value));
-    } else if (std::holds_alternative<char16_t>(value)) {
-        SerializeChar16(std::get<char16_t>(value));
+    } else if (std::holds_alternative<char32_t>(value)) {
+        SerializeChar32(std::get<char32_t>(value));
     } else if (std::holds_alternative<const ir::AstNode *>(value)) {
         SerializeObject(std::get<const ir::AstNode *>(value));
     } else if (std::holds_alternative<std::vector<const ir::AstNode *>>(value)) {
@@ -154,9 +154,9 @@ void AstDumper::SerializeNumber(lexer::Number number)
     }
 }
 
-void AstDumper::SerializeChar16(char16_t c16)
+void AstDumper::SerializeChar32(char32_t c32)
 {
-    SerializeString(util::Helpers::UTF16toUTF8(c16).c_str());
+    SerializeString(util::Helpers::UTF32toUTF8(c32).c_str());
 }
 
 void AstDumper::SerializeBoolean(bool boolean)

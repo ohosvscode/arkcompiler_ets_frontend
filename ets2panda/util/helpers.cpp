@@ -691,9 +691,10 @@ std::string Helpers::CreateEscapedString(const std::string &str)
     return escapedStr;
 }
 
-std::string Helpers::UTF16toUTF8(const char16_t c)
+std::string Helpers::UTF32toUTF8(const char32_t c)
 {
-    const utf::Utf8Char utf8Ch = utf::ConvertUtf16ToUtf8(c, 0, false);
+    auto c16 = utf::ConvertUtf32ToUtf16(c);
+    const utf::Utf8Char utf8Ch = utf::ConvertUtf16ToUtf8(c16.ch[0], c16.ch[1], false);
     return std::string(reinterpret_cast<const char *>(utf8Ch.ch.data()), utf8Ch.n);
 }
 

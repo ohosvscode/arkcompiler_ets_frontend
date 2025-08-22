@@ -179,7 +179,7 @@ private:
 
 using KBoolean = int8_t;
 using KByte = uint8_t;
-using KChar = int16_t;
+using KChar = uint32_t;
 using KShort = int16_t;
 using KUShort = uint16_t;
 using KInt = int32_t;
