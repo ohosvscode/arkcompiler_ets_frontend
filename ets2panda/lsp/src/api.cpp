@@ -508,6 +508,29 @@ std::vector<NodeInfo> GetNodeInfosByDefinitionData(es2panda_Context *context, si
                     result.emplace_back(std::string(ident->Name()), ir::AstNodeType::CLASS_DEFINITION);
                 }
                 break;
+            case ir::AstNodeType::METHOD_DEFINITION:
+                if (auto ident = node->AsMethodDefinition()->Function()->Id()) {
+                    result.emplace_back(std::string(ident->Name()), ir::AstNodeType::METHOD_DEFINITION);
+                }
+                break;
+            case ir::AstNodeType::TS_ENUM_DECLARATION:
+                if (auto ident = node->AsTSEnumDeclaration()->Key()) {
+                    result.emplace_back(std::string(ident->Name()), ir::AstNodeType::TS_ENUM_DECLARATION);
+                }
+                break;
+            case ir::AstNodeType::TS_ENUM_MEMBER:
+                result.emplace_back(std::string(node->AsTSEnumMember()->Name()), ir::AstNodeType::TS_ENUM_MEMBER);
+                break;
+            case ir::AstNodeType::MEMBER_EXPRESSION:
+                if (auto ident = node->AsMemberExpression()->Property()) {
+                    result.emplace_back(ident->ToString(), ir::AstNodeType::MEMBER_EXPRESSION);
+                }
+                break;
+            case ir::AstNodeType::SCRIPT_FUNCTION:
+                if (auto ident = node->AsScriptFunction()->Id()) {
+                    result.emplace_back(std::string(ident->Name()), ir::AstNodeType::SCRIPT_FUNCTION);
+                }
+                break;
             default:
                 break;
         }

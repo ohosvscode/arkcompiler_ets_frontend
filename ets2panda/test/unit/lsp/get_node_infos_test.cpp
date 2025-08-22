@@ -43,6 +43,12 @@ protected:
         contexts_ = initializer.CreateContext("LspGetNodeInfosTests.ets", ES2PANDA_STATE_CHECKED, R"('use static'
 declare class Foo {
     foo(): void;
+    bar() {}
+    enum Color {
+        Red,
+        Green,
+        Blue
+    };
 })");
     }
     // NOLINTBEGIN(fuchsia-statically-constructed-objects, cert-err58-cpp)
@@ -61,7 +67,7 @@ TEST_F(LspGetNodeInfosTests, GetNodeInfosTests1)
 TEST_F(LspGetNodeInfosTests, GetNodeInfosTests2)
 {
     LSPAPI const *lspApi = GetImpl();
-    const size_t errorOffset = 52;
+    const size_t errorOffset = 150;
     auto result = lspApi->getNodeInfosByDefinitionData(contexts_, errorOffset);
     ASSERT_TRUE(result.empty());
 }
@@ -81,4 +87,49 @@ TEST_F(LspGetNodeInfosTests, GetNodeInfosTests3)
     }
 }
 
+TEST_F(LspGetNodeInfosTests, GetMethodDefinitionInfo)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const size_t offset = 54;
+    auto result = lspApi->getNodeInfosByDefinitionData(contexts_, offset);
+    std::vector<NodeInfo> expectedResult = {{"Foo", ark::es2panda::ir::AstNodeType::CLASS_DEFINITION},
+                                            {"bar", ark::es2panda::ir::AstNodeType::METHOD_DEFINITION},
+                                            {"bar", ark::es2panda::ir::AstNodeType::IDENTIFIER}};
+    ASSERT_EQ(result.size(), 3);
+    for (size_t i = 0; i < result.size(); i++) {
+        ASSERT_EQ(result[i].name, expectedResult[i].name);
+        ASSERT_EQ(result[i].kind, expectedResult[i].kind);
+    }
+}
+
+TEST_F(LspGetNodeInfosTests, GetTsEnumDeclarationInfo)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const size_t offset = 72;
+    auto result = lspApi->getNodeInfosByDefinitionData(contexts_, offset);
+    std::vector<NodeInfo> expectedResult = {{"Foo", ark::es2panda::ir::AstNodeType::CLASS_DEFINITION},
+                                            {"Color", ark::es2panda::ir::AstNodeType::TS_ENUM_DECLARATION},
+                                            {"Color", ark::es2panda::ir::AstNodeType::IDENTIFIER}};
+    ASSERT_EQ(result.size(), 3);
+    for (size_t i = 0; i < result.size(); i++) {
+        ASSERT_EQ(result[i].name, expectedResult[i].name);
+        ASSERT_EQ(result[i].kind, expectedResult[i].kind);
+    }
+}
+
+TEST_F(LspGetNodeInfosTests, GetTsEnumMemberInfo)
+{
+    LSPAPI const *lspApi = GetImpl();
+    const size_t offset = 101;
+    auto result = lspApi->getNodeInfosByDefinitionData(contexts_, offset);
+    std::vector<NodeInfo> expectedResult = {{"Foo", ark::es2panda::ir::AstNodeType::CLASS_DEFINITION},
+                                            {"Color", ark::es2panda::ir::AstNodeType::TS_ENUM_DECLARATION},
+                                            {"Green", ark::es2panda::ir::AstNodeType::TS_ENUM_MEMBER},
+                                            {"Green", ark::es2panda::ir::AstNodeType::IDENTIFIER}};
+    ASSERT_EQ(result.size(), 4);
+    for (size_t i = 0; i < result.size(); i++) {
+        ASSERT_EQ(result[i].name, expectedResult[i].name);
+        ASSERT_EQ(result[i].kind, expectedResult[i].kind);
+    }
+}
 }  // namespace
