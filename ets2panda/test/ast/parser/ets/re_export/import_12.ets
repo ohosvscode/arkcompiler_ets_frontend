@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-import {foo} from "./re_export_7"
+/* @@ label */import {foo} from "./re_export_7"
 
 function main() : void
 {
 }
 
-// NOTE: ttamas - Duplication check disabled
+/* @@@ label Error TypeError: Ambiguous re-export of 'foo' exported from multiple sources.  */
