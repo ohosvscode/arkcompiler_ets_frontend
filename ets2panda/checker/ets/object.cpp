@@ -1012,7 +1012,7 @@ static void CallRedeclarationCheckForCorrectSignature(ir::MethodDefinition *meth
 {
     ir::ScriptFunction *func = method->Function();
     ES2PANDA_ASSERT(func != nullptr);
-    if (!func->IsAbstract()) {
+    if (!func->IsAbstract() && !func->IsSetter() && !func->IsSetter()) {
         auto *sigFunc = funcType->FindSignature(func);
         checker->CheckFunctionRedeclarationInInterface(classType, similarSignatures, sigFunc);
     }
@@ -1032,6 +1032,7 @@ void ETSChecker::CheckInterfaceFunctions(ETSObjectType *classType)
             }
 
             ir::MethodDefinition *node = prop->Declaration()->Node()->AsMethodDefinition();
+            AddAccessorFlagsForOptionalPropInterface(classType, interface, node);
             if (prop->TsType()->IsTypeError()) {
                 continue;
             }
@@ -1245,6 +1246,27 @@ void ETSChecker::MaybeReportErrorsForOverridingValidation(ArenaVector<ETSFunctio
                  {classType->Name(), unimplementedSignature->Function()->Id()->Name(), unimplementedSignature,
                   containingObjectName},
                  pos);
+    }
+}
+
+void ETSChecker::AddAccessorFlagsForOptionalPropInterface(ETSObjectType *classType, ETSObjectType *interfaceType,
+                                                          ir::MethodDefinition *ifaceMethod)
+{
+    // Since optional properties in interface have default implementation,
+    // Getter/Setter flags need manually add to class field to ensure correct overriding.
+    if (ifaceMethod->IsAbstract() || ifaceMethod->Function()->Body() == nullptr || classType == interfaceType) {
+        return;
+    }
+
+    for (auto *field : classType->Fields()) {
+        if (field->Declaration()->Node()->AsClassProperty()->IsStatic()) {
+            continue;
+        }
+
+        if (field->Name() == ifaceMethod->Id()->Name()) {
+            field->Declaration()->Node()->AddModifier(ir::ModifierFlags::GETTER_SETTER);
+            break;
+        }
     }
 }
 
