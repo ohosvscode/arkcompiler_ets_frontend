@@ -182,15 +182,15 @@ bool ETSParser::IsInitializerBlockStart() const
 // CC-OFFNXT(huge_method[C++], G.FUN.01-CPP, G.FUD.05) solid logic, big switch case
 ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags)
 {
-    auto [memberModifiers, startLoc] = ParseMemberModifiers();
+    auto pTFlags = lexer::PreviousTokenFlags(lexer::PreviousTokenFlags::NONE);
+    auto [memberModifiers, startLoc] = ParseMemberModifiers(pTFlags);
 
     if (CheckAccessorDeclaration(memberModifiers)) {
         return ParseAccessorWithReceiver(memberModifiers);
     }
 
     ir::Statement *result = nullptr;
-    auto token = Lexer()->GetToken();
-    switch (token.Type()) {
+    switch (Lexer()->GetToken().Type()) {
         case lexer::TokenType::KEYW_FUNCTION: {
             result = ParseFunctionDeclaration(false, memberModifiers);
             ES2PANDA_ASSERT(result != nullptr);
@@ -223,7 +223,7 @@ ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags
             }
             result = ParseIdentKeyword();
             if (result == nullptr && (memberModifiers & (ir::ModifierFlags::EXPORTED)) != 0U) {
-                return ParseExport(startLoc, memberModifiers);
+                return ParseExport(startLoc, memberModifiers, pTFlags);
             }
             break;
         }
@@ -232,7 +232,7 @@ ir::Statement *ETSParser::ParseTopLevelDeclStatement(StatementParsingFlags flags
     }
 
     if (result == nullptr && IsExportedDeclaration(memberModifiers)) {
-        return ParseExport(startLoc, memberModifiers);
+        return ParseExport(startLoc, memberModifiers, pTFlags);
     }
 
     return ValidateExportableStatement(this, result, memberModifiers, startLoc);

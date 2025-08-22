@@ -42,6 +42,11 @@ enum class NextTokenFlags : uint32_t {
     UNARY_MINUS = 1U << 3U,
 };
 
+enum class PreviousTokenFlags : uint32_t {
+    NONE = 0U,
+    KEYWORD_TYPE = 1U << 0U,
+};
+
 class LexerPosition {
 public:
     explicit LexerPosition(const util::StringView &source);
