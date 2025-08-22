@@ -26,12 +26,12 @@ AstNode::AstNode(AstNode const &other)
 {
     auto otherHistoryNode = other.GetHistoryNode();
     range_ = otherHistoryNode->range_;
-    type_ = otherHistoryNode->type_;
+    bitFields_.type_ = otherHistoryNode->bitFields_.type_;
     if (otherHistoryNode->variable_ != nullptr) {
         variable_ = otherHistoryNode->variable_;
     }
-    flags_ = otherHistoryNode->flags_;
-    astNodeFlags_ = otherHistoryNode->astNodeFlags_;
+    bitFields_.flags_ = otherHistoryNode->bitFields_.flags_;
+    bitFields_.astNodeFlags_ = otherHistoryNode->bitFields_.astNodeFlags_;
     // boxing_unboxing_flags_ {};  leave default value!
 }
 
@@ -68,7 +68,7 @@ AstNode::AstNode(AstNode const &other)
         return GetHistoryNode()->parent_->HasExportAlias();
     }
 
-    return (GetHistoryNode()->astNodeFlags_ & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;
+    return (static_cast<AstNodeFlags>(GetHistoryNode()->bitFields_.astNodeFlags_) & AstNodeFlags::HAS_EXPORT_ALIAS) != 0;
 }
 
 bool AstNode::IsScopeBearer() const noexcept
@@ -223,12 +223,12 @@ AstNode *AstNode::ShallowClone(ArenaAllocator *allocator)
 
 void AstNode::CopyTo(AstNode *other) const
 {
-    ES2PANDA_ASSERT(other->type_ == type_);
+    ES2PANDA_ASSERT(static_cast<AstNodeType>(other->bitFields_.type_) == static_cast<AstNodeType>(bitFields_.type_));
 
     other->parent_ = parent_;
     other->range_ = range_;
-    other->flags_ = flags_;
-    other->astNodeFlags_ = astNodeFlags_;
+    other->bitFields_.flags_ = bitFields_.flags_;
+    other->bitFields_.astNodeFlags_ = bitFields_.astNodeFlags_;
     other->history_ = history_;
     other->variable_ = variable_;
     other->originalNode_ = originalNode_;
@@ -286,14 +286,14 @@ AstNode *AstNode::GetOrCreateHistoryNode() const
 void AstNode::AddModifier(ModifierFlags const flags) noexcept
 {
     if (!All(Modifiers(), flags)) {
-        GetOrCreateHistoryNode()->flags_ |= flags;
+        GetOrCreateHistoryNode()->bitFields_.flags_ |= static_cast<uint64_t>(flags);
     }
 }
 
 void AstNode::ClearModifier(ModifierFlags const flags) noexcept
 {
     if (Any(Modifiers(), flags)) {
-        GetOrCreateHistoryNode()->flags_ &= ~flags;
+        GetOrCreateHistoryNode()->bitFields_.flags_ &= ~static_cast<uint64_t>(flags);
     }
 }
 

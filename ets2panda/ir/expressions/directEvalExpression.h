@@ -29,7 +29,7 @@ public:
                                   TSTypeParameterInstantiation *typeParams, bool optional, uint32_t parserStatus)
         : CallExpression(callee, std::move(arguments), typeParams, optional), parserStatus_(parserStatus)
     {
-        type_ = AstNodeType::DIRECT_EVAL;
+        SetType(AstNodeType::DIRECT_EVAL);
     }
 
     // NOTE (csabahurton): friend relationship can be removed once there are getters for private fields

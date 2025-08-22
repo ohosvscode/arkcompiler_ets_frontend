@@ -134,8 +134,8 @@ AST_NODE_REINTERPRET_MAPPING(DECLARE_CLASSES)
 
 class AstNode {
 public:
-    explicit AstNode(AstNodeType type) : type_(type) {};
-    explicit AstNode(AstNodeType type, ModifierFlags flags) : flags_(flags), type_(type) {};
+    explicit AstNode(AstNodeType type) : bitFields_{0, 0, static_cast<uint64_t>(type)} {};
+    explicit AstNode(AstNodeType type, ModifierFlags flags) : bitFields_{static_cast<uint64_t>(flags), 0, static_cast<uint64_t>(type)} {};
     virtual ~AstNode() = default;
 
     AstNode() = delete;
@@ -152,7 +152,7 @@ public:
     {                                                                                            \
         /* CC-OFFNXT(G.PRE.02) name part*/                                                       \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */     \
-        return GetHistoryNode()->type_ == AstNodeType::nodeType; /* CC-OFF(G.PRE.02) name part*/ \
+        return static_cast<AstNodeType>(GetHistoryNode()->bitFields_.type_) == AstNodeType::nodeType; /* CC-OFF(G.PRE.02) name part*/ \
     }
     AST_NODE_MAPPING(DECLARE_IS_CHECKS)
 #undef DECLARE_IS_CHECKS
@@ -162,12 +162,12 @@ public:
     bool Is##baseClass() const                                                                    \
     {                                                                                             \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */      \
-        return GetHistoryNode()->type_ == AstNodeType::nodeType1; /* CC-OFF(G.PRE.02) name part*/ \
+        return static_cast<AstNodeType>(GetHistoryNode()->bitFields_.type_) == AstNodeType::nodeType1; /* CC-OFF(G.PRE.02) name part*/ \
     }                                                                                             \
     bool Is##reinterpretClass() const                                                             \
     {                                                                                             \
         /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed */      \
-        return GetHistoryNode()->type_ == AstNodeType::nodeType2; /* CC-OFF(G.PRE.02) name part*/ \
+        return static_cast<AstNodeType>(GetHistoryNode()->bitFields_.type_) == AstNodeType::nodeType2; /* CC-OFF(G.PRE.02) name part*/ \
     }
     AST_NODE_REINTERPRET_MAPPING(DECLARE_IS_CHECKS)
 #undef DECLARE_IS_CHECKS
@@ -329,7 +329,7 @@ public:
 
     [[nodiscard]] AstNodeType Type() const noexcept
     {
-        return GetHistoryNode()->type_;
+        return static_cast<AstNodeType>(GetHistoryNode()->bitFields_.type_);
     }
 
     [[nodiscard]] AstNode *Parent() noexcept
@@ -485,12 +485,12 @@ public:
 
     [[nodiscard]] ModifierFlags Modifiers() noexcept
     {
-        return GetHistoryNode()->flags_;
+        return static_cast<ModifierFlags>(GetHistoryNode()->bitFields_.flags_);
     }
 
     [[nodiscard]] ModifierFlags Modifiers() const noexcept
     {
-        return GetHistoryNode()->flags_;
+        return static_cast<ModifierFlags>(GetHistoryNode()->bitFields_.flags_);
     }
 
     [[nodiscard]] bool HasExportAlias() const noexcept;
@@ -531,6 +531,45 @@ public:
 
     DECLARE_FLAG_OPERATIONS(AstNodeFlags, astNodeFlags_);
 #undef DECLARE_FLAG_OPERATIONS
+
+    // CC-OFFNXT(G.PRE.06) solid logic
+    // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#define DECLARE_BITFIELD_FLAG_OPERATIONS(flag_type, member_name)                            \
+    void Set##flag_type(flag_type flags) const noexcept                                     \
+    {                                                                                       \
+        if (static_cast<flag_type>(GetHistoryNode()->member_name) != flags) {               \
+            GetOrCreateHistoryNode()->member_name = static_cast<uint64_t>(flags);           \
+        }                                                                                   \
+    }                                                                                       \
+                                                                                            \
+    void Add##flag_type(flag_type flag) const noexcept                                      \
+    {                                                                                       \
+        if (!All(static_cast<flag_type>(GetHistoryNode()->member_name), flag)) {            \
+            GetOrCreateHistoryNode()->member_name |= static_cast<uint64_t>(flag);           \
+        }                                                                                   \
+    }                                                                                       \
+                                                                                            \
+    [[nodiscard]] flag_type Get##flag_type() const noexcept                                 \
+    {                                                                                       \
+        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
+        return static_cast<flag_type>(GetHistoryNode()->member_name);                       \
+    }                                                                                       \
+                                                                                            \
+    bool Has##flag_type(flag_type flag) const noexcept                                      \
+    {                                                                                       \
+        /* CC-OFFNXT(G.PRE.05) The macro is used to generate a function. Return is needed*/ \
+        return (static_cast<flag_type>(GetHistoryNode()->member_name) & flag) != 0U;        \
+    }                                                                                       \
+    void Remove##flag_type(flag_type flag) const noexcept                                   \
+    {                                                                                       \
+        if (Any(static_cast<flag_type>(GetHistoryNode()->member_name), flag)) {             \
+            GetOrCreateHistoryNode()->member_name &= ~static_cast<uint64_t>(flag);          \
+        }                                                                                   \
+    }
+
+    // Use macro to generate AstNodeFlags operations
+    DECLARE_BITFIELD_FLAG_OPERATIONS(AstNodeFlags, bitFields_.astNodeFlags_)
+#undef DECLARE_BITFIELD_FLAG_OPERATIONS
 
     ir::ClassElement *AsClassElement();
     const ir::ClassElement *AsClassElement() const;
@@ -720,7 +759,7 @@ protected:
     void SetType(AstNodeType const type) noexcept
     {
         if (Type() != type) {
-            GetOrCreateHistoryNode()->type_ = type;
+            GetOrCreateHistoryNode()->bitFields_.type_ = static_cast<uint64_t>(type);
         }
     }
 
@@ -746,9 +785,11 @@ protected:
     AstNode *parent_ {};
     AstNodeHistory *history_ {nullptr};
     lexer::CompressedSourceRange range_ {};
-    ModifierFlags flags_ {};
-    mutable AstNodeFlags astNodeFlags_ {};
-    AstNodeType type_;
+    struct {
+        uint64_t flags_ : 32;
+        uint64_t astNodeFlags_ : 24;
+        uint64_t type_ : 8;
+    } bitFields_ {};
     // NOLINTEND(misc-non-private-member-variables-in-classes)
 
 private:
