@@ -41,9 +41,7 @@ interface ProjectConfigInfo {
   arkAnalyzerLogLevel?: 'DEBUG' | 'ERROR';
 }
 
-
 const RULE_ID_RE = /^(@migration\/[a-z0-9-]+|[a-z0-9-]+)$/i;
-
 
 function stripJsonComments(input: string): string {
   return input.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
@@ -141,7 +139,6 @@ function buildRulesForHomeCheck(
   return rules;
 }
 
-
 export function getHomeCheckConfigInfo(cmdOptions: CommandLineOptions): {
   ruleConfigInfo: RuleConfigInfo;
   projectConfigInfo: ProjectConfigInfo;
@@ -166,12 +163,10 @@ export function getHomeCheckConfigInfo(cmdOptions: CommandLineOptions): {
       sanitizedRules[k] = 1;
     }
   }
-  
   const ruleConfigInfo: RuleConfigInfo = {
     rules: sanitizedRules,
     files: ['**/*.ets', '**/*.ts', '**/*.js']
   };
-
   (cmdOptions as any).__disabledHomecheckLeaves = Array.from(disabledLeaves);
   (cmdOptions as any).__enabledHomecheckLeaves = Array.from(enabledLeaves);
 
@@ -203,7 +198,6 @@ export function getHomeCheckConfigInfo(cmdOptions: CommandLineOptions): {
 
   return { ruleConfigInfo, projectConfigInfo };
 }
-
 
 export function transferIssues2ProblemInfo(fileIssuesArray: FileIssues[]): Map<string, ProblemInfo[]> {
   const result = new Map<string, ProblemInfo[]>();
@@ -242,6 +236,3 @@ export function transferIssues2ProblemInfo(fileIssuesArray: FileIssues[]): Map<s
   });
   return result;
 }
-
-
-
