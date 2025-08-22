@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "bundles": [
+    {
+      "id": "interop-backward-dfa",
+      "driver": "@migration/interop-backward-dfa",
+      "description": "跨 ArkTS/TS/JS 的 Object/Reflect 等内置方法在 1.1/1.2 场景互操作的 DFA 规则集合",
+      "children": [
+        "@migration/arkts-interop-d2s-dynamic-object-on-static-instance",
+        "@migration/arkts-interop-d2s-dynamic-reflect-on-static-instance",
+        "@migration/arkts-interop-d2s-static-object-on-dynamic-instance",
+        "@migration/arkts-interop-d2s-static-reflect-on-dynamic-instance",
+        "@migration/arkts-interop-s2d-dynamic-object-on-static-instance",
+        "@migration/arkts-interop-s2d-dynamic-reflect-on-static-instance",
+        "@migration/arkts-interop-s2d-static-object-on-dynamic-instance",
+        "@migration/arkts-interop-s2d-static-reflect-on-dynamic-instance",
+        "@migration/arkts-interop-ts2s-ts-object-on-static-instance",
+        "@migration/arkts-interop-ts2s-ts-reflect-on-static-instance",
+        "@migration/arkts-interop-js2s-js-object-on-static-instance",
+        "@migration/arkts-interop-js2s-js-reflect-on-static-instance"
+      ]
+    },
+    {
+      "id": "interop-dynamic-object-literals",
+      "driver": "@migration/interop-dynamic-object-literals",
+      "description": "跨语言对象字面量互操作",
+      "children": [
+        "@migration/arkts-interop-d2s-object-literal",
+        "@migration/arkts-interop-ts2s-object-literal"
+      ]
+    },
+    {
+      "id": "arkts-instance-method-bind-this",
+      "driver": "@migration/arkts-instance-method-bind-this",
+      "description": "",
+      "children": [
+        "@migration/arkts-instance-method-bind-this",
+        "@migration/arkui-buildparam-passing"
+      ]
+    },
+    {
+      "id": "interop-boxed-type-check",
+      "driver": "@migration/interop-boxed-type-check",
+      "description": "跨语言装箱类型互操作检查",
+      "children": [
+        "@migration/arkts-interop-s2d-boxed-type",
+        "@migration/arkts-interop-d2s-boxed-type",
+        "@migration/arkts-interop-ts2s-boxed-type",
+        "@migration/arkts-interop-js2s-boxed-type"
+      ]
+    },
+    {
+      "id": "numeric-semantics",
+      "driver": "@migration/arkts-numeric-semantic",
+      "description": "数值/索引语义相关（通常无单独 driver）",
+      "children": [
+        "@migration/arkts-numeric-semantic",
+        "@migration/sdk-api-num2int",
+        "@migration/arkts-array-index-expr-type"
+      ]
+    }
+  ]
+}
