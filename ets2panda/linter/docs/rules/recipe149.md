@@ -1,26 +1,30 @@
-#  Classes cannot be used as objects
+## Classes Cannot Be Used as Objects
 
-Rule ``arkts-no-classes-as-obj``
+**Rule:** `arkts-no-classes-as-obj`
 
 **Severity: error**
 
-ArkTS does not support using classes as objects (assigning them to variables,
-etc.) because in ArkTS, a ``class`` declaration introduces a new type,
-not a value.
+In ArkTS, a class declares a new type, not a value. Therefore, classes cannot be used as objects (e.g., assigned to variables).
 
+**ArkTS1.1**
 
-## TypeScript
+```typescript
+class MyClass {
+  constructor(public name: string) {}
+}
 
-
+let obj = MyClass; // Violates the rule
 ```
 
-    class C {
-        s: string = ""
-        n: number = 0
-    }
+**ArkTS1.2**
 
-    let c = C
+```typescript
+class MyClass {
+  constructor(name: string) {}
+}
 
-```
-
-
+// Reflection is needed
+let className = "path.to.MyClass";
+let linker = Class.ofCaller()!.getLinker();
+let classType: ClassType | undefined = linker.getType(className) as ClassType;
+```

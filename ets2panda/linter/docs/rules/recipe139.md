@@ -1,71 +1,81 @@
-#  Declaring properties on functions is not supported
+## Adding Properties to Functions Not Supported
 
-Rule ``arkts-no-func-props``
+**Rule:** `arkts-no-func-props`
 
 **Severity: error**
 
-ArkTS does not support declaring properties on functions because there is no
-support for objects with dynamically changing layout. Function objects follow
-this rule and their layout cannot be changed in runtime.
+ArkTS1.2 does not support dynamically adding properties to functions.
 
+**ArkTS1.1**
 
-## TypeScript
+```typescript
+function foo(path: string): void {
+  console.log(path)
+}
+foo.baz = 1
 
+const obj = {
+  foo(path: string): void {
+    console.log(path);
+  }
+};
+obj.foo.baz = 2; // Violates the rule
 
+function createLogger() {
+  function log(message: string) {
+    console.log(message);
+  }
+  log.level = "debug"; // Violates the rule
+  return log;
+}
+
+const logger = createLogger();
+console.log(logger.level);
+
+function counter() {
+  counter.count = (counter.count || 0) + 1; // Violates the rule
+  return counter.count;
+}
+console.log(counter());
 ```
 
-    class MyImage {
-        // ...
-    }
+**ArkTS1.2**
 
-    function readImage(
-        path: string, callback: (err: any, image: MyImage) => void
-    )
-    {
-        // ...
-    }
+```typescript
+class T {
+  static foo(path: string): void {
+    console.log(path)
+  }
+  static bar: number = 1
+}
 
-    function readFileSync(path : string) : number[] {
-        return []
-    }
+class T {
+  static foo(path: string): void {
+    console.log(path);
+  }
 
-    function decodeImageSync(contents : number[]) {
-        // ...
-    }
+  static baz: number = 2;
+}
+T.foo("example");
+console.log(T.baz);
 
-    readImage.sync = (path: string) => {
-        const contents = readFileSync(path)
-        return decodeImageSync(contents)
-    }
+class Logger {
+  static level = "debug";
 
-```
+  static log(message: string) {
+    console.log(message);
+  }
+}
+Logger.log("test");
+console.log(Logger.level);
 
-## ArkTS
+class Counter {
+  static count = 0;
 
-
-```
-
-    class MyImage {
-        // ...
-    }
-
-    async function readImage(
-        path: string, callback: (err: Error, image: MyImage) => void
-    ) : Promise<MyImage>
-    {
-        // In real world, the implementation is more complex,
-        // involving real network / DB logic, etc.
-        return await new MyImage()
-    }
-
-    function readImageSync(path: string) : MyImage {
-        return new MyImage()
-    }
-
-```
-
-## See also
-
-- Recipe 137:  ``globalThis`` is not supported (``arkts-no-globalthis``)
-
-
+  static increment() {
+    this.count += 1;
+    return this.count;
+  }
+}
+console.log(Counter.increment());
+```

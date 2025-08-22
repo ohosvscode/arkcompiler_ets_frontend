@@ -1,44 +1,33 @@
-#  Definite assignment assertions are not supported
+## Definite Assignment Assertions Not Supported
 
-Rule ``arkts-no-definite-assignment``
+**Rule:** `arkts-no-definite-assignment`
 
-**Severity: warning**
+**Severity: error**
 
-ArkTS does not support definite assignment assertions ``let v!: T`` because
-they are considered an excessive compiler hint.
-Use declaration with initialization instead.
+ArkTS1.2 does not support definite assignment assertions. Initialize variables at declaration instead.
 
+**ArkTS1.1**
 
-## TypeScript
+```typescript
+let x!: number // Hint: Initialize 'x' before use
 
+initialize();
 
+function initialize() {
+  x = 10;
+}
+
+console.log('x = ' + x);
 ```
 
-    let x!: number // Hint: x will be initialized before usage
+**ArkTS1.2**
 
-    initialize()
+```typescript
+function initialize(): number {
+  return 10;
+}
 
-    function initialize() {
-        x = 10
-    }
+let x: number = initialize();
 
-    console.log("x = " + x)
-
-```
-
-## ArkTS
-
-
-```
-
-    function initialize() : number {
-        return 10
-    }
-
-    let x: number = initialize()
-
-    console.log("x = " + x)
-
-```
-
-
+console.log('x = ' + x);
+```

@@ -1,10 +1,20 @@
 ## 不支持TS-like `Function`类型的调用方式
 
-**规则：**`arkts-no-ts-like-function-call`
+**规则：** `arkts-no-ts-like-function-call`
 
-**级别：error**
+**规则解释：**
 
-ArkTS1.2会对函数类型进行更严格的编译器检查。函数返回类型需要严格定义来保证类型安全，因此不支持TS-like`Function`类型。
+ArkTS1.2中不支持TS-like`Function`类型。
+
+**变更原因：**
+
+ArkTS1.2对函数类型进行更严格的编译器检查。函数返回类型需要严格定义来保证类型安全，因此不支持TS-like`Function`类型。
+
+**适配建议：**
+
+使用func.unsafeCall()代替func()。
+
+**示例：**
 
 **ArkTS1.1**
 
@@ -34,7 +44,7 @@ type F1<P, R> = (p:  P) => R
 
 let f: F<void> = () => {}
 
-function run(fn: () => void) {  // 指定返回类型
+function run(fn: () => void) {  // 扫描工具在调用的时候会报错
   fn();
 }
 
