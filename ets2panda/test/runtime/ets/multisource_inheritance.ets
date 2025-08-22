@@ -13,6 +13,10 @@
  * limitations under the License.
  */
 
+/*---
+    tags: [compile-only, negative]
+---*/
+
  interface Interface {
     instance_field: number
 }

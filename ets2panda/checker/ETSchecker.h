@@ -304,6 +304,8 @@ public:
     [[nodiscard]] Type const *GetApparentType(Type const *type) const;
     ETSObjectType *GetClosestCommonAncestor(ETSObjectType *source, ETSObjectType *target);
     bool HasETSFunctionType(ir::TypeNode *typeAnnotation);
+    static const ir::AstNode *CheckInterfaceProp(const ark::es2panda::ir::AstNode *const node,
+                                                 const ir::ClassDefinition *classDef);
 
     void VariableTypeFromInitializer(varbinder::Variable *variable, Type *annotationType, Type *initType);
 
