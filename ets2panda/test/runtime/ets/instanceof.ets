@@ -43,7 +43,7 @@ function main(): void {
   arktest.assertTrue((intArr instanceof FixedArray<Int>))
   arktest.assertTrue(!(intArr instanceof Int))
 
-  let integerArr: FixedArray<Int> = new Int[10];
+  let integerArr: FixedArray<Int> = new FixedArray<Int>(10);
 
   arktest.assertTrue(integerArr instanceof FixedArray<Int>)
   arktest.assertTrue(integerArr instanceof Object)

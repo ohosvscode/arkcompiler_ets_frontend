@@ -554,20 +554,25 @@ checker::Type *ETSAnalyzer::Check(ir::ETSNewArrayInstanceExpression *expr) const
 
     auto *elementType = expr->TypeReference()->GetType(checker);
     checker->ValidateArrayIndex(expr->Dimension(), true);
-
     CheckArrayElementType(checker, expr);
-    auto *preferredType = GetAppropriatePreferredType(
-        expr->PreferredType(), [](Type *tp) -> bool { return tp->IsETSArrayType() || tp->IsETSResizableArrayType(); });
+    expr->SetTsType(checker->CreateETSResizableArrayType(elementType));
 
-    if (NeedCreateETSResizableArrayType(checker, expr->PreferredType()) || preferredType == nullptr ||
-        preferredType->IsETSResizableArrayType()) {
-        expr->SetTsType(checker->CreateETSResizableArrayType(elementType));
-    } else {
-        expr->SetTsType(checker->CreateETSArrayType(elementType));
+    return expr->TsType();
+}
+
+checker::Type *ETSAnalyzer::Check(ir::ETSNewFixedArrayInstanceExpression *expr) const
+{
+    if (expr->TsType() != nullptr) {
+        return expr->TsType();
     }
-    if (expr->TsType()->IsETSArrayType()) {
-        checker->CreateBuiltinArraySignature(expr->TsType()->AsETSArrayType(), 1);
-    }
+
+    ETSChecker *checker = GetETSChecker();
+
+    auto *elementType = expr->TypeReference()->GetType(checker);
+    checker->ValidateArrayIndex(expr->Dimension(), true);
+    CheckArrayElementType(checker, expr);
+    expr->SetTsType(checker->CreateETSArrayType(elementType));
+    checker->CreateBuiltinArraySignature(expr->TsType()->AsETSArrayType(), 1);
 
     return expr->TsType();
 }

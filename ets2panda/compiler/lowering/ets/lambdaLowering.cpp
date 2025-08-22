@@ -668,7 +668,8 @@ static ArenaVector<ark::es2panda::ir::Statement *> CreateRestArgumentsArrayReall
         statements << "let @@I1: int = @@I2.length - " << startIdx
                    << ";"
                    // CC-OFFNXT(G.FMT.06) false positive
-                   << "let @@I3: FixedArray<@@T4> = new (@@T5)[@@I6];"
+                   << "let @@I3: FixedArray<@@T4> = "
+                   << "new FixedArray<@@T5>(@@I6);"
                    // CC-OFFNXT(G.FMT.06) false positive
                    << "let @@I7 = @@I8 as FixedArray<@@T9>;"
                    // CC-OFFNXT(G.FMT.06) false positive

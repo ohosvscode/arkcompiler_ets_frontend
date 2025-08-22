@@ -38,6 +38,7 @@ private:
                                                       checker::Type *type, ir::Expression *expr);
     ir::AstNode *TryTransformLiteralArrayToRefArray(ir::ArrayExpression *literalArray);
     ir::AstNode *TryTransformNewArrayExprToRefArray(ir::ETSNewArrayInstanceExpression *newExpr);
+    ir::AstNode *TryTransformNewFixedArrayExprToRefArray(ir::ETSNewFixedArrayInstanceExpression *newExpr);
     ArenaVector<ir::Identifier *> TransformDimVectorToIdentVector(ArenaVector<ir::Expression *> &dimVector,
                                                                   ArenaVector<ir::Statement *> &stmts);
     ir::AstNode *TryTransformNewMultiDimArrayToRefArray(ir::ETSNewMultiDimArrayInstanceExpression *newExpr);

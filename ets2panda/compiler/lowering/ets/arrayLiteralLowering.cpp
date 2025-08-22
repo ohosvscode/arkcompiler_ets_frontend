@@ -157,6 +157,42 @@ ir::AstNode *ArrayLiteralLowering::TryTransformNewArrayExprToRefArray(ir::ETSNew
     return loweringResult;
 }
 
+ir::AstNode *ArrayLiteralLowering::TryTransformNewFixedArrayExprToRefArray(
+    ir::ETSNewFixedArrayInstanceExpression *newExpr)
+{
+    if (newExpr->TsType()->IsETSArrayType()) {
+        return newExpr;
+    }
+    ES2PANDA_ASSERT(newExpr->TsType()->IsETSResizableArrayType());
+
+    auto *arrayType = newExpr->TsType()->AsETSResizableArrayType()->ElementType();
+    std::vector<ir::AstNode *> newStmts;
+    auto *genSymIdent = Gensym(Allocator());
+
+    std::stringstream ss;
+    ss << "let @@I1 = new FixedArray<@@T2>(@@E3.toDouble());";
+    auto *type = checker_->AllocNode<ir::OpaqueTypeNode>(arrayType, Allocator());
+    auto *dimension = newExpr->Dimension()->Clone(Allocator(), nullptr);
+    newStmts.emplace_back(genSymIdent);
+    newStmts.emplace_back(type);
+    newStmts.emplace_back(dimension);
+
+    ArenaVector<ir::Statement *> statements(Allocator()->Adapter());
+    auto *newArrStatement = parser_->CreateFormattedStatement(ss.str(), newStmts);
+    statements.emplace_back(newArrStatement);
+    auto newArrElementStatements = GenerateDefaultCallToConstructor(genSymIdent, arrayType);
+    statements.insert(statements.end(), newArrElementStatements.begin(), newArrElementStatements.end());
+    auto returnStmt = parser_->CreateFormattedStatement("@@I1", genSymIdent->Clone(Allocator(), nullptr));
+    statements.emplace_back(returnStmt);
+    auto *loweringResult = checker_->AllocNode<ir::BlockExpression>(std::move(statements));
+    loweringResult->SetRange(newExpr->Range());
+    loweringResult->SetParent(newExpr->Parent());
+    auto *scope = NearestScope(loweringResult->Parent());
+    auto bscope = varbinder::LexicalScope<varbinder::Scope>::Enter(varbinder_, scope);
+    CheckLoweredNode(varbinder_, checker_, loweringResult);
+    return loweringResult;
+}
+
 ir::Statement *ArrayLiteralLowering::CreateNestedArrayCreationStatement(ArenaVector<ir::Identifier *> &identDims,
                                                                         size_t currentDim, checker::Type *type,
                                                                         ir::Expression *expr)
@@ -252,6 +288,9 @@ bool ArrayLiteralLowering::PerformForModule(public_lib::Context *ctx, parser::Pr
             }
             if (ast->IsETSNewArrayInstanceExpression()) {
                 return TryTransformNewArrayExprToRefArray(ast->AsETSNewArrayInstanceExpression());
+            }
+            if (ast->IsETSNewFixedArrayInstanceExpression()) {
+                return TryTransformNewFixedArrayExprToRefArray(ast->AsETSNewFixedArrayInstanceExpression());
             }
             if (ast->IsETSNewMultiDimArrayInstanceExpression()) {
                 return TryTransformNewMultiDimArrayToRefArray(ast->AsETSNewMultiDimArrayInstanceExpression());

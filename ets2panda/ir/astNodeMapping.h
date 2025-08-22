@@ -99,6 +99,7 @@
     _(ETS_KEYOF_TYPE, ETSKeyofType)                                                       \
     _(ETS_NEW_ARRAY_INSTANCE_EXPRESSION, ETSNewArrayInstanceExpression)                   \
     _(ETS_NEW_MULTI_DIM_ARRAY_INSTANCE_EXPRESSION, ETSNewMultiDimArrayInstanceExpression) \
+    _(ETS_NEW_FIXED_ARRAY_INSTANCE_EXPRESSION, ETSNewFixedArrayInstanceExpression)        \
     _(ETS_NEW_CLASS_INSTANCE_EXPRESSION, ETSNewClassInstanceExpression)                   \
     _(ETS_IMPORT_DECLARATION, ETSImportDeclaration)                                       \
     _(ETS_PARAMETER_EXPRESSION, ETSParameterExpression)                                   \

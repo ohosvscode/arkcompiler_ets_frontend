@@ -133,6 +133,11 @@ void JSCompiler::Compile([[maybe_unused]] const ir::ETSNewArrayInstanceExpressio
     ES2PANDA_UNREACHABLE();
 }
 
+void JSCompiler::Compile([[maybe_unused]] const ir::ETSNewFixedArrayInstanceExpression *expr) const
+{
+    ES2PANDA_UNREACHABLE();
+}
+
 void JSCompiler::Compile([[maybe_unused]] const ir::ETSNewClassInstanceExpression *expr) const
 {
     ES2PANDA_UNREACHABLE();
