@@ -656,6 +656,7 @@ static void SetupFunctionParams(ir::ScriptFunction *function, varbinder::Functio
                     checker->ProgramAllocator());
             ES2PANDA_ASSERT(unionType != nullptr);
             paramExpr->Ident()->SetTsTypeAnnotation(unionType);
+            ES2PANDA_ASSERT(unionType != nullptr);
             unionType->SetParent(paramExpr->Ident());
         }
         auto [paramVar, node] = paramScope->AddParamDecl(checker->ProgramAllocator(), checker->VarBinder(), paramExpr);
