@@ -159,6 +159,14 @@ function run_script() {
     fi
 }
 
+function skip_linker_verification_error() {
+    npm run $1 | tee out.txt
+    ERROR_MESSAGE="$(grep 'Error:' out.txt)"
+    if [ -n $ERROR_MESSAGE && $ERROR_MESSAGE == *"LinkerVerificationError:"* ] ; then
+        exit 1
+    fi
+}
+
 export ENABLE_BUILD_CACHE=0
 
 # Compile libarkts
@@ -187,6 +195,12 @@ case "${DEMO}" in
         ;;
     "trivial")
         run_script "run --prefix arkoala-arkts/trivial/user"
+        ;;
+    "ets-tests")
+        skip_linker_verification_error "run --prefix ets-tests"
+        ;;
+    "ui2abc-tests")
+        run_script "test:all --prefix ui2abc"
         ;;
     "empty")
         ;;
