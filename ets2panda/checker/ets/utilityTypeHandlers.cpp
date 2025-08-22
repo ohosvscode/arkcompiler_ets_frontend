@@ -82,7 +82,7 @@ Type *ETSChecker::HandleUtilityTypeParameterNode(const ir::TSTypeParameterInstan
     }
 
     if (utilityType == compiler::Signatures::PARTIAL_TYPE_NAME) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return CreatePartialType(baseType);
     }
 
@@ -219,7 +219,7 @@ static std::pair<parser::Program *, varbinder::RecordTable *> GetPartialClassPro
 template <typename T>
 static T *CloneNodeIfNotNullptr(T *node, ArenaAllocator *allocator)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return node != nullptr ? node->Clone(allocator, nullptr) : nullptr;
 }
 
@@ -231,7 +231,7 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
     }
 
     if (typeToBePartial->IsGradualType()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return CreatePartialType(typeToBePartial->AsGradualType()->GetBaseType());
     }
 
@@ -240,11 +240,11 @@ Type *ETSChecker::CreatePartialType(Type *const typeToBePartial)
     }
 
     if (typeToBePartial->IsETSUnionType()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return HandleUnionForPartialType(typeToBePartial->AsETSUnionType());
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return CreatePartialTypeClass(typeToBePartial->AsETSObjectType(),
                                   typeToBePartial->Variable()->Declaration()->Node());
 }
@@ -271,11 +271,11 @@ Type *ETSChecker::CreatePartialTypeClass(ETSObjectType *typeToBePartial, ir::Ast
     }
 
     if (typeDeclNode->IsTSInterfaceDeclaration()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return HandlePartialInterface(typeDeclNode->AsTSInterfaceDeclaration(), typeToBePartial);
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     ir::ClassDefinition *partialClassDef = CreateClassPrototype(partialName, partialProgram);
     partialClassDef->SetInternalName(partialQualifiedName);
 
@@ -300,7 +300,7 @@ Type *ETSChecker::CreatePartialTypeClass(ETSObjectType *typeToBePartial, ir::Ast
                                                              partialClassDef->Variable());
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return CreatePartialTypeClassDef(partialClassDef, typeDeclNode->AsClassDefinition(), typeToBePartial, recordTable);
 }
 
@@ -310,7 +310,7 @@ Type *ETSChecker::HandlePartialInterface(ir::TSInterfaceDeclaration *interfaceDe
     auto const [partialProgram, recordTable] = GetPartialClassProgram(this, interfaceDecl);
 
     auto *const partialInterDecl =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         CreateInterfaceProto(partialName, partialProgram, interfaceDecl->IsStatic(), interfaceDecl->Modifiers());
     partialInterDecl->SetInternalName(partialQualifiedName);
 
@@ -328,7 +328,7 @@ Type *ETSChecker::HandlePartialInterface(ir::TSInterfaceDeclaration *interfaceDe
 
     auto savedScope = VarBinder()->TopScope();
     VarBinder()->ResetTopScope(partialProgram->GlobalScope());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *partialType = CreatePartialTypeInterfaceDecl(interfaceDecl, typeToBePartial, partialInterDecl);
     VarBinder()->ResetTopScope(savedScope);
     ES2PANDA_ASSERT(partialType != nullptr);
@@ -342,14 +342,14 @@ ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessor(ir::MethodDefin
 {
     auto *id = accessor->Id();
     ES2PANDA_ASSERT(id != nullptr);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *ident = id->Clone(ProgramAllocator(), nullptr);
     ES2PANDA_ASSERT(accessor->Function() != nullptr);
     auto modifierFlag = accessor->Function()->IsGetter() && accessor->Overloads().empty() ? ir::ModifierFlags::READONLY
                                                                                           : ir::ModifierFlags::NONE;
 
     auto *prop =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProgramAllocator()->New<ir::ClassProperty>(ident, nullptr, nullptr, modifierFlag, ProgramAllocator(), false);
     ES2PANDA_ASSERT(prop != nullptr);
     prop->SetParent(newClassDefinition);
@@ -361,7 +361,7 @@ ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessor(ir::MethodDefin
                                 : accessor->Function()->Params()[0]->AsETSParameterExpression()->TypeAnnotation());
 
     if (prop->TypeAnnotation() != nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return CreateNullishProperty(prop, newClassDefinition);
     }
 
@@ -371,10 +371,10 @@ ir::ClassProperty *ETSChecker::CreateNullishPropertyFromAccessor(ir::MethodDefin
     ES2PANDA_ASSERT(accessor->Function() != nullptr);
     auto tsType = accessor->Function()->IsGetter() ? callSign->ReturnType() : callSign->Params()[0]->TsType();
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     prop->SetTypeAnnotation(ProgramAllocator()->New<ir::OpaqueTypeNode>(tsType, ProgramAllocator()));
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return CreateNullishProperty(prop, newClassDefinition);
 }
 
@@ -386,12 +386,12 @@ ir::ClassProperty *ETSChecker::CreateNullishProperty(ir::ClassProperty *const pr
     // Set value to nullptr to prevent cloning it (as for arrow functions that is not possible yet), we set it
     // to 'undefined' anyway
     prop->SetValue(nullptr);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const propClone = prop->Clone(ProgramAllocator(), newTSInterfaceDefinition->Body())->AsClassProperty();
 
     // Revert original property value
     prop->SetValue(propSavedValue);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     propClone->SetValue(ProgramAllocator()->New<ir::UndefinedLiteral>());
 
     auto *propTypeAnn = propClone->TypeAnnotation();
@@ -399,15 +399,15 @@ ir::ClassProperty *ETSChecker::CreateNullishProperty(ir::ClassProperty *const pr
 
     // Handle implicit type annotation
     if (propTypeAnn == nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         propTypeAnn = ProgramAllocator()->New<ir::OpaqueTypeNode>(prop->TsType(), ProgramAllocator());
     }
 
     // Create new nullish type
     types.push_back(propTypeAnn);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     types.push_back(ProgramAllocNode<ir::ETSUndefinedType>(ProgramAllocator()));
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const unionType = ProgramAllocNode<ir::ETSUnionType>(std::move(types), ProgramAllocator());
     propClone->SetTypeAnnotation(unionType);
 
@@ -426,28 +426,28 @@ ir::ClassProperty *ETSChecker::CreateNullishProperty(ir::ClassProperty *const pr
     // Set value to nullptr to prevent cloning it (as for arrow functions that is not possible yet), we set it
     // to 'undefined' anyway
     prop->SetValue(nullptr);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const propClone = prop->Clone(ProgramAllocator(), newClassDefinition)->AsClassProperty();
     propClone->CleanCheckInformation();
 
     // Revert original property value
     prop->SetValue(propSavedValue);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     propClone->SetValue(ProgramAllocator()->New<ir::UndefinedLiteral>());
     propClone->AsClassProperty()->Value()->Check(this);
 
     ir::TypeNode *propertyTypeAnnotation = propClone->TypeAnnotation();
     if (propertyTypeAnnotation == nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         propertyTypeAnnotation = ProgramAllocator()->New<ir::OpaqueTypeNode>(prop->Check(this), ProgramAllocator());
     }
 
     // Create new nullish type annotation
     ArenaVector<ir::TypeNode *> types(ProgramAllocator()->Adapter());
     types.push_back(propertyTypeAnnotation);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     types.push_back(ProgramAllocNode<ir::ETSUndefinedType>(ProgramAllocator()));
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     propertyTypeAnnotation = ProgramAllocNode<ir::ETSUnionType>(std::move(types), ProgramAllocator());
     propClone->SetTypeAnnotation(propertyTypeAnnotation);
     propClone->SetTsType(nullptr);
@@ -466,17 +466,17 @@ ir::TSTypeParameterDeclaration *ETSChecker::ProcessTypeParamAndGenSubstitution(
 {
     ArenaVector<ir::TSTypeParameter *> typeParams(ProgramAllocator()->Adapter());
     if (newTypeParams == nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         newTypeParams = ProgramAllocNode<ir::TSTypeParameterDeclaration>(std::move(typeParams), typeParams.size());
     }
     for (auto *const classOrInterfaceDefTypeParam : thisTypeParams->Params()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         auto *newTypeParam = ProgramAllocNode<ir::TSTypeParameter>(
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             CloneNodeIfNotNullptr(classOrInterfaceDefTypeParam->Name(), ProgramAllocator()),
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             CloneNodeIfNotNullptr(classOrInterfaceDefTypeParam->Constraint(), ProgramAllocator()),
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             CloneNodeIfNotNullptr(classOrInterfaceDefTypeParam->DefaultType(), ProgramAllocator()), ProgramAllocator());
         ES2PANDA_ASSERT(newTypeParam != nullptr);
         newTypeParams->AddParam(newTypeParam);
@@ -497,7 +497,7 @@ ir::TSTypeParameterInstantiation *ETSChecker::CreateNewSuperPartialRefTypeParams
         return superPartialRefTypeParams;
     }
     superPartialRefTypeParams =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         superRef->AsETSTypeReference()->Part()->TypeParams()->Clone(ProgramAllocator(), nullptr);
     superPartialRefTypeParams->SetTsType(nullptr);
     auto superRefParams = superPartialRefTypeParams->Params();
@@ -511,12 +511,12 @@ ir::TSTypeParameterInstantiation *ETSChecker::CreateNewSuperPartialRefTypeParams
         auto it = likeSubstitution->find(type->AsETSTypeParameter()->GetDeclNode());
         if (it != likeSubstitution->end()) {
             auto *typeParamRefPart =
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 ProgramAllocNode<ir::ETSTypeReferencePart>(it->second->Name()->Clone(ProgramAllocator(), nullptr),
                                                            ProgramAllocator());
             ES2PANDA_ASSERT(typeParamRefPart != nullptr);
             typeParamRefPart->Name()->SetParent(typeParamRefPart);
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             auto *typeParamRef = ProgramAllocNode<ir::ETSTypeReference>(typeParamRefPart, ProgramAllocator());
             ES2PANDA_ASSERT(typeParamRef != nullptr);
             typeParamRefPart->SetParent(typeParamRef);
@@ -536,12 +536,12 @@ ir::ETSTypeReference *ETSChecker::BuildSuperPartialTypeReference(
         auto *superPartialDeclNode = superPartialType->AsETSObjectType()->GetDeclNode();
         auto *clonedId =
             superPartialDeclNode->IsClassDefinition()
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 ? superPartialDeclNode->AsClassDefinition()->Ident()->Clone(ProgramAllocator(), nullptr)
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 : superPartialDeclNode->AsTSInterfaceDeclaration()->Id()->Clone(ProgramAllocator(), nullptr);
         auto *superPartialRefPart =
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             ProgramAllocNode<ir::ETSTypeReferencePart>(clonedId, superPartialRefTypeParams, nullptr,
                                                        ProgramAllocator());
         ES2PANDA_ASSERT(superPartialRefPart != nullptr);
@@ -550,7 +550,7 @@ ir::ETSTypeReference *ETSChecker::BuildSuperPartialTypeReference(
             superPartialRefTypeParams->SetParent(superPartialRefPart);
         }
 
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         superPartialRef = ProgramAllocNode<ir::ETSTypeReference>(superPartialRefPart, ProgramAllocator());
         superPartialRefPart->SetParent(superPartialRef);
     }
@@ -564,19 +564,19 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
     if (classDef->TypeParams() != nullptr) {
         ArenaVector<ir::TSTypeParameter *> typeParams(ProgramAllocator()->Adapter());
         for (auto *const classDefTypeParam : classDef->TypeParams()->Params()) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             auto *const newTypeParam = ProgramAllocNode<ir::TSTypeParameter>(
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 CloneNodeIfNotNullptr(classDefTypeParam->Name(), ProgramAllocator()),
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 CloneNodeIfNotNullptr(classDefTypeParam->Constraint(), ProgramAllocator()),
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 CloneNodeIfNotNullptr(classDefTypeParam->DefaultType(), ProgramAllocator()), ProgramAllocator());
             typeParams.emplace_back(newTypeParam);
         }
 
         auto *const newTypeParams =
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             ProgramAllocNode<ir::TSTypeParameterDeclaration>(std::move(typeParams),
                                                              classDef->TypeParams()->RequiredParams());
         ES2PANDA_ASSERT(newTypeParams != nullptr);
@@ -596,7 +596,7 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
                 continue;
             }
 
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             auto *const newProp = CreateNullishProperty(prop->AsClassProperty(), newClassDefinition);
 
             // Put the new property into the class declaration
@@ -621,7 +621,7 @@ void ETSChecker::CreatePartialClassDeclaration(ir::ClassDefinition *const newCla
             }
 
             if (method->TsType() != nullptr && !method->TsType()->IsTypeError()) {
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 newClassDefinition->EmplaceBody(CreateNullishPropertyFromAccessor(method, newClassDefinition));
             }
         }
@@ -646,11 +646,11 @@ static void SetupFunctionParams(ir::ScriptFunction *function, varbinder::Functio
             paramExpr->Ident()->SetTsTypeAnnotation(nullptr);
         } else {
             auto *unionType =
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 checker->ProgramAllocNode<ir::ETSUnionType>(
                     ArenaVector<ir::TypeNode *>(
                         {paramExpr->Ident()->TypeAnnotation(),
-                         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                         
                          checker->ProgramAllocNode<ir::ETSUndefinedType>(checker->ProgramAllocator())},
                         checker->ProgramAllocator()->Adapter()),
                     checker->ProgramAllocator());
@@ -683,7 +683,7 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
         VarBinder()->AddMandatoryParam(varbinder::TypedBinder::MANDATORY_PARAM_THIS);
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     ir::MethodDefinition *nullishAccessor = accessor->Clone(ProgramAllocator(), interface->Body());
 
     auto *decl = ProgramAllocator()->New<varbinder::FunctionDecl>(ProgramAllocator(), nullishAccessor->Id()->Name(),
@@ -698,7 +698,7 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
     auto *function = nullishAccessor->Function();
     function->SetVariable(var);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     function->SetIdent(nullishAccessor->Id()->Clone(ProgramAllocator(), function));
     function->SetScope(functionScope);
     paramScope->BindNode(function);
@@ -707,14 +707,14 @@ ir::MethodDefinition *ETSChecker::CreateNullishAccessor(ir::MethodDefinition *co
     if (function->IsGetter()) {
         auto *propTypeAnn = function->ReturnTypeAnnotation();
 
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         function->SetReturnTypeAnnotation(ProgramAllocNode<ir::ETSUnionType>(
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             ArenaVector<ir::TypeNode *>({propTypeAnn, ProgramAllocNode<ir::ETSUndefinedType>(ProgramAllocator())},
                                         ProgramAllocator()->Adapter()),
             ProgramAllocator()));
     } else {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         SetupFunctionParams(function, paramScope, this);
     }
 
@@ -730,21 +730,21 @@ ir::TSInterfaceDeclaration *ETSChecker::CreateInterfaceProto(util::StringView na
     const auto globalCtx =
         varbinder::LexicalScope<varbinder::GlobalScope>::Enter(VarBinder(), interfaceDeclProgram->GlobalScope());
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const interfaceId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
     const auto [decl, var] = VarBinder()->NewVarDecl<varbinder::InterfaceDecl>(interfaceId->Start(), ProgramAllocator(),
                                                                                interfaceId->Name());
     ES2PANDA_ASSERT(interfaceId != nullptr);
     interfaceId->SetVariable(var);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *body = ProgramAllocNode<ir::TSInterfaceBody>(ArenaVector<ir::AstNode *>(ProgramAllocator()->Adapter()));
     ArenaVector<ir::TSInterfaceHeritage *> extends(ProgramAllocator()->Adapter());
 
     ArenaVector<ir::TSTypeParameter *> typeParams(ProgramAllocator()->Adapter());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *newTypeParams = ProgramAllocNode<ir::TSTypeParameterDeclaration>(std::move(typeParams), typeParams.size());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto partialInterface = ProgramAllocNode<ir::TSInterfaceDeclaration>(
         ProgramAllocator(), std::move(extends),
         ir::TSInterfaceDeclaration::ConstructorData {interfaceId, newTypeParams, body, isStatic,
@@ -810,14 +810,14 @@ void ETSChecker::CreatePartialTypeInterfaceMethods(ir::TSInterfaceDeclaration *c
         ES2PANDA_ASSERT((func->Flags() & ir::ScriptFunctionFlags::OVERLOAD) == 0U);
 
         if (func->IsGetter() || func->IsSetter()) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             addNullishAccessor(CreateNullishAccessor(method, partialInterface));
         }
 
         for (auto *overload : method->Overloads()) {
             ES2PANDA_ASSERT(overload->Function() != nullptr);
             if (overload->Function()->IsGetter() || overload->Function()->IsSetter()) {
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 addNullishAccessor(CreateNullishAccessor(overload, partialInterface));
             }
         }
@@ -828,7 +828,7 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
                                                  ETSObjectType *const typeToBePartial,
                                                  ir::TSInterfaceDeclaration *partialInterface)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     CreatePartialTypeInterfaceMethods(interfaceDecl, partialInterface);
     // Create nullish properties of the partial class
     // Build the new Partial class based on the 'T' type parameter of 'Partial<T>'
@@ -836,7 +836,7 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
         ProgramAllocator()->New<ArenaMap<ir::TSTypeParameter *, ir::TSTypeParameter *>>(ProgramAllocator()->Adapter());
 
     if (interfaceDecl->TypeParams() != nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProcessTypeParamAndGenSubstitution(interfaceDecl->TypeParams(), likeSubstitution,
                                            partialInterface->TypeParams());
     }
@@ -857,18 +857,18 @@ Type *ETSChecker::CreatePartialTypeInterfaceDecl(ir::TSInterfaceDeclaration *con
 
     // Create partial type for super type
     for (auto *extend : interfaceDecl->Extends()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         auto *t = extend->Expr()->AsETSTypeReference()->Part()->GetType(this);
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         if (auto *superPartialType = CreatePartialType(t); superPartialType != nullptr) {
             ir::TSTypeParameterInstantiation *superPartialRefTypeParams =
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 CreateNewSuperPartialRefTypeParamsDecl(likeSubstitution, superPartialType, extend->Expr());
 
             ir::ETSTypeReference *superPartialRef =
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 BuildSuperPartialTypeReference(superPartialType, superPartialRefTypeParams);
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             partialInterface->EmplaceExtends(ProgramAllocNode<ir::TSInterfaceHeritage>(superPartialRef));
             partialInterface->Extends().back()->SetParent(partialInterface);
         }
@@ -889,7 +889,7 @@ void ETSChecker::CreateConstructorForPartialType(ir::ClassDefinition *const part
     const auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>::Enter(VarBinder(), scope);
 
     // Create ctor
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const ctor = CreateNonStaticClassInitializer(classCtx.GetScope(), recordTable);
     auto *const ctorFunc = ctor->Function();
     if (partialClassDef->IsDeclare()) {
@@ -916,7 +916,7 @@ ir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, par
         varbinder::LexicalScope<varbinder::GlobalScope>::Enter(VarBinder(), classDeclProgram->GlobalScope());
 
     // Create class name, and declaration variable
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const classId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
     ES2PANDA_ASSERT(classId != nullptr);
     const auto [decl, var] = VarBinder()->NewVarDecl<varbinder::ClassDecl>(classId->Start(), classId->Name());
@@ -925,7 +925,7 @@ ir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, par
     // Create class definition node
     const auto classCtx = varbinder::LexicalScope<varbinder::ClassScope>(VarBinder());
     auto *const classDef =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProgramAllocNode<ir::ClassDefinition>(ProgramAllocator(), classId, ir::ClassDefinitionModifiers::DECLARATION,
                                               ir::ModifierFlags::NONE, Language(Language::Id::ETS));
     ES2PANDA_ASSERT(classDef != nullptr);
@@ -933,7 +933,7 @@ ir::ClassDefinition *ETSChecker::CreateClassPrototype(util::StringView name, par
     classDef->SetVariable(var);
 
     // Create class declaration node
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const classDecl = ProgramAllocNode<ir::ClassDeclaration>(classDef, ProgramAllocator());
     ES2PANDA_ASSERT(classDecl != nullptr);
     classDecl->SetParent(classDeclProgram->Ast());
@@ -979,7 +979,7 @@ Type *ETSChecker::HandleUnionForPartialType(ETSUnionType *const typeToBePartial)
 
     for (auto *const typeFromUnion : unionTypeNode->ConstituentTypes()) {
         if ((typeFromUnion->Variable() != nullptr) && (typeFromUnion->Variable()->Declaration() != nullptr)) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             newTypesForUnion.emplace_back(CreatePartialType(typeFromUnion));
         } else {
             newTypesForUnion.emplace_back(typeFromUnion);
@@ -993,25 +993,25 @@ Type *ETSChecker::CreatePartialTypeClassDef(ir::ClassDefinition *const partialCl
                                             ir::ClassDefinition *const classDef, ETSObjectType *const typeToBePartial,
                                             varbinder::RecordTable *const recordTableToUse)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     CreatePartialClassDeclaration(partialClassDef, classDef);
 
     // Run checker
     auto *const partialType = partialClassDef->Check(this)->AsETSObjectType();
 
     for (auto *interface : typeToBePartial->Interfaces()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         partialType->AddInterface(CreatePartialType(interface)->AsETSObjectType());
     }
 
     partialType->SetBaseType(typeToBePartial);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     CreateConstructorForPartialType(partialClassDef, partialType, recordTableToUse);
 
     // Create partial type for super type
     if (typeToBePartial != GlobalETSObjectType()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         auto *const partialSuper = CreatePartialType((classDef->Super() == nullptr || !classDef->Super()->IsTypeNode())
                                                          ? GlobalETSObjectType()
                                                          : classDef->Super()->TsType());
@@ -1038,15 +1038,15 @@ std::pair<ir::ScriptFunction *, ir::Identifier *> ETSChecker::CreateScriptFuncti
     ir::ScriptFunction *func {};
     ir::Identifier *id {};
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const body = ProgramAllocNode<ir::BlockStatement>(ProgramAllocator(), std::move(statements));
     ES2PANDA_ASSERT(body != nullptr);
     body->SetScope(scope);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     id = ProgramAllocNode<ir::Identifier>(util::UString(std::string("constructor"), ProgramAllocator()).View(),
                                           ProgramAllocator());
     auto funcSignature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     func = ProgramAllocNode<ir::ScriptFunction>(
         ProgramAllocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature),
                                                                     ir::ScriptFunctionFlags::CONSTRUCTOR |
@@ -1073,7 +1073,7 @@ ir::MethodDefinition *ETSChecker::CreateNonStaticClassInitializer(varbinder::Cla
 
     const auto funcParamCtx = varbinder::LexicalScope<varbinder::FunctionParamScope>::Enter(VarBinder(), paramScope);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto [func, id] = CreateScriptFunctionForConstructor(functionScope);
 
     paramScope->BindNode(func);
@@ -1087,12 +1087,12 @@ ir::MethodDefinition *ETSChecker::CreateNonStaticClassInitializer(varbinder::Cla
     VarBinder()->AsETSBinder()->BuildFunctionName(func);
     VarBinder()->Functions().push_back(functionScope);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *funcExpr = ProgramAllocNode<ir::FunctionExpression>(func);
     auto *const ctor =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProgramAllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
-                                               // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                                               
                                                id->Clone(ProgramAllocator(), classScope->Node()), funcExpr,
                                                ir::ModifierFlags::NONE, ProgramAllocator(), false);
 

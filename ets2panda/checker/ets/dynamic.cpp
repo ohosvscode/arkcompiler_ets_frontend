@@ -85,13 +85,13 @@ void ProcessScopesNode(ETSChecker *checker, ir::AstNode *node)
 
 ir::ETSParameterExpression *ETSChecker::AddParam(util::StringView name, ir::TypeNode *type)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *paramIdent = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
     if (type != nullptr) {
         paramIdent->SetTsTypeAnnotation(type);
         type->SetParent(paramIdent);
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return ProgramAllocNode<ir::ETSParameterExpression>(paramIdent, false, ProgramAllocator());
 }
 
@@ -105,13 +105,13 @@ std::pair<ir::ScriptFunction *, ir::Identifier *> ETSChecker::CreateStaticScript
     ir::Identifier *id;
 
     builder(&statements, nullptr);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *body = ProgramAllocNode<ir::BlockStatement>(ProgramAllocator(), std::move(statements));
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     id = ProgramAllocNode<ir::Identifier>(compiler::Signatures::CCTOR, ProgramAllocator());
     auto signature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
     // clang-format off
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     func = ProgramAllocNode<ir::ScriptFunction>(
         ProgramAllocator(), ir::ScriptFunction::ScriptFunctionData {
                         body,
@@ -136,12 +136,12 @@ std::pair<ir::ScriptFunction *, ir::Identifier *> ETSChecker::CreateScriptFuncti
     ir::Identifier *id;
 
     builder(&statements, &params);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *body = ProgramAllocNode<ir::BlockStatement>(ProgramAllocator(), std::move(statements));
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     id = ProgramAllocNode<ir::Identifier>(compiler::Signatures::CTOR, ProgramAllocator());
     auto funcSignature = ir::FunctionSignature(nullptr, std::move(params), nullptr);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     func = ProgramAllocNode<ir::ScriptFunction>(
         ProgramAllocator(), ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature),
                                                                     ir::ScriptFunctionFlags::CONSTRUCTOR |
@@ -156,13 +156,13 @@ std::pair<ir::ScriptFunction *, ir::Identifier *> ETSChecker::CreateScriptFuncti
 ir::ClassStaticBlock *ETSChecker::CreateClassStaticInitializer(const ClassInitializerBuilder &builder,
                                                                [[maybe_unused]] ETSObjectType *type)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto [func, id] = CreateStaticScriptFunction(builder);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *funcExpr = ProgramAllocNode<ir::FunctionExpression>(func);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *staticBlock = ProgramAllocNode<ir::ClassStaticBlock>(funcExpr, ProgramAllocator());
     ES2PANDA_ASSERT(staticBlock != nullptr);
     staticBlock->AddModifier(ir::ModifierFlags::STATIC);
@@ -173,16 +173,16 @@ ir::ClassStaticBlock *ETSChecker::CreateClassStaticInitializer(const ClassInitia
 ir::MethodDefinition *ETSChecker::CreateClassInstanceInitializer(const ClassInitializerBuilder &builder,
                                                                  [[maybe_unused]] ETSObjectType *type)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto [func, id] = CreateScriptFunction(builder);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *funcExpr = ProgramAllocNode<ir::FunctionExpression>(func);
 
     auto *ctor =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProgramAllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::CONSTRUCTOR,
-                                               // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                                               
                                                id->Clone(ProgramAllocator(), nullptr), funcExpr,
                                                ir::ModifierFlags::NONE, ProgramAllocator(), false);
     return ctor;
@@ -190,15 +190,15 @@ ir::MethodDefinition *ETSChecker::CreateClassInstanceInitializer(const ClassInit
 
 ir::ClassDeclaration *ETSChecker::BuildClass(util::StringView name, const ClassBuilder &builder)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *classId = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
 
     auto *classDef =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProgramAllocNode<ir::ClassDefinition>(ProgramAllocator(), classId, ir::ClassDefinitionModifiers::CLASS_DECL,
                                               ir::ModifierFlags::NONE, Language(Language::Id::ETS));
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *classDecl = ProgramAllocNode<ir::ClassDeclaration>(classDef, ProgramAllocator());
 
     VarBinder()->Program()->Ast()->AddStatement(classDecl);
@@ -225,7 +225,7 @@ ir::MethodDefinition *ETSChecker::CreateClassMethod(const std::string_view name,
                                                     ir::ModifierFlags modifierFlags, const MethodBuilder &builder)
 {
     ArenaVector<ir::Expression *> params(ProgramAllocator()->Adapter());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *id = ProgramAllocNode<ir::Identifier>(name, ProgramAllocator());
 
     ArenaVector<ir::Statement *> statements(ProgramAllocator()->Adapter());
@@ -233,25 +233,25 @@ ir::MethodDefinition *ETSChecker::CreateClassMethod(const std::string_view name,
 
     builder(&statements, &params, &returnType);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *body = ProgramAllocNode<ir::BlockStatement>(ProgramAllocator(), std::move(statements));
     auto funcSignature = ir::FunctionSignature(
         nullptr, std::move(params),
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         returnType == nullptr ? nullptr : ProgramAllocNode<ir::OpaqueTypeNode>(returnType, ProgramAllocator()));
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *func = ProgramAllocNode<ir::ScriptFunction>(
         ProgramAllocator(),
         ir::ScriptFunction::ScriptFunctionData {body, std::move(funcSignature), funcFlags, modifierFlags});
 
     func->SetIdent(id);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *funcExpr = ProgramAllocNode<ir::FunctionExpression>(func);
     auto *method =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProgramAllocNode<ir::MethodDefinition>(ir::MethodDefinitionKind::METHOD,
-                                               // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                                               
                                                func->Id()->Clone(ProgramAllocator(), nullptr), funcExpr, modifierFlags,
                                                ProgramAllocator(), false);
 

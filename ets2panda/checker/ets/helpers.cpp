@@ -308,7 +308,7 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
         // find the reference in the global class first, then in the global scope
         resolved = FindVariableInGlobal(ident, options);
         if (UNLIKELY(resolved == nullptr && debugInfoPlugin_ != nullptr)) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             resolved = debugInfoPlugin_->FindIdentifier(ident);
         }
     }
@@ -332,7 +332,7 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
     }
 
     ident->SetVariable(resolved);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     ValidateResolvedIdentifier(ident);
 
     ValidatePropertyAccess(resolved, Context().ContainingClass(), ident->Start());
@@ -598,7 +598,7 @@ checker::Type *ETSChecker::CheckArrayElements(ir::ArrayExpression *init)
                                        : GlobalDoubleBuiltinType()
                                  : CreateETSUnionType(std::move(elementTypes));
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return CreateETSResizableArrayType(elementType);
 }
 
@@ -685,7 +685,7 @@ void ETSChecker::InferAliasLambdaType(ir::TypeNode *localTypeAnnotation, ir::Arr
         ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
         if (lambda->Params().size() == localTypeAnnotation->AsETSFunctionType()->Params().size() &&
             NeedTypeInference(lambda)) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             InferTypesForLambda(lambda, localTypeAnnotation->AsETSFunctionType());
         }
     }
@@ -774,7 +774,7 @@ static bool SetPreferredTypeForExpression(ETSChecker *checker, ir::Identifier *i
     }
 
     if (typeAnnotation != nullptr && init->IsArrowFunctionExpression()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         checker->InferAliasLambdaType(typeAnnotation, init->AsArrowFunctionExpression());
     }
 
@@ -975,7 +975,7 @@ checker::Type *ETSChecker::CheckVariableDeclaration(ir::Identifier *ident, ir::T
 
     checker::Type *initType = nullptr;
     if (init != nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         if (!CheckInit(ident, typeAnnotation, init, annotationType, bindingVar)) {
             init->SetTsType(GlobalTypeError());
         } else {
@@ -1042,7 +1042,7 @@ void ETSChecker::VariableTypeFromInitializer(varbinder::Variable *variable, Type
 static checker::Type *ResolveGetter(checker::ETSChecker *checker, ir::MemberExpression *const expr,
                                     ETSFunctionType *funcType)
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto signature = checker->FindRelativeExtensionGetter(expr, funcType);
     if (signature != nullptr) {
         return signature->ReturnType();
@@ -1078,7 +1078,7 @@ Signature *ETSChecker::FindRelativeExtensionGetter(ir::MemberExpression *const e
 
     ArenaVector<ir::Expression *> arguments(ProgramAllocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     Signature *signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(),
                                               "call", TypeRelationFlag::NO_THROW);
     if (signature != nullptr) {
@@ -1102,12 +1102,12 @@ Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, E
     arguments.insert(arguments.begin(), expr->Object());
     if (expr->Parent()->IsAssignmentExpression()) {
         arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(), "call",
                                        TypeRelationFlag::NO_THROW);
     } else {
         // When handle ++a.m, a.m++, is mean to check whether a.m(xx, 1) existed.
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         Type *getterReturnType = ResolveGetter(this, expr, funcType);
         expr->SetTsType(getterReturnType);
         arguments.emplace_back(expr);
@@ -1139,7 +1139,7 @@ checker::Type *ETSChecker::GetExtensionAccessorReturnType(ir::MemberExpression *
             LogError(diagnostic::EXTENSION_GETTER_INVALID_CTX, {}, assignExpr->Start());
             return GlobalTypeError();
         }
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         auto signature = FindRelativeExtensionSetter(expr, eAccType);
         if (signature != nullptr && !expr->Parent()->IsUpdateExpression()) {
             // for a.m += otherExpr, we need to validateSignature again.
@@ -1149,7 +1149,7 @@ checker::Type *ETSChecker::GetExtensionAccessorReturnType(ir::MemberExpression *
             arguments.emplace_back(expr->Object());
             arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
             signature =
-                // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                
                 ValidateSignatures(candidateSig, nullptr, arguments, expr->Start(), "call", TypeRelationFlag::NO_THROW);
         }
 
@@ -1159,7 +1159,7 @@ checker::Type *ETSChecker::GetExtensionAccessorReturnType(ir::MemberExpression *
         }
     }
     expr->SetExtensionAccessorType(eAccType);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return ResolveGetter(this, expr, eAccType);
 }
 
@@ -1686,7 +1686,7 @@ Type *ETSChecker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypePa
     }
 
     if (typeParams == nullptr && typeAliasNode->TypeParams() == nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return GetReferencedTypeBase(name);
     }
 
@@ -1699,7 +1699,7 @@ Type *ETSChecker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypePa
         }
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     Type *const aliasType = GetReferencedTypeBase(name);
     auto substitution = Substitution {};
     auto relation = Relation();
@@ -1726,7 +1726,7 @@ Type *ETSChecker::HandleTypeAlias(ir::Expression *const name, const ir::TSTypePa
         }
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     ValidateGenericTypeAliasForClonedNode(typeAliasNode->AsTSTypeAliasDeclaration(), typeParams);
 
     return aliasType->Substitute(Relation(), &substitution);
@@ -1922,7 +1922,7 @@ Type *ETSChecker::GetReferencedTypeBase(ir::Expression *name)
 
     ES2PANDA_ASSERT(name->IsIdentifier());
     if (name->AsIdentifier()->Variable() == nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         VarBinder()->AsETSBinder()->LookupTypeReference(name->AsIdentifier());
     }
 
@@ -2675,7 +2675,7 @@ void ETSChecker::InferTypesForLambda(ir::ScriptFunction *lambda, ir::ETSFunction
             continue;
         }
 
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         Type *inferredType = calleeType->Params()[i]->AsETSParameterExpression()->TypeAnnotation()->Check(this);
         bool isPrimitive = inferredType != nullptr && inferredType->IsETSPrimitiveType();
         if (!isPrimitive && maybeSubstitutedFunctionSig != nullptr) {
@@ -2766,7 +2766,7 @@ ir::Expression *ETSChecker::GenerateImplicitInstantiateArg(const std::string &cl
     std::string implicitInstantiateArgument = "()=>{return new " + className + "()}";
     parser::Program program(ProgramAllocator(), VarBinder());
     auto parser = parser::ETSParser(&program, nullptr, DiagnosticEngine());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *argExpr = parser.CreateExpression(implicitInstantiateArgument);
     // NOTE(kaskov): #23399 We temporary delete SourceRange of all artificially created nodes (not from original
     // Lexer()), because all errors, which created by this code, will got a segfault. That caused because Program exist
@@ -2825,19 +2825,19 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
 
     ir::Expression *baseExpression;
     if ((field->Modifiers() & ir::ModifierFlags::SUPER_OWNER) != 0U) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         baseExpression = ProgramAllocator()->New<ir::SuperExpression>();
     } else {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         baseExpression = ProgramAllocator()->New<ir::ThisExpression>();
     }
     baseExpression->SetParent(classDef);
     baseExpression->SetTsType(classDef->TsType());
 
     auto *memberExpression =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProgramAllocNode<ir::MemberExpression>(baseExpression,
-                                               // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                                               
                                                field->Key()->AsIdentifier()->Clone(ProgramAllocator(), nullptr),
                                                ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
     memberExpression->SetTsType(field->TsType());
@@ -2848,15 +2848,15 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     }
 
     if (!isSetter) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         stmts.push_back(ProgramAllocNode<ir::ReturnStatement>(memberExpression));
         return;
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *paramIdent = field->Key()->AsIdentifier()->Clone(ProgramAllocator(), nullptr);
     if (field->TypeAnnotation() != nullptr) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         auto *const typeAnnotation = field->TypeAnnotation()->Clone(ProgramAllocator(), paramIdent);
         paramIdent->SetTsTypeAnnotation(typeAnnotation);
         ReInitScopesForTypeAnnotation(this, typeAnnotation, paramScope);
@@ -2864,7 +2864,7 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
         paramIdent->SetTsType(field->TsType());
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *paramExpression = ProgramAllocNode<ir::ETSParameterExpression>(paramIdent, false, ProgramAllocator());
     paramExpression->SetRange(paramIdent->Range());
 
@@ -2877,20 +2877,20 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     paramExpression->SetVariable(paramVar);
     params.push_back(paramExpression);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto ident = ProgramAllocNode<ir::Identifier>(paramExpression->Ident()->Name(), ProgramAllocator());
     ident->SetVariable(paramExpression->Variable());
     ident->SetTsTypeAnnotation(nullptr);
     auto *assignmentExpression =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ProgramAllocNode<ir::AssignmentExpression>(memberExpression, ident, lexer::TokenType::PUNCTUATOR_SUBSTITUTION);
     ident->SetParent(assignmentExpression);
     assignmentExpression->SetTsType(paramVar->TsType());
 
     assignmentExpression->SetRange({field->Start(), field->End()});
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     stmts.push_back(ProgramAllocNode<ir::ExpressionStatement>(assignmentExpression));
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     stmts.push_back(ProgramAllocator()->New<ir::ReturnStatement>(nullptr));
 }
 
@@ -2923,25 +2923,25 @@ static std::tuple<ir::ScriptFunction *, varbinder::FunctionScope *, ir::Modifier
 
     ArenaVector<ir::Expression *> params(checker->ProgramAllocator()->Adapter());
     ArenaVector<ir::Statement *> stmts(checker->ProgramAllocator()->Adapter());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     checker->GenerateGetterSetterBody(stmts, params, field, paramScope, isSetter);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto funcFlags = isSetter ? ir::ScriptFunctionFlags::SETTER
                               : ir::ScriptFunctionFlags::GETTER | ir::ScriptFunctionFlags::HAS_RETURN;
     auto *returnTypeAnn = isSetter || field->TypeAnnotation() == nullptr
                               ? nullptr
-                              // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+                              
                               : field->TypeAnnotation()->Clone(checker->ProgramAllocator(), nullptr);
     ReInitScopesForTypeAnnotation(checker, returnTypeAnn, paramScope);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     ir::ModifierFlags modifierFlag =
         (ir::ModifierFlags::PUBLIC |
          static_cast<ir::ModifierFlags>(property->Modifiers() & ir::ModifierFlags::DECLARE) |
          (isSetter ? ir::ModifierFlags::SETTER : ir::ModifierFlags::GETTER));
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *func = checker->ProgramAllocNode<ir::ScriptFunction>(
         checker->ProgramAllocator(),
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         ir::ScriptFunction::ScriptFunctionData {GenGetterSetterBodyHelper(checker, stmts, property, functionScope),
                                                 ir::FunctionSignature(nullptr, std::move(params), returnTypeAnn),
                                                 funcFlags, modifierFlag});
@@ -2955,18 +2955,18 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
                                                               ETSChecker *checker)
 {
     auto [func, functionScope, modifierFlag] =
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         GenGetterSetterScriptFunc(property, field, classScope, isSetter, checker);
     func->SetRange(field->Range());
     func->SetScope(functionScope);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *methodIdent = property->Key()->AsIdentifier()->Clone(checker->ProgramAllocator(), nullptr);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *funcExpr = checker->ProgramAllocNode<ir::FunctionExpression>(func);
     CHECK_NOT_NULL(funcExpr);
     funcExpr->SetRange(func->Range());
     func->AddFlag(ir::ScriptFunctionFlags::METHOD);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *method = checker->ProgramAllocNode<ir::MethodDefinition>(
         isSetter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET, methodIdent, funcExpr, modifierFlag,
         checker->ProgramAllocator(), false);
@@ -2984,7 +2984,7 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     method->SetRange(field->Range());
     auto *methodFunc = method->Function();
     CHECK_NOT_NULL(methodFunc);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     methodFunc->SetIdent(methodId->Clone(checker->ProgramAllocator(), nullptr));
     methodFunc->AddModifier(method->Modifiers());
     method->SetVariable(var);
@@ -3008,7 +3008,7 @@ ir::ClassProperty *GetImplementationClassProp(ETSChecker *checker, ir::ClassProp
     if (!isSuperOwner) {
         auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
         auto *const scope = checker->Scope()->AsClassScope();
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         auto *const classProp = checker->ClassPropToImplementationProp(
             interfaceProp->Clone(checker->ProgramAllocator(), originalProp->Parent()), scope);
         classType->AddProperty<PropertyType::INSTANCE_FIELD>(classProp->Key()->Variable()->AsLocalVariable());
@@ -3067,7 +3067,7 @@ void ETSChecker::SetupGetterSetterFlags(ir::ClassProperty *originalProp, ETSObje
 void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *originalProp, ETSObjectType *classType)
 {
     auto *const classDef = classType->GetDeclNode()->AsClassDefinition();
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *interfaceProp = originalProp->Clone(ProgramAllocator(), originalProp->Parent());
     interfaceProp->ClearModifier(ir::ModifierFlags::GETTER_SETTER);
 
@@ -3079,10 +3079,10 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
     ReInitScopesForTypeAnnotation(this, interfaceProp->TypeAnnotation(), scope);
     compiler::InitScopesPhaseETS::RunExternalNode(interfaceProp->Value(), VarBinder());
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const classProp = GetImplementationClassProp(this, interfaceProp, originalProp, classType);
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     ir::MethodDefinition *getter = GenerateDefaultGetterSetter(interfaceProp, classProp, scope, false, this);
     classDef->EmplaceBody(getter);
 
@@ -3090,7 +3090,7 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
 
     ir::MethodDefinition *setter =
         !classProp->IsConst()
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             ? GenerateDefaultGetterSetter(interfaceProp, classProp, Scope()->AsClassScope(), true, this)
             : nullptr;
 
@@ -3127,12 +3127,12 @@ void ETSChecker::CreateTransformedCallee(ir::Identifier *ident, ir::Identifier *
     ir::MemberExpression *transformedCallee = nullptr;
     classId->SetRange(ident->Range());
     if (ident->Parent()->IsMemberExpression()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         transformedCallee = ProgramAllocNode<ir::MemberExpression>(
             ident->Parent()->AsMemberExpression(), methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
         ident->Parent()->AsMemberExpression()->SetParent(transformedCallee);
     } else {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         transformedCallee = ProgramAllocNode<ir::MemberExpression>(
             classId, methodId, ir::MemberExpressionKind::PROPERTY_ACCESS, false, false);
         transformedCallee->SetParent(callExpr);
@@ -3181,26 +3181,26 @@ bool ETSChecker::TryTransformingToStaticInvoke(ir::Identifier *const ident, cons
                  ident->Start());
         return true;
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *classId = ProgramAllocNode<ir::Identifier>(className, ProgramAllocator());
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *methodId = ProgramAllocNode<ir::Identifier>(propertyName, ProgramAllocator());
     if (propertyName == compiler::Signatures::STATIC_INSTANTIATE_METHOD) {
         methodId->SetVariable(instantiateMethod);
     } else if (propertyName == compiler::Signatures::STATIC_INVOKE_METHOD) {
         methodId->SetVariable(invokeMethod);
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     CreateTransformedCallee(ident, classId, methodId, callExpr);
     if (instantiateMethod != nullptr) {
         auto lexScope {varbinder::LexicalScope<varbinder::Scope>::Enter(VarBinder(), compiler::NearestScope(callExpr))};
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         auto *argExpr = GenerateImplicitInstantiateArg(std::string(className));
 
         argExpr->SetParent(callExpr);
         argExpr->SetRange(ident->Range());
 
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         VarBinder()->AsETSBinder()->HandleCustomNodes(argExpr);
 
         auto &arguments = callExpr->Arguments();
@@ -3284,7 +3284,7 @@ void ETSChecker::ETSObjectTypeDeclNode(ETSChecker *checker, ETSObjectType *const
     }
 
     if (declNode->IsClassDefinition() && !declNode->AsClassDefinition()->IsClassDefinitionChecked()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         checker->CheckClassDefinition(declNode->AsClassDefinition());
     }
 }
@@ -3296,10 +3296,10 @@ ir::CallExpression *ETSChecker::CreateExtensionAccessorCall(ETSChecker *checker,
     if (expr->Object()->IsETSNewClassInstanceExpression()) {
         args.insert(args.begin(), expr->Object());
         callExpr =
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             checker->ProgramAllocNode<ir::CallExpression>(expr->Property(), std::move(args), nullptr, false, false);
     } else {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         callExpr = checker->ProgramAllocNode<ir::CallExpression>(expr, std::move(args), nullptr, false, false);
     }
     ES2PANDA_ASSERT(callExpr != nullptr);

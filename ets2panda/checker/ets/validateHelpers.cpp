@@ -110,7 +110,7 @@ void ETSChecker::ValidateCallExpressionIdentifier(ir::Identifier *const ident, T
     if (type->IsETSFunctionType()) {
         return;
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     if (TryTransformingToStaticInvoke(ident, type)) {
         return;
     }
@@ -200,14 +200,14 @@ void ETSChecker::ValidateResolvedIdentifier(ir::Identifier *const ident)
     }
 
     auto *smartType = Context().GetSmartCast(resolved);
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const resolvedType = GetApparentType(smartType != nullptr ? smartType : GetTypeOfVariable(resolved));
     bool isValidResolved =
         resolved != nullptr && !resolved->Declaration()->PossibleTDZ() &&
         !(resolvedType->IsETSFunctionType() && !resolved->Declaration()->Node()->IsTSTypeAliasDeclaration());
     switch (ident->Parent()->Type()) {
         case ir::AstNodeType::CALL_EXPRESSION:
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             ValidateCallExpressionIdentifier(ident, resolvedType);
             break;
         case ir::AstNodeType::ETS_NEW_CLASS_INSTANCE_EXPRESSION:
@@ -280,7 +280,7 @@ void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaratio
         return;
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     auto *const clonedNode = typeAliasNode->TypeAnnotation()->Clone(Allocator(), typeAliasNode);
 
     // Basic check, we really don't want to change the original type nodes, more precise checking should be made
@@ -325,7 +325,7 @@ void ETSChecker::ValidateGenericTypeAliasForClonedNode(ir::TSTypeAliasDeclaratio
                 return node;
             }
 
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             return typeParamType->Clone(Allocator(), nullptr);
         },
         TRANSFORMATION_NAME);

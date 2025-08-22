@@ -1378,7 +1378,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         ValidateOverriding(classType, classDef->Start());
     }
 
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     TransformProperties(classType);
     CheckClassElement(classDef);
 
@@ -2249,7 +2249,7 @@ ETSFunctionType *ETSChecker::ResolveAccessorTypeByFlag(ir::MemberExpression *con
         }
 
         if (funcType != nullptr && funcType->IsExtensionAccessorType() &&
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             FindRelativeExtensionGetter(memberExpr, funcType) != nullptr) {
             finalRes = funcType;
         }
@@ -2271,7 +2271,7 @@ ETSFunctionType *ETSChecker::ResolveAccessorTypeByFlag(ir::MemberExpression *con
         }
 
         if (funcType != nullptr && funcType->IsExtensionAccessorType() &&
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             FindRelativeExtensionSetter(memberExpr, funcType) != nullptr) {
             finalRes = funcType;
         }
@@ -2293,7 +2293,7 @@ std::vector<ResolveResult *> ETSChecker::ValidateAccessor(ir::MemberExpression *
     auto *funcType = eAcc != nullptr ? eAcc->TsType()->AsETSFunctionType() : nullptr;
     auto *propType = oAcc != nullptr ? oAcc->TsType()->AsETSFunctionType() : nullptr;
     searchFlag = memberExpr->Parent()->IsUpdateExpression() ? searchFlag | PropertySearchFlags::IS_SETTER : searchFlag;
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     ETSFunctionType *finalRes = ResolveAccessorTypeByFlag(memberExpr, propType, funcType, searchFlag);
     std::vector<ResolveResult *> resolveRes = {};
     if (finalRes == nullptr) {
@@ -2392,7 +2392,7 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
 
     if (target->GetDeclNode() != nullptr && target->GetDeclNode()->IsClassDefinition() &&
         !target->GetDeclNode()->AsClassDefinition()->IsClassDefinitionChecked()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         this->CheckClassDefinition(target->GetDeclNode()->AsClassDefinition());
     }
     const auto *const targetRef = GetTargetRef(memberExpr);
@@ -2422,7 +2422,7 @@ std::vector<ResolveResult *> ETSChecker::ResolveMemberReference(const ir::Member
     // Note: validate originalAccessor and extensionAccessor.
     if ((IsVariableGetterSetter(prop) || IsVariableExtensionAccessor(globalFunctionVar)) &&
         ((searchFlag & PropertySearchFlags::IS_GETTER) != 0 || (searchFlag & PropertySearchFlags::IS_SETTER) != 0)) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return ValidateAccessor(const_cast<ir::MemberExpression *>(memberExpr), prop, globalFunctionVar, searchFlag);
     }
 
@@ -2627,7 +2627,7 @@ void ETSChecker::TransformProperties(ETSObjectType *classType)
         }
         CheckReadonlyClassPropertyInImplementedInterface(classType, field);
         classType->RemoveProperty<checker::PropertyType::INSTANCE_FIELD>(field);
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         GenerateGetterSetterPropertyAndMethod(originalProp, classType);
     }
 
@@ -2704,21 +2704,21 @@ void ETSChecker::AddElementsToModuleObject(ETSObjectType *moduleObj, const util:
 static Type *GetApparentTypeUtilityTypes(checker::ETSChecker *checker, Type *type)
 {
     if (type->IsETSReadonlyType()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return checker->GetApparentType(type->AsETSReadonlyType()->GetUnderlying()->GetConstraintType());
     }
     if (type->IsETSAwaitedType()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return checker->GetApparentType(type->AsETSAwaitedType()->GetUnderlying()->GetConstraintType());
     }
     if (type->IsETSPartialTypeParameter()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return checker->CreatePartialType(
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             checker->GetApparentType(type->AsETSPartialTypeParameter()->GetUnderlying()->GetConstraintType()));
     }
     if (type->IsETSNonNullishType()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return checker->GetApparentType(type->AsETSNonNullishType()->GetUnderlying()->GetConstraintType());
     }
     return type;
@@ -2747,7 +2747,7 @@ Type *ETSChecker::GetApparentType(Type *type)
     }
 
     if (type->IsETSTypeParameter()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return cached(GetApparentType(type->AsETSTypeParameter()->GetConstraintType()));
     }
 
@@ -2755,16 +2755,16 @@ Type *ETSChecker::GetApparentType(Type *type)
         //  For the recursive type aliases its target type is not ready at the moment of union type creation
         //  (and assemblyLUB type constructing).
         if (auto *targetType = type->AsETSTypeAliasType()->GetTargetType(); targetType != nullptr) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             return cached(GetApparentType(targetType));
         }
         return type;
     }
 
     if (type->IsETSNonNullishType()) {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return cached(
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             GetNonNullishType(GetApparentType(type->AsETSNonNullishType()->GetUnderlying()->GetConstraintType())));
     }
     if (type->IsETSArrayType()) {
@@ -2777,19 +2777,19 @@ Type *ETSChecker::GetApparentType(Type *type)
         bool differ = false;
         ArenaVector<checker::Type *> newConstituent(ProgramAllocator()->Adapter());
         for (auto const &ct : type->AsETSUnionType()->ConstituentTypes()) {
-            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            
             newConstituent.push_back(GetApparentType(ct));
             differ |= (newConstituent.back() != ct);
         }
         return cached(differ ? CreateETSUnionType(std::move(newConstituent)) : type);
     }
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return cached(GetApparentTypeUtilityTypes(this, type));
 }
 
 Type const *ETSChecker::GetApparentType(Type const *type) const
 {
-    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    
     return const_cast<Type const *>(const_cast<ETSChecker *>(this)->GetApparentType(const_cast<Type *>(type)));
 }
 

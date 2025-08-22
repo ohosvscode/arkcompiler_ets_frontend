@@ -297,7 +297,7 @@ public:
     void AddElementsToModuleObject(ETSObjectType *moduleObj, const util::StringView &str);
     void ComputeApparentType(Type *type)
     {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         [[maybe_unused]] auto x = GetApparentType(type);
     }
     [[nodiscard]] Type *GetApparentType(Type *type);
@@ -895,14 +895,14 @@ public:
     template <typename T, typename... Args>
     T *AllocNode(Args &&...args)
     {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return util::NodeAllocator::ForceSetParent<T>(Allocator(), std::forward<Args>(args)...);
     }
 
     template <typename T, typename... Args>
     T *ProgramAllocNode(Args &&...args)
     {
-        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        
         return util::NodeAllocator::ForceSetParent<T>(ProgramAllocator(), std::forward<Args>(args)...);
     }
 
