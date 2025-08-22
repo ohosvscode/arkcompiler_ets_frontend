@@ -306,9 +306,9 @@ ir::AstNode *FindTokenOnLeftOfPosition(es2panda_Context *context, size_t positio
 SignatureHelpItems GetSignatureHelpItems(es2panda_Context *ctx, size_t position,
                                          SignatureHelpTriggerReason triggeredReason,
                                          CancellationToken cancellationToken);
-std::optional<InfoType> GetCandidateOrTypeInfo(const std::optional<ArgumentListInfo> info, ir::AstNode *parent,
+std::optional<InfoType> GetCandidateOrTypeInfo(const std::optional<ArgumentListInfo> info,
                                                const bool onlyUseSyntacticOwners);
-checker::Signature *GetResolvedSignatureForSignatureHelp(const ir::AstNode *call, const ir::AstNode *parent,
+checker::Signature *GetResolvedSignatureForSignatureHelp(const ir::AstNode *call,
                                                          std::vector<checker::Signature *> &candidates);
 
 }  // namespace ark::es2panda::lsp
