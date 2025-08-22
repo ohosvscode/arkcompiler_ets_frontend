@@ -415,7 +415,6 @@ set(ES2PANDA_LIB_SRC
   ir/statement.cpp
   ir/statements/annotationDeclaration.cpp
   ir/statements/annotationUsage.cpp
-  ir/statements/assertStatement.cpp
   ir/statements/blockStatement.cpp
   ir/statements/breakStatement.cpp
   ir/statements/classDeclaration.cpp

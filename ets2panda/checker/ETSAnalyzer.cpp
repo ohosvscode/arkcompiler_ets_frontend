@@ -3077,12 +3077,6 @@ checker::Type *ETSAnalyzer::Check(ir::ImportNamespaceSpecifier *st) const
     return checker->GetImportSpecifierObjectType(importDecl, st->Local()->AsIdentifier());
 }
 
-// compile methods for STATEMENTS in alphabetical order
-checker::Type *ETSAnalyzer::Check([[maybe_unused]] ir::AssertStatement *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 checker::Type *ETSAnalyzer::Check(ir::BlockStatement *st) const
 {
     ETSChecker *checker = GetETSChecker();

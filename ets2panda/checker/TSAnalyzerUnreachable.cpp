@@ -259,11 +259,6 @@ checker::Type *TSAnalyzer::Check([[maybe_unused]] ir::ImportSpecifier *st) const
 {
     ES2PANDA_UNREACHABLE();
 }
-// compile methods for STATEMENTS in alphabetical order
-checker::Type *TSAnalyzer::Check([[maybe_unused]] ir::AssertStatement *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
 
 checker::Type *TSAnalyzer::Check([[maybe_unused]] ir::ClassDeclaration *st) const
 {

@@ -1198,11 +1198,6 @@ void ETSCompiler::Compile(const ir::StringLiteral *expr) const
     etsg->SetAccumulatorType(expr->TsType());
 }
 
-void ETSCompiler::Compile([[maybe_unused]] const ir::AssertStatement *st) const
-{
-    ES2PANDA_UNREACHABLE();
-}
-
 void ETSCompiler::Compile(const ir::BlockStatement *st) const
 {
     ETSGen *etsg = GetETSGen();

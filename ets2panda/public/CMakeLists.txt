@@ -219,7 +219,6 @@ set (HEADERS_TO_BE_PARSED
     ${ES2PANDA_ROOT}/ir/ts/tsVoidKeyword.h
     ${ES2PANDA_ROOT}/ir/statements/whileStatement.h
     ${ES2PANDA_ROOT}/ir/expressions/taggedTemplateExpression.h
-    ${ES2PANDA_ROOT}/ir/statements/assertStatement.h
     ${ES2PANDA_ROOT}/checker/types/ets/etsUnionType.h
     ${ES2PANDA_ROOT}/checker/types/ts/stringType.h
     ${ES2PANDA_ROOT}/ir/expressions/literals/booleanLiteral.h
@@ -407,7 +406,6 @@ set (ES2PANDA_API_GENERATED
     ${LIBGEN_DIR}/gen/headers/ir/expressions/binaryExpression.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ts/bigintLiteralType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/superExpression.yaml
-    ${LIBGEN_DIR}/gen/headers/ir/statements/assertStatement.yaml
     ${LIBGEN_DIR}/gen/headers/ir/ts/tsStringKeyword.yaml
     ${LIBGEN_DIR}/gen/headers/checker/types/ets/etsAsyncFuncReturnType.yaml
     ${LIBGEN_DIR}/gen/headers/ir/expressions/assignmentExpression.yaml
