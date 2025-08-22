@@ -32,7 +32,6 @@ import { logStatistics } from '../lib/statistics/StatisticsLogger';
 import { compileLintOptions, getEtsLoaderPath } from '../lib/ts-compiler/Compiler';
 import { processSyncErr, processSyncOut } from '../lib/utils/functions/ProcessWrite';
 import { parseCommandLine } from './CommandLineParser';
-import { getwholeRules } from '../lib/utils/functions/ConfiguredRulesProcess';
 
 export function run(): void {
   const commandLineArgs = process.argv.slice(2);
@@ -62,36 +61,74 @@ export function run(): void {
   }
 }
 
+
 async function runIdeInteractiveMode(cmdOptions: CommandLineOptions): Promise<void> {
   cmdOptions.followSdkSettings = true;
   cmdOptions.disableStrictDiagnostics = true;
+
   const timeRecorder = new TimeRecorder();
   const scanTaskRelatedInfo = {} as ScanTaskRelatedInfo;
   const compileOptions = compileLintOptions(cmdOptions);
+
   scanTaskRelatedInfo.cmdOptions = cmdOptions;
   scanTaskRelatedInfo.timeRecorder = timeRecorder;
   scanTaskRelatedInfo.compileOptions = compileOptions;
+
   await executeScanTask(scanTaskRelatedInfo);
 
+  // ============== 最终过滤（仅依据描述里的短码） ==============
+  const mergedProblems = scanTaskRelatedInfo.mergedProblems;
+
+  // 从 HomeCheck 阶段塞进来的“被禁用子规则（值为0）”
+  const disabledLeavesArr: string[] = (cmdOptions as any).__disabledHomecheckLeaves || [];
+
+  // 统一为短码集合：@migration/xxx-yyy -> xxx-yyy（小写）
+  const disabledShort = new Set(
+    disabledLeavesArr
+      .map(id => id.split('/').pop())
+      .filter(Boolean)
+      .map(s => (s as string).toLowerCase())
+  );
+
+  // 从描述里提取 (xxx-yyy) 的短码
+  const pickShortFromDesc = (desc?: string): string | null => {
+    if (!desc) return null;
+    const m = desc.match(/\(([a-z0-9-]+)\)/i);
+    return m ? m[1].toLowerCase() : null;
+  };
+
+  // 依据短码过滤；提取不到短码则保留，避免误删
+  const filtered = new Map<string, ProblemInfo[]>();
+  for (const [file, probs] of mergedProblems) {
+    const keep = probs.filter((p: ProblemInfo) => {
+      const short = pickShortFromDesc(p.rule);
+      if (!short) return true;
+      return !disabledShort.has(short);
+    });
+    if (keep.length) filtered.set(file, keep);
+  }
+
+  // ============== 统计与输出都使用过滤后的结果 ==============
   const statisticsReportInPutInfo = scanTaskRelatedInfo.statisticsReportInPutInfo;
   statisticsReportInPutInfo.statisticsReportName = 'scan-problems-statistics.json';
-  statisticsReportInPutInfo.totalProblemNumbers = getTotalProblemNumbers(scanTaskRelatedInfo.mergedProblems);
+  statisticsReportInPutInfo.totalProblemNumbers = getTotalProblemNumbers(filtered);
   statisticsReportInPutInfo.cmdOptions = cmdOptions;
   statisticsReportInPutInfo.timeRecorder = timeRecorder;
-  statisticsReportInPutInfo.wholeRules = getwholeRules();
 
-  if (!cmdOptions.linterOptions.migratorMode && statisticsReportInPutInfo.cmdOptions.linterOptions.projectFolderList) {
+  if (!cmdOptions.linterOptions.migratorMode &&
+      statisticsReportInPutInfo.cmdOptions.linterOptions.projectFolderList) {
     await statistic.generateScanProbelemStatisticsReport(statisticsReportInPutInfo);
   }
 
-  const mergedProblems = scanTaskRelatedInfo.mergedProblems;
-  const reportData = Object.fromEntries(mergedProblems);
-  const reportName: string = 'scan-report.json';
+  const reportData = Object.fromEntries(filtered);
+  const reportName = 'scan-report.json';
   await statistic.generateReportFile(reportName, reportData, cmdOptions.outputFilePath);
-  for (const [filePath, problems] of mergedProblems) {
+
+  for (const [filePath, problems] of filtered) {
     const reportLine = JSON.stringify({ filePath, problems }) + '\n';
     await processSyncOut(reportLine);
   }
+
   await processSyncErr('{"content":"report finish","messageType":1,"indictor":1}\n');
   process.exit(0);
 }

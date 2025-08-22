@@ -4,7 +4,9 @@
   "main": "dist/tslinter.js",
   "bin": "bin/tslinter.js",
   "files": [
-    "dist/*","rule-config.json","docs/rules-cn/*"
+    "dist/**",
+    "rule-config.json",
+    "docs/rules-cn/**"
   ],
   "private": true,
   "license": "Apache-2.0",
@@ -15,7 +17,8 @@
     "clean": "rimraf build dist bundle",
     "compile": "npm run tsc",
     "postcompile": "node scripts/testRunner/post-compile.mjs",
-    "build": "npm run clean && npm run compile && npm run webpack && npm run pack:linter",
+    "copy-assets": "node scripts/copy-assets.js",
+    "build": "npm run clean && npm run compile && npm run webpack && npm run copy-assets && npm run pack:linter",
     "install-ohos-typescript": "node scripts/install-ohos-typescript-and-homecheck.mjs",
     "pack:linter": "rimraf bundle && mkdir bundle && npm pack && mv panda-tslinter-*.tgz bundle",
     "pretest": " npm run fix",

@@ -1,0 +1,43 @@
+{
+  "rules": {
+    "@migration/arkts-obj-literal-generate-class-instance": 1,
+    "@migration/arkts-no-ts-like-as": 1,
+    "@migration/arkui-data-observation": 1,
+    "@migration/arkui-stateful-appstorage": 1,
+    "@migration/arkui-no-update-in-build": 1,
+    "@migration/arkui-custombuilder-passing": 1,
+    "@migration/no-method-overriding-field-check": 1,
+    "@migration/interop-assign": 1,
+    "@migration/interop-js-modify-property": 1,
+    "@migration/arkts-interop-s2d-object-literal": 1,
+    "@migration/arkts-interop-s2d-dynamic-call-builtin-api-not-in-static": 1,
+
+    "@migration/arkts-instance-method-bind-this": 1,
+    "@migration/arkui-buildparam-passing": 1,
+
+    "@migration/arkts-interop-d2s-dynamic-object-on-static-instance": 1,
+    "@migration/arkts-interop-d2s-dynamic-reflect-on-static-instance": 1,
+    "@migration/arkts-interop-d2s-static-object-on-dynamic-instance": 1,
+    "@migration/arkts-interop-d2s-static-reflect-on-dynamic-instance": 1,
+    "@migration/arkts-interop-s2d-dynamic-object-on-static-instance": 1,
+    "@migration/arkts-interop-s2d-dynamic-reflect-on-static-instance": 1,
+    "@migration/arkts-interop-s2d-static-object-on-dynamic-instance": 1,
+    "@migration/arkts-interop-s2d-static-reflect-on-dynamic-instance": 1,
+    "@migration/arkts-interop-ts2s-ts-object-on-static-instance": 1,
+    "@migration/arkts-interop-ts2s-ts-reflect-on-static-instance": 1,
+    "@migration/arkts-interop-js2s-js-object-on-static-instance": 1,
+    "@migration/arkts-interop-js2s-js-reflect-on-static-instance": 1,
+
+    "@migration/arkts-interop-d2s-object-literal": 1,
+    "@migration/arkts-interop-ts2s-object-literal": 1,
+
+    "@migration/arkts-interop-s2d-boxed-type": 1,
+    "@migration/arkts-interop-d2s-boxed-type": 1,
+    "@migration/arkts-interop-ts2s-boxed-type": 1,
+    "@migration/arkts-interop-js2s-boxed-type": 1,
+
+    "@migration/arkts-numeric-semantic": 1,
+    "@migration/sdk-api-num2int": 1,
+    "@migration/arkts-array-index-expr-type": 1
+  }
+}
