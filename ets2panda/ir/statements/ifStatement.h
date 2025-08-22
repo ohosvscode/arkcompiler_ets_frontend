@@ -49,10 +49,7 @@ public:
         return test_;
     }
 
-    void SetTest(Expression *test) noexcept
-    {
-        test_ = test;
-    }
+    void SetTest(Expression *test) noexcept;
 
     [[nodiscard]] const Statement *Consequent() const noexcept
     {
