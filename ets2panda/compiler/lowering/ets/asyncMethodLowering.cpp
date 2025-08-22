@@ -227,4 +227,4 @@ bool AsyncMethodLowering::PerformForModule(public_lib::Context *ctx, parser::Pro
 
     return true;
 }
-}  // namespace ark::es2panda::compiler
+}  // namespace ark::es2panda::compilerr
