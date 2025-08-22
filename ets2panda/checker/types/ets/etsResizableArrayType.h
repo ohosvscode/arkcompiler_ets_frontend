@@ -28,6 +28,7 @@ public:
                         ETSObjectFlags::CLASS | ETSObjectFlags::BUILTIN_ARRAY | ETSObjectFlags::RESOLVED_SUPER),
           element_(nullptr)
     {
+        ES2PANDA_ASSERT(IsETSResizableArrayType());
         SetSuperType(super);
     }
 
@@ -35,6 +36,7 @@ public:
                                    std::tuple<ir::AstNode *, ETSObjectFlags, TypeRelation *> info)
         : ETSObjectType(allocator, name, compiler::Signatures::BUILTIN_ARRAY, info), element_(nullptr)
     {
+        ES2PANDA_ASSERT(IsETSResizableArrayType());
     }
 
     explicit ETSResizableArrayType(ThreadSafeArenaAllocator *allocator, ETSObjectType *super, TypeRelation *relation,
@@ -46,6 +48,7 @@ public:
                               relation)),
           element_(element)
     {
+        ES2PANDA_ASSERT(IsETSResizableArrayType());
         SetSuperType(super);
         variable_ = super->Variable();
     }

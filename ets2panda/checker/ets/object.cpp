@@ -1339,11 +1339,7 @@ void ETSChecker::CheckClassDefinition(ir::ClassDefinition *classDef)
         classType->SuperType()->GetDeclNode()->Check(this);
     }
 
-    if (classType->GetDeclNode() != classDef) {
-        ES2PANDA_ASSERT(IsAnyError());
-        classDef->SetTsType(GlobalTypeError());
-        return;
-    }
+    ES2PANDA_ASSERT(classType->GetDeclNode() == classDef);
 
     auto newStatus = checker::CheckerStatus::IN_CLASS;
     if (Context().ContainingClass() != classType) {

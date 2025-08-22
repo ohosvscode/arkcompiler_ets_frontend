@@ -287,10 +287,12 @@ static ETSObjectType *InitializeGlobalBuiltinObjectType(ETSChecker *checker, Glo
 
     auto const setType = [checker](GlobalTypeId slotId, Type *type) {
         auto &slot = checker->GetGlobalTypesHolder()->GlobalTypes()[helpers::ToUnderlying(slotId)];
-        if (slot == nullptr) {
-            slot = type;
+        if (UNLIKELY(slot != nullptr)) {
+            ES2PANDA_ASSERT(checker->IsAnyError());
+            return type;
         }
-        return slot;
+        slot = type;
+        return type;
     };
 
     auto *const programAllocator = checker->ProgramAllocator();
@@ -381,8 +383,8 @@ ETSObjectType *ETSChecker::CreateETSObjectType(ir::AstNode *declNode, ETSObjectF
                                                                     Relation());
         }
     } else if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
-        objectType = ProgramAllocator()->New<ETSResizableArrayType>(ProgramAllocator(), name,
-                                                                    std::make_tuple(declNode, flags, Relation()));
+        objectType = ProgramAllocator()->New<ETSResizableArrayType>(
+            ProgramAllocator(), name, std::make_tuple(declNode, flags | ETSObjectFlags::BUILTIN_ARRAY, Relation()));
     } else {
         objectType = ProgramAllocator()->New<ETSObjectType>(ProgramAllocator(), name, internalName,
                                                             std::make_tuple(declNode, flags, Relation()));
