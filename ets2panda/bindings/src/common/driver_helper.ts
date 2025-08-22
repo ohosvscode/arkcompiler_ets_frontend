@@ -47,7 +47,6 @@ export class DriverHelper {
     if (state <= global.es2panda._ContextState(this._ctx.peer)) {
       return;
     }
-
     try {
       global.es2panda._ProceedToState(this._ctx.peer, state);
       if (global.es2panda._ContextState(this._ctx.peer) === Es2pandaContextState.ES2PANDA_STATE_ERROR) {
@@ -94,6 +93,30 @@ export class DriverHelper {
       isolated_,
       recordFile
     );
+  }
+
+  public generateAbcForExternal(
+    filenames: string[]
+  ): Context {
+    let ctx = global.es2panda._CreateContextGenerateAbcForExternalSourceFiles(this._cfg.peer, filenames.length, passStringArray(filenames));
+    this._ctx = new Context(ctx);
+    return this._ctx;
+  }
+
+  public getConfig(): Config {
+    return this._cfg;
+  }
+  static memInitialize(pandaLibPath: string): void {
+    global.es2pandaPublic._MemInitialize(pandaLibPath);
+  }
+
+  static memFinalize(config: KPointer, globalContext: KPointer): void {
+    global.es2panda._DestroyContext(globalContext);
+    global.es2panda._DestroyConfig(config);
+    global.es2pandaPublic._MemFinalize();
+  }
+  public createGlobalContext(externalFileList: string[], fileNum: KInt): KNativePointer {
+    return global.es2pandaPublic._CreateGlobalContext(this._cfg.peer, passStringArray(externalFileList), fileNum);
   }
 }
 

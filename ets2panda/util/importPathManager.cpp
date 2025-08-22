@@ -483,6 +483,8 @@ static std::string FormRelativeModuleName(std::string relPath)
         relPath = relPath.substr(1);
     }
     std::replace(relPath.begin(), relPath.end(), util::PATH_DELIMITER, '.');
+    std::cout << "RELPATH" << std::endl;
+    std::cout << relPath << std::endl;
     return relPath;
 }
 

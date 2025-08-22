@@ -3,6 +3,8 @@
   "compilerOptions": {
     "target": "es2017",
     "module": "commonjs",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
     "moduleResolution": "node",
     "composite": true,
     "incremental": true,
@@ -16,9 +18,9 @@
     "forceConsistentCasingInFileNames": true,
     "outDir": "./dist",
     "baseUrl": ".",
-    "rootDir": "./src",
+    "rootDir": "./src"
   },
   "include": [
-    "./src/**/*.ts",
+    "./src/**/*.ts"
   ]
 }

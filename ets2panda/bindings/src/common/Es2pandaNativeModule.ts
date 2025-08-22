@@ -87,6 +87,9 @@ export class Es2pandaNativeModule {
   ): KPtr {
     throw new Error('Not implemented');
   }
+  _CreateContextGenerateAbcForExternalSourceFiles(configPtr: KPtr, fileNamesCount: KInt, filenames: string[] | Uint8Array):  KPtr {
+    throw new Error('Not implemented');
+  }
   _CreateContextFromFile(config: KPtr, filename: String): KPtr {
     throw new Error('Not implemented');
   }

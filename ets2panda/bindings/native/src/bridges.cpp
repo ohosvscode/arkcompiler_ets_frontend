@@ -15,6 +15,21 @@
 
 #include "common.h"
 
+#include "public/es2panda_lib.h"
+#include "declgen_ets2ts/declgenEts2Ts.h"
+
+// NOLINTBEGIN
+inline KUInt UnpackUInt(const KByte *bytes)
+{
+    const KUInt oneByte = 8U;
+    const KUInt twoByte = 16U;
+    const KUInt threeByte = 24U;
+    return (static_cast<KUInt>(bytes[0]) | (static_cast<KUInt>(bytes[1]) << oneByte) |
+            (static_cast<KUInt>(bytes[twoByte / oneByte]) << twoByte) |
+            (static_cast<KUInt>(bytes[threeByte / oneByte]) << threeByte));
+}
+// NOLINTEND
+
 KNativePointer impl_ProceedToState(KNativePointer contextPtr, KInt state)
 {
     auto context = reinterpret_cast<es2panda_Context *>(contextPtr);
@@ -47,12 +62,36 @@ TS_INTEROP_3(CreateContextFromStringWithHistory, KNativePointer, KNativePointer,
 KInt impl_GenerateTsDeclarationsFromContext(KNativePointer contextPtr, KStringPtr &outputDeclEts, KStringPtr &outputEts,
                                             KBoolean exportAll, KBoolean isolated, KStringPtr &recordFile)
 {
-    auto context = reinterpret_cast<es2panda_Context *>(contextPtr);
-    return static_cast<KInt>(GetPublicImpl()->GenerateTsDeclarationsFromContext(
-        context, outputDeclEts.Data(), outputEts.Data(), exportAll != 0, isolated != 0, recordFile.Data()));
+    using ark::es2panda::declgen_ets2ts::DeclgenOptions;
+    using ark::es2panda::declgen_ets2ts::GenerateTsDeclarations;
+    auto *context = reinterpret_cast<es2panda_Context *>(contextPtr);
+    DeclgenOptions declgenOpts = {exportAll != 0, isolated != 0, GetStringCopy(outputDeclEts), GetStringCopy(outputEts),
+                                  GetStringCopy(recordFile)};
+    return static_cast<KInt>(GenerateTsDeclarations(context, declgenOpts));
 }
 TS_INTEROP_6(GenerateTsDeclarationsFromContext, KInt, KNativePointer, KStringPtr, KStringPtr, KBoolean, KBoolean,
              KStringPtr)
+
+KNativePointer impl_CreateContextGenerateAbcForExternalSourceFiles(KNativePointer configPtr, KInt fileNamesCount,
+                                                                   KStringArray filenames)
+{
+    auto config = reinterpret_cast<es2panda_Config *>(configPtr);
+    const std::size_t headerLen = 4;
+    if (fileNamesCount <= 0) {
+        return nullptr;
+    }
+    const char **externalFileList = new const char *[fileNamesCount];
+    std::size_t position = headerLen;
+    std::size_t strLen;
+    for (std::size_t i = 0; i < static_cast<std::size_t>(fileNamesCount); ++i) {
+        strLen = UnpackUInt(filenames + position);
+        position += headerLen;
+        externalFileList[i] = strdup(std::string(reinterpret_cast<const char *>(filenames + position), strLen).c_str());
+        position += strLen;
+    }
+    return GetPublicImpl()->CreateContextGenerateAbcForExternalSourceFiles(config, fileNamesCount, externalFileList);
+}
+TS_INTEROP_3(CreateContextGenerateAbcForExternalSourceFiles, KNativePointer, KNativePointer, KInt, KStringArray)
 
 KNativePointer impl_CreateContextFromFile(KNativePointer configPtr, KStringPtr &filenamePtr)
 {

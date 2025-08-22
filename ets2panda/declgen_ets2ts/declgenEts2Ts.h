@@ -44,6 +44,8 @@ bool ValidateDeclgenOptions(const DeclgenOptions &options, checker::ETSChecker *
 bool WriteOutputFiles(const DeclgenOptions &options, const std::string &combinedEts, const std::string &combinedDEts,
                       checker::ETSChecker *checker);
 
+bool GenerateTsDeclarations(es2panda_Context *ctx, const DeclgenOptions &declgenOptions);
+
 class TSDeclGen {
 public:
     TSDeclGen(checker::ETSChecker *checker, declgen::IsolatedDeclgenChecker *isolatedDeclgenChecker,
