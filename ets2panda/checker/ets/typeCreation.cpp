@@ -29,52 +29,52 @@ namespace ark::es2panda::checker {
 
 ByteType *ETSChecker::CreateByteType(int8_t value)
 {
-    return ProgramAllocator()->New<ByteType>(value);
+    return Allocator()->New<ByteType>(value);
 }
 
 ETSBooleanType *ETSChecker::CreateETSBooleanType(bool value)
 {
-    return ProgramAllocator()->New<ETSBooleanType>(value);
+    return Allocator()->New<ETSBooleanType>(value);
 }
 
 DoubleType *ETSChecker::CreateDoubleType(double value)
 {
-    return ProgramAllocator()->New<DoubleType>(value);
+    return Allocator()->New<DoubleType>(value);
 }
 
 FloatType *ETSChecker::CreateFloatType(float value)
 {
-    return ProgramAllocator()->New<FloatType>(value);
+    return Allocator()->New<FloatType>(value);
 }
 
 IntType *ETSChecker::CreateIntType(int32_t value)
 {
-    return ProgramAllocator()->New<IntType>(value);
+    return Allocator()->New<IntType>(value);
 }
 
 LongType *ETSChecker::CreateLongType(int64_t value)
 {
-    return ProgramAllocator()->New<LongType>(value);
+    return Allocator()->New<LongType>(value);
 }
 
 ShortType *ETSChecker::CreateShortType(int16_t value)
 {
-    return ProgramAllocator()->New<ShortType>(value);
+    return Allocator()->New<ShortType>(value);
 }
 
 CharType *ETSChecker::CreateCharType(char16_t value)
 {
-    return ProgramAllocator()->New<CharType>(value);
+    return Allocator()->New<CharType>(value);
 }
 
 ETSBigIntType *ETSChecker::CreateETSBigIntLiteralType(util::StringView value)
 {
-    return ProgramAllocator()->New<ETSBigIntType>(ProgramAllocator(), GlobalBuiltinETSBigIntType(), Relation(), value);
+    return Allocator()->New<ETSBigIntType>(Allocator(), GlobalBuiltinETSBigIntType(), Relation(), value);
 }
 
 ETSStringType *ETSChecker::CreateETSStringLiteralType(util::StringView value)
 {
-    return ProgramAllocator()->New<ETSStringType>(ProgramAllocator(), GlobalBuiltinETSStringType(), Relation(), value);
+    return Allocator()->New<ETSStringType>(Allocator(), GlobalBuiltinETSStringType(), Relation(), value);
 }
 
 ETSResizableArrayType *ETSChecker::CreateETSMultiDimResizableArrayType(Type *element, size_t dimSize)
@@ -115,12 +115,12 @@ ETSArrayType *ETSChecker::CreateETSArrayType(Type *elementType, bool isCachePoll
         return res->second;
     }
 
-    auto *arrayType = ProgramAllocator()->New<ETSArrayType>(elementType);
+    auto *arrayType = Allocator()->New<ETSArrayType>(elementType);
 
     ES2PANDA_ASSERT(arrayType != nullptr);
     std::stringstream ss;
     arrayType->ToAssemblerTypeWithRank(ss);
-    // arrayType->SetAssemblerName(util::UString(ss.str(), ProgramAllocator()).View());
+    // arrayType->SetAssemblerName(util::UString(ss.str(), Allocator()).View());
 
     auto it = arrayTypes_.insert({{elementType, isCachePolluting}, arrayType});
     if (it.second && (!elementType->IsTypeParameter() || !elementType->IsETSTypeParameter())) {
@@ -142,13 +142,13 @@ Type *ETSChecker::CreateGradualType(Type *type, Language const lang)
         return type;
     }
     if (type->IsETSUnionType()) {
-        ArenaVector<Type *> copied(ProgramAllocator()->Adapter());
+        ArenaVector<Type *> copied(Allocator()->Adapter());
         for (auto const &t : type->AsETSUnionType()->ConstituentTypes()) {
             copied.push_back(CreateGradualType(t, lang));
         }
         return CreateETSUnionType(std::move(copied));
     }
-    return ProgramAllocator()->New<GradualType>(type);
+    return Allocator()->New<GradualType>(type);
 }
 
 Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
@@ -157,14 +157,14 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
         return nullptr;
     }
 
-    ArenaVector<Type *> newConstituentTypes(ProgramAllocator()->Adapter());
+    ArenaVector<Type *> newConstituentTypes(Allocator()->Adapter());
     newConstituentTypes.assign(constituentTypes.begin(), constituentTypes.end());
 
     ETSUnionType::NormalizeTypes(Relation(), newConstituentTypes);
     if (newConstituentTypes.size() == 1) {
         return newConstituentTypes[0];
     }
-    auto *un = ProgramAllocator()->New<ETSUnionType>(this, std::move(newConstituentTypes));
+    auto *un = Allocator()->New<ETSUnionType>(this, std::move(newConstituentTypes));
     auto ut = un->GetAssemblerType().Mutf8();
     if (std::count_if(ut.begin(), ut.end(), [](char c) { return c == ','; }) > 0) {
         unionAssemblerTypes_.insert(un->GetAssemblerType());
@@ -175,17 +175,17 @@ Type *ETSChecker::CreateETSUnionType(Span<Type *const> constituentTypes)
 ETSTypeAliasType *ETSChecker::CreateETSTypeAliasType(util::StringView name, const ir::AstNode *declNode,
                                                      bool isRecursive)
 {
-    return ProgramAllocator()->New<ETSTypeAliasType>(this, name, declNode, isRecursive);
+    return Allocator()->New<ETSTypeAliasType>(this, name, declNode, isRecursive);
 }
 
 ETSFunctionType *ETSChecker::CreateETSArrowType(Signature *signature)
 {
-    return ProgramAllocator()->New<ETSFunctionType>(this, signature);
+    return Allocator()->New<ETSFunctionType>(this, signature);
 }
 
 ETSFunctionType *ETSChecker::CreateETSMethodType(util::StringView name, ArenaVector<Signature *> &&signatures)
 {
-    return ProgramAllocator()->New<ETSFunctionType>(this, name, std::move(signatures));
+    return Allocator()->New<ETSFunctionType>(this, name, std::move(signatures));
 }
 
 static SignatureFlags ConvertToSignatureFlags(ir::ModifierFlags inModifiers, ir::ScriptFunctionFlags inFunctionFlags)
@@ -225,7 +225,7 @@ Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir
         ES2PANDA_ASSERT(IsAnyError());
         return nullptr;
     }
-    auto signature = ProgramAllocator()->New<Signature>(info, returnType, func);
+    auto signature = Allocator()->New<Signature>(info, returnType, func);
     auto convertedFlag = ConvertToSignatureFlags(func->Modifiers(), func->Flags());
     ES2PANDA_ASSERT(signature != nullptr);
     func->HasReceiver() ? signature->AddSignatureFlag(SignatureFlags::EXTENSION_FUNCTION | convertedFlag)
@@ -240,7 +240,7 @@ Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir
         ES2PANDA_ASSERT(IsAnyError());
         return nullptr;
     }
-    auto signature = ProgramAllocator()->New<Signature>(info, returnType, nullptr);
+    auto signature = Allocator()->New<Signature>(info, returnType, nullptr);
     ES2PANDA_ASSERT(signature != nullptr);
     signature->AddSignatureFlag(ConvertToSignatureFlags(ir::ModifierFlags::NONE, sff));
     // synthetic arrow type signature flags
@@ -252,18 +252,18 @@ Signature *ETSChecker::CreateSignature(SignatureInfo *info, Type *returnType, ir
 
 SignatureInfo *ETSChecker::CreateSignatureInfo()
 {
-    return ProgramAllocator()->New<SignatureInfo>(ProgramAllocator());
+    return Allocator()->New<SignatureInfo>(Allocator());
 }
 
 ETSTypeParameter *ETSChecker::CreateTypeParameter()
 {
-    return ProgramAllocator()->New<ETSTypeParameter>();
+    return Allocator()->New<ETSTypeParameter>();
 }
 
 ETSExtensionFuncHelperType *ETSChecker::CreateETSExtensionFuncHelperType(ETSFunctionType *classMethodType,
                                                                          ETSFunctionType *extensionFunctionType)
 {
-    return ProgramAllocator()->New<ETSExtensionFuncHelperType>(classMethodType, extensionFunctionType);
+    return Allocator()->New<ETSExtensionFuncHelperType>(classMethodType, extensionFunctionType);
 }
 
 static std::pair<util::StringView, util::StringView> GetObjectTypeDeclNames(ir::AstNode *node)
@@ -293,7 +293,7 @@ static ETSObjectType *InitializeGlobalBuiltinObjectType(ETSChecker *checker, Glo
         return slot;
     };
 
-    auto *const programAllocator = checker->ProgramAllocator();
+    auto *const programAllocator = checker->Allocator();
 
     switch (globalId) {
         case GlobalTypeId::ETS_OBJECT_BUILTIN: {
@@ -373,19 +373,17 @@ ETSObjectType *ETSChecker::CreateETSObjectType(ir::AstNode *declNode, ETSObjectF
     ETSObjectType *objectType = nullptr;
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
         if (declNode->AsClassDefinition()->IsIntEnumTransformed()) {
-            objectType =
-                ProgramAllocator()->New<ETSIntEnumType>(ProgramAllocator(), name, internalName, declNode, Relation());
+            objectType = Allocator()->New<ETSIntEnumType>(Allocator(), name, internalName, declNode, Relation());
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-            objectType = ProgramAllocator()->New<ETSStringEnumType>(ProgramAllocator(), name, internalName, declNode,
-                                                                    Relation());
+            objectType = Allocator()->New<ETSStringEnumType>(Allocator(), name, internalName, declNode, Relation());
         }
     } else if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
-        objectType = ProgramAllocator()->New<ETSResizableArrayType>(ProgramAllocator(), name,
-                                                                    std::make_tuple(declNode, flags, Relation()));
+        objectType =
+            Allocator()->New<ETSResizableArrayType>(Allocator(), name, std::make_tuple(declNode, flags, Relation()));
     } else {
-        objectType = ProgramAllocator()->New<ETSObjectType>(ProgramAllocator(), name, internalName,
-                                                            std::make_tuple(declNode, flags, Relation()));
+        objectType = Allocator()->New<ETSObjectType>(Allocator(), name, internalName,
+                                                     std::make_tuple(declNode, flags, Relation()));
     }
     return objectType;
 }
@@ -403,9 +401,9 @@ std::tuple<util::StringView, SignatureInfo *> ETSChecker::CreateBuiltinArraySign
     info->minArgCount = dim;
 
     for (size_t i = 0; i < dim; i++) {
-        util::UString param(std::to_string(i), ProgramAllocator());
+        util::UString param(std::to_string(i), Allocator());
         auto *paramVar =
-            varbinder::Scope::CreateVar(ProgramAllocator(), param.View(), varbinder::VariableFlags::NONE, nullptr);
+            varbinder::Scope::CreateVar(Allocator(), param.View(), varbinder::VariableFlags::NONE, nullptr);
         ES2PANDA_ASSERT(paramVar != nullptr);
         paramVar->SetTsType(GlobalIntType());
 
@@ -416,7 +414,7 @@ std::tuple<util::StringView, SignatureInfo *> ETSChecker::CreateBuiltinArraySign
 
     ss << compiler::Signatures::MANGLE_SEPARATOR << compiler::Signatures::PRIMITIVE_VOID
        << compiler::Signatures::MANGLE_SEPARATOR;
-    auto internalName = util::UString(ss.str(), ProgramAllocator()).View();
+    auto internalName = util::UString(ss.str(), Allocator()).View();
 
     return {internalName, info};
 }
@@ -487,7 +485,7 @@ void ETSChecker::ProcessTypeMembers(ETSObjectType *type, ArenaVector<Type *> &li
 
 Type *ETSChecker::CreateUnionFromKeyofType(ETSObjectType *const type)
 {
-    ArenaVector<Type *> stringLiterals(ProgramAllocator()->Adapter());
+    ArenaVector<Type *> stringLiterals(Allocator()->Adapter());
     std::deque<ETSObjectType *> superTypes;
     superTypes.push_back(type);
     auto enqueueSupers = [&](ETSObjectType *currentType) {
@@ -512,13 +510,13 @@ Type *ETSChecker::CreateUnionFromKeyofType(ETSObjectType *const type)
 
 ETSAsyncFuncReturnType *ETSChecker::CreateETSAsyncFuncReturnTypeFromPromiseType(ETSObjectType *promiseType)
 {
-    return ProgramAllocator()->New<ETSAsyncFuncReturnType>(ProgramAllocator(), Relation(), promiseType);
+    return Allocator()->New<ETSAsyncFuncReturnType>(Allocator(), Relation(), promiseType);
 }
 
 ETSAsyncFuncReturnType *ETSChecker::CreateETSAsyncFuncReturnTypeFromBaseType(Type *baseType)
 {
     auto const promiseType = CreatePromiseOf(MaybeBoxType(baseType));
-    return ProgramAllocator()->New<ETSAsyncFuncReturnType>(ProgramAllocator(), Relation(), promiseType);
+    return Allocator()->New<ETSAsyncFuncReturnType>(Allocator(), Relation(), promiseType);
 }
 
 }  // namespace ark::es2panda::checker

@@ -405,7 +405,6 @@ static pandasm::Program *ClearContextAndReturnProgam(public_lib::Context *contex
 {
     context->config = nullptr;
     context->parser = nullptr;
-    context->ClearCheckers();
     context->ClearAnalyzers();
     context->phaseManager = nullptr;
     context->parserProgram = nullptr;
@@ -433,9 +432,8 @@ static pandasm::Program *Compile(const CompilationUnit &unit, CompilerImpl *comp
         Parser(&program, unit.options, unit.diagnosticEngine, static_cast<parser::ParserStatus>(unit.rawParserStatus));
     context->parser = &parser;
     parser.SetContext(context);
-    auto checker = Checker(context->allocator, unit.diagnosticEngine, context->allocator);
     context->parserProgram = &program;
-    context->PushChecker(&checker);
+    Checker &checker = *(static_cast<Checker *>(context->CreateChecker<Checker>(unit.diagnosticEngine)));
     auto analyzer = Analyzer(&checker);
     checker.SetAnalyzer(&analyzer);
     context->PushAnalyzer(checker.GetAnalyzer());

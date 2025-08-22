@@ -320,8 +320,7 @@ Type *ETSChecker::ResolveIdentifier(ir::Identifier *ident)
                 return ident->SetTsType(GlobalTypeError());
             }
             auto [decl, var] = VarBinder()->NewVarDecl<varbinder::LetDecl>(
-                ident->Start(),
-                !ident->IsErrorPlaceHolder() ? ident->Name() : compiler::GenName(ProgramAllocator()).View());
+                ident->Start(), !ident->IsErrorPlaceHolder() ? ident->Name() : compiler::GenName(Allocator()).View());
             var->SetScope(VarBinder()->GetScope());
             ident->SetVariable(var);
             decl->BindNode(ident);
@@ -555,7 +554,7 @@ void ETSChecker::ResolveReturnStatement(checker::Type *funcReturnType, checker::
 
 checker::Type *ETSChecker::CheckArrayElements(ir::ArrayExpression *init)
 {
-    ArenaVector<checker::Type *> elementTypes(ProgramAllocator()->Adapter());
+    ArenaVector<checker::Type *> elementTypes(Allocator()->Adapter());
     for (auto *elementNode : init->AsArrayExpression()->Elements()) {
         Type *elementType = elementNode->Check(this);
         if (elementType->IsTypeError()) {
@@ -1036,7 +1035,7 @@ void ETSChecker::VariableTypeFromInitializer(varbinder::Variable *variable, Type
 
     ES2PANDA_ASSERT(annotationType->IsETSPrimitiveType());
     //  We suppose here that all required checks were passed and correct conversion is possible without accuracy loss
-    variable->SetTsType(TypeConverter::ConvertConstantTypes(initType, annotationType, ProgramAllocator()));
+    variable->SetTsType(TypeConverter::ConvertConstantTypes(initType, annotationType, Allocator()));
 }
 
 static checker::Type *ResolveGetter(checker::ETSChecker *checker, ir::MemberExpression *const expr,
@@ -1076,7 +1075,7 @@ Signature *ETSChecker::FindRelativeExtensionGetter(ir::MemberExpression *const e
         return sig;
     }
 
-    ArenaVector<ir::Expression *> arguments(ProgramAllocator()->Adapter());
+    ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
     // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
     Signature *signature = ValidateSignatures(funcType->GetExtensionAccessorSigs(), nullptr, arguments, expr->Start(),
@@ -1098,7 +1097,7 @@ Signature *ETSChecker::FindRelativeExtensionSetter(ir::MemberExpression *expr, E
     }
 
     Signature *signature = nullptr;
-    ArenaVector<ir::Expression *> arguments(ProgramAllocator()->Adapter());
+    ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
     arguments.insert(arguments.begin(), expr->Object());
     if (expr->Parent()->IsAssignmentExpression()) {
         arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
@@ -1143,8 +1142,8 @@ checker::Type *ETSChecker::GetExtensionAccessorReturnType(ir::MemberExpression *
         auto signature = FindRelativeExtensionSetter(expr, eAccType);
         if (signature != nullptr && !expr->Parent()->IsUpdateExpression()) {
             // for a.m += otherExpr, we need to validateSignature again.
-            ArenaVector<ir::Expression *> arguments(ProgramAllocator()->Adapter());
-            ArenaVector<Signature *> candidateSig(ProgramAllocator()->Adapter());
+            ArenaVector<ir::Expression *> arguments(Allocator()->Adapter());
+            ArenaVector<Signature *> candidateSig(Allocator()->Adapter());
             candidateSig.emplace_back(signature);
             arguments.emplace_back(expr->Object());
             arguments.emplace_back(expr->Parent()->AsAssignmentExpression()->Right());
@@ -1353,9 +1352,9 @@ checker::Type *CheckerContext::GetIntersectionOfTypes(checker::Type *const type1
         return type1;
     }
 
-    ArenaVector<Type *> typeSet1(checker->ProgramAllocator()->Adapter());
-    ArenaVector<Type *> typeSet2(checker->ProgramAllocator()->Adapter());
-    ArenaVector<Type *> intersection(checker->ProgramAllocator()->Adapter());
+    ArenaVector<Type *> typeSet1(checker->Allocator()->Adapter());
+    ArenaVector<Type *> typeSet2(checker->Allocator()->Adapter());
+    ArenaVector<Type *> intersection(checker->Allocator()->Adapter());
 
     if (type1->IsETSUnionType()) {
         typeSet1 = type1->AsETSUnionType()->ConstituentTypes();
@@ -2047,7 +2046,7 @@ Type *ETSChecker::HandleStringConcatenation(Type *leftType, Type *rightType)
         return GlobalETSStringLiteralType();
     }
 
-    util::UString concatenated(ProgramAllocator());
+    util::UString concatenated(Allocator());
     ConcatConstantString(concatenated, leftType);
     ConcatConstantString(concatenated, rightType);
 
@@ -2508,7 +2507,7 @@ util::StringView ETSChecker::GetHashFromTypeArguments(const ArenaVector<Type *> 
         ss << it << compiler::Signatures::MANGLE_SEPARATOR;
     }
 
-    return util::UString(ss.str(), ProgramAllocator()).View();
+    return util::UString(ss.str(), Allocator()).View();
 }
 
 util::StringView ETSChecker::GetHashFromSubstitution(const Substitution *substitution, const bool extensionFuncFlag)
@@ -2534,7 +2533,7 @@ util::StringView ETSChecker::GetHashFromSubstitution(const Substitution *substit
     if (extensionFuncFlag) {
         ss << "extensionFunctionType;";
     }
-    return util::UString(ss.str(), ProgramAllocator()).View();
+    return util::UString(ss.str(), Allocator()).View();
 }
 
 util::StringView ETSChecker::GetHashFromFunctionType(ir::ETSFunctionType *type)
@@ -2565,7 +2564,7 @@ util::StringView ETSChecker::GetHashFromFunctionType(ir::ETSFunctionType *type)
 
     ss << ";";
 
-    return util::UString(ss.str(), ProgramAllocator()).View();
+    return util::UString(ss.str(), Allocator()).View();
 }
 
 ETSObjectType *ETSChecker::GetOriginalBaseType(Type *const object)
@@ -2797,11 +2796,11 @@ ir::ClassProperty *ETSChecker::ClassPropToImplementationProp(ir::ClassProperty *
     classProp->Key()->AsIdentifier()->SetName(util::UString(newName, ProgramAllocator()).View());
     classProp->AddModifier(ir::ModifierFlags::PRIVATE);
 
-    auto *fieldDecl = ProgramAllocator()->New<varbinder::LetDecl>(classProp->Key()->AsIdentifier()->Name());
+    auto *fieldDecl = Allocator()->New<varbinder::LetDecl>(classProp->Key()->AsIdentifier()->Name());
     ES2PANDA_ASSERT(fieldDecl != nullptr);
     fieldDecl->BindNode(classProp);
 
-    auto fieldVar = scope->InstanceFieldScope()->AddDecl(ProgramAllocator(), fieldDecl, ScriptExtension::ETS);
+    auto fieldVar = scope->InstanceFieldScope()->AddDecl(Allocator(), fieldDecl, ScriptExtension::ETS);
     fieldVar->AddFlag(varbinder::VariableFlags::PROPERTY);
     fieldVar->SetScope(scope->InstanceFieldScope());
 
@@ -2868,7 +2867,7 @@ void ETSChecker::GenerateGetterSetterBody(ArenaVector<ir::Statement *> &stmts, A
     auto *paramExpression = ProgramAllocNode<ir::ETSParameterExpression>(paramIdent, false, ProgramAllocator());
     paramExpression->SetRange(paramIdent->Range());
 
-    auto [paramVar, node] = paramScope->AddParamDecl(ProgramAllocator(), VarBinder(), paramExpression);
+    auto [paramVar, node] = paramScope->AddParamDecl(Allocator(), VarBinder(), paramExpression);
     if (node != nullptr) {
         VarBinder()->ThrowRedeclaration(node->Start(), paramVar->Name(), paramVar->Declaration()->Type());
     }
@@ -2912,10 +2911,8 @@ static std::tuple<ir::ScriptFunction *, varbinder::FunctionScope *, ir::Modifier
     ir::ClassProperty *const property, ir::ClassProperty *const field, varbinder::ClassScope *classScope, bool isSetter,
     ETSChecker *checker)
 {
-    auto *paramScope =
-        checker->ProgramAllocator()->New<varbinder::FunctionParamScope>(checker->ProgramAllocator(), classScope);
-    auto *functionScope =
-        checker->ProgramAllocator()->New<varbinder::FunctionScope>(checker->ProgramAllocator(), paramScope);
+    auto *paramScope = checker->Allocator()->New<varbinder::FunctionParamScope>(checker->Allocator(), classScope);
+    auto *functionScope = checker->Allocator()->New<varbinder::FunctionScope>(checker->Allocator(), paramScope);
 
     functionScope->BindParamScope(paramScope);
     paramScope->BindFunctionScope(functionScope);
@@ -2970,9 +2967,9 @@ ir::MethodDefinition *ETSChecker::GenerateDefaultGetterSetter(ir::ClassProperty 
     auto *method = checker->ProgramAllocNode<ir::MethodDefinition>(
         isSetter ? ir::MethodDefinitionKind::SET : ir::MethodDefinitionKind::GET, methodIdent, funcExpr, modifierFlag,
         checker->ProgramAllocator(), false);
-    auto *decl = checker->ProgramAllocator()->New<varbinder::FunctionDecl>(
-        checker->ProgramAllocator(), property->Key()->AsIdentifier()->Name(), method);
-    auto *var = checker->ProgramAllocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
+    auto *decl = checker->Allocator()->New<varbinder::FunctionDecl>(checker->Allocator(),
+                                                                    property->Key()->AsIdentifier()->Name(), method);
+    auto *var = checker->Allocator()->New<varbinder::LocalVariable>(decl, varbinder::VariableFlags::VAR);
     CHECK_NOT_NULL(var);
     var->AddFlag(varbinder::VariableFlags::METHOD);
 
@@ -3095,9 +3092,9 @@ void ETSChecker::GenerateGetterSetterPropertyAndMethod(ir::ClassProperty *origin
             : nullptr;
 
     auto *const methodScope = scope->InstanceMethodScope();
-    auto *const decl = ProgramAllocator()->New<varbinder::FunctionDecl>(ProgramAllocator(), name, getter);
+    auto *const decl = Allocator()->New<varbinder::FunctionDecl>(Allocator(), name, getter);
 
-    auto *var = methodScope->AddDecl(ProgramAllocator(), decl, ScriptExtension::ETS);
+    auto *var = methodScope->AddDecl(Allocator(), decl, ScriptExtension::ETS);
     if (var == nullptr) {
         auto *const prevDecl = methodScope->FindDecl(name);
         for (const auto &method : {getter, setter}) {
@@ -3245,16 +3242,15 @@ Type *ETSChecker::GetImportSpecifierObjectType(ir::ETSImportDeclaration *importD
     auto const internalName =
         util::UString(
             moduleName.Mutf8().append(compiler::Signatures::METHOD_SEPARATOR).append(compiler::Signatures::ETS_GLOBAL),
-            ProgramAllocator())
+            Allocator())
             .View();
 
-    auto *moduleObjectType =
-        ProgramAllocator()->New<ETSObjectType>(ProgramAllocator(), moduleName, internalName,
-                                               std::make_tuple(ident, checker::ETSObjectFlags::CLASS, Relation()));
+    auto *moduleObjectType = Allocator()->New<ETSObjectType>(
+        Allocator(), moduleName, internalName, std::make_tuple(ident, checker::ETSObjectFlags::CLASS, Relation()));
 
-    auto *rootDecl = ProgramAllocator()->New<varbinder::ClassDecl>(moduleName);
+    auto *rootDecl = Allocator()->New<varbinder::ClassDecl>(moduleName);
     varbinder::LocalVariable *rootVar =
-        ProgramAllocator()->New<varbinder::LocalVariable>(rootDecl, varbinder::VariableFlags::NONE);
+        Allocator()->New<varbinder::LocalVariable>(rootDecl, varbinder::VariableFlags::NONE);
     ES2PANDA_ASSERT(rootVar != nullptr);
     rootVar->SetTsType(moduleObjectType);
 
@@ -3363,7 +3359,7 @@ checker::ETSFunctionType *ETSChecker::IntersectSignatureSets(const checker::ETSF
         std::swap(left, right);
     }
 
-    ArenaVector<checker::Signature *> intersection {ProgramAllocator()->Adapter()};
+    ArenaVector<checker::Signature *> intersection {Allocator()->Adapter()};
 
     for (const auto sig : left->CallSignatures()) {
         auto found = right->FindSpecificSignature(

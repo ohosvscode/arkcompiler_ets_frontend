@@ -27,9 +27,9 @@ public:
         : allocator_(std::make_unique<ark::ThreadSafeArenaAllocator>(SpaceType::SPACE_TYPE_COMPILER, nullptr, true)),
           publicContext_ {std::make_unique<public_lib::Context>()},
           phaseManager_ {ScriptExtension::ETS, Allocator()},
-          program_ {parser::Program::NewProgram<varbinder::ETSBinder>(Allocator())},
-          checker_ {Allocator(), diagnosticEngine_}
+          program_ {parser::Program::NewProgram<varbinder::ETSBinder>(Allocator())}
     {
+        checker_ = publicContext_->CreateChecker<checker::ETSChecker>(diagnosticEngine_)->AsETSChecker();
     }
 
     ~UnionNormalizationTest() override = default;
@@ -52,7 +52,7 @@ public:
 
     checker::ETSChecker *Checker()
     {
-        return &checker_;
+        return checker_;
     }
 
     void InitializeChecker(std::string_view fileName, std::string_view src)
@@ -60,7 +60,7 @@ public:
         InitializeChecker<parser::ETSParser, varbinder::ETSBinder, checker::ETSChecker, checker::ETSAnalyzer,
                           compiler::ETSCompiler, compiler::ETSGen, compiler::StaticRegSpiller,
                           compiler::ETSFunctionEmitter, compiler::ETSEmitter>(
-            Span(test::utils::PandaExecutablePathGetter::Get()), fileName, src, &checker_, &program_);
+            Span(test::utils::PandaExecutablePathGetter::Get()), fileName, src, checker_, &program_);
     }
 
     template <typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename AstCompiler>
@@ -115,7 +115,6 @@ public:
         publicContext_->parser = &parser;
         parser.SetContext(publicContext_.get());
         publicContext_->parserProgram = program;
-        publicContext_->PushChecker(checker);
         publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
         publicContext_->emitter = &emitter;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
@@ -167,7 +166,7 @@ private:
     ark::es2panda::compiler::PhaseManager phaseManager_;
     parser::Program program_;
     util::DiagnosticEngine diagnosticEngine_;
-    checker::ETSChecker checker_;
+    checker::ETSChecker *checker_;
 };
 
 }  // namespace ark::es2panda::gtests

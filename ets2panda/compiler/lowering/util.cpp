@@ -260,20 +260,12 @@ void Recheck(PhaseManager *phaseManager, varbinder::ETSBinder *varBinder, checke
 
         ClearHelper(program);
 
-        auto newChecker =
-            ctx->allocator->New<checker::ETSChecker>(ctx->allocator, *ctx->diagnosticEngine, ctx->allocator);
+        auto newChecker = ctx->CreateChecker<checker::ETSChecker>(*ctx->diagnosticEngine);
         auto analyzer = ctx->allocator->New<checker::ETSAnalyzer>(newChecker);
 
         ctx->PushAnalyzer(analyzer);
         newChecker->SetAnalyzer(analyzer);
         newChecker->Initialize(newVarbinder);
-        ctx->PushChecker(newChecker);
-        for (auto [_, program_list] : program->ExternalSources()) {
-            if (auto prog = program_list.front(); prog->IsASTLowered()) {
-                newChecker->SetGlobalTypesHolder(prog->Checker()->GetGlobalTypesHolder());
-                break;
-            }
-        }
 
         for (auto *phase : phaseManager->RecheckPhases()) {
             phase->Apply(ctx, program);

@@ -20,20 +20,19 @@
 #include "checker/types/ts/unionType.h"
 
 namespace ark::es2panda::checker {
-Checker::Checker(ThreadSafeArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine,
-                 ThreadSafeArenaAllocator *programAllocator)
-    : allocator_(allocator),
-      programAllocator_(programAllocator),
+Checker::Checker(util::DiagnosticEngine &diagnosticEngine)
+    : allocator_(SpaceType::SPACE_TYPE_COMPILER, nullptr, true),
       context_(this, CheckerStatus::NO_OPTS),
       diagnosticEngine_(diagnosticEngine)
 {
-    relation_ = ProgramAllocator()->New<TypeRelation>(this);
-    globalTypes_ = ProgramAllocator()->New<GlobalTypesHolder>(ProgramAllocator());
+    relation_ = Allocator()->New<TypeRelation>(this);
+    globalTypes_ = Allocator()->New<GlobalTypesHolder>(Allocator());
 }
 
 void Checker::Initialize(varbinder::VarBinder *varbinder)
 {
     varbinder_ = varbinder;
+    programAllocator_ = varbinder->GetContext()->allocator;
     scope_ = varbinder_->TopScope();
     program_ = varbinder_->Program();
 }
@@ -184,10 +183,10 @@ ScopeContext::ScopeContext(Checker *checker, varbinder::Scope *newScope)
 void Checker::CleanUp()
 {
     if (!program_->IsASTLowered()) {
-        globalTypes_ = allocator_->New<GlobalTypesHolder>(allocator_);
+        globalTypes_ = Allocator()->New<GlobalTypesHolder>(Allocator());
     }
     context_ = CheckerContext(this, CheckerStatus::NO_OPTS);
-    relation_ = allocator_->New<TypeRelation>(this);
+    relation_ = Allocator()->New<TypeRelation>(this);
     identicalResults_.Clear();
     assignableResults_.Clear();
     comparableResults_.Clear();

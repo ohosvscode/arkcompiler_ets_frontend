@@ -81,7 +81,7 @@ void ETSUnionType::InitAssemblerTypeCache(ETSChecker *checker)
         }
         ss << "}";
     }
-    assemblerTypeCache_ = util::UString(ss.str(), checker->ProgramAllocator()).View();
+    assemblerTypeCache_ = util::UString(ss.str(), checker->Allocator()).View();
 }
 
 void ETSUnionType::CanonicalizedAssemblerType(ETSChecker *checker)
@@ -136,7 +136,7 @@ void ETSUnionType::CanonicalizedAssemblerType(ETSChecker *checker)
 ETSUnionType::ETSUnionType(ETSChecker *checker, ArenaVector<Type *> &&constituentTypes)
     : Type(TypeFlag::ETS_UNION),
       constituentTypes_(std::move(constituentTypes)),
-      assemblerConstituentTypes_(checker->ProgramAllocator()->Adapter())
+      assemblerConstituentTypes_(checker->Allocator()->Adapter())
 {
     ES2PANDA_ASSERT(constituentTypes_.size() > 1);
     CanonicalizedAssemblerType(checker);

@@ -104,7 +104,7 @@ Type *ETSChecker::GetNonNullishType(Type *type)
         return type;
     }
     if (type->IsETSTypeParameter()) {
-        return ProgramAllocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
+        return Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter());
     }
     if (type->IsETSPartialTypeParameter()) {
         return type->AsETSPartialTypeParameter()->GetUnderlying();
@@ -113,7 +113,7 @@ Type *ETSChecker::GetNonNullishType(Type *type)
         return GetGlobalTypesHolder()->GlobalETSNeverType();
     }
 
-    ArenaVector<Type *> copied(ProgramAllocator()->Adapter());
+    ArenaVector<Type *> copied(Allocator()->Adapter());
     for (auto const &t : type->AsETSUnionType()->ConstituentTypes()) {
         if (t->IsETSNullType() || t->IsETSUndefinedType()) {
             continue;
@@ -143,7 +143,7 @@ Type *ETSChecker::RemoveNullType(Type *const type)
     }
 
     ES2PANDA_ASSERT(type->IsETSUnionType());
-    ArenaVector<Type *> copiedTypes(ProgramAllocator()->Adapter());
+    ArenaVector<Type *> copiedTypes(Allocator()->Adapter());
 
     for (auto *constituentType : type->AsETSUnionType()->ConstituentTypes()) {
         if (!constituentType->IsETSNullType()) {
@@ -175,7 +175,7 @@ Type *ETSChecker::RemoveUndefinedType(Type *const type)
     }
 
     ES2PANDA_ASSERT(type->IsETSUnionType());
-    ArenaVector<Type *> copiedTypes(ProgramAllocator()->Adapter());
+    ArenaVector<Type *> copiedTypes(Allocator()->Adapter());
 
     for (auto *constituentType : type->AsETSUnionType()->ConstituentTypes()) {
         if (!constituentType->IsETSUndefinedType()) {
@@ -204,7 +204,7 @@ std::pair<Type *, Type *> ETSChecker::RemoveNullishTypes(Type *type)
 
     if (type->IsETSTypeParameter()) {
         return {GetGlobalTypesHolder()->GlobalETSUnionUndefinedNull(),
-                ProgramAllocator()->New<ETSNonNullishType>(type->AsETSTypeParameter())};
+                Allocator()->New<ETSNonNullishType>(type->AsETSTypeParameter())};
     }
 
     if (type->IsETSUndefinedType() || type->IsETSNullType()) {
@@ -212,18 +212,17 @@ std::pair<Type *, Type *> ETSChecker::RemoveNullishTypes(Type *type)
     }
 
     ES2PANDA_ASSERT(type->IsETSUnionType());
-    ArenaVector<Type *> nullishTypes(ProgramAllocator()->Adapter());
-    ArenaVector<Type *> notNullishTypes(ProgramAllocator()->Adapter());
+    ArenaVector<Type *> nullishTypes(Allocator()->Adapter());
+    ArenaVector<Type *> notNullishTypes(Allocator()->Adapter());
 
     for (auto *ctype : type->AsETSUnionType()->ConstituentTypes()) {
         auto constituentType = ctype->MaybeBaseTypeOfGradualType();
         if (constituentType->IsETSUndefinedType() || constituentType->IsETSNullType()) {
             nullishTypes.push_back(constituentType);
         } else {
-            notNullishTypes.push_back(
-                !constituentType->IsETSTypeParameter()
-                    ? constituentType
-                    : ProgramAllocator()->New<ETSNonNullishType>(constituentType->AsETSTypeParameter()));
+            notNullishTypes.push_back(!constituentType->IsETSTypeParameter()
+                                          ? constituentType
+                                          : Allocator()->New<ETSNonNullishType>(constituentType->AsETSTypeParameter()));
         }
     }
 
@@ -749,7 +748,7 @@ Type *ETSChecker::ResolveUnionUncheckedType(ArenaVector<checker::Type *> &&appar
 Type *ETSChecker::GuaranteedTypeForUnionFieldAccess(ir::MemberExpression *memberExpression, ETSUnionType *etsUnionType)
 {
     const auto &types = etsUnionType->ConstituentTypes();
-    ArenaVector<checker::Type *> apparentTypes {ProgramAllocator()->Adapter()};
+    ArenaVector<checker::Type *> apparentTypes {Allocator()->Adapter()};
     const auto *prop = memberExpression->Property();
     util::StringView propertyName;
     if (prop->IsIdentifier()) {
@@ -1528,7 +1527,7 @@ bool ETSChecker::CheckLambdaTypeAnnotation(ir::ETSParameterExpression *param,
 
     // Preserve actual lambda types
     ir::ScriptFunction *const lambda = arrowFuncExpr->Function();
-    ArenaVector<ir::TypeNode *> lambdaParamTypes {ProgramAllocator()->Adapter()};
+    ArenaVector<ir::TypeNode *> lambdaParamTypes {Allocator()->Adapter()};
     for (auto *const lambdaParam : lambda->Params()) {
         lambdaParamTypes.emplace_back(lambdaParam->AsETSParameterExpression()->Ident()->TypeAnnotation());
     }

@@ -46,9 +46,9 @@ public:
           publicContext_ {std::make_unique<plib_alias::Context>()},
           phaseManager_ {ark::es2panda::ScriptExtension::ETS, Allocator()},
           program_ {parser_alias::Program::NewProgram<varbinder_alias::ETSBinder>(allocator_.get())},
-          es2pandaPath_ {PandaExecutablePathGetter::Get()[0]},
-          checker_(allocator_.get(), diagnosticEngine_)
+          es2pandaPath_ {PandaExecutablePathGetter::Get()[0]}
     {
+        checker_ = publicContext_->CreateChecker<checker_alias::ETSChecker>(diagnosticEngine_)->AsETSChecker();
     }
     ~CheckerTest() override = default;
     static void SetUpTestCase()
@@ -59,7 +59,7 @@ public:
 
     checker_alias::ETSChecker *Checker()
     {
-        return &checker_;
+        return checker_;
     }
 
     ark::ThreadSafeArenaAllocator *Allocator()
@@ -83,7 +83,7 @@ public:
         InitializeChecker<parser_alias::ETSParser, varbinder_alias::ETSBinder, checker_alias::ETSChecker,
                           checker_alias::ETSAnalyzer, compiler_alias::ETSCompiler, compiler_alias::ETSGen,
                           compiler_alias::StaticRegSpiller, compiler_alias::ETSFunctionEmitter,
-                          compiler_alias::ETSEmitter>(&es2pandaPathPtr, fileName, src, &checker_, &program_);
+                          compiler_alias::ETSEmitter>(&es2pandaPathPtr, fileName, src, checker_, &program_);
     }
 
     template <typename CustomFunc>
@@ -99,7 +99,7 @@ public:
                                             compiler_alias::ETSCompiler, compiler_alias::ETSGen,
                                             compiler_alias::StaticRegSpiller, compiler_alias::ETSFunctionEmitter,
                                             compiler_alias::ETSEmitter, CustomFunc>(&es2pandaPathPtr, fileName, src,
-                                                                                    &checker_, &program_, customFunc));
+                                                                                    checker_, &program_, customFunc));
     }
 
     template <typename CodeGen, typename RegSpiller, typename FunctionEmitter, typename Emitter, typename AstCompiler>
@@ -156,7 +156,6 @@ public:
         publicContext_->parser = &parser;
         parser.SetContext(publicContext_.get());
         publicContext_->parserProgram = program;
-        publicContext_->PushChecker(checker);
         publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
         publicContext_->emitter = &emitter;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
@@ -211,7 +210,6 @@ public:
         publicContext_->parser = &parser;
         parser.SetContext(publicContext_.get());
         publicContext_->parserProgram = program;
-        publicContext_->PushChecker(checker);
         publicContext_->PushAnalyzer(publicContext_->GetChecker()->GetAnalyzer());
         publicContext_->emitter = &emitter;
         publicContext_->diagnosticEngine = &diagnosticEngine_;
@@ -242,7 +240,7 @@ private:
     parser_alias::Program program_;
     std::string es2pandaPath_;
     util_alias::DiagnosticEngine diagnosticEngine_;
-    checker_alias::ETSChecker checker_;
+    checker_alias::ETSChecker *checker_;
 };
 
 }  // namespace test::utils

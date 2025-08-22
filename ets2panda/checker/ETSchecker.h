@@ -84,10 +84,9 @@ using TypePtr = Type *;
 
 class ETSChecker final : public Checker {
 public:
-    explicit ETSChecker(ThreadSafeArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine,
-                        ThreadSafeArenaAllocator *programAllocator = nullptr)
+    explicit ETSChecker(util::DiagnosticEngine &diagnosticEngine)
         // NOLINTNEXTLINE(readability-redundant-member-init)
-        : Checker(allocator, diagnosticEngine, programAllocator),
+        : Checker(diagnosticEngine),
           arrayTypes_(Allocator()->Adapter()),
           objectInstantiationMap_(Allocator()->Adapter()),
           invokeToArrowSignatures_(Allocator()->Adapter()),
@@ -432,7 +431,7 @@ public:
 
     ArenaSubstitution *NewArenaSubstitution()
     {
-        return ProgramAllocator()->New<ArenaSubstitution>(ProgramAllocator()->Adapter());
+        return Allocator()->New<ArenaSubstitution>(Allocator()->Adapter());
     }
 
     bool ValidateTypeSubstitution(const ArenaVector<Type *> &typeParams, Type *ctype, Type *argumentType,
@@ -1020,9 +1019,9 @@ public:
     void InitCachedComputedAbstracts()
     {
         // clang-format off
-        cachedComputedAbstracts_ = ProgramAllocator()->New<ArenaUnorderedMap<ETSObjectType *,
+        cachedComputedAbstracts_ = Allocator()->New<ArenaUnorderedMap<ETSObjectType *,
             std::pair<ArenaVector<ETSFunctionType *>,
-            ArenaUnorderedSet<ETSObjectType *>>>>(ProgramAllocator()->Adapter());
+            ArenaUnorderedSet<ETSObjectType *>>>>(Allocator()->Adapter());
         // clang-format on
     }
 

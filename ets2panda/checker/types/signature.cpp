@@ -32,7 +32,7 @@ Signature *Signature::Substitute(TypeRelation *relation, const Substitution *sub
         return this;
     }
     auto *checker = relation->GetChecker()->AsETSChecker();
-    auto *allocator = checker->ProgramAllocator();
+    auto *allocator = checker->Allocator();
     bool anyChange = false;
     SignatureInfo *newSigInfo = allocator->New<SignatureInfo>(allocator);
     ES2PANDA_ASSERT(newSigInfo != nullptr);
@@ -287,7 +287,7 @@ void Signature::AssignmentTarget([[maybe_unused]] TypeRelation *relation, [[mayb
 
 Signature *Signature::ToArrowSignature(ETSChecker *checker)
 {
-    auto *allocator = checker->ProgramAllocator();
+    auto *allocator = checker->Allocator();
     auto *sigInfo = allocator->New<SignatureInfo>(signatureInfo_, allocator);
     ES2PANDA_ASSERT(sigInfo != nullptr);
     for (auto param : sigInfo->params) {

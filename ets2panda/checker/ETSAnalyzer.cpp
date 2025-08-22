@@ -112,7 +112,7 @@ checker::Type *ETSAnalyzer::Check(ir::ClassProperty *st) const
         // its tsType. see wrong_variable_binding.ets for more details.
         auto ident = st->Id();
         auto [decl, var] = checker->VarBinder()->NewVarDecl<varbinder::LetDecl>(
-            ident->Start(), compiler::GenName(checker->ProgramAllocator()).View());
+            ident->Start(), compiler::GenName(checker->Allocator()).View());
         var->SetScope(checker->VarBinder()->GetScope());
         ident->SetVariable(var);
         decl->BindNode(ident);
@@ -316,7 +316,7 @@ void ETSAnalyzer::CheckMethodModifiers(ir::MethodDefinition *node) const
 
 static void CheckDuplicationInOverloadDeclaration(ETSChecker *const checker, ir::OverloadDeclaration *const node)
 {
-    auto overloadedNameSet = ArenaSet<std::string>(checker->ProgramAllocator()->Adapter());
+    auto overloadedNameSet = ArenaSet<std::string>(checker->Allocator()->Adapter());
     for (ir::Expression *const overloadedName : node->OverloadedList()) {
         bool isQualifiedName = true;
         std::function<std::string(ir::Expression *const)> getFullOverloadedName =
@@ -458,7 +458,7 @@ checker::Type *ETSAnalyzer::Check(ir::ETSClassLiteral *expr) const
         return expr->TsType();
     }
 
-    ArenaVector<checker::Type *> typeArgTypes(checker->ProgramAllocator()->Adapter());
+    ArenaVector<checker::Type *> typeArgTypes(checker->Allocator()->Adapter());
     typeArgTypes.push_back(exprType);  // NOTE: Box it if it's a primitive type
 
     checker::InstantiationContext ctx(checker, checker->GlobalBuiltinTypeType(), std::move(typeArgTypes),
@@ -800,7 +800,7 @@ static bool ValidArrayExprSizeForTupleSize(ETSChecker *checker, Type *possibleTu
 
 static ArenaVector<std::pair<Type *, ir::Expression *>> GetElementTypes(ETSChecker *checker, ir::ArrayExpression *expr)
 {
-    ArenaVector<std::pair<Type *, ir::Expression *>> elementTypes(checker->ProgramAllocator()->Adapter());
+    ArenaVector<std::pair<Type *, ir::Expression *>> elementTypes(checker->Allocator()->Adapter());
 
     auto *const exprPreferredType = expr->PreferredType();
     auto *const exprTupleType = exprPreferredType->IsETSTupleType() ? exprPreferredType->AsETSTupleType() : nullptr;
@@ -894,7 +894,7 @@ static bool CheckElement(ETSChecker *checker, Type *const preferredType,
 
 static Type *InferPreferredTypeFromElements(ETSChecker *checker, ir::ArrayExpression *arrayExpr)
 {
-    ArenaVector<Type *> arrayExpressionElementTypes(checker->ProgramAllocator()->Adapter());
+    ArenaVector<Type *> arrayExpressionElementTypes(checker->Allocator()->Adapter());
     for (auto *const element : arrayExpr->Elements()) {
         auto *elementType = *element->Check(checker);
         if (element->IsSpreadElement() && elementType->IsETSTupleType()) {
@@ -2777,7 +2777,7 @@ static checker::Type *GetTypeOfStringType(checker::Type *argType, ETSChecker *ch
 static checker::Type *ComputeTypeOfType(ETSChecker *checker, checker::Type *argType)
 {
     checker::Type *ret = nullptr;
-    ArenaVector<checker::Type *> types(checker->ProgramAllocator()->Adapter());
+    ArenaVector<checker::Type *> types(checker->Allocator()->Adapter());
     ES2PANDA_ASSERT(argType != nullptr);
     if (argType->IsETSUnionType()) {
         for (auto *it : argType->AsETSUnionType()->ConstituentTypes()) {
@@ -3201,7 +3201,7 @@ static void ProcessRequiredFields(ArenaUnorderedMap<util::StringView, ir::ClassP
             continue;
         }
         // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
-        auto *clone = entry.second->Clone(checker->Allocator(), st);
+        auto *clone = entry.second->Clone(checker->ProgramAllocator(), st);
         st->AddProperty(clone);
         clone->Check(checker);
     }
@@ -3228,7 +3228,7 @@ checker::Type *ETSAnalyzer::Check(ir::AnnotationUsage *st) const
     auto *annoDecl = baseName->Variable()->Declaration()->Node()->AsAnnotationDeclaration();
     annoDecl->Check(checker);
 
-    ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->ProgramAllocator()->Adapter()};
+    ArenaUnorderedMap<util::StringView, ir::ClassProperty *> fieldMap {checker->Allocator()->Adapter()};
     for (auto *it : annoDecl->Properties()) {
         auto *field = it->AsClassProperty();
         ES2PANDA_ASSERT(field->Id() != nullptr);

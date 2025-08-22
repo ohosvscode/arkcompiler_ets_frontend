@@ -64,8 +64,7 @@ using ArgRange = std::pair<uint32_t, uint32_t>;
 
 class Checker {
 public:
-    explicit Checker(ThreadSafeArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine,
-                     ThreadSafeArenaAllocator *programAllocator = nullptr);
+    explicit Checker(util::DiagnosticEngine &diagnosticEngine);
     virtual ~Checker() = default;
 
     NO_COPY_SEMANTIC(Checker);
@@ -73,7 +72,7 @@ public:
 
     [[nodiscard]] ThreadSafeArenaAllocator *Allocator() noexcept
     {
-        return allocator_;
+        return &allocator_;
     }
 
     [[nodiscard]] varbinder::Scope *Scope() const noexcept
@@ -108,7 +107,7 @@ public:
 
     void InitGlobalTypes()
     {
-        globalTypes_ = ProgramAllocator()->New<GlobalTypesHolder>(ProgramAllocator());
+        globalTypes_ = Allocator()->New<GlobalTypesHolder>(Allocator());
     }
 
     [[nodiscard]] GlobalTypesHolder *GetGlobalTypesHolder() const noexcept
@@ -236,7 +235,7 @@ public:
 
     [[nodiscard]] ThreadSafeArenaAllocator *ProgramAllocator()
     {
-        return programAllocator_ == nullptr ? allocator_ : programAllocator_;
+        return programAllocator_;
     }
 
     bool IsDeclForDynamicStaticInterop() const;
@@ -246,7 +245,7 @@ protected:
     void SetProgram(parser::Program *program);
 
 private:
-    ThreadSafeArenaAllocator *allocator_;
+    ThreadSafeArenaAllocator allocator_;
     ThreadSafeArenaAllocator *programAllocator_ {nullptr};
     CheckerContext context_;
     GlobalTypesHolder *globalTypes_ {nullptr};

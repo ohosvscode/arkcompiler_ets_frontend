@@ -121,11 +121,7 @@ struct TupleTypeInfo {
 class TSChecker : public Checker {
 public:
     // NOLINTNEXTLINE(readability-redundant-member-init)
-    explicit TSChecker([[maybe_unused]] ThreadSafeArenaAllocator *allocator, util::DiagnosticEngine &diagnosticEngine,
-                       [[maybe_unused]] ThreadSafeArenaAllocator *programAllocator)
-        : Checker(allocator, diagnosticEngine, programAllocator)
-    {
-    }
+    explicit TSChecker(util::DiagnosticEngine &diagnosticEngine) : Checker(diagnosticEngine) {}
 
     Type *GlobalNumberType()
     {

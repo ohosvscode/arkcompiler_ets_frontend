@@ -29,7 +29,7 @@ namespace {
 TEST_F(ASTVerifierTest, ValidateGetterReturnTypeAnnotation)
 {
     DiagnosticEngine de {};
-    ETSChecker checker {Allocator(), de};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -104,7 +104,7 @@ TEST_F(ASTVerifierTest, ValidateGetterHasReturnStatement)
 TEST_F(ASTVerifierTest, ValidateGetterVoidReturnStatement)
 {
     DiagnosticEngine de {};
-    ETSChecker checker {Allocator(), de};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -142,7 +142,7 @@ TEST_F(ASTVerifierTest, ValidateGetterVoidReturnStatement)
 TEST_F(ASTVerifierTest, ValidateGetterArguments)
 {
     DiagnosticEngine de {};
-    ETSChecker checker {Allocator(), de};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -184,7 +184,7 @@ TEST_F(ASTVerifierTest, ValidateGetterArguments)
 TEST_F(ASTVerifierTest, ValidateSetterReturnType)
 {
     DiagnosticEngine de {};
-    ETSChecker checker {Allocator(), de};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
@@ -225,7 +225,7 @@ TEST_F(ASTVerifierTest, ValidateSetterReturnType)
 TEST_F(ASTVerifierTest, ValidateSetterArguments)
 {
     DiagnosticEngine de {};
-    ETSChecker checker {Allocator(), de};
+    ETSChecker checker {de};
 
     char const *text =
         R"(
