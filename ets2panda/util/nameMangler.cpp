@@ -15,6 +15,8 @@
 
 #include "nameMangler.h"
 
+#include <algorithm>
+
 namespace ark::es2panda::util {
 std::string NameMangler::CreateMangledNameByTypeAndName(LangFeatureType type, const util::StringView &nodeName)
 {
