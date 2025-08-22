@@ -61,6 +61,9 @@ function main(){
     NS.overloadfoo3("abc");
 }
 
+/* @@? 25:34 Error TypeError: Overload alias is exported, then overload functions must also be exported. */
+/* @@? 25:40 Error TypeError: Overload alias is exported, then overload functions must also be exported. */
+/* @@? 35:41 Error TypeError: Overload alias is exported, then overload functions must also be exported. */
 /* @@? 49:8 Error TypeError: 'foo1' is not exported in 'NS' */
 /* @@? 50:8 Error TypeError: 'foo2' is not exported in 'NS' */
 /* @@? 52:8 Error TypeError: 'foo4' is not exported in 'NS' */

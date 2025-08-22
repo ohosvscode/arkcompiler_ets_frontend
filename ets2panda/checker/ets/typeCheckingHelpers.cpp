@@ -1703,6 +1703,12 @@ static bool CheckAccessModifierForOverloadDeclaration(ETSChecker *const checker,
         return false;
     }
 
+    if ((overLoadAliasFlags & ir::ModifierFlags::EXPORT) != 0 &&
+        (overloadedMethodFlags & ir::ModifierFlags::EXPORT) == 0) {
+        checker->LogError(diagnostic::OVERLOADED_NAME_MUST_ALSO_EXPORTED, {}, pos);
+        return false;
+    }
+
     return true;
 }
 
