@@ -15,7 +15,7 @@
 
 #include "classDeclaration.h"
 
-#include <abc2program/common/abc_file_utils.h>
+#include <common/abc_file_utils.h>
 #include <compiler/base/lreference.h>
 #include <compiler/core/compilerContext.h>
 #include <compiler/core/emitter/emitter.h>

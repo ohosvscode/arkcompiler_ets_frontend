@@ -18,7 +18,7 @@
 
 #include "ir/base/classDefinition.h"
 #include "util/ustring.h"
-#include "libpandabase/utils/arena_containers.h"
+#include "utils/arena_containers.h"
 
 namespace ark::panda_file {
 class ClassDataAccessor;

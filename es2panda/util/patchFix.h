@@ -20,7 +20,7 @@
 #include <assembly-ins.h>
 #include <assembly-literals.h>
 #include <assembly-program.h>
-#include <libpandabase/utils/arena_containers.h>
+#include <utils/arena_containers.h>
 #include <util/helpers.h>
 #include <util/symbolTable.h>
 

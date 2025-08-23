@@ -16,7 +16,7 @@
 #ifndef ES2PANDA_UTIL_SYMBOL_TABLE_H
 #define ES2PANDA_UTIL_SYMBOL_TABLE_H
 
-#include <libpandabase/utils/arena_containers.h>
+#include <utils/arena_containers.h>
 
 #include <mutex>
 
