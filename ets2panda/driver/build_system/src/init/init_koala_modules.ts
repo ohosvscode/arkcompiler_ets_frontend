@@ -27,14 +27,10 @@ export function initKoalaModules(buildConfig: BuildConfig) {
       process.env.KOALA_WRAPPER_PATH ??
       path.resolve(buildConfig.buildSdkPath, KOALA_WRAPPER_PATH_FROM_SDK);
 
+    console.log("[DEBUG] koalaWrapperPath", koalaWrapperPath)
     koalaModule = require(koalaWrapperPath);
     koalaModule.arktsGlobal.es2panda._SetUpSoPath(buildConfig.pandaSdkPath);
   }
-
-  Object.assign(buildConfig, {
-    arkts: koalaModule.arkts,
-    arktsGlobal: koalaModule.arktsGlobal,
-  });
 
   return koalaModule;
 }
@@ -43,6 +39,9 @@ export function initKoalaModules(buildConfig: BuildConfig) {
 export function initKoalaPlugins(projectConfig: BuildConfig): void {
   const uiPluginPath = path.resolve(projectConfig.buildSdkPath, UI_PLUGIN_PATH_FROM_SDK);
   const memoPluginPath = path.resolve(projectConfig.buildSdkPath, MEMO_PLUGIN_PATH_FROM_SDK);
+
+    console.log("[DEBUG] uiPluginPath", uiPluginPath)
+    console.log("[DEBUG] memoPluginPath", memoPluginPath)
 
     // TODO: need change in hvigor
     if (process.env.USE_KOALA_UI_PLUGIN) {
