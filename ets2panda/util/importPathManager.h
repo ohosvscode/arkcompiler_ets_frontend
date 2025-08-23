@@ -46,8 +46,7 @@ enum class ImportFlags {
 
 namespace enumbitops {
 template <>
-struct IsAllowedType<ark::es2panda::util::ImportFlags> : std::true_type {
-};
+struct IsAllowedType<ark::es2panda::util::ImportFlags> : std::true_type {};
 }  // namespace enumbitops
 
 namespace ark::es2panda::ir {
@@ -185,7 +184,7 @@ private:
     std::string TryMatchDependencies(std::string_view fixedPath) const;
     StringView GetRealPath(StringView path) const;
     void ProcessExternalLibraryImport(ImportMetadata &importData);
-    std::string_view tryImportFromDeclarationCache(std::string_view resolvedImportPath) const;
+    std::string_view TryImportFromDeclarationCache(std::string_view resolvedImportPath) const;
 
 public:
     void AddToParseList(const ImportMetadata &importMetadata);
