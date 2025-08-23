@@ -144,13 +144,13 @@ std::string_view ImportPathManager::tryImportFromDeclarationCache(std::string_vi
 
 ImportPathManager::ImportMetadata ImportPathManager::GatherImportMetadata(parser::Program *program,
                                                                           ImportFlags importFlags,
-                                                                          ir::StringLiteral *importPath)
+                                                                          ir::StringLiteral *importPath, Language lang)
 {
     srcPos_ = importPath->Start();
     // NOTE(dkofanov): The code below expresses the idea of 'dynamicPaths' defining separated, virtual file system.
     // Probably, paths of common imports should be isolated from the host fs as well, being resolved by 'ModuleInfo'
     // instead of 'AbsoluteName'.
-    isDynamic_ = program->IsDeclForDynamicStaticInterop();
+    isDynamic_ = lang.IsDynamic();
     auto curModulePath = isDynamic_ ? program->ModuleInfo().moduleName : program->AbsoluteName();
     auto [resolvedImportPath, resolvedIsExternalModule] = ResolvePath(curModulePath.Utf8(), importPath);
     if (resolvedImportPath.empty()) {
@@ -165,7 +165,7 @@ ImportPathManager::ImportMetadata ImportPathManager::GatherImportMetadata(parser
     if (resolvedIsExternalModule) {
         ProcessExternalLibraryImport(importData);
     } else {
-        importData.lang = ToLanguage(program->Extension()).GetId();
+        importData.lang = lang.GetId();
         importData.declPath = util::ImportPathManager::DUMMY_PATH;
         importData.ohmUrl = util::ImportPathManager::DUMMY_PATH;
     }

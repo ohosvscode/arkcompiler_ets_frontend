@@ -1311,7 +1311,7 @@ ir::ETSImportDeclaration *ETSParser::BuildImportDeclaration(ir::ImportKinds impo
                                                             util::ImportFlags importFlag)
 {
     return AllocNode<ir::ETSImportDeclaration>(
-        pathToResolve, importPathManager_->GatherImportMetadata(program, importFlag, pathToResolve),
+        pathToResolve, importPathManager_->GatherImportMetadata(program, importFlag, pathToResolve, GetContext().GetLanguage()),
         std::move(specifiers), importKind);
 }
 
