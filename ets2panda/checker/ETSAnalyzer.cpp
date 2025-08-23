@@ -958,6 +958,15 @@ static Type *GetAppropriatePreferredType(Type *originalType, std::function<bool(
         return originalType;
     }
 
+    if (originalType->IsETSAsyncFuncReturnType() &&
+        originalType->AsETSAsyncFuncReturnType()->GetPromiseTypeArg()->IsETSObjectType() &&
+        predicate(
+            originalType->AsETSAsyncFuncReturnType()->GetPromiseTypeArg()->AsETSObjectType()->GetOriginalBaseType())) {
+        return GetAppropriatePreferredType(
+            originalType->AsETSAsyncFuncReturnType()->GetPromiseTypeArg()->AsETSObjectType()->GetOriginalBaseType(),
+            predicate);
+    }
+
     if (!originalType->IsETSUnionType()) {
         return nullptr;
     }
