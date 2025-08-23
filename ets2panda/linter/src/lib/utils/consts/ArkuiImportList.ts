@@ -1608,7 +1608,6 @@ export const arkuiImportList: Set<string> = new Set([
   'cursorControl',
   'focusControl',
   'fp2px',
-  'getContext',
   'getInspectorNodeById',
   'getInspectorNodes',
   'lpx2px',
