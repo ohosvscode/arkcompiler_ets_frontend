@@ -167,7 +167,7 @@ bool ETSChecker::EnhanceSubstitutionForUnion(const ArenaVector<Type *> &typePara
     }
     auto *const argUn = argumentType->AsETSUnionType();
 
-    ArenaVector<Type *> paramWlist(ProgramAllocator()->Adapter());
+    std::vector<Type *> paramWlist {};
     ArenaVector<Type *> argWlist(ProgramAllocator()->Adapter());
 
     for (auto *pc : paramUn->ConstituentTypes()) {
@@ -808,6 +808,67 @@ ArenaVector<Signature *> ETSChecker::CollectSignatures(ArenaVector<Signature *> 
     return compatibleSignatures;
 }
 
+// CC-OFFNXT(huge_method) solid logic
+ArenaVector<Signature *> ETSChecker::CollectSignatures(std::vector<Signature *> &signatures,
+                                                       const ir::TSTypeParameterInstantiation *typeArguments,
+                                                       const ArenaVector<ir::Expression *> &arguments,
+                                                       const lexer::SourcePosition &pos, TypeRelationFlag resolveFlags)
+{
+    ArenaVector<Signature *> compatibleSignatures(ProgramAllocator()->Adapter());
+    std::vector<bool> argTypeInferenceRequired = FindTypeInferenceArguments(arguments);
+    Signature *notVisibleSignature = nullptr;
+
+    if (signatures.size() > 1) {
+        resolveFlags |= TypeRelationFlag::OVERLOADING_CONTEXT;
+    }
+
+    auto collectSignatures = [&](TypeRelationFlag relationFlags) {
+        for (auto *sig : signatures) {
+            if (notVisibleSignature != nullptr &&
+                !IsSignatureAccessible(sig, Context().ContainingClass(), Relation())) {
+                continue;
+            }
+            if (sig->HasSignatureFlag(SignatureFlags::BRIDGE)) {
+                // Bridges are never invoked direcly
+                continue;
+            }
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            auto *concreteSig = ValidateSignature(std::make_tuple(sig, typeArguments, relationFlags), arguments, pos,
+                                                  argTypeInferenceRequired, signatures.size() == 1);
+            if (concreteSig == nullptr) {
+                continue;
+            }
+            if (notVisibleSignature == nullptr &&
+                !IsSignatureAccessible(sig, Context().ContainingClass(), Relation())) {
+                notVisibleSignature = concreteSig;
+            } else {
+                compatibleSignatures.push_back(concreteSig);
+            }
+        }
+    };
+
+    // If there's only one signature, we don't need special checks for boxing/unboxing/widening.
+    // We are also able to provide more specific error messages.
+    if (signatures.size() == 1) {
+        TypeRelationFlag flags = TypeRelationFlag::WIDENING | resolveFlags;
+        collectSignatures(flags);
+    } else {
+        for (auto flags : GetFlagVariants()) {
+            flags = flags | resolveFlags;
+            collectSignatures(flags);
+            if (!compatibleSignatures.empty()) {
+                break;
+            }
+        }
+    }
+
+    if (compatibleSignatures.empty() && notVisibleSignature != nullptr &&
+        ((resolveFlags & TypeRelationFlag::NO_THROW) == 0)) {
+        LogError(diagnostic::SIG_INVISIBLE, {notVisibleSignature->Function()->Id()->Name(), notVisibleSignature}, pos);
+    }
+    return compatibleSignatures;
+}
+
 static void UpdateArrayArgsAndUnboxingFlags(ETSChecker *checker, Signature *sig,
                                             const ArenaVector<ir::Expression *> &arguments)
 {
@@ -886,7 +947,79 @@ void ETSChecker::ThrowSignatureMismatch(ArenaVector<Signature *> &signatures,
     LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
 }
 
+void ETSChecker::ThrowSignatureMismatch(std::vector<Signature *> &signatures,
+                                        const ArenaVector<ir::Expression *> &arguments,
+                                        const lexer::SourcePosition &pos, std::string_view signatureKind)
+{
+    if (!arguments.empty() && !signatures.empty()) {
+        std::string msg {};
+        auto someSignature = signatures[0];
+
+        if (someSignature->HasFunction()) {
+            if (someSignature->Function()->IsConstructor()) {
+                msg.append(util::Helpers::GetClassDefiniton(someSignature->Function())->InternalName().Mutf8());
+            } else {
+                msg.append(someSignature->Function()->Id()->Name().Mutf8());
+            }
+        }
+
+        msg += "(";
+
+        for (std::size_t index = 0U; index < arguments.size(); ++index) {
+            auto const &argument = arguments[index];
+            Type const *const argumentType = argument->Check(this);
+            if (!argumentType->IsTypeError()) {
+                msg += argumentType->ToString();
+            } else {
+                //  NOTE (DZ): extra cases for some specific nodes can be added here (as for 'ArrowFunctionExpression')
+                msg += argument->ToString();
+            }
+
+            if (index == arguments.size() - 1U) {
+                msg += ")";
+                LogError(diagnostic::NO_MATCHING_SIG, {signatureKind, msg.c_str()}, pos);
+                return;
+            }
+
+            msg += ", ";
+        }
+    }
+
+    LogError(diagnostic::NO_MATCHING_SIG_2, {signatureKind}, pos);
+}
+
 Signature *ETSChecker::ValidateSignatures(ArenaVector<Signature *> &signatures,
+                                          const ir::TSTypeParameterInstantiation *typeArguments,
+                                          const ArenaVector<ir::Expression *> &arguments,
+                                          const lexer::SourcePosition &pos, std::string_view signatureKind,
+                                          TypeRelationFlag resolveFlags)
+{
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    auto compatibleSignatures = CollectSignatures(signatures, typeArguments, arguments, pos, resolveFlags);
+    if (!compatibleSignatures.empty()) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        auto *sig = GetMostSpecificSignature(compatibleSignatures, arguments, pos, resolveFlags);
+        // NOTE (DZ):   skip Promise<T> constructor/then/catch check -
+        //              temporary solution, need to be removed after fixing OHOS code!
+        if (sig == nullptr || !sig->HasFunction() ||
+            !(sig->Function()->IsConstructor() || sig->Function()->Id()->Name().Is("then") ||
+              sig->Function()->Id()->Name().Is("catch")) ||
+            !sig->Owner()->Name().Is("Promise")) {
+            // May need to re-check the arguments now that we know the particular signature to call.
+            ValidateSignature({sig, nullptr, TypeRelationFlag::WIDENING | TypeRelationFlag::NO_SUBSTITUTION_NEEDED},
+                              arguments, pos, FindTypeInferenceArguments(arguments), true);
+        }
+        return sig;
+    }
+
+    if ((resolveFlags & TypeRelationFlag::NO_THROW) == 0) {
+        ThrowSignatureMismatch(signatures, arguments, pos, signatureKind);
+    }
+
+    return nullptr;
+}
+
+Signature *ETSChecker::ValidateSignatures(std::vector<Signature *> &signatures,
                                           const ir::TSTypeParameterInstantiation *typeArguments,
                                           const ArenaVector<ir::Expression *> &arguments,
                                           const lexer::SourcePosition &pos, std::string_view signatureKind,
@@ -1290,6 +1423,44 @@ Signature *ETSChecker::ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpres
                               TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
 }
 
+Signature *ETSChecker::ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpression *callExpr,
+                                                                  std::vector<Signature *> const &signatures,
+                                                                  ArenaVector<ir::Expression *> &arguments)
+{
+    auto *trailingLambda = arguments.back()->AsArrowFunctionExpression();
+    std::vector<Signature *> normalSig;
+    std::vector<Signature *> sigContainLambdaWithReceiverAsParam;
+    Signature *signature = nullptr;
+    for (auto sig : signatures) {
+        if (!sig->HasFunction()) {
+            continue;
+        }
+
+        if (!IsLastParameterLambdaWithReceiver(sig)) {
+            normalSig.emplace_back(sig);
+            continue;
+        }
+
+        auto *candidateFunctionType =
+            sig->Function()->Params().back()->AsETSParameterExpression()->TypeAnnotation()->AsETSFunctionType();
+        auto *currentReceiver = candidateFunctionType->Params()[0];
+        trailingLambda->Function()->EmplaceParams(currentReceiver);
+        sigContainLambdaWithReceiverAsParam.emplace_back(sig);
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        signature = ValidateSignatures(sigContainLambdaWithReceiverAsParam, callExpr->TypeParams(), arguments,
+                                       callExpr->Start(), "call",
+                                       TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
+        if (signature != nullptr) {
+            return signature;
+        }
+        sigContainLambdaWithReceiverAsParam.clear();
+        trailingLambda->Function()->ClearParams();
+    }
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    return ValidateSignatures(normalSig, callExpr->TypeParams(), arguments, callExpr->Start(), "call",
+                              TypeRelationFlag::NO_THROW | TypeRelationFlag::NO_CHECK_TRAILING_LAMBDA);
+}
+
 void ETSChecker::UpdateDeclarationFromSignature(ir::CallExpression *expr, checker::Signature *signature)
 {
     if (signature == nullptr) {
@@ -1392,6 +1563,45 @@ Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(ArenaVector<Signat
     return sig;
 }
 
+Signature *ETSChecker::ResolveCallExpressionAndTrailingLambda(std::vector<Signature *> &signatures,
+                                                              ir::CallExpression *callExpr,
+                                                              const lexer::SourcePosition &pos,
+                                                              const TypeRelationFlag reportFlag)
+{
+    if (callExpr->TrailingBlock() == nullptr) {
+        auto sig =
+            // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+            ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
+        sig = MakeSignatureInvocable(sig, callExpr);
+        UpdateDeclarationFromSignature(callExpr, sig);
+        return sig;
+    }
+
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    auto arguments = ExtendArgumentsWithFakeLamda(callExpr);
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    auto sig = ResolvePotentialTrailingLambdaWithReceiver(callExpr, signatures, arguments);
+    if (sig != nullptr) {
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        TransformTraillingLambda(callExpr, sig);
+        // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+        TrailingLambdaTypeInference(sig, callExpr->Arguments());
+        UpdateDeclarationFromSignature(callExpr, sig);
+        callExpr->SetIsTrailingCall(true);
+        return sig;
+    }
+
+    // SUPPRESS_CSA_NEXTLINE(alpha.core.AllocatorETSCheckerHint)
+    sig = ValidateSignatures(signatures, callExpr->TypeParams(), callExpr->Arguments(), pos, "call", reportFlag);
+    sig = MakeSignatureInvocable(sig, callExpr);
+    if (sig != nullptr) {
+        EnsureValidCurlyBrace(callExpr);
+    }
+
+    UpdateDeclarationFromSignature(callExpr, sig);
+    return sig;
+}
+
 Signature *ETSChecker::ResolveConstructExpression(ETSObjectType *type, const ArenaVector<ir::Expression *> &arguments,
                                                   const lexer::SourcePosition &pos)
 {
@@ -1438,7 +1648,7 @@ void ETSChecker::CheckObjectLiteralArguments(Signature *signature, ArenaVector<i
 static bool CollectOverload(checker::ETSChecker *checker, ir::MethodDefinition *method, ETSFunctionType *funcType)
 {
     ir::OverloadInfo &ldInfo = method->GetOverloadInfoForUpdate();
-    ArenaVector<ETSFunctionType *> overloads(checker->ProgramAllocator()->Adapter());
+    std::vector<ETSFunctionType *> overloads {};
 
     for (ir::MethodDefinition *const currentFunc : method->Overloads()) {
         if (currentFunc->IsDeclare() != ldInfo.isDeclare) {

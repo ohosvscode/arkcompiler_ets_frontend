@@ -299,6 +299,11 @@ public:
     {
         CallImpl<InitobjShort, Initobj, InitobjRange>(node, signature, arguments);
     }
+    void InitObject(const ir::AstNode *node, checker::Signature const *signature,
+                    const std::vector<ir::Expression *> &arguments)
+    {
+        CallImpl<InitobjShort, Initobj, InitobjRange>(node, signature, arguments);
+    }
 
     bool IsDevirtualizedSignature(const checker::Signature *signature)
     {
@@ -657,6 +662,56 @@ private:
     template <typename Short, typename General, typename Range>
     void CallImpl(const ir::AstNode *node, checker::Signature const *signature,
                   const ArenaVector<ir::Expression *> &arguments)
+    {
+        ES2PANDA_ASSERT(signature != nullptr);
+        RegScope rs(this);
+
+        switch (arguments.size()) {
+            case 0U: {
+                Ra().Emit<Short, 0U>(node, signature->InternalName(), dummyReg_, dummyReg_);
+                break;
+            }
+            case 1U: {
+                COMPILE_ARG(0);
+                Ra().Emit<Short, 1U>(node, signature->InternalName(), arg0, dummyReg_);
+                break;
+            }
+            case 2U: {
+                COMPILE_ARG(0);
+                COMPILE_ARG(1);
+                Ra().Emit<Short, 2U>(node, signature->InternalName(), arg0, arg1);
+                break;
+            }
+            case 3U: {
+                COMPILE_ARG(0);
+                COMPILE_ARG(1);
+                COMPILE_ARG(2);
+                Ra().Emit<General, 3U>(node, signature->InternalName(), arg0, arg1, arg2, dummyReg_);
+                break;
+            }
+            case 4U: {
+                COMPILE_ARG(0);
+                COMPILE_ARG(1);
+                COMPILE_ARG(2);
+                COMPILE_ARG(3);
+                Ra().Emit<General, 4U>(node, signature->InternalName(), arg0, arg1, arg2, arg3);
+                break;
+            }
+            default: {
+                VReg argStart = NextReg();
+
+                for (size_t idx = 0; idx < arguments.size(); idx++) {
+                    COMPILE_ARG(idx);
+                }
+
+                Rra().Emit<Range>(node, argStart, arguments.size(), signature->InternalName(), argStart);
+                break;
+            }
+        }
+    }
+    template <typename Short, typename General, typename Range>
+    void CallImpl(const ir::AstNode *node, checker::Signature const *signature,
+                  const std::vector<ir::Expression *> &arguments)
     {
         ES2PANDA_ASSERT(signature != nullptr);
         RegScope rs(this);

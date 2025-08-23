@@ -482,6 +482,8 @@ public:
                                      TypeRelationFlag flags, bool reportError, bool unique);
     void ThrowSignatureMismatch(ArenaVector<Signature *> &signatures, const ArenaVector<ir::Expression *> &arguments,
                                 const lexer::SourcePosition &pos, std::string_view signatureKind);
+    void ThrowSignatureMismatch(std::vector<Signature *> &signatures, const ArenaVector<ir::Expression *> &arguments,
+                                const lexer::SourcePosition &pos, std::string_view signatureKind);
     Signature *FirstMatchSignatures(ir::CallExpression *expr, checker::Type *calleeType);
     Signature *MatchOrderSignatures(ArenaVector<Signature *> &signatures,
                                     const ir::TSTypeParameterInstantiation *typeArguments,
@@ -513,6 +515,11 @@ public:
                                   const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
                                   std::string_view signatureKind,
                                   TypeRelationFlag resolveFlags = TypeRelationFlag::NONE);
+    Signature *ValidateSignatures(std::vector<Signature *> &signatures,
+                                  const ir::TSTypeParameterInstantiation *typeArguments,
+                                  const ArenaVector<ir::Expression *> &arguments, const lexer::SourcePosition &pos,
+                                  std::string_view signatureKind,
+                                  TypeRelationFlag resolveFlags = TypeRelationFlag::NONE);
     Signature *FindMostSpecificSignature(const ArenaVector<Signature *> &signatures,
                                          const ArenaMultiMap<size_t, Signature *> &bestSignaturesForParameter,
                                          size_t paramCount);
@@ -534,8 +541,14 @@ public:
     Signature *ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpression *callExpr,
                                                           ArenaVector<Signature *> const &signatures,
                                                           ArenaVector<ir::Expression *> &arguments);
+    Signature *ResolvePotentialTrailingLambdaWithReceiver(ir::CallExpression *callExpr,
+                                                          std::vector<Signature *> const &signatures,
+                                                          ArenaVector<ir::Expression *> &arguments);
     Signature *MakeSignatureInvocable(Signature *sig, ir::CallExpression *callExpr);
     Signature *ResolveCallExpressionAndTrailingLambda(ArenaVector<Signature *> &signatures,
+                                                      ir::CallExpression *callExpr, const lexer::SourcePosition &pos,
+                                                      TypeRelationFlag reportFlag = TypeRelationFlag::NONE);
+    Signature *ResolveCallExpressionAndTrailingLambda(std::vector<Signature *> &signatures,
                                                       ir::CallExpression *callExpr, const lexer::SourcePosition &pos,
                                                       TypeRelationFlag reportFlag = TypeRelationFlag::NONE);
     void UpdateDeclarationFromSignature(ir::CallExpression *expr, checker::Signature *signature);
@@ -1077,6 +1090,10 @@ private:
                                         const ArenaVector<ir::Expression *> &arguments,
                                         const lexer::SourcePosition &pos, TypeRelationFlag resolveFlags);
     ArenaVector<Signature *> CollectSignatures(ArenaVector<Signature *> &signatures,
+                                               const ir::TSTypeParameterInstantiation *typeArguments,
+                                               const ArenaVector<ir::Expression *> &arguments,
+                                               const lexer::SourcePosition &pos, TypeRelationFlag resolveFlags);
+    ArenaVector<Signature *> CollectSignatures(std::vector<Signature *> &signatures,
                                                const ir::TSTypeParameterInstantiation *typeArguments,
                                                const ArenaVector<ir::Expression *> &arguments,
                                                const lexer::SourcePosition &pos, TypeRelationFlag resolveFlags);
