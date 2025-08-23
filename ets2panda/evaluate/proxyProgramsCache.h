@@ -18,8 +18,8 @@
 
 #include "util/ustring.h"
 
-#include "libpandabase/mem/arena_allocator.h"
-#include "libpandabase/utils/arena_containers.h"
+#include "mem/arena_allocator.h"
+#include "utils/arena_containers.h"
 
 namespace ark::es2panda::parser {
 class Program;

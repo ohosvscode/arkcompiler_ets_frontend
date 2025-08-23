@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include <abc2program/program_dump.h>
+#include <program_dump.h>
 #include <mem/pool_manager.h>
 #include "utils/timers.h"
 

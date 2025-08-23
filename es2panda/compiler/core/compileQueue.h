@@ -25,7 +25,7 @@
 #include <condition_variable>
 #include <mutex>
 
-#include <abc2program/abc2program_compiler.h>
+#include <abc2program_compiler.h>
 
 namespace panda::es2panda::binder {
 class FunctionScope;

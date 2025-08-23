@@ -19,7 +19,7 @@
 #include "util/ustring.h"
 #include "util/options.h"
 
-#include "libpandabase/utils/arena_containers.h"
+#include "utils/arena_containers.h"
 #include "libpandafile/debug_info_extractor.h"
 #include "libpandafile/file.h"
 
