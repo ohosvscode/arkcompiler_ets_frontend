@@ -1377,10 +1377,20 @@ export function printUnobfuscationReasons(configPath: string, defaultPath: strin
 }
 
 
-export function generateConsumerObConfigFile(obfuscationOptions: SourceObConfig, printObfLogger: Function): void {
+export function generateConsumerObConfigFile(obfuscationOptions: SourceObConfig, printObfLogger: Function | Object): void {
   const projectConfig = { obfuscationOptions, compileHar: true };
-  const obConfig: ObConfigResolver = new ObConfigResolver(projectConfig, printObfLogger);
+  let obfLoggerPrinter = generateobfLoggerPrinter(printObfLogger);
+  const obConfig: ObConfigResolver = new ObConfigResolver(projectConfig, obfLoggerPrinter);
   obConfig.resolveObfuscationConfigs();
+}
+
+export function generateobfLoggerPrinter(printObfLogger: any): Function {
+  if (typeof printObfLogger === 'function') {
+    return printObfLogger;
+  } else {
+    return (errorInfo: string, errorCodeInfo: HvigorErrorInfo | string, level: string) => 
+      level === 'error' ? printObfLogger.error(errorInfo) : printObfLogger.warn(errorInfo);
+  }
 }
 
 export function mangleFilePath(originalPath: string): string {
