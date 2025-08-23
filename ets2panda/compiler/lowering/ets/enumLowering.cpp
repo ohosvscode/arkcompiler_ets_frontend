@@ -83,10 +83,35 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
 {
     for (auto *member : enumMembers) {
         auto *init = member->AsTSEnumMember()->Init();
-        if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::INT) {
-            if (!init->IsNumberLiteral() || !init->AsNumberLiteral()->Number().IsInteger()) {
-                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
+
+        auto mixedTypesError = [&]() {
+            LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
+            hasLoggedError = true;
+        };
+
+        auto enumMemberErrorHandle = [&](bool isMemberSameType) {
+            if (member->AsTSEnumMember()->IsGenerated()) {
+                LogError(diagnostic::ENUM_NON_INT_TYPE_ALL_ITEMS_INIT, {}, init->Start());
                 hasLoggedError = true;
+            }
+            if (!isMemberSameType) {
+                mixedTypesError();
+            }
+        };
+
+        if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::STRING) {
+            enumMemberErrorHandle(init->IsStringLiteral());
+            continue;
+        }
+
+        if (!init->IsNumberLiteral()) {
+            mixedTypesError();
+            continue;
+        }
+
+        if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::INT) {
+            if (!init->AsNumberLiteral()->Number().IsInteger()) {
+                mixedTypesError();
                 continue;
             }
 
@@ -98,33 +123,21 @@ bool EnumLoweringPhase::CheckEnumMemberType(const ArenaVector<ir::AstNode *> &en
             // Invalid generated value.
             if (member->AsTSEnumMember()->IsGenerated() &&
                 init->AsNumberLiteral()->Number().GetLong() == std::numeric_limits<int64_t>::min()) {
-                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
-                hasLoggedError = true;
+                mixedTypesError();
             }
         } else if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::DOUBLE) {
-            if (!init->IsNumberLiteral() ||
-                !(init->AsNumberLiteral()->Number().IsDouble() || init->AsNumberLiteral()->Number().IsFloat())) {
-                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
-                hasLoggedError = true;
-
-                continue;
-            }
-            if (member->AsTSEnumMember()->IsGenerated()) {
-                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
-                hasLoggedError = true;
-            }
-        } else if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::STRING) {
-            if (!init->IsStringLiteral()) {
-                LogError(diagnostic::ERROR_ARKTS_NO_ENUM_MIXED_TYPES, {}, init->Start());
-                hasLoggedError = true;
-            }
-            if (member->AsTSEnumMember()->IsGenerated()) {
-                LogError(diagnostic::ENUM_STRING_TYPE_ALL_ITEMS_INIT, {}, init->Start());
-                hasLoggedError = true;
-            }
+            enumMemberErrorHandle(
+                (init->AsNumberLiteral()->Number().IsDouble() || init->AsNumberLiteral()->Number().IsFloat()));
+            continue;
+        } else if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::BYTE) {
+            enumMemberErrorHandle(init->AsNumberLiteral()->Number().IsByte());
+            continue;
+        } else if constexpr (TYPE_NODE == EnumLoweringPhase::EnumType::SHORT) {
+            enumMemberErrorHandle(init->AsNumberLiteral()->Number().IsShort());
+            continue;
         } else {
-            static_assert(TYPE_NODE ==
-                          EnumLoweringPhase::EnumType::NOT_SPECIFIED);  // Unsupported TypeNode in CheckEnumMemberType.
+            ES2PANDA_UNREACHABLE();  // static_assert(TYPE_NODE == EnumLoweringPhase::EnumType::NOT_SPECIFIED);  //
+                                     // Unsupported TypeNode in CheckEnumMemberType.
         }
     }
     return !hasLoggedError;
@@ -193,6 +206,16 @@ ir::Expression *EnumLoweringPhase::CheckEnumTypeForItemFields(EnumType enumType,
         }
         case EnumType::DOUBLE: {
             auto enumFieldValue = member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<double>();
+            valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
+            break;
+        }
+        case EnumType::BYTE: {
+            auto enumFieldValue = member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<int8_t>();
+            valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
+            break;
+        }
+        case EnumType::SHORT: {
+            auto enumFieldValue = member->AsTSEnumMember()->Init()->AsNumberLiteral()->Number().GetValue<int16_t>();
             valueArgument = AllocNode<ir::NumberLiteral>(lexer::Number(enumFieldValue));
             break;
         }
@@ -276,6 +299,12 @@ static ir::TypeNode *CreateType(public_lib::Context *ctx, EnumLoweringPhase::Enu
         case EnumLoweringPhase::EnumType::DOUBLE: {
             return ctx->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::DOUBLE, ctx->Allocator());
         }
+        case EnumLoweringPhase::EnumType::BYTE: {
+            return ctx->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::BYTE, ctx->Allocator());
+        }
+        case EnumLoweringPhase::EnumType::SHORT: {
+            return ctx->AllocNode<ir::ETSPrimitiveType>(ir::PrimitiveType::SHORT, ctx->Allocator());
+        }
         case EnumLoweringPhase::EnumType::STRING: {
             return MakeTypeReference(ctx, EnumLoweringPhase::STRING_REFERENCE_TYPE);
         }
@@ -292,9 +321,8 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateClass(ir::TSEnumDeclaration *cons
 {
     auto *ident = Allocator()->New<ir::Identifier>(enumDecl->Key()->Name(), Allocator());
     ident->SetRange(enumDecl->Key()->Range());
-    auto enumFlag = enumType == EnumType::INT || enumType == EnumType::LONG
-                        ? ir::ClassDefinitionModifiers::INT_ENUM_TRANSFORMED
-                        : ir::ClassDefinitionModifiers::STRING_ENUM_TRANSFORMED;
+    auto enumFlag = !(enumType == EnumType::STRING) ? ir::ClassDefinitionModifiers::NUMERIC_ENUM_TRANSFORMED
+                                                    : ir::ClassDefinitionModifiers::STRING_ENUM_TRANSFORMED;
     auto baseClassDefinitionFlag = ir::ClassDefinitionModifiers::CLASS_DECL | enumFlag;
 
     auto typeParamsVector = ArenaVector<ir::TypeNode *>(Allocator()->Adapter());
@@ -491,21 +519,57 @@ void EnumLoweringPhase::ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const
     }
 }
 
-template <ir::PrimitiveType TYPE>
-ir::ClassDeclaration *EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
-                                                                               const DeclarationFlags flags)
+template <EnumLoweringPhase::EnumType TYPE>
+ir::ClassDeclaration *EnumLoweringPhase::CreateEnumNumericClassFromEnumDeclaration(
+    ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags flags)
 {
-    EnumType enumType = EnumType::INT;
-    if constexpr (TYPE == ir::PrimitiveType::LONG) {
-        enumType = EnumType::LONG;
+    ir::PrimitiveType enumType = ir::PrimitiveType::VOID;
+
+    if constexpr (TYPE == EnumType::INT) {
+        enumType = ir::PrimitiveType::INT;
+    } else if constexpr (TYPE == EnumType::LONG) {
+        enumType = ir::PrimitiveType::LONG;
+    } else if constexpr (TYPE == EnumType::DOUBLE) {
+        enumType = ir::PrimitiveType::DOUBLE;
+    } else if constexpr (TYPE == EnumType::SHORT) {
+        enumType = ir::PrimitiveType::SHORT;
+    } else if constexpr (TYPE == EnumType::BYTE) {
+        enumType = ir::PrimitiveType::BYTE;
     }
 
-    auto *const enumClassDecl = CreateClass(enumDecl, flags, enumType);
+    auto *const enumClassDecl = CreateClass(enumDecl, flags, TYPE);
     auto *const enumClass = enumClassDecl->Definition();
 
-    CreateEnumItemFields(enumDecl, enumClass, enumType);
+    CreateEnumItemFields(enumDecl, enumClass, TYPE);
     auto *const namesArrayIdent = CreateEnumNamesArray(enumDecl, enumClass);
-    auto *const valuesArrayIdent = CreateEnumValuesArray<TYPE>(enumDecl, enumClass);
+
+    ir::Identifier *valuesArrayIdent;
+    if (TYPE != EnumType::STRING) {
+        switch (enumType) {
+            case (ir::PrimitiveType::INT):
+                valuesArrayIdent = CreateEnumValuesArray<ir::PrimitiveType::INT>(enumDecl, enumClass);
+                break;
+            case ir::PrimitiveType::BYTE:
+                valuesArrayIdent = CreateEnumValuesArray<ir::PrimitiveType::BYTE>(enumDecl, enumClass);
+                break;
+            case ir::PrimitiveType::LONG:
+                valuesArrayIdent = CreateEnumValuesArray<ir::PrimitiveType::LONG>(enumDecl, enumClass);
+                break;
+            case ir::PrimitiveType::SHORT:
+                valuesArrayIdent = CreateEnumValuesArray<ir::PrimitiveType::SHORT>(enumDecl, enumClass);
+                break;
+            case ir::PrimitiveType::FLOAT:
+            case ir::PrimitiveType::DOUBLE:
+                valuesArrayIdent = CreateEnumValuesArray<ir::PrimitiveType::DOUBLE>(enumDecl, enumClass);
+                break;
+            case ir::PrimitiveType::BOOLEAN:
+            case ir::PrimitiveType::CHAR:
+            case ir::PrimitiveType::VOID:
+                ES2PANDA_UNREACHABLE();
+                break;
+        }
+    }
+
     auto *const stringValuesArrayIdent = CreateEnumStringValuesArray(enumDecl, enumClass);
     auto *const itemsArrayIdent = CreateEnumItemsArray(enumDecl, enumClass);
 
@@ -513,9 +577,13 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(i
 
     CreateEnumGetValueOfMethod(enumDecl, enumClass, namesArrayIdent, itemsArrayIdent);
 
-    CreateEnumFromValueMethod(enumDecl, enumClass, valuesArrayIdent, itemsArrayIdent, TYPE);
-
-    CreateEnumValueOfMethod(enumDecl, enumClass, valuesArrayIdent, TYPE);
+    if (TYPE != EnumType::STRING) {
+        CreateEnumFromValueMethod(enumDecl, enumClass, valuesArrayIdent, itemsArrayIdent, enumType);
+        CreateEnumValueOfMethod(enumDecl, enumClass, valuesArrayIdent, enumType);
+    } else {
+        CreateEnumFromValueMethod(enumDecl, enumClass, stringValuesArrayIdent, itemsArrayIdent, std::nullopt);
+        CreateEnumValueOfMethod(enumDecl, enumClass, stringValuesArrayIdent, std::nullopt);
+    }
 
     CreateEnumToStringMethod(enumDecl, enumClass, stringValuesArrayIdent);
 
@@ -530,79 +598,6 @@ ir::ClassDeclaration *EnumLoweringPhase::CreateEnumIntClassFromEnumDeclaration(i
     enumClassDecl->SetParent(enumDecl->Parent());
     ProcessEnumClassDeclaration(enumDecl, flags, enumClassDecl);
 
-    return enumClassDecl;
-}
-
-template <ir::PrimitiveType TYPE>
-ir::ClassDeclaration *EnumLoweringPhase::CreateEnumFloatClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
-                                                                                 const DeclarationFlags flags)
-{
-    EnumType enumType = EnumType::DOUBLE;
-
-    auto *const enumClassDecl = CreateClass(enumDecl, flags, enumType);
-    auto *const enumClass = enumClassDecl->Definition();
-
-    CreateEnumItemFields(enumDecl, enumClass, enumType);
-    auto *const namesArrayIdent = CreateEnumNamesArray(enumDecl, enumClass);
-    auto *const valuesArrayIdent = CreateEnumValuesArray<TYPE>(enumDecl, enumClass);
-    auto *const stringValuesArrayIdent = CreateEnumStringValuesArray(enumDecl, enumClass);
-    auto *const itemsArrayIdent = CreateEnumItemsArray(enumDecl, enumClass);
-
-    CreateEnumGetNameMethod(enumDecl, enumClass, namesArrayIdent);
-
-    CreateEnumGetValueOfMethod(enumDecl, enumClass, namesArrayIdent, itemsArrayIdent);
-
-    CreateEnumFromValueMethod(enumDecl, enumClass, valuesArrayIdent, itemsArrayIdent, TYPE);
-
-    CreateEnumValueOfMethod(enumDecl, enumClass, valuesArrayIdent, TYPE);
-
-    CreateEnumToStringMethod(enumDecl, enumClass, stringValuesArrayIdent);
-
-    CreateEnumValuesMethod(enumDecl, enumClass, itemsArrayIdent);
-
-    CreateEnumGetOrdinalMethod(enumDecl, enumClass);
-
-    CreateEnumDollarGetMethod(enumDecl, enumClass);
-
-    SetDefaultPositionInUnfilledClassNodes(enumClassDecl, enumDecl);
-
-    enumClassDecl->SetParent(enumDecl->Parent());
-    ProcessEnumClassDeclaration(enumDecl, flags, enumClassDecl);
-
-    return enumClassDecl;
-}
-
-ir::ClassDeclaration *EnumLoweringPhase::CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
-                                                                                  const DeclarationFlags flags)
-{
-    auto *const enumClassDecl = CreateClass(enumDecl, flags, EnumType::STRING);
-    auto *const enumClass = enumClassDecl->Definition();
-
-    CreateEnumItemFields(enumDecl, enumClass, EnumType::STRING);
-    auto *const namesArrayIdent = CreateEnumNamesArray(enumDecl, enumClass);
-    auto *const stringValuesArrayIdent = CreateEnumStringValuesArray(enumDecl, enumClass);
-    auto *const itemsArrayIdent = CreateEnumItemsArray(enumDecl, enumClass);
-
-    CreateEnumGetNameMethod(enumDecl, enumClass, namesArrayIdent);
-
-    CreateEnumGetValueOfMethod(enumDecl, enumClass, namesArrayIdent, itemsArrayIdent);
-
-    CreateEnumFromValueMethod(enumDecl, enumClass, stringValuesArrayIdent, itemsArrayIdent, std::nullopt);
-
-    CreateEnumValueOfMethod(enumDecl, enumClass, stringValuesArrayIdent, std::nullopt);
-
-    CreateEnumToStringMethod(enumDecl, enumClass, stringValuesArrayIdent);
-
-    CreateEnumValuesMethod(enumDecl, enumClass, itemsArrayIdent);
-
-    CreateEnumGetOrdinalMethod(enumDecl, enumClass);
-
-    CreateEnumDollarGetMethod(enumDecl, enumClass);
-
-    SetDefaultPositionInUnfilledClassNodes(enumClassDecl, enumDecl);
-
-    enumClassDecl->SetParent(enumDecl->Parent());
-    ProcessEnumClassDeclaration(enumDecl, flags, enumClassDecl);
     return enumClassDecl;
 }
 
@@ -615,39 +610,6 @@ static EnumLoweringPhase::DeclarationFlags GetDeclFlags(ir::TSEnumDeclaration *c
                 enumDecl->Parent()->AsClassDefinition()->IsNamespaceTransformed()};
 }
 
-checker::AstNodePtr EnumLoweringPhase::TransformAnnotedEnumChildrenRecursively(checker::AstNodePtr &ast)
-{
-    auto *enumDecl = ast->AsTSEnumDeclaration();
-    auto const flags = GetDeclFlags(enumDecl);
-    if (!flags.IsValid() || enumDecl->Members().empty()) {
-        return ast;
-    }
-
-    bool hasLoggedError = false;
-    bool hasLongLiteral = false;
-    auto *const itemInit = enumDecl->Members().front()->AsTSEnumMember()->Init();
-    ir::TypeNode *typeAnnotation = enumDecl->TypeNodes();
-
-    ir::PrimitiveType primitiveType = typeAnnotation->AsETSPrimitiveType()->GetPrimitiveType();
-    if ((primitiveType == ir::PrimitiveType::INT || primitiveType == ir::PrimitiveType::LONG) &&
-        CheckEnumMemberType<EnumType::INT>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
-        auto res = hasLongLiteral ? CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::LONG>(enumDecl, flags)
-                                  : CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::INT>(enumDecl, flags);
-        return res;
-    }
-
-    if ((primitiveType == ir::PrimitiveType::DOUBLE) &&
-        CheckEnumMemberType<EnumType::DOUBLE>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
-        return CreateEnumFloatClassFromEnumDeclaration<ir::PrimitiveType::DOUBLE>(enumDecl, flags);
-    }
-
-    if (!hasLoggedError) {
-        LogError(diagnostic::UNSUPPORTED_ENUM_TYPE, {}, itemInit->Start());
-    }
-
-    return ast;
-}
-
 checker::AstNodePtr EnumLoweringPhase::TransformEnumChildrenRecursively(checker::AstNodePtr &ast)
 {
     auto *enumDecl = ast->AsTSEnumDeclaration();
@@ -657,29 +619,39 @@ checker::AstNodePtr EnumLoweringPhase::TransformEnumChildrenRecursively(checker:
     }
 
     if (enumDecl->Members().empty()) {
-        return CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::INT>(enumDecl, flags);
+        return CreateEnumNumericClassFromEnumDeclaration<EnumType::INT>(enumDecl, flags);
     }
 
     bool hasLoggedError = false;
     bool hasLongLiteral = false;
     auto *const itemInit = enumDecl->Members().front()->AsTSEnumMember()->Init();
 
-    if (itemInit->IsNumberLiteral() &&
-        ((itemInit->AsNumberLiteral()->Number().IsInteger() || itemInit->AsNumberLiteral()->Number().IsLong()) &&
-         CheckEnumMemberType<EnumType::INT>(enumDecl->Members(), hasLoggedError, hasLongLiteral))) {
-        auto res = hasLongLiteral ? CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::LONG>(enumDecl, flags)
-                                  : CreateEnumIntClassFromEnumDeclaration<ir::PrimitiveType::INT>(enumDecl, flags);
-        return res;
-    }
-    if (itemInit->IsNumberLiteral() &&
-        ((itemInit->AsNumberLiteral()->Number().IsDouble() || itemInit->AsNumberLiteral()->Number().IsFloat()) &&
-         CheckEnumMemberType<EnumType::DOUBLE>(enumDecl->Members(), hasLoggedError, hasLongLiteral))) {
-        return CreateEnumFloatClassFromEnumDeclaration<ir::PrimitiveType::DOUBLE>(enumDecl, flags);
-    }
+    if (itemInit->IsNumberLiteral()) {
+        if (itemInit->AsNumberLiteral()->Number().IsByte() &&
+            CheckEnumMemberType<EnumType::BYTE>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
+            return CreateEnumNumericClassFromEnumDeclaration<EnumType::BYTE>(enumDecl, flags);
+        }
 
-    if (itemInit->IsStringLiteral() &&
-        CheckEnumMemberType<EnumType::STRING>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
-        return CreateEnumStringClassFromEnumDeclaration(enumDecl, flags);
+        if (itemInit->AsNumberLiteral()->Number().IsShort() &&
+            CheckEnumMemberType<EnumType::SHORT>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
+            return CreateEnumNumericClassFromEnumDeclaration<EnumType::SHORT>(enumDecl, flags);
+        }
+
+        if (itemInit->AsNumberLiteral()->Number().IsDouble() &&
+            CheckEnumMemberType<EnumType::DOUBLE>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
+            return CreateEnumNumericClassFromEnumDeclaration<EnumType::DOUBLE>(enumDecl, flags);
+        }
+
+        if (((itemInit->AsNumberLiteral()->Number().IsInteger() || itemInit->AsNumberLiteral()->Number().IsLong()) &&
+             CheckEnumMemberType<EnumType::INT>(enumDecl->Members(), hasLoggedError, hasLongLiteral))) {
+            auto res = hasLongLiteral ? CreateEnumNumericClassFromEnumDeclaration<EnumType::LONG>(enumDecl, flags)
+                                      : CreateEnumNumericClassFromEnumDeclaration<EnumType::INT>(enumDecl, flags);
+
+            return res;
+        }
+    } else if (itemInit->IsStringLiteral() &&
+               CheckEnumMemberType<EnumType::STRING>(enumDecl->Members(), hasLoggedError, hasLongLiteral)) {
+        return CreateEnumNumericClassFromEnumDeclaration<EnumType::STRING>(enumDecl, flags);
     }
 
     if (!hasLoggedError) {
@@ -707,12 +679,6 @@ bool EnumLoweringPhase::PerformForModule(public_lib::Context *ctx, parser::Progr
     program->Ast()->TransformChildrenRecursively(
         [this](checker::AstNodePtr ast) -> checker::AstNodePtr {
             if (ast->IsTSEnumDeclaration()) {
-                ir::TSEnumDeclaration *enumDecl = ast->AsTSEnumDeclaration();
-
-                if (enumDecl->TypeNodes() != nullptr) {
-                    return TransformAnnotedEnumChildrenRecursively(ast);
-                }
-
                 return TransformEnumChildrenRecursively(ast);
             }
             return ast;
@@ -759,13 +725,22 @@ ir::Identifier *EnumLoweringPhase::CreateEnumStringValuesArray(const ir::TSEnumD
                             stringValue = init->AsStringLiteral()->Str();
                         } else {
                             std::string str {};
-                            if (init->AsNumberLiteral()->Number().IsInteger()) {
+                            if (init->AsNumberLiteral()->Number().IsByte()){
+                                std::int8_t res = init->AsNumberLiteral()->Number().GetValue<std::int8_t>();
+                                str = std::to_string(res);
+                            }  else if (init->AsNumberLiteral()->Number().IsShort()){
+                                std::int16_t res = init->AsNumberLiteral()->Number().GetValue<std::int16_t>();
+                                str = std::to_string(res);
+                            } else if (init->AsNumberLiteral()->Number().IsInteger()) {
                                 std::int64_t res = init->AsNumberLiteral()->Number().GetValue<std::int64_t>();
                                 str = std::to_string(res);
-                            } else {
+                            } else if (init->AsNumberLiteral()->Number().IsDouble()){
                                 double res = init->AsNumberLiteral()->Number().GetValue<double>();
                                 str = std::to_string(res);
+                            } else {
+                                ES2PANDA_UNREACHABLE();
                             }
+
                             stringValue = util::UString(str, Allocator()).View();
                         }
                         auto *const enumValueStringLiteral = AllocNode<ir::StringLiteral>(stringValue);

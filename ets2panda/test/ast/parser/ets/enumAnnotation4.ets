@@ -19,4 +19,4 @@ enum Fraction: customInt {
 }
 
 
-/* @@? 16:26 Error SyntaxError: Unsupported enum type annotation. Supported enum types are: int, long or double. String is allowed for literal types, not annotations. */
+/* @@? 16:16 Error TypeError: Cannot find type 'customInt'. */

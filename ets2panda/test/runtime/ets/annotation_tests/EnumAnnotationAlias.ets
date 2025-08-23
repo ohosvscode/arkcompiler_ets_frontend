@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-enum Status {
+type intAlias = int
+enum Status: intAlias {
   Pending,
   InProgress,
   Complete

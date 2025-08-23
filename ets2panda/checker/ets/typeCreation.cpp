@@ -367,14 +367,21 @@ ETSObjectType *ETSChecker::CreateETSObjectType(ir::AstNode *declNode, ETSObjectF
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
     ETSObjectType *objectType = nullptr;
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
-        if (declNode->AsClassDefinition()->IsIntEnumTransformed()) {
-            objectType =
-                ProgramAllocator()->New<ETSIntEnumType>(ProgramAllocator(), name, internalName, declNode, Relation());
+        ETSEnumType *enumObject = nullptr;
+        if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
+            enumObject = ProgramAllocator()->New<ETSNumericEnumType>(ProgramAllocator(), name, internalName, declNode,
+                                                                     Relation());
         } else {
             ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-            objectType = ProgramAllocator()->New<ETSStringEnumType>(ProgramAllocator(), name, internalName, declNode,
+            enumObject = ProgramAllocator()->New<ETSStringEnumType>(ProgramAllocator(), name, internalName, declNode,
                                                                     Relation());
         }
+
+        ir::TSEnumDeclaration *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
+        if (originalDecl->TypeAnnotation() != nullptr) {
+            enumObject->SetEnumType(originalDecl->TypeAnnotation(), this);
+        }
+        return enumObject;
     } else if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
         objectType = ProgramAllocator()->New<ETSResizableArrayType>(ProgramAllocator(), name,
                                                                     std::make_tuple(declNode, flags, Relation()));

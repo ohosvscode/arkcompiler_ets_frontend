@@ -1338,11 +1338,19 @@ ETSObjectType *ETSObjectType::CreateETSObjectType(ir::AstNode *declNode, ETSObje
     auto const [name, internalName] = GetObjectTypeDeclNames(declNode);
 
     if (declNode->IsClassDefinition() && (declNode->AsClassDefinition()->IsEnumTransformed())) {
-        if (declNode->AsClassDefinition()->IsIntEnumTransformed()) {
-            return Allocator()->New<ETSIntEnumType>(Allocator(), name, internalName, declNode, GetRelation());
+        ETSEnumType *enumObject = nullptr;
+
+        if (declNode->AsClassDefinition()->IsNumericEnumTransformed()) {
+            enumObject = Allocator()->New<ETSNumericEnumType>(Allocator(), name, internalName, declNode, GetRelation());
+        } else {
+            ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
+            enumObject = Allocator()->New<ETSStringEnumType>(Allocator(), name, internalName, declNode, GetRelation());
         }
-        ES2PANDA_ASSERT(declNode->AsClassDefinition()->IsStringEnumTransformed());
-        return Allocator()->New<ETSStringEnumType>(Allocator(), name, internalName, declNode, GetRelation());
+        ir::TSEnumDeclaration *originalDecl = declNode->AsClassDefinition()->OrigEnumDecl()->AsTSEnumDeclaration();
+        if (originalDecl->TypeAnnotation() != nullptr) {
+            enumObject->SetEnumType(originalDecl->TypeAnnotation(), GetETSChecker());
+        }
+        return enumObject;
     }
     if (internalName == compiler::Signatures::BUILTIN_ARRAY) {
         return Allocator()->New<ETSResizableArrayType>(Allocator(), name,

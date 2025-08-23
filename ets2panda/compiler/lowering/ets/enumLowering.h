@@ -38,7 +38,7 @@ public:
     static constexpr std::string_view ORDINAL_NAME {"#ordinal"};
     static constexpr auto ORDINAL_TYPE {ir::PrimitiveType::INT};
 
-    enum EnumType { NOT_SPECIFIED = 0, INT = 1, LONG = 2, DOUBLE = 3, STRING = 4 };
+    enum EnumType { NOT_SPECIFIED = 0, INT = 1, LONG = 2, DOUBLE = 3, BYTE = 4, SHORT = 5, STRING = 6 };
 
     struct DeclarationFlags {
         // NOLINTBEGIN(misc-non-private-member-variables-in-classes)
@@ -98,12 +98,10 @@ private:
 
     void ProcessEnumClassDeclaration(ir::TSEnumDeclaration *const enumDecl, const DeclarationFlags &flags,
                                      ir::ClassDeclaration *enumClassDecl);
-    template <ir::PrimitiveType TYPE>
-    ir::ClassDeclaration *CreateEnumIntClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
-                                                                const DeclarationFlags flags);
-    template <ir::PrimitiveType TYPE>
-    ir::ClassDeclaration *CreateEnumFloatClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
-                                                                  const DeclarationFlags flags);
+    template <EnumType>
+    ir::ClassDeclaration *CreateEnumNumericClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
+                                                                    const DeclarationFlags flags);
+
     ir::ClassDeclaration *CreateEnumStringClassFromEnumDeclaration(ir::TSEnumDeclaration *const enumDecl,
                                                                    const DeclarationFlags flags);
     static void AppendParentNames(util::UString &qualifiedName, const ir::AstNode *const node);
@@ -139,7 +137,6 @@ private:
                                                 ir::TSEnumDeclaration const *const enumDecl);
     ir::Expression *CheckEnumTypeForItemFields(EnumType enumType, ir::TSEnumMember *const member);
     checker::AstNodePtr TransformEnumChildrenRecursively(checker::AstNodePtr &ast);
-    checker::AstNodePtr TransformAnnotedEnumChildrenRecursively(checker::AstNodePtr &ast);
     ArenaAllocator *Allocator();
 
     template <typename T, typename... Args>

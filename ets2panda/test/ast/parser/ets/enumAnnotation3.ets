@@ -13,10 +13,10 @@
  * limitations under the License.
  */
  
-enum Fraction: string { 
-    A = "A",
-    B = "B"
-}
+class MyType{ }
 
+let a = MyType()
 
-/* @@? 16:23 Error SyntaxError: Unsupported enum type annotation. Supported enum types are: int, long or double. String is allowed for literal types, not annotations. */
+enum Test: MyType{
+    A = a
+};
