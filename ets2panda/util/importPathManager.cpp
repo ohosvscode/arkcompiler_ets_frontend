@@ -113,7 +113,7 @@ void ImportPathManager::ProcessExternalLibraryImport(ImportMetadata &importData)
 }
 
 // If needed, the result of this function can be cached
-std::string_view ImportPathManager::tryImportFromDeclarationCache(std::string_view resolvedImportPath) const
+std::string_view ImportPathManager::TryImportFromDeclarationCache(std::string_view resolvedImportPath) const
 {
     // if package or unresolved file, just skip
     if (ark::os::file::File::IsDirectory(std::string(resolvedImportPath)) ||
@@ -220,7 +220,7 @@ ImportPathManager::ResolvedPathRes ImportPathManager::ResolvePath(std::string_vi
     }
 
     if (!result.resolvedIsExternalModule) {
-        result.resolvedPath = tryImportFromDeclarationCache(result.resolvedPath);
+        result.resolvedPath = TryImportFromDeclarationCache(result.resolvedPath);
     }
     return result;
 }
@@ -392,8 +392,7 @@ std::string ImportPathManager::TryMatchDependencies(std::string_view fixedPath) 
 {
     // Probably, 'NormalizePath' should be moved to 'AppendExtensionOrIndexFileIfOmitted'.
     auto normalizedPath = ark::os::NormalizePath(std::string(fixedPath));
-    std::replace_if(
-        normalizedPath.begin(), normalizedPath.end(), [&](auto &c) { return c == pathDelimiter_[0]; }, '/');
+    std::replace_if(normalizedPath.begin(), normalizedPath.end(), [&](auto &c) { return c == pathDelimiter_[0]; }, '/');
     // NOTE(dkofanov): #23877. See also 'arktsconfig.cpp'.
     if (arktsConfig_->Dependencies().find(normalizedPath) != arktsConfig_->Dependencies().cend()) {
         return normalizedPath;
