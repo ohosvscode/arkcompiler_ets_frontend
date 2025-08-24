@@ -1,56 +1,27 @@
-#  Enumeration members can be initialized only with compile time expressions of the same type
+## Enum Members Cannot Be of Mixed Types
 
-Rule ``arkts-no-enum-mixed-types``
+**Rule:** `arkts-no-enum-mixed-types`
 
 **Severity: error**
 
-ArkTS does not support initializing members of enumerations with expressions
-that are evaluated during program runtime. Besides, all explicitly set
-initializers must be of the same type.
+Enums represent discrete data sets. Using floating-point numbers in enums contradicts their design and may cause precision issues. Therefore, enum values in ArkTS1.2 must be integers.
 
+**ArkTS1.1**
 
-## TypeScript
-
-
+```typescript
+enum Size {
+  UP = 1.5,
+  MIDDLE = 1,
+  DOWN = 0.75
+}
 ```
 
-    enum E1 {
-        A = 0xa,
-        B = 0xb,
-        C = Math.random(),
-        D = 0xd,
-        E // 0xe inferred
-    }
+**ArkTS1.2**
 
-    enum E2 {
-        A = 0xa,
-        B = "0xb",
-        C = 0xc,
-        D = "0xd"
-    }
-
-```
-
-## ArkTS
-
-
-```
-
-    enum E1 {
-        A = 0xa,
-        B = 0xb,
-        C = 0xc,
-        D = 0xd,
-        E // 0xe inferred
-    }
-
-    enum E2 {
-        A = "0xa",
-        B = "0xb",
-        C = "0xc",
-        D = "0xd"
-    }
-
-```
-
-
+```typescript
+enum Size{ 
+  UP = 1,
+  MIDDLE = 2,
+  DOWN = 3
+}
+```

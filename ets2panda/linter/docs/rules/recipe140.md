@@ -1,66 +1,39 @@
-#  ``Function.bind`` is not supported
+## Function.bind Method Not Supported
 
-Rule ``arkts-no-func-bind``
+**Rule:** `arkts-no-func-bind`
 
-**Severity: warning**
+**Severity: error**
 
-ArkTS does not allow using standard library function ``Function.bind``.
-This API is needed in the standard library to explicitly set ``this``
-parameter for the called function.
-In ArkTS the semantics of ``this`` is restricted to the conventional OOP
-style, and the usage of ``this`` in stand-alone functions is prohibited.
-Thus this function is excessive.
+ArkTS does not allow the use of the standard library function Function.bind. The standard library uses these functions to explicitly set the this parameter of the called function.
 
+**ArkTS1.1**
 
-## TypeScript
+```typescript
+class MyClass {
+  constructor(public name: string) {}
 
+  greet() {
+    console.log(`Hello, my name is ${this.name}`);
+  }
+}
 
+const instance = new MyClass("Alice");
+const boundGreet = instance.greet.bind(instance); // Violates the rule, Function.bind not allowed
+boundGreet();
 ```
 
-    const person = {
-        firstName: "aa",
+**ArkTS1.2**
 
-        fullName: function(): string {
-            return this.firstName
-        }
-    }
+```typescript
+class MyClass {
+  constructor(public name: string) {}
 
-    const person1 = {
-        firstName: "Mary"
-    }
+  greet() {
+    console.log(`Hello, my name is ${this.name}`);
+  }
+}
 
-    // This will log "Mary":
-    const boundFullName = person.fullName.bind(person1)
-    console.log(boundFullName())
-
-```
-
-## ArkTS
-
-
-```
-
-    class Person {
-        firstName : string
-
-        constructor(firstName : string) {
-            this.firstName = firstName
-        }
-        fullName() : string {
-            return this.firstName
-        }
-    }
-
-    let person = new Person("")
-    let person1 = new Person("Mary")
-
-    // This will log "Mary":
-    console.log(person1.fullName())
-
-```
-
-## See also
-
-- Recipe 093:  Using ``this`` inside stand-alone functions is not supported (``arkts-no-standalone-this``)
-
-
+const instance = new MyClass("Alice");
+const boundGreet = () => instance.greet(); // Use arrow functions
+boundGreet(); // Hello, my name is Alice
+```

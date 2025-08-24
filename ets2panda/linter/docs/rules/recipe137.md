@@ -1,44 +1,29 @@
-#  ``globalThis`` is not supported
+## globalThis Not Supported
 
-Rule ``arkts-no-globalthis``
+**Rule:** `arkts-no-globalthis`
 
 **Severity: error**
 
-ArkTS does not support both global scope and ``globalThis`` because untyped
-objects with dynamically changed layout are not supported.
+Since ArkTS1.2 does not support dynamically modifying object layouts, it does not support global scope or globalThis.
 
+**ArkTS1.1**
 
-## TypeScript
+```typescript
+// Global file
+var abc = 100;
 
-
+// Reference 'abc' from above
+let x = globalThis.abc;
 ```
 
-    // in a global file:
-    var abc = 100
+**ArkTS1.2**
 
-    // Refers to 'abc' from above.
-    globalThis.abc = 200
+```typescript
+// file1
+export let abc: number = 100;
 
-```
+// file2
+import * as M from 'file1'
 
-## ArkTS
-
-
-```
-
-    // file1
-    export let abc : number = 0
-
-    // file2
-    import * as M from "file1"
-
-    M.abc = 200
-
-```
-
-## See also
-
-- Recipe 139:  Declaring properties on functions is not supported (``arkts-no-func-props``)
-- Recipe 144:  Usage of standard library is restricted (``arkts-limited-stdlib``)
-
-
+let x = M.abc;
+```

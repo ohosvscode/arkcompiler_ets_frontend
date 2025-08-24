@@ -1,51 +1,34 @@
-#  Type inference in case of generic function calls is limited
+## Generic Instances Require Type Arguments
 
-Rule ``arkts-no-inferred-generic-params``
+**Rule:** `arkts-no-inferred-generic-params`
 
 **Severity: error**
 
-ArkTS allows to omit generic type parameters if it is possible to infer
-the concrete types from the parameters passed to the function. A compile-time
-error occurs otherwise. In particular, inference of generic type parameters
-based only on function return types is prohibited.
+In ArkTS1.2, type arguments are required when creating generic instances.
 
+**ArkTS1.1**
 
-## TypeScript
+```typescript
+new Array() // Violates the rule
 
+new Map(); // Violates the rule
 
+class Box<T> {
+  value: T;
+  constructor(value: T) {
+    this.value = value;
+  }
+}
+
+let box = new Box(42); // Violates the rule
 ```
 
-    function choose<T>(x: T, y: T): T {
-        return Math.random() < 0.5 ? x : y
-    }
+**ArkTS1.2**
 
-    let x = choose(10, 20)   // OK, choose<number>(...) is inferred
-    let y = choose("10", 20) // Compile-time error
+```typescript
+new Array<SomeType>() // Specify the type
 
-    function greet<T>(): T {
-        return "Hello" as T
-    }
-    let z = greet() // Type of T is inferred as "unknown"
+new Map<string, number>(); // Explicitly specify key-value types
 
-```
-
-## ArkTS
-
-
-```
-
-    function choose<T>(x: T, y: T): T {
-        return Math.random() < 0.5 ? x : y
-    }
-
-    let x = choose(10, 20)   // OK, choose<number>(...) is inferred
-    let y = choose("10", 20) // Compile-time error
-
-    function greet<T>(): T {
-        return "Hello" as T
-    }
-    let z = greet<string>()
-
-```
-
-
+let box = new Box<number>(42); // Explicitly specify the type
+```
