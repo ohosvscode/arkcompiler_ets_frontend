@@ -546,6 +546,9 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path)
         return FormUnitName(unitName) +
                (relativePath.empty() || FormUnitName(unitName).empty() ? relativePath : ("." + relativePath));
     };
+    if (auto dmn = TryFormDynamicModuleName(arktsConfig_->Dependencies(), tryFormModuleName); !dmn.empty()) {
+        return util::UString(dmn, allocator_).View();
+    }
     if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl() + pathDelimiter_.data()); res) {
         return util::UString(res.value(), allocator_).View();
     }
@@ -561,9 +564,6 @@ util::StringView ImportPathManager::FormModuleName(const util::Path &path)
         if (auto res = tryFormModuleName(unitName, unitPath[0]); res) {
             return util::UString(res.value(), allocator_).View();
         }
-    }
-    if (auto dmn = TryFormDynamicModuleName(arktsConfig_->Dependencies(), tryFormModuleName); !dmn.empty()) {
-        return util::UString(dmn, allocator_).View();
     }
     // NOTE (hurton): as a last step, try resolving using the BaseUrl again without a path delimiter at the end
     if (auto res = tryFormModuleName(arktsConfig_->Package(), arktsConfig_->BaseUrl()); res) {
