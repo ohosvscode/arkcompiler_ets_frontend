@@ -1484,6 +1484,10 @@ bool ETSChecker::CheckLambdaInfer(ir::AstNode *typeAnnotation, ir::ArrowFunction
         typeAnnotation = util::Helpers::DerefETSTypeReference(typeAnnotation);
     }
 
+    if (typeAnnotation->IsTSTypeParameter()) {
+        return true;
+    }
+
     if (!typeAnnotation->IsETSFunctionType()) {
         return false;
     }
