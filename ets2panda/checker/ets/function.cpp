@@ -585,7 +585,10 @@ bool ETSChecker::ValidateSignatureRequiredParams(Signature *substitutedSig,
             if (CheckLambdaAssignable(targetParm->AsETSParameterExpression(), lambda)) {
                 continue;
             }
-            return false;
+            Type *argType = argument->Check(this);
+            auto ctx = AssignmentContext(Relation(), argument, argType, substitutedSig->GetSignatureInfo()->params[index]->TsType(),
+                                     argument->Start(), std::nullopt, TypeRelationFlag::NO_THROW);
+            return ctx.IsAssignable();
         }
 
         ClearPreferredTypeForArray(this, argument, paramType, flags, false);
